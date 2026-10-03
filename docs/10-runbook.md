@@ -35,7 +35,7 @@ docker compose -f deploy/docker-compose.yml build
 docker compose -f deploy/docker-compose.yml up -d    # migrations run automatically
 python scripts/run_canaries.py
 ```
-Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp`, then rebuild and run the canaries.
+Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run the canaries (`cd backend && uv run pytest -m live --force-enable-socket heimdall/adapters/media_ingest`).
 
 ## 5. A broken adapter (canary red, or many failures)
 

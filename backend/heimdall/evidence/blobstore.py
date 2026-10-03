@@ -136,7 +136,17 @@ def _fsync_dir(directory: Path) -> None:
         os.close(fd)
 
 
-def copy_into_temp(store: FilesystemBlobStore, source: Path) -> Path:
+def link_or_copy_into_temp(store: FilesystemBlobStore, source: Path) -> Path:
+    """A temp file with the source's bytes, for `put_file` to consume; the source is left in place.
+
+    A hard link when the source is on the store's filesystem (no copy of a multi-GB video),
+    otherwise a streamed copy. Never reads the whole file into memory. A linked source shares the
+    stored inode, which `put_file` makes read-only, so callers must not write to it afterwards.
+    """
     tmp = store.temp_path()
-    shutil.copyfile(source, tmp)
+    tmp.unlink()
+    try:
+        os.link(source, tmp)
+    except OSError:
+        shutil.copyfile(source, tmp)
     return tmp

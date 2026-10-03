@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 # heimdall-backend: api, worker, collector. Built from the repo root:
 #   docker build -f deploy/images/backend.Dockerfile .
-# Media tools (ffmpeg, ExifTool, Tesseract, yt-dlp) are added and pinned with the M1 adapters.
+# Media tools: yt-dlp (with deno and curl_cffi) is a Python dependency pinned in uv.lock; ffmpeg comes
+# from Debian, held to its 5.1 series (security updates only). ExifTool and Tesseract arrive with M1.3.
 
 FROM node:24.21.0-slim AS web
 WORKDIR /web
@@ -17,7 +18,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libmagic1 tini \
+ && apt-get install -y --no-install-recommends libmagic1 tini 'ffmpeg=7:5.1.*' \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /usr/local/bin/uv
 RUN useradd --create-home --uid 10001 heimdall

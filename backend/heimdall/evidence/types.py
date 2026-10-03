@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from pydantic import BaseModel
 
 
@@ -10,3 +12,13 @@ class EvidenceRef(BaseModel):
     case_id: str
     size: int
     mime: str
+
+
+class EvidenceFile(BaseModel):
+    """An existing evidence item an adapter reads (e.g. an uploaded video). `path` is read-only."""
+
+    ref: EvidenceRef
+    path: Path
+    origin: str
+    source_url: str | None = None
+    original_name: str | None = None

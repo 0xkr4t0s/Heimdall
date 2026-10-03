@@ -65,10 +65,12 @@ These actions are visible to third parties and are **off by default**. They're s
 - Media parsers (ExifTool, ffmpeg, Tesseract, yt-dlp) run in the `worker` container as a non-root user, with no access to the Docker socket and a read-only root filesystem except for scratch dirs.
 - The browser worker runs Chromium with its sandbox enabled, as non-root. Downloads are captured into evidence and never opened by the host.
 - Captured HTML is never rendered in the Heimdall UI origin. It's displayed as a screenshot, or in a sandboxed iframe (`sandbox=""`) served from a separate origin/port with CSP `default-src 'none'`.
-- Uploaded file size limits are configurable (default 4 GB for video, 100 MB otherwise).
+- Uploaded file size limits are configurable (default 4 GB for video, 100 MB otherwise). The same limits apply to downloads (`media_ingest`: yt-dlp `--max-filesize`, direct images capped while streaming).
+- Tool subprocesses get a scrubbed environment (`core.egress.tool_env`) with no `HEIMDALL_*` settings, and run in their own process group so they die with the run.
+- URL inputs that name internal hosts (private/loopback IP literals, dot-less Docker service names) are refused before any request, so a pasted URL can't reach Postgres, Redis or the API.
 
 ## 9. Supply chain
 
 - Pin Python deps with `uv.lock` and JS deps with `package-lock.json`. Bundled CLI tools (Maigret, Sherlock, yt-dlp, ExifTool) are pinned to versions in the Dockerfiles.
-- Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates; a script `scripts/update_tools.sh` bumps it, and it's verified by running the canaries.
+- Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates: it's a Python dependency pinned exactly in `backend/pyproject.toml` and `uv.lock` (with its deno and curl_cffi extras), `scripts/update_tools.sh` bumps it, and it's verified by running the canaries. ffmpeg comes from Debian, held to one release series in the Dockerfile.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).

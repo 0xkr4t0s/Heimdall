@@ -8,6 +8,7 @@ Routes that are down fail closed: `SourceUnavailable`, never a direct fallback.
 from __future__ import annotations
 
 import asyncio
+import os
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -66,3 +67,26 @@ def build_http_client(
         trust_env=False,  # only the configured route, never ambient proxy env vars
         event_hooks=event_hooks or {},  # pyright: ignore[reportArgumentType]
     )
+
+
+def tool_env(route: ResolvedRoute, *, home: str, extra: dict[str, str] | None = None) -> dict[str, str]:
+    """The complete environment for a bundled CLI tool's subprocess (04 §6).
+
+    Built from scratch rather than inherited, so the worker's secrets never reach the tool, and
+    the route's proxy is the only one it sees. Tools that take a proxy flag get it as well.
+    """
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
+        "HOME": home,
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "PYTHONUNBUFFERED": "1",
+        "NO_COLOR": "1",
+    }
+    for name in ("SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE"):  # CA paths, not secrets
+        if name in os.environ:
+            env[name] = os.environ[name]
+    if route.proxy is not None:
+        for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+            env[name] = env[name.lower()] = route.proxy
+    return {**env, **(extra or {})}

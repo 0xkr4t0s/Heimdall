@@ -16,11 +16,12 @@ dependencies = [
     "python-magic>=0.4.27",
     "python-multipart>=0.0.32",
     "python-ulid>=4.0",
-    "redis>=5.2,<6",  # arq 0.28 requires redis<6
+    "redis>=5.2,<6", # arq 0.28 requires redis<6
     "sqlalchemy[asyncio]>=2.1",
     "structlog>=26.1",
     "typer>=0.27",
     "uvicorn[standard]>=0.54",
+    "yt-dlp[default,curl-cffi,deno]==2026.8.19",  # pinned; bump with scripts/update_tools.sh and run the canaries (06 §9)
 ]
 
 [project.scripts]
@@ -108,7 +109,11 @@ forbidden_modules = [
 [[tool.importlinter.contracts]]
 name = "Adapters never import each other (add each new adapter package here)"
 type = "independence"
-modules = ["heimdall.adapters.demo_echo", "heimdall.adapters.registry"]
+modules = [
+    "heimdall.adapters.demo_echo",
+    "heimdall.adapters.media_ingest",
+    "heimdall.adapters.registry",
+]
 
 # ---------- tests ----------
 

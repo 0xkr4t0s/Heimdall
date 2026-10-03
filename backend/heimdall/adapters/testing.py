@@ -1,0 +1,143 @@
+"""A fake RunContext for adapter contract tests (04 §8, 08 §2). No database, Redis or network.
+
+ctx = FakeContext(ADAPTER, scratch=tmp_path)
+summary = await ADAPTER.run(ctx, ADAPTER.Input(...))
+assert ctx.results and ctx.captures
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+from pathlib import Path
+from typing import Any
+
+import httpx
+import magic
+from pydantic import BaseModel
+
+from heimdall.adapters.base import Adapter
+from heimdall.core.egress import ResolvedRoute
+from heimdall.evidence.types import EvidenceFile, EvidenceRef
+
+
+class _Log:
+    def __init__(self) -> None:
+        self.lines: list[tuple[str, str, dict[str, Any]]] = []
+
+    def info(self, event: str, **kw: Any) -> None:
+        self.lines.append(("info", event, kw))
+
+    def warning(self, event: str, **kw: Any) -> None:
+        self.lines.append(("warning", event, kw))
+
+    def error(self, event: str, **kw: Any) -> None:
+        self.lines.append(("error", event, kw))
+
+
+class _Rate:
+    def __init__(self) -> None:
+        self.tokens = 0
+
+    async def acquire(self) -> None:
+        self.tokens += 1
+
+
+class FakeContext:
+    """Records everything an adapter sends through the context.
+
+    `http` is only available when a client is passed (e.g. one wired to respx); otherwise any
+    network use fails the test. Captured files are hashed and kept in memory, keyed by SHA-256,
+    so tests can assert on exact bytes; their type is sniffed from the bytes, as in the real
+    store. `evidence_items` stands in for the case's evidence.
+    """
+
+    def __init__(
+        self,
+        adapter: Adapter,
+        *,
+        scratch: Path | None = None,
+        config: dict[str, Any] | None = None,
+        http: httpx.AsyncClient | None = None,
+        route: ResolvedRoute | None = None,
+    ) -> None:
+        self.run_id, self.case_id, self.job_id = "run", "case", "job"
+        self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
+        self.cancelled = asyncio.Event()
+        self.log = _Log()
+        self.rate = _Rate()
+        self.results: list[BaseModel] = []
+        self.captures: list[dict[str, Any]] = []
+        self.blobs: dict[str, bytes] = {}
+        self.progress_calls: list[tuple[float, str]] = []
+        self.handoffs: list[str] = []
+        self.evidence_items: dict[str, EvidenceFile] = {}
+        self._scratch = scratch
+        self._http = http
+        self._route = route or ResolvedRoute(label="direct", proxy=None)
+
+    @property
+    def tokens(self) -> int:
+        return self.rate.tokens
+
+    @property
+    def http(self) -> httpx.AsyncClient:
+        if self._http is None:
+            raise AssertionError("this test does not allow network use")
+        return self._http
+
+    @property
+    def egress(self) -> ResolvedRoute:
+        return self._route
+
+    @property
+    def scratch_dir(self) -> Path:
+        if self._scratch is None:
+            raise AssertionError("pass scratch=tmp_path to use the scratch directory")
+        self._scratch.mkdir(parents=True, exist_ok=True)
+        return self._scratch
+
+    async def progress(self, pct: float, msg: str) -> None:
+        self.progress_calls.append((pct, msg))
+
+    async def result(self, r: BaseModel) -> None:
+        self.results.append(r)
+
+    async def capture(self, data: bytes | Path, **kw: Any) -> EvidenceRef:
+        raw = await asyncio.to_thread(data.read_bytes) if isinstance(data, Path) else data
+        sha256 = hashlib.sha256(raw).hexdigest()
+        self.blobs[sha256] = raw
+        self.captures.append({"data": data, "sha256": sha256, **kw})
+        return EvidenceRef(
+            sha256=sha256,
+            case_id=self.case_id,
+            size=len(raw),
+            mime=_sniff(raw),
+        )
+
+    async def read_evidence(self, sha256: str) -> EvidenceFile | None:
+        return self.evidence_items.get(sha256)
+
+    def add_evidence(self, path: Path, *, mime: str, origin: str = "upload", **kw: Any) -> EvidenceFile:
+        """Make an existing file look like evidence of this case."""
+        raw = path.read_bytes()
+        item = EvidenceFile(
+            ref=EvidenceRef(
+                sha256=hashlib.sha256(raw).hexdigest(), case_id=self.case_id, size=len(raw), mime=mime
+            ),
+            path=path,
+            origin=origin,
+            **kw,
+        )
+        self.evidence_items[item.ref.sha256] = item
+        return item
+
+    async def emit_entity(self, schema: str, props: dict[str, Any], **kw: Any) -> str:
+        raise NotImplementedError("the entity graph arrives in M2 (GRAPH-001)")
+
+    async def needs_human(self, reason: str, timeout_s: int = 600) -> None:
+        self.handoffs.append(reason)
+
+
+def _sniff(raw: bytes) -> str:
+    return str(magic.from_buffer(raw[:65536], mime=True))  # pyright: ignore[reportUnknownMemberType]
