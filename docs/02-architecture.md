@@ -1,0 +1,192 @@
+# 02 — Architecture
+
+Version 0.1 · 2026-10-03. The decisions referenced here live in [adr/](adr/).
+
+## 1. Architectural style
+
+Heimdall is a **modular monolith with separate worker processes** ([ADR-0007](adr/0007-modular-monolith.md)). The Python codebase is a single package (`heimdall`) that is deployed as several processes (API, worker, browser worker, collector) from the same image or closely related images. It is not split into microservices: one operator, one machine, and agent-built code all favour one codebase with clear module boundaries.
+
+## 2. System context
+
+```mermaid
+flowchart LR
+  OP([Operator]) -- browser over localhost / Tailscale --> H[Heimdall]
+  H -- browser automation --> SE[Search engines<br/>Google Lens, Yandex, Bing, TinEye]
+  H -- HTTP APIs --> API[Public / keyed APIs<br/>crt.sh, RDAP, Companies House, GLEIF,<br/>adsb.lol, OpenSky, Copernicus, GDELT, ...]
+  H -- WebSocket --> AIS[aisstream.io]
+  H -- Tor --> ONION[Onion services / Ahmia]
+  H -- HTTPS --> LLM[Claude API<br/>or local Ollama]
+  H -- Save Page Now --> ARC[Internet Archive / archive.today]
+```
+
+All outbound traffic leaves through the **egress layer** ([06-security-opsec.md](06-security-opsec.md)).
+
+## 3. Containers (deployable units)
+
+```mermaid
+flowchart TB
+  subgraph host[Single host - docker compose]
+    UI[web<br/>React SPA, static files served by api]
+    API[api<br/>FastAPI · REST + SSE]
+    W[worker<br/>arq · API adapters, media processing,<br/>AI tasks, scheduled jobs]
+    BW[browser-worker<br/>arq · Playwright + Chromium in Xvfb<br/>+ noVNC for handoff]
+    COL[collector<br/>long-running ADS-B / AIS ingest]
+    PG[(postgres<br/>PostgreSQL 16 + PostGIS + TimescaleDB)]
+    RD[(redis<br/>queues, rate limits, pub/sub)]
+    EV[(evidence volume<br/>content-addressed files)]
+    TOR[tor<br/>SOCKS proxy]
+    OL[ollama<br/>optional local LLM]
+  end
+  UI --> API
+  API --> PG & RD & EV
+  W --> PG & RD & EV
+  BW --> PG & RD & EV
+  COL --> PG & RD
+  W -.-> TOR
+  BW -.-> TOR
+  W -.-> OL
+```
+
+| Container | Responsibility | Scaling |
+|-----------|----------------|---------|
+| `api` | HTTP API, auth, serves the built SPA, streams job events over SSE, enqueues jobs. **Never calls external sources itself.** | 1 |
+| `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). | 1–N processes |
+| `browser-worker` | Runs browser adapters (reverse image engines, page capture, social capture) using persistent Playwright profiles. Exposes noVNC on localhost for CAPTCHA handoff. | 1 (concurrency = number of profiles) |
+| `collector` | Long-running ingest loops: aisstream.io WebSocket and ADS-B polling for AOIs and watches. Writes to TimescaleDB hypertables. | 1 |
+| `postgres` | System of record: cases, jobs, entities, statements, evidence metadata, audit log, time series, geo. | 1 |
+| `redis` | arq job queues, central rate-limit token buckets, pub/sub for job progress events, short-lived caches. | 1 |
+| `evidence` volume | Content-addressed blob storage (`/evidence/sha256/ab/cd/<hash>`). See [05-evidence-spec.md](05-evidence-spec.md). | — |
+| `tor` | SOCKS5 proxy for the Tor egress route. | 1 |
+| `ollama` | Optional local LLM and embeddings. | 0–1 |
+
+## 4. Technology stack
+
+| Layer | Choice | ADR |
+|-------|--------|-----|
+| Backend language | Python 3.12+, managed with `uv` | [0003](adr/0003-tech-stack.md) |
+| API | FastAPI, Pydantic v2 | 0003 |
+| ORM / migrations | SQLAlchemy 2.x (async) + Alembic | 0003 |
+| Jobs | arq (asyncio, Redis-based) | [0006](adr/0006-job-queue-arq.md) |
+| Browser automation | Playwright (Python, async) + Chromium, headed in Xvfb | [0002](adr/0002-browser-automation-for-search-engines.md) |
+| Database | PostgreSQL 16 + PostGIS + TimescaleDB | [0004](adr/0004-postgres-as-system-of-record.md) |
+| Entity schema | FollowTheMoney (`followthemoney` Python lib) + Heimdall extensions | [0005](adr/0005-followthemoney-entity-schema.md) |
+| Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
+| Media | ffmpeg/ffprobe, PySceneDetect, ExifTool, yt-dlp, `imagehash`, Tesseract | 0003 |
+| LLM | Provider abstraction: Anthropic Claude API (default), Ollama (local) | [0010](adr/0010-llm-provider-abstraction.md) |
+| Frontend | TypeScript, React, Vite, TanStack Query/Router, Tailwind | 0003 |
+| Graph view | Cytoscape.js (switch to Sigma.js if cases exceed ~5k visible nodes) | 0003 |
+| Map | MapLibre GL JS + deck.gl (tracks, heatmaps) | 0003 |
+| Lint / types / tests | ruff, pyright, pytest; eslint, tsc, vitest, Playwright Test | [08](08-test-plan.md) |
+
+## 5. Repository layout
+
+```
+heimdall/
+├── CLAUDE.md                  # agent instructions (points here)
+├── docs/                      # these documents
+├── backend/
+│   ├── pyproject.toml
+│   ├── alembic/
+│   ├── heimdall/
+│   │   ├── api/               # FastAPI routers, request/response schemas, auth
+│   │   ├── core/              # config, logging, ids, errors, egress, rate limiting
+│   │   ├── cases/             # case + notes domain logic
+│   │   ├── jobs/              # job model, orchestration, events, arq task entrypoints
+│   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
+│   │   ├── graph/             # FtM schema ext, statements, entity resolution, queries
+│   │   ├── fusion/            # cross-engine result fusion (MV-004/005)
+│   │   ├── media/             # keyframes, phash, metadata, OCR, transcription
+│   │   ├── ai/                # LLM providers, prompts (versioned), extraction, eval
+│   │   ├── geo/               # AOIs, tracks, imagery, collectors
+│   │   ├── monitors/          # scheduled monitors + alerts
+│   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
+│   │   │   ├── base.py        # Adapter contract
+│   │   │   ├── registry.py
+│   │   │   ├── revimg_google_lens/
+│   │   │   ├── revimg_yandex/
+│   │   │   ├── ti_crtsh/
+│   │   │   └── ...
+│   │   └── workers/           # process entrypoints: worker, browser_worker, collector
+│   └── tests/
+├── frontend/
+│   ├── package.json
+│   └── src/
+│       ├── api/               # generated OpenAPI client
+│       ├── features/          # cases, graph, map, evidence, jobs, media, ...
+│       └── components/
+├── deploy/
+│   ├── docker-compose.yml
+│   ├── docker-compose.dev.yml
+│   ├── images/                # Dockerfiles: backend, browser-worker
+│   └── .env.example
+└── scripts/                   # dev helpers (seed, fixtures refresh, canary run)
+```
+
+**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. Adapters depend only on `adapters.base`, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api`, and never import each other. This rule is enforced with an import-linter contract in CI.
+
+## 6. Key runtime flows
+
+### 6.1 Job lifecycle
+
+1. The UI calls `POST /api/cases/{id}/jobs` with an adapter list (or a *recipe* like `reverse_video_search`) and input.
+2. The API validates the input against each adapter's input schema, creates `job` + `adapter_run` rows (status `queued`), and enqueues each run on the right arq queue (`default`, `browser`, `media`, `ai`).
+3. The worker picks up a run, acquires a rate-limit token for the source, resolves the egress route, and calls `adapter.run(ctx, input)`.
+4. The adapter streams **events** (`progress`, `result`, `evidence`, `entity`, `needs_human`, `log`) through `ctx`. Events are persisted and published on Redis channel `job:{id}`.
+5. The API relays events to the UI over SSE (`GET /api/jobs/{id}/events`).
+6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run (fusion, entity resolution).
+
+### 6.2 Reverse video search (MV-001)
+
+```mermaid
+sequenceDiagram
+  participant UI
+  participant API
+  participant W as worker (media)
+  participant BW as browser-worker
+  participant F as fusion
+  UI->>API: upload video / URL
+  API->>W: job: media.ingest (yt-dlp if URL) → evidence
+  W->>W: keyframes (scene detect + interval) → phash dedup → evidence (derived)
+  W-->>UI: frames ready (SSE)
+  UI->>API: selected frames (+crops), engines
+  loop each frame × engine
+    API->>BW: adapter_run revimg_<engine>(frame)
+    BW-->>UI: per-engine results stream (SSE)
+  end
+  BW->>F: all runs done
+  F->>F: normalise → group by canonical URL + result-image phash → score
+  F-->>UI: fused result groups
+```
+
+### 6.3 Browser challenge handoff (UI-003)
+
+When an adapter detects a CAPTCHA or interstitial (via per-engine `challenge` selectors), it emits `needs_human` with the session ID and pauses (default wait up to 10 min). The UI opens the noVNC view of that browser context. The operator solves it and clicks **Resume**, the adapter re-checks the page and continues, and the profile's cookies persist for later runs.
+
+### 6.4 Continuous collection (GEO-001/002)
+
+The collector reads the active AOIs and watches from Postgres every 60 s. The AIS loop keeps one aisstream subscription whose bounding boxes and MMSI filter are rebuilt when AOIs change. The ADS-B loop polls area endpoints per AOI at each source's rate limit and falls back to the next source on error. Points go into `geo.aircraft_position` / `geo.vessel_position` hypertables. Monitors (GEO-007) evaluate on new points.
+
+## 7. Cross-cutting concerns
+
+- **Configuration:** `pydantic-settings`. Environment variables are prefixed `HEIMDALL_`. Per-adapter config is under `HEIMDALL_ADAPTER__<NAME>__<KEY>`. Defaults live in each adapter's `adapter.toml`.
+- **IDs:** ULIDs for all internal records. Entity IDs follow the FtM convention (stable hashed IDs; see [03](03-data-model.md)).
+- **Time:** all timestamps are stored as UTC `timestamptz`. The UI shows local time with UTC on hover.
+- **Errors:** adapters raise typed errors (`RateLimited`, `Blocked`, `ChallengeRequired`, `SourceUnavailable`, `ParseError`, `InvalidInput`, `Timeout`). The job layer maps them to retry policy (retry `RateLimited`/`SourceUnavailable`/`Timeout` with backoff; never auto-retry `Blocked`).
+- **Logging:** `structlog` JSON. Every line in a run carries `job_id`, `run_id`, `adapter`. Secrets are redacted by a logging filter.
+- **Rate limiting:** a Redis token bucket per *source key* (e.g. `yandex`, `adsb.fi`), shared by all workers (NFR-005).
+- **Egress:** `core.egress.route_for(adapter)` returns the proxy settings. httpx clients and Playwright contexts are built from it. Nothing creates an HTTP client outside this helper.
+
+## 8. Deployment
+
+- `deploy/docker-compose.yml` defines all containers. Volumes: `pgdata`, `evidence`, `browser-profiles`, `redis`.
+- The API is published only on `127.0.0.1:8080` by default. noVNC is on `127.0.0.1:6080`. Remote access goes through Tailscale or an SSH tunnel, never a public port.
+- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, maigret, sherlock) and `heimdall-browser` (adds Chromium, Xvfb, noVNC). Both are built from the same source tree.
+
+## 9. Quality attributes → tactics
+
+| Attribute | Tactic |
+|-----------|--------|
+| Fault isolation (NFR-003) | Every adapter run is a separate arq task with a timeout. Browser contexts are recycled after failures. |
+| Evolvability (NFR-011) | Adapter contract plus registry. Selectors and config live in data files. |
+| Trust (G3) | Content-addressed evidence, statements with provenance, append-only audit. |
+| Cost (G4) | Free sources and browser adapters by default. Keyed adapters are switched off until a key is configured. |

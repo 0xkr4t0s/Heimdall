@@ -1,0 +1,93 @@
+# 10 — Runbook
+
+Version 0.1 · 2026-10-03. Operating procedures for a running Heimdall instance. Commands assume the repo root. Update this file as procedures change; it's a living document.
+
+## 1. Prerequisites
+
+- Host: Linux or macOS, ≥16 GB RAM (32 GB if running local LLMs/Whisper), ≥200 GB free disk (evidence and positions grow).
+- **Full-disk encryption on** (FileVault/LUKS); see [06 §6](06-security-opsec.md).
+- Docker Engine / Docker Desktop with Compose v2. NTP time sync enabled (evidence timestamps depend on it).
+- Optional: Tailscale for remote access; a VPN provider account for the `vpn` egress route (gluetun-compatible).
+
+## 2. First-time setup
+
+```bash
+cp deploy/.env.example deploy/.env      # fill in values; leave unused API keys empty
+docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml exec api heimdall migrate
+docker compose -f deploy/docker-compose.yml exec api heimdall create-operator   # prints a TOTP QR/secret
+open http://127.0.0.1:8080
+```
+Then, in the UI under **Settings → Adapters**, check that the adapters you expect are enabled, and run **Canaries → Run all**.
+
+Browser profile warm-up: open **Settings → Browser profiles → Open live view** for each engine once. Accept the consent screens and do one manual search so each profile has normal cookies.
+
+## 3. Daily operation
+
+- The **Adapter health** page shows canary results and recent failure rates. Red means follow §5.
+- **Alerts** badge: review the monitors' alerts.
+- Disk: the dashboard shows evidence volume size and Timescale chunk sizes. Retention runs nightly (NFR-010).
+
+## 4. Updating
+
+```bash
+git pull
+docker compose -f deploy/docker-compose.yml build
+docker compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml exec api heimdall migrate
+python scripts/run_canaries.py
+```
+Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp`, then rebuild and run the canaries.
+
+## 5. A broken adapter (canary red, or many failures)
+
+1. Open the adapter's latest failed run → check the error class:
+   - `ChallengeRequired` repeatedly → the profile is flagged. Do a handoff solve; if it keeps happening, slow the rate in `adapter.toml`, recycle the profile (§6) or change the egress exit.
+   - `ParseError` / empty results → the page layout changed. Open the captured results-page screenshot and HTML (it's evidence on the run), update `selectors.yaml`, bump its `version` and `verified_at`, re-record a fixture, run the contract tests, then the canary.
+   - `Blocked` → stop using that profile; recycle it and wait before retrying. Check whether the egress exit IP is blacklisted.
+   - `SourceUnavailable` → check the source's status page; check the egress route health (`heimdall egress check`).
+2. If no quick fix exists, **disable** the adapter (Settings → Adapters). Fusion keeps working with the other engines.
+3. Record the fix in the PR. For agents: the task is "fix adapter X", and success means its canary passes.
+
+## 6. Browser profile management
+
+- Recycle: `heimdall profiles recycle <source_key> [--index n]` archives the old profile directory (kept 7 days) and creates a fresh one. Warm it up again (§2).
+- Add capacity: `heimdall profiles add <source_key>` raises the possible concurrency, but the rate limit still applies.
+- Research accounts for logged-in platforms: store credentials as secrets; bind each one to exactly one profile.
+
+## 7. Backups and restore (NFR-007)
+
+Nightly (cron/systemd timer on the host):
+```bash
+scripts/backup.sh       # pg_dump -Fc → restic backup (encrypted) of: db dump, evidence volume, browser-profiles (optional), deploy/.env (encrypted separately)
+```
+- Retention: 7 daily, 4 weekly, 6 monthly (restic forget policy).
+- Restore:
+  ```bash
+  scripts/restore.sh <snapshot-id>                 # restores the db + evidence
+  docker compose ... exec api heimdall verify --all  # REQUIRED: full integrity + audit-chain pass
+  ```
+- Test a restore into a scratch compose project once a month and record the result in `docs/ops-log.md`.
+
+## 8. Incident: integrity alert
+
+1. **Don't** change anything in the evidence volume.
+2. Run `heimdall verify --sha256 <hash>` to confirm. Check disk health (SMART) and recent host events.
+3. Restore the affected blob from backup to a scratch location; compare hashes; if the backup copy is good, restore it in place, and record it in the audit log with `heimdall audit note "..."`.
+4. If the audit chain is broken, export the chain (`heimdall audit export`) and investigate before continuing work on affected cases.
+
+## 9. Incident: possible exposure
+
+If the UI, noVNC, or any port was reachable from outside: shut down the stack, rotate the operator password, TOTP secret and all API keys, review `audit_log` for logins, check firewall and Tailscale ACLs, then bring it back up bound to localhost.
+
+## 10. Useful commands
+
+| Command | Purpose |
+|---------|---------|
+| `heimdall migrate` | Apply DB migrations |
+| `heimdall create-operator` / `reset-totp` | Account management |
+| `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
+| `heimdall egress check` | Test each egress route; show the exit country |
+| `heimdall profiles list\|add\|recycle` | Browser profiles |
+| `heimdall datasets refresh opensanctions` | Refresh the sanctions data |
+| `python scripts/run_canaries.py [adapter…]` | Live canaries |

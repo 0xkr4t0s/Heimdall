@@ -1,0 +1,188 @@
+# 04 — Adapter Specification
+
+Version 0.1 · 2026-10-03. Every external source, search engine and bundled tool is integrated as an **adapter**. This is the most important contract for agents: most feature work is "write an adapter".
+
+## 1. Adapter kinds
+
+| Kind | Runs on queue | Examples |
+|------|---------------|----------|
+| `api` | `default` | crt.sh, RDAP, Companies House, GLEIF, adsb.lol (on-demand lookups), GDELT, urlscan |
+| `tool` | `default` / `media` | Maigret, Sherlock, ExifTool, yt-dlp, holehe, ffmpeg-based keyframes |
+| `browser` | `browser` | Google Lens, Yandex, Bing, TinEye, page capture, social profile capture |
+| `collector` | (collector process) | aisstream.io WebSocket, ADS-B AOI polling |
+| `ai` | `ai` | entity extraction, summarisation, transcription |
+
+## 2. Directory layout (one per adapter)
+
+```
+backend/heimdall/adapters/revimg_yandex/
+├── __init__.py          # exports ADAPTER
+├── adapter.py           # class implementing the contract
+├── adapter.toml         # metadata + defaults (see §4)
+├── selectors.yaml       # browser adapters only: versioned DOM selectors
+├── parse.py             # pure functions: raw → normalised results (unit-testable)
+├── fixtures/            # recorded responses / saved HTML for contract tests
+│   └── *.html|*.json
+└── test_adapter.py      # contract + parse tests (offline), canary test (marked live)
+```
+
+Naming: `<area>_<source>` with areas `revimg`, `capture`, `media`, `ti`, `inv`, `geo`, `ai`, `fact`. Examples: `revimg_google_lens`, `ti_crtsh`, `inv_maigret`, `geo_adsblol`.
+
+## 3. The contract
+
+```python
+# backend/heimdall/adapters/base.py  (normative sketch)
+class Adapter(Protocol):
+    meta: AdapterMeta                    # loaded from adapter.toml
+    Input: type[BaseModel]               # pydantic model of accepted input
+    Result: type[BaseModel]              # pydantic model of one normalised result
+
+    async def run(self, ctx: RunContext, inp: "Input") -> RunSummary: ...
+    async def healthcheck(self, ctx: RunContext) -> Health: ...   # cheap; used by canary/health page
+
+class RunContext:
+    run_id: str; case_id: str; job_id: str
+    log: BoundLogger
+    http: httpx.AsyncClient              # pre-built with egress route, UA, timeouts
+    browser: BrowserSession | None       # browser adapters only (Playwright context + page)
+    rate: RateLimiter                    # await ctx.rate.acquire()  (also auto-acquired by ctx.http)
+    cancelled: asyncio.Event
+    async def progress(self, pct: float, msg: str) -> None
+    async def result(self, r: BaseModel) -> None          # → jobs.run_result + SSE
+    async def capture(self, data: bytes | Path, *, mime, source_url=None,
+                      derived_from=None, transform=None) -> EvidenceRef   # → evidence store
+    async def emit_entity(self, schema: str, props: dict, *, evidence: EvidenceRef | None = None,
+                          confidence: float | None = None) -> EntityRef
+    async def needs_human(self, reason: str, timeout_s: int = 600) -> None  # browser handoff (UI-003)
+```
+
+Rules:
+1. **No side channels.** Adapters get network access only through `ctx.http` / `ctx.browser`, which applies egress, UA and rate limits. They write output only through `ctx.result` / `ctx.capture` / `ctx.emit_entity`.
+2. **Parsing is pure.** `parse.py` turns raw responses into `Result` models without I/O, so tests can run on fixtures.
+3. **Raise typed errors** from `heimdall.core.errors`: `InvalidInput`, `RateLimited(retry_after)`, `ChallengeRequired`, `Blocked`, `SourceUnavailable`, `ParseError`, `Timeout`, `NotConfigured`.
+4. **Partial output is fine.** Emit results as they arrive, and a later failure doesn't discard earlier results.
+5. **Respect cancellation.** Check `ctx.cancelled` between steps, and don't block for more than 10 s without checking.
+6. **Capture what you rely on.** If a result depends on a page or response, capture it (screenshot / raw JSON) as evidence and link it.
+7. **Version everything.** Bump `version` in `adapter.toml` whenever parse logic or selectors change. Record the underlying tool version at runtime (`maigret --version`, etc.).
+
+## 4. `adapter.toml`
+
+```toml
+name = "revimg_yandex"
+version = "1.0.0"
+kind = "browser"
+title = "Yandex Images (reverse search)"
+inputs = ["Image"]                 # FtM/Hd schemata or input types this adapter pivots from
+outputs = ["HdWebResult"]
+source_key = "yandex"              # shared rate-limit bucket
+enabled_by_default = true
+requires = []                      # e.g. ["HEIMDALL_ADAPTER__TI_HIBP__API_KEY"]; adapter disabled until set
+
+[rate_limit]                       # token bucket per source_key
+rate = 1                           # tokens
+per_seconds = 20
+burst = 1
+concurrency = 1                    # max simultaneous runs for this source
+
+[timeouts]
+run_s = 300
+
+[egress]
+default_route = "vpn"              # direct | vpn | socks:<name> | tor
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+```
+
+## 5. Browser adapters
+
+Browser adapters drive real search engines and sites through their web UIs ([ADR-0002](adr/0002-browser-automation-for-search-engines.md)).
+
+### 5.1 Sessions and profiles
+- Each `source_key` gets one or more **persistent Chromium profiles** in the `browser-profiles` volume (`/profiles/<source_key>/<n>`). They keep cookies and consent state across runs, which cuts down on CAPTCHAs.
+- Run headed in Xvfb (not headless). Use a realistic, stable viewport, locale and timezone that match the egress route's exit location. Don't randomise fingerprints on every run; stable and boring blends in better.
+- One page per profile at a time (`concurrency` ≤ number of profiles).
+- Add human-like pacing: random 0.5–2.5 s delays between UI actions, and keep the configured rate between searches.
+- Recycle the context after `Blocked`, after 3 consecutive failures, or every N runs (configurable).
+
+### 5.2 Selectors as data
+`selectors.yaml` holds all DOM knowledge, so fixing a broken engine usually means editing YAML, not code:
+
+```yaml
+version: 3                 # bump on any change
+verified_at: 2026-10-03
+upload:
+  open_button: 'button[aria-label="Search by image"]'
+  file_input: 'input[type=file]'
+results:
+  ready: '[data-testid="results"]'
+  item: '.result-card'
+  fields:
+    url: { sel: 'a', attr: 'href' }
+    title: { sel: '.title', text: true }
+    thumb: { sel: 'img', attr: 'src' }
+    site: { sel: '.source', text: true }
+challenge:                 # any match → ctx.needs_human()
+  - 'form#captcha'
+  - 'iframe[src*="recaptcha"]'
+  - 'text=/unusual traffic/i'
+consent:
+  - 'button:has-text("Accept all")'
+```
+(The selectors above are illustrative, not real values. Each engine's real selectors are discovered and recorded during implementation.)
+
+Prefer selectors based on role, text and stable attributes over generated class names. When an engine exposes structured data in the page (embedded JSON), parse that instead of the DOM.
+
+### 5.3 Standard flow for reverse-image engines
+1. Open the engine's start page; dismiss consent if `consent` matches.
+2. Upload the frame through `file_input.set_input_files()`. If upload isn't possible, fall back to a URL-based search only when the image is already public; never upload case images to third-party hosts just to get a URL.
+3. Wait for `results.ready` or `challenge`. On a challenge, call `ctx.needs_human()`, then re-check.
+4. Scroll and expand to collect up to `max_results` (default 50).
+5. Screenshot the results page, then `ctx.capture()` the screenshot and HTML.
+6. Parse into `RevImgHit` results and emit them through `ctx.result()`.
+
+### 5.4 The `RevImgHit` result (shared by all reverse-image engines)
+```python
+class RevImgHit(BaseModel):
+    engine: str                    # "google_lens" | "yandex" | "bing" | "tineye" | ...
+    frame_sha256: str              # which query image
+    rank: int                      # position in that engine's results (1-based)
+    page_url: HttpUrl
+    canonical_url: str             # filled by core normalisation
+    page_title: str | None
+    site_name: str | None
+    image_url: HttpUrl | None      # the matching image itself
+    thumb_url: HttpUrl | None
+    thumb_phash: str | None        # computed by fusion after fetching thumb (cached)
+    match_type: Literal["exact", "visually_similar", "entity", "unknown"]
+    first_seen: datetime | None    # e.g. TinEye crawl date
+    width: int | None; height: int | None
+    extra: dict = {}               # engine-specific (e.g. Lens "entity" labels, Yandex "sites" text)
+```
+
+Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups whose `thumb_phash` Hamming distance is ≤ 6. It then computes the MV-005 score. Engine-specific labels (e.g. Google Lens's "visual matches" entity guess, Yandex's text suggestions) are kept as **hints** on the fused result.
+
+## 6. Tool adapters (subprocess)
+- Call bundled CLI tools with `asyncio.create_subprocess_exec` (never `shell=True`) inside the worker container, with a timeout, and with the egress proxy passed through env (`HTTPS_PROXY`, `ALL_PROXY`).
+- Prefer machine-readable output (`maigret --json`, `exiftool -j -G -n`, `ffprobe -print_format json`).
+- Pin tool versions in the image, and record `tool_version` per run.
+- Maigret and Sherlock both run under `inv_username`; a thin orchestrator adapter merges their output by platform. Maigret's parsed profile fields take precedence.
+
+## 7. Collector adapters
+- Implement `async def stream(self, ctx, spec) -> AsyncIterator[Point]`. The collector process owns persistence and reconnects with exponential backoff (1 s → 60 s max) plus jitter.
+- They must handle subscription changes without restarting the process.
+- They report liveness (last message time) to Redis, and the health page alerts after 5 minutes of silence when AOIs are active.
+
+## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
+- `parse.py` unit tests on at least 2 fixtures (one normal, one edge or empty result).
+- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture.
+- A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand.
+
+## 9. Definition of done for a new adapter
+- [ ] Directory, `adapter.toml`, input/result models, typed errors
+- [ ] Rate limit and egress default set to match [11-data-sources.md](11-data-sources.md)
+- [ ] Evidence captured for every result-bearing response
+- [ ] Entities emitted with correct FtM/Hd schemata and confidence
+- [ ] Offline tests pass; live canary passes once, run manually
+- [ ] Listed in `11-data-sources.md`, with the requirement ID referenced in the PR

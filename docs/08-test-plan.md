@@ -1,0 +1,88 @@
+# 08 — Test Plan
+
+Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct without a human checking every change. A task is not done until the relevant tests below exist and pass.
+
+## 1. Test layers
+
+| Layer | Tooling | Runs | Scope |
+|-------|---------|------|-------|
+| Static | ruff, pyright (strict on `core`, `graph`, `evidence`, `fusion`), import-linter, eslint, tsc, gitleaks | pre-commit + CI | Style, types, module boundaries, secrets |
+| Unit | pytest, vitest | CI | Pure logic: normalisation, parse.py, fusion scoring, phash grouping, hash chain, rate limiter |
+| Contract (adapter) | pytest + fixtures (respx for HTTP; local static server + Playwright for browser fixtures) | CI | Each adapter against recorded responses / saved pages |
+| Integration | pytest + docker compose test profile (Postgres/Timescale/PostGIS, Redis) | CI | Job lifecycle, evidence capture, statement writes, entity resolution, SSE |
+| End-to-end | Playwright Test against the full stack, with all adapters stubbed by fixture servers | CI (nightly + PR label `e2e`) | Key user flows through the UI |
+| Live canary | pytest `-m live` against the real sources | Nightly cron on the host + on demand; **never in CI** | Detects engine/DOM/API breakage |
+| AI evaluation | `scripts/ai_eval.py` | When prompts/models change; nightly | Extraction precision/recall on a fixed corpus |
+
+## 2. Rules for agents
+
+1. **Every bug fix adds a regression test** that fails before the fix.
+2. **Every adapter** needs offline parse tests (≥2 fixtures), a contract test, and a live canary ([04 §8](04-adapter-spec.md)).
+3. **Name tests after requirement IDs** when they cover one: `test_mv004_groups_by_canonical_url`.
+4. **No network in CI.** Tests that need the network are marked `live`. A pytest plugin blocks sockets outside localhost in non-live runs.
+5. **Fixtures are real.** Record them from real responses with `scripts/record_fixture.py <adapter> <input>`. Strip secrets and personal tokens. Date fixtures in their filenames (`2026-10-03_results.html`).
+6. **Integration tests use real Postgres**, not SQLite. Extensions (PostGIS, Timescale) matter.
+
+## 3. Critical test cases (by area)
+
+### Core / jobs
+- CORE-004: job with 3 runs, 1 fails → status `partial`; the failed run carries its error class.
+- CORE-005: cancelling a running browser run stops it in ≤10 s; the context is cleaned up.
+- NFR-005: two concurrent jobs on the same `source_key` never exceed the bucket rate (assert timestamps).
+- NFR-003: an adapter that hangs is killed at its timeout; other runs complete.
+
+### Evidence
+- EVD-001: capturing the same bytes twice → one blob, two references if in two cases.
+- Hash checked before rename: corrupting a temp file mid-write → capture fails, no row is written.
+- Audit chain: tampering with one `audit_log` row (as superuser, in the test) → verification reports the exact break.
+- EVD-005: deleting a blob file on disk → the integrity job raises a critical alert.
+- Export: `verify_export.py` passes on a fresh export and fails after any byte change.
+
+### Graph
+- Normalisation table ([03 §3](03-data-model.md)): a parametrised test per row, including IDNA domains, tracking-param URLs, and E.164 phones.
+- GRAPH-003: two adapters emit the same email → one entity, statements from both, with provenance intact.
+- GRAPH-004: merge then undo restores the exact previous state (statement counts, edges).
+- AI-001: `proposed` statements don't appear in the graph endpoint until accepted.
+
+### Media / fusion
+- MV-002: a 60 s test video with 3 known scene cuts → frames include each scene; near-identical frames are dropped (phash ≤ 6).
+- MV-004/005: golden fusion set, a JSON of hits from 4 engines × 3 frames with known overlaps → expected groups and ranking order. The **golden set is versioned**, and scoring changes must update it deliberately.
+- MV-007: metadata of a fixture JPEG with GPS → GPS shown; a fixture video with creation_time → parsed.
+
+### Browser adapters
+- Challenge detection: a fixture page containing the challenge selector → `needs_human` emitted; after the fixture switches to results, the run resumes.
+- Consent dismissal fixture.
+- Selector version bump: changing `selectors.yaml` without bumping `version` fails a lint test.
+
+### Geo
+- GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
+- GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
+- GEO-007: a synthetic track entering an AOI produces exactly one alert.
+
+### Security
+- Unauthenticated access to every non-public route → 401 (generated from the OpenAPI route list).
+- Secrets redaction: logging a settings object containing a SecretStr never prints its value.
+- An egress route that's down → adapters needing it fail closed (no direct connection attempted; asserted with a socket guard).
+
+## 4. End-to-end flows (Playwright Test)
+
+1. Log in with TOTP → create a case → upload a video → frames appear → select 3 → reverse search with stubbed engines → fused results show the expected top group → capture a page → evidence appears with its hash.
+2. Username sweep (stubbed Maigret JSON) → accounts in the graph → expand → run a pivot from an entity.
+3. A CAPTCHA handoff flow with a stub engine: `needs_human` banner → resume → results.
+4. Export the case → download the ZIP → `verify_export.py` passes.
+
+## 5. Live canaries
+
+- One canary per adapter, with a stable, well-known input. Example: reverse image search of a famous public-domain photo expects ≥1 result from a known domain (e.g. wikimedia.org); `ti_crtsh` for `example.com` expects ≥1 certificate.
+- `scripts/run_canaries.py` runs them all and writes results to the adapter health table (CORE-012). It alerts on two consecutive failures.
+- A failing canary is the trigger for the "broken adapter" runbook procedure ([10 §5](10-runbook.md)).
+
+## 6. AI evaluation (AI-007)
+
+- Corpus: `backend/tests/ai_eval/corpus/` with ~30 short documents (news articles, profile pages, a registry extract, a transcript) and the expected FtM entities and relations in `expected.jsonl`.
+- Metrics: entity precision/recall per schema, relation precision/recall, and **citation validity** (every proposed statement's cited span actually contains the value).
+- Thresholds before a prompt or model change can merge: precision ≥ 0.85, citation validity ≥ 0.95, and no drop of more than 0.05 on any metric versus the stored baseline.
+
+## 7. CI pipeline
+
+`lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. Coverage target: 80% lines on `core`, `evidence`, `graph`, `fusion`; adapters are covered by contract tests rather than a percentage.

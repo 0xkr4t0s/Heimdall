@@ -1,0 +1,102 @@
+# 11 — Data Source Catalogue
+
+Version 0.1 · checked 2026-10-03. This is the research-backed list of sources Heimdall integrates, with access method and limits. **Confidence:** ✅ confirmed on the official page or repo; ◐ from secondary sources or search snippets; ❓ unverified. Before building an adapter, re-check anything not marked ✅ and update this file with the date.
+
+Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
+
+## Reverse image search engines (browser adapters; [ADR-0002](adr/0002-browser-automation-for-search-engines.md))
+
+| Engine | Adapter | Access | Notes | Conf. |
+|--------|---------|--------|-------|-------|
+| Google Lens | `revimg_google_lens` | Web UI via browser | No official reverse-image API. Strict bot detection: start at 1 search / 20–30 s per profile. | ✅ no API |
+| Yandex Images | `revimg_yandex` | Web UI via browser | Required engine (owner decision). Strict CAPTCHA; same pacing as Google. | ✅ no API |
+| Bing Visual Search | `revimg_bing` | Web UI via browser | The Bing Search APIs, including Visual Search, were retired on 2025-08-11. The web UI is the only route. | ✅ |
+| TinEye | `revimg_tineye` | Web UI via browser | Gives a first-seen/crawl date, which is useful for provenance. The paid API's current price is unknown (only 2015 pricing was found). | ◐ |
+| Baidu, Sogou | `revimg_baidu`, `revimg_sogou` | Web UI | Should-have; good for Chinese-language content. | ❓ |
+| Google Cloud Vision Web Detection | `revimg_gcv` (optional) | API key | First 1,000 units/month free, then $3.50 / 1,000. An optional extra signal. | ✅ |
+
+## Media tooling (bundled, self-hosted)
+
+| Tool | Use | Status / licence | Conf. |
+|------|-----|------------------|-------|
+| InVID-WeVerify plugin (AFP-Medialab/verification-plugin) | Reference for features (keyframes, magnifier, forensic filters); some back-end services may be reusable | Active; v0.93 on 2026-07-28; last commit 2026-10-02; MIT | ✅ |
+| ffmpeg / ffprobe, PySceneDetect | Keyframes, probing | Mature | ✅ |
+| ExifTool | Metadata | Mature | ✅ |
+| yt-dlp | Video download | Very active; update often | ✅ |
+| imagehash | Perceptual hashing (pHash/dHash) | Mature | ✅ |
+| Tesseract | OCR | Mature | ✅ |
+| Whisper-family (faster-whisper / whisper.cpp) | Transcription, local | Mature | ✅ |
+| Google Fact Check Tools API | Claim search (MV-010) | Free with an API key | ❓ quota |
+
+## Threat intel
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| crt.sh | `ti_crtsh` | Free JSON endpoint (`?output=json`); slow and flaky, so cache aggressively and retry with backoff | ◐ |
+| RDAP (via IANA bootstrap) | `ti_rdap` | Free | ✅ |
+| DNS | `ti_dns` | dnspython through the egress route | ✅ |
+| Passive DNS (SecurityTrails, DNSDB, Mnemonic, CIRCL) | `ti_pdns_*` | Key-gated; free tiers vary. CIRCL needs a request. Re-check before building. | ❓ |
+| Shodan / Censys | `ti_shodan`, `ti_censys` | Key-gated | ❓ |
+| Have I Been Pwned | `ti_hibp` | Paid API key | ◐ |
+| Ahmia (Tor search) | `ti_ahmia` | Free; through Tor | ◐ |
+| urlscan.io | `ti_urlscan` | Free search API with a key; use private submissions only | ❓ limits |
+| SpiderFoot | (reference/vendored modules) | **Effectively unmaintained:** last release v4.0 (2022-04-07), last commit on the default branch 2023-11-05. MIT. A fork, "Mirage" (poppopjmp/spiderfoot), exists but hasn't been evaluated. | ✅ |
+
+## Investigations
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| Maigret | `inv_username` (primary) | Active; v0.6.6 (2026-09-18); MIT; ~5,900 sites; recursive search; profile parsing; JSON/HTML/PDF/XMind/CSV output | ✅ |
+| Sherlock | `inv_username` (secondary) | Active; v0.16.2 (2026-09-08); MIT | ✅ |
+| holehe | `inv_holehe` | Open source; maintenance status ❓ | ❓ |
+| UK Companies House | `inv_companies_house` | Free account plus API key; **600 requests / 5 min**; HTTP 429 when exceeded; meant for live lookups, not bulk | ✅ limit, ◐ free |
+| GLEIF | `inv_gleif` | Public API (api.gleif.org); price and limits not confirmed (believed free, no key) | ❓ |
+| OpenCorporates | `inv_opencorporates` | Paid: Essentials £2,250/yr (500 calls/month, 200/day); Starter £6,600/yr; Basic £12,000/yr. Free public-benefit access may exist by application (sources conflict). Key-gated, off by default. | ◐ |
+| OpenSanctions | `inv_opensanctions_match` | Bulk FtM datasets downloadable; the paid hosted API is ~€0.10/query. Heimdall uses the bulk download plus local matching. | ✅ |
+
+## Geospatial
+
+### Flights (ADS-B)
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| adsb.lol | `geo_adsblol` (primary) | Free API, same request format as the ADS-B Exchange API; free historical data downloads; rate limit varies with load; may require an API key from feeding in future | ◐ |
+| airplanes.live | `geo_airplaneslive` (fallback) | Free, no key; **1 request/s**; no SLA | ◐ |
+| adsb.fi | `geo_adsbfi` (fallback) | Free, no key, `opendata.adsb.fi/api`; **1 request/s** public; attribution requested | ✅ |
+| OpenSky Network | `geo_opensky` (history) | OAuth2 client credentials. Anonymous 400 credits/day; registered **4,000 credits/day**, 5 s resolution; tracks limited to the last 30 days; state vectors cost 1–4 credits depending on bbox | ✅ |
+| ADS-B Exchange | `geo_adsbx` (optional) | RapidAPI "Community API" ~$10/month for 10k requests | ◐ |
+
+### Ships (AIS)
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| aisstream.io | `geo_aisstream` (primary) | Free WebSocket `wss://stream.aisstream.io/v0/stream`; API key; server-side only (no browser connections); **3 connections** per account/IP; subscription must be sent within 3 s; bounding boxes required; ≤200 MMSI filter; ≤1 subscription update/s; no SLA, no replay | ✅ |
+| AISHub | — | Only for contributors: you must feed your own AIS receiver (≥10 vessels, ≥90% uptime). Possible later if the owner runs a receiver. | ✅ |
+| Global Fishing Watch | `geo_gfw` (optional) | Free token; 50,000 requests/day, 1.5M/month; HTTP 429 when exceeded, with 24 h / 30-day blocks; fishing-vessel focus | ✅ |
+| MarineTraffic (Kpler), VesselFinder, Spire (now Kpler) | — | Sales-only / paid. Not planned. | ◐ |
+
+### Satellite imagery
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| Copernicus Data Space Ecosystem | `geo_cdse` | Free account. Sentinel-1/2 (~10 m). OData, STAC, S3, Sentinel Hub APIs, openEO. Monthly: 10,000 Sentinel Hub requests (300/min), 50,000 COG requests, 10,000 openEO units; downloads 12 TB / rolling 30 days, then 1 MB/s; 4 concurrent connections | ✅ |
+| Sentinel Hub on Planet Insights Platform | — | Paid (~€83/month Basic) | ◐ |
+| SkyFi | `geo_skyfi` (M6+, manual) | Pay per image, no minimums: optical from ~$15, SAR from ~$450. API existence unconfirmed. | ◐ |
+| Planet, UP42, Maxar/Vantor | — | Expensive or sales-only. Not planned. | ◐ |
+
+### Conflict events
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| GDELT | `geo_gdelt` | Free; raw files, DOC/GEO APIs, BigQuery. Rate limits ❓ | ◐ |
+| ACLED | `geo_acled` | Free myACLED account, but **a public email domain (e.g. Gmail) gets only the Open tier**; API access may need a request. Bans scraping, so use the API or exports. Check what your account gets before building. | ◐ |
+
+## Graph and interop references
+
+| Project | Relevance | Status | Conf. |
+|---------|-----------|--------|-------|
+| FollowTheMoney | Entity schema ([ADR-0005](adr/0005-followthemoney-entity-schema.md)) | Active | ✅ |
+| OpenAleph (DARC) | FtM-based investigation platform; an interop target | Active soft fork of Aleph; open source (licence ❓) | ◐ |
+| Aleph (OCCRP) | — | Open-source maintenance ended after Dec 2025; OCCRP moved to Aleph Pro | ◐ |
+| OpenCTI | Possible threat-intel export target | Community Edition Apache-2.0; active | ◐ |
+| Gephi | Offline analysis of graph exports | 0.11.2 (2026-05-09) | ◐ |

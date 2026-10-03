@@ -1,0 +1,156 @@
+# 01 — Software Requirements Specification
+
+Version 0.1 · 2026-10-03
+
+Each requirement has an ID, a MoSCoW priority (**M**/**S**/**C**/**W**), a target milestone (see [09-roadmap.md](09-roadmap.md)), and a status. Statements use "shall" and are written to be testable. Acceptance criteria refine the statement. Where none are given, the statement itself is the test.
+
+Terms: **case**, an investigation container. **Job**, one run of one or more adapters. **Adapter**, a wrapper around one source or tool. **Entity**, a node in the graph. **Evidence item**, an immutable captured artifact. See [03-data-model.md](03-data-model.md).
+
+---
+
+## CORE — Cases, jobs, platform
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | planned |
+| CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | planned |
+| CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | planned |
+| CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | planned |
+| CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | planned |
+| CORE-006 | M | M0 | The system shall keep an append-only audit log of every operator action and every adapter run (who/what, when, inputs, outputs referenced by ID, tool version). See [05-evidence-spec.md](05-evidence-spec.md). | planned |
+| CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | planned |
+| CORE-008 | S | M6 | The system shall support **monitors**: saved queries re-run on a schedule (e.g. new certificates for a domain keyword, an aircraft entering an area). New results raise alerts. | planned |
+| CORE-009 | S | M6 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
+| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | planned |
+| CORE-011 | S | M6 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
+| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | planned |
+
+## EVD — Evidence & chain of custody
+
+Details are in [05-evidence-spec.md](05-evidence-spec.md).
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| EVD-001 | M | M0 | Every captured artifact (upload, screenshot, page capture, downloaded media, API response) shall be stored as an immutable evidence item, addressed by its SHA-256 hash computed at capture time. | planned |
+| EVD-002 | M | M0 | Each evidence item shall record: SHA-256, size, MIME type, capture timestamp (UTC), source URL or upload origin, capturing adapter and version, job ID, and case ID. | planned |
+| EVD-003 | M | M1 | Web page capture: given a URL, the system shall save a full-page screenshot (PNG), the rendered HTML, a WARC (or MHTML if WARC fails), and the HTTP response headers, as linked evidence items. | planned |
+| EVD-004 | S | M1 | Web page capture shall optionally submit the URL to the Internet Archive (Save Page Now) and archive.today, and record the resulting archive URLs and times. | planned |
+| EVD-005 | M | M0 | The system shall verify the integrity of stored evidence on demand and on a weekly schedule by re-hashing files. Mismatches raise a critical alert. | planned |
+| EVD-006 | C | M6 | The system shall optionally obtain RFC 3161 trusted timestamps for evidence hashes from a configured TSA. | planned |
+| EVD-007 | M | M0 | Evidence items shall never be modified or deleted by adapters. Deletion is operator-only, logged in the audit log, and leaves a tombstone record holding the hash. | planned |
+| EVD-008 | S | M1 | Derived artifacts (keyframes, crops, thumbnails, OCR text) shall be evidence items that link to their parent through `derived_from` and record the transformation and its parameters. | planned |
+
+## GRAPH — Unified entity graph
+
+Details are in [03-data-model.md](03-data-model.md).
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | planned |
+| GRAPH-002 | M | M2 | Every property value shall be stored as a *statement* with provenance: adapter, job, evidence item (if any), observed time, and confidence. | planned |
+| GRAPH-003 | M | M2 | The system shall detect duplicate entities (same strong identifier, e.g. email, domain, IMO, ICAO hex, LEI, or the same username+platform) and merge them automatically. Weaker matches shall be offered to the operator as merge suggestions. | planned |
+| GRAPH-004 | M | M2 | The operator shall be able to manually merge and split entities. Merges keep all statements, can be undone, and are logged. | planned |
+| GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | planned |
+| GRAPH-006 | S | M2 | The system shall flag when an entity in one case matches an entity in another case, and show the link. | planned |
+| GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | planned |
+| GRAPH-008 | S | M6 | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | planned |
+
+## MV — Media verification
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| MV-001 | M | M1 | **Multi-engine reverse video search.** Given a video file or URL, the system shall extract keyframes, let the operator pick or crop frames, submit each chosen frame to every enabled reverse-image engine, and present one merged result set. | planned |
+| MV-002 | M | M1 | Keyframe extraction shall combine scene-change detection with a fixed-interval fallback (default every 2 s, configurable). It shall drop near-duplicate frames by perceptual hash (default Hamming distance ≤ 6), and record each frame's timestamp in the source. | planned |
+| MV-003 | M | M1 | Supported engines at M1: Google Lens, Yandex Images, Bing Visual Search (web UI), TinEye (web UI). Should-have: Baidu, Sogou. Engines are adapters and can be switched on or off independently. | planned |
+| MV-004 | M | M1 | **Result fusion.** Results shall be normalised and grouped by canonical page URL and by perceptual hash of the result image. Each group shall show: engines that found it, frames that matched, earliest known date (e.g. TinEye first-seen, page publish date when parseable), page title, domain, and thumbnail. | planned |
+| MV-005 | M | M1 | Fused results shall be ranked by a documented score (default: `2·engines_count + frames_count + exact_match_bonus`, tunable in config). The UI shall show the score breakdown. | planned |
+| MV-006 | M | M1 | Reverse image search shall also accept a single image (upload, URL, or paste) through the same pipeline. | planned |
+| MV-007 | M | M1 | Metadata extraction: for images and videos, the system shall extract and display all metadata (ExifTool for images, ffprobe and ExifTool for video), highlighting GPS, device, software, and created/modified timestamps. | planned |
+| MV-008 | M | M1 | Video download: given a URL from a supported platform, the system shall download the best available video using yt-dlp and store it as evidence with the platform metadata (uploader, upload date, title, description). | planned |
+| MV-009 | S | M1 | Each result group shall offer "capture page" (EVD-003) and "add to graph" actions. | planned |
+| MV-010 | S | M6 | Fact-check lookup: the system shall search claim text and image context against the Google Fact Check Tools API (claim search) and show matching published fact checks. | planned |
+| MV-011 | S | M6 | Forensic checks for images: Error Level Analysis, noise analysis, clone detection, JPEG quantisation and ghost analysis, shown as overlay images. The result is advisory only. | planned |
+| MV-012 | S | M6 | Chronolocation helper: given a location (lat/lon), a date range, and a measured shadow direction or object-to-shadow ratio, the system shall compute candidate times from the sun's position (e.g. a SunCalc-equivalent algorithm) and plot the sun's azimuth on a map. | planned |
+| MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | planned |
+| MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | planned |
+| MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
+| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | planned |
+
+## TI — Threat intel / cyber
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| TI-001 | M | M4 | **Infrastructure pivot.** Given a domain, the system shall gather: DNS records, RDAP/WHOIS, certificate-transparency entries (crt.sh), subdomains from CT, passive-DNS history (configured providers), resolved IPs, and IP enrichment (ASN, geolocation, hosting provider). The results are merged into the graph. | planned |
+| TI-002 | M | M4 | Given an IP address, the system shall gather reverse DNS, ASN/owner, passive-DNS domains (if a provider is configured), and optional Shodan/Censys host data (only if an API key is configured). | planned |
+| TI-003 | M | M4 | Given an email address, the system shall query configured breach sources (Have I Been Pwned if a key is configured) and list breaches as entities linked to the email. | planned |
+| TI-004 | S | M4 | Dark web search: the system shall query Ahmia (and other configured onion search engines) over Tor and return results with onion URLs. It shall optionally capture pages through the Tor browser profile (EVD-003). | planned |
+| TI-005 | S | M4 | urlscan.io lookup for domains/URLs (public search API), merged into the graph. | planned |
+| TI-006 | S | M6 | Monitors: new CT certificates matching a keyword or domain pattern, and DNS changes for watched domains (CORE-008). | planned |
+| TI-007 | C | M4 | Reuse SpiderFoot modules where convenient, by vendoring them behind the adapter contract, without depending on the upstream release cadence ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)). | planned |
+
+## INV — Investigations
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| INV-001 | M | M3 | **Username enumeration.** Given a username, the system shall run Maigret (primary) and Sherlock (secondary), merge their hits by platform, and create `UserAccount` entities with profile URL, plus extracted fields (name, location, links, avatar) where Maigret parses them. | planned |
+| INV-002 | M | M3 | Username enumeration shall support Maigret's recursive mode (follow newly discovered usernames/IDs) with a configurable depth (default 1, max 3). | planned |
+| INV-003 | S | M3 | Avatars found by username enumeration shall be captured as evidence and perceptually hashed, so that accounts sharing an avatar are linked. | planned |
+| INV-004 | S | M3 | Email pivot: check which services an email is registered on using open-source tools (e.g. holehe), plus Gravatar lookup. | planned |
+| INV-005 | M | M3 | **Company lookup.** Given a company name or number, the system shall query UK Companies House and GLEIF, plus OpenCorporates if a key is configured. It merges companies, officers, addresses and ownership into the graph as FtM `Company`, `Person`, `Directorship` and `Ownership` entities. | planned |
+| INV-006 | M | M3 | Sanctions and PEP screening: the system shall match people and companies against a locally loaded OpenSanctions dataset (bulk FtM download, refreshed on a schedule) and show matches with scores. | planned |
+| INV-007 | S | M3 | Social profile capture: given a profile URL, the system shall capture it through the browser worker (EVD-003) and extract visible profile fields into the graph, using the per-platform extractors that are available. | planned |
+| INV-008 | C | M6+ | Face comparison (1:1): given two or more operator-supplied face images, the system shall compute face embeddings locally (e.g. InsightFace) and report similarity. There is no index of scraped faces and no 1:N search against the web. | planned |
+| INV-009 | S | M3 | Phone pivot: parse and normalise phone numbers (libphonenumber), and show country, carrier type and format variants for searching. | planned |
+
+## GEO — Geospatial
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| GEO-001 | M | M5 | **Flight collector.** The system shall continuously collect ADS-B positions for operator-defined areas of interest (AOIs) and watched aircraft (ICAO hex, registration, callsign) from adsb.lol (primary), with airplanes.live and adsb.fi as fallbacks, within each source's rate limit. Positions are stored as a time series. | planned |
+| GEO-002 | M | M5 | **Ship collector.** The system shall keep a persistent aisstream.io WebSocket subscription for AOIs and watched vessels (MMSI, up to 200), store positions and static vessel data, and reconnect automatically with backoff. | planned |
+| GEO-003 | M | M5 | Unified map: the UI shall show aircraft and vessel tracks, conflict events, entities with coordinates, and evidence with GPS on one map with a time slider (MapLibre GL). | planned |
+| GEO-004 | M | M5 | Satellite imagery: for an AOI and date range, the system shall search the Copernicus Data Space STAC catalogue for Sentinel-2 (optical) and Sentinel-1 (radar) scenes, filter by cloud cover, and render chosen scenes through Sentinel Hub (Copernicus quota). | planned |
+| GEO-005 | S | M5 | Before/after compare: a swipe/split view of two satellite scenes of the same AOI. Saved comparisons are stored as evidence. | planned |
+| GEO-006 | S | M5 | Conflict events: GDELT events (and ACLED, if the operator's account allows API access) for an AOI and date range, shown as a map layer and listable as entities. | planned |
+| GEO-007 | S | M6 | AOI alerts: alert when a watched aircraft or vessel enters or leaves an AOI, when AIS goes dark for longer than a threshold, or when an untracked aircraft loiters in an AOI. | planned |
+| GEO-008 | S | M5 | Historical flight lookups through OpenSky (registered account; 30-day track window) when the system's own collected data has no coverage. | planned |
+| GEO-009 | C | M6+ | Commercial high-resolution imagery ordering (e.g. SkyFi), as a manual, operator-confirmed action only. | planned |
+
+## AI — LLM assistance
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | planned |
+| AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | planned |
+| AI-003 | S | M2 | Case summary: the system shall generate a summary of a case's current findings, with citations, on demand. | planned |
+| AI-004 | S | M2 | Pivot suggestions: given the graph, the system shall suggest next investigative steps as adapter runs the operator can launch with one click. | planned |
+| AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | planned |
+| AI-006 | M | M2 | LLM provider abstraction: the default is the Anthropic Claude API, with an option for a local model (Ollama), selectable per case for sensitive material ([ADR-0010](adr/0010-llm-provider-abstraction.md)). | planned |
+| AI-007 | S | M2 | AI evaluation set: a fixed set of documents with expected entities, used to measure extraction precision and recall when prompts or models change (see [08-test-plan.md](08-test-plan.md)). | planned |
+
+## UI — User interface
+
+| ID | Pri | MS | Requirement | Status |
+|----|-----|----|-------------|--------|
+| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | planned |
+| UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | planned |
+| UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | planned |
+| UI-004 | S | M2 | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
+| UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | planned |
+
+## NFR — Non-functional
+
+| ID | Pri | Requirement | Status |
+|----|-----|-------------|--------|
+| NFR-001 | M | **Deployment:** the whole system runs with `docker compose up` on one machine (Linux or macOS host, ≥16 GB RAM recommended). | planned |
+| NFR-002 | M | **Single operator:** one local user account with password + TOTP. No multi-tenancy. All services bind to localhost or a private overlay network (e.g. Tailscale) only. | planned |
+| NFR-003 | M | **Isolation of failures:** a crash or hang in one adapter run shall not affect other runs. Each run has a timeout (default 120 s for API adapters, 300 s for browser adapters). | planned |
+| NFR-004 | M | **Performance:** a reverse image search of one image across 4 engines shall return first results in ≤ 30 s and finish in ≤ 3 min under normal conditions. Keyframe extraction for a 5-minute 1080p video shall finish in ≤ 60 s. | planned |
+| NFR-005 | M | **Rate-limit compliance:** every adapter shall enforce its source's documented rate limit centrally (token bucket). It shall never exceed it, even when several jobs run in parallel. | planned |
+| NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | planned |
+| NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | planned |
+| NFR-008 | M | **Secrets:** API keys and credentials live only in environment/secret files that are excluded from git. They are never logged and never sent to the LLM. | planned |
+| NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | planned |
+| NFR-010 | S | **Storage growth:** a position time-series retention policy (default: raw points 90 days, downsampled data kept indefinitely), configurable. | planned |
+| NFR-011 | M | **Maintainability:** each adapter is self-contained (code, config, selectors, fixtures, tests) in its own directory. Adding an adapter requires no change to core code beyond registration. | planned |
+| NFR-012 | M | **Reproducibility:** every adapter run records the adapter version, the underlying tool version (e.g. maigret 0.6.6), and the config hash. | planned |

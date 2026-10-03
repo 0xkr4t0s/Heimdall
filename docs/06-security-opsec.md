@@ -1,0 +1,74 @@
+# 06 — Security & OPSEC
+
+Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**: keep investigations from being traced back, keep collected data and credentials safe, and keep the platform from being reached by anyone else. Legal compliance is out of scope by owner decision.
+
+## 1. Threat model (summary)
+
+| Threat | Example | Primary controls |
+|--------|---------|------------------|
+| Attribution | A target sees lookups or visits coming from the operator's home IP or personal accounts | Egress routing (§2), isolated research profiles (§3), no personal accounts |
+| Tipping off | Archive submissions or urlscan *public* scans reveal interest in a target | Off-by-default "noisy" actions with per-case toggles (§4) |
+| Platform exposure | Heimdall UI or noVNC reachable from the internet or LAN | Localhost/Tailscale-only binding, auth + TOTP (§5) |
+| Data theft | A lost laptop or stolen disk exposes cases | Full-disk encryption, encrypted backups (§6) |
+| Secret leakage | API keys in git, logs or LLM prompts | Secret handling rules (§7) |
+| Malicious content | A downloaded file or visited page exploits a parser or the browser | Isolation of parsers and browser (§8) |
+| Supply chain | A compromised OSINT tool or package | Pinned versions, lockfiles, review on upgrade (§9) |
+
+## 2. Egress routing (NFR-009)
+
+- `core.egress` defines named routes in config:
+  ```
+  HEIMDALL_EGRESS__ROUTES='{"direct":{}, "vpn":{"proxy":"socks5://gluetun:1080"}, "tor":{"proxy":"socks5h://tor:9050"}}'
+  ```
+- Every adapter declares `default_route` in `adapter.toml`. The operator can override it per adapter and per case.
+- **Defaults:** `vpn` for all browser adapters and all lookups that touch target-related infrastructure (page capture, social capture, urlscan); `tor` for onion access (required, enforced); `direct` only for bulk, target-neutral data (OpenSanctions download, Copernicus, GDELT, ADS-B/AIS feeds).
+- A VPN container (e.g. gluetun) provides the `vpn` route. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
+- DNS goes through the route as well (`socks5h`). Browser contexts disable WebRTC IP leakage.
+- The egress route label, never the exit IP, is recorded on each run.
+
+## 3. Browser profiles and research accounts
+
+- Browser profiles are isolated per `source_key` and are **research-only**. They're never logged into the operator's personal accounts.
+- Logged-in collection (for platforms that need a login) uses dedicated research accounts ("sock puppets"). Their credentials are stored as secrets (§7), and each one is bound to its own profile and egress route.
+- Profiles match their egress exit locale (timezone, language) to avoid obvious inconsistencies.
+- The noVNC handoff view is bound to `127.0.0.1` and needs a one-time token that the API issues per session.
+
+## 4. Noisy actions
+
+These actions are visible to third parties and are **off by default**. They're switched on per case and shown with a 📣 icon in the UI:
+- Internet Archive / archive.today submission (EVD-004)
+- urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default.
+- Any adapter that sends requests directly to target-owned infrastructure (e.g. page capture of a target's site) shows an indicator, and runs through `vpn`.
+
+## 5. Platform access (NFR-002)
+
+- One operator account: Argon2id password hash plus TOTP (RFC 6238). Sessions use HTTP-only, SameSite=Strict cookies with a 12 h idle timeout.
+- `api` publishes only on `127.0.0.1:8080`. Remote access uses Tailscale (or an SSH tunnel). There's no public reverse proxy.
+- CSRF protection on state-changing requests. Strict CSP on the SPA (no inline scripts; `img-src` allows `blob:`, `data:` and the API origin. Third-party thumbnails are proxied through the API, never hot-linked, so viewing results doesn't leak to engines).
+- Failed logins are rate-limited and audited.
+
+## 6. Data at rest
+
+- The host must use full-disk encryption (FileVault / LUKS). Documented in the runbook as a precondition.
+- Backups are encrypted (restic or age) before leaving the host.
+- Postgres and Redis are reachable only on the internal Docker network, with no published ports.
+
+## 7. Secrets (NFR-008)
+
+- Secrets live in `deploy/.env` (git-ignored) or Docker secrets files. `deploy/.env.example` lists every key with an empty value.
+- Settings marked `SecretStr` are redacted by the structlog filter and never serialised into `run.input`, events, audit details or evidence.
+- **Never send secrets to the LLM.** The AI module builds prompts only from evidence text, entities and notes.
+- A pre-commit hook (gitleaks) blocks committed secrets.
+
+## 8. Handling hostile content
+
+- Media parsers (ExifTool, ffmpeg, Tesseract, yt-dlp) run in the `worker` container as a non-root user, with no access to the Docker socket and a read-only root filesystem except for scratch dirs.
+- The browser worker runs Chromium with its sandbox enabled, as non-root. Downloads are captured into evidence and never opened by the host.
+- Captured HTML is never rendered in the Heimdall UI origin. It's displayed as a screenshot, or in a sandboxed iframe (`sandbox=""`) served from a separate origin/port with CSP `default-src 'none'`.
+- Uploaded file size limits are configurable (default 4 GB for video, 100 MB otherwise).
+
+## 9. Supply chain
+
+- Pin Python deps with `uv.lock` and JS deps with `package-lock.json`. Bundled CLI tools (Maigret, Sherlock, yt-dlp, ExifTool) are pinned to versions in the Dockerfiles.
+- Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates; a script `scripts/update_tools.sh` bumps it, and it's verified by running the canaries.
+- SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).

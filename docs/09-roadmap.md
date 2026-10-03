@@ -1,0 +1,97 @@
+# 09 — Roadmap & Milestones
+
+Version 0.1 · 2026-10-03. Milestones run in order; each builds on the last. Inside a milestone, the **work packages (WPs)** are sized so one agent can complete each in one focused session. WPs without dependencies on each other can run in parallel (marked ∥).
+
+A milestone is done when every **M** requirement assigned to it is `done` in [01-requirements.md](01-requirements.md) and its exit criteria pass.
+
+---
+
+## M0 — Foundation
+
+Goal: a running, empty platform with cases, jobs, evidence and auth, so that every later feature is "just an adapter plus UI".
+
+| WP | Work | Reqs | Depends |
+|----|------|------|---------|
+| M0.1 | Repo scaffold per [02 §5](02-architecture.md): uv project, Vite app, ruff/pyright/eslint, pre-commit, import-linter contract, CI workflow | NFR-011 | — |
+| M0.2 | docker-compose (api, worker, browser-worker, collector stubs, postgres+timescale+postgis, redis, tor, optional VPN), `.env.example` | NFR-001 | M0.1 |
+| M0.3 | Config, structlog with redaction, error types, ULIDs, egress helper, Redis token-bucket rate limiter | NFR-005/006/008/009 | M0.1 |
+| M0.4 ∥ | DB models plus Alembic: `core`, `jobs`, `evidence`, audit-log hash chain and its trigger | CORE-006, EVD-002 | M0.2 |
+| M0.5 ∥ | BlobStore plus capture pipeline (hash-before-rename, dedup), integrity job, tombstone delete | EVD-001/005/007 | M0.4 |
+| M0.6 | Adapter base, registry, RunContext, arq workers, job orchestration, SSE events, cancellation, timeouts | CORE-003/004/005/012, NFR-003 | M0.3, M0.4 |
+| M0.7 ∥ | Auth (Argon2id + TOTP, sessions, CSRF) | NFR-002 | M0.4 |
+| M0.8 | Cases and notes API | CORE-001/002/010 | M0.4 |
+| M0.9 | UI shell: login, case list, case workspace tabs, job panel (live SSE), adapter health page, themes | UI-001/002/005 | M0.6–M0.8 |
+| M0.10 | An example adapter `demo_echo` plus its tests, as the reference implementation for agents | — | M0.6 |
+
+**Exit criteria:** `docker compose up` works on a clean machine; logging in, creating a case, uploading a file, and seeing it as evidence with a SHA-256 hash works; the `demo_echo` job streams progress to the UI; the integration and e2e smoke tests pass.
+
+## M1 — Flagship: multi-engine reverse video and image search
+
+| WP | Work | Reqs | Depends |
+|----|------|------|---------|
+| M1.1 | `media_ingest` (upload/URL, yt-dlp download with metadata) | MV-008 | M0 |
+| M1.2 ∥ | `media_keyframes` (PySceneDetect + interval, phash dedup, derived evidence) | MV-002, EVD-008 | M1.1 |
+| M1.3 ∥ | `media_metadata` (ExifTool/ffprobe) and `media_ocr` | MV-007, MV-016 | M1.1 |
+| M1.4 | Browser worker: profiles, Xvfb, noVNC, challenge/consent handling, `needs_human` plus resume | UI-003 | M0 |
+| M1.5 ∥ | `revimg_yandex` | MV-003 | M1.4 |
+| M1.6 ∥ | `revimg_google_lens` | MV-003 | M1.4 |
+| M1.7 ∥ | `revimg_bing` | MV-003 | M1.4 |
+| M1.8 ∥ | `revimg_tineye` | MV-003 | M1.4 |
+| M1.9 | Fusion: normalisation, thumbnail phash (via thumbnail proxy), grouping, scoring plus a golden test set | MV-004/005 | M1.5 |
+| M1.10 | `capture_page` (screenshot/HTML/WARC/headers/manifest) and archive submission | EVD-003/004 | M1.4 |
+| M1.11 | UI: video workspace (frame strip, select/crop), engine toggles, live per-engine results, fused results with score breakdown, capture/add-to-graph actions | MV-001/006/009 | M1.2, M1.9 |
+| M1.12 ∥ | Canaries for all M1 adapters plus `run_canaries.py` | 08 §5 | M1.5–M1.8 |
+
+**Exit criteria:** a 2-minute test video → frames in ≤60 s → 3 frames × 4 engines → fused results (meets NFR-004); a CAPTCHA on any engine can be solved through handoff; a captured result page has all bundle files and passes integrity checks.
+
+## M2 — Entity graph and AI
+
+| WP | Work | Reqs |
+|----|------|------|
+| M2.1 | FtM model plus `Hd*` extension YAML, normalisation library and tests | GRAPH-001 |
+| M2.2 | Statements store, `emit_entity`, edge view, neighbourhood queries | GRAPH-002 |
+| M2.3 | Entity resolution: strong-ID auto-merge, merge suggestions, manual merge/split/undo | GRAPH-003/004 |
+| M2.4 | Graph UI (Cytoscape): expand, filters, entity side panel with statements and provenance, pivots | GRAPH-005/007 |
+| M2.5 | Cross-case matching | GRAPH-006 |
+| M2.6 | LLM provider abstraction (Claude + Ollama), versioned prompts, per-case policy | AI-006 |
+| M2.7 | Entity extraction with citations → proposals UI | AI-001/002 |
+| M2.8 ∥ | Transcription (local Whisper-family) | AI-005 |
+| M2.9 ∥ | Global search (Postgres FTS over notes, OCR, transcripts, entities) | CORE-007 |
+| M2.10 | Case summary and pivot suggestions | AI-003/004 |
+| M2.11 | AI eval corpus plus harness | AI-007 |
+| M2.12 | Near-duplicate finder across evidence | MV-014 |
+| M2.13 | Retrofit M1: fused results and page captures promote to `HdWebResult`/`Page` entities | GRAPH-001 |
+
+**Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
+
+## M3 — Investigations
+
+`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
+Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed fields in the graph; company lookup → company, officers and ownership graph; sanctions matches shown.
+
+## M4 — Threat intel
+
+`ti_dns` · `ti_rdap` · `ti_crtsh` · passive-DNS adapters (key-gated; see [11](11-data-sources.md)) · `ti_ip_enrich` (ASN/geo) · `ti_shodan`/`ti_censys` (key-gated) · `ti_hibp` (key-gated) · `ti_ahmia` over Tor + Tor page capture · `ti_urlscan` (search; private submit).
+Reqs: TI-001…005, TI-007. **Exit:** the `domain_pivot` recipe produces a domain → certs → subdomains → IPs → ASN graph from free sources alone.
+
+## M5 — Geospatial
+
+Collector process · `geo_adsblol` / `geo_airplaneslive` / `geo_adsbfi` with fallback · `geo_aisstream` · OpenSky history · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.
+Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vessels appear within 2 min → tracks replay on the time slider → a Sentinel-2 scene for the AOI renders, and a before/after comparison is saved as evidence.
+
+## M6 — Monitoring, forensics, reporting
+
+Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · chronolocation · geolocation (Overpass) helper · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
+Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010…013, EVD-006, GRAPH-008.
+
+## M6+ — Later / could
+
+Deepfake detection (MV-015) · 1:1 face comparison (INV-008) · commercial imagery ordering (GEO-009) · Baidu/Sogou engines · more social extractors · an OpenAleph sync.
+
+---
+
+## Working agreement for agent tasks
+
+- Pick the lowest-numbered WP that isn't blocked. State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
+- One WP per PR. Each PR updates requirement statuses and any doc it affects.
+- If a WP turns out bigger than one session, split it in this file first, then build.

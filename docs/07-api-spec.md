@@ -1,0 +1,83 @@
+# 07 — API Conventions
+
+Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI document that FastAPI generates (`/api/openapi.json`). This doc defines the conventions every endpoint follows, plus the initial resource map. The frontend client in `frontend/src/api/` is **generated** from the OpenAPI document (`npm run gen:api`); never hand-write API calls.
+
+## 1. Conventions
+
+- Base path `/api`. JSON only (except uploads and file downloads). `snake_case` fields.
+- IDs: ULID strings; entities use FtM-style `hd-…` IDs; evidence is addressed by `sha256`.
+- Timestamps: RFC 3339 UTC (`2026-10-03T14:05:00Z`).
+- Pagination: cursor-based. `?limit=50&cursor=<opaque>` → `{ "items": [...], "next_cursor": "..." | null }`.
+- Filtering: explicit query params (`?schema=Person&source=inv_maigret`); no generic query language.
+- Errors (RFC 9457 problem details):
+  ```json
+  { "type": "https://heimdall.local/errors/invalid-input", "title": "Invalid input",
+    "status": 422, "detail": "frame_sha256 not found in case", "errors": [{"loc": ["frames", 0], "msg": "..."}] }
+  ```
+- Long-running work is **always** a job: the endpoint returns `202 Accepted` with `{ "job_id": ... }`, and progress comes over SSE.
+- Auth: session cookie (see [06](06-security-opsec.md)). All endpoints except `/api/auth/*` and `/api/health` need it.
+- Every state-changing endpoint writes an audit log entry.
+
+## 2. Resource map (initial)
+
+| Method & path | Purpose | Req |
+|---------------|---------|-----|
+| `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Session auth with TOTP | NFR-002 |
+| `GET /api/health` | Liveness and dependency status | NFR-006 |
+| `GET/POST /api/cases` · `GET/PATCH/DELETE /api/cases/{case_id}` | Cases | CORE-001 |
+| `GET/POST /api/cases/{case_id}/notes` · `PATCH/DELETE /api/notes/{id}` | Notes | CORE-010 |
+| `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health | CORE-012 |
+| `PATCH /api/adapters/{name}` | Enable/disable, egress override | CORE-012 |
+| `POST /api/cases/{case_id}/jobs` | Create a job: `{recipe?, adapters?, input}` | CORE-003 |
+| `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs | CORE-003 |
+| `POST /api/jobs/{job_id}/cancel` | Cancel | CORE-005 |
+| `GET /api/jobs/{job_id}/events` | **SSE** stream of run events | CORE-003 |
+| `GET /api/jobs/{job_id}/results?kind=` | Normalised run results | — |
+| `POST /api/runs/{run_id}/resume` | Resume after human handoff | UI-003 |
+| `GET /api/runs/{run_id}/handoff` | noVNC URL plus one-time token | UI-003 |
+| `POST /api/cases/{case_id}/evidence` (multipart) | Upload | EVD-001 |
+| `GET /api/cases/{case_id}/evidence` · `GET /api/evidence/{sha256}?case_id=` | List / metadata | EVD-002 |
+| `GET /api/evidence/{sha256}/content` | Stream the blob (`Content-Disposition: attachment` unless image/video) | — |
+| `POST /api/evidence/{sha256}/verify` | Integrity check | EVD-005 |
+| `DELETE /api/evidence/{sha256}?case_id=&reason=` | Tombstone delete | EVD-007 |
+| `POST /api/cases/{case_id}/captures` | Page capture `{url, archive: bool}` → job | EVD-003/004 |
+| `GET /api/cases/{case_id}/entities` · `GET /api/entities/{id}` | Entities (with statements and provenance) | GRAPH-002 |
+| `POST /api/cases/{case_id}/entities` · `PATCH /api/entities/{id}` | Operator-created entity or statements | GRAPH-002 |
+| `GET /api/cases/{case_id}/graph?root=&depth=&schema=&source=&since=` | Graph neighbourhood (nodes and edges) | GRAPH-005 |
+| `GET /api/entities/{id}/pivots` | Adapters applicable to this entity | GRAPH-007 |
+| `POST /api/entities/merge` · `POST /api/entities/{id}/split` · `POST /api/merges/{id}/undo` | Merging | GRAPH-004 |
+| `GET /api/cases/{case_id}/merge-suggestions` · `POST .../{id}/accept|reject` | Suggestions | GRAPH-003 |
+| `GET /api/cases/{case_id}/ai/proposals` · `POST /api/ai/proposals/{id}/accept|reject` | AI proposals | AI-001 |
+| `POST /api/cases/{case_id}/ai/summary` | Case summary → job | AI-003 |
+| `GET /api/fusion/{job_id}` | Fused reverse-search results | MV-004/005 |
+| `GET /api/thumbs?url=` | Thumbnail proxy (cached, egress-routed) | 06 §5 |
+| `GET/POST /api/aois` · `GET/POST /api/watches` | AOIs and watches | GEO-001/002 |
+| `GET /api/geo/tracks?kind=&id=&from=&to=` · `GET /api/geo/positions?bbox=&at=` | Track queries | GEO-003 |
+| `GET /api/geo/imagery/search?aoi=&from=&to=&max_cloud=` | STAC search | GEO-004 |
+| `GET/POST /api/monitors` · `GET /api/alerts` · `POST /api/alerts/{id}/seen` | Monitors and alerts | CORE-008/009 |
+| `GET /api/search?q=&case_id=` | Global search | CORE-007 |
+| `POST /api/cases/{case_id}/export` | Export → job → ZIP | CORE-011 |
+
+## 3. Recipes
+
+A recipe is a named, server-defined job template that wires several adapters and post-processing steps together. The UI should prefer recipes. Initial recipes:
+
+| Recipe | Steps |
+|--------|-------|
+| `reverse_video_search` | `media_ingest` → `media_keyframes` → *(operator selects frames)* → `revimg_*` × frames → fusion |
+| `reverse_image_search` | `revimg_*` → fusion |
+| `media_inspect` | `media_metadata` → `media_ocr` → (later) forensics |
+| `domain_pivot` | `ti_dns`, `ti_rdap`, `ti_crtsh`, `ti_pdns_*`, then IP enrichment of resolved IPs |
+| `username_sweep` | `inv_username` (Maigret + Sherlock) → avatar capture and phash |
+| `company_lookup` | `inv_companies_house`, `inv_gleif`, `inv_opencorporates`?, `inv_opensanctions_match` |
+| `page_capture` | `capture_page` (+ archive if enabled) |
+
+Recipes with an operator step (like frame selection) pause in a `waiting_for_input` sub-state that's reported over SSE.
+
+## 4. SSE event format
+
+```
+event: run_event
+data: {"job_id":"...","run_id":"...","adapter":"revimg_yandex","type":"result","ts":"...","payload":{...}}
+```
+Types: `job_status`, `run_status`, `progress`, `result`, `evidence`, `entity`, `needs_human`, `log`, `waiting_for_input`. Clients reconnect with `Last-Event-ID`, and the server replays events from `run_event`.
