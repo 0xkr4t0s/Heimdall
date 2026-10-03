@@ -114,12 +114,14 @@ heimdall/
 │   ├── components.json        # shadcn/ui config
 │   └── src/
 │       ├── index.css          # Tailwind + theme tokens (12-ui-design §3)
+│       ├── routes/            # file-based routes (TanStack Router); thin, import from features/
 │       ├── api/               # generated OpenAPI client
 │       ├── features/          # cases, graph, map, evidence, jobs, media, ...
 │       ├── components/
 │       │   ├── ui/            # shadcn/ui generated components (owned code)
 │       │   └── ...            # Heimdall components: StatusBadge, DataTable, AppShell
-│       └── lib/               # utils (cn), hooks
+│       ├── hooks/             # use-density, use-mobile, ...
+│       └── lib/               # utils (cn), preferences
 ├── deploy/
 │   ├── docker-compose.yml
 │   ├── docker-compose.dev.yml

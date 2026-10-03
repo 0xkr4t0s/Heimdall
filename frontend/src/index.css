@@ -1,0 +1,194 @@
+/* Theme tokens: source of truth is docs/12-ui-design.md §3. Change both together. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/instrument-sans/wdth.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* shadcn mappings */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Heimdall additions */
+  --color-text-secondary: var(--text-secondary);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-warning-border: var(--warning-border);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-destructive-border: var(--destructive-border);
+  --color-ai: var(--ai);
+  --color-ai-muted: var(--ai-muted);
+  --color-selection: var(--selection);
+  --color-media: var(--media);
+  --color-canvas: var(--canvas);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.969 0.003 247.9);
+  --foreground: oklch(0.24 0.023 251.4);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.492 0.187 264.8);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.929 0.007 247.9);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.979 0.003 264.5);
+  --muted-foreground: oklch(0.488 0.024 250.6);
+  --accent: oklch(0.943 0.02 267.3);
+  --accent-foreground: oklch(0.492 0.187 264.8);
+  --destructive: oklch(0.484 0.153 33.3);
+  --border: oklch(0.898 0.009 247.9);
+  --input: oklch(0.854 0.012 248);
+  --ring: oklch(0.492 0.187 264.8);
+  --chart-1: oklch(0.492 0.187 264.8);
+  --chart-2: oklch(0.648 0.138 64.8);
+  --chart-3: oklch(0.572 0.096 180.1);
+  --chart-4: oklch(0.538 0.181 296);
+  --chart-5: oklch(0.488 0.024 250.6);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --text-secondary: oklch(0.393 0.023 250.9);
+  --success: oklch(0.471 0.096 157.3);
+  --success-muted: oklch(0.951 0.019 157.9);
+  --warning: oklch(0.479 0.111 58.9);
+  --warning-foreground: oklch(1 0 0);
+  --warning-muted: oklch(0.972 0.023 75.9);
+  --warning-border: oklch(0.813 0.097 74.9);
+  --destructive-muted: oklch(0.952 0.02 37);
+  --destructive-border: oklch(0.784 0.079 35.7);
+  --ai: oklch(0.464 0.171 289.4);
+  --ai-muted: oklch(0.951 0.02 298.2);
+  --selection: oklch(0.967 0.013 266.7);
+  --media: oklch(0.305 0.024 251.1);
+  --canvas: oklch(0.991 0 0);
+}
+
+.dark {
+  --background: oklch(0.211 0.014 253.1);
+  --foreground: oklch(0.932 0.009 247.9);
+  --card: oklch(0.245 0.018 255.7);
+  --popover: oklch(0.245 0.018 255.7);
+  --primary: oklch(0.544 0.178 265.6);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.298 0.021 254.2);
+  --muted: oklch(0.224 0.014 253.1);
+  --muted-foreground: oklch(0.71 0.022 248.1);
+  --accent: oklch(0.288 0.05 265.9);
+  --accent-foreground: oklch(0.721 0.128 265.9);
+  --destructive: oklch(0.754 0.119 35.8);
+  --border: oklch(0.325 0.023 253.6);
+  --input: oklch(0.386 0.026 252.8);
+  --ring: oklch(0.721 0.128 265.9);
+  --chart-1: oklch(0.702 0.155 264.5);
+  --chart-2: oklch(0.763 0.14 60.6);
+  --chart-3: oklch(0.758 0.12 181.3);
+  --chart-4: oklch(0.742 0.171 307);
+  --chart-5: oklch(0.71 0.022 248.1);
+  --sidebar: oklch(0.245 0.018 255.7);
+
+  --text-secondary: oklch(0.797 0.018 248.1);
+  --success: oklch(0.771 0.117 157.4);
+  --success-muted: oklch(0.262 0.031 159);
+  --warning: oklch(0.818 0.116 74.1);
+  --warning-foreground: oklch(0.189 0.026 77.5);
+  --warning-muted: oklch(0.256 0.027 73.4);
+  --warning-border: oklch(0.479 0.081 71.2);
+  --destructive-muted: oklch(0.243 0.033 31.9);
+  --destructive-border: oklch(0.429 0.093 33.6);
+  --ai: oklch(0.771 0.113 294.7);
+  --ai-muted: oklch(0.258 0.046 292);
+  --selection: oklch(0.268 0.033 261.7);
+  --media: oklch(0.18 0.012 254.1);
+  --canvas: oklch(0.224 0.014 253.1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Density modes: docs/12-ui-design.md §5 */
+  [data-density="console"] {
+    font-size: 0.84375rem;
+    font-stretch: 87.5%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

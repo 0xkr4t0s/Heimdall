@@ -132,11 +132,11 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | planned |
+| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | in-progress |
 | UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | planned |
 | UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | planned |
 | UI-004 | S | M2 | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
-| UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | planned |
+| UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | in-progress |
 
 ## NFR — Non-functional
 
