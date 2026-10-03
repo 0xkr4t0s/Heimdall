@@ -1,0 +1,64 @@
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { http, HttpResponse } from "msw"
+import { describe, expect, it } from "vitest"
+
+import { api, makeEvidence, server } from "@/test/msw"
+import { renderApp } from "@/test/render-app"
+
+const CASE = "01K6CASE000000000000000001"
+
+describe("evidence (EVD-001/002/007)", () => {
+  it("uploads a file and shows its full SHA-256 and provenance", async () => {
+    const stored = makeEvidence()
+    let body = ""
+    let items: unknown[] = []
+    server.use(
+      http.get(api(`/cases/${CASE}/evidence`), () =>
+        HttpResponse.json({ items, next_cursor: null })
+      ),
+      http.post(api(`/cases/${CASE}/evidence`), async ({ request }) => {
+        // jsdom multipart bodies do not round-trip through formData(); check the raw part.
+        body = await request.text()
+        items = [stored]
+        return HttpResponse.json(stored, { status: 201 })
+      })
+    )
+    await renderApp(`/cases/${CASE}/evidence`)
+    await screen.findByText("No evidence yet")
+    const file = new File(["png bytes"], "frame.png", { type: "image/png" })
+    await userEvent.setup().upload(screen.getByLabelText("Upload files"), file)
+    const detail = await screen.findByLabelText("Selected evidence")
+    expect(within(detail).getByText(stored.sha256)).toBeInTheDocument()
+    expect(within(detail).getByText("upload")).toBeInTheDocument()
+    // jsdom Files lose their name crossing into undici's FormData, so check the part and type.
+    expect(body).toContain('form-data; name="file"')
+    expect(body).toContain("Content-Type: image/png")
+  })
+
+  it("deletes only with a written reason", async () => {
+    const item = makeEvidence()
+    let query = ""
+    server.use(
+      http.get(api(`/cases/${CASE}/evidence`), () =>
+        HttpResponse.json({ items: [item], next_cursor: null })
+      ),
+      http.delete(api("/evidence/:sha"), ({ request }) => {
+        query = new URL(request.url).search
+        return new HttpResponse(null, { status: 204 })
+      })
+    )
+    await renderApp(`/cases/${CASE}/evidence`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Delete file" }))
+    const dialog = await screen.findByRole("alertdialog")
+    const confirm = within(dialog).getByRole("button", { name: "Delete file" })
+    expect(confirm).toBeDisabled()
+    await user.type(within(dialog).getByLabelText("Reason"), "wrong upload")
+    await user.click(confirm)
+    await waitFor(() =>
+      expect(new URLSearchParams(query).get("reason")).toBe("wrong upload")
+    )
+    expect(new URLSearchParams(query).get("case_id")).toBe(CASE)
+  })
+})

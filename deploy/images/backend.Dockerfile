@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1
+# heimdall-backend: api, worker, collector. Built from the repo root:
+#   docker build -f deploy/images/backend.Dockerfile .
+# Media tools (ffmpeg, ExifTool, Tesseract, yt-dlp) are added and pinned with the M1 adapters.
+
+FROM node:24.21.0-slim AS web
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12.15-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libmagic1 tini \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /usr/local/bin/uv
+RUN useradd --create-home --uid 10001 heimdall
+WORKDIR /app
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY backend/ ./
+RUN uv sync --frozen --no-dev
+COPY --from=web /web/dist /app/web
+ENV PATH=/app/.venv/bin:$PATH \
+    HEIMDALL_WEB_DIST=/app/web \
+    HEIMDALL_EVIDENCE_DIR=/evidence
+RUN mkdir -p /evidence && chown heimdall:heimdall /evidence
+USER heimdall
+ENTRYPOINT ["tini", "--"]
+CMD ["heimdall", "api", "--host", "0.0.0.0", "--port", "8080"]

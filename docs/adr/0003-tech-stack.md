@@ -9,7 +9,7 @@ The stack must suit (a) the OSINT ecosystem, (b) AI coding agents, which do best
 ## Decision
 - **Backend:** Python 3.12+ with `uv`; FastAPI + Pydantic v2; SQLAlchemy 2 (async) + Alembic; structlog; httpx. Python because Maigret, Sherlock, SpiderFoot, yt-dlp, followthemoney, imagehash, PySceneDetect and most OSINT tools are Python.
 - **Browser automation:** Playwright for Python (async).
-- **Frontend:** TypeScript + React + Vite, TanStack Query/Router, Tailwind; Cytoscape.js for graphs; MapLibre GL JS + deck.gl for maps; an OpenAPI-generated client.
+- **Frontend:** TypeScript + React + Vite, TanStack Query/Router/Table, Tailwind v4 with shadcn/ui components ([ADR-0011](0011-shadcn-ui-component-layer.md)); Cytoscape.js for graphs; MapLibre GL JS + deck.gl for maps; an OpenAPI-generated client.
 - **Quality:** ruff, pyright, pytest, import-linter; eslint, tsc, vitest, Playwright Test.
 
 ## Alternatives considered

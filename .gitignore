@@ -1,0 +1,16 @@
+# Secrets (06 §7)
+deploy/.env
+*.env.local
+
+# Python
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local tooling
+.DS_Store
+.claude/launch.json

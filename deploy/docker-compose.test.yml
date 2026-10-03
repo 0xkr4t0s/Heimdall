@@ -1,0 +1,32 @@
+# Postgres + Redis for integration tests (08 §2.6). Data lives in tmpfs and is gone on `down`.
+#   docker compose -f deploy/docker-compose.test.yml up -d --wait
+name: heimdall-test
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg16.15-ts2.30.2
+    environment:
+      POSTGRES_PASSWORD: test-superuser
+      HEIMDALL_DB_OWNER_PASSWORD: test-owner
+      HEIMDALL_DB_APP_PASSWORD: test-app
+    volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /home/postgres/pgdata:uid=1000,gid=1000,mode=0700
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d heimdall -c 'select 1' >/dev/null"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4.11-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30

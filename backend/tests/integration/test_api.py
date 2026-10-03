@@ -1,0 +1,263 @@
+"""API tests through the real app (07, 06 §5, 08 §3 Security). Adapters run inline, no network."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import AsyncIterator
+from typing import Any
+
+import httpx
+import pyotp
+import pytest
+from fastapi import FastAPI
+from sqlalchemy import select
+
+from heimdall.adapters.registry import Registry
+from heimdall.api.app import create_app
+from heimdall.api.state import AppState
+from heimdall.audit.models import AuditLog
+from heimdall.auth.service import create_operator
+from heimdall.core.config import Settings
+from heimdall.core.db import Database
+from heimdall.jobs.runner import Deps
+from tests.integration.helpers import PNG, InlineEnqueuer
+
+PASSWORD = "correct horse battery staple"
+PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/login")}
+
+
+class Api:
+    def __init__(self, client: httpx.AsyncClient, totp_secret: str) -> None:
+        self.client = client
+        self.totp = pyotp.TOTP(totp_secret)
+        self.csrf = ""
+
+    async def login(self, code: str | None = None) -> httpx.Response:
+        r = await self.client.post(
+            "/api/auth/login",
+            json={"username": "operator", "password": PASSWORD, "totp": code or self.totp.now()},
+        )
+        if r.status_code == 200:
+            self.csrf = r.json()["csrf_token"]
+        return r
+
+    def h(self) -> dict[str, str]:
+        return {"X-CSRF-Token": self.csrf}
+
+    async def post(self, url: str, **kw: Any) -> httpx.Response:
+        return await self.client.post(url, headers=self.h(), **kw)
+
+    async def patch(self, url: str, **kw: Any) -> httpx.Response:
+        return await self.client.patch(url, headers=self.h(), **kw)
+
+    async def delete(self, url: str, **kw: Any) -> httpx.Response:
+        return await self.client.delete(url, headers=self.h(), **kw)
+
+
+@pytest.fixture
+async def app_and_secret(settings: Settings, db: Database, redis: Any) -> AsyncIterator[tuple[FastAPI, str]]:
+    async with db.session() as s, s.begin():
+        new = await create_operator(s, username="operator", password=PASSWORD)
+    enqueuer = InlineEnqueuer()
+    app = create_app(settings, registry=Registry.discover(environ={}), enqueuer=enqueuer)
+    async with app.router.lifespan_context(app):
+        state: AppState = app.state.heimdall
+        enqueuer.deps = Deps(state.db, state.redis, state.store, state.registry, settings, enqueuer)
+        yield app, new.totp_secret
+
+
+@pytest.fixture
+async def api(app_and_secret: tuple[FastAPI, str]) -> AsyncIterator[Api]:
+    app, secret = app_and_secret
+    transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 50000))
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        yield Api(client, secret)
+
+
+async def signed_in(api: Api) -> Api:
+    assert (await api.login()).status_code == 200
+    return api
+
+
+async def test_08_every_non_public_route_needs_sign_in(api: Api, app_and_secret: tuple[FastAPI, str]) -> None:
+    spec = (await api.client.get("/api/openapi.json")).json()
+    checked = 0
+    for path, ops in spec["paths"].items():
+        for method in ops:
+            if (method.upper(), path) in PUBLIC:
+                continue
+            url = path.replace("{", "").replace("}", "")  # placeholder values are fine: auth runs first
+            r = await api.client.request(method.upper(), url)
+            assert r.status_code == 401, (method, path, r.status_code)
+            assert r.headers["content-type"].startswith("application/problem+json")
+            checked += 1
+    assert checked >= 20
+
+
+async def test_health_is_public(api: Api) -> None:
+    r = await api.client.get("/api/health")
+    assert r.status_code == 200 and r.json()["database"] and r.json()["redis"]
+    assert "default-src 'self'" in r.headers["content-security-policy"]
+
+
+async def test_nfr002_login_sets_httponly_strict_session(api: Api, db: Database) -> None:
+    r = await api.login()
+    assert r.status_code == 200
+    cookies = r.headers.get_list("set-cookie")
+    session = next(c for c in cookies if c.startswith("heimdall_session="))
+    assert "HttpOnly" in session and "SameSite=strict" in session
+    me = await api.client.get("/api/auth/me")
+    assert me.json()["username"] == "operator"
+    async with db.session() as s:
+        actions = (await s.scalars(select(AuditLog.action).where(AuditLog.action.like("auth.%")))).all()
+    assert "auth.login" in actions
+
+
+async def test_nfr002_wrong_code_and_replayed_code_are_refused(api: Api) -> None:
+    assert (await api.login("000000" if api.totp.now() != "000000" else "111111")).status_code == 401
+    code = api.totp.now()
+    assert (await api.login(code)).status_code == 200
+    assert (await api.login(code)).status_code == 401  # same time step cannot be used twice
+
+
+async def test_nfr002_failed_logins_are_rate_limited_and_audited(api: Api, db: Database) -> None:
+    for _ in range(5):
+        r = await api.client.post(
+            "/api/auth/login", json={"username": "operator", "password": "nope", "totp": "123456"}
+        )
+        assert r.status_code == 401
+    assert (await api.login()).status_code == 429
+    async with db.session() as s:
+        failed = (await s.scalars(select(AuditLog).where(AuditLog.action == "auth.login_failed"))).all()
+    assert len(failed) >= 5 and all("password" not in json.dumps(f.details) for f in failed)
+
+
+async def test_06_csrf_header_required_for_changes(api: Api) -> None:
+    await signed_in(api)
+    r = await api.client.post("/api/cases", json={"title": "No header"})
+    assert r.status_code == 403
+    assert (await api.post("/api/cases", json={"title": "With header"})).status_code == 201
+
+
+async def test_core001_case_lifecycle_and_notes(api: Api) -> None:
+    await signed_in(api)
+    case = (
+        await api.post("/api/cases", json={"title": "Harbour fire", "tags": ["Media", "media", " "]})
+    ).json()
+    assert case["status"] == "open" and case["tags"] == ["media"]
+    cid = case["id"]
+    renamed = (await api.patch(f"/api/cases/{cid}", json={"title": "Grain terminal fire"})).json()
+    assert renamed["title"] == "Grain terminal fire"
+    note = (await api.post(f"/api/cases/{cid}/notes", json={"body_md": "# Berth 7"})).json()
+    assert (
+        await api.patch(f"/api/notes/{note['id']}", json={"body_md": "# Berth 7 signage"})
+    ).status_code == 200
+    notes = (await api.client.get(f"/api/cases/{cid}/notes")).json()["items"]
+    assert [n["body_md"] for n in notes] == ["# Berth 7 signage"]
+    archived = (await api.patch(f"/api/cases/{cid}", json={"status": "archived"})).json()
+    assert archived["status"] == "archived"
+    listed = (await api.client.get("/api/cases?status=archived")).json()["items"]
+    assert [c["id"] for c in listed] == [cid]
+    assert (await api.delete(f"/api/cases/{cid}")).status_code == 204
+    assert (await api.client.get(f"/api/cases/{cid}")).status_code == 404
+
+
+async def test_07_validation_errors_are_problem_details(api: Api) -> None:
+    await signed_in(api)
+    r = await api.post("/api/cases", json={"title": ""})
+    body = r.json()
+    assert (
+        r.status_code == 422 and body["title"] == "Invalid input" and body["errors"][0]["loc"][-1] == "title"
+    )
+
+
+async def test_evd001_upload_list_download_verify_delete(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Evidence"})).json()["id"]
+    up = await api.post(f"/api/cases/{cid}/evidence", files={"file": ("photo.jpg", PNG, "image/jpeg")})
+    assert up.status_code == 201
+    item = up.json()
+    assert item["mime"] == "image/png" and item["origin"] == "upload" and len(item["sha256"]) == 64
+    page = (await api.client.get(f"/api/cases/{cid}/evidence")).json()
+    assert [i["sha256"] for i in page["items"]] == [item["sha256"]] and page["next_cursor"] is None
+    content = await api.client.get(f"/api/evidence/{item['sha256']}/content")
+    assert content.content == PNG and "sandbox" in content.headers["content-security-policy"]
+    assert (await api.post(f"/api/evidence/{item['sha256']}/verify")).json()["ok"] is True
+    assert (await api.delete(f"/api/evidence/{item['sha256']}", params={"case_id": cid})).status_code == 422
+    gone = await api.delete(
+        f"/api/evidence/{item['sha256']}", params={"case_id": cid, "reason": "wrong file"}
+    )
+    assert gone.status_code == 204
+    assert (await api.client.get(f"/api/cases/{cid}/evidence")).json()["items"] == []
+    # A case that has held evidence cannot be hard-deleted.
+    assert (await api.delete(f"/api/cases/{cid}")).status_code == 409
+
+
+async def test_evidence_pagination(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Paging"})).json()["id"]
+    for i in range(3):
+        await api.post(
+            f"/api/cases/{cid}/evidence", files={"file": (f"{i}.txt", f"file {i}".encode(), "text/plain")}
+        )
+    first = (await api.client.get(f"/api/cases/{cid}/evidence", params={"limit": 2})).json()
+    second = (
+        await api.client.get(
+            f"/api/cases/{cid}/evidence", params={"limit": 2, "cursor": first["next_cursor"]}
+        )
+    ).json()
+    shas = [i["sha256"] for i in first["items"] + second["items"]]
+    assert len(first["items"]) == 2 and len(set(shas)) == 3 and second["next_cursor"] is None
+
+
+async def test_core003_job_over_api_with_sse_stream(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Job"})).json()["id"]
+    r = await api.post(
+        f"/api/cases/{cid}/jobs",
+        json={"adapters": ["demo_echo"], "input": {"message": "hi", "steps": 2, "delay_s": 0}},
+    )
+    assert r.status_code == 202
+    job_id = r.json()["job_id"]
+    events: list[dict[str, Any]] = []
+    async with api.client.stream("GET", f"/api/jobs/{job_id}/events") as stream:
+        async for line in stream.aiter_lines():
+            if line.startswith("data: "):
+                events.append(json.loads(line[6:]))
+    types = [e["type"] for e in events]
+    assert types[0] == "job_status" and events[-1]["payload"]["status"] == "succeeded"
+    assert types.count("result") == 2 and "evidence" in types
+    ids = [e["id"] for e in events]
+    assert ids == sorted(ids) and len(set(ids)) == len(ids)
+    # Reconnect with Last-Event-ID: only later events are replayed.
+    async with api.client.stream(
+        "GET", f"/api/jobs/{job_id}/events", headers={"Last-Event-ID": str(ids[-2])}
+    ) as stream:
+        replay = [json.loads(line[6:]) async for line in stream.aiter_lines() if line.startswith("data: ")]
+    assert [e["id"] for e in replay] == [ids[-1]]
+    job = (await api.client.get(f"/api/jobs/{job_id}")).json()
+    assert job["status"] == "succeeded" and job["runs"][0]["adapter_version"] == "1.0.0"
+    results = (await api.client.get(f"/api/jobs/{job_id}/results", params={"kind": "EchoResult"})).json()
+    assert [x["payload"]["step"] for x in results] == [1, 2]
+
+
+async def test_job_input_rejected_with_locations(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Bad job"})).json()["id"]
+    r = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["demo_echo"], "input": {"steps": 99}})
+    body = r.json()
+    assert r.status_code == 422 and ["input", "message"] in [e["loc"] for e in body["errors"]]
+
+
+async def test_core012_adapters_listed_and_can_be_turned_off(api: Api) -> None:
+    await signed_in(api)
+    listed = (await api.client.get("/api/adapters")).json()
+    demo = next(a for a in listed if a["name"] == "demo_echo")
+    assert demo["enabled"] and demo["egress_route"] == "direct"
+    off = (await api.patch("/api/adapters/demo_echo", json={"enabled": False})).json()
+    assert off["enabled"] is False and off["off_reason"] == "turned off"
+    cid = (await api.post("/api/cases", json={"title": "Off"})).json()["id"]
+    r = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["demo_echo"], "input": {"message": "x"}})
+    assert r.status_code == 409
+    bad = await api.patch("/api/adapters/demo_echo", json={"egress_route": "nowhere"})
+    assert bad.status_code == 422

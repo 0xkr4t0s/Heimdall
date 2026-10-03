@@ -1,0 +1,159 @@
+"""The adapter contract (04 §3). Adapters import from here, core and the evidence types only.
+
+`RunContext` is a Protocol: the job runner provides the real implementation, tests provide fakes.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import tomllib
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any, ClassVar, Literal, Protocol
+
+import httpx
+from pydantic import BaseModel, Field
+
+from heimdall.core.ratelimit import RateLimit
+from heimdall.evidence.types import EvidenceRef
+
+AdapterKind = Literal["api", "tool", "browser", "collector", "ai"]
+QUEUES: dict[str, str] = {
+    "api": "default",
+    "tool": "default",
+    "browser": "browser",
+    "ai": "ai",
+    "collector": "collector",
+}
+
+
+class RateLimitMeta(BaseModel):
+    rate: float = 1
+    per_seconds: float = 1
+    burst: int = 1
+    concurrency: int = 1
+
+    def limit(self) -> RateLimit:
+        return RateLimit(rate=self.rate, per_seconds=self.per_seconds, burst=self.burst)
+
+
+class TimeoutsMeta(BaseModel):
+    run_s: float = 120  # NFR-003 default for API adapters; browser adapters set 300
+
+
+class EgressMeta(BaseModel):
+    default_route: str = "vpn"
+
+
+class RetryMeta(BaseModel):
+    max_attempts: int = 1
+    on: list[str] = Field(default_factory=lambda: ["RateLimited", "SourceUnavailable", "Timeout"])
+
+
+class AdapterMeta(BaseModel):
+    """Loaded from the adapter's adapter.toml (04 §4)."""
+
+    name: str
+    version: str
+    kind: AdapterKind
+    title: str
+    inputs: list[str] = Field(default_factory=list)
+    outputs: list[str] = Field(default_factory=list)
+    source_key: str
+    enabled_by_default: bool = True
+    requires: list[str] = Field(default_factory=list)
+    queue: str | None = None  # override, e.g. "media" for heavy tool adapters
+    rate_limit: RateLimitMeta = RateLimitMeta()
+    timeouts: TimeoutsMeta = TimeoutsMeta()
+    egress: EgressMeta = EgressMeta()
+    retry: RetryMeta = RetryMeta()
+    config: dict[str, Any] = Field(default_factory=dict)  # defaults for HEIMDALL_ADAPTER__<NAME>__<KEY>
+
+    @property
+    def queue_name(self) -> str:
+        return self.queue or QUEUES[self.kind]
+
+
+def load_meta(package_file: str) -> AdapterMeta:
+    path = Path(package_file).with_name("adapter.toml")
+    with path.open("rb") as fh:
+        return AdapterMeta.model_validate(tomllib.load(fh))
+
+
+class Health(BaseModel):
+    ok: bool
+    detail: str | None = None
+
+
+class RunSummary(BaseModel):
+    message: str = ""
+    results: int = 0
+    evidence: int = 0
+    tool_version: str | None = None
+
+
+class RateGate(Protocol):
+    async def acquire(self) -> None: ...
+
+
+class BoundLog(Protocol):
+    def info(self, event: str, **kw: Any) -> Any: ...
+    def warning(self, event: str, **kw: Any) -> Any: ...
+    def error(self, event: str, **kw: Any) -> Any: ...
+
+
+class RunContext(Protocol):
+    @property
+    def run_id(self) -> str: ...
+    @property
+    def case_id(self) -> str: ...
+    @property
+    def job_id(self) -> str: ...
+    @property
+    def log(self) -> BoundLog: ...
+    @property
+    def rate(self) -> RateGate: ...
+    @property
+    def cancelled(self) -> asyncio.Event: ...
+    @property
+    def config(self) -> dict[str, Any]: ...
+
+    @property
+    def http(self) -> httpx.AsyncClient: ...
+
+    async def progress(self, pct: float, msg: str) -> None: ...
+    async def result(self, r: BaseModel) -> None: ...
+    async def capture(
+        self,
+        data: bytes | Path,
+        *,
+        mime: str | None = None,
+        source_url: str | None = None,
+        derived_from: str | None = None,
+        transform: dict[str, Any] | None = None,
+        origin: str | None = None,
+        original_name: str | None = None,
+    ) -> EvidenceRef: ...
+    async def emit_entity(
+        self,
+        schema: str,
+        props: dict[str, Any],
+        *,
+        evidence: EvidenceRef | None = None,
+        confidence: float | None = None,
+    ) -> str: ...
+    async def needs_human(self, reason: str, timeout_s: int = 600) -> None: ...
+
+
+class Adapter(ABC):
+    """Subclass per adapter. Set `meta`, `Input` and `Result`; implement `run`."""
+
+    meta: ClassVar[AdapterMeta]
+    Input: ClassVar[type[BaseModel]]
+    Result: ClassVar[type[BaseModel]]
+
+    @abstractmethod
+    async def run(self, ctx: RunContext, inp: Any) -> RunSummary: ...
+
+    async def healthcheck(self, ctx: RunContext) -> Health:
+        return Health(ok=True)

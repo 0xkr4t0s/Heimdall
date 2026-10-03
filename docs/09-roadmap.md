@@ -12,7 +12,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 | WP | Work | Reqs | Depends |
 |----|------|------|---------|
-| M0.1 | Repo scaffold per [02 §5](02-architecture.md): uv project, Vite app, ruff/pyright/eslint, pre-commit, import-linter contract, CI workflow | NFR-011 | — |
+| M0.1 | Repo scaffold per [02 §5](02-architecture.md): uv project, Vite app with shadcn/ui and the theme tokens from [12 §3](12-ui-design.md#3-tokens), ruff/pyright/eslint, pre-commit, import-linter contract, CI workflow | NFR-011 | — |
 | M0.2 | docker-compose (api, worker, browser-worker, collector stubs, postgres+timescale+postgis, redis, tor, optional VPN), `.env.example` | NFR-001 | M0.1 |
 | M0.3 | Config, structlog with redaction, error types, ULIDs, egress helper, Redis token-bucket rate limiter | NFR-005/006/008/009 | M0.1 |
 | M0.4 ∥ | DB models plus Alembic: `core`, `jobs`, `evidence`, audit-log hash chain and its trigger | CORE-006, EVD-002 | M0.2 |
@@ -20,7 +20,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M0.6 | Adapter base, registry, RunContext, arq workers, job orchestration, SSE events, cancellation, timeouts | CORE-003/004/005/012, NFR-003 | M0.3, M0.4 |
 | M0.7 ∥ | Auth (Argon2id + TOTP, sessions, CSRF) | NFR-002 | M0.4 |
 | M0.8 | Cases and notes API | CORE-001/002/010 | M0.4 |
-| M0.9 | UI shell: login, case list, case workspace tabs, job panel (live SSE), adapter health page, themes | UI-001/002/005 | M0.6–M0.8 |
+| M0.9 | UI shell per [12-ui-design.md](12-ui-design.md): login, case list, case workspace tabs, evidence list, job panel (live SSE), adapter health page, settings, light/dark themes | UI-001/002/005 | M0.6–M0.8 |
 | M0.10 | An example adapter `demo_echo` plus its tests, as the reference implementation for agents | — | M0.6 |
 
 **Exit criteria:** `docker compose up` works on a clean machine; logging in, creating a case, uploading a file, and seeing it as evidence with a SHA-256 hash works; the `demo_echo` job streams progress to the UI; the integration and e2e smoke tests pass.

@@ -1,0 +1,59 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "backend/**"
+      - "deploy/postgres/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: timescale/timescaledb-ha:pg16.15-ts2.30.2
+        env:
+          POSTGRES_PASSWORD: test-superuser
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7.4.11-alpine
+        ports: ["56379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
+    env:
+      HEIMDALL_TEST_REQUIRE_SERVICES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.0"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 postgresql-client
+      - name: Create Heimdall roles (as deploy/postgres/init does)
+        working-directory: deploy/postgres/init
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "55432"
+          PGPASSWORD: test-superuser
+          POSTGRES_USER: postgres
+          HEIMDALL_DB_OWNER_PASSWORD: test-owner
+          HEIMDALL_DB_APP_PASSWORD: test-app
+        run: ./01-heimdall.sh
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run lint-imports
+      - run: uv run alembic check
+        env:
+          HEIMDALL_DB__MIGRATION_URL: postgresql+asyncpg://heimdall:test-owner@127.0.0.1:55432/heimdall
+      - run: uv run pytest

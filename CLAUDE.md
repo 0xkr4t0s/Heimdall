@@ -4,7 +4,7 @@ Heimdall is a private, self-hosted OSINT platform for one operator, built by the
 
 ## Before you start a task
 1. Find the work package in `docs/09-roadmap.md` (lowest unblocked WP first) and its requirement IDs in `docs/01-requirements.md`.
-2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md`. Network, profiles or secrets: `docs/06-security-opsec.md`.
+2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md`. Network, profiles or secrets: `docs/06-security-opsec.md`. Frontend: `docs/12-ui-design.md` + ADR-0011 (shadcn/ui, theme tokens).
 3. Check `docs/adr/` before deviating from an existing pattern.
 
 ## Hard rules
@@ -23,6 +23,6 @@ Heimdall is a private, self-hosted OSINT platform for one operator, built by the
 - Commit or PR message references the WP and requirement IDs, e.g. `M1.5 revimg_yandex (MV-003)`.
 
 ## Commands (once scaffolded)
-- Backend: `cd backend && uv run pytest`, `uv run ruff check .`, `uv run pyright`
+- Backend: `cd backend && uv run pytest` (integration tests need `docker compose -f deploy/docker-compose.test.yml up -d --wait`), `uv run ruff check .`, `uv run pyright`, `uv run lint-imports`
 - Frontend: `cd frontend && npm test`, `npm run lint`, `npm run gen:api`
 - Stack: `docker compose -f deploy/docker-compose.yml up -d`

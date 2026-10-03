@@ -73,7 +73,8 @@ flowchart TB
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
 | Media | ffmpeg/ffprobe, PySceneDetect, ExifTool, yt-dlp, `imagehash`, Tesseract | 0003 |
 | LLM | Provider abstraction: Anthropic Claude API (default), Ollama (local) | [0010](adr/0010-llm-provider-abstraction.md) |
-| Frontend | TypeScript, React, Vite, TanStack Query/Router, Tailwind | 0003 |
+| Frontend | TypeScript, React, Vite, TanStack Query/Router/Table, Tailwind v4 | 0003 |
+| UI components | shadcn/ui (Base UI primitives), lucide icons, bundled Fontsource fonts; design in [12](12-ui-design.md) | [0011](adr/0011-shadcn-ui-component-layer.md) |
 | Graph view | Cytoscape.js (switch to Sigma.js if cases exceed ~5k visible nodes) | 0003 |
 | Map | MapLibre GL JS + deck.gl (tracks, heatmaps) | 0003 |
 | Lint / types / tests | ruff, pyright, pytest; eslint, tsc, vitest, Playwright Test | [08](08-test-plan.md) |
@@ -110,10 +111,18 @@ heimdall/
 │   └── tests/
 ├── frontend/
 │   ├── package.json
+│   ├── components.json        # shadcn/ui config
+│   ├── e2e/                   # Playwright Test against the compose stack
 │   └── src/
-│       ├── api/               # generated OpenAPI client
+│       ├── index.css          # Tailwind + theme tokens (12-ui-design §3)
+│       ├── routes/            # file-based routes (TanStack Router); thin, import from features/
+│       ├── api/               # generated OpenAPI client (gen/) + setup, errors, infinite queries
 │       ├── features/          # cases, graph, map, evidence, jobs, media, ...
-│       └── components/
+│       ├── components/
+│       │   ├── ui/            # shadcn/ui generated components (owned code)
+│       │   └── ...            # Heimdall components: StatusBadge, DataTable, AppShell
+│       ├── hooks/             # use-density, use-mobile, ...
+│       └── lib/               # utils (cn), preferences
 ├── deploy/
 │   ├── docker-compose.yml
 │   ├── docker-compose.dev.yml

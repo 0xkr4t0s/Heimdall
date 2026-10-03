@@ -1,6 +1,6 @@
 # 07 — API Conventions
 
-Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI document that FastAPI generates (`/api/openapi.json`). This doc defines the conventions every endpoint follows, plus the initial resource map. The frontend client in `frontend/src/api/` is **generated** from the OpenAPI document (`npm run gen:api`); never hand-write API calls.
+Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI document that FastAPI generates (`/api/openapi.json`). This doc defines the conventions every endpoint follows, plus the initial resource map. The frontend client in `frontend/src/api/` is **generated** from the OpenAPI document (`npm run gen:api`); never hand-write API calls. Generation uses `@hey-api/openapi-ts` (fetch client, SDK and TanStack Query helpers) from `heimdall openapi`, which prints the spec without a database. Each operation ID is the route function's name (`create_job` → `createJobMutation`), so renaming a route function is an API change. The one exception is the SSE stream (`GET /api/jobs/{job_id}/events`), which the UI reads with `EventSource`. CI fails when the committed client differs from a fresh `gen:api`.
 
 ## 1. Conventions
 

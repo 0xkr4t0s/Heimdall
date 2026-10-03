@@ -1,0 +1,134 @@
+import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { http, HttpResponse } from "msw"
+import { describe, expect, it } from "vitest"
+
+import { api, me, server } from "@/test/msw"
+import { renderApp } from "@/test/render-app"
+
+describe("app shell (UI-001)", () => {
+  it("sends / to the case list when signed in", async () => {
+    const { router } = await renderApp("/")
+    await waitFor(() => expect(router.state.location.pathname).toBe("/cases"))
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Cases" })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Adapter health" })
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
+  })
+
+  it("shows the case tabs with the case title and marks the open one", async () => {
+    await renderApp("/cases/01K6CASE000000000000000001/evidence")
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Grain terminal fire",
+      })
+    ).toBeInTheDocument()
+    const nav = screen.getByRole("navigation", { name: "Case sections" })
+    expect(
+      Array.from(nav.querySelectorAll("a")).map((a) => a.textContent)
+    ).toEqual(["Overview", "Graph", "Map", "Evidence", "Jobs", "Notes"])
+    expect(screen.getByRole("link", { name: "Evidence" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    expect(await screen.findByText("No evidence yet")).toBeInTheDocument()
+  })
+})
+
+describe("sign-in (NFR-002)", () => {
+  it("sends a signed-out visitor to sign in, then back where they were", async () => {
+    let signedIn = false
+    server.use(
+      http.get(api("/auth/me"), () =>
+        signedIn
+          ? HttpResponse.json(me)
+          : HttpResponse.json(
+              { status: 401, detail: "sign in to continue" },
+              { status: 401 }
+            )
+      ),
+      http.post(api("/auth/login"), async ({ request }) => {
+        const body = (await request.json()) as {
+          username: string
+          totp: string
+        }
+        expect(body).toMatchObject({ username: "operator", totp: "123456" })
+        signedIn = true
+        return HttpResponse.json(me)
+      })
+    )
+    const { router } = await renderApp("/adapters")
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
+    expect(router.state.location.search).toEqual({ redirect: "/adapters" })
+
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText("Username"), "operator")
+    await user.type(screen.getByLabelText("Password"), "a test password")
+    await user.click(screen.getByLabelText("Authenticator code"))
+    await user.keyboard("123456")
+    await user.click(screen.getByRole("button", { name: "Sign in" }))
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/adapters")
+    )
+  })
+
+  it("shows the server's reason when sign-in fails", async () => {
+    server.use(
+      http.get(api("/auth/me"), () =>
+        HttpResponse.json({ status: 401 }, { status: 401 })
+      ),
+      http.post(api("/auth/login"), () =>
+        HttpResponse.json(
+          {
+            title: "Too many requests",
+            status: 429,
+            detail: "too many failed sign-ins; wait 15 minutes and try again",
+          },
+          { status: 429 }
+        )
+      )
+    )
+    await renderApp("/login")
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText("Username"), "operator")
+    await user.type(screen.getByLabelText("Password"), "x")
+    await user.click(screen.getByLabelText("Authenticator code"))
+    await user.keyboard("000000")
+    await user.click(screen.getByRole("button", { name: "Sign in" }))
+    expect(
+      await screen.findByText(/too many failed sign-ins/)
+    ).toBeInTheDocument()
+  })
+
+  it("sends the CSRF token on changes (06 §5)", async () => {
+    document.cookie = "heimdall_csrf=csrf-token"
+    let header: string | null = null
+    server.use(
+      http.post(api("/auth/logout"), ({ request }) => {
+        header = request.headers.get("X-CSRF-Token")
+        return new HttpResponse(null, { status: 204 })
+      })
+    )
+    const { router } = await renderApp("/cases")
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Sign out" }))
+    await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
+    expect(header).toBe("csrf-token")
+  })
+})
+
+describe("themes (UI-005)", () => {
+  it("switches to dark and remembers it", async () => {
+    await renderApp("/settings")
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("radio", { name: "Dark" }))
+    await waitFor(() => expect(document.documentElement).toHaveClass("dark"))
+    expect(window.localStorage.getItem("heimdall:theme")).toBe("dark")
+  })
+})

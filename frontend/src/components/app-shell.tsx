@@ -1,0 +1,122 @@
+import type * as React from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router"
+import {
+  ActivityIcon,
+  FolderIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react"
+
+import { logoutMutation } from "@/api/gen/@tanstack/react-query.gen"
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
+
+// The rail from docs/12-ui-design.md §2. Search and Monitors join it when they are built.
+const NAV = [
+  { to: "/cases", label: "Cases", icon: FolderIcon },
+  { to: "/adapters", label: "Adapter health", icon: ActivityIcon },
+] as const
+
+export function Logo({ className = "size-8" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-lg bg-foreground text-[15px] font-bold text-background ${className}`}
+    >
+      H
+    </span>
+  )
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const matchRoute = useMatchRoute()
+
+  return (
+    <SidebarProvider
+      defaultOpen={false}
+      style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}
+    >
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="items-center py-5">
+          <Link to="/cases" aria-label="Heimdall home" className="rounded-lg">
+            <Logo />
+          </Link>
+        </SidebarHeader>
+        <SidebarContent className="px-2">
+          <SidebarMenu className="items-center gap-1.5">
+            {NAV.map(({ to, label, icon: Icon }) => (
+              <SidebarMenuItem key={to}>
+                <SidebarMenuButton
+                  tooltip={label}
+                  isActive={Boolean(matchRoute({ to, fuzzy: true }))}
+                  render={<Link to={to} />}
+                >
+                  <Icon />
+                  <span>{label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter className="items-center px-2 pb-5">
+          <SidebarMenu className="items-center">
+            <SidebarMenuItem>
+              <SignOutButton />
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Settings"
+                isActive={Boolean(matchRoute({ to: "/settings" }))}
+                render={<Link to="/settings" />}
+              >
+                <SettingsIcon />
+                <span>Settings</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset className="min-w-0 bg-background">
+        <div className="flex items-center gap-2 border-b bg-card px-4 py-2 md:hidden">
+          <SidebarTrigger aria-label="Open navigation" />
+          <span className="font-semibold">Heimdall</span>
+        </div>
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+
+function SignOutButton() {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const logout = useMutation({
+    ...logoutMutation(),
+    onSettled: () => {
+      queryClient.clear()
+      void navigate({ to: "/login" })
+    },
+  })
+  return (
+    <SidebarMenuButton
+      tooltip="Sign out"
+      disabled={logout.isPending}
+      onClick={() => logout.mutate({})}
+    >
+      <LogOutIcon />
+      <span>Sign out</span>
+    </SidebarMenuButton>
+  )
+}

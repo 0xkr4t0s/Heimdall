@@ -13,9 +13,8 @@ Version 0.1 · 2026-10-03. Operating procedures for a running Heimdall instance.
 
 ```bash
 cp deploy/.env.example deploy/.env      # fill in values; leave unused API keys empty
-docker compose -f deploy/docker-compose.yml up -d --build
-docker compose -f deploy/docker-compose.yml exec api heimdall migrate
-docker compose -f deploy/docker-compose.yml exec api heimdall create-operator   # prints a TOTP QR/secret
+docker compose -f deploy/docker-compose.yml up -d --build          # the `migrate` service applies migrations first
+docker compose -f deploy/docker-compose.yml exec api heimdall create-operator   # prints the TOTP secret and otpauth URI
 open http://127.0.0.1:8080
 ```
 Then, in the UI under **Settings → Adapters**, check that the adapters you expect are enabled, and run **Canaries → Run all**.
@@ -33,8 +32,7 @@ Browser profile warm-up: open **Settings → Browser profiles → Open live view
 ```bash
 git pull
 docker compose -f deploy/docker-compose.yml build
-docker compose -f deploy/docker-compose.yml up -d
-docker compose -f deploy/docker-compose.yml exec api heimdall migrate
+docker compose -f deploy/docker-compose.yml up -d    # migrations run automatically
 python scripts/run_canaries.py
 ```
 Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp`, then rebuild and run the canaries.
@@ -81,6 +79,12 @@ scripts/backup.sh       # pg_dump -Fc → restic backup (encrypted) of: db dump,
 If the UI, noVNC, or any port was reachable from outside: shut down the stack, rotate the operator password, TOTP secret and all API keys, review `audit_log` for logins, check firewall and Tailscale ACLs, then bring it back up bound to localhost.
 
 ## 10. Useful commands
+
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+
+Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
+
+End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose project (`heimdall-e2e`) on port 8080, seeds a throwaway operator, runs Playwright against it and removes its volumes. Stop the main stack first, since both use port 8080. It needs `deploy/.env`. The first run also needs `npx playwright install chromium` in `frontend/`.
 
 | Command | Purpose |
 |---------|---------|

@@ -1,0 +1,177 @@
+"""The worker's RunContext implementation (04 §3)."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from pathlib import Path
+from typing import Any
+
+import httpx
+from pydantic import BaseModel
+from redis.asyncio import Redis
+
+from heimdall.adapters.registry import RegisteredAdapter
+from heimdall.core.db import Database
+from heimdall.core.egress import ResolvedRoute, build_http_client
+from heimdall.core.errors import ChallengeRequired
+from heimdall.core.ids import new_id
+from heimdall.core.logging import get_logger
+from heimdall.core.ratelimit import RateLimiter
+from heimdall.evidence.blobstore import FilesystemBlobStore
+from heimdall.evidence.service import Provenance, capture_bytes, capture_file
+from heimdall.evidence.types import EvidenceRef
+from heimdall.jobs import signals
+from heimdall.jobs.events import EventEmitter, add_event, publish
+from heimdall.jobs.models import AdapterRun, RunResult
+
+_DEFAULT_ORIGIN = {"browser": "capture", "api": "api", "tool": "download", "ai": "api", "collector": "api"}
+
+
+class WorkerRunContext:
+    def __init__(
+        self,
+        *,
+        db: Database,
+        redis: Redis,
+        store: FilesystemBlobStore,
+        reg: RegisteredAdapter,
+        run_id: str,
+        job_id: str,
+        case_id: str,
+        route: ResolvedRoute,
+        limiter: RateLimiter,
+    ) -> None:
+        self._db = db
+        self._redis = redis
+        self._store = store
+        self._reg = reg
+        self._route = route
+        self._http: httpx.AsyncClient | None = None
+        self.run_id = run_id
+        self.job_id = job_id
+        self.case_id = case_id
+        self.rate = limiter
+        self.config: dict[str, Any] = dict(reg.config)
+        self.cancelled = asyncio.Event()
+        self.human_wait_s = 0.0
+        self.results = 0
+        self.evidence = 0
+        self.events = EventEmitter(db, redis, job_id=job_id, run_id=run_id, adapter=reg.name)
+        self.log = get_logger(job_id=job_id, run_id=run_id, adapter=reg.name)
+
+    @property
+    def http(self) -> httpx.AsyncClient:
+        """Built on first use from the run's egress route; every request takes a rate-limit token."""
+        if self._http is None:
+
+            async def take_token(_request: httpx.Request) -> None:
+                await self.rate.acquire()
+
+            self._http = build_http_client(self._route, event_hooks={"request": [take_token]})
+        return self._http
+
+    async def progress(self, pct: float, msg: str) -> None:
+        await self.events.emit("progress", {"pct": round(max(0.0, min(100.0, pct)), 1), "msg": msg})
+
+    async def result(self, r: BaseModel) -> None:
+        payload = r.model_dump(mode="json")
+        async with self._db.session() as s, s.begin():
+            s.add(RunResult(id=new_id(), run_id=self.run_id, kind=type(r).__name__, payload=payload))
+            event = await add_event(
+                s, job_id=self.job_id, run_id=self.run_id, type_="result", payload=payload
+            )
+        await publish(self._redis, event, self._reg.name)
+        self.results += 1
+
+    async def capture(
+        self,
+        data: bytes | Path,
+        *,
+        mime: str | None = None,
+        source_url: str | None = None,
+        derived_from: str | None = None,
+        transform: dict[str, Any] | None = None,
+        origin: str | None = None,
+        original_name: str | None = None,
+    ) -> EvidenceRef:
+        meta = self._reg.adapter.meta
+        provenance = Provenance(
+            origin=origin or ("derived" if derived_from else _DEFAULT_ORIGIN[meta.kind]),
+            actor=f"adapter:{meta.name}",
+            source_url=source_url,
+            original_name=original_name,
+            adapter=meta.name,
+            adapter_version=meta.version,
+            run_id=self.run_id,
+            derived_from_sha256=derived_from,
+            transform=transform,
+        )
+        # `mime` is a hint from the adapter; the stored type is always sniffed from the bytes (05 §2.3).
+        async with self._db.session() as s, s.begin():
+            if isinstance(data, Path):
+                tmp = self._store.temp_path()
+                await asyncio.to_thread(tmp.write_bytes, await asyncio.to_thread(data.read_bytes))
+                ref = await capture_file(
+                    s, self._store, case_id=self.case_id, path=tmp, provenance=provenance
+                )
+            else:
+                ref = await capture_bytes(
+                    s, self._store, case_id=self.case_id, data=data, provenance=provenance
+                )
+            event = await add_event(
+                s,
+                job_id=self.job_id,
+                run_id=self.run_id,
+                type_="evidence",
+                payload=ref.model_dump(mode="json"),
+            )
+        await publish(self._redis, event, self._reg.name)
+        self.evidence += 1
+        return ref
+
+    async def emit_entity(
+        self,
+        schema: str,
+        props: dict[str, Any],
+        *,
+        evidence: EvidenceRef | None = None,
+        confidence: float | None = None,
+    ) -> str:
+        raise NotImplementedError("the entity graph arrives in M2 (GRAPH-001)")
+
+    async def needs_human(self, reason: str, timeout_s: int = 600) -> None:
+        """Pause until the operator resumes (UI-003). Waiting does not count towards the run timeout."""
+        await self._set_status("needs_human", {"reason": reason, "timeout_s": timeout_s})
+        await self.events.emit("needs_human", {"reason": reason, "timeout_s": timeout_s})
+        started = time.monotonic()
+        try:
+            while True:
+                if await signals.take_resume(self._redis, self.run_id):
+                    break
+                if self.cancelled.is_set():
+                    return
+                if time.monotonic() - started > timeout_s:
+                    raise ChallengeRequired(f"not solved within {timeout_s}s: {reason}")
+                await asyncio.sleep(0.5)
+        finally:
+            self.human_wait_s += time.monotonic() - started
+        await self._set_status("running", {})
+
+    async def _set_status(self, status: str, payload: dict[str, Any]) -> None:
+        async with self._db.session() as s, s.begin():
+            run = await s.get(AdapterRun, self.run_id)
+            assert run is not None
+            run.status = status
+            event = await add_event(
+                s,
+                job_id=self.job_id,
+                run_id=self.run_id,
+                type_="run_status",
+                payload={"status": status, **payload},
+            )
+        await publish(self._redis, event, self._reg.name)
+
+    async def aclose(self) -> None:
+        if self._http is not None:
+            await self._http.aclose()
