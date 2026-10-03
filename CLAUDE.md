@@ -23,6 +23,6 @@ Heimdall is a private, self-hosted OSINT platform for one operator, built by the
 - Commit or PR message references the WP and requirement IDs, e.g. `M1.5 revimg_yandex (MV-003)`.
 
 ## Commands (once scaffolded)
-- Backend: `cd backend && uv run pytest`, `uv run ruff check .`, `uv run pyright`
+- Backend: `cd backend && uv run pytest` (integration tests need `docker compose -f deploy/docker-compose.test.yml up -d --wait`), `uv run ruff check .`, `uv run pyright`, `uv run lint-imports`
 - Frontend: `cd frontend && npm test`, `npm run lint`, `npm run gen:api`
 - Stack: `docker compose -f deploy/docker-compose.yml up -d`

@@ -71,15 +71,18 @@ case(id ulid pk, title, description, tags text[], status, llm_policy, created_at
 note(id, case_id fk, entity_id null, body_md, created_at, updated_at)
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
-setting(key pk, value jsonb)
+setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route}
+operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
+session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 ```
+A case can be hard-deleted only while it has no jobs or evidence (the foreign keys `RESTRICT`); after that it's archived instead, because evidence stays on record (EVD-007).
 
 ### `jobs`
 ```
-job(id ulid, case_id, recipe, input jsonb, status, created_at, started_at, finished_at)
-adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb,
+job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, created_at, started_at, finished_at)
+adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb, queue,
             status, error_class, error_message, egress_route, started_at, finished_at, attempts)
-run_event(id bigserial, run_id, ts, type, payload jsonb)          -- progress/log/needs_human
+run_event(id bigserial, job_id, run_id null, ts, type, payload jsonb)   -- SSE log; run_id null for job-level events
 run_result(id ulid, run_id, kind, payload jsonb)                 -- normalised adapter results (e.g. RevImgHit)
 ```
 
@@ -89,8 +92,10 @@ item(sha256 pk-part, case_id pk-part, size, mime, original_name, captured_at, so
      ['upload'|'capture'|'download'|'api'|'derived'], adapter, adapter_version, run_id,
      derived_from_sha256 null, transform jsonb null, phash bit(64) null, text_extracted tsvector null,
      archive_urls jsonb, deleted_at null, tombstone_reason null)
-integrity_check(id, sha256, checked_at, ok bool, observed_sha256)
+integrity_check(id, sha256, checked_at, ok bool, observed_sha256, detail)
 ```
+`phash` and `text_extracted` are added by the migrations of the work packages that fill them (M1 media, M2 search).
+Run statuses: `queued`, `running`, `needs_human`, `succeeded`, `failed`, `cancelled`. Job statuses follow CORE-003/004.
 The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob may be referenced by several cases, with one row per case.
 
 ### `graph`

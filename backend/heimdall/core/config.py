@@ -1,0 +1,67 @@
+"""Settings (02 §7): environment variables prefixed HEIMDALL_, nested with "__".
+
+Per-adapter overrides use HEIMDALL_ADAPTER__<NAME>__<KEY>; see adapters.registry.
+Secrets are SecretStr so logging and serialisation never reveal them (06 §7).
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import BaseModel, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class EgressRoute(BaseModel):
+    """One named egress route (06 §2). An empty proxy means a direct connection."""
+
+    proxy: str | None = None
+
+
+class DatabaseSettings(BaseModel):
+    # Runtime role (no UPDATE/DELETE on the audit log) and the owner role used for migrations.
+    url: SecretStr = SecretStr("postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall")
+    migration_url: SecretStr | None = None
+    app_role: str = "heimdall_app"
+    pool_size: int = 10
+
+
+class AuthSettings(BaseModel):
+    session_idle_hours: int = 12
+    cookie_secure: bool = False  # True when served over HTTPS (e.g. Tailscale serve)
+    login_max_failures: int = 5
+    login_window_s: int = 900
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="HEIMDALL_",
+        env_nested_delimiter="__",
+        env_file=None,
+        extra="ignore",
+    )
+
+    env: str = "dev"
+    log_level: str = "INFO"
+    log_json: bool = True
+
+    db: DatabaseSettings = DatabaseSettings()
+    redis_url: SecretStr = SecretStr("redis://127.0.0.1:6379/0")
+    evidence_dir: Path = Path("/evidence")
+    web_dist: Path | None = None  # built SPA served by the API, if present
+
+    auth: AuthSettings = AuthSettings()
+
+    egress_routes: dict[str, EgressRoute] = Field(
+        default_factory=lambda: {"direct": EgressRoute()},
+        validation_alias="HEIMDALL_EGRESS__ROUTES",
+    )
+
+    upload_max_bytes_video: int = 4 * 1024**3
+    upload_max_bytes_other: int = 100 * 1024**2
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

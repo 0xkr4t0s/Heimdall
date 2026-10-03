@@ -1,0 +1,121 @@
+# Heimdall on one host (NFR-001, 02 §8). Only the API (127.0.0.1:8080) is published.
+#   cp deploy/.env.example deploy/.env   # fill in
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#   docker compose -f deploy/docker-compose.yml exec api heimdall create-operator
+name: heimdall
+
+# One image for api, worker, browser-worker and collector. Only `api` builds it; the rest reuse it.
+x-backend: &backend
+  image: heimdall-backend:dev
+  pull_policy: never
+  env_file: .env
+  environment: &backend-env
+    HEIMDALL_DB__URL: postgresql+asyncpg://heimdall_app:${HEIMDALL_DB_APP_PASSWORD}@postgres:5432/heimdall
+    HEIMDALL_DB__MIGRATION_URL: postgresql+asyncpg://heimdall:${HEIMDALL_DB_OWNER_PASSWORD}@postgres:5432/heimdall
+    HEIMDALL_REDIS_URL: redis://redis:6379/0
+    HEIMDALL_EVIDENCE_DIR: /evidence
+  volumes:
+    - evidence:/evidence
+  read_only: true  # 06 §8: only /evidence and /tmp are writable
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+  restart: unless-stopped
+
+services:
+  # Applies migrations on every `up`, before anything else starts (idempotent).
+  migrate:
+    <<: *backend
+    command: ["heimdall", "migrate"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: deploy/images/backend.Dockerfile
+    command: ["heimdall", "api", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/api/health').status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    <<: *backend
+    command: ["heimdall", "worker", "--queue", "default"]
+
+  # Playwright, Chromium, Xvfb and noVNC arrive in M1.4 (heimdall-browser image). Until then this
+  # consumes the browser queue with the backend image so the stack shape is final.
+  browser-worker:
+    <<: *backend
+    command: ["heimdall", "worker", "--queue", "browser"]
+    volumes:
+      - evidence:/evidence
+      - browser-profiles:/profiles
+
+  collector:
+    <<: *backend
+    command: ["heimdall", "collector"]
+
+  postgres:
+    image: timescale/timescaledb-ha:pg16.15-ts2.30.2
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      HEIMDALL_DB_OWNER_PASSWORD: ${HEIMDALL_DB_OWNER_PASSWORD:?set HEIMDALL_DB_OWNER_PASSWORD}
+      HEIMDALL_DB_APP_PASSWORD: ${HEIMDALL_DB_APP_PASSWORD:?set HEIMDALL_DB_APP_PASSWORD}
+    volumes:
+      - pgdata:/home/postgres/pgdata
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d heimdall -c 'select 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4.11-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  tor:
+    build:
+      context: .
+      dockerfile: images/tor.Dockerfile
+    image: heimdall-tor:dev
+    restart: unless-stopped
+
+  gluetun:
+    profiles: ["vpn"]
+    image: qmcgaw/gluetun:v3.41.3
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    env_file: .env
+    environment:
+      SHADOWSOCKS: "off"
+      HTTPPROXY: "on"  # the vpn egress route: http://gluetun:8888 (CONNECT, so DNS resolves at the exit)
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  evidence:
+  browser-profiles:
+  redis:

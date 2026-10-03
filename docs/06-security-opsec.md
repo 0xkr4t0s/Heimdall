@@ -18,12 +18,12 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 
 - `core.egress` defines named routes in config:
   ```
-  HEIMDALL_EGRESS__ROUTES='{"direct":{}, "vpn":{"proxy":"socks5://gluetun:1080"}, "tor":{"proxy":"socks5h://tor:9050"}}'
+  HEIMDALL_EGRESS__ROUTES='{"direct":{}, "vpn":{"proxy":"http://gluetun:8888"}, "tor":{"proxy":"socks5h://tor:9050"}}'
   ```
 - Every adapter declares `default_route` in `adapter.toml`. The operator can override it per adapter and per case.
 - **Defaults:** `vpn` for all browser adapters and all lookups that touch target-related infrastructure (page capture, social capture, urlscan); `tor` for onion access (required, enforced); `direct` only for bulk, target-neutral data (OpenSanctions download, Copernicus, GDELT, ADS-B/AIS feeds).
-- A VPN container (e.g. gluetun) provides the `vpn` route. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
-- DNS goes through the route as well (`socks5h`). Browser contexts disable WebRTC IP leakage.
+- A VPN container (gluetun, compose profile `vpn`) provides the `vpn` route through its HTTP proxy; CONNECT tunnelling means DNS resolves at the VPN exit. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
+- DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy). Browser contexts disable WebRTC IP leakage.
 - The egress route label, never the exit IP, is recorded on each run.
 
 ## 3. Browser profiles and research accounts

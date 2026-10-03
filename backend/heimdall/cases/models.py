@@ -1,0 +1,39 @@
+"""core.case and core.note (03 §4, CORE-001/002/010)."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, String, Text, func
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column
+
+from heimdall.core.db import Base, created_at_col, ulid_pk
+
+CASE_STATUSES = ("open", "archived")
+
+
+class Case(Base):
+    __tablename__ = "case"
+    __table_args__ = {"schema": "core"}
+
+    id: Mapped[str] = ulid_pk()
+    title: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    tags: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default="{}")
+    status: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
+    llm_policy: Mapped[str] = mapped_column(String(20), default="default", server_default="default")
+    created_at: Mapped[datetime] = created_at_col()
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class Note(Base):
+    __tablename__ = "note"
+    __table_args__ = {"schema": "core"}
+
+    id: Mapped[str] = ulid_pk()
+    case_id: Mapped[str] = mapped_column(ForeignKey("core.case.id", ondelete="CASCADE"), index=True)
+    entity_id: Mapped[str | None] = mapped_column(String(80), default=None)
+    body_md: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_col()
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

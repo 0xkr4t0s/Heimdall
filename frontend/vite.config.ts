@@ -13,6 +13,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    // Dev only: the API from `heimdall api` (127.0.0.1:8080). Same origin keeps cookies SameSite=Strict.
+    proxy: { "/api": { target: "http://127.0.0.1:8080", changeOrigin: false } },
+  },
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),

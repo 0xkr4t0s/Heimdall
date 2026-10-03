@@ -1,0 +1,126 @@
+[project]
+name = "heimdall"
+version = "0.1.0"
+description = "Private, self-hosted OSINT platform: API, workers and adapters."
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20",
+    "argon2-cffi>=25.1",
+    "arq>=0.28",
+    "asyncpg>=0.31",
+    "fastapi>=0.142",
+    "httpx[socks]>=0.28",
+    "pydantic>=2.13",
+    "pydantic-settings>=2.15",
+    "pyotp>=2.10",
+    "python-magic>=0.4.27",
+    "python-multipart>=0.0.32",
+    "python-ulid>=4.0",
+    "redis>=5.2,<6",  # arq 0.28 requires redis<6
+    "sqlalchemy[asyncio]>=2.1",
+    "structlog>=26.1",
+    "typer>=0.27",
+    "uvicorn[standard]>=0.54",
+]
+
+[project.scripts]
+heimdall = "heimdall.cli:app"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.15",
+    "pyright>=1.1.414",
+    "pytest>=9.1",
+    "pytest-asyncio>=1.4",
+    "pytest-socket>=0.8",
+    "respx>=0.23",
+    "ruff>=0.16",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+# ---------- lint / types ----------
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF", "PT", "T20"]
+ignore = [
+    "S101",   # assert is fine in tests
+    "RUF012", # pydantic/sqlalchemy class attributes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "ASYNC", "PT018"]
+"heimdall/adapters/*/test_*.py" = ["S", "PT018"]
+"heimdall/cli.py" = ["T20"]
+
+[tool.pyright]
+include = ["heimdall", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+# 08-test-plan §1: strict on core, evidence (graph and fusion join when they exist).
+strict = ["heimdall/core", "heimdall/evidence"]
+reportMissingTypeStubs = false
+
+[tool.importlinter]
+root_package = "heimdall"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Layers: cli > api | workers > jobs > adapters > domains > audit > core (02 §5)"
+type = "layers"
+layers = [
+    "heimdall.cli",
+    "heimdall.api | heimdall.workers",
+    "heimdall.jobs",
+    "heimdall.adapters",
+    "heimdall.cases | heimdall.evidence | heimdall.auth",
+    "heimdall.audit",
+    "heimdall.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Adapters use only adapters.base, core and evidence types (02 §5, 04 §3)"
+type = "forbidden"
+source_modules = ["heimdall.adapters"]
+forbidden_modules = [
+    "heimdall.api",
+    "heimdall.workers",
+    "heimdall.cli",
+    "heimdall.jobs",
+    "heimdall.cases",
+    "heimdall.auth",
+    "heimdall.audit",
+    "heimdall.evidence.service",
+    "heimdall.evidence.blobstore",
+    "heimdall.evidence.models",
+]
+
+[[tool.importlinter.contracts]]
+name = "Adapters never import each other (add each new adapter package here)"
+type = "independence"
+modules = ["heimdall.adapters.demo_echo", "heimdall.adapters.registry"]
+
+# ---------- tests ----------
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "heimdall/adapters"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+# 08 §2.4: no network in CI. Live tests opt in with -m live (and --force-enable-socket).
+addopts = "-ra --strict-markers --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,::1,localhost -m 'not live'"
+markers = [
+    "live: hits real external sources; never runs in CI",
+    "integration: needs Postgres and Redis (deploy/docker-compose.test.yml)",
+]

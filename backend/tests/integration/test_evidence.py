@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+import pytest
+from sqlalchemy import func, select
+
+from heimdall.audit.models import AuditLog
+from heimdall.core.config import Settings
+from heimdall.core.db import Database
+from heimdall.evidence.blobstore import FilesystemBlobStore, IntegrityError
+from heimdall.evidence.models import EvidenceItem, IntegrityCheck
+from heimdall.evidence.service import (
+    EvidenceNotFound,
+    Provenance,
+    capture_bytes,
+    capture_file,
+    tombstone_delete,
+    verify_all,
+)
+from tests.integration.helpers import PNG, make_case
+
+UPLOAD = Provenance(origin="upload", actor="operator", original_name="photo.txt")
+
+
+@pytest.fixture
+def store(settings: Settings) -> FilesystemBlobStore:
+    return FilesystemBlobStore(settings.evidence_dir)
+
+
+async def test_evd001_same_bytes_one_blob_one_row_per_case(db: Database, store: FilesystemBlobStore) -> None:
+    case_a, case_b = await make_case(db), await make_case(db)
+    async with db.session() as s, s.begin():
+        ref_a = await capture_bytes(s, store, case_id=case_a, data=PNG, provenance=UPLOAD)
+        again = await capture_bytes(s, store, case_id=case_a, data=PNG, provenance=UPLOAD)
+        ref_b = await capture_bytes(s, store, case_id=case_b, data=PNG, provenance=UPLOAD)
+    assert ref_a.sha256 == again.sha256 == ref_b.sha256 == hashlib.sha256(PNG).hexdigest()
+    blobs = list((store.root / "sha256").rglob("*"))
+    assert [p for p in blobs if p.is_file()] == [store.path(ref_a.sha256)]
+    async with db.session() as s:
+        rows = await s.scalar(
+            select(func.count()).select_from(EvidenceItem).where(EvidenceItem.sha256 == ref_a.sha256)
+        )
+    assert rows == 2
+
+
+async def test_evd002_records_context_and_sniffs_mime(db: Database, store: FilesystemBlobStore) -> None:
+    case_id = await make_case(db)
+    async with db.session() as s, s.begin():
+        ref = await capture_bytes(s, store, case_id=case_id, data=PNG, provenance=UPLOAD)
+    async with db.session() as s:
+        item = await s.get(EvidenceItem, (ref.sha256, case_id))
+        audit = await s.scalar(
+            select(AuditLog).where(AuditLog.subject_id == ref.sha256, AuditLog.case_id == case_id)
+        )
+    assert item is not None and audit is not None
+    assert item.mime == "image/png"  # from the bytes, not the .txt name
+    assert item.size == len(PNG) and item.origin == "upload" and item.captured_at.tzinfo is not None
+    assert audit.action == "evidence.capture" and audit.case_id == case_id
+
+
+async def test_evd001_hash_mismatch_before_rename_stores_nothing(
+    db: Database, store: FilesystemBlobStore
+) -> None:
+    case_id = await make_case(db)
+    tmp = store.temp_path()
+    tmp.write_bytes(PNG)
+    with pytest.raises(IntegrityError):
+        async with db.session() as s, s.begin():
+            await capture_file(
+                s, store, case_id=case_id, path=tmp, provenance=UPLOAD, expected_sha256="0" * 64
+            )
+    assert (
+        not any(p.is_file() for p in (store.root / "sha256").rglob("*"))
+        if (store.root / "sha256").exists()
+        else True
+    )
+    async with db.session() as s:
+        assert await s.scalar(select(func.count()).select_from(EvidenceItem)) == 0
+
+
+async def test_evd005_missing_or_changed_blob_fails_integrity(
+    db: Database, store: FilesystemBlobStore
+) -> None:
+    case_id = await make_case(db)
+    async with db.session() as s, s.begin():
+        good = await capture_bytes(s, store, case_id=case_id, data=b"good bytes", provenance=UPLOAD)
+        gone = await capture_bytes(s, store, case_id=case_id, data=b"will vanish", provenance=UPLOAD)
+        changed = await capture_bytes(s, store, case_id=case_id, data=b"will change", provenance=UPLOAD)
+    store.path(gone.sha256).unlink()
+    p = store.path(changed.sha256)
+    p.chmod(0o644)
+    p.write_bytes(b"tampered")
+    async with db.session() as s, s.begin():
+        outcomes = {o.sha256: o for o in await verify_all(s, store)}
+    assert outcomes[good.sha256].ok
+    assert outcomes[gone.sha256].detail == "blob file is missing"
+    assert outcomes[changed.sha256].detail == "content hash does not match"
+    async with db.session() as s:
+        failed = await s.scalar(
+            select(func.count()).select_from(IntegrityCheck).where(IntegrityCheck.ok.is_(False))
+        )
+    assert failed == 2
+
+
+async def test_evd007_tombstone_keeps_hash_and_shared_blob(db: Database, store: FilesystemBlobStore) -> None:
+    case_a, case_b = await make_case(db), await make_case(db)
+    async with db.session() as s, s.begin():
+        ref = await capture_bytes(s, store, case_id=case_a, data=PNG, provenance=UPLOAD)
+        await capture_bytes(s, store, case_id=case_b, data=PNG, provenance=UPLOAD)
+    async with db.session() as s, s.begin():
+        removed = await tombstone_delete(
+            s, store, sha256=ref.sha256, case_id=case_a, reason="duplicate upload"
+        )
+    assert removed is False and store.exists(ref.sha256)  # case B still uses it
+    async with db.session() as s, s.begin():
+        removed = await tombstone_delete(s, store, sha256=ref.sha256, case_id=case_b, reason="not relevant")
+    assert removed is True and not store.exists(ref.sha256)
+    async with db.session() as s:
+        item = await s.get(EvidenceItem, (ref.sha256, case_a))
+    assert item is not None and item.deleted_at is not None and item.tombstone_reason == "duplicate upload"
+    with pytest.raises(EvidenceNotFound):
+        async with db.session() as s, s.begin():
+            await tombstone_delete(s, store, sha256=ref.sha256, case_id=case_a, reason="again")
+
+
+def test_evd008_derived_evidence_requires_parent_and_transform() -> None:
+    with pytest.raises(ValueError, match="EVD-008"):
+        Provenance(origin="derived", actor="system", derived_from_sha256="a" * 64)
+
+
+def test_blob_paths_reject_non_hashes(tmp_path: Path) -> None:
+    store = FilesystemBlobStore(tmp_path)
+    with pytest.raises(ValueError, match="SHA-256"):
+        store.path("../../etc/passwd")
