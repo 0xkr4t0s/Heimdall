@@ -1,0 +1,13 @@
+# Keep the build context to sources only: no host dependencies, build output or secrets.
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+deploy/.env
+*.env
+.claude

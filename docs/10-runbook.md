@@ -84,6 +84,8 @@ Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`,
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
+End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose project (`heimdall-e2e`) on port 8080, seeds a throwaway operator, runs Playwright against it and removes its volumes. Stop the main stack first, since both use port 8080. It needs `deploy/.env`. The first run also needs `npx playwright install chromium` in `frontend/`.
+
 | Command | Purpose |
 |---------|---------|
 | `heimdall migrate` | Apply DB migrations |

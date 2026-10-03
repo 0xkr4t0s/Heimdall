@@ -1,7 +1,11 @@
 import * as React from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 
+import { errorMessage } from "@/api/errors"
+import { loginMutation, meQueryKey } from "@/api/gen/@tanstack/react-query.gen"
 import { Logo } from "@/components/app-shell"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -15,15 +19,31 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp"
+import { Spinner } from "@/components/ui/spinner"
 
-// NFR-002: password + TOTP. Submission is wired to the auth API in M0.7; until then it only navigates.
-export function LoginPage() {
+// NFR-002: password + TOTP.
+export function LoginPage({ redirectTo }: { redirectTo?: string }) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [code, setCode] = React.useState("")
+  const login = useMutation({
+    ...loginMutation(),
+    onSuccess: (me) => {
+      queryClient.setQueryData(meQueryKey(), me)
+      void navigate({ to: redirectTo ?? "/cases" })
+    },
+  })
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    void navigate({ to: "/cases" })
+    const form = new FormData(event.currentTarget)
+    login.mutate({
+      body: {
+        username: String(form.get("username") ?? ""),
+        password: String(form.get("password") ?? ""),
+        totp: code,
+      },
+    })
   }
 
   return (
@@ -37,6 +57,11 @@ export function LoginPage() {
           <span className="text-[17px] font-semibold">Heimdall</span>
         </div>
         <h1 className="text-[1.375rem] font-semibold">Sign in</h1>
+        {login.isError ? (
+          <Alert variant="destructive">
+            <AlertDescription>{errorMessage(login.error)}</AlertDescription>
+          </Alert>
+        ) : null}
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="username">Username</FieldLabel>
@@ -83,7 +108,13 @@ export function LoginPage() {
             </FieldDescription>
           </Field>
         </FieldGroup>
-        <Button type="submit" size="lg" className="h-11">
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11"
+          disabled={login.isPending || code.length < 6}
+        >
+          {login.isPending ? <Spinner /> : null}
           Sign in
         </Button>
       </form>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -30,6 +31,7 @@ class AdapterOut(BaseModel):
     last_success_at: datetime | None
     last_failure_at: datetime | None
     last_failure_class: str | None
+    input_schema: dict[str, Any]  # JSON Schema of the adapter input, for generic forms
 
 
 class AdapterPatch(BaseModel):
@@ -71,6 +73,7 @@ async def _describe(s: DbSession, state: State, name: str) -> AdapterOut:
         last_success_at=last_ok,
         last_failure_at=last_fail[0] if last_fail else None,
         last_failure_class=last_fail[1] if last_fail else None,
+        input_schema=reg.adapter.Input.model_json_schema(),
     )
 
 

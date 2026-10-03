@@ -1,0 +1,134 @@
+import { http, HttpResponse } from "msw"
+import { setupServer } from "msw/node"
+
+import type {
+  AdapterOut,
+  CaseOut,
+  EvidenceOut,
+  JobOut,
+  NoteOut,
+} from "@/api/gen/types.gen"
+
+export const ORIGIN = "http://localhost:3000"
+export const api = (path: string) => `${ORIGIN}/api${path}`
+
+export const me = { id: "op1", username: "operator", csrf_token: "csrf-token" }
+
+export function makeCase(overrides: Partial<CaseOut> = {}): CaseOut {
+  return {
+    id: "01K6CASE000000000000000001",
+    title: "Grain terminal fire",
+    description: "Find the first upload.",
+    tags: ["media"],
+    status: "open",
+    created_at: "2026-10-03T08:00:00Z",
+    updated_at: "2026-10-03T08:30:00Z",
+    ...overrides,
+  }
+}
+
+export function makeEvidence(
+  overrides: Partial<EvidenceOut> = {}
+): EvidenceOut {
+  return {
+    sha256: "9f2c41d0b8a7e3c155d09fa2c4e18b670a3d9e2f71c6b458e2d1a90c77b3e41a",
+    case_id: makeCase().id,
+    size: 2048,
+    mime: "image/png",
+    original_name: "frame.png",
+    captured_at: "2026-10-03T08:31:00Z",
+    source_url: null,
+    origin: "upload",
+    adapter: null,
+    adapter_version: null,
+    run_id: null,
+    derived_from_sha256: null,
+    transform: null,
+    archive_urls: {},
+    ...overrides,
+  }
+}
+
+export function makeJob(overrides: Partial<JobOut> = {}): JobOut {
+  return {
+    id: "01K6JOB0000000000000000001",
+    case_id: makeCase().id,
+    recipe: null,
+    input: { message: "hello" },
+    status: "running",
+    created_at: "2026-10-03T08:39:00Z",
+    started_at: "2026-10-03T08:39:01Z",
+    finished_at: null,
+    runs: [
+      {
+        id: "01K6RUN0000000000000000001",
+        adapter: "demo_echo",
+        adapter_version: "1.0.0",
+        tool_version: null,
+        status: "running",
+        error_class: null,
+        error_message: null,
+        egress_route: "direct",
+        attempts: 1,
+        started_at: "2026-10-03T08:39:01Z",
+        finished_at: null,
+      },
+    ],
+    ...overrides,
+  }
+}
+
+export const demoAdapter: AdapterOut = {
+  name: "demo_echo",
+  title: "Demo echo",
+  version: "1.0.0",
+  kind: "api",
+  inputs: ["Text"],
+  outputs: [],
+  source_key: "demo",
+  enabled: true,
+  off_reason: null,
+  egress_route: "direct",
+  default_route: "direct",
+  last_success_at: null,
+  last_failure_at: null,
+  last_failure_class: null,
+  input_schema: {
+    type: "object",
+    required: ["message"],
+    properties: {
+      message: { type: "string", title: "Message", maxLength: 2000 },
+      steps: {
+        type: "integer",
+        title: "Steps",
+        default: 3,
+        minimum: 1,
+        maximum: 50,
+      },
+      ask_human: { type: "boolean", title: "Ask Human", default: false },
+    },
+  },
+}
+
+export const notes: NoteOut[] = []
+
+/** Default handlers: a signed-in operator with one open case and nothing else. Tests override per case. */
+export const handlers = [
+  http.get(api("/auth/me"), () => HttpResponse.json(me)),
+  http.get(api("/cases"), () =>
+    HttpResponse.json({ items: [makeCase()], next_cursor: null })
+  ),
+  http.get(api("/cases/:id"), () => HttpResponse.json(makeCase())),
+  http.get(api("/cases/:id/jobs"), () =>
+    HttpResponse.json({ items: [], next_cursor: null })
+  ),
+  http.get(api("/cases/:id/evidence"), () =>
+    HttpResponse.json({ items: [], next_cursor: null })
+  ),
+  http.get(api("/cases/:id/notes"), () =>
+    HttpResponse.json({ items: notes, next_cursor: null })
+  ),
+  http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
+]
+
+export const server = setupServer(...handlers)

@@ -51,12 +51,15 @@ const STATUS: Record<Status, { label: string; className: string }> = {
 
 export function StatusBadge({
   status,
+  label,
   className,
 }: {
   status: Status
+  /** Overrides the default label, e.g. "Archived" with the `off` tone. */
+  label?: string
   className?: string
 }) {
-  const { label, className: tone } = STATUS[status]
+  const { label: defaultLabel, className: tone } = STATUS[status]
   return (
     <span
       data-status={status}
@@ -67,7 +70,7 @@ export function StatusBadge({
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {label}
+      {label ?? defaultLabel}
     </span>
   )
 }

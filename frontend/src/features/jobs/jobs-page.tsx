@@ -1,0 +1,296 @@
+import * as React from "react"
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { toast } from "sonner"
+
+import { errorMessage } from "@/api/errors"
+import { jobsInfiniteOptions } from "@/api/infinite"
+import {
+  cancelJobMutation,
+  createJobMutation,
+  jobResultsOptions,
+  listJobsQueryKey,
+  resumeRunMutation,
+} from "@/api/gen/@tanstack/react-query.gen"
+import type { JobOut, RunOut } from "@/api/gen/types.gen"
+import { StatusBadge, type Status } from "@/components/status-badge"
+import { Time } from "@/components/time"
+import { Button } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import { Progress } from "@/components/ui/progress"
+import { Skeleton } from "@/components/ui/skeleton"
+import { TERMINAL_JOB, type LiveRun } from "./job-events"
+import { useJobEvents } from "./use-job-events"
+
+// UI-002: live progress per adapter run, partial results as they arrive, and errors.
+export function JobsPage({ caseId }: { caseId: string }) {
+  const jobs = useInfiniteQuery(jobsInfiniteOptions(caseId))
+  const items = jobs.data?.pages.flatMap((p) => p.items) ?? []
+
+  if (jobs.isPending) return <Skeleton className="h-40 w-full" />
+  if (jobs.isError)
+    return <p className="text-destructive">{errorMessage(jobs.error)}</p>
+  if (items.length === 0) {
+    return (
+      <Empty className="border bg-card">
+        <EmptyHeader>
+          <EmptyTitle>No jobs yet</EmptyTitle>
+          <EmptyDescription>
+            Start a job with New job. Progress streams in live.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
+  return (
+    <div className="flex max-w-[1200px] flex-col gap-3.5">
+      {items.map((job, i) => (
+        <JobCard
+          key={job.id}
+          job={job}
+          caseId={caseId}
+          defaultOpen={i === 0 || !TERMINAL_JOB.has(job.status)}
+        />
+      ))}
+      {jobs.hasNextPage ? (
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => void jobs.fetchNextPage()}
+        >
+          Show older jobs
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function jobTitle(job: JobOut): string {
+  const tools = job.runs.map((r) => r.adapter).join(", ")
+  const message =
+    typeof job.input.message === "string" ? `: ${job.input.message}` : ""
+  return `${job.recipe ?? tools}${message}`
+}
+
+const RETRYABLE = new Set(["failed", "partial", "cancelled"])
+
+// Retry re-runs only the adapters that did not succeed, with the same input.
+function retryAdapters(job: JobOut): string[] {
+  const failed = job.runs.filter((r) => RETRYABLE.has(r.status))
+  return (failed.length > 0 ? failed : job.runs).map((r) => r.adapter)
+}
+
+function JobCard({
+  job,
+  caseId,
+  defaultOpen,
+}: {
+  job: JobOut
+  caseId: string
+  defaultOpen: boolean
+}) {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = React.useState(defaultOpen)
+  const [showResults, setShowResults] = React.useState(false)
+  const active = !TERMINAL_JOB.has(job.status)
+  const live = useJobEvents(job.id, caseId, open || active)
+  const status = (live.status ?? job.status) as Status
+  const cancel = useMutation({
+    ...cancelJobMutation(),
+    onSuccess: () =>
+      void queryClient.invalidateQueries({
+        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
+      }),
+    onError: (e) => toast.error(errorMessage(e)),
+  })
+  const retry = useMutation({
+    ...createJobMutation(),
+    onSuccess: () => {
+      toast.success("Started the job again")
+      void queryClient.invalidateQueries({
+        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
+      })
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  })
+  const results = useQuery({
+    ...jobResultsOptions({ path: { job_id: job.id } }),
+    enabled: showResults,
+  })
+
+  return (
+    <section
+      aria-label={jobTitle(job)}
+      className={`flex flex-col gap-3.5 rounded-xl border bg-card px-5 py-4 ${status === "needs_human" ? "border-warning-border" : ""}`}
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <StatusBadge status={status} />
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="flex min-w-0 flex-1 basis-80 flex-col text-left"
+        >
+          <span className="truncate text-[15px] font-semibold">
+            {jobTitle(job)}
+          </span>
+          <span className="text-[13px] text-muted-foreground">
+            Job {job.id.slice(-6)} · started <Time value={job.created_at} />
+          </span>
+        </button>
+        <div className="flex flex-wrap gap-2">
+          {active ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={cancel.isPending}
+              onClick={() => cancel.mutate({ path: { job_id: job.id } })}
+            >
+              Cancel
+            </Button>
+          ) : null}
+          {RETRYABLE.has(status) ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={retry.isPending}
+              onClick={() =>
+                retry.mutate({
+                  path: { case_id: caseId },
+                  body: {
+                    adapters: retryAdapters(job),
+                    input: job.input,
+                    recipe: job.recipe,
+                  },
+                })
+              }
+            >
+              Run again
+            </Button>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowResults((s) => !s)}
+          >
+            {showResults ? "Hide results" : "Show results"}
+          </Button>
+        </div>
+      </div>
+      {open ? (
+        <div className="flex flex-col gap-3 border-t pt-3.5">
+          {job.runs.map((run) => (
+            <RunRow
+              key={run.id}
+              run={run}
+              live={live.runs[run.id]}
+              caseId={caseId}
+            />
+          ))}
+        </div>
+      ) : null}
+      {showResults ? (
+        <div className="border-t pt-3.5">
+          {results.isPending ? (
+            <Skeleton className="h-16 w-full" />
+          ) : (results.data ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">No results yet.</p>
+          ) : (
+            <ol className="flex max-h-80 flex-col gap-1.5 overflow-y-auto font-mono text-xs">
+              {results.data?.map((r) => (
+                <li
+                  key={r.id}
+                  className="rounded-md bg-muted px-2.5 py-1.5 break-all"
+                >
+                  {JSON.stringify(r.payload)}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+function RunRow({
+  run,
+  live,
+  caseId,
+}: {
+  run: RunOut
+  live?: LiveRun
+  caseId: string
+}) {
+  const queryClient = useQueryClient()
+  const status = (live?.status ?? run.status) as Status
+  const errorClass = live?.errorClass ?? run.error_class
+  const errorText = live?.errorMessage ?? run.error_message
+  const resume = useMutation({
+    ...resumeRunMutation(),
+    onSuccess: () => {
+      toast.success("Resuming the run")
+      void queryClient.invalidateQueries({
+        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
+      })
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  })
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="min-w-40 font-medium">{run.adapter}</span>
+        <StatusBadge status={status} />
+        {live?.message && status === "running" ? (
+          <span className="truncate text-[13px] text-muted-foreground">
+            {live.message}
+          </span>
+        ) : null}
+        <span className="ml-auto text-[13px] text-muted-foreground">
+          {live ? `${live.results} results, ${live.evidence} evidence` : null}
+          {run.attempts > 1 ? ` · attempt ${run.attempts}` : null}
+          {run.egress_route ? ` · route ${run.egress_route}` : null}
+        </span>
+      </div>
+      {status === "running" ? (
+        <Progress
+          value={live?.pct ?? 0}
+          aria-label={`${run.adapter} progress`}
+        />
+      ) : null}
+      {status === "needs_human" ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-muted px-3.5 py-2.5">
+          <span className="flex-1 text-sm text-warning">
+            {live?.needsHuman || "This run is waiting for you."}
+          </span>
+          <Button
+            variant="warning"
+            size="sm"
+            disabled={resume.isPending}
+            onClick={() => resume.mutate({ path: { run_id: run.id } })}
+          >
+            Resume
+          </Button>
+        </div>
+      ) : null}
+      {status === "failed" && errorClass ? (
+        <p className="text-sm">
+          <span className="font-semibold text-destructive">{errorClass}</span>
+          {errorText ? (
+            <span className="text-text-secondary">: {errorText}</span>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  )
+}

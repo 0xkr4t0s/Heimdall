@@ -1,12 +1,25 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup } from "@testing-library/react"
-import { afterEach, vi } from "vitest"
+import { afterAll, afterEach, beforeAll, vi } from "vitest"
 
+import { setupApiClient } from "@/api/setup"
+import { FakeEventSource } from "./event-source"
+import { server } from "./msw"
+
+setupApiClient()
+
+beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
 afterEach(() => {
   cleanup()
+  server.resetHandlers()
   window.localStorage.clear()
   document.documentElement.className = ""
+  document.cookie = "heimdall_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT"
+  FakeEventSource.instances = []
 })
+afterAll(() => server.close())
+
+vi.stubGlobal("EventSource", FakeEventSource)
 
 // jsdom has no matchMedia; the theme provider and sidebar use it.
 Object.defineProperty(window, "matchMedia", {
@@ -22,6 +35,9 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: vi.fn(),
   })),
 })
+
+// jsdom has no layout APIs; input-otp probes elementFromPoint.
+document.elementFromPoint = vi.fn(() => null)
 
 // jsdom does not implement scrolling; the router's scroll restoration calls it.
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo

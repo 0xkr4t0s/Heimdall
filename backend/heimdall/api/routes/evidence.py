@@ -67,7 +67,7 @@ def _decode_cursor(cursor: str) -> tuple[datetime, str]:
 
 
 @router.post("/cases/{case_id}/evidence", response_model=EvidenceOut, status_code=201)
-async def upload(case_id: str, file: UploadFile, s: DbSession, state: State) -> EvidenceOut:
+async def upload_evidence(case_id: str, file: UploadFile, s: DbSession, state: State) -> EvidenceOut:
     """Upload a file as evidence (EVD-001/002). It is hashed while it is received and stored untouched."""
     case = await s.get(Case, case_id)
     if case is None:
@@ -155,7 +155,7 @@ async def evidence_content(
 
 
 @router.post("/evidence/{sha256}/verify", response_model=VerifyOut)
-async def verify(sha256: str, s: DbSession, state: State) -> VerifyOut:
+async def verify_evidence(sha256: str, s: DbSession, state: State) -> VerifyOut:
     """Re-hash the stored file now (EVD-005)."""
     await _item(s, sha256, None)
     outcome = await service.verify_blob(s, state.store, sha256)

@@ -85,6 +85,8 @@ def create_app(
         openapi_url="/api/openapi.json",
         docs_url="/api/docs",
         redoc_url=None,
+        # Operation ids = route function names, so the generated client reads listCases(), createJob(), ...
+        generate_unique_id_function=lambda route: route.name,
     )
     app.add_middleware(SecurityHeaders)
     app.add_exception_handler(Problem, handle_problem)

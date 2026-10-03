@@ -1,6 +1,14 @@
 import type * as React from "react"
-import { Link, useMatchRoute } from "@tanstack/react-router"
-import { ActivityIcon, FolderIcon, SettingsIcon } from "lucide-react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router"
+import {
+  ActivityIcon,
+  FolderIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react"
+
+import { logoutMutation } from "@/api/gen/@tanstack/react-query.gen"
 
 import {
   Sidebar,
@@ -65,6 +73,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarFooter className="items-center px-2 pb-5">
           <SidebarMenu className="items-center">
             <SidebarMenuItem>
+              <SignOutButton />
+            </SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Settings"
                 isActive={Boolean(matchRoute({ to: "/settings" }))}
@@ -85,5 +96,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+function SignOutButton() {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const logout = useMutation({
+    ...logoutMutation(),
+    onSettled: () => {
+      queryClient.clear()
+      void navigate({ to: "/login" })
+    },
+  })
+  return (
+    <SidebarMenuButton
+      tooltip="Sign out"
+      disabled={logout.isPending}
+      onClick={() => logout.mutate({})}
+    >
+      <LogOutIcon />
+      <span>Sign out</span>
+    </SidebarMenuButton>
   )
 }

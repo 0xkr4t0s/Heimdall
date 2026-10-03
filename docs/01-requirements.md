@@ -12,9 +12,9 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | in-progress |
+| CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | done |
 | CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | in-progress |
-| CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | in-progress |
+| CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | done |
 | CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done |
 | CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done |
 | CORE-006 | M | M0 | The system shall keep an append-only audit log of every operator action and every adapter run (who/what, when, inputs, outputs referenced by ID, tool version). See [05-evidence-spec.md](05-evidence-spec.md). | done |
@@ -132,11 +132,11 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | in-progress |
-| UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | planned |
+| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | done |
+| UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | done |
 | UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | planned |
 | UI-004 | S | M2 | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
-| UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | in-progress |
+| UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | done |
 
 ## NFR — Non-functional
 

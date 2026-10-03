@@ -6,3 +6,7 @@ package-lock.json
 pnpm-lock.yaml
 yarn.lock
 src/routeTree.gen.ts
+src/api/gen/
+src/api/openapi.json
+test-results/
+playwright-report/

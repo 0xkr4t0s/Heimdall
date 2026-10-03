@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { CaseSectionEmpty } from "@/features/cases/case-section-empty"
+import { EvidencePage } from "@/features/evidence/evidence-page"
 
 export const Route = createFileRoute("/_app/cases/$caseId/evidence")({
-  component: () => <CaseSectionEmpty section="evidence" />,
+  component: function Section() {
+    const { caseId } = Route.useParams()
+    return <EvidencePage caseId={caseId} />
+  },
 })

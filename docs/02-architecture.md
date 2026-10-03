@@ -112,10 +112,11 @@ heimdall/
 ├── frontend/
 │   ├── package.json
 │   ├── components.json        # shadcn/ui config
+│   ├── e2e/                   # Playwright Test against the compose stack
 │   └── src/
 │       ├── index.css          # Tailwind + theme tokens (12-ui-design §3)
 │       ├── routes/            # file-based routes (TanStack Router); thin, import from features/
-│       ├── api/               # generated OpenAPI client
+│       ├── api/               # generated OpenAPI client (gen/) + setup, errors, infinite queries
 │       ├── features/          # cases, graph, map, evidence, jobs, media, ...
 │       ├── components/
 │       │   ├── ui/            # shadcn/ui generated components (owned code)

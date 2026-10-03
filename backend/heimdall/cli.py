@@ -146,6 +146,19 @@ def verify(
 
 
 @app.command()
+def openapi() -> None:
+    """Print the OpenAPI document (input for the frontend's `npm run gen:api`)."""
+    import json
+
+    from heimdall.adapters.registry import Registry
+    from heimdall.api.app import create_app
+    from heimdall.core.config import Settings
+
+    spec = create_app(Settings(), registry=Registry([], environ={})).openapi()
+    typer.echo(json.dumps(spec, indent=2, sort_keys=True))
+
+
+@app.command()
 def adapters() -> None:
     """List registered adapters."""
     from heimdall.adapters.registry import Registry
