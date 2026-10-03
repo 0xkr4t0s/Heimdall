@@ -53,7 +53,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pyright
       - run: uv run lint-imports
-      - run: uv run alembic check
+      # `alembic check` compares models with a database at head, so migrate the fresh one first.
+      - run: uv run alembic upgrade head && uv run alembic check
         env:
           HEIMDALL_DB__MIGRATION_URL: postgresql+asyncpg://heimdall:test-owner@127.0.0.1:55432/heimdall
       - run: uv run pytest
