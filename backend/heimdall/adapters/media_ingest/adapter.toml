@@ -1,0 +1,37 @@
+# M1.1 (MV-008): video/image ingest. URL → yt-dlp download with platform metadata; upload → checked.
+name = "media_ingest"
+version = "1.0.0"
+kind = "tool"
+title = "Media ingest (upload or URL via yt-dlp)"
+inputs = ["Url", "Evidence"]
+outputs = ["MediaItem"]
+source_key = "ytdlp"
+enabled_by_default = true
+requires = []
+queue = "media"  # long downloads stay off the default queue
+
+[rate_limit]
+# One token per download (yt-dlp makes its own requests). Conservative: platforms differ.
+rate = 1
+per_seconds = 10
+burst = 3
+concurrency = 2
+
+[timeouts]
+run_s = 3600  # a multi-GB download over a VPN takes a while
+
+[egress]
+# Downloads touch the platform hosting the target's media (06 §2).
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+format = "bv*+ba/b"        # yt-dlp format selector; single-file "b" when ffmpeg is missing
+max_filesize_mb = 4096     # matches the 4 GB video upload limit (06 §8)
+max_image_mb = 100         # direct image links (06 §8)
+socket_timeout_s = 30
+retries = 3
+ytdlp_bin = ""             # empty: the pinned yt-dlp in this environment

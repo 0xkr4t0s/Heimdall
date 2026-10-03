@@ -9,7 +9,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 | Origin | Examples | Stored |
 |--------|----------|--------|
 | `upload` | Operator-supplied image/video/document | Original bytes, untouched |
-| `download` | Video via yt-dlp, image fetched from a result | Original bytes plus the downloader's metadata JSON (as a separate item) |
+| `download` | Video via yt-dlp, image fetched from a result | Original bytes plus the downloader's metadata JSON (as a separate item): yt-dlp's info JSON with its `cookies` fields removed (§2.7), or for a direct link a request descriptor like `api`'s |
 | `capture` | Page screenshot, rendered HTML, WARC, results-page screenshot of a search engine | Each format is its own item |
 | `api` | Raw JSON/XML response that a result came from | Raw body plus a request descriptor (URL, method, timestamp, status; **no secrets**) |
 | `derived` | Keyframes, crops, thumbnails, OCR text, transcripts, forensic overlays, saved map tracks | Bytes plus `derived_from` and `transform` (tool, version, parameters) |
@@ -31,6 +31,8 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
    - archive.today: submit through the browser worker (it has no stable API); record the resulting URL.
    - Store the results in `item.archive_urls`. A failure here never fails the capture.
    - Note: archive submissions tell those services, and anyone watching them, that the page is of interest. They're **off by default** and get a per-case toggle ([06-security-opsec.md](06-security-opsec.md)).
+7. **Tool metadata is not an original.** A downloader's metadata JSON (e.g. yt-dlp's info JSON) is the tool's own output, so it's stored after removing session material (`cookies`), never with it. The media bytes it describes are stored untouched.
+8. **Large files never pass through memory.** Adapters write big downloads into `ctx.scratch_dir` (on the evidence filesystem) and capture the `Path`; the store hard-links it into place and hashes it in chunks.
 
 ## 3. Audit log (CORE-006)
 

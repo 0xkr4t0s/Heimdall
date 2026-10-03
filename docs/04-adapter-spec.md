@@ -46,11 +46,14 @@ class RunContext:
     http: httpx.AsyncClient              # pre-built with egress route, UA, timeouts
     browser: BrowserSession | None       # browser adapters only (Playwright context + page)
     rate: RateLimiter                    # await ctx.rate.acquire()  (also auto-acquired by ctx.http)
+    egress: ResolvedRoute                # the run's route; tool adapters hand it to core.egress.tool_env
+    scratch_dir: Path                    # private, on the evidence filesystem, removed after the run
     cancelled: asyncio.Event
     async def progress(self, pct: float, msg: str) -> None
     async def result(self, r: BaseModel) -> None          # → jobs.run_result + SSE
     async def capture(self, data: bytes | Path, *, mime, source_url=None,
                       derived_from=None, transform=None) -> EvidenceRef   # → evidence store
+    async def read_evidence(self, sha256) -> EvidenceFile | None    # an item of this case: ref + read-only path
     async def emit_entity(self, schema: str, props: dict, *, evidence: EvidenceRef | None = None,
                           confidence: float | None = None) -> EntityRef
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None  # browser handoff (UI-003)
@@ -165,6 +168,10 @@ Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups w
 
 ## 6. Tool adapters (subprocess)
 - Call bundled CLI tools with `asyncio.create_subprocess_exec` (never `shell=True`) inside the worker container, with a timeout, and with the egress proxy passed through env (`HTTPS_PROXY`, `ALL_PROXY`).
+- Build the subprocess environment with `core.egress.tool_env(ctx.egress, home=...)`, never by inheriting the worker's: it carries the route's proxy and nothing else, so `HEIMDALL_*` secrets and ambient proxies never reach the tool. If the tool has its own proxy flag, pass the route there too (`--proxy ""` forces direct).
+- Start it in its own process group (`start_new_session=True`) and kill the group in a `finally`, so cancellation and the runner's hard cancel also stop its children (e.g. ffmpeg under yt-dlp).
+- Work in `ctx.scratch_dir` and `ctx.capture()` the resulting `Path`; a tool's own requests bypass `ctx.http`, so take `ctx.rate.acquire()` yourself before each invocation.
+- Strip the proxy URL from any tool output you put in an error message (it may carry credentials).
 - Prefer machine-readable output (`maigret --json`, `exiftool -j -G -n`, `ffprobe -print_format json`).
 - Pin tool versions in the image, and record `tool_version` per run.
 - Maigret and Sherlock both run under `inv_username`; a thin orchestrator adapter merges their output by platform. Maigret's parsed profile fields take precedence.
@@ -176,7 +183,7 @@ Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups w
 
 ## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
 - `parse.py` unit tests on at least 2 fixtures (one normal, one edge or empty result).
-- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture.
+- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`).
 - A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand.
 
 ## 9. Definition of done for a new adapter

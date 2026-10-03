@@ -1,0 +1,41 @@
+{
+  "recorded": "2026-10-03",
+  "tool_version": "2026.08.19",
+  "cases": [
+    {
+      "name": "youtube_bot_check",
+      "expect": "Blocked",
+      "stderr": "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one\nWARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing\nERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+    },
+    {
+      "name": "vimeo_login_required",
+      "expect": "Blocked",
+      "stderr": "WARNING: [vimeo] The extractor is attempting impersonation, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies\nERROR: [vimeo] 76979871: The web client only works when logged-in. Use --cookies, --cookies-from-browser, --username and --password, --netrc-cmd, or --netrc (vimeo) to provide account credentials. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies\n"
+    },
+    {
+      "name": "commons_http_403",
+      "expect": "Blocked",
+      "stderr": "ERROR: [wikimedia.org] Folgers.ogv: Unable to download JSON metadata: HTTP Error 403: Forbidden (caused by <HTTPError 403: Forbidden>)\n"
+    },
+    {
+      "name": "generic_http_404",
+      "expect": "InvalidInput",
+      "stderr": "ERROR: [generic] nothing-here: Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)\n"
+    },
+    {
+      "name": "generic_http_429",
+      "expect": "RateLimited",
+      "stderr": "ERROR: [generic] 429: Unable to download webpage: HTTP Error 429: TOO MANY REQUESTS (caused by <HTTPError 429: TOO MANY REQUESTS>)\n"
+    },
+    {
+      "name": "unsupported_url",
+      "expect": "Unsupported",
+      "stderr": "ERROR: Unsupported URL: https://example.com/\n"
+    },
+    {
+      "name": "dailymotion_not_found",
+      "expect": "InvalidInput",
+      "stderr": "ERROR: [dailymotion] x0000000zz: Not found.\n"
+    }
+  ]
+}

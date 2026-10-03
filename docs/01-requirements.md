@@ -66,7 +66,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-005 | M | M1 | Fused results shall be ranked by a documented score (default: `2·engines_count + frames_count + exact_match_bonus`, tunable in config). The UI shall show the score breakdown. | planned |
 | MV-006 | M | M1 | Reverse image search shall also accept a single image (upload, URL, or paste) through the same pipeline. | planned |
 | MV-007 | M | M1 | Metadata extraction: for images and videos, the system shall extract and display all metadata (ExifTool for images, ffprobe and ExifTool for video), highlighting GPS, device, software, and created/modified timestamps. | planned |
-| MV-008 | M | M1 | Video download: given a URL from a supported platform, the system shall download the best available video using yt-dlp and store it as evidence with the platform metadata (uploader, upload date, title, description). | planned |
+| MV-008 | M | M1 | Video download: given a URL from a supported platform, the system shall download the best available video using yt-dlp and store it as evidence with the platform metadata (uploader, upload date, title, description). | done |
 | MV-009 | S | M1 | Each result group shall offer "capture page" (EVD-003) and "add to graph" actions. | planned |
 | MV-010 | S | M6 | Fact-check lookup: the system shall search claim text and image context against the Google Fact Check Tools API (claim search) and show matching published fact checks. | planned |
 | MV-011 | S | M6 | Forensic checks for images: Error Level Analysis, noise analysis, clone detection, JPEG quantisation and ghost analysis, shown as overlay images. The result is advisory only. | planned |

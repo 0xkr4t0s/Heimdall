@@ -55,6 +55,11 @@ services:
     <<: *backend
     command: ["heimdall", "worker", "--queue", "default"]
 
+  # Heavy tool adapters (media_ingest's yt-dlp downloads; keyframes and metadata from M1.2/M1.3).
+  media-worker:
+    <<: *backend
+    command: ["heimdall", "worker", "--queue", "media"]
+
   # Playwright, Chromium, Xvfb and noVNC arrive in M1.4 (heimdall-browser image). Until then this
   # consumes the browser queue with the backend image so the stack shape is final.
   browser-worker:

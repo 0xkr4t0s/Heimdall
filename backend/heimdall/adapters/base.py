@@ -14,8 +14,9 @@ from typing import Any, ClassVar, Literal, Protocol
 import httpx
 from pydantic import BaseModel, Field
 
+from heimdall.core.egress import ResolvedRoute
 from heimdall.core.ratelimit import RateLimit
-from heimdall.evidence.types import EvidenceRef
+from heimdall.evidence.types import EvidenceFile, EvidenceRef
 
 AdapterKind = Literal["api", "tool", "browser", "collector", "ai"]
 QUEUES: dict[str, str] = {
@@ -120,6 +121,15 @@ class RunContext(Protocol):
 
     @property
     def http(self) -> httpx.AsyncClient: ...
+    @property
+    def egress(self) -> ResolvedRoute:
+        """The run's egress route. Tool adapters pass it to subprocesses via core.egress.tool_env."""
+        ...
+
+    @property
+    def scratch_dir(self) -> Path:
+        """A private working directory on the evidence filesystem, removed when the run ends."""
+        ...
 
     async def progress(self, pct: float, msg: str) -> None: ...
     async def result(self, r: BaseModel) -> None: ...
@@ -134,6 +144,10 @@ class RunContext(Protocol):
         origin: str | None = None,
         original_name: str | None = None,
     ) -> EvidenceRef: ...
+    async def read_evidence(self, sha256: str) -> EvidenceFile | None:
+        """An existing, non-deleted evidence item of this run's case, or None."""
+        ...
+
     async def emit_entity(
         self,
         schema: str,

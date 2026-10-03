@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import shutil
 import time
 from pathlib import Path
 from typing import Any
@@ -18,9 +19,10 @@ from heimdall.core.errors import ChallengeRequired
 from heimdall.core.ids import new_id
 from heimdall.core.logging import get_logger
 from heimdall.core.ratelimit import RateLimiter
-from heimdall.evidence.blobstore import FilesystemBlobStore
+from heimdall.evidence.blobstore import FilesystemBlobStore, link_or_copy_into_temp
+from heimdall.evidence.models import EvidenceItem
 from heimdall.evidence.service import Provenance, capture_bytes, capture_file
-from heimdall.evidence.types import EvidenceRef
+from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
 from heimdall.jobs.models import AdapterRun, RunResult
@@ -48,6 +50,7 @@ class WorkerRunContext:
         self._reg = reg
         self._route = route
         self._http: httpx.AsyncClient | None = None
+        self._scratch: Path | None = None
         self.run_id = run_id
         self.job_id = job_id
         self.case_id = case_id
@@ -70,6 +73,33 @@ class WorkerRunContext:
 
             self._http = build_http_client(self._route, event_hooks={"request": [take_token]})
         return self._http
+
+    @property
+    def egress(self) -> ResolvedRoute:
+        return self._route
+
+    @property
+    def scratch_dir(self) -> Path:
+        """Under the store's tmp dir, so captures from it are hard links, not copies."""
+        if self._scratch is None:
+            self._scratch = self._store.root / "tmp" / f"run-{self.run_id}"
+            self._scratch.mkdir(parents=True, exist_ok=True)
+        return self._scratch
+
+    async def read_evidence(self, sha256: str) -> EvidenceFile | None:
+        if len(sha256) != 64:
+            return None
+        async with self._db.session() as s:
+            item = await s.get(EvidenceItem, (sha256.lower(), self.case_id))
+        if item is None or item.deleted_at is not None:
+            return None
+        return EvidenceFile(
+            ref=EvidenceRef(sha256=item.sha256, case_id=item.case_id, size=item.size, mime=item.mime),
+            path=self._store.path(item.sha256),
+            origin=item.origin,
+            source_url=item.source_url,
+            original_name=item.original_name,
+        )
 
     async def progress(self, pct: float, msg: str) -> None:
         await self.events.emit("progress", {"pct": round(max(0.0, min(100.0, pct)), 1), "msg": msg})
@@ -110,8 +140,7 @@ class WorkerRunContext:
         # `mime` is a hint from the adapter; the stored type is always sniffed from the bytes (05 §2.3).
         async with self._db.session() as s, s.begin():
             if isinstance(data, Path):
-                tmp = self._store.temp_path()
-                await asyncio.to_thread(tmp.write_bytes, await asyncio.to_thread(data.read_bytes))
+                tmp = await asyncio.to_thread(link_or_copy_into_temp, self._store, data)
                 ref = await capture_file(
                     s, self._store, case_id=self.case_id, path=tmp, provenance=provenance
                 )
@@ -175,3 +204,5 @@ class WorkerRunContext:
     async def aclose(self) -> None:
         if self._http is not None:
             await self._http.aclose()
+        if self._scratch is not None:
+            await asyncio.to_thread(shutil.rmtree, self._scratch, ignore_errors=True)
