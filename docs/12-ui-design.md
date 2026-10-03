@@ -1,0 +1,246 @@
+# 12 — UI Design
+
+Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice: [ADR-0011](adr/0011-shadcn-ui-component-layer.md). Requirements: `UI-*` in [01-requirements.md](01-requirements.md).
+
+Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
+
+## 1. Direction: "Light table"
+
+Heimdall is a verification workbench. The look is named after a photographer's light table: calm, evenly lit surfaces where media and evidence are the brightest things on screen.
+
+1. **Evidence first.** Media gets room. Every artifact shows where it came from, and its SHA-256 is never more than one click away.
+2. **Provenance is visible.** Every fact shows which adapter, job and evidence item it came from. AI output is always marked as AI.
+3. **Failures are explained, not hidden.** A partial job shows what failed, why, and what you can do about it (retry, solve, skip).
+4. **One accent.** Cobalt blue marks action and selection. Status colours (success, warning, destructive) mean only status. Violet means only AI-generated content.
+5. **Two densities, one look.** *Comfortable* is the default. *Console* is a denser, three-pane, keyboard-first layout for detailed work. They share all tokens; only spacing, type width and layout change (§5).
+
+## 2. Shell and navigation
+
+- **Rail** (shadcn `sidebar`, `collapsible="icon"`): Cases, Search, Monitors, Adapter health; Settings at the bottom.
+- **Case workspace**: a header with the case title, then tabs Overview · Graph · Map · Evidence · Jobs · Notes (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
+- Tools (reverse search, username search, etc.) open as jobs inside the case. Their working views live under the Jobs tab, e.g. `/cases/:id/jobs/:jobId`.
+- Page content is capped at 1360–1400 px wide with 40 px side padding. It must stay usable at 1280 px (UI-005); below 768 px, panes stack.
+- The command palette (`command`, ⌘K) is available everywhere (UI-004).
+
+## 3. Tokens
+
+This block is the source of truth for `frontend/src/index.css`. It extends the standard shadcn Tailwind v4 theme: keep shadcn's generated `@theme inline` mappings and add the Heimdall ones below.
+
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/instrument-sans/wdth.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;                              /* lg 10px panels, md 8px controls, sm 6px chips */
+  --background: oklch(0.969 0.003 247.9);          /* #F3F5F7 */
+  --foreground: oklch(0.240 0.023 251.4);          /* #17202A */
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.492 0.187 264.8);             /* #2A55C9 cobalt */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.929 0.007 247.9);           /* #E4E8EC chips, segmented tracks */
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.979 0.003 264.5);               /* #F7F8FA inspector panes */
+  --muted-foreground: oklch(0.488 0.024 250.6);    /* #56616D, 6:1 on card */
+  --accent: oklch(0.943 0.020 267.3);              /* #E6ECFA hover and selected nav */
+  --accent-foreground: oklch(0.492 0.187 264.8);
+  --destructive: oklch(0.484 0.153 33.3);          /* #A3321B */
+  --border: oklch(0.898 0.009 247.9);              /* #D9DEE3 */
+  --input: oklch(0.854 0.012 248.0);               /* #C9D0D7 */
+  --ring: oklch(0.492 0.187 264.8);
+  --chart-1: oklch(0.492 0.187 264.8);
+  --chart-2: oklch(0.648 0.138 64.8);
+  --chart-3: oklch(0.572 0.096 180.1);
+  --chart-4: oklch(0.538 0.181 296.0);
+  --chart-5: oklch(0.488 0.024 250.6);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Heimdall additions */
+  --text-secondary: oklch(0.393 0.023 250.9);      /* #3D4752 secondary body text */
+  --success: oklch(0.471 0.096 157.3);             /* #1F6B45 */
+  --success-muted: oklch(0.951 0.019 157.9);
+  --warning: oklch(0.479 0.111 58.9);              /* #8A4B06 text and warning button */
+  --warning-foreground: oklch(1 0 0);
+  --warning-muted: oklch(0.972 0.023 75.9);
+  --warning-border: oklch(0.813 0.097 74.9);
+  --destructive-muted: oklch(0.952 0.020 37.0);
+  --destructive-border: oklch(0.784 0.079 35.7);
+  --ai: oklch(0.464 0.171 289.4);                  /* #5B3FB0, AI-generated content only */
+  --ai-muted: oklch(0.951 0.020 298.2);
+  --selection: oklch(0.967 0.013 266.7);           /* selected table row */
+  --media: oklch(0.305 0.024 251.1);               /* video player and thumbnail wells */
+  --canvas: oklch(0.991 0 0);                      /* graph and map backdrop */
+}
+
+.dark {
+  --background: oklch(0.211 0.014 253.1);          /* #14191F cool slate, not near-black */
+  --foreground: oklch(0.932 0.009 247.9);
+  --card: oklch(0.245 0.018 255.7);                /* #1B2129 */
+  --popover: oklch(0.245 0.018 255.7);
+  --primary: oklch(0.544 0.178 265.6);             /* #3D66D6, white text 5:1 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.298 0.021 254.2);
+  --muted: oklch(0.224 0.014 253.1);
+  --muted-foreground: oklch(0.710 0.022 248.1);
+  --accent: oklch(0.288 0.050 265.9);
+  --accent-foreground: oklch(0.721 0.128 265.9);   /* #7FA2F5 links and selection */
+  --destructive: oklch(0.754 0.119 35.8);
+  --border: oklch(0.325 0.023 253.6);
+  --input: oklch(0.386 0.026 252.8);
+  --ring: oklch(0.721 0.128 265.9);
+  --chart-1: oklch(0.702 0.155 264.5);
+  --chart-2: oklch(0.763 0.140 60.6);
+  --chart-3: oklch(0.758 0.120 181.3);
+  --chart-4: oklch(0.742 0.171 307.0);
+  --chart-5: oklch(0.710 0.022 248.1);
+  --sidebar: oklch(0.245 0.018 255.7);
+
+  --text-secondary: oklch(0.797 0.018 248.1);
+  --success: oklch(0.771 0.117 157.4);
+  --success-muted: oklch(0.262 0.031 159.0);
+  --warning: oklch(0.818 0.116 74.1);
+  --warning-foreground: oklch(0.189 0.026 77.5);
+  --warning-muted: oklch(0.256 0.027 73.4);
+  --warning-border: oklch(0.479 0.081 71.2);
+  --destructive-muted: oklch(0.243 0.033 31.9);
+  --destructive-border: oklch(0.429 0.093 33.6);
+  --ai: oklch(0.771 0.113 294.7);
+  --ai-muted: oklch(0.258 0.046 292.0);
+  --selection: oklch(0.268 0.033 261.7);
+  --media: oklch(0.180 0.012 254.1);
+  --canvas: oklch(0.224 0.014 253.1);
+}
+
+@theme inline {
+  /* ...shadcn's generated mappings stay here... */
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-text-secondary: var(--text-secondary);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-warning-border: var(--warning-border);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-destructive-border: var(--destructive-border);
+  --color-ai: var(--ai);
+  --color-ai-muted: var(--ai-muted);
+  --color-selection: var(--selection);
+  --color-media: var(--media);
+  --color-canvas: var(--canvas);
+}
+```
+
+Theme switching: Settings offers Match system / Light / Dark. "Match system" follows `prefers-color-scheme` and toggles `.dark` on `<html>`.
+
+## 4. Typography
+
+- **Instrument Sans** for everything. Base size 14 px, line-height 1.45. Headings: page 22 px/600, section 16–18 px/600, labels 13 px.
+- **JetBrains Mono** only for machine values: hashes, timecodes, versions, config hashes, key hints. Never for labels or prose.
+- Numbers in tables use `tabular-nums`.
+- Times: local time by default, with UTC in a tooltip ([02 §7](02-architecture.md#7-cross-cutting-concerns)). Settings can switch to UTC everywhere.
+- Sentence case everywhere. No all-caps labels.
+
+## 5. Density modes
+
+| | Comfortable (default) | Console |
+|---|---|---|
+| Layout | Header + content, side panels where useful | Three `resizable` panes (tree, list, inspector) + bottom panel (runs and log) |
+| Type | 14 px, normal width | 13.5 px, `font-stretch: 87.5%` (Instrument Sans has a width axis) |
+| Table rows | 48–64 px with thumbnails | 30–32 px, no thumbnails |
+| Key hints | Hidden (keys still work) | Shown as `<kbd>` on actions |
+
+Implementation: a `data-density="comfortable|console"` attribute on the route's root element switches spacing variables and the layout component. The choice is remembered per screen in `localStorage`; the default comes from Settings. Console mode exists first for reverse-search results, Jobs and Evidence.
+
+## 6. Status vocabulary
+
+Use one `StatusBadge` component (a shadcn `badge` variant: dot + text) everywhere. Colour never carries meaning alone; the text always says the state.
+
+| State | Label | Colours |
+|---|---|---|
+| `queued` | Queued | `secondary` / `muted-foreground` |
+| `running` | Running | `accent` / `accent-foreground` |
+| `needs_human` | Needs you | `warning-muted` / `warning` |
+| `succeeded` | Succeeded | `success-muted` / `success` |
+| `partial` | Partial | `warning-muted` / `warning` |
+| `failed` | Failed | `destructive-muted` / `destructive` |
+| `cancelled` | Cancelled | `secondary` / `muted-foreground` |
+
+Adapter health adds Healthy (success), Canary failing (destructive), Reconnecting (warning), Off and Not set up (secondary).
+
+AI content (AI-002) carries an "AI draft" badge in `ai-muted` / `ai`, with the model and prompt version next to it, until the operator accepts it.
+
+## 7. Component map
+
+| Need | shadcn component(s) | Notes |
+|---|---|---|
+| App rail | `sidebar` | `collapsible="icon"` |
+| Case tabs | `tabs` styled as links | Router-driven |
+| Tables (cases, evidence, jobs, results, adapters) | `table` + TanStack Table | Shared `DataTable` wrapper with density support |
+| Status | `badge` | `StatusBadge`, see §6 |
+| Buttons | `button` | Add a `warning` variant (Needs you actions, e.g. "Open live browser") |
+| Segmented filters | `toggle-group` | |
+| Progress per run | `progress` | |
+| Command palette | `command` | ⌘K, UI-004 |
+| Login code | `input-otp` | 6-digit TOTP |
+| Adapter on/off | `switch` | |
+| Settings choices | `radio-group`, `select` | |
+| Panels and side detail | `card`, `sheet`, `scroll-area` | |
+| Notices (cross-case match, merge suggestion, CAPTCHA) | `alert` | Uses accent or warning tokens |
+| Confirmations (delete evidence, cancel job) | `alert-dialog` | |
+| Toasts (job finished, saved) | `sonner` | |
+| Row actions | `dropdown-menu` | |
+| UTC on hover | `tooltip` | |
+| Console panes | `resizable` | |
+| Loading | `skeleton` | |
+| Charts (adapter metrics, later) | `chart` | `chart-1…5` tokens |
+
+Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge and layer styles read the same CSS variables at runtime, so they follow the theme.
+
+## 8. Screen inventory
+
+| Screen | Route (proposed) | Reqs | Milestone |
+|---|---|---|---|
+| Sign in | `/login` | NFR-002 | M0 |
+| Case list | `/cases` | CORE-001 | M0 |
+| Case overview | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-006 | M0 (AI parts M2) |
+| Evidence | `/cases/:id/evidence` | EVD-001/002/005/007/008 | M0 |
+| Jobs | `/cases/:id/jobs` | CORE-003/004/005, UI-002 | M0 |
+| Adapter health | `/adapters` | CORE-012 | M0 |
+| Settings | `/settings` | UI-005, AI-006, NFR-008/009 | M0 |
+| Reverse video/image search | `/cases/:id/jobs/:jobId` | MV-001…009 | M1 |
+| CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
+| Graph | `/cases/:id/graph` | GRAPH-002…007 | M2 |
+| Map, Notes, Monitors, command palette, empty and error states | — | GEO-003, CORE-010, CORE-008, UI-004 | Not designed yet |
+
+Settings shows only whether each API key is set; values never reach the UI (NFR-008).
+
+## 9. Writing
+
+- Name things by what the operator does, not by internals: "Certificate search", not `ti_crtsh`. Console mode may show adapter IDs and versions.
+- Buttons say what happens ("Capture page", "Resume job"), and the result uses the same verb.
+- Errors say what happened and what to do: "Blocked: the site answered with a challenge page. Blocked runs are not retried automatically." with a Retry button. No apologies.
+- Empty states invite the next action ("No evidence yet. Upload a file or capture a page.").
+
+## 10. Quality floor
+
+- Text contrast ≥ 4.5:1 in both themes (the tokens above meet this for body and muted text on `card` and `background`).
+- Visible focus ring (`ring` token) on every interactive element; full keyboard operation.
+- Real `button`, `a`, `input` and `label` elements. Icon-only buttons have `aria-label`.
+- Respect `prefers-reduced-motion`. Motion only answers an action (opening, expanding, confirming).
+- No network requests to third parties from the UI: fonts, icons and images are bundled or served by the API ([06-security-opsec.md](06-security-opsec.md)).

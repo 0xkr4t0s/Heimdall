@@ -4,7 +4,7 @@ Heimdall is a private, self-hosted OSINT platform for one operator, built by the
 
 ## Before you start a task
 1. Find the work package in `docs/09-roadmap.md` (lowest unblocked WP first) and its requirement IDs in `docs/01-requirements.md`.
-2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md`. Network, profiles or secrets: `docs/06-security-opsec.md`.
+2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md`. Network, profiles or secrets: `docs/06-security-opsec.md`. Frontend: `docs/12-ui-design.md` + ADR-0011 (shadcn/ui, theme tokens).
 3. Check `docs/adr/` before deviating from an existing pattern.
 
 ## Hard rules
