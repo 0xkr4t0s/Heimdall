@@ -8,10 +8,10 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 
 | Engine | Adapter | Access | Notes | Conf. |
 |--------|---------|--------|-------|-------|
-| Google Lens | `revimg_google_lens` | Web UI via browser | No official reverse-image API. Strict bot detection: start at 1 search / 20–30 s per profile. | ✅ no API |
-| Yandex Images | `revimg_yandex` | Web UI via browser | Required engine (owner decision). Strict CAPTCHA; same pacing as Google. | ✅ no API |
+| Google Lens | `revimg_google_lens` | Web UI via browser | No official reverse-image API. Strict bot detection: start at 1 search / 20–30 s per profile. Checked 2026-10-04: images.google.com shows no file input until the camera button is clicked. | ✅ no API |
+| Yandex Images | `revimg_yandex` | Web UI via browser | Required engine (owner decision). Same pacing as Google (adapter: 1 search / 25 s). Checked 2026-10-04 from a residential exit, headed Chromium: upload works without login or CAPTCHA; results at `/images/search?cbir_id=…`, pages containing the image on `cbir_page=sites` (20 per load). After ~15 searches in 25 min with fresh profiles, results stayed on loading placeholders for minutes (soft throttling, no CAPTCHA seen); warmed, persistent profiles and the configured pacing matter. | ✅ no API |
 | Bing Visual Search | `revimg_bing` | Web UI via browser | The Bing Search APIs, including Visual Search, were retired on 2025-08-11. The web UI is the only route. | ✅ |
-| TinEye | `revimg_tineye` | Web UI via browser | Gives a first-seen/crawl date, which is useful for provenance. The paid API's current price is unknown (only 2015 pricing was found). | ◐ |
+| TinEye | `revimg_tineye` | Web UI via browser | Gives a first-seen/crawl date, which is useful for provenance. The paid API's current price is unknown (only 2015 pricing was found). Checked 2026-10-04: a fresh Playwright profile (headless or headed) gets a Cloudflare "Verify you are human" checkbox before the home page, so each profile needs a hand-off solve (warm-up) first. | ◐ |
 | Baidu, Sogou | `revimg_baidu`, `revimg_sogou` | Web UI | Should-have; good for Chinese-language content. | ❓ |
 | Google Cloud Vision Web Detection | `revimg_gcv` (optional) | API key | First 1,000 units/month free, then $3.50 / 1,000. An optional extra signal. | ✅ |
 

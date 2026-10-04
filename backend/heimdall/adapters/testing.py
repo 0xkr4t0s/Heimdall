@@ -20,7 +20,7 @@ from typing import Any
 
 import httpx
 import magic
-from playwright.async_api import Page, async_playwright
+from playwright.async_api import Page, Route, async_playwright
 from pydantic import BaseModel
 
 from heimdall.adapters.base import Adapter, BrowserSession
@@ -169,15 +169,30 @@ class _FixtureBrowser:
     profile: str = "fixture/0"
 
 
+_LOCAL = ("http://127.0.0.1", "http://localhost", "data:", "about:", "blob:")
+
+
+async def _offline(route: Route) -> None:
+    if route.request.url.startswith(_LOCAL):
+        await route.continue_()
+    else:
+        await route.abort("internetdisconnected")
+
+
 @contextlib.asynccontextmanager
-async def fixture_browser() -> AsyncIterator[_FixtureBrowser]:
+async def fixture_browser(*, offline: bool = True) -> AsyncIterator[_FixtureBrowser]:
     """A headless Chromium page for browser adapter contract tests (04 §8): pass it as
-    `FakeContext(..., browser=b)` and point it at `serve_fixtures(...)`. Production runs get their
-    browser from the runner; adapters never launch one."""
+    `FakeContext(..., browser=b)` and point it at `serve_fixtures(...)`, or answer an engine's URLs
+    with saved pages through `b.page.route(...)`. Offline (the default), every other request is
+    aborted, so a saved page can't reach the real site (08 §2.4). Production runs get their browser
+    from the runner; adapters never launch one."""
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=True)
         try:
-            yield _FixtureBrowser(await browser.new_page())
+            context = await browser.new_context()
+            if offline:
+                await context.route("**/*", _offline)
+            yield _FixtureBrowser(await context.new_page())
         finally:
             await browser.close()
 
@@ -199,3 +214,20 @@ def serve_fixtures(directory: Path) -> Iterator[str]:
     finally:
         server.shutdown()
         server.server_close()
+
+
+@contextlib.asynccontextmanager
+async def live_browser(profile_dir: Path, *, headless: bool = False) -> AsyncIterator[_FixtureBrowser]:
+    """For live canaries only (marked `live`, never in CI): a real Chromium on a throwaway profile
+    over the direct route, launched with the browser worker's options (core.egress)."""
+    from heimdall.core.config import BrowserSettings
+    from heimdall.core.egress import ResolvedRoute, browser_launch_options
+
+    options = browser_launch_options(ResolvedRoute("direct", None), BrowserSettings(headless=headless))
+    async with async_playwright() as pw:
+        context = await pw.chromium.launch_persistent_context(str(profile_dir), **options)  # pyright: ignore[reportArgumentType]
+        try:
+            page = context.pages[0] if context.pages else await context.new_page()
+            yield _FixtureBrowser(page, profile="canary/0")
+        finally:
+            await context.close()
