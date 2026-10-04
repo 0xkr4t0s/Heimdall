@@ -93,6 +93,15 @@ export const demoAdapter: AdapterOut = {
   last_success_at: null,
   last_failure_at: null,
   last_failure_class: null,
+  metrics: {
+    window_days: 7,
+    runs: 0,
+    succeeded: 0,
+    failed: 0,
+    success_rate: null,
+    latency_p50_ms: null,
+    latency_p95_ms: null,
+  },
   input_schema: {
     type: "object",
     required: ["message"],

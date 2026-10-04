@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -14,9 +15,12 @@ from sqlalchemy import func, select
 from heimdall.adapters.base import Adapter, RunContext, RunSummary
 from heimdall.adapters.demo_echo import DemoEcho
 from heimdall.adapters.registry import Registry
+from heimdall.api.routes.adapters import _metrics  # pyright: ignore[reportPrivateUsage]
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
 from heimdall.core.errors import ParseError
+from heimdall.core.ids import new_id
+from heimdall.core.timeutil import utcnow
 from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.evidence.models import EvidenceItem
 from heimdall.jobs.models import AdapterRun, Job, RunEvent, RunResult
@@ -48,6 +52,16 @@ class AlwaysFails(Adapter):
         raise ParseError("page layout changed")
 
 
+class ToolBacked(DemoEcho):
+    """Stands in for an adapter wrapping a CLI tool, which reports the tool's version."""
+
+    meta = DemoEcho.meta.model_copy(update={"name": "tool_backed", "source_key": "tool_backed"}, deep=True)
+
+    async def run(self, ctx: RunContext, inp: BaseModel) -> RunSummary:
+        summary = await super().run(ctx, inp)  # type: ignore[arg-type]
+        return summary.model_copy(update={"tool_version": "faketool 1.2.3"})
+
+
 @pytest.fixture
 def routes(monkeypatch: pytest.MonkeyPatch) -> None:
     # vpn points at a closed local port: the route is down.
@@ -63,6 +77,7 @@ def registry() -> Registry:
             variant("echo_slow", timeouts={"run_s": 1}),
             variant("echo_vpn", egress={"default_route": "vpn"}),
             AlwaysFails(),
+            ToolBacked(),
         ],
         environ={},
     )
@@ -242,3 +257,48 @@ def _record_only(enqueuer: InlineEnqueuer) -> Any:
         enqueuer.calls.append((run_id, queue, attempt, defer_s))
 
     return enqueue
+
+
+async def test_nfr012_run_records_adapter_tool_and_config_versions(deps: Deps) -> None:
+    job_id = await start(deps, ["tool_backed"], steps=1)
+    assert (await wait_for(deps, job_id, {"succeeded", "failed"})).status == "succeeded"
+    run = await run_status(deps, job_id, "tool_backed")
+    reg = deps.registry.get("tool_backed")
+    assert reg is not None
+    assert run.adapter_version == ToolBacked.meta.version
+    assert run.tool_version == "faketool 1.2.3"
+    assert run.config_hash == reg.config_hash and len(run.config_hash) == 64
+
+
+async def test_nfr006_adapter_metrics_over_the_window(deps: Deps) -> None:
+    case_id = await make_case(deps.db)
+    now = utcnow()
+    job = Job(id=new_id(), case_id=case_id, input={})
+    common = {"adapter": "demo_echo", "adapter_version": "1", "config_hash": "x" * 64, "input": {}}
+
+    def run(status: str, ms: int, age: timedelta = timedelta(hours=1)) -> AdapterRun:
+        end = now - age
+        return AdapterRun(
+            id=new_id(), job_id=job.id, status=status, queue="default",
+            started_at=end - timedelta(milliseconds=ms), finished_at=end, **common,
+        )  # fmt: skip
+
+    async with deps.db.session() as s, s.begin():
+        s.add(job)
+        await s.flush()
+        s.add_all(
+            [
+                *(run("succeeded", ms) for ms in (100, 200, 300, 400)),
+                run("failed", 50),
+                run("cancelled", 10),
+                run("succeeded", 9000, age=timedelta(days=8)),  # outside the window
+                AdapterRun(id=new_id(), job_id=job.id, status="running", queue="default", **common),
+            ]
+        )
+    async with deps.db.session() as s:
+        m = await _metrics(s, "demo_echo")
+        empty = await _metrics(s, "echo_b")
+    assert (m.runs, m.succeeded, m.failed) == (6, 4, 1)
+    assert m.success_rate == pytest.approx(0.8)
+    assert m.latency_p50_ms == 250 and m.latency_p95_ms == 385
+    assert empty.runs == 0 and empty.success_rate is None and empty.latency_p50_ms is None

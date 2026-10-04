@@ -14,3 +14,9 @@ htmlcov/
 # Local tooling
 .DS_Store
 .claude/launch.json
+
+# Backups (10-runbook §7)
+deploy/.backup-password
+.backup-stage.*/
+.restore-stage.*/
+deploy/.env.restored
