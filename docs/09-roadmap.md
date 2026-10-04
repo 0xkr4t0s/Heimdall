@@ -39,11 +39,11 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M1.5 ∥ | `revimg_yandex` | MV-003 | M1.4a |
 | M1.6 ∥ | `revimg_google_lens` | MV-003 | M1.4a |
 | ~~M1.7~~ | ~~`revimg_bing`~~: dropped 2026-10-04 (owner decision; Bing's web UI no longer does reverse image search, see 11) | MV-003 | — |
-| M1.8 ∥ | `revimg_tineye` | MV-003 | M1.4a |
+| M1.8 | `revimg_tineye`: **parked** 2026-10-04 (owner decision). Cloudflare rejects automation-driven browsers even after a human solves its check, so the web UI isn't usable; revisit with TinEye's paid API or later | MV-003 | — |
 | M1.9 | Fusion: normalisation, thumbnail phash (via thumbnail proxy), grouping, scoring plus a golden test set | MV-004/005 | M1.5 |
 | M1.10 | `capture_page` (screenshot/HTML/WARC/headers/manifest) and archive submission | EVD-003/004 | M1.4a |
 | M1.11 | UI: video workspace (frame strip, select/crop), engine toggles, live per-engine results, fused results with score breakdown, capture/add-to-graph actions | MV-001/006/009 | M1.2, M1.9 |
-| M1.12 ∥ | Canaries for all M1 adapters plus `run_canaries.py` | 08 §5 | M1.5, M1.6, M1.8 |
+| M1.12 ∥ | Canaries for all M1 adapters plus `run_canaries.py` | 08 §5 | M1.5, M1.6 |
 
 **Exit criteria:** a 2-minute test video → frames in ≤60 s → 3 frames × 3 engines → fused results (meets NFR-004); a CAPTCHA on any engine can be solved through handoff; a captured result page has all bundle files and passes integrity checks.
 
