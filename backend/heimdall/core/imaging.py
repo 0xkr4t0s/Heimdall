@@ -1,4 +1,8 @@
-"""Perceptual hash (pHash), as `imagehash.phash` computes it, with numpy and Pillow only.
+"""Perceptual hash (pHash) of images, as `imagehash.phash` computes it, with numpy and Pillow only.
+
+Used at capture for every image evidence item (`evidence.item.phash`, 03 §4), by keyframe
+de-duplication (MV-002) and by fusion (MV-004).
+
 
 Grayscale, resize to 32x32, 2-D DCT-II, keep the top-left 8x8 low frequencies, and set a bit for
 every coefficient above their median. The DCT is a matrix product here instead of SciPy's FFT; a
@@ -8,6 +12,7 @@ match imagehash's. Near-duplicates differ in a few bits (MV-002 drops frames ≤
 
 from __future__ import annotations
 
+import io
 from functools import cache
 from pathlib import Path
 
@@ -26,8 +31,10 @@ def _dct_matrix(n: int) -> NDArray[np.float64]:
     return np.cos(np.pi * k * (2 * i + 1) / (2 * n))
 
 
-def phash(image: Image.Image | Path) -> str:
+def phash(image: Image.Image | Path | bytes) -> str:
     """64-bit pHash as 16 hex digits."""
+    if isinstance(image, bytes):
+        image = Image.open(io.BytesIO(image))
     img = Image.open(image) if isinstance(image, Path) else image
     gray = img.convert("L").resize((SAMPLE, SAMPLE), Image.Resampling.LANCZOS)
     pixels = np.asarray(gray, dtype=np.float64)
@@ -36,6 +43,14 @@ def phash(image: Image.Image | Path) -> str:
     low = dct[:HASH_SIZE, :HASH_SIZE]
     bits = (low > np.median(low)).flatten()
     return f"{int(''.join('1' if b else '0' for b in bits), 2):016x}"
+
+
+def phash_or_none(data: Path | bytes) -> str | None:
+    """The pHash, or None for what Pillow can't decode (SVG, corrupt or oversized images)."""
+    try:
+        return phash(data)
+    except (OSError, ValueError, Image.DecompressionBombError, SyntaxError):
+        return None
 
 
 def distance(a: str, b: str) -> int:

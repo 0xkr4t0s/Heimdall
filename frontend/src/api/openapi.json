@@ -465,6 +465,17 @@
             ],
             "title": "Original Name"
           },
+          "phash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phash"
+          },
           "run_id": {
             "anyOf": [
               {
@@ -522,6 +533,7 @@
           "run_id",
           "derived_from_sha256",
           "transform",
+          "phash",
           "archive_urls"
         ],
         "title": "EvidenceOut",

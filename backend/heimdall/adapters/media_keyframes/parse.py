@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from heimdall.media.phash import distance
+from heimdall.core.imaging import distance
 
 Reason = Literal["first", "scene", "interval"]
 _FRAME = re.compile(r"^frame:\s*(\d+)\s+pts:\s*-?\d+\s+pts_time:\s*([-\d.]+)")

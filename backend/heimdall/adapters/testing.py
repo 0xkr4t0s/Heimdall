@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 from heimdall.adapters.base import Adapter, BrowserSession
 from heimdall.core.egress import ResolvedRoute
+from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
 
 
@@ -125,11 +126,13 @@ class FakeContext:
         sha256 = hashlib.sha256(raw).hexdigest()
         self.blobs[sha256] = raw
         self.captures.append({"data": data, "sha256": sha256, **kw})
+        mime = _sniff(raw)
         return EvidenceRef(
             sha256=sha256,
             case_id=self.case_id,
             size=len(raw),
-            mime=_sniff(raw),
+            mime=mime,
+            phash=phash_or_none(raw) if mime.startswith("image/") else None,  # as the real store does
         )
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:

@@ -105,7 +105,9 @@ class WorkerRunContext:
         if item is None or item.deleted_at is not None:
             return None
         return EvidenceFile(
-            ref=EvidenceRef(sha256=item.sha256, case_id=item.case_id, size=item.size, mime=item.mime),
+            ref=EvidenceRef(
+                sha256=item.sha256, case_id=item.case_id, size=item.size, mime=item.mime, phash=item.phash
+            ),
             path=self._store.path(item.sha256),
             origin=item.origin,
             source_url=item.source_url,

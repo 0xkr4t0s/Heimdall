@@ -28,7 +28,7 @@ from heimdall.adapters.media_keyframes.parse import (
 from heimdall.adapters.tool_kit import run_tool, tool_version
 from heimdall.core.egress import tool_env
 from heimdall.core.errors import InvalidInput, ParseError, SourceUnavailable, Timeout
-from heimdall.media.phash import phash
+from heimdall.core.imaging import phash
 
 
 class KeyframesInput(BaseModel):

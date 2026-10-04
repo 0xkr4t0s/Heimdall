@@ -91,7 +91,7 @@ layers = [
     "heimdall.jobs",
     "heimdall.browser",
     "heimdall.adapters",
-    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.media",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion",
     "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",

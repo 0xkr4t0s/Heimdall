@@ -264,6 +264,10 @@ export type EvidenceOut = {
      */
     original_name: string | null;
     /**
+     * Phash
+     */
+    phash: string | null;
+    /**
      * Run Id
      */
     run_id: string | null;
