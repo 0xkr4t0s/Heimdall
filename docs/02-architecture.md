@@ -93,6 +93,7 @@ heimdall/
 │   │   ├── core/              # config, logging, ids, errors, egress, rate limiting
 │   │   ├── cases/             # case + notes domain logic
 │   │   ├── jobs/              # job model, orchestration, events, arq task entrypoints
+│   │   ├── browser/           # browser runtime: leased profiles, Chromium sessions, recycling (ADR-0012)
 │   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
 │   │   ├── graph/             # FtM schema ext, statements, entity resolution, queries
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005)
@@ -131,7 +132,7 @@ heimdall/
 └── scripts/                   # dev helpers (seed, fixtures refresh, canary run)
 ```
 
-**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. Adapters depend only on `adapters.base`, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api`, and never import each other. This rule is enforced with an import-linter contract in CI.
+**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. This rule is enforced with an import-linter contract in CI.
 
 ## 6. Key runtime flows
 
@@ -189,7 +190,8 @@ The collector reads the active AOIs and watches from Postgres every 60 s. The AI
 
 - `deploy/docker-compose.yml` defines all containers. Volumes: `pgdata`, `evidence`, `browser-profiles`, `redis`.
 - The API is published only on `127.0.0.1:8080` by default. noVNC is on `127.0.0.1:6080`. Remote access goes through Tailscale or an SSH tunnel, never a public port.
-- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, maigret, sherlock) and `heimdall-browser` (adds Chromium, Xvfb, noVNC). Both are built from the same source tree.
+- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, maigret, sherlock) and `heimdall-browser` (adds Playwright's Chromium, Xvfb and fonts; noVNC with M1.4b). Both are targets (`backend`, `browser`) of `deploy/images/backend.Dockerfile`, so they share one source tree and dependency set.
+- The browser worker runs with `shm_size: 1gb` and the seccomp profile `deploy/seccomp/chromium.json` so Chromium's sandbox works ([ADR-0012](adr/0012-browser-runtime.md)).
 
 ## 9. Quality attributes → tactics
 

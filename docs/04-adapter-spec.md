@@ -109,6 +109,13 @@ Browser adapters drive real search engines and sites through their web UIs ([ADR
 - Add human-like pacing: random 0.5–2.5 s delays between UI actions, and keep the configured rate between searches.
 - Recycle the context after `Blocked`, after 3 consecutive failures, or every N runs (configurable).
 
+How this is built ([ADR-0012](adr/0012-browser-runtime.md)): for each run of a `kind = "browser"` adapter, the runner leases a free profile (a Redis lease, so one run per profile), launches Chromium on it with `core.egress.browser_launch_options` (route proxy, the route's `locale`/`timezone` or the `HEIMDALL_BROWSER__*` defaults, WebRTC limited to the proxied path), and passes the page as `ctx.browser.page`. When the run ends it closes Chromium, counts the outcome against the profile and recycles it per the policy above (`HEIMDALL_BROWSER__RECYCLE_AFTER_FAILURES`, `__RECYCLE_EVERY_RUNS`). The Chromium version becomes the run's `tool_version`. Adapters never launch or close a browser.
+
+Shared helpers live in `heimdall.adapters.browser_kit`:
+- `load_selectors(__file__)` reads `selectors.yaml`; `Selectors.at("results.ready")` looks up a path.
+- `wait_for_ready(ctx, sel, ready)` waits for `ready`, dismisses `consent` matches, and on a `challenge` match calls `ctx.needs_human()` and re-checks the page after the operator resumes (at most `max_handoffs`, then `ChallengeRequired`). It raises `Timeout` if nothing appears.
+- `pause()` (0.5–2.5 s), `first_match`, `dismiss_consent`, and `capture_page(ctx)` (full-page PNG plus rendered HTML as evidence).
+
 ### 5.2 Selectors as data
 `selectors.yaml` holds all DOM knowledge, so fixing a broken engine usually means editing YAML, not code:
 
@@ -134,6 +141,8 @@ consent:
   - 'button:has-text("Accept all")'
 ```
 (The selectors above are illustrative, not real values. Each engine's real selectors are discovered and recorded during implementation.)
+
+Next to it, `selectors.lock` records the version and a hash of everything except `version` and `verified_at`. A unit test fails when the selectors change but the lock doesn't match: bump `version`, then run `uv run heimdall selectors-lock <adapter>` (it refuses if the version wasn't bumped). Comments and `verified_at` can change freely.
 
 Prefer selectors based on role, text and stable attributes over generated class names. When an engine exposes structured data in the page (embedded JSON), parse that instead of the DOM.
 
@@ -183,7 +192,7 @@ Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups w
 
 ## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
 - `parse.py` unit tests on at least 2 fixtures (one normal, one edge or empty result).
-- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`).
+- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`). Browser adapters serve saved pages with `serve_fixtures(dir)` and pass `browser=` from `fixture_browser()` (headless Chromium); `on_handoff=` stands in for the operator solving a challenge.
 - A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand.
 
 ## 9. Definition of done for a new adapter

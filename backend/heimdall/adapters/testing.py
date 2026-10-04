@@ -8,15 +8,22 @@ assert ctx.results and ctx.captures
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import functools
 import hashlib
+import http.server
+import threading
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import httpx
 import magic
+from playwright.async_api import Page, async_playwright
 from pydantic import BaseModel
 
-from heimdall.adapters.base import Adapter
+from heimdall.adapters.base import Adapter, BrowserSession
 from heimdall.core.egress import ResolvedRoute
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
 
@@ -60,6 +67,8 @@ class FakeContext:
         config: dict[str, Any] | None = None,
         http: httpx.AsyncClient | None = None,
         route: ResolvedRoute | None = None,
+        browser: BrowserSession | None = None,
+        on_handoff: Callable[[str], Awaitable[None]] | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
         self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
@@ -75,6 +84,8 @@ class FakeContext:
         self._scratch = scratch
         self._http = http
         self._route = route or ResolvedRoute(label="direct", proxy=None)
+        self._browser = browser
+        self._on_handoff = on_handoff
 
     @property
     def tokens(self) -> int:
@@ -85,6 +96,12 @@ class FakeContext:
         if self._http is None:
             raise AssertionError("this test does not allow network use")
         return self._http
+
+    @property
+    def browser(self) -> BrowserSession:
+        if self._browser is None:
+            raise AssertionError("pass browser= (e.g. heimdall.adapters.testing.fixture_browser) to use it")
+        return self._browser
 
     @property
     def egress(self) -> ResolvedRoute:
@@ -136,8 +153,49 @@ class FakeContext:
         raise NotImplementedError("the entity graph arrives in M2 (GRAPH-001)")
 
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None:
+        """Records the hand-off; `on_handoff` stands in for the operator (e.g. it fixes the page)."""
         self.handoffs.append(reason)
+        if self._on_handoff is not None:
+            await self._on_handoff(reason)
 
 
 def _sniff(raw: bytes) -> str:
     return str(magic.from_buffer(raw[:65536], mime=True))  # pyright: ignore[reportUnknownMemberType]
+
+
+@dataclass
+class _FixtureBrowser:
+    page: Page
+    profile: str = "fixture/0"
+
+
+@contextlib.asynccontextmanager
+async def fixture_browser() -> AsyncIterator[_FixtureBrowser]:
+    """A headless Chromium page for browser adapter contract tests (04 §8): pass it as
+    `FakeContext(..., browser=b)` and point it at `serve_fixtures(...)`. Production runs get their
+    browser from the runner; adapters never launch one."""
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(headless=True)
+        try:
+            yield _FixtureBrowser(await browser.new_page())
+        finally:
+            await browser.close()
+
+
+class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: Any) -> None:
+        pass
+
+
+@contextlib.contextmanager
+def serve_fixtures(directory: Path) -> Iterator[str]:
+    """Serves `directory` on 127.0.0.1 (allowed by the socket guard); yields the base URL."""
+    handler = functools.partial(_QuietHandler, directory=str(directory))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        server.server_close()

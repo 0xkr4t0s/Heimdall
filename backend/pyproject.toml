@@ -10,12 +10,14 @@ dependencies = [
     "asyncpg>=0.31",
     "fastapi>=0.142",
     "httpx[socks]>=0.28",
+    "playwright==1.63.0",
     "pydantic>=2.13",
     "pydantic-settings>=2.15",
     "pyotp>=2.10",
     "python-magic>=0.4.27",
     "python-multipart>=0.0.32",
     "python-ulid>=4.0",
+    "pyyaml>=6.0",
     "redis>=5.2,<6", # arq 0.28 requires redis<6
     "sqlalchemy[asyncio]>=2.1",
     "structlog>=26.1",
@@ -36,6 +38,7 @@ dev = [
     "pytest-socket>=0.8",
     "respx>=0.23",
     "ruff>=0.16",
+    "types-pyyaml>=6.0.12.20260906",
 ]
 
 [build-system]
@@ -77,12 +80,13 @@ root_package = "heimdall"
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
-name = "Layers: cli > api | workers > jobs > adapters > domains > audit > core (02 §5)"
+name = "Layers: cli > api | workers > jobs > browser > adapters > domains > audit > core (02 §5)"
 type = "layers"
 layers = [
     "heimdall.cli",
     "heimdall.api | heimdall.workers",
     "heimdall.jobs",
+    "heimdall.browser",
     "heimdall.adapters",
     "heimdall.cases | heimdall.evidence | heimdall.auth",
     "heimdall.audit",
@@ -98,6 +102,7 @@ forbidden_modules = [
     "heimdall.workers",
     "heimdall.cli",
     "heimdall.jobs",
+    "heimdall.browser",
     "heimdall.cases",
     "heimdall.auth",
     "heimdall.audit",

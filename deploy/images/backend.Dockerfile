@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
-# heimdall-backend: api, worker, collector. Built from the repo root:
-#   docker build -f deploy/images/backend.Dockerfile .
+# Two images from one source tree (02 §8), built from the repo root:
+#   heimdall-backend (target `backend`): api, worker, collector
+#     docker build -f deploy/images/backend.Dockerfile --target backend .
+#   heimdall-browser (target `browser`): the browser worker; adds Playwright's Chromium and Xvfb
+#     docker build -f deploy/images/backend.Dockerfile --target browser .
 # Media tools: yt-dlp (with deno and curl_cffi) is a Python dependency pinned in uv.lock; ffmpeg comes
 # from Debian, held to its 5.1 series (security updates only). ExifTool and Tesseract arrive with M1.3.
 
@@ -11,7 +14,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.12.15-slim-bookworm
+FROM python:3.12.15-slim-bookworm AS backend
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_COMPILE_BYTECODE=1 \
@@ -35,3 +38,24 @@ RUN mkdir -p /evidence && chown heimdall:heimdall /evidence
 USER heimdall
 ENTRYPOINT ["tini", "--"]
 CMD ["heimdall", "api", "--host", "0.0.0.0", "--port", "8080"]
+
+# Chromium comes from Playwright (pinned in uv.lock), so the browser always matches the library.
+# It runs headed in Xvfb (04 §5.1) as the non-root user with its sandbox on (06 §8).
+FROM backend AS browser
+USER root
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends xvfb fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji \
+ && playwright install --with-deps chromium \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /profiles && chown heimdall:heimdall /profiles
+COPY deploy/images/browser-entrypoint.sh /usr/local/bin/browser-entrypoint
+# The root filesystem is read-only; Chromium's and fontconfig's per-user state goes to /tmp.
+ENV HOME=/tmp/home \
+    XDG_CONFIG_HOME=/tmp/home/.config \
+    XDG_CACHE_HOME=/tmp/home/.cache \
+    HEIMDALL_BROWSER__PROFILES_DIR=/profiles \
+    DISPLAY=:99
+USER heimdall
+ENTRYPOINT ["tini", "--", "browser-entrypoint"]
+CMD ["heimdall", "worker", "--queue", "browser"]

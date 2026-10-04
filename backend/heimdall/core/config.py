@@ -14,9 +14,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class EgressRoute(BaseModel):
-    """One named egress route (06 §2). An empty proxy means a direct connection."""
+    """One named egress route (06 §2). An empty proxy means a direct connection.
+
+    `locale` and `timezone` describe the exit location; browser contexts on this route use them
+    (06 §3) instead of the browser defaults.
+    """
 
     proxy: str | None = None
+    locale: str | None = None  # BCP 47, e.g. "de-DE"
+    timezone: str | None = None  # IANA, e.g. "Europe/Berlin"
 
 
 class DatabaseSettings(BaseModel):
@@ -32,6 +38,22 @@ class AuthSettings(BaseModel):
     cookie_secure: bool = False  # True when served over HTTPS (e.g. Tailscale serve)
     login_max_failures: int = 5
     login_window_s: int = 900
+
+
+class BrowserSettings(BaseModel):
+    """Browser worker (04 §5, M1.4). Profiles live in /profiles/<source_key>/<n>."""
+
+    profiles_dir: Path = Path("/profiles")
+    headless: bool = False  # headed in Xvfb in production (04 §5.1); tests run headless
+    sandbox: bool = True  # Chromium's sandbox (06 §8)
+    locale: str = "en-US"  # used when the egress route sets none
+    timezone: str = "UTC"
+    viewport_width: int = 1440
+    viewport_height: int = 900
+    recycle_every_runs: int = 200  # fresh profile after this many runs
+    recycle_after_failures: int = 3  # ... or this many failures in a row (Blocked recycles at once)
+    archive_keep_days: int = 7  # recycled profiles are kept this long (10-runbook §6)
+    lease_wait_s: float = 30.0  # how long a run waits for a free profile
 
 
 class Settings(BaseSettings):
@@ -52,6 +74,7 @@ class Settings(BaseSettings):
     web_dist: Path | None = None  # built SPA served by the API, if present
 
     auth: AuthSettings = AuthSettings()
+    browser: BrowserSettings = BrowserSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},

@@ -57,4 +57,6 @@ jobs:
       - run: uv run alembic upgrade head && uv run alembic check
         env:
           HEIMDALL_DB__MIGRATION_URL: postgresql+asyncpg://heimdall:test-owner@127.0.0.1:55432/heimdall
+      # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
+      - run: uv run playwright install --with-deps chromium
       - run: uv run pytest

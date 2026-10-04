@@ -134,7 +134,7 @@ Details are in [03-data-model.md](03-data-model.md).
 |----|-----|----|-------------|--------|
 | UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | done |
 | UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | done |
-| UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | planned |
+| UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | in-progress (challenge detection and resume: M1.4a; live view: M1.4b) |
 | UI-004 | S | M2 | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
 | UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | done |
 
@@ -150,7 +150,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done |
 | NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | done |
 | NFR-008 | M | **Secrets:** API keys and credentials live only in environment/secret files that are excluded from git. They are never logged and never sent to the LLM. | done |
-| NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | in-progress (browser egress, `ctx.browser`: M1.4) |
+| NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | done |
 | NFR-010 | S | **Storage growth:** a position time-series retention policy (default: raw points 90 days, downsampled data kept indefinitely), configurable. | planned |
 | NFR-011 | M | **Maintainability:** each adapter is self-contained (code, config, selectors, fixtures, tests) in its own directory. Adding an adapter requires no change to core code beyond registration. | done |
 | NFR-012 | M | **Reproducibility:** every adapter run records the adapter version, the underlying tool version (e.g. maigret 0.6.6), and the config hash. | done |

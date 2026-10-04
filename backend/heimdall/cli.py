@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import getpass
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -167,6 +167,102 @@ def adapters() -> None:
         meta = reg.adapter.meta
         state = "missing " + ", ".join(reg.missing_requirements) if reg.missing_requirements else "ok"
         typer.echo(f"{meta.name:28} {meta.version:8} {meta.kind:8} {meta.queue_name:8} {state}")
+
+
+profiles_app = typer.Typer(help="Browser profiles (10-runbook §6). Run in the browser-worker container.")
+app.add_typer(profiles_app, name="profiles")
+
+
+def _profile_pool() -> tuple[Any, Any]:
+    from redis.asyncio import Redis
+
+    from heimdall.browser.profiles import ProfilePool, ProfileStore
+    from heimdall.core.config import get_settings
+
+    settings = get_settings()
+    store = ProfileStore(settings.browser.profiles_dir, archive_keep_days=settings.browser.archive_keep_days)
+    redis = Redis.from_url(settings.redis_url.get_secret_value())
+    return ProfilePool(store, redis, settings.browser), redis
+
+
+@profiles_app.command("list")
+def profiles_list() -> None:
+    """Every profile with its age, run count, failures in a row and current lease."""
+
+    async def go() -> None:
+        from heimdall.browser.profiles import describe
+
+        pool, redis = _profile_pool()
+        try:
+            for key in pool.store.source_keys():
+                for index in pool.store.indexes(key):
+                    profile = pool.store.get(key, index)
+                    info = describe(pool.store, profile)
+                    stats = await pool.stats(profile)
+                    leased = await pool.leased_by(profile)
+                    created_at = info["created_at"]
+                    created = created_at.isoformat(timespec="seconds") if created_at else "?"
+                    use = f"in use by run {leased}" if leased else ""
+                    typer.echo(
+                        f"{profile.label:24} created {created:25} runs {stats.runs:<5} "
+                        f"failures {stats.consecutive_failures:<3} {use}"
+                    )
+        finally:
+            await redis.aclose()
+
+    asyncio.run(go())
+
+
+@profiles_app.command("add")
+def profiles_add(source_key: str) -> None:
+    """Add a profile for a source (more possible concurrency; the rate limit still applies)."""
+    pool, _redis = _profile_pool()
+    typer.echo(f"created {pool.store.add(source_key).label}")
+
+
+@profiles_app.command("recycle")
+def profiles_recycle(
+    source_key: str,
+    index: Annotated[int | None, typer.Option(help="One profile; default all of the source")] = None,
+    force: Annotated[bool, typer.Option(help="Even while a run is using it")] = False,
+) -> None:
+    """Archive a profile (kept for archive_keep_days) and start a fresh one. Warm it up again."""
+
+    async def go() -> int:
+        pool, redis = _profile_pool()
+        busy = 0
+        try:
+            indexes = [index] if index is not None else pool.store.indexes(source_key)
+            for i in indexes:
+                profile = pool.store.get(source_key, i)
+                holder = await pool.leased_by(profile)
+                if holder and not force:
+                    typer.echo(f"{profile.label} is in use by run {holder}; skipped (use --force)")
+                    busy += 1
+                    continue
+                archived = await pool.recycle(profile)
+                typer.echo(
+                    f"recycled {profile.label}" + (f" (old profile in {archived})" if archived else "")
+                )
+        finally:
+            await redis.aclose()
+        return busy
+
+    raise typer.Exit(code=1 if asyncio.run(go()) else 0)
+
+
+@app.command("selectors-lock")
+def selectors_lock(adapter: str) -> None:
+    """Record an adapter's selectors.yaml in its selectors.lock after bumping its version (04 §5.2)."""
+    import heimdall.adapters
+    from heimdall.adapters.browser_kit import write_lock
+
+    directory = Path(heimdall.adapters.__file__).parent / adapter
+    try:
+        lock = write_lock(directory)
+    except (FileNotFoundError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"{adapter}: selectors version {lock['version']} locked")
 
 
 if __name__ == "__main__":

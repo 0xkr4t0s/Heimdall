@@ -12,10 +12,11 @@ import httpx
 from pydantic import BaseModel
 from redis.asyncio import Redis
 
+from heimdall.adapters.base import BrowserSession
 from heimdall.adapters.registry import RegisteredAdapter
 from heimdall.core.db import Database
 from heimdall.core.egress import ResolvedRoute, build_http_client
-from heimdall.core.errors import ChallengeRequired
+from heimdall.core.errors import ChallengeRequired, NotConfigured
 from heimdall.core.ids import new_id
 from heimdall.core.logging import get_logger
 from heimdall.core.ratelimit import RateLimiter
@@ -50,6 +51,7 @@ class WorkerRunContext:
         self._reg = reg
         self._route = route
         self._http: httpx.AsyncClient | None = None
+        self._browser: BrowserSession | None = None
         self._scratch: Path | None = None
         self.run_id = run_id
         self.job_id = job_id
@@ -73,6 +75,15 @@ class WorkerRunContext:
 
             self._http = build_http_client(self._route, event_hooks={"request": [take_token]})
         return self._http
+
+    @property
+    def browser(self) -> BrowserSession:
+        if self._browser is None:
+            raise NotConfigured("only browser adapters get a browser, and only in the browser worker")
+        return self._browser
+
+    def attach_browser(self, session: BrowserSession) -> None:
+        self._browser = session
 
     @property
     def egress(self) -> ResolvedRoute:

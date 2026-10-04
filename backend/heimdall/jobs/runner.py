@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -19,6 +20,7 @@ from sqlalchemy import select
 from heimdall.adapters.base import RunSummary
 from heimdall.adapters.registry import RegisteredAdapter, Registry
 from heimdall.audit.service import append as audit
+from heimdall.browser.runtime import BrowserLease, BrowserRuntime
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
 from heimdall.core.egress import ResolvedRoute, ensure_route_up, route_for
@@ -52,6 +54,7 @@ class Deps:
     registry: Registry
     settings: Settings
     enqueuer: Enqueuer
+    browsers: BrowserRuntime | None = None  # only in the browser worker
 
 
 @dataclass(frozen=True)
@@ -61,6 +64,7 @@ class Outcome:
     error_message: str | None = None
     summary: RunSummary | None = None
     retry_in_s: float = 0.0
+    tool_version: str | None = None  # e.g. the Chromium version of a browser run (NFR-012)
 
 
 async def execute_run(deps: Deps, run_id: str) -> str:
@@ -71,6 +75,8 @@ async def execute_run(deps: Deps, run_id: str) -> str:
     run, job_id, case_id, reg = started
     ctx: WorkerRunContext | None = None
     slot: ConcurrencyLimiter | None = None
+    lease: BrowserLease | None = None
+    outcome: Outcome | None = None
     try:
         if reg is None:
             raise NotConfigured(f"adapter {run.adapter} is not installed in this worker")
@@ -83,6 +89,17 @@ async def execute_run(deps: Deps, run_id: str) -> str:
         await slot.acquire(run_id)
         ctx = _context(deps, reg, run_id, job_id, case_id, route)
         inp = reg.adapter.Input.model_validate(run.input)
+        if meta.kind == "browser":
+            if deps.browsers is None:
+                raise NotConfigured("browser adapters run only in the browser worker")
+            lease = await deps.browsers.start(
+                source_key=meta.source_key,
+                min_profiles=meta.rate_limit.concurrency,
+                route=route,
+                run_id=run_id,
+                run_s=meta.timeouts.run_s,
+            )
+            ctx.attach_browser(lease.session)
         summary = await _supervise(deps.redis, ctx, reg.adapter.run(ctx, inp), job_id, meta.timeouts.run_s)
         outcome = Outcome("succeeded", summary=summary)
     except RunCancelled:
@@ -93,12 +110,26 @@ async def execute_run(deps: Deps, run_id: str) -> str:
         log.exception("run.crashed", run_id=run_id)
         outcome = Outcome("failed", "InternalError", f"{type(exc).__name__}: {exc}")
     finally:
+        if lease is not None and deps.browsers is not None:
+            await _finish_browser(deps.browsers, lease, outcome)
         if ctx is not None:
             await ctx.aclose()
         if slot is not None:
             await slot.release(run_id)
+    assert outcome is not None  # every path through the try assigns it
+    if lease is not None:
+        outcome = dataclasses.replace(outcome, tool_version=lease.session.browser_version)
     await _finish(deps, run_id, outcome, reg)
     return outcome.status
+
+
+async def _finish_browser(browsers: BrowserRuntime, lease: BrowserLease, outcome: Outcome | None) -> None:
+    """Close the browser and apply the profile recycle policy. Cancelled runs don't count."""
+    if outcome is None or outcome.status == "cancelled":
+        await browsers.finish(lease, ok=True, error_class=None, record=False)
+    else:
+        ok = outcome.status == "succeeded"
+        await browsers.finish(lease, ok=ok, error_class=outcome.error_class)
 
 
 def _context(
@@ -212,6 +243,8 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
         run.error_class, run.error_message = outcome.error_class, outcome.error_message
         if outcome.summary and outcome.summary.tool_version:
             run.tool_version = outcome.summary.tool_version
+        elif outcome.tool_version:
+            run.tool_version = outcome.tool_version
         if outcome.status == "retry" and not job.cancel_requested:
             run.status = "queued"
             payload = {"retry_in_s": outcome.retry_in_s, "error_class": outcome.error_class}
@@ -245,7 +278,13 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
         await publish(deps.redis, ev, adapter)
     if requeue:
         await deps.enqueuer.enqueue(run_id, queue, attempt=attempt, defer_s=outcome.retry_in_s)
-    log.info("run.finished", run_id=run_id, status=outcome.status, error_class=outcome.error_class)
+    log.info(
+        "run.finished",
+        run_id=run_id,
+        status=outcome.status,
+        error_class=outcome.error_class,
+        error_message=outcome.error_message,
+    )
 
 
 async def _status_event(s: Any, run: AdapterRun, status: str, **extra: Any) -> RunEvent:
