@@ -11,7 +11,7 @@ Heimdall is a **modular monolith with separate worker processes** ([ADR-0007](ad
 ```mermaid
 flowchart LR
   OP([Operator]) -- browser over localhost / Tailscale --> H[Heimdall]
-  H -- browser automation --> SE[Search engines<br/>Google Lens, Yandex, Bing, TinEye]
+  H -- browser automation --> SE[Search engines<br/>Google Lens, Yandex, TinEye]
   H -- HTTP APIs --> API[Public / keyed APIs<br/>crt.sh, RDAP, Companies House, GLEIF,<br/>adsb.lol, OpenSky, Copernicus, GDELT, ...]
   H -- WebSocket --> AIS[aisstream.io]
   H -- Tor --> ONION[Onion services / Ahmia]

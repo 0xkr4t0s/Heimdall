@@ -47,7 +47,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 
 ### Media / fusion
 - MV-002: a 60 s test video with 3 known scene cuts → frames include each scene; near-identical frames are dropped (phash ≤ 6).
-- MV-004/005: golden fusion set, a JSON of hits from 4 engines × 3 frames with known overlaps → expected groups and ranking order. The **golden set is versioned**, and scoring changes must update it deliberately.
+- MV-004/005: golden fusion set, a JSON of hits from 3 engines × 3 frames with known overlaps → expected groups and ranking order. The **golden set is versioned**, and scoring changes must update it deliberately.
 - MV-007: metadata of a fixture JPEG with GPS → GPS shown; a fixture video with creation_time → parsed.
 
 ### Browser adapters

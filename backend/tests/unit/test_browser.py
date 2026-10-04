@@ -44,6 +44,7 @@ def test_nfr009_direct_route_has_no_proxy_and_blocks_webrtc_leaks() -> None:
     opts = browser_launch_options(ResolvedRoute("direct", None), BrowserSettings())
     assert "proxy" not in opts
     assert "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in BROWSER_ARGS
+    assert "--disable-blink-features=AutomationControlled" in BROWSER_ARGS  # ADR-0014
     assert opts["args"] == list(BROWSER_ARGS)
     assert opts["locale"] == "en-US" and opts["timezone_id"] == "UTC"
     assert opts["chromium_sandbox"] is True and opts["headless"] is False

@@ -20,7 +20,7 @@ There is no multi-tenant or public use. Designing for a single operator is a del
 
 | ID | Goal | Measure of success |
 |----|------|--------------------|
-| G1 | Cut the time to verify a video or image | One upload gives merged reverse-search results from ≥4 engines, plus metadata and checks, without manual tab-switching. |
+| G1 | Cut the time to verify a video or image | One upload gives merged reverse-search results from several engines (3 at M1: Google Lens, Yandex, TinEye), plus metadata and checks, without manual tab-switching. |
 | G2 | Make pivots one click | From any entity in the graph, the operator can run every applicable tool (e.g. username → accounts, domain → certificates/DNS/IPs). |
 | G3 | Keep a trustworthy record | Every artifact carries a SHA-256 hash, capture time, source URL, and the tool and version that produced it. |
 | G4 | Avoid needless spend | Prefer free sources and browser automation over paid APIs. Paid APIs only where nothing free is good enough. See [ADR-0002](adr/0002-browser-automation-for-search-engines.md). |

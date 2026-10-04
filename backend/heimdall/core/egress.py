@@ -95,8 +95,10 @@ def tool_env(route: ResolvedRoute, *, home: str, extra: dict[str, str] | None = 
 
 
 # Chromium flags for every browser context (06 §2, §8). WebRTC may only use the proxied path, so it
-# can't reveal the host's addresses; the rest keeps Chromium from phoning home outside the route.
+# can't reveal the host's addresses; Chromium doesn't announce automation (`navigator.webdriver`),
+# which Bing and Google refuse (ADR-0014); the rest keeps Chromium from phoning home outside the route.
 BROWSER_ARGS = (
+    "--disable-blink-features=AutomationControlled",
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-background-networking",

@@ -1,0 +1,27 @@
+# Google Lens, search by image → "Exact matches" (04 §5.2). Recorded from google.com on 2026-10-04.
+# Google's class names are generated and change often, so items are found by structure.
+version: 1
+verified_at: 2026-10-04
+start:
+  ready: '[aria-label="Search by image"]'
+  camera_button: '[aria-label="Search by image"]'
+  upload_link: 'text=/upload a file/i'
+results:
+  ready: '#search, #rso'
+  exact_tab: 'a:has-text("Exact matches")'
+  item: '#rso a[href^="/goto"]'
+  fields:
+    goto: { sel: '', attr: 'href' }
+    page_title: { sel: 'div[style*="line-clamp"]', text: true }
+  # Date and image size, e.g. "3 Nov 2024", "1,079x1,438" (either may be missing).
+  meta: 'span[style*="text-overflow"]'
+  # The site name is the item's last line of text (e.g. "Wikipedia").
+challenge:
+  # "Our systems have detected unusual traffic" (/sorry/ with reCAPTCHA).
+  - 'text=/detected unusual traffic/i'
+  - '#captcha-form'
+  - 'iframe[title="reCAPTCHA"]'
+consent:
+  # Google's consent page (EU exits). Reject is enough to continue.
+  - 'button:has-text("Reject all")'
+  - 'button:has-text("Accept all")'
