@@ -5,6 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -19,7 +20,7 @@ import {
 import type { JobOut, RunOut } from "@/api/gen/types.gen"
 import { StatusBadge, type Status } from "@/components/status-badge"
 import { Time } from "@/components/time"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -194,6 +195,7 @@ function JobCard({
               run={run}
               live={live.runs[run.id]}
               caseId={caseId}
+              jobId={job.id}
             />
           ))}
         </div>
@@ -226,10 +228,12 @@ function RunRow({
   run,
   live,
   caseId,
+  jobId,
 }: {
   run: RunOut
   live?: LiveRun
   caseId: string
+  jobId: string
 }) {
   const queryClient = useQueryClient()
   const status = (live?.status ?? run.status) as Status
@@ -273,8 +277,17 @@ function RunRow({
           <span className="flex-1 text-sm text-warning">
             {live?.needsHuman || "This run is waiting for you."}
           </span>
+          {run.queue === "browser" ? (
+            <Link
+              to="/cases/$caseId/jobs/$jobId/handoff/$runId"
+              params={{ caseId, jobId, runId: run.id }}
+              className={buttonVariants({ variant: "warning", size: "sm" })}
+            >
+              Open live browser
+            </Link>
+          ) : null}
           <Button
-            variant="warning"
+            variant={run.queue === "browser" ? "outline" : "warning"}
             size="sm"
             disabled={resume.isPending}
             onClick={() => resume.mutate({ path: { run_id: run.id } })}

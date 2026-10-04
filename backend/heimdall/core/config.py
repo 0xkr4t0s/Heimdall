@@ -54,6 +54,8 @@ class BrowserSettings(BaseModel):
     recycle_after_failures: int = 3  # ... or this many failures in a row (Blocked recycles at once)
     archive_keep_days: int = 7  # recycled profiles are kept this long (10-runbook §6)
     lease_wait_s: float = 30.0  # how long a run waits for a free profile
+    vnc_port: int = 5900  # x11vnc on the worker's Xvfb display (M1.4b live view)
+    live_view_host: str | None = None  # how the API reaches this worker; default: the container's IP
 
 
 class Settings(BaseSettings):

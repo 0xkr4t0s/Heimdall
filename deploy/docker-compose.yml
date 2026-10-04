@@ -62,7 +62,8 @@ services:
     command: ["heimdall", "worker", "--queue", "media"]
 
   # Browser adapters (04 §5): Playwright's Chromium, headed in Xvfb, on persistent profiles.
-  # The live view for challenge hand-off (noVNC relayed by the API) arrives with M1.4b.
+  # Its display is served over VNC on the internal network for challenge hand-off; the API relays it
+  # to the signed-in operator (UI-003, ADR-0013). No port is published.
   browser-worker:
     <<: *backend
     image: heimdall-browser:dev

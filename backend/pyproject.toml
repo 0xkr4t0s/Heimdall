@@ -115,6 +115,7 @@ forbidden_modules = [
 name = "Adapters never import each other (add each new adapter package here)"
 type = "independence"
 modules = [
+    "heimdall.adapters.browser_warmup",
     "heimdall.adapters.demo_echo",
     "heimdall.adapters.media_ingest",
     "heimdall.adapters.registry",

@@ -20,8 +20,10 @@ from sqlalchemy import select
 
 from heimdall.adapters.base import Adapter, AdapterMeta, RunContext, RunSummary
 from heimdall.adapters.browser_kit import Selectors, capture_page, wait_for_ready
+from heimdall.adapters.browser_warmup import ADAPTER as WARMUP
 from heimdall.adapters.registry import Registry
 from heimdall.adapters.testing import serve_fixtures
+from heimdall.browser import liveview
 from heimdall.browser.profiles import ProfilePool
 from heimdall.browser.runtime import BrowserRuntime
 from heimdall.core.config import Settings
@@ -31,7 +33,7 @@ from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.jobs import signals
 from heimdall.jobs.models import AdapterRun, Job, RunResult
 from heimdall.jobs.runner import Deps
-from heimdall.jobs.service import create_job, load_job
+from heimdall.jobs.service import JobRequestError, create_job, load_job
 from tests.integration.helpers import InlineEnqueuer, make_case
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "browser"
@@ -117,7 +119,7 @@ async def deps(browser_settings: Settings, db: Database, redis: Redis) -> Deps:
         db,
         redis,
         FilesystemBlobStore(browser_settings.evidence_dir),
-        Registry([FixtureEngine()], environ={}),
+        Registry([FixtureEngine(), WARMUP], environ={}),
         browser_settings,
         enqueuer,
         BrowserRuntime(browser_settings, redis),
@@ -127,17 +129,23 @@ async def deps(browser_settings: Settings, db: Database, redis: Redis) -> Deps:
 
 
 async def run_page(deps: Deps, url: str, **inp: Any) -> str:
+    return await start(deps, "fixture_engine", {"url": url, **inp})
+
+
+async def start(deps: Deps, adapter: str, inp: dict[str, Any]) -> str:
     case_id = await make_case(deps.db)
     job = await create_job(
-        deps.db,
-        deps.redis,
-        deps.enqueuer,
-        deps.registry,
-        case_id=case_id,
-        adapters=["fixture_engine"],
-        input={"url": url, **inp},
+        deps.db, deps.redis, deps.enqueuer, deps.registry, case_id=case_id, adapters=[adapter], input=inp
     )
     return job.id
+
+
+async def until_needs_human(deps: Deps, job_id: str) -> AdapterRun:
+    deadline = time.monotonic() + 20
+    while (run := await the_run(deps, job_id)).status != "needs_human":
+        assert time.monotonic() < deadline, f"run never asked for a human: {run.status} {run.error_message}"
+        await asyncio.sleep(0.1)
+    return run
 
 
 async def wait_job(deps: Deps, job_id: str, timeout: float = 30) -> Job:
@@ -186,14 +194,14 @@ async def test_ui003_challenge_pauses_for_the_operator_then_resumes(
 ) -> None:
     base, root = site
     job_id = await run_page(deps, f"{base}/challenge.html")
-    deadline = time.monotonic() + 20
-    while (await the_run(deps, job_id)).status != "needs_human":
-        assert time.monotonic() < deadline, "run never asked for a human"
-        await asyncio.sleep(0.1)
+    run = await until_needs_human(deps, job_id)
+    address = await liveview.lookup(deps.redis, run.id)  # the live view can find this run's browser
+    assert address is not None and address.profile == "fixture/0"
     (root / "state.json").write_text('{"solved": true}')  # the operator solves it in the live view...
-    await signals.request_resume(deps.redis, (await the_run(deps, job_id)).id)  # ...and clicks Resume
+    await signals.request_resume(deps.redis, run.id)  # ...and clicks Resume
     assert (await wait_job(deps, job_id)).status == "succeeded"
     assert len(await _results(deps, job_id)) == 1
+    assert await liveview.lookup(deps.redis, run.id) is None  # gone with the browser
 
 
 async def test_blocked_recycles_the_profile(deps: Deps, site: tuple[str, Path]) -> None:
@@ -243,3 +251,24 @@ async def _results(deps: Deps, job_id: str) -> list[dict[str, Any]]:
             await s.scalars(select(RunResult).where(RunResult.run_id == run.id).order_by(RunResult.id))
         ).all()
     return [r.payload for r in rows]
+
+
+async def test_warmup_borrows_the_target_adapters_profile_and_route(
+    deps: Deps, site: tuple[str, Path]
+) -> None:
+    base, _ = site
+    job_id = await start(
+        deps, "browser_warmup", {"adapter": "fixture_engine", "start_url": f"{base}/consent.html"}
+    )
+    run = await until_needs_human(deps, job_id)
+    assert run.egress_route == "direct"  # fixture_engine's route, not the warm-up's own default
+    target_profile = pool(deps).store.get("fixture", 0)
+    assert await pool(deps).leased_by(target_profile) == run.id
+    await signals.request_resume(deps.redis, run.id)
+    assert (await wait_job(deps, job_id)).status == "succeeded"
+    assert [r["profile"] for r in await _results(deps, job_id)] == ["fixture/0"]
+
+
+async def test_warmup_of_a_non_browser_adapter_is_rejected(deps: Deps) -> None:
+    with pytest.raises(JobRequestError, match="input rejected"):
+        await start(deps, "browser_warmup", {"adapter": "no_such_adapter"})

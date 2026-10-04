@@ -22,6 +22,7 @@ import { Route as AppCasesCaseIdGraphRouteImport } from './routes/_app/cases/$ca
 import { Route as AppCasesCaseIdJobsRouteImport } from './routes/_app/cases/$caseId/jobs'
 import { Route as AppCasesCaseIdMapRouteImport } from './routes/_app/cases/$caseId/map'
 import { Route as AppCasesCaseIdNotesRouteImport } from './routes/_app/cases/$caseId/notes'
+import { Route as AppCasesCaseIdJobsJobIdHandoffRunIdRouteImport } from './routes/_app/cases/$caseId/jobs_.$jobId.handoff.$runId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -87,6 +88,12 @@ const AppCasesCaseIdNotesRoute = AppCasesCaseIdNotesRouteImport.update({
   path: '/notes',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
+const AppCasesCaseIdJobsJobIdHandoffRunIdRoute =
+  AppCasesCaseIdJobsJobIdHandoffRunIdRouteImport.update({
+    id: '/jobs_/$jobId/handoff/$runId',
+    path: '/jobs/$jobId/handoff/$runId',
+    getParentRoute: () => AppCasesCaseIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
   '/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
+  '/cases/$caseId/jobs/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
   '/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
   '/cases/$caseId': typeof AppCasesCaseIdIndexRoute
+  '/cases/$caseId/jobs/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -130,6 +139,7 @@ export interface FileRoutesById {
   '/_app/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/_app/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
   '/_app/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
+  '/_app/cases/$caseId/jobs_/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/map'
     | '/cases/$caseId/notes'
     | '/cases/$caseId/'
+    | '/cases/$caseId/jobs/$jobId/handoff/$runId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/map'
     | '/cases/$caseId/notes'
     | '/cases/$caseId'
+    | '/cases/$caseId/jobs/$jobId/handoff/$runId'
   id:
     | '__root__'
     | '/_app'
@@ -174,6 +186,7 @@ export interface FileRouteTypes {
     | '/_app/cases/$caseId/map'
     | '/_app/cases/$caseId/notes'
     | '/_app/cases/$caseId/'
+    | '/_app/cases/$caseId/jobs_/$jobId/handoff/$runId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCasesCaseIdNotesRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
+    '/_app/cases/$caseId/jobs_/$jobId/handoff/$runId': {
+      id: '/_app/cases/$caseId/jobs_/$jobId/handoff/$runId'
+      path: '/jobs/$jobId/handoff/$runId'
+      fullPath: '/cases/$caseId/jobs/$jobId/handoff/$runId'
+      preLoaderRoute: typeof AppCasesCaseIdJobsJobIdHandoffRunIdRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
   }
 }
 
@@ -284,6 +304,7 @@ interface AppCasesCaseIdRouteChildren {
   AppCasesCaseIdMapRoute: typeof AppCasesCaseIdMapRoute
   AppCasesCaseIdNotesRoute: typeof AppCasesCaseIdNotesRoute
   AppCasesCaseIdIndexRoute: typeof AppCasesCaseIdIndexRoute
+  AppCasesCaseIdJobsJobIdHandoffRunIdRoute: typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 
 const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
@@ -293,6 +314,8 @@ const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
   AppCasesCaseIdMapRoute: AppCasesCaseIdMapRoute,
   AppCasesCaseIdNotesRoute: AppCasesCaseIdNotesRoute,
   AppCasesCaseIdIndexRoute: AppCasesCaseIdIndexRoute,
+  AppCasesCaseIdJobsJobIdHandoffRunIdRoute:
+    AppCasesCaseIdJobsJobIdHandoffRunIdRoute,
 }
 
 const AppCasesCaseIdRouteWithChildren = AppCasesCaseIdRoute._addFileChildren(

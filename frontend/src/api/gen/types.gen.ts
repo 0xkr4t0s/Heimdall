@@ -312,6 +312,28 @@ export type HttpValidationError = {
 };
 
 /**
+ * HandoffOut
+ */
+export type HandoffOut = {
+    /**
+     * Expires In S
+     */
+    expires_in_s: number;
+    /**
+     * Profile
+     */
+    profile: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Ws Path
+     */
+    ws_path: string;
+};
+
+/**
  * Health
  */
 export type Health = {
@@ -589,6 +611,10 @@ export type RunOut = {
      * Id
      */
     id: string;
+    /**
+     * Queue
+     */
+    queue: string;
     /**
      * Started At
      */
@@ -1410,6 +1436,36 @@ export type UpdateNoteResponses = {
 };
 
 export type UpdateNoteResponse = UpdateNoteResponses[keyof UpdateNoteResponses];
+
+export type StartHandoffData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/runs/{run_id}/handoff';
+};
+
+export type StartHandoffErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartHandoffError = StartHandoffErrors[keyof StartHandoffErrors];
+
+export type StartHandoffResponses = {
+    /**
+     * Successful Response
+     */
+    200: HandoffOut;
+};
+
+export type StartHandoffResponse = StartHandoffResponses[keyof StartHandoffResponses];
 
 export type ResumeRunData = {
     body?: never;

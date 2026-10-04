@@ -34,7 +34,8 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/jobs/{job_id}/events` | **SSE** stream of run events | CORE-003 |
 | `GET /api/jobs/{job_id}/results?kind=` | Normalised run results | — |
 | `POST /api/runs/{run_id}/resume` | Resume after human handoff | UI-003 |
-| `GET /api/runs/{run_id}/handoff` | noVNC URL plus one-time token | UI-003 |
+| `POST /api/runs/{run_id}/handoff` | One-time live-view link (`ws_path`, valid 60 s, single use) for a browser run waiting for you | UI-003 |
+| `WS /api/runs/{run_id}/live-view?token=` | VNC relay to the run's browser; needs the session cookie, a same-origin `Origin` and the token ([ADR-0013](adr/0013-live-view-through-the-api.md)). Not in OpenAPI. | UI-003 |
 | `POST /api/cases/{case_id}/evidence` (multipart) | Upload | EVD-001 |
 | `GET /api/cases/{case_id}/evidence` · `GET /api/evidence/{sha256}?case_id=` | List / metadata | EVD-002 |
 | `GET /api/evidence/{sha256}/content` | Stream the blob (`Content-Disposition: attachment` unless image/video) | — |

@@ -29,7 +29,7 @@ flowchart TB
     UI[web<br/>React SPA, static files served by api]
     API[api<br/>FastAPI · REST + SSE]
     W[worker<br/>arq · API adapters, media processing,<br/>AI tasks, scheduled jobs]
-    BW[browser-worker<br/>arq · Playwright + Chromium in Xvfb<br/>+ noVNC for handoff]
+    BW[browser-worker<br/>arq · Playwright + Chromium in Xvfb<br/>+ VNC for handoff]
     COL[collector<br/>long-running ADS-B / AIS ingest]
     PG[(postgres<br/>PostgreSQL 16 + PostGIS + TimescaleDB)]
     RD[(redis<br/>queues, rate limits, pub/sub)]
@@ -51,7 +51,7 @@ flowchart TB
 |-----------|----------------|---------|
 | `api` | HTTP API, auth, serves the built SPA, streams job events over SSE, enqueues jobs. **Never calls external sources itself.** | 1 |
 | `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). One process per queue: `worker` (`default`), `media-worker` (`media`: downloads, keyframes), later `ai`. | 1–N processes |
-| `browser-worker` | Runs browser adapters (reverse image engines, page capture, social capture) using persistent Playwright profiles. Exposes noVNC on localhost for CAPTCHA handoff. | 1 (concurrency = number of profiles) |
+| `browser-worker` | Runs browser adapters (reverse image engines, page capture, social capture) using persistent Playwright profiles. Serves its display over VNC on the internal network; the API relays it for CAPTCHA handoff. | 1 (concurrency = number of profiles) |
 | `collector` | Long-running ingest loops: aisstream.io WebSocket and ADS-B polling for AOIs and watches. Writes to TimescaleDB hypertables. | 1 |
 | `postgres` | System of record: cases, jobs, entities, statements, evidence metadata, audit log, time series, geo. | 1 |
 | `redis` | arq job queues, central rate-limit token buckets, pub/sub for job progress events, short-lived caches. | 1 |
@@ -170,7 +170,7 @@ sequenceDiagram
 
 ### 6.3 Browser challenge handoff (UI-003)
 
-When an adapter detects a CAPTCHA or interstitial (via per-engine `challenge` selectors), it emits `needs_human` with the session ID and pauses (default wait up to 10 min). The UI opens the noVNC view of that browser context. The operator solves it and clicks **Resume**, the adapter re-checks the page and continues, and the profile's cookies persist for later runs.
+When an adapter detects a CAPTCHA or interstitial (via per-engine `challenge` selectors), it emits `needs_human` and pauses (default wait up to 10 min). The jobs panel shows **Open live browser**. The hand-off page asks the API for a one-time token (`POST /api/runs/{id}/handoff`) and opens noVNC over `WS /api/runs/{id}/live-view`, which the API relays to x11vnc on the browser worker's display ([ADR-0013](adr/0013-live-view-through-the-api.md)). The operator solves it and clicks **Resume job**, the adapter re-checks the page (giving a solved CAPTCHA a few seconds to redirect) and continues, and the profile's cookies persist for later runs.
 
 ### 6.4 Continuous collection (GEO-001/002)
 
@@ -189,8 +189,8 @@ The collector reads the active AOIs and watches from Postgres every 60 s. The AI
 ## 8. Deployment
 
 - `deploy/docker-compose.yml` defines all containers. Volumes: `pgdata`, `evidence`, `browser-profiles`, `redis`.
-- The API is published only on `127.0.0.1:8080` by default. noVNC is on `127.0.0.1:6080`. Remote access goes through Tailscale or an SSH tunnel, never a public port.
-- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, maigret, sherlock) and `heimdall-browser` (adds Playwright's Chromium, Xvfb and fonts; noVNC with M1.4b). Both are targets (`backend`, `browser`) of `deploy/images/backend.Dockerfile`, so they share one source tree and dependency set.
+- The API is published only on `127.0.0.1:8080` by default; it's the only published port (the live view goes through it, ADR-0013). Remote access goes through Tailscale or an SSH tunnel, never a public port.
+- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, maigret, sherlock) and `heimdall-browser` (adds Playwright's Chromium, Xvfb, x11vnc and fonts). Both are targets (`backend`, `browser`) of `deploy/images/backend.Dockerfile`, so they share one source tree and dependency set.
 - The browser worker runs with `shm_size: 1gb` and the seccomp profile `deploy/seccomp/chromium.json` so Chromium's sandbox works ([ADR-0012](adr/0012-browser-runtime.md)).
 
 ## 9. Quality attributes → tactics

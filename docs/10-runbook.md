@@ -19,7 +19,7 @@ open http://127.0.0.1:8080
 ```
 Then, in the UI under **Settings → Adapters**, check that the adapters you expect are enabled, and run **Canaries → Run all**.
 
-Browser profile warm-up: open **Settings → Browser profiles → Open live view** for each engine once. Accept the consent screens and do one manual search so each profile has normal cookies.
+Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex`; optionally the engine's start URL). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
 ## 3. Daily operation
 

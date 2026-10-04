@@ -189,7 +189,7 @@ async def test_unsolved_challenge_raises_after_max_handoffs() -> None:
             ctx = FakeContext(DEMO, browser=browser, on_handoff=operator_gives_up)
             await browser.page.goto(f"{base}/challenge.html")
             with pytest.raises(ChallengeRequired):
-                await wait_for_ready(ctx, SEL, "#results", max_handoffs=2)
+                await wait_for_ready(ctx, SEL, "#results", max_handoffs=2, settle_s=0.5, poll_s=0.1)
     assert len(ctx.handoffs) == 2
 
 
@@ -210,3 +210,17 @@ async def test_core005_wait_stops_on_cancellation() -> None:
             ctx.cancelled.set()
             with pytest.raises(asyncio.CancelledError):
                 await wait_for_ready(ctx, SEL, "#results")
+
+
+async def test_ui003_a_challenge_that_clears_after_resume_is_not_handed_off_again() -> None:
+    """The operator solves the CAPTCHA and resumes; the page takes a moment to leave the challenge."""
+    with serve_fixtures(FIXTURES) as base:
+        async with fixture_browser() as browser:
+
+            async def operator_solves_slowly(_reason: str) -> None:
+                await browser.page.evaluate("setTimeout(solve, 1500)")
+
+            ctx = FakeContext(DEMO, browser=browser, on_handoff=operator_solves_slowly)
+            await browser.page.goto(f"{base}/challenge.html")
+            await wait_for_ready(ctx, SEL, "#results", poll_s=0.1)
+    assert len(ctx.handoffs) == 1
