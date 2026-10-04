@@ -5,6 +5,42 @@ export type ClientOptions = {
 };
 
 /**
+ * AdapterMetrics
+ *
+ * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
+ */
+export type AdapterMetrics = {
+    /**
+     * Failed
+     */
+    failed: number;
+    /**
+     * Latency P50 Ms
+     */
+    latency_p50_ms: number | null;
+    /**
+     * Latency P95 Ms
+     */
+    latency_p95_ms: number | null;
+    /**
+     * Runs
+     */
+    runs: number;
+    /**
+     * Succeeded
+     */
+    succeeded: number;
+    /**
+     * Success Rate
+     */
+    success_rate: number | null;
+    /**
+     * Window Days
+     */
+    window_days: number;
+};
+
+/**
  * AdapterOut
  */
 export type AdapterOut = {
@@ -46,6 +82,7 @@ export type AdapterOut = {
      * Last Success At
      */
     last_success_at: string | null;
+    metrics: AdapterMetrics;
     /**
      * Name
      */

@@ -25,6 +25,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Exit criteria:** `docker compose up` works on a clean machine; logging in, creating a case, uploading a file, and seeing it as evidence with a SHA-256 hash works; the `demo_echo` job streams progress to the UI; the integration and e2e smoke tests pass.
 
+**Status (2026-10-04):** exit criteria pass (integration and e2e smoke tests green). Five M requirements stay `in-progress` because their remainder belongs to later WPs, each named in its status cell in [01](01-requirements.md): CORE-002/010 (M2.2), CORE-012 (M1.12), EVD-005 (M6), NFR-009 (M1.4).
+
 ## M1 — Flagship: multi-engine reverse video and image search
 
 | WP | Work | Reqs | Depends |

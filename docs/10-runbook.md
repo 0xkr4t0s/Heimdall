@@ -55,17 +55,25 @@ Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt
 
 ## 7. Backups and restore (NFR-007)
 
-Nightly (cron/systemd timer on the host):
+Backups are [restic](https://restic.net) snapshots, run from the pinned `restic/restic` image, so nothing is installed on the host and the named volumes are read inside the Docker VM. One snapshot holds the database dump (`pg_dump -Fc`), the evidence volume, `deploy/.env` and, with `--with-profiles`, the browser profiles. The database is dumped before the evidence is read, so every blob the dump references is in the snapshot.
+
+- **Repository:** `HEIMDALL_BACKUP_REPO` in `deploy/.env` (default `~/heimdall-backups`). On macOS it must be under `$HOME`, which is the only folder Colima and Docker Desktop share with containers. Point it at an external disk mounted there for off-machine copies.
+- **Password:** `deploy/.backup-password` (git-ignored, mode 600) is created on the first backup. **Store a copy outside this machine** (e.g. a password manager). Without it the backups can't be read.
+
+Nightly (cron/systemd timer/launchd on the host):
 ```bash
-scripts/backup.sh       # pg_dump -Fc → restic backup (encrypted) of: db dump, evidence volume, browser-profiles (optional), deploy/.env (encrypted separately)
+scripts/backup.sh [--with-profiles]   # snapshot, then forget/prune (7 daily, 4 weekly, 6 monthly), then restic check
 ```
-- Retention: 7 daily, 4 weekly, 6 monthly (restic forget policy).
-- Restore:
-  ```bash
-  scripts/restore.sh <snapshot-id>                 # restores the db + evidence
-  docker compose ... exec api heimdall verify --all  # REQUIRED: full integrity + audit-chain pass
-  ```
-- Test a restore into a scratch compose project once a month and record the result in `docs/ops-log.md`.
+
+Restore (stops the app services, replaces the database and evidence volume, starts the stack, runs `heimdall verify --all`, exits non-zero if verification fails):
+```bash
+scripts/restore.sh <snapshot-id|latest> [--yes] [--with-profiles]
+```
+- It asks you to type the compose project name unless `--yes` is given.
+- `deploy/.env` is never overwritten: the backed-up copy goes to `deploy/.env.restored`. On a new machine, copy it to `deploy/.env` and copy the password file back before restoring.
+- `COMPOSE_PROJECT=<name>` targets another compose project (default `heimdall`).
+
+Monthly restore test: `scripts/backup-restore-smoke.sh` builds a throwaway compose project, adds a case and an evidence file, backs it up into its own repository, deletes the blob and adds a case, restores, and checks that the blob is back, the later case is gone and verification passes. It uses port 8080, so stop the main stack first. Record the result in `docs/ops-log.md`.
 
 ## 8. Incident: integrity alert
 

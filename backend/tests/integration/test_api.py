@@ -254,6 +254,10 @@ async def test_core012_adapters_listed_and_can_be_turned_off(api: Api) -> None:
     listed = (await api.client.get("/api/adapters")).json()
     demo = next(a for a in listed if a["name"] == "demo_echo")
     assert demo["enabled"] and demo["egress_route"] == "direct"
+    assert demo["metrics"] == {
+        "window_days": 7, "runs": 0, "succeeded": 0, "failed": 0,
+        "success_rate": None, "latency_p50_ms": None, "latency_p95_ms": None,
+    }  # fmt: skip
     off = (await api.patch("/api/adapters/demo_echo", json={"enabled": False})).json()
     assert off["enabled"] is False and off["off_reason"] == "turned off"
     cid = (await api.post("/api/cases", json={"title": "Off"})).json()["id"]

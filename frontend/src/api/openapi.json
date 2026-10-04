@@ -1,6 +1,71 @@
 {
   "components": {
     "schemas": {
+      "AdapterMetrics": {
+        "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "latency_p50_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency P50 Ms"
+          },
+          "latency_p95_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency P95 Ms"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "succeeded": {
+            "title": "Succeeded",
+            "type": "integer"
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "runs",
+          "succeeded",
+          "failed",
+          "success_rate",
+          "latency_p50_ms",
+          "latency_p95_ms"
+        ],
+        "title": "AdapterMetrics",
+        "type": "object"
+      },
       "AdapterOut": {
         "properties": {
           "default_route": {
@@ -66,6 +131,9 @@
             ],
             "title": "Last Success At"
           },
+          "metrics": {
+            "$ref": "#/components/schemas/AdapterMetrics"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -116,6 +184,7 @@
           "last_success_at",
           "last_failure_at",
           "last_failure_class",
+          "metrics",
           "input_schema"
         ],
         "title": "AdapterOut",

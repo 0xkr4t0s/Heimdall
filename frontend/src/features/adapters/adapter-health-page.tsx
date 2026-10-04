@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { Time } from "@/components/time"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { formatDuration } from "@/lib/format"
 
 // CORE-012. Canary results join this table with M1.12.
 export function adapterHealth(a: AdapterOut): {
@@ -29,6 +30,22 @@ export function adapterHealth(a: AdapterOut): {
   return failed > ok
     ? { status: "failed", label: "Last run failed" }
     : { status: "healthy" }
+}
+
+/** NFR-006: success rate and latency over the metrics window, as table cell text. */
+export function metricCells(m: AdapterOut["metrics"]): {
+  success: string
+  latency: string
+} {
+  const success =
+    m.success_rate === null
+      ? "No runs"
+      : `${Math.round(m.success_rate * 100)}% of ${m.succeeded + m.failed}`
+  const latency =
+    m.latency_p50_ms === null || m.latency_p95_ms === null
+      ? "None"
+      : `${formatDuration(m.latency_p50_ms)} / ${formatDuration(m.latency_p95_ms)}`
+  return { success, latency }
 }
 
 export function AdapterHealthPage() {
@@ -60,7 +77,7 @@ export function AdapterHealthPage() {
           <p className="text-destructive">{errorMessage(adapters.error)}</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
-            <table className="w-full min-w-[960px] text-left">
+            <table className="w-full min-w-[1180px] text-left">
               <thead className="border-b text-[13px] text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-normal">Status</th>
@@ -68,12 +85,17 @@ export function AdapterHealthPage() {
                   <th className="px-3 py-3 font-normal">Route</th>
                   <th className="px-3 py-3 font-normal">Last success</th>
                   <th className="px-3 py-3 font-normal">Last failure</th>
+                  <th className="px-3 py-3 font-normal">Success, 7 days</th>
+                  <th className="px-3 py-3 font-normal">
+                    Latency, median / p95
+                  </th>
                   <th className="px-3 py-3 font-normal">On</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((a) => {
                   const health = adapterHealth(a)
+                  const metrics = metricCells(a.metrics)
                   return (
                     <tr key={a.name} className="border-b last:border-b-0">
                       <td className="px-5 py-3">
@@ -113,6 +135,12 @@ export function AdapterHealthPage() {
                         ) : (
                           "None"
                         )}
+                      </td>
+                      <td className="px-3 py-3 text-text-secondary tabular-nums">
+                        {metrics.success}
+                      </td>
+                      <td className="px-3 py-3 text-text-secondary tabular-nums">
+                        {metrics.latency}
                       </td>
                       <td className="px-3 py-3">
                         <Switch

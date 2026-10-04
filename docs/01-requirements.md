@@ -13,7 +13,7 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
 | CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | done |
-| CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | in-progress |
+| CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | in-progress (entities arrive in M2.2) |
 | CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | done |
 | CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done |
 | CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done |
@@ -21,9 +21,9 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | planned |
 | CORE-008 | S | M6 | The system shall support **monitors**: saved queries re-run on a schedule (e.g. new certificates for a domain keyword, an aircraft entering an area). New results raise alerts. | planned |
 | CORE-009 | S | M6 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
-| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | in-progress |
+| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | in-progress (notes on entities need M2.2) |
 | CORE-011 | S | M6 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
-| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | in-progress |
+| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | in-progress (canary results: M1.12) |
 
 ## EVD — Evidence & chain of custody
 
@@ -35,7 +35,7 @@ Details are in [05-evidence-spec.md](05-evidence-spec.md).
 | EVD-002 | M | M0 | Each evidence item shall record: SHA-256, size, MIME type, capture timestamp (UTC), source URL or upload origin, capturing adapter and version, job ID, and case ID. | done |
 | EVD-003 | M | M1 | Web page capture: given a URL, the system shall save a full-page screenshot (PNG), the rendered HTML, a WARC (or MHTML if WARC fails), and the HTTP response headers, as linked evidence items. | planned |
 | EVD-004 | S | M1 | Web page capture shall optionally submit the URL to the Internet Archive (Save Page Now) and archive.today, and record the resulting archive URLs and times. | planned |
-| EVD-005 | M | M0 | The system shall verify the integrity of stored evidence on demand and on a weekly schedule by re-hashing files. Mismatches raise a critical alert. | in-progress |
+| EVD-005 | M | M0 | The system shall verify the integrity of stored evidence on demand and on a weekly schedule by re-hashing files. Mismatches raise a critical alert. | in-progress (alert is a critical log line until CORE-009, M6) |
 | EVD-006 | C | M6 | The system shall optionally obtain RFC 3161 trusted timestamps for evidence hashes from a configured TSA. | planned |
 | EVD-007 | M | M0 | Evidence items shall never be modified or deleted by adapters. Deletion is operator-only, logged in the audit log, and leaves a tombstone record holding the hash. | done |
 | EVD-008 | S | M1 | Derived artifacts (keyframes, crops, thumbnails, OCR text) shall be evidence items that link to their parent through `derived_from` and record the transformation and its parameters. | in-progress |
@@ -147,10 +147,10 @@ Details are in [03-data-model.md](03-data-model.md).
 | NFR-003 | M | **Isolation of failures:** a crash or hang in one adapter run shall not affect other runs. Each run has a timeout (default 120 s for API adapters, 300 s for browser adapters). | done |
 | NFR-004 | M | **Performance:** a reverse image search of one image across 4 engines shall return first results in ≤ 30 s and finish in ≤ 3 min under normal conditions. Keyframe extraction for a 5-minute 1080p video shall finish in ≤ 60 s. | planned |
 | NFR-005 | M | **Rate-limit compliance:** every adapter shall enforce its source's documented rate limit centrally (token bucket). It shall never exceed it, even when several jobs run in parallel. | done |
-| NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | in-progress |
-| NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | planned |
+| NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done |
+| NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | done |
 | NFR-008 | M | **Secrets:** API keys and credentials live only in environment/secret files that are excluded from git. They are never logged and never sent to the LLM. | done |
-| NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | in-progress |
+| NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | in-progress (browser egress, `ctx.browser`: M1.4) |
 | NFR-010 | S | **Storage growth:** a position time-series retention policy (default: raw points 90 days, downsampled data kept indefinitely), configurable. | planned |
 | NFR-011 | M | **Maintainability:** each adapter is self-contained (code, config, selectors, fixtures, tests) in its own directory. Adding an adapter requires no change to core code beyond registration. | done |
-| NFR-012 | M | **Reproducibility:** every adapter run records the adapter version, the underlying tool version (e.g. maigret 0.6.6), and the config hash. | in-progress |
+| NFR-012 | M | **Reproducibility:** every adapter run records the adapter version, the underlying tool version (e.g. maigret 0.6.6), and the config hash. | done |

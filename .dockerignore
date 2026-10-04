@@ -11,3 +11,7 @@ frontend/playwright-report
 deploy/.env
 *.env
 .claude
+deploy/.backup-password
+.backup-stage.*
+.restore-stage.*
+deploy/.env.restored

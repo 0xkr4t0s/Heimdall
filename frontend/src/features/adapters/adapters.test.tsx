@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 
 import { api, demoAdapter, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
-import { adapterHealth } from "./adapter-health-page"
+import { adapterHealth, metricCells } from "./adapter-health-page"
 
 describe("adapter health (CORE-012)", () => {
   it("turns an adapter off", async () => {
@@ -59,5 +59,33 @@ describe("adapter health (CORE-012)", () => {
         last_failure_at: "2026-10-03T09:00:00Z",
       }).status
     ).toBe("healthy")
+  })
+
+  it("shows success rate and latency for the window (NFR-006)", async () => {
+    expect(metricCells(demoAdapter.metrics)).toEqual({
+      success: "No runs",
+      latency: "None",
+    })
+    server.use(
+      http.get(api("/adapters"), () =>
+        HttpResponse.json([
+          {
+            ...demoAdapter,
+            metrics: {
+              ...demoAdapter.metrics,
+              runs: 6,
+              succeeded: 4,
+              failed: 1,
+              success_rate: 0.8,
+              latency_p50_ms: 250,
+              latency_p95_ms: 12_400,
+            },
+          },
+        ])
+      )
+    )
+    await renderApp("/adapters")
+    expect(await screen.findByText("80% of 5")).toBeInTheDocument()
+    expect(screen.getByText("250 ms / 12 s")).toBeInTheDocument()
   })
 })
