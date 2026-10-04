@@ -94,7 +94,7 @@ item(sha256 pk-part, case_id pk-part, size, mime, original_name, captured_at, so
      archive_urls jsonb, deleted_at null, tombstone_reason null)
 integrity_check(id, sha256, checked_at, ok bool, observed_sha256, detail)
 ```
-`phash` and `text_extracted` are added by the migrations of the work packages that fill them (M1 media, M2 search).
+`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_extracted` is added by the M2 search migration.
 Run statuses: `queued`, `running`, `needs_human`, `succeeded`, `failed`, `cancelled`. Job statuses follow CORE-003/004.
 The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob may be referenced by several cases, with one row per case.
 

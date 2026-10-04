@@ -20,10 +20,10 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Tool | Use | Status / licence | Conf. |
 |------|-----|------------------|-------|
 | InVID-WeVerify plugin (AFP-Medialab/verification-plugin) | Reference for features (keyframes, magnifier, forensic filters); some back-end services may be reusable | Active; v0.93 on 2026-07-28; last commit 2026-10-02; MIT | ✅ |
-| ffmpeg / ffprobe, PySceneDetect | Keyframes, probing | Mature | ✅ |
+| ffmpeg / ffprobe | Keyframes (`select` on the scene score, ADR-0015), probing | Mature; Debian 5.1 in the image, checked 2026-10-04 | ✅ |
 | ExifTool | Metadata | Mature | ✅ |
 | yt-dlp | Video download (`media_ingest`, MV-008). Pinned in `uv.lock` with the `default,curl-cffi,deno` extras (JS-challenge solver, impersonation). Bump with `scripts/update_tools.sh`. Rate: 1 download / 10 s, burst 3, 2 concurrent (shared `ytdlp` bucket; no published limits). Checked 2026-10-03 from a datacenter IP: Dailymotion, X/Twitter and archive.org download without login; YouTube answers "Sign in to confirm you're not a bot" and Vimeo needs a logged-in session (both reported as `Blocked`; a VPN exit or research-account cookies may be needed) | Very active; update often | ✅ |
-| imagehash | Perceptual hashing (pHash/dHash) | Mature | ✅ |
+| imagehash | Reference for pHash; Heimdall computes the same hash with numpy + Pillow (`heimdall.core.imaging`, ADR-0015) | Mature | ✅ |
 | Tesseract | OCR | Mature | ✅ |
 | Whisper-family (faster-whisper / whisper.cpp) | Transcription, local | Mature | ✅ |
 | Google Fact Check Tools API | Claim search (MV-010) | Free with an API key | ❓ quota |

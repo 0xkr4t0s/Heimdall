@@ -183,7 +183,7 @@ class RevImgHit(BaseModel):
 Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups whose `thumb_phash` Hamming distance is ≤ 6. It then computes the MV-005 score. Engine-specific labels (e.g. Google Lens's "visual matches" entity guess, Yandex's text suggestions) are kept as **hints** on the fused result.
 
 ## 6. Tool adapters (subprocess)
-- Call bundled CLI tools with `asyncio.create_subprocess_exec` (never `shell=True`) inside the worker container, with a timeout, and with the egress proxy passed through env (`HTTPS_PROXY`, `ALL_PROXY`).
+- Call bundled CLI tools with `asyncio.create_subprocess_exec` (never `shell=True`) inside the worker container, with a timeout, and with the egress proxy passed through env (`HTTPS_PROXY`, `ALL_PROXY`). `heimdall.adapters.tool_kit.run_tool` does this: own process group, stdout lines to a callback, stderr tail, cancellation checks every 2 s, and a short grace period for the tool to exit after closing stdout (killing it there turned successes into failures on Linux).
 - Build the subprocess environment with `core.egress.tool_env(ctx.egress, home=...)`, never by inheriting the worker's: it carries the route's proxy and nothing else, so `HEIMDALL_*` secrets and ambient proxies never reach the tool. If the tool has its own proxy flag, pass the route there too (`--proxy ""` forces direct).
 - Start it in its own process group (`start_new_session=True`) and kill the group in a `finally`, so cancellation and the runner's hard cancel also stop its children (e.g. ffmpeg under yt-dlp).
 - Work in `ctx.scratch_dir` and `ctx.capture()` the resulting `Path`; a tool's own requests bypass `ctx.http`, so take `ctx.rate.acquire()` yourself before each invocation.

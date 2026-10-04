@@ -38,6 +38,7 @@ class EvidenceOut(BaseModel):
     run_id: str | None
     derived_from_sha256: str | None
     transform: dict[str, Any] | None
+    phash: str | None  # images: 64-bit perceptual hash, 16 hex digits
     archive_urls: dict[str, Any]
 
 

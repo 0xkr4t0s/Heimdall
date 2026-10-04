@@ -12,6 +12,7 @@ class EvidenceRef(BaseModel):
     case_id: str
     size: int
     mime: str
+    phash: str | None = None  # images only: 64-bit perceptual hash, 16 hex digits (03 §4)
 
 
 class EvidenceFile(BaseModel):

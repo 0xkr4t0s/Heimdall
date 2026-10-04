@@ -17,6 +17,7 @@ from sqlalchemy import func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.audit.service import append as audit
+from heimdall.core.imaging import phash_or_none
 from heimdall.core.logging import get_logger
 from heimdall.core.timeutil import utcnow
 from heimdall.evidence.blobstore import FilesystemBlobStore, StoredBlob
@@ -67,8 +68,11 @@ async def capture_file(
 ) -> EvidenceRef:
     """Store a scratch file (consumed) as evidence for a case."""
     mime = await asyncio.to_thread(sniff_mime, path)
+    phash = (
+        await asyncio.to_thread(phash_or_none, path) if _is_image(mime) else None
+    )  # before put_file moves it
     blob = await asyncio.to_thread(store.put_file, path, expected_sha256=expected_sha256)
-    return await _record(session, case_id=case_id, blob=blob, mime=mime, provenance=provenance)
+    return await _record(session, case_id=case_id, blob=blob, mime=mime, phash=phash, provenance=provenance)
 
 
 async def capture_bytes(
@@ -80,8 +84,13 @@ async def capture_bytes(
     provenance: Provenance,
 ) -> EvidenceRef:
     mime = sniff_mime_bytes(data)
+    phash = await asyncio.to_thread(phash_or_none, data) if _is_image(mime) else None
     blob = await asyncio.to_thread(store.put_bytes, data)
-    return await _record(session, case_id=case_id, blob=blob, mime=mime, provenance=provenance)
+    return await _record(session, case_id=case_id, blob=blob, mime=mime, phash=phash, provenance=provenance)
+
+
+def _is_image(mime: str) -> bool:
+    return mime.startswith("image/")
 
 
 async def _record(
@@ -90,11 +99,18 @@ async def _record(
     case_id: str,
     blob: StoredBlob,
     mime: str,
+    phash: str | None,
     provenance: Provenance,
 ) -> EvidenceRef:
     existing = await session.get(EvidenceItem, (blob.sha256, case_id))
     if existing is not None and existing.deleted_at is None:
-        return EvidenceRef(sha256=existing.sha256, case_id=case_id, size=existing.size, mime=existing.mime)
+        return EvidenceRef(
+            sha256=existing.sha256,
+            case_id=case_id,
+            size=existing.size,
+            mime=existing.mime,
+            phash=existing.phash,
+        )
     p = provenance
     if existing is None:
         session.add(
@@ -112,6 +128,7 @@ async def _record(
                 run_id=p.run_id,
                 derived_from_sha256=p.derived_from_sha256,
                 transform=p.transform,
+                phash=phash,
                 archive_urls={},
             )
         )
@@ -119,6 +136,7 @@ async def _record(
         # Re-captured after a tombstone delete: the record comes back, the deletion stays in the audit log.
         existing.deleted_at = None
         existing.tombstone_reason = None
+        existing.phash = existing.phash or phash
     await audit(
         session,
         actor=p.actor,
@@ -140,7 +158,7 @@ async def _record(
         },
     )
     await session.flush()
-    return EvidenceRef(sha256=blob.sha256, case_id=case_id, size=blob.size, mime=mime)
+    return EvidenceRef(sha256=blob.sha256, case_id=case_id, size=blob.size, mime=mime, phash=phash)
 
 
 @dataclass(frozen=True)

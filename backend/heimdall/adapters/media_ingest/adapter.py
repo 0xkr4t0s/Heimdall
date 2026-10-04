@@ -228,6 +228,7 @@ class MediaIngest(Adapter):
         stdout_tail: deque[str] = deque(maxlen=50)
         last_pct = -1.0
         cancelled = False
+        finished = False
         try:
             while True:
                 if ctx.cancelled.is_set():
@@ -238,6 +239,7 @@ class MediaIngest(Adapter):
                 except TimeoutError:
                     continue
                 if not raw:
+                    finished = True
                     break
                 line = raw.decode(errors="replace")
                 progress = parse_progress(line)
@@ -249,6 +251,10 @@ class MediaIngest(Adapter):
                         last_pct = pct
                         await ctx.progress(pct, f"downloading {_mb(progress[0])} of {_mb(progress[1])}")
         finally:
+            # stdout closes just before yt-dlp exits; don't kill it in between (see tool_kit).
+            if finished and proc.returncode is None:
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(proc.wait(), timeout=10)
             if proc.returncode is None:
                 await _kill(proc)
             await proc.wait()

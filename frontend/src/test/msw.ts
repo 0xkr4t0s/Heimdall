@@ -44,6 +44,7 @@ export function makeEvidence(
     run_id: null,
     derived_from_sha256: null,
     transform: null,
+    phash: null,
     archive_urls: {},
     ...overrides,
   }

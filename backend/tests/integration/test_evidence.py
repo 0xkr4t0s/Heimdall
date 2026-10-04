@@ -134,3 +134,54 @@ def test_blob_paths_reject_non_hashes(tmp_path: Path) -> None:
     store = FilesystemBlobStore(tmp_path)
     with pytest.raises(ValueError, match="SHA-256"):
         store.path("../../etc/passwd")
+
+
+async def test_images_get_a_phash_at_capture_stored_as_bit64(
+    db: Database, store: FilesystemBlobStore
+) -> None:
+    """03 §4: evidence.item.phash for every image, so near-duplicates (MV-014) and fusion
+    (MV-004) can compare in the database with bit_count(a # b)."""
+    from io import BytesIO
+
+    from PIL import Image
+    from sqlalchemy import text
+
+    from heimdall.core.imaging import distance, phash
+
+    def jpeg(color: tuple[int, int, int], quality: int) -> bytes:
+        img = Image.new("RGB", (64, 64), color)
+        for x in range(32):
+            img.putpixel((x, x), (255, 255, 255))
+        buf = BytesIO()
+        img.save(buf, "JPEG", quality=quality)
+        return buf.getvalue()
+
+    case_id = await make_case(db)
+    first, second = jpeg((10, 120, 200), 95), jpeg((10, 120, 200), 40)
+    scratch = store.root / "tmp" / "upload.jpg"
+    scratch.parent.mkdir(parents=True, exist_ok=True)
+    scratch.write_bytes(second)
+    async with db.session() as s, s.begin():
+        a = await capture_bytes(s, store, case_id=case_id, data=first, provenance=UPLOAD)
+        b = await capture_file(s, store, case_id=case_id, path=scratch, provenance=UPLOAD)
+        text_ref = await capture_bytes(s, store, case_id=case_id, data=b"plain text", provenance=UPLOAD)
+    assert a.phash == phash(first) and b.phash == phash(second) and text_ref.phash is None
+    async with db.session() as s:
+        stored = await s.get(EvidenceItem, (a.sha256, case_id))
+        in_db = await s.scalar(
+            text("SELECT bit_count(x.phash # y.phash) FROM evidence.item x, evidence.item y "
+                 "WHERE x.sha256 = :a AND y.sha256 = :b"),
+            {"a": a.sha256, "b": b.sha256},
+        )  # fmt: skip
+    assert stored is not None and stored.phash == a.phash
+    assert a.phash and b.phash and in_db == distance(a.phash, b.phash)
+
+
+async def test_undecodable_images_are_stored_without_a_phash(
+    db: Database, store: FilesystemBlobStore
+) -> None:
+    case_id = await make_case(db)
+    broken = PNG[:40]  # a PNG signature and header, then nothing
+    async with db.session() as s, s.begin():
+        ref = await capture_bytes(s, store, case_id=case_id, data=broken, provenance=UPLOAD)
+    assert ref.mime.startswith("image/") and ref.phash is None
