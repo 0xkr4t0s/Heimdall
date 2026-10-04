@@ -42,6 +42,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/images/backend.Dockerfile
+      target: backend
     command: ["heimdall", "api", "--host", "0.0.0.0", "--port", "8080"]
     ports:
       - "127.0.0.1:8080:8080"
@@ -60,14 +61,25 @@ services:
     <<: *backend
     command: ["heimdall", "worker", "--queue", "media"]
 
-  # Playwright, Chromium, Xvfb and noVNC arrive in M1.4 (heimdall-browser image). Until then this
-  # consumes the browser queue with the backend image so the stack shape is final.
+  # Browser adapters (04 §5): Playwright's Chromium, headed in Xvfb, on persistent profiles.
+  # The live view for challenge hand-off (noVNC relayed by the API) arrives with M1.4b.
   browser-worker:
     <<: *backend
+    image: heimdall-browser:dev
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: deploy/images/backend.Dockerfile
+      target: browser
     command: ["heimdall", "worker", "--queue", "browser"]
     volumes:
       - evidence:/evidence
       - browser-profiles:/profiles
+    shm_size: 1gb  # Chromium renders through /dev/shm; Docker's 64 MB default crashes tabs
+    security_opt:
+      - no-new-privileges:true
+      # Docker's default profile plus the namespace syscalls Chromium's sandbox needs (ADR-0012).
+      - seccomp=./seccomp/chromium.json
 
   collector:
     <<: *backend

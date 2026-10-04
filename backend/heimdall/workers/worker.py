@@ -13,6 +13,7 @@ from redis.asyncio import Redis
 
 from heimdall.adapters.registry import Registry
 from heimdall.audit.service import verify_chain
+from heimdall.browser.runtime import BrowserRuntime
 from heimdall.core.config import get_settings
 from heimdall.core.db import Database
 from heimdall.core.logging import configure_logging, get_logger
@@ -48,13 +49,15 @@ def worker_settings(queue: str) -> type:
 
     async def startup(ctx: dict[str, Any]) -> None:
         configure_logging(settings.log_level, json=settings.log_json)
+        redis = Redis.from_url(settings.redis_url.get_secret_value())
         deps = Deps(
             db=Database(settings.db.url.get_secret_value(), pool_size=settings.db.pool_size),
-            redis=Redis.from_url(settings.redis_url.get_secret_value()),
+            redis=redis,
             store=FilesystemBlobStore(settings.evidence_dir),
             registry=Registry.discover(),
             settings=settings,
             enqueuer=ArqEnqueuer(ctx["redis"]),
+            browsers=BrowserRuntime(settings, redis) if queue == "browser" else None,
         )
         ctx["deps"] = deps
         recovered = await recover_orphans(deps, [queue])

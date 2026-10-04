@@ -49,8 +49,14 @@ Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt
 
 ## 6. Browser profile management
 
-- Recycle: `heimdall profiles recycle <source_key> [--index n]` archives the old profile directory (kept 7 days) and creates a fresh one. Warm it up again (§2).
-- Add capacity: `heimdall profiles add <source_key>` raises the possible concurrency, but the rate limit still applies.
+Profile commands run in the browser worker, where the `browser-profiles` volume is mounted: `docker compose -f deploy/docker-compose.yml exec browser-worker heimdall profiles ...`.
+
+- List: `heimdall profiles list` shows each profile's age, run count, failures in a row, and the run using it.
+- Recycle: `heimdall profiles recycle <source_key> [--index n] [--force]` archives the old profile directory (kept `HEIMDALL_BROWSER__ARCHIVE_KEEP_DAYS`, default 7) and creates a fresh one. A profile in use is skipped unless `--force`. Warm it up again (§2).
+- Automatic recycling: a profile is recycled after `Blocked`, after `HEIMDALL_BROWSER__RECYCLE_AFTER_FAILURES` (default 3) failures in a row, or every `HEIMDALL_BROWSER__RECYCLE_EVERY_RUNS` (default 200) runs. The worker logs `browser.profile_recycled` with the reason.
+- Add capacity: `heimdall profiles add <source_key>` raises the possible concurrency, but the rate limit still applies. The worker creates profiles up to each adapter's `concurrency` by itself.
+- Exit location: set `locale` and `timezone` on a route in `HEIMDALL_EGRESS__ROUTES` (e.g. `"vpn":{"proxy":"http://gluetun:8888","locale":"de-DE","timezone":"Europe/Berlin"}`) so browsers on that route match its exit (06 §3).
+- After a Docker Engine upgrade, regenerate the browser worker's seccomp profile: `scripts/gen_chromium_seccomp.py docker-v<engine version>` ([ADR-0012](adr/0012-browser-runtime.md)).
 - Research accounts for logged-in platforms: store credentials as secrets; bind each one to exactly one profile.
 
 ## 7. Backups and restore (NFR-007)

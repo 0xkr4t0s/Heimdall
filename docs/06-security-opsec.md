@@ -23,14 +23,14 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - Every adapter declares `default_route` in `adapter.toml`. The operator can override it per adapter and per case.
 - **Defaults:** `vpn` for all browser adapters and all lookups that touch target-related infrastructure (page capture, social capture, urlscan); `tor` for onion access (required, enforced); `direct` only for bulk, target-neutral data (OpenSanctions download, Copernicus, GDELT, ADS-B/AIS feeds).
 - A VPN container (gluetun, compose profile `vpn`) provides the `vpn` route through its HTTP proxy; CONNECT tunnelling means DNS resolves at the VPN exit. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
-- DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy). Browser contexts disable WebRTC IP leakage.
+- DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy; Chromium resolves through SOCKS5 proxies itself). Browser contexts disable WebRTC IP leakage (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`) and Chromium's background traffic (updates, sync, metrics). Chromium can't authenticate to SOCKS proxies, so a SOCKS route with credentials is refused for browsers rather than used without them.
 - The egress route label, never the exit IP, is recorded on each run.
 
 ## 3. Browser profiles and research accounts
 
 - Browser profiles are isolated per `source_key` and are **research-only**. They're never logged into the operator's personal accounts.
 - Logged-in collection (for platforms that need a login) uses dedicated research accounts ("sock puppets"). Their credentials are stored as secrets (§7), and each one is bound to its own profile and egress route.
-- Profiles match their egress exit locale (timezone, language) to avoid obvious inconsistencies.
+- Profiles match their egress exit locale (timezone, language) to avoid obvious inconsistencies: each route in `HEIMDALL_EGRESS__ROUTES` can set `locale` and `timezone`, otherwise `HEIMDALL_BROWSER__LOCALE`/`__TIMEZONE` apply (default `en-US`, `UTC`).
 - The noVNC handoff view is bound to `127.0.0.1` and needs a one-time token that the API issues per session.
 
 ## 4. Noisy actions
@@ -63,7 +63,7 @@ These actions are visible to third parties and are **off by default**. They're s
 ## 8. Handling hostile content
 
 - Media parsers (ExifTool, ffmpeg, Tesseract, yt-dlp) run in the `worker` container as a non-root user, with no access to the Docker socket and a read-only root filesystem except for scratch dirs.
-- The browser worker runs Chromium with its sandbox enabled, as non-root. Downloads are captured into evidence and never opened by the host.
+- The browser worker runs Chromium with its sandbox enabled, as non-root, with `no-new-privileges` and a read-only root filesystem. Docker's default seccomp profile blocks the user namespaces the sandbox needs, so the browser worker uses `deploy/seccomp/chromium.json`: Docker's default plus `clone`/`unshare`/`setns` ([ADR-0012](adr/0012-browser-runtime.md)). Downloads are refused (`accept_downloads=False`) until an adapter needs them; then they're captured into evidence and never opened by the host.
 - Captured HTML is never rendered in the Heimdall UI origin. It's displayed as a screenshot, or in a sandboxed iframe (`sandbox=""`) served from a separate origin/port with CSP `default-src 'none'`.
 - Uploaded file size limits are configurable (default 4 GB for video, 100 MB otherwise). The same limits apply to downloads (`media_ingest`: yt-dlp `--max-filesize`, direct images capped while streaming).
 - Tool subprocesses get a scrubbed environment (`core.egress.tool_env`) with no `HEIMDALL_*` settings, and run in their own process group so they die with the run.

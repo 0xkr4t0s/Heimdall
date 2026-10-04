@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Literal, Protocol
 
 import httpx
+from playwright.async_api import Page
 from pydantic import BaseModel, Field
 
 from heimdall.core.egress import ResolvedRoute
@@ -103,6 +104,18 @@ class BoundLog(Protocol):
     def error(self, event: str, **kw: Any) -> Any: ...
 
 
+class BrowserSession(Protocol):
+    """`ctx.browser` for browser adapters (04 §5): a page in a Chromium on the run's leased profile,
+    launched with the run's egress route. The runner owns its lifecycle; adapters never close it."""
+
+    @property
+    def page(self) -> Page: ...
+    @property
+    def profile(self) -> str:
+        """ "<source_key>/<n>", for logs."""
+        ...
+
+
 class RunContext(Protocol):
     @property
     def run_id(self) -> str: ...
@@ -121,6 +134,11 @@ class RunContext(Protocol):
 
     @property
     def http(self) -> httpx.AsyncClient: ...
+    @property
+    def browser(self) -> BrowserSession:
+        """Browser adapters only; anything else raises NotConfigured."""
+        ...
+
     @property
     def egress(self) -> ResolvedRoute:
         """The run's egress route. Tool adapters pass it to subprocesses via core.egress.tool_env."""

@@ -25,7 +25,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Exit criteria:** `docker compose up` works on a clean machine; logging in, creating a case, uploading a file, and seeing it as evidence with a SHA-256 hash works; the `demo_echo` job streams progress to the UI; the integration and e2e smoke tests pass.
 
-**Status (2026-10-04):** exit criteria pass (integration and e2e smoke tests green). Five M requirements stay `in-progress` because their remainder belongs to later WPs, each named in its status cell in [01](01-requirements.md): CORE-002/010 (M2.2), CORE-012 (M1.12), EVD-005 (M6), NFR-009 (M1.4).
+**Status (2026-10-04):** exit criteria pass (integration and e2e smoke tests green). Four M requirements stay `in-progress` because their remainder belongs to later WPs, each named in its status cell in [01](01-requirements.md): CORE-002/010 (M2.2), CORE-012 (M1.12), EVD-005 (M6). NFR-009 was finished by M1.4a.
 
 ## M1 — Flagship: multi-engine reverse video and image search
 
@@ -34,13 +34,14 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M1.1 | `media_ingest` (upload/URL, yt-dlp download with metadata) | MV-008 | M0 |
 | M1.2 ∥ | `media_keyframes` (PySceneDetect + interval, phash dedup, derived evidence) | MV-002, EVD-008 | M1.1 |
 | M1.3 ∥ | `media_metadata` (ExifTool/ffprobe) and `media_ocr` | MV-007, MV-016 | M1.1 |
-| M1.4 | Browser worker: profiles, Xvfb, noVNC, challenge/consent handling, `needs_human` plus resume | UI-003 | M0 |
-| M1.5 ∥ | `revimg_yandex` | MV-003 | M1.4 |
-| M1.6 ∥ | `revimg_google_lens` | MV-003 | M1.4 |
-| M1.7 ∥ | `revimg_bing` | MV-003 | M1.4 |
-| M1.8 ∥ | `revimg_tineye` | MV-003 | M1.4 |
+| M1.4a | Browser runtime: `heimdall-browser` image (Playwright Chromium in Xvfb), `ctx.browser` built from the egress route (locale/timezone per route, no WebRTC leaks), leased persistent profiles with recycling, `heimdall profiles list/add/recycle`, `selectors.yaml` loading plus version lint, consent dismissal and challenge → `needs_human` → re-check, fixture-page tests | UI-003 (part), NFR-009 | M0 |
+| M1.4b | Live view: VNC on the browser worker relayed by the API over an authenticated WebSocket with a one-time token, noVNC panel in the job view on `needs_human`, profile warm-up from Settings | UI-003 | M1.4a |
+| M1.5 ∥ | `revimg_yandex` | MV-003 | M1.4a |
+| M1.6 ∥ | `revimg_google_lens` | MV-003 | M1.4a |
+| M1.7 ∥ | `revimg_bing` | MV-003 | M1.4a |
+| M1.8 ∥ | `revimg_tineye` | MV-003 | M1.4a |
 | M1.9 | Fusion: normalisation, thumbnail phash (via thumbnail proxy), grouping, scoring plus a golden test set | MV-004/005 | M1.5 |
-| M1.10 | `capture_page` (screenshot/HTML/WARC/headers/manifest) and archive submission | EVD-003/004 | M1.4 |
+| M1.10 | `capture_page` (screenshot/HTML/WARC/headers/manifest) and archive submission | EVD-003/004 | M1.4a |
 | M1.11 | UI: video workspace (frame strip, select/crop), engine toggles, live per-engine results, fused results with score breakdown, capture/add-to-graph actions | MV-001/006/009 | M1.2, M1.9 |
 | M1.12 ∥ | Canaries for all M1 adapters plus `run_canaries.py` | 08 §5 | M1.5–M1.8 |
 
