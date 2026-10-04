@@ -278,7 +278,13 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
         await publish(deps.redis, ev, adapter)
     if requeue:
         await deps.enqueuer.enqueue(run_id, queue, attempt=attempt, defer_s=outcome.retry_in_s)
-    log.info("run.finished", run_id=run_id, status=outcome.status, error_class=outcome.error_class)
+    log.info(
+        "run.finished",
+        run_id=run_id,
+        status=outcome.status,
+        error_class=outcome.error_class,
+        error_message=outcome.error_message,
+    )
 
 
 async def _status_event(s: Any, run: AdapterRun, status: str, **extra: Any) -> RunEvent:

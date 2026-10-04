@@ -102,6 +102,10 @@ def site(tmp_path: Path) -> Iterator[tuple[str, Path]]:
 def browser_settings(settings: Settings, tmp_path: Path) -> Settings:
     settings.browser.profiles_dir = tmp_path / "profiles"
     settings.browser.headless = True
+    # Chromium's sandbox needs unprivileged user namespaces, which GitHub's Ubuntu runners restrict
+    # through AppArmor. The browser worker image runs it sandboxed (ADR-0012); these tests cover
+    # the runtime around it.
+    settings.browser.sandbox = False
     settings.browser.lease_wait_s = 1
     return settings
 
@@ -163,7 +167,7 @@ def pool(deps: Deps) -> ProfilePool:
 async def test_browser_run_uses_a_leased_persistent_profile(deps: Deps, site: tuple[str, Path]) -> None:
     base, _ = site
     first = await run_page(deps, f"{base}/results.html", remember="from run 1")
-    assert (await wait_job(deps, first)).status == "succeeded"
+    assert (await wait_job(deps, first)).status == "succeeded", (await the_run(deps, first)).error_message
     run = await the_run(deps, first)
     assert run.tool_version is not None and run.tool_version.startswith("chromium ")  # NFR-012
     profile = pool(deps).store.get("fixture", 0)
