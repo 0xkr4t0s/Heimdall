@@ -108,10 +108,15 @@ async def upload_evidence(case_id: str, file: UploadFile, s: DbSession, state: S
 
 @router.get("/cases/{case_id}/evidence", response_model=EvidencePage)
 async def list_evidence(
-    case_id: str, s: DbSession, limit: int = Query(50, ge=1, le=200), cursor: str | None = None
+    case_id: str,
+    s: DbSession,
+    limit: int = Query(50, ge=1, le=200),
+    cursor: str | None = None,
+    derived_from: str | None = Query(None, pattern=r"^[0-9a-f]{64}$"),
 ) -> EvidencePage:
+    """Newest first. `derived_from` lists what was made from one item (keyframes, metadata, OCR text)."""
     before = _decode_cursor(cursor) if cursor else None
-    items = await service.list_items(s, case_id, limit=limit + 1, before=before)
+    items = await service.list_items(s, case_id, limit=limit + 1, before=before, derived_from=derived_from)
     more = len(items) > limit
     items = items[:limit]
     return EvidencePage(

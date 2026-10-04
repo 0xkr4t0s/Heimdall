@@ -12,7 +12,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 | `download` | Video via yt-dlp, image fetched from a result | Original bytes plus the downloader's metadata JSON (as a separate item): yt-dlp's info JSON with its `cookies` fields removed (§2.7), or for a direct link a request descriptor like `api`'s |
 | `capture` | Page screenshot, rendered HTML, WARC, results-page screenshot of a search engine | Each format is its own item |
 | `api` | Raw JSON/XML response that a result came from | Raw body plus a request descriptor (URL, method, timestamp, status; **no secrets**) |
-| `derived` | Keyframes, crops, thumbnails, OCR text, transcripts, forensic overlays, saved map tracks | Bytes plus `derived_from` and `transform` (tool, version, parameters) |
+| `derived` | Keyframes, crops, thumbnails, metadata reports, OCR text, transcripts, forensic overlays, saved map tracks | Bytes plus `derived_from` and `transform` (`op`, tool, version, parameters). A metadata report is one JSON item: ExifTool's tags, ffprobe's output for video/audio, and the highlighted summary, without the tools' file-system fields (they describe our blob store, ADR-0016). `GET /api/cases/{id}/evidence?derived_from=` lists what was made from an item |
 
 ## 2. Capture rules
 

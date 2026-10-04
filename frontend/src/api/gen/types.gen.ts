@@ -950,6 +950,10 @@ export type ListEvidenceData = {
          * Cursor
          */
         cursor?: string | null;
+        /**
+         * Derived From
+         */
+        derived_from?: string | null;
     };
     url: '/api/cases/{case_id}/evidence';
 };

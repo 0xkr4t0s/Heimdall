@@ -102,6 +102,8 @@ export const updateCase = <ThrowOnError extends boolean = false>(options: Option
 
 /**
  * List Evidence
+ *
+ * Newest first. `derived_from` lists what was made from one item (keyframes, metadata, OCR text).
  */
 export const listEvidence = <ThrowOnError extends boolean = false>(options: Options<ListEvidenceData, ThrowOnError>): RequestResult<ListEvidenceResponses, ListEvidenceErrors, ThrowOnError> => (options.client ?? client).get<ListEvidenceResponses, ListEvidenceErrors, ThrowOnError>({ url: '/api/cases/{case_id}/evidence', ...options });
 

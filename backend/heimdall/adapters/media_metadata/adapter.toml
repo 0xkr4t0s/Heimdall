@@ -1,0 +1,35 @@
+# M1.3 (MV-007): all metadata of a case file (ExifTool; ffprobe too for video and audio).
+name = "media_metadata"
+version = "1.0.0"
+kind = "tool"
+title = "File metadata"
+inputs = ["Evidence"]
+outputs = ["MetadataSummary"]
+source_key = "exiftool"
+enabled_by_default = true
+requires = []
+queue = "media"
+
+[rate_limit]
+# Local work only; the limit just bounds CPU use.
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 2
+
+[timeouts]
+run_s = 600  # -ee reads a whole video for embedded GPS tracks
+
+[egress]
+# ExifTool and ffprobe read a local file and open nothing else (ffprobe: -protocol_whitelist file).
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+embedded = true      # ExifTool -ee: embedded streams, e.g. drone and dashcam GPS tracks
+max_tags = 20000     # stop a pathological file from producing an enormous document
+exiftool_bin = "exiftool"
+ffprobe_bin = "ffprobe"

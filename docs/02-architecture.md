@@ -97,7 +97,7 @@ heimdall/
 │   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
 │   │   ├── graph/             # FtM schema ext, statements, entity resolution, queries (M1: normalize.py only)
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005); hits.py: the shared RevImgHit
-│   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
+│   │   ├── media/             # transcription helpers (pHash is core.imaging; metadata and OCR are the media_metadata/media_ocr adapters)
 │   │   ├── ai/                # LLM providers, prompts (versioned), extraction, eval
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── monitors/          # scheduled monitors + alerts

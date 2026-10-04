@@ -65,7 +65,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-004 | M | M1 | **Result fusion.** Results shall be normalised and grouped by canonical page URL and by perceptual hash of the result image. Each group shall show: engines that found it, frames that matched, earliest known date (e.g. TinEye first-seen, page publish date when parseable), page title, domain, and thumbnail. | planned |
 | MV-005 | M | M1 | Fused results shall be ranked by a documented score (default: `2·engines_count + frames_count + exact_match_bonus`, tunable in config). The UI shall show the score breakdown. | planned |
 | MV-006 | M | M1 | Reverse image search shall also accept a single image (upload, URL, or paste) through the same pipeline. | planned |
-| MV-007 | M | M1 | Metadata extraction: for images and videos, the system shall extract and display all metadata (ExifTool for images, ffprobe and ExifTool for video), highlighting GPS, device, software, and created/modified timestamps. | planned |
+| MV-007 | M | M1 | Metadata extraction: for images and videos, the system shall extract and display all metadata (ExifTool for images, ffprobe and ExifTool for video), highlighting GPS, device, software, and created/modified timestamps. | done |
 | MV-008 | M | M1 | Video download: given a URL from a supported platform, the system shall download the best available video using yt-dlp and store it as evidence with the platform metadata (uploader, upload date, title, description). | done |
 | MV-009 | S | M1 | Each result group shall offer "capture page" (EVD-003) and "add to graph" actions. | planned |
 | MV-010 | S | M6 | Fact-check lookup: the system shall search claim text and image context against the Google Fact Check Tools API (claim search) and show matching published fact checks. | planned |
@@ -74,7 +74,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | planned |
 | MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | planned |
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
-| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | planned |
+| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | in progress (extraction done in M1.3; search arrives with M2 search) |
 
 ## TI — Threat intel / cyber
 

@@ -5,7 +5,8 @@
 #   heimdall-browser (target `browser`): the browser worker; adds Playwright's Chromium and Xvfb
 #     docker build -f deploy/images/backend.Dockerfile --target browser .
 # Media tools: yt-dlp (with deno and curl_cffi) is a Python dependency pinned in uv.lock; ffmpeg comes
-# from Debian, held to its 5.1 series (security updates only). ExifTool and Tesseract arrive with M1.3.
+# from Debian, held to its 5.1 series (security updates only), as are ExifTool 12.57 and Tesseract 5.3
+# with its language data (M1.3, MV-007/016): Latin, Cyrillic, Arabic-script, Hebrew and Simplified Chinese.
 
 FROM node:24.21.0-slim AS web
 WORKDIR /web
@@ -22,6 +23,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libmagic1 tini 'ffmpeg=7:5.1.*' \
+      'libimage-exiftool-perl=12.57*' 'tesseract-ocr=5.3.0*' \
+      tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ukr tesseract-ocr-bel tesseract-ocr-ara \
+      tesseract-ocr-fas tesseract-ocr-heb tesseract-ocr-tur tesseract-ocr-deu tesseract-ocr-fra \
+      tesseract-ocr-spa tesseract-ocr-chi-sim \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /usr/local/bin/uv
 RUN useradd --create-home --uid 10001 heimdall

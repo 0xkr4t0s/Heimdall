@@ -248,9 +248,16 @@ async def tombstone_delete(
 
 
 async def list_items(
-    session: AsyncSession, case_id: str, *, limit: int = 50, before: tuple[datetime, str] | None = None
+    session: AsyncSession,
+    case_id: str,
+    *,
+    limit: int = 50,
+    before: tuple[datetime, str] | None = None,
+    derived_from: str | None = None,
 ) -> list[EvidenceItem]:
     q = select(EvidenceItem).where(EvidenceItem.case_id == case_id, EvidenceItem.deleted_at.is_(None))
+    if derived_from is not None:
+        q = q.where(EvidenceItem.derived_from_sha256 == derived_from)
     if before is not None:
         q = q.where(tuple_(EvidenceItem.captured_at, EvidenceItem.sha256) < tuple_(*before))
     q = q.order_by(EvidenceItem.captured_at.desc(), EvidenceItem.sha256.desc()).limit(limit)

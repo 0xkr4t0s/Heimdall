@@ -48,7 +48,8 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 ### Media / fusion
 - MV-002: a 60 s test video with 3 known scene cuts → frames include each scene; near-identical frames are dropped (phash ≤ 6). (`media_keyframes/fixtures/2026-10-04_four_scenes.mp4`, through real ffmpeg; CI installs it.) pHash is cross-checked against `imagehash` when it changes.
 - MV-004/005: golden fusion set, a JSON of hits from 3 engines × 3 frames with known overlaps → expected groups and ranking order. The **golden set is versioned**, and scoring changes must update it deliberately.
-- MV-007: metadata of a fixture JPEG with GPS → GPS shown; a fixture video with creation_time → parsed.
+- MV-007: metadata of a fixture JPEG with GPS → GPS shown; a fixture video with creation_time → parsed. (`media_metadata/fixtures/`, through real ExifTool and ffprobe, plus the summary on their recorded JSON; the report never contains our storage path.)
+- MV-016: a fixture sign with English, Russian and Arabic lines → all three read exactly; the same at 12 px is read from a 2x copy with boxes in the original's pixels; EXIF-rotated copies are read upright; a blank image stores nothing. (`media_ocr/fixtures/`, real Tesseract; CI installs `eng`, `rus`, `ara`.) The fixtures read the same on Tesseract 5.3.0 (Debian, the image), 5.3.4 (Ubuntu, CI) and 5.5.3.
 
 ### Browser adapters
 - Challenge detection: a fixture page containing the challenge selector → `needs_human` emitted; after the fixture switches to results, the run resumes.

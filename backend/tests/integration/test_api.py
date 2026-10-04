@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -21,6 +22,10 @@ from heimdall.core.config import Settings
 from heimdall.core.db import Database
 from heimdall.jobs.runner import Deps
 from tests.integration.helpers import PNG, InlineEnqueuer
+
+SIGN = (
+    Path(__file__).parents[2] / "heimdall/adapters/media_ocr/fixtures/2026-10-05_sign_eng_rus_ara.jpg"
+).read_bytes()
 
 PASSWORD = "correct horse battery staple"
 PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/login")}
@@ -239,6 +244,41 @@ async def test_core003_job_over_api_with_sse_stream(api: Api) -> None:
     assert job["status"] == "succeeded" and job["runs"][0]["adapter_version"] == "1.0.0"
     results = (await api.client.get(f"/api/jobs/{job_id}/results", params={"kind": "EchoResult"})).json()
     assert [x["payload"]["step"] for x in results] == [1, 2]
+
+
+async def test_mv007_mv016_metadata_and_ocr_jobs_make_derived_items(api: Api) -> None:
+    """Both tools in one job on an uploaded image; the evidence panel finds their output by
+    `derived_from`."""
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Media"})).json()["id"]
+    up = (
+        await api.post(f"/api/cases/{cid}/evidence", files={"file": ("sign.jpg", SIGN, "image/jpeg")})
+    ).json()
+    r = await api.post(
+        f"/api/cases/{cid}/jobs",
+        json={"adapters": ["media_metadata", "media_ocr"], "input": {"evidence_sha256": up["sha256"]}},
+    )
+    assert r.status_code == 202
+    job_id = r.json()["job_id"]
+    async with api.client.stream("GET", f"/api/jobs/{job_id}/events") as stream:
+        async for _ in stream.aiter_lines():
+            pass
+    job = (await api.client.get(f"/api/jobs/{job_id}")).json()
+    assert job["status"] == "succeeded", job
+    derived = (
+        await api.client.get(f"/api/cases/{cid}/evidence", params={"derived_from": up["sha256"]})
+    ).json()["items"]
+    assert sorted((d["transform"]["op"], d["mime"]) for d in derived) == [
+        ("metadata", "application/json"),
+        ("ocr", "text/plain"),
+    ]
+    text = next(d for d in derived if d["transform"]["op"] == "ocr")
+    content = await api.client.get(f"/api/evidence/{text['sha256']}/content", params={"case_id": cid})
+    assert "Checkpoint 14" in content.text
+    everything = (await api.client.get(f"/api/cases/{cid}/evidence")).json()["items"]
+    assert len(everything) == 3
+    bad = await api.client.get(f"/api/cases/{cid}/evidence", params={"derived_from": "nope"})
+    assert bad.status_code == 422
 
 
 async def test_job_input_rejected_with_locations(api: Api) -> None:

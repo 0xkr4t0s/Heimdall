@@ -2,7 +2,8 @@
 
 `run_tool` starts the tool in its own process group with the environment it is given (build it
 with `core.egress.tool_env`), streams stdout lines to a callback, keeps the tail of stderr, and
-kills the whole group when the run is cancelled or the tool exits.
+kills the whole group when the run is cancelled or the tool exits. With `collect_stdout`, it keeps
+all of stdout instead (up to STDOUT_KEEP bytes), for tools that print one JSON document.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from heimdall.adapters.base import RunContext
 from heimdall.core.errors import SourceUnavailable, Timeout
 
 STDERR_KEEP = 64 * 1024
+STDOUT_KEEP = 64 * 1024 * 1024  # collect_stdout: more than this is cut off and flagged
 CHECK_EVERY_S = 2.0  # cancellation checks while the tool runs (04 §3 rule 5: ≤ 10 s)
 EXIT_GRACE_S = 10.0  # after stdout closes, how long the tool may take to exit before it is killed
 
@@ -30,6 +32,8 @@ class ToolRun:
     stdout_tail: str  # the last 50 stdout lines
     stderr_tail: str
     cancelled: bool
+    stdout: str = ""  # all of stdout, with collect_stdout
+    stdout_truncated: bool = False
 
 
 async def run_tool(
@@ -39,6 +43,7 @@ async def run_tool(
     env: dict[str, str],
     cwd: Path | None = None,
     on_line: Callable[[str], Awaitable[None]] | None = None,
+    collect_stdout: bool = False,
 ) -> ToolRun:
     proc = await asyncio.create_subprocess_exec(
         *argv,
@@ -53,6 +58,8 @@ async def run_tool(
     assert proc.stderr is not None
     stderr_task = asyncio.create_task(_read_tail(proc.stderr))
     tail: deque[str] = deque(maxlen=50)
+    out = bytearray()
+    truncated = False
     cancelled = False
     finished = False
     try:
@@ -60,6 +67,18 @@ async def run_tool(
             if ctx.cancelled.is_set():
                 cancelled = True
                 break
+            if collect_stdout:
+                try:
+                    chunk = await asyncio.wait_for(proc.stdout.read(65536), timeout=CHECK_EVERY_S)
+                except TimeoutError:
+                    continue
+                if not chunk:
+                    finished = True
+                    break
+                room = STDOUT_KEEP - len(out)
+                truncated = truncated or len(chunk) > room
+                out += chunk[: max(room, 0)]
+                continue
             try:
                 raw = await asyncio.wait_for(proc.stdout.readline(), timeout=CHECK_EVERY_S)
             except TimeoutError:
@@ -82,7 +101,10 @@ async def run_tool(
         if not stderr_task.done():
             await asyncio.wait({stderr_task}, timeout=5)
     stderr = stderr_task.result() if stderr_task.done() and not stderr_task.cancelled() else ""
-    return ToolRun(proc.returncode or 0, "\n".join(tail), stderr, cancelled)
+    text = out.decode(errors="replace")
+    if collect_stdout:
+        tail.extend(text.splitlines()[-50:])
+    return ToolRun(proc.returncode or 0, "\n".join(tail), stderr, cancelled, text, truncated)
 
 
 async def tool_version(argv: list[str], *, env: dict[str, str], timeout_s: float = 30) -> str:

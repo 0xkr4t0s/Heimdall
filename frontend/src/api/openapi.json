@@ -1575,6 +1575,7 @@
     },
     "/api/cases/{case_id}/evidence": {
       "get": {
+        "description": "Newest first. `derived_from` lists what was made from one item (keyframes, metadata, OCR text).",
         "operationId": "list_evidence",
         "parameters": [
           {
@@ -1612,6 +1613,23 @@
                 }
               ],
               "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "derived_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Derived From"
             }
           }
         ],

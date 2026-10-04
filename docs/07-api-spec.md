@@ -37,7 +37,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `POST /api/runs/{run_id}/handoff` | One-time live-view link (`ws_path`, valid 60 s, single use) for a browser run waiting for you | UI-003 |
 | `WS /api/runs/{run_id}/live-view?token=` | VNC relay to the run's browser; needs the session cookie, a same-origin `Origin` and the token ([ADR-0013](adr/0013-live-view-through-the-api.md)). Not in OpenAPI. | UI-003 |
 | `POST /api/cases/{case_id}/evidence` (multipart) | Upload | EVD-001 |
-| `GET /api/cases/{case_id}/evidence` · `GET /api/evidence/{sha256}?case_id=` | List / metadata | EVD-002 |
+| `GET /api/cases/{case_id}/evidence?derived_from=` · `GET /api/evidence/{sha256}?case_id=` | List (newest first; `derived_from` = items made from one item) / metadata | EVD-002, EVD-008 |
 | `GET /api/evidence/{sha256}/content` | Stream the blob (`Content-Disposition: attachment` unless image/video) | — |
 | `POST /api/evidence/{sha256}/verify` | Integrity check | EVD-005 |
 | `DELETE /api/evidence/{sha256}?case_id=&reason=` | Tombstone delete | EVD-007 |

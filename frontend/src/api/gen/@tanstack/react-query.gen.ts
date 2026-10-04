@@ -221,6 +221,8 @@ export const listEvidenceQueryKey = (options: Options<ListEvidenceData>) => crea
 
 /**
  * List Evidence
+ *
+ * Newest first. `derived_from` lists what was made from one item (keyframes, metadata, OCR text).
  */
 export const listEvidenceOptions = (options: Options<ListEvidenceData>) => queryOptions<ListEvidenceResponse, ListEvidenceError, ListEvidenceResponse, ReturnType<typeof listEvidenceQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -268,6 +270,8 @@ export const listEvidenceInfiniteQueryKey = (options: Options<ListEvidenceData>)
 
 /**
  * List Evidence
+ *
+ * Newest first. `derived_from` lists what was made from one item (keyframes, metadata, OCR text).
  */
 export const listEvidenceInfiniteOptions = (options: Options<ListEvidenceData>) => {
     const opts = infiniteQueryOptions<ListEvidenceResponse, ListEvidenceError, InfiniteData<ListEvidenceResponse>, QueryKey<Options<ListEvidenceData>>, string | null | Pick<QueryKey<Options<ListEvidenceData>>[0], 'body' | 'headers' | 'path' | 'query'>>(

@@ -31,6 +31,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { formatBytes, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
+import { MediaAnalysis } from "./media-analysis"
+
 // EVD-001/002/005/007: every item shows where it came from, and its SHA-256 is one click away.
 export function EvidencePage({ caseId }: { caseId: string }) {
   const queryClient = useQueryClient()
@@ -310,6 +312,10 @@ function EvidenceDetail({
           Check hash now
         </Button>
       </div>
+      {item.transform?.op === "metadata" ||
+      item.transform?.op === "ocr" ? null : (
+        <MediaAnalysis key={item.sha256} item={item} />
+      )}
       <div className="flex flex-col gap-2 border-t pt-3.5">
         <Button
           variant="destructive"
