@@ -36,6 +36,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - Hash checked before rename: corrupting a temp file mid-write → capture fails, no row is written.
 - Audit chain: tampering with one `audit_log` row (as superuser, in the test) → verification reports the exact break.
 - EVD-005: deleting a blob file on disk → the integrity job raises a critical alert.
+- NFR-007: `scripts/backup-restore-smoke.sh` backs up a throwaway stack, deletes a blob, restores, and requires `heimdall verify --all` to pass with the blob back (monthly, and whenever the backup scripts change).
 - Export: `verify_export.py` passes on a fresh export and fails after any byte change.
 
 ### Graph
