@@ -92,9 +92,15 @@ async def execute_run(deps: Deps, run_id: str) -> str:
         if meta.kind == "browser":
             if deps.browsers is None:
                 raise NotConfigured("browser adapters run only in the browser worker")
+            profiles = meta
+            if (borrowed := reg.adapter.browser_of(inp)) is not None:
+                target = deps.registry.get(borrowed)
+                if target is None or target.adapter.meta.kind != "browser":
+                    raise NotConfigured(f"no browser adapter {borrowed!r}")
+                profiles = target.adapter.meta
             lease = await deps.browsers.start(
-                source_key=meta.source_key,
-                min_profiles=meta.rate_limit.concurrency,
+                source_key=profiles.source_key,
+                min_profiles=profiles.rate_limit.concurrency,
                 route=route,
                 run_id=run_id,
                 run_s=meta.timeouts.run_s,

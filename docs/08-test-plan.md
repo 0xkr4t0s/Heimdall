@@ -71,7 +71,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 0. **M0 smoke** (`frontend/e2e/smoke.spec.ts`, run with `scripts/e2e-smoke.sh`): a throwaway compose stack with a seeded operator → log in with TOTP → create a case → upload a file → its SHA-256 matches → a `demo_echo` job streams to Succeeded.
 1. Log in with TOTP → create a case → upload a video → frames appear → select 3 → reverse search with stubbed engines → fused results show the expected top group → capture a page → evidence appears with its hash.
 2. Username sweep (stubbed Maigret JSON) → accounts in the graph → expand → run a pivot from an entity.
-3. A CAPTCHA handoff flow with a stub engine: `needs_human` banner → resume → results.
+3. A CAPTCHA handoff flow: a browser run waiting for the operator → **Open live browser** → noVNC connects and renders the real browser → **Resume job** → succeeded (`frontend/e2e/handoff.spec.ts`, using `browser_warmup` until engine adapters exist).
 4. Export the case → download the ZIP → `verify_export.py` passes.
 
 ## 5. Live canaries

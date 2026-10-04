@@ -73,6 +73,16 @@ async def create_job(
                     f"input rejected by {name}",
                     [{"loc": ["input", *e["loc"]], "msg": e["msg"]} for e in exc.errors()],
                 ) from exc
+            route = state.egress_route
+            borrowed = reg.adapter.browser_of(validated)
+            if borrowed is not None:
+                target = registry.get(borrowed)
+                if target is None or target.adapter.meta.kind != "browser":
+                    raise JobRequestError(
+                        f"input rejected by {name}",
+                        [{"loc": ["input"], "msg": f"no browser adapter {borrowed!r}"}],
+                    )
+                route = (await adapter_state(s, target)).egress_route  # its exit, its profile
             run = AdapterRun(
                 id=new_id(),
                 job_id=job.id,
@@ -82,7 +92,7 @@ async def create_job(
                 input=validated.model_dump(mode="json"),
                 queue=reg.adapter.meta.queue_name,
                 status="queued",
-                egress_route=state.egress_route,
+                egress_route=route,
             )
             s.add(run)
             runs.append(run)

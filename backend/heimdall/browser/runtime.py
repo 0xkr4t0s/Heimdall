@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from redis.asyncio import Redis
 
+from heimdall.browser import liveview
 from heimdall.browser.profiles import Profile, ProfilePool, ProfileStore
 from heimdall.browser.session import PlaywrightSession, open_session
 from heimdall.core.config import Settings
@@ -29,6 +30,8 @@ class BrowserLease:
 class BrowserRuntime:
     def __init__(self, settings: Settings, redis: Redis) -> None:
         self.settings = settings.browser
+        self.redis = redis
+        self._host: str | None = settings.browser.live_view_host
         store = ProfileStore(
             settings.browser.profiles_dir, archive_keep_days=settings.browser.archive_keep_days
         )
@@ -45,6 +48,10 @@ class BrowserRuntime:
         except BaseException:
             await self.pool.release(profile, run_id)
             raise
+        if self._host is None:
+            self._host = liveview.own_host()
+        address = liveview.LiveViewAddress(self._host, self.settings.vnc_port, profile.label)
+        await liveview.register(self.redis, run_id, address, ttl_s=run_s + LEASE_SLACK_S)
         log.info("browser.started", run_id=run_id, profile=profile.label, route=route.label)
         return BrowserLease(profile, session, run_id)
 
@@ -52,6 +59,7 @@ class BrowserRuntime:
         self, lease: BrowserLease, *, ok: bool, error_class: str | None, record: bool = True
     ) -> None:
         try:
+            await liveview.forget(self.redis, lease.holder)
             await lease.session.close()
             reason = await self.pool.record(lease.profile, ok=ok, error_class=error_class) if record else None
             if reason:

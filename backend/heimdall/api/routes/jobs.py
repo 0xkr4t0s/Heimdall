@@ -42,6 +42,7 @@ class RunOut(BaseModel):
     error_class: str | None
     error_message: str | None
     egress_route: str | None
+    queue: str  # "browser" runs can be handed off in the live view (UI-003)
     attempts: int
     started_at: datetime | None
     finished_at: datetime | None

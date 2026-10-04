@@ -69,6 +69,7 @@ export function makeJob(overrides: Partial<JobOut> = {}): JobOut {
         error_class: null,
         error_message: null,
         egress_route: "direct",
+        queue: "default",
         attempts: 1,
         started_at: "2026-10-03T08:39:01Z",
         finished_at: null,

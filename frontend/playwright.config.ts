@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
   retries: 0,
+  workers: 1, // one shared stack and one operator (TOTP codes can't be reused)
   reporter: [["list"]],
   use: {
     baseURL: process.env.HEIMDALL_E2E_BASE_URL ?? "http://localhost:8080",

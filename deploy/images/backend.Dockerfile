@@ -40,12 +40,13 @@ ENTRYPOINT ["tini", "--"]
 CMD ["heimdall", "api", "--host", "0.0.0.0", "--port", "8080"]
 
 # Chromium comes from Playwright (pinned in uv.lock), so the browser always matches the library.
-# It runs headed in Xvfb (04 §5.1) as the non-root user with its sandbox on (06 §8).
+# It runs headed in Xvfb (04 §5.1) as the non-root user with its sandbox on (06 §8). x11vnc serves
+# that display on the internal network for the live view, which only the API relays (ADR-0013).
 FROM backend AS browser
 USER root
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN apt-get update \
- && apt-get install -y --no-install-recommends xvfb fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji \
+ && apt-get install -y --no-install-recommends xvfb x11vnc fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji \
  && playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /profiles && chown heimdall:heimdall /profiles

@@ -124,16 +124,18 @@ async def wait_for_ready(
     timeout_s: float = 60,
     max_handoffs: int = 2,
     poll_s: float = 0.5,
+    settle_s: float = 10,
 ) -> None:
     """Wait until `ready` is visible (04 §5.3 step 3).
 
     Consent screens are dismissed. A challenge pauses the run for the operator; after they resume,
-    the page is checked again and the timeout starts over. More than `max_handoffs` challenges in
-    one wait raise ChallengeRequired.
+    the page gets up to `settle_s` to leave the challenge (a solved CAPTCHA usually redirects), then
+    the wait starts over. More than `max_handoffs` challenges in one wait raise ChallengeRequired.
     """
     page = ctx.browser.page
     handoffs = 0
     deadline = time.monotonic() + timeout_s
+    settle_until = 0.0  # after a resume: don't count a challenge that is still going away
     while True:
         if ctx.cancelled.is_set():
             raise asyncio.CancelledError
@@ -144,13 +146,17 @@ async def wait_for_ready(
             await pause()
             continue
         challenge = await first_match(page, sel.challenge)
+        if challenge is not None and time.monotonic() < settle_until:
+            await asyncio.sleep(poll_s)
+            continue
         if challenge is not None:
             if handoffs >= max_handoffs:
                 raise ChallengeRequired(f"challenge still shown after {handoffs} hand-offs: {challenge}")
             handoffs += 1
             ctx.log.info("browser.challenge", url=page.url, selector=challenge)
             await ctx.needs_human(f"Challenge on {page.url}. Solve it in the live view, then resume.")
-            deadline = time.monotonic() + timeout_s
+            settle_until = time.monotonic() + settle_s
+            deadline = settle_until + timeout_s
             continue
         if time.monotonic() > deadline:
             raise Timeout(f"{ready!r} did not appear within {timeout_s:g}s")

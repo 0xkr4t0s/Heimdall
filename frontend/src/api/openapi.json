@@ -568,6 +568,34 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HandoffOut": {
+        "properties": {
+          "expires_in_s": {
+            "title": "Expires In S",
+            "type": "integer"
+          },
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "ws_path": {
+            "title": "Ws Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "ws_path",
+          "expires_in_s",
+          "profile"
+        ],
+        "title": "HandoffOut",
+        "type": "object"
+      },
       "Health": {
         "properties": {
           "database": {
@@ -1022,6 +1050,10 @@
             "title": "Id",
             "type": "string"
           },
+          "queue": {
+            "title": "Queue",
+            "type": "string"
+          },
           "started_at": {
             "anyOf": [
               {
@@ -1059,6 +1091,7 @@
           "error_class",
           "error_message",
           "egress_route",
+          "queue",
           "attempts",
           "started_at",
           "finished_at"
@@ -2385,6 +2418,49 @@
         "summary": "Update Note",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/handoff": {
+      "post": {
+        "description": "A one-time live-view link for a run waiting for you after a browser challenge (UI-003).",
+        "operationId": "start_handoff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Handoff",
+        "tags": [
+          "jobs"
         ]
       }
     },

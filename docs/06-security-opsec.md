@@ -31,7 +31,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - Browser profiles are isolated per `source_key` and are **research-only**. They're never logged into the operator's personal accounts.
 - Logged-in collection (for platforms that need a login) uses dedicated research accounts ("sock puppets"). Their credentials are stored as secrets (§7), and each one is bound to its own profile and egress route.
 - Profiles match their egress exit locale (timezone, language) to avoid obvious inconsistencies: each route in `HEIMDALL_EGRESS__ROUTES` can set `locale` and `timezone`, otherwise `HEIMDALL_BROWSER__LOCALE`/`__TIMEZONE` apply (default `en-US`, `UTC`).
-- The noVNC handoff view is bound to `127.0.0.1` and needs a one-time token that the API issues per session.
+- The handoff live view has no port of its own. x11vnc listens only on the internal Docker network; the API relays it over a WebSocket that needs the operator's session, a same-origin `Origin` header, and a one-time token (60 s, single use) issued per hand-off and audited ([ADR-0013](adr/0013-live-view-through-the-api.md)).
 
 ## 4. Noisy actions
 

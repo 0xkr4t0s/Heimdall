@@ -35,7 +35,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M1.2 ∥ | `media_keyframes` (PySceneDetect + interval, phash dedup, derived evidence) | MV-002, EVD-008 | M1.1 |
 | M1.3 ∥ | `media_metadata` (ExifTool/ffprobe) and `media_ocr` | MV-007, MV-016 | M1.1 |
 | M1.4a | Browser runtime: `heimdall-browser` image (Playwright Chromium in Xvfb), `ctx.browser` built from the egress route (locale/timezone per route, no WebRTC leaks), leased persistent profiles with recycling, `heimdall profiles list/add/recycle`, `selectors.yaml` loading plus version lint, consent dismissal and challenge → `needs_human` → re-check, fixture-page tests | UI-003 (part), NFR-009 | M0 |
-| M1.4b | Live view: VNC on the browser worker relayed by the API over an authenticated WebSocket with a one-time token, noVNC panel in the job view on `needs_human`, profile warm-up from Settings | UI-003 | M1.4a |
+| M1.4b | Live view: VNC on the browser worker relayed by the API over an authenticated WebSocket with a one-time token, noVNC hand-off page from the job view on `needs_human`, profile warm-up as a `browser_warmup` job | UI-003 | M1.4a |
 | M1.5 ∥ | `revimg_yandex` | MV-003 | M1.4a |
 | M1.6 ∥ | `revimg_google_lens` | MV-003 | M1.4a |
 | M1.7 ∥ | `revimg_bing` | MV-003 | M1.4a |

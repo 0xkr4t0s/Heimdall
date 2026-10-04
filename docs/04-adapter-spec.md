@@ -111,9 +111,11 @@ Browser adapters drive real search engines and sites through their web UIs ([ADR
 
 How this is built ([ADR-0012](adr/0012-browser-runtime.md)): for each run of a `kind = "browser"` adapter, the runner leases a free profile (a Redis lease, so one run per profile), launches Chromium on it with `core.egress.browser_launch_options` (route proxy, the route's `locale`/`timezone` or the `HEIMDALL_BROWSER__*` defaults, WebRTC limited to the proxied path), and passes the page as `ctx.browser.page`. When the run ends it closes Chromium, counts the outcome against the profile and recycles it per the policy above (`HEIMDALL_BROWSER__RECYCLE_AFTER_FAILURES`, `__RECYCLE_EVERY_RUNS`). The Chromium version becomes the run's `tool_version`. Adapters never launch or close a browser.
 
+An adapter that works on another browser adapter's profiles overrides `browser_of(inp)` to return that adapter's name; the run then gets that adapter's profile and egress route. `browser_warmup` uses this for profile warm-up (10-runbook §2).
+
 Shared helpers live in `heimdall.adapters.browser_kit`:
 - `load_selectors(__file__)` reads `selectors.yaml`; `Selectors.at("results.ready")` looks up a path.
-- `wait_for_ready(ctx, sel, ready)` waits for `ready`, dismisses `consent` matches, and on a `challenge` match calls `ctx.needs_human()` and re-checks the page after the operator resumes (at most `max_handoffs`, then `ChallengeRequired`). It raises `Timeout` if nothing appears.
+- `wait_for_ready(ctx, sel, ready)` waits for `ready`, dismisses `consent` matches, and on a `challenge` match calls `ctx.needs_human()`. After the operator resumes it gives the page up to `settle_s` (10 s) to leave the challenge before counting another one (at most `max_handoffs`, then `ChallengeRequired`). It raises `Timeout` if nothing appears.
 - `pause()` (0.5–2.5 s), `first_match`, `dismiss_consent`, and `capture_page(ctx)` (full-page PNG plus rendered HTML as evidence).
 
 ### 5.2 Selectors as data

@@ -187,5 +187,10 @@ class Adapter(ABC):
     @abstractmethod
     async def run(self, ctx: RunContext, inp: Any) -> RunSummary: ...
 
+    def browser_of(self, inp: Any) -> str | None:
+        """For browser adapters that work on another browser adapter's profiles (e.g. warm-up): that
+        adapter's name. The run then gets its profile and egress route."""
+        return None
+
     async def healthcheck(self, ctx: RunContext) -> Health:
         return Health(ok=True)
