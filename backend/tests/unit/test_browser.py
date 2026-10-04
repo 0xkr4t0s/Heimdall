@@ -151,9 +151,10 @@ async def test_results_ready_and_page_captured() -> None:
             ctx = FakeContext(DEMO, browser=browser)
             await browser.page.goto(f"{base}/results.html")
             await wait_for_ready(ctx, SEL, "#results")
-            shot, dom = await capture_page(ctx)
-    assert shot.mime == "image/png" and dom.mime == "text/html"
-    assert b"https://example.org/b" in ctx.blobs[dom.sha256]
+            capture = await capture_page(ctx)
+    assert capture.screenshot.mime == "image/png" and capture.html_ref.mime == "text/html"
+    assert b"https://example.org/b" in ctx.blobs[capture.html_ref.sha256]
+    assert capture.html.encode() == ctx.blobs[capture.html_ref.sha256]
     assert {c["source_url"] for c in ctx.captures} == {f"{base}/results.html"}
     assert ctx.handoffs == []
 

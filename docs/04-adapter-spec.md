@@ -157,6 +157,9 @@ Prefer selectors based on role, text and stable attributes over generated class 
 6. Parse into `RevImgHit` results and emit them through `ctx.result()`.
 
 ### 5.4 The `RevImgHit` result (shared by all reverse-image engines)
+
+It lives in `heimdall.fusion.hits` (a domain interface adapters may import, like `evidence.types`). Build hits with `RevImgHit.make(...)`, which fills `canonical_url` with `graph.normalize.canonical_url` (03 §3). Engine adapters share `heimdall.adapters.revimg_kit`: the input model `RevImgInput` (`image_sha256` of an image in the case's evidence, `max_results`), `query_image(ctx, inp)` (refuses anything that isn't an image of this case before any request), and `parse_size`. `parse.py` applies the `selectors.yaml` field specs to the captured HTML with `browser_kit.extract_items` (plain CSS, no browser), so hits always come from the evidence that was stored. Each hit's `extra.evidence_sha256` names that page.
+
 ```python
 class RevImgHit(BaseModel):
     engine: str                    # "google_lens" | "yandex" | "bing" | "tineye" | ...
@@ -195,7 +198,9 @@ Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups w
 ## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
 - `parse.py` unit tests on at least 2 fixtures (one normal, one edge or empty result).
 - A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`). Browser adapters serve saved pages with `serve_fixtures(dir)` and pass `browser=` from `fixture_browser()` (headless Chromium); `on_handoff=` stands in for the operator solving a challenge.
-- A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand.
+- A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand (`uv run pytest heimdall/adapters/<name> -m live --force-enable-socket`). Browser canaries use `heimdall.adapters.testing.live_browser()` and keep the captured page (or a screenshot of where the run stopped) on failure.
+- Fixtures recorded from real pages go through `scripts/sanitize_fixture.py` (drops scripts, styles, embedded app state, session and request IDs, and any elements you name, e.g. a location footer, then reports what still looks like a token, IP address or place). In browser contract tests, `fixture_browser()` aborts every request that isn't to localhost, and the saved pages answer the engine's own URLs through `page.route(...)`.
+- Browser adapters must tell "the page hasn't finished loading" from "no results": wait for items, or for the page's loading placeholders to clear, and raise `SourceUnavailable` (retried) if they don't, rather than report zero hits.
 
 ## 9. Definition of done for a new adapter
 - [ ] Directory, `adapter.toml`, input/result models, typed errors

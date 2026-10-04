@@ -19,6 +19,7 @@ dependencies = [
     "python-ulid>=4.0",
     "pyyaml>=6.0",
     "redis>=5.2,<6", # arq 0.28 requires redis<6
+    "selectolax>=1.0",
     "sqlalchemy[asyncio]>=2.1",
     "structlog>=26.1",
     "typer>=0.27",
@@ -88,7 +89,8 @@ layers = [
     "heimdall.jobs",
     "heimdall.browser",
     "heimdall.adapters",
-    "heimdall.cases | heimdall.evidence | heimdall.auth",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion",
+    "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",
 ]
@@ -118,6 +120,7 @@ modules = [
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.demo_echo",
     "heimdall.adapters.media_ingest",
+    "heimdall.adapters.revimg_yandex",
     "heimdall.adapters.registry",
 ]
 

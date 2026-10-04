@@ -4,6 +4,8 @@
   so a selector change can't ship without a version bump (08 §3 Browser adapters).
 - `wait_for_ready`: waits for the results while dismissing consent screens; a challenge hands the
   page to the operator (`ctx.needs_human`, UI-003) and the page is re-checked after resume.
+- `extract_items`: applies `selectors.yaml` field specs to saved HTML (pure, so `parse.py` can use
+  it on fixtures without a browser).
 - `pause`, `first_match`, `dismiss_consent`, `capture_page`.
 """
 
@@ -13,14 +15,18 @@ import asyncio
 import hashlib
 import json
 import random
+import re
 import time
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
 import yaml
 from playwright.async_api import Page
 from pydantic import BaseModel, ConfigDict
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
+from selectolax.lexbor import LexborNode as Node
 
 from heimdall.adapters.base import RunContext
 from heimdall.core.errors import ChallengeRequired, NotConfigured, Timeout
@@ -49,6 +55,45 @@ class Selectors(BaseModel):
                 raise NotConfigured(f"{SELECTORS_FILE} has no {path!r}")
             node = node[part]  # pyright: ignore[reportUnknownVariableType]
         return node  # pyright: ignore[reportUnknownVariableType]
+
+
+class FieldSpec(BaseModel):
+    """One field of a result item in `selectors.yaml`, e.g. `{ sel: 'a', attr: 'href' }` or
+    `{ sel: '.t', text: true }`. Plain CSS only (no Playwright-only syntax): `extract_items` runs it
+    on saved HTML."""
+
+    sel: str
+    attr: str | None = None
+    text: bool = False
+
+
+_SPACE = re.compile(r"\s+")
+
+
+def _field(item: Node, spec: FieldSpec, base_url: str) -> str | None:
+    node = item.css_first(spec.sel) if spec.sel else item
+    if node is None:
+        return None
+    if spec.attr:
+        value = node.attributes.get(spec.attr)
+        if not value:
+            return None
+        value = value.strip()
+        return urljoin(base_url, value) if spec.attr in ("href", "src") else value
+    text = _SPACE.sub(" ", node.text(deep=True, separator=" ")).strip()
+    return text or None
+
+
+def extract_items(
+    html: str, item: str, fields: dict[str, Any], *, base_url: str
+) -> list[dict[str, str | None]]:
+    """Every element matching `item`, as {field: value}. Relative and protocol-relative `href`/`src`
+    values are resolved against `base_url`. Missing fields are None."""
+    specs = {name: FieldSpec.model_validate(spec) for name, spec in fields.items()}
+    return [
+        {name: _field(node, spec, base_url) for name, spec in specs.items()}
+        for node in HTMLParser(html).css(item)
+    ]
 
 
 def _read(directory: Path) -> dict[str, Any]:
@@ -163,12 +208,18 @@ async def wait_for_ready(
         await asyncio.sleep(poll_s)
 
 
-async def capture_page(ctx: RunContext) -> tuple[EvidenceRef, EvidenceRef]:
+class PageCapture(BaseModel):
+    screenshot: EvidenceRef
+    html_ref: EvidenceRef
+    html: str  # exactly what was stored, so parsing reads the evidence, not a later DOM
+
+
+async def capture_page(ctx: RunContext) -> PageCapture:
     """Screenshot (full page, PNG) and rendered HTML of the current page as evidence (04 §5.3 step 5)."""
     page = ctx.browser.page
     url = page.url
     png = await page.screenshot(full_page=True, type="png")
-    html = (await page.content()).encode()
+    html = await page.content()
     shot = await ctx.capture(png, mime="image/png", source_url=url, original_name="page.png")
-    dom = await ctx.capture(html, mime="text/html", source_url=url, original_name="page.html")
-    return shot, dom
+    dom = await ctx.capture(html.encode(), mime="text/html", source_url=url, original_name="page.html")
+    return PageCapture(screenshot=shot, html_ref=dom, html=html)

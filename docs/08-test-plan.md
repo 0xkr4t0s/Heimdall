@@ -20,7 +20,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 2. **Every adapter** needs offline parse tests (≥2 fixtures), a contract test, and a live canary ([04 §8](04-adapter-spec.md)).
 3. **Name tests after requirement IDs** when they cover one: `test_mv004_groups_by_canonical_url`.
 4. **No network in CI.** Tests that need the network are marked `live`. A pytest plugin blocks sockets outside localhost in non-live runs.
-5. **Fixtures are real.** Record them from real responses with `scripts/record_fixture.py <adapter> <input>`. Strip secrets and personal tokens. Date fixtures in their filenames (`2026-10-03_results.html`).
+5. **Fixtures are real.** Record them from real responses, and run saved pages through `scripts/sanitize_fixture.py` (scripts, app state, session/request IDs and named elements such as a location footer are removed; it reports what still looks like a token, IP or place). Strip secrets and personal tokens. Date fixtures in their filenames (`2026-10-03_results.html`). When a live canary catches a new page state (e.g. results stuck on loading placeholders), keep that page as a fixture with a regression test.
 6. **Integration tests use real Postgres**, not SQLite. Extensions (PostGIS, Timescale) matter.
 
 ## 3. Critical test cases (by area)
