@@ -1,0 +1,30 @@
+# Google Lens reverse search through the web UI, "Exact matches" (MV-003, ADR-0002, 11-data-sources).
+name = "revimg_google_lens"
+version = "1.0.0"
+kind = "browser"
+title = "Google Lens reverse image search"
+inputs = ["Image"]
+outputs = ["HdWebResult"]
+source_key = "google"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: strict bot detection, 1 search per 20-30 s per profile.
+rate = 1
+per_seconds = 30
+burst = 1
+concurrency = 1
+
+[timeouts]
+run_s = 300
+
+[egress]
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+start_url = "https://images.google.com/"

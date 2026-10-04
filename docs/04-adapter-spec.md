@@ -8,7 +8,7 @@ Version 0.1 · 2026-10-03. Every external source, search engine and bundled tool
 |------|---------------|----------|
 | `api` | `default` | crt.sh, RDAP, Companies House, GLEIF, adsb.lol (on-demand lookups), GDELT, urlscan |
 | `tool` | `default` / `media` | Maigret, Sherlock, ExifTool, yt-dlp, holehe, ffmpeg-based keyframes |
-| `browser` | `browser` | Google Lens, Yandex, Bing, TinEye, page capture, social profile capture |
+| `browser` | `browser` | Google Lens, Yandex, TinEye, page capture, social profile capture |
 | `collector` | (collector process) | aisstream.io WebSocket, ADS-B AOI polling |
 | `ai` | `ai` | entity extraction, summarisation, transcription |
 
@@ -155,6 +155,8 @@ Prefer selectors based on role, text and stable attributes over generated class 
 4. Scroll and expand to collect up to `max_results` (default 50).
 5. Screenshot the results page, then `ctx.capture()` the screenshot and HTML.
 6. Parse into `RevImgHit` results and emit them through `ctx.result()`.
+
+Engine notes: Yandex's hits come from its "Sites" page (`match_type` unknown). Google Lens uses the "Exact matches" tab (`match_type` exact, `first_seen` from the date Google shows) and resolves each `/goto` link through `page.context.request` with `max_redirects=0`, which uses the context's proxy and cookies (checked) and never contacts the destination site.
 
 ### 5.4 The `RevImgHit` result (shared by all reverse-image engines)
 

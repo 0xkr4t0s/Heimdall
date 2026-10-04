@@ -15,29 +15,40 @@ from pathlib import Path
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 DROP_TAGS = "script, noscript, style, link, iframe, object, embed, meta[http-equiv], base, svg use"
-DROP_ATTRS = re.compile(r"^(data-state|data-bem|data-log-node|data-counter|data-ved|data-p|jsdata|jsaction|on\w+)$")
+DROP_ATTRS = re.compile(
+    r"^(data-state|data-bem|data-log-node|data-counter|data-ved|data-p|jsdata|jsaction|ping|on\w+)$"
+)
+PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
 # Query parameters that carry request or session IDs; their values are replaced.
-SCRUB_PARAMS = ("reqid", "yandexuid", "sk", "ei", "ved", "sid", "session", "psid", "csrf_token")
+SCRUB_PARAMS = (
+    "reqid", "yandexuid", "sk", "ei", "ved", "sid", "session", "psid", "csrf_token",  # Yandex, generic
+    "sxsrf", "vsrid", "gsessionid", "lsessionid", "sca_esv", "uact", "opi", "sei",  # Google
+)
 SUSPICIOUS = [
-    (re.compile(r"(?i)\b(?:%s)=(?!REDACTED)[^&\"'\s]+" % "|".join(SCRUB_PARAMS)), "request/session ID"),
+    (re.compile(r"(?i)\b(?:%s)=(?!REDACTED)[^&\"'\s<>]+" % "|".join(SCRUB_PARAMS)), "request/session ID"),
     (re.compile(r"(?i)(yandexuid|_ym_uid|session|csrf|token|secret|sk=|uid=)[^\s\"'&]{0,40}"), "token-like"),
     (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), "IPv4 address"),
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "e-mail address"),
 ]
 
 
-def sanitize(html: str, remove: list[str]) -> str:
+def sanitize(html: str, remove: list[str], keep: tuple[str, int] | None = None) -> str:
     tree = HTMLParser(html)
     for selector in [DROP_TAGS, *remove]:
         for node in tree.css(selector):
             node.decompose()
+    if keep is not None:  # trim a long result list to its first N items
+        for node in tree.css(keep[0])[keep[1] :]:
+            node.decompose()
     for node in tree.css("*"):
-        for name in list(node.attributes):
+        for name, value in list(node.attributes.items()):
             if DROP_ATTRS.match(name):
                 del node.attrs[name]
+            elif value and value.startswith("data:") and len(value) > 200:
+                node.attrs[name] = PIXEL  # inline images: irrelevant to parsing, large
     out = tree.html or ""
     out = re.sub(
-        r"(?i)\b(%s)=[^&\"'\s]+" % "|".join(SCRUB_PARAMS), lambda m: f"{m.group(1)}=REDACTED", out
+        r"(?i)\b(%s)=[^&\"'\s<>]+" % "|".join(SCRUB_PARAMS), lambda m: f"{m.group(1)}=REDACTED", out
     )
     return out if out.lower().startswith("<!doctype") else "<!doctype html>\n" + out
 
@@ -59,8 +70,13 @@ def main() -> int:
     parser.add_argument("target", type=Path)
     parser.add_argument("--remove", action="append", default=[], help="CSS selector of elements to drop")
     parser.add_argument("--place", action="append", default=[], help="a location to make sure is gone")
+    parser.add_argument("--redact-ip", action="store_true", help="replace IPv4 addresses with 203.0.113.1")
+    parser.add_argument("--keep", nargs=2, metavar=("SELECTOR", "N"), help="keep only the first N matches")
     args = parser.parse_args()
-    clean = sanitize(args.source.read_text(), args.remove)
+    keep = (args.keep[0], int(args.keep[1])) if args.keep else None
+    clean = sanitize(args.source.read_text(), args.remove, keep)
+    if args.redact_ip:  # e.g. Google's "unusual traffic" page prints the visitor's address
+        clean = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "203.0.113.1", clean)
     args.target.write_text(clean)
     findings = report(clean, args.place)
     print(f"wrote {args.target} ({len(clean):,} bytes)")
