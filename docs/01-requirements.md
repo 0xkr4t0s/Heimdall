@@ -38,7 +38,7 @@ Details are in [05-evidence-spec.md](05-evidence-spec.md).
 | EVD-005 | M | M0 | The system shall verify the integrity of stored evidence on demand and on a weekly schedule by re-hashing files. Mismatches raise a critical alert. | in-progress (alert is a critical log line until CORE-009, M6) |
 | EVD-006 | C | M6 | The system shall optionally obtain RFC 3161 trusted timestamps for evidence hashes from a configured TSA. | planned |
 | EVD-007 | M | M0 | Evidence items shall never be modified or deleted by adapters. Deletion is operator-only, logged in the audit log, and leaves a tombstone record holding the hash. | done |
-| EVD-008 | S | M1 | Derived artifacts (keyframes, crops, thumbnails, OCR text) shall be evidence items that link to their parent through `derived_from` and record the transformation and its parameters. | in-progress |
+| EVD-008 | S | M1 | Derived artifacts (keyframes, crops, thumbnails, OCR text) shall be evidence items that link to their parent through `derived_from` and record the transformation and its parameters. | in-progress (keyframes: M1.2; crops, thumbnails, OCR text later) |
 
 ## GRAPH — Unified entity graph
 
@@ -60,7 +60,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
 | MV-001 | M | M1 | **Multi-engine reverse video search.** Given a video file or URL, the system shall extract keyframes, let the operator pick or crop frames, submit each chosen frame to every enabled reverse-image engine, and present one merged result set. | planned |
-| MV-002 | M | M1 | Keyframe extraction shall combine scene-change detection with a fixed-interval fallback (default every 2 s, configurable). It shall drop near-duplicate frames by perceptual hash (default Hamming distance ≤ 6), and record each frame's timestamp in the source. | planned |
+| MV-002 | M | M1 | Keyframe extraction shall combine scene-change detection with a fixed-interval fallback (default every 2 s, configurable). It shall drop near-duplicate frames by perceptual hash (default Hamming distance ≤ 6), and record each frame's timestamp in the source. | done |
 | MV-003 | M | M1 | Supported engines at M1: Google Lens, Yandex Images, TinEye (web UI). Should-have: Baidu, Sogou. Engines are adapters and can be switched on or off independently. (Bing Visual Search was dropped on 2026-10-04 by owner decision: its web UI no longer finds pages containing an image, only a caption and a keyword search; see 11.) | in-progress (Yandex and Google Lens done; TinEye parked, see 09 M1.8) |
 | MV-004 | M | M1 | **Result fusion.** Results shall be normalised and grouped by canonical page URL and by perceptual hash of the result image. Each group shall show: engines that found it, frames that matched, earliest known date (e.g. TinEye first-seen, page publish date when parseable), page title, domain, and thumbnail. | planned |
 | MV-005 | M | M1 | Fused results shall be ranked by a documented score (default: `2·engines_count + frames_count + exact_match_bonus`, tunable in config). The UI shall show the score breakdown. | planned |
@@ -145,7 +145,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | NFR-001 | M | **Deployment:** the whole system runs with `docker compose up` on one machine (Linux or macOS host, ≥16 GB RAM recommended). | done |
 | NFR-002 | M | **Single operator:** one local user account with password + TOTP. No multi-tenancy. All services bind to localhost or a private overlay network (e.g. Tailscale) only. | done |
 | NFR-003 | M | **Isolation of failures:** a crash or hang in one adapter run shall not affect other runs. Each run has a timeout (default 120 s for API adapters, 300 s for browser adapters). | done |
-| NFR-004 | M | **Performance:** a reverse image search of one image across the M1 engines (3 since Bing was dropped) shall return first results in ≤ 30 s and finish in ≤ 3 min under normal conditions. Keyframe extraction for a 5-minute 1080p video shall finish in ≤ 60 s. | planned |
+| NFR-004 | M | **Performance:** a reverse image search of one image across the M1 engines (3 since Bing was dropped) shall return first results in ≤ 30 s and finish in ≤ 3 min under normal conditions. Keyframe extraction for a 5-minute 1080p video shall finish in ≤ 60 s. | in-progress (keyframes: 16 s for 5 min 1080p in the image, 2026-10-04; reverse search timing with M1.9) |
 | NFR-005 | M | **Rate-limit compliance:** every adapter shall enforce its source's documented rate limit centrally (token bucket). It shall never exceed it, even when several jobs run in parallel. | done |
 | NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done |
 | NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | done |

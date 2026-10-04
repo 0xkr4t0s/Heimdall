@@ -71,7 +71,7 @@ flowchart TB
 | Database | PostgreSQL 16 + PostGIS + TimescaleDB | [0004](adr/0004-postgres-as-system-of-record.md) |
 | Entity schema | FollowTheMoney (`followthemoney` Python lib) + Heimdall extensions | [0005](adr/0005-followthemoney-entity-schema.md) |
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
-| Media | ffmpeg/ffprobe, PySceneDetect, ExifTool, yt-dlp, `imagehash`, Tesseract | 0003 |
+| Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash in `heimdall.media` (numpy + Pillow), Tesseract | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md) |
 | LLM | Provider abstraction: Anthropic Claude API (default), Ollama (local) | [0010](adr/0010-llm-provider-abstraction.md) |
 | Frontend | TypeScript, React, Vite, TanStack Query/Router/Table, Tailwind v4 | 0003 |
 | UI components | shadcn/ui (Base UI primitives), lucide icons, bundled Fontsource fonts; design in [12](12-ui-design.md) | [0011](adr/0011-shadcn-ui-component-layer.md) |
@@ -97,7 +97,7 @@ heimdall/
 │   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
 │   │   ├── graph/             # FtM schema ext, statements, entity resolution, queries (M1: normalize.py only)
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005); hits.py: the shared RevImgHit
-│   │   ├── media/             # keyframes, phash, metadata, OCR, transcription
+│   │   ├── media/             # shared media code: phash (M1.2); metadata, OCR, transcription helpers later
 │   │   ├── ai/                # LLM providers, prompts (versioned), extraction, eval
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── monitors/          # scheduled monitors + alerts
