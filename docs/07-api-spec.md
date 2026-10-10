@@ -24,7 +24,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 |---------------|---------|-----|
 | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Session auth with TOTP | NFR-002 |
 | `GET /api/health` | Liveness and dependency status | NFR-006 |
-| `GET/POST /api/cases` · `GET/PATCH/DELETE /api/cases/{case_id}` | Cases | CORE-001 |
+| `GET/POST /api/cases` · `GET/PATCH/DELETE /api/cases/{case_id}` | Cases; `PATCH` also switches `noisy_actions` (06 §4) | CORE-001 |
 | `GET/POST /api/cases/{case_id}/notes` · `PATCH/DELETE /api/notes/{id}` | Notes | CORE-010 |
 | `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health | CORE-012 |
 | `PATCH /api/adapters/{name}` | Enable/disable, egress override | CORE-012 |
@@ -41,7 +41,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/evidence/{sha256}/content` | Stream the blob (`Content-Disposition: attachment` unless image/video) | — |
 | `POST /api/evidence/{sha256}/verify` | Integrity check | EVD-005 |
 | `DELETE /api/evidence/{sha256}?case_id=&reason=` | Tombstone delete | EVD-007 |
-| `POST /api/cases/{case_id}/captures` | Page capture `{url, archive: bool}` → job | EVD-003/004 |
+| `POST /api/cases/{case_id}/captures` | Page capture `{url, archive: bool}` → job (`page_capture` recipe, one `capture_page` run). `archive: true` needs the case's `noisy_actions` (else 409); internal hosts are refused (422) | EVD-003/004 |
 | `GET /api/cases/{case_id}/entities` · `GET /api/entities/{id}` | Entities (with statements and provenance) | GRAPH-002 |
 | `POST /api/cases/{case_id}/entities` · `PATCH /api/entities/{id}` | Operator-created entity or statements | GRAPH-002 |
 | `GET /api/cases/{case_id}/graph?root=&depth=&schema=&source=&since=` | Graph neighbourhood (nodes and edges) | GRAPH-005 |

@@ -134,6 +134,22 @@ export type BodyUploadEvidence = {
 };
 
 /**
+ * CaptureIn
+ */
+export type CaptureIn = {
+    /**
+     * Archive
+     *
+     * Also submit to the Internet Archive and archive.today; needs the case's noisy_actions
+     */
+    archive?: boolean;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * CaseIn
  */
 export type CaseIn = {
@@ -167,6 +183,10 @@ export type CaseOut = {
      * Id
      */
     id: string;
+    /**
+     * Noisy Actions
+     */
+    noisy_actions: boolean;
     /**
      * Status
      */
@@ -207,6 +227,12 @@ export type CasePatch = {
      * Description
      */
     description?: string | null;
+    /**
+     * Noisy Actions
+     *
+     * Allow actions visible to third parties, e.g. archive submissions (06 §4)
+     */
+    noisy_actions?: boolean | null;
     /**
      * Status
      */
@@ -932,6 +958,36 @@ export type UpdateCaseResponses = {
 };
 
 export type UpdateCaseResponse = UpdateCaseResponses[keyof UpdateCaseResponses];
+
+export type CreateCaptureData = {
+    body: CaptureIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/captures';
+};
+
+export type CreateCaptureErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCaptureError = CreateCaptureErrors[keyof CreateCaptureErrors];
+
+export type CreateCaptureResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobAccepted;
+};
+
+export type CreateCaptureResponse = CreateCaptureResponses[keyof CreateCaptureResponses];
 
 export type ListEvidenceData = {
     body?: never;

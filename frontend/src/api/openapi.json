@@ -232,6 +232,28 @@
         "title": "Body_upload_evidence",
         "type": "object"
       },
+      "CaptureIn": {
+        "properties": {
+          "archive": {
+            "default": false,
+            "description": "Also submit to the Internet Archive and archive.today; needs the case's noisy_actions",
+            "title": "Archive",
+            "type": "boolean"
+          },
+          "url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "CaptureIn",
+        "type": "object"
+      },
       "CaseIn": {
         "properties": {
           "description": {
@@ -276,6 +298,10 @@
             "title": "Id",
             "type": "string"
           },
+          "noisy_actions": {
+            "title": "Noisy Actions",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -303,6 +329,7 @@
           "description",
           "tags",
           "status",
+          "noisy_actions",
           "created_at",
           "updated_at"
         ],
@@ -349,6 +376,18 @@
               }
             ],
             "title": "Description"
+          },
+          "noisy_actions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Allow actions visible to third parties, e.g. archive submissions (06 \u00a74)",
+            "title": "Noisy Actions"
           },
           "status": {
             "anyOf": [
@@ -1570,6 +1609,59 @@
         "summary": "Update Case",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/captures": {
+      "post": {
+        "description": "Capture a web page as an evidence bundle (EVD-003), optionally archived (EVD-004): the\n`page_capture` recipe. Progress and the bundle's evidence arrive over the job's events.",
+        "operationId": "create_capture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Capture",
+        "tags": [
+          "jobs"
         ]
       }
     },

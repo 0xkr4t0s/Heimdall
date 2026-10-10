@@ -7,7 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 from sqlalchemy import select
 
 from heimdall.api.deps import DbSession, RequireOperator, State
@@ -92,6 +92,34 @@ async def create_job(case_id: str, body: JobIn, state: State) -> JobAccepted:
             adapters=body.adapters,
             input=body.input,
             recipe=body.recipe,
+        )
+    except JobRequestError as exc:
+        raise _problem(exc) from exc
+    return JobAccepted(job_id=job.id)
+
+
+class CaptureIn(BaseModel):
+    url: HttpUrl
+    archive: bool = Field(
+        default=False,
+        description="Also submit to the Internet Archive and archive.today; needs the case's noisy_actions",
+    )
+
+
+@router.post("/cases/{case_id}/captures", response_model=JobAccepted, status_code=202)
+async def create_capture(case_id: str, body: CaptureIn, state: State) -> JobAccepted:
+    """Capture a web page as an evidence bundle (EVD-003), optionally archived (EVD-004): the
+    `page_capture` recipe. Progress and the bundle's evidence arrive over the job's events."""
+    try:
+        job = await service.create_job(
+            state.db,
+            state.redis,
+            state.enqueuer,
+            state.registry,
+            case_id=case_id,
+            adapters=["capture_page"],
+            input=body.model_dump(mode="json"),
+            recipe="page_capture",
         )
     except JobRequestError as exc:
         raise _problem(exc) from exc
