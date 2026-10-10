@@ -46,7 +46,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | planned |
+| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | in-progress (M2.1: FtM model, `Hd*` schemata, normalisation, entity IDs; adapters emit from M2.2) |
 | GRAPH-002 | M | M2 | Every property value shall be stored as a *statement* with provenance: adapter, job, evidence item (if any), observed time, and confidence. | planned |
 | GRAPH-003 | M | M2 | The system shall detect duplicate entities (same strong identifier, e.g. email, domain, IMO, ICAO hex, LEI, or the same username+platform) and merge them automatically. Weaker matches shall be offered to the operator as merge suggestions. | planned |
 | GRAPH-004 | M | M2 | The operator shall be able to manually merge and split entities. Merges keep all statements, can be undone, and are logged. | planned |
