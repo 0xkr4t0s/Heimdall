@@ -169,6 +169,51 @@ def adapters() -> None:
         typer.echo(f"{meta.name:28} {meta.version:8} {meta.kind:8} {meta.queue_name:8} {state}")
 
 
+canaries_app = typer.Typer(help="Live canary results (08 §5). scripts/run_canaries.py runs the canaries.")
+app.add_typer(canaries_app, name="canaries")
+
+
+@canaries_app.command("record")
+def canaries_record() -> None:
+    """Record canary outcomes read from stdin (a JSON list, as scripts/run_canaries.py writes it).
+    Prints each adapter's state as a JSON line; `alert` is true after two failures in a row."""
+    import json
+    import sys
+
+    from pydantic import TypeAdapter
+
+    from heimdall.jobs.canaries import CanaryOutcome
+
+    outcomes = TypeAdapter(list[CanaryOutcome]).validate_json(sys.stdin.read())
+
+    async def go() -> None:
+        from heimdall.adapters.registry import Registry
+        from heimdall.core.config import get_settings
+        from heimdall.core.db import Database
+        from heimdall.jobs.canaries import record_canary
+
+        known = {reg.name for reg in Registry.discover()}
+        unknown = sorted({o.adapter for o in outcomes} - known)
+        if unknown:
+            raise typer.BadParameter(f"unknown adapters: {', '.join(unknown)}")
+        db = Database(get_settings().db.url.get_secret_value())
+        try:
+            async with db.session() as s, s.begin():
+                for o in outcomes:
+                    state = await record_canary(s, o)
+                    line = {
+                        "adapter": o.adapter,
+                        "status": state.last_status,
+                        "consecutive_failures": state.consecutive_failures,
+                        "alert": state.alert,
+                    }
+                    typer.echo(json.dumps(line))
+        finally:
+            await db.dispose()
+
+    asyncio.run(go())
+
+
 profiles_app = typer.Typer(help="Browser profiles (10-runbook §6). Run in the browser-worker container.")
 app.add_typer(profiles_app, name="profiles")
 

@@ -106,6 +106,7 @@ export const demoAdapter: AdapterOut = {
     latency_p50_ms: null,
     latency_p95_ms: null,
   },
+  canary: null,
   input_schema: {
     type: "object",
     required: ["message"],

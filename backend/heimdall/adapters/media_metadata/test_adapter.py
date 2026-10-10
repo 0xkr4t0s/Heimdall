@@ -206,3 +206,18 @@ async def test_core005_cancelled_run_stops_cleanly(tmp_path: Path) -> None:
     ctx.cancelled.set()
     summary = await ADAPTER.run(ctx, MetadataInput(media_sha256=sha))
     assert summary.message == "cancelled" and ctx.captures == [] and ctx.results == []
+
+
+# ---- canary (08 §5): the installed ExifTool and ffprobe; run with the live canaries ----
+
+
+@pytest.mark.live
+async def test_canary(tmp_path: Path) -> None:
+    """No external source: this checks the installed tools still read GPS from a photo and a phone
+    video, e.g. after a tool upgrade (06 §9)."""
+    for path, mime in ((JPEG, "image/jpeg"), (MOV, "video/quicktime")):
+        ctx, sha = context(tmp_path / path.stem, path, mime)
+        summary = await ADAPTER.run(ctx, MetadataInput(media_sha256=sha))
+        (result,) = ctx.results
+        assert isinstance(result, MediaMetadata) and result.gps is not None, (path.name, summary.message)
+        assert round(result.gps.latitude, 2) == 48.86

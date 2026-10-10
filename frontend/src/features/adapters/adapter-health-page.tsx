@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { formatDuration } from "@/lib/format"
 
-// CORE-012. Canary results join this table with M1.12.
+// CORE-012. A canary that failed twice in a row (08 §5) outranks the latest runs.
 export function adapterHealth(a: AdapterOut): {
   status: Parameters<typeof StatusBadge>[0]["status"]
   label?: string
@@ -24,12 +24,37 @@ export function adapterHealth(a: AdapterOut): {
     return a.off_reason?.startsWith("missing")
       ? { status: "not_configured" }
       : { status: "off" }
+  if (a.canary?.alert) return { status: "canary_failing" }
   const ok = a.last_success_at ? Date.parse(a.last_success_at) : 0
   const failed = a.last_failure_at ? Date.parse(a.last_failure_at) : 0
   if (!ok && !failed) return { status: "queued", label: "No runs yet" }
   return failed > ok
     ? { status: "failed", label: "Last run failed" }
     : { status: "healthy" }
+}
+
+/** The canary cell: its last outcome, and the failure streak when there is one. */
+export function canaryCell(c: AdapterOut["canary"]): {
+  text: string
+  at?: string
+  detail?: string
+} {
+  if (!c) return { text: "Not run" }
+  const text = { passed: "Passed", failed: "Failed", skipped: "Skipped" }[
+    c.last_status
+  ]
+  const streak =
+    c.consecutive_failures > 1
+      ? `${c.consecutive_failures} failures in a row`
+      : undefined
+  return {
+    text,
+    at: c.last_run_at,
+    detail:
+      [streak, c.last_status !== "passed" ? c.message : null]
+        .filter(Boolean)
+        .join(". ") || undefined,
+  }
 }
 
 /** NFR-006: success rate and latency over the metrics window, as table cell text. */
@@ -77,7 +102,7 @@ export function AdapterHealthPage() {
           <p className="text-destructive">{errorMessage(adapters.error)}</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
-            <table className="w-full min-w-[1180px] text-left">
+            <table className="w-full min-w-[1360px] text-left">
               <thead className="border-b text-[13px] text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-normal">Status</th>
@@ -85,6 +110,7 @@ export function AdapterHealthPage() {
                   <th className="px-3 py-3 font-normal">Route</th>
                   <th className="px-3 py-3 font-normal">Last success</th>
                   <th className="px-3 py-3 font-normal">Last failure</th>
+                  <th className="px-3 py-3 font-normal">Canary</th>
                   <th className="px-3 py-3 font-normal">Success, 7 days</th>
                   <th className="px-3 py-3 font-normal">
                     Latency, median / p95
@@ -96,6 +122,7 @@ export function AdapterHealthPage() {
                 {items.map((a) => {
                   const health = adapterHealth(a)
                   const metrics = metricCells(a.metrics)
+                  const canary = canaryCell(a.canary)
                   return (
                     <tr key={a.name} className="border-b last:border-b-0">
                       <td className="px-5 py-3">
@@ -135,6 +162,25 @@ export function AdapterHealthPage() {
                         ) : (
                           "None"
                         )}
+                      </td>
+                      <td className="max-w-[260px] px-3 py-3 text-[13px] text-text-secondary">
+                        <div>
+                          {canary.text}
+                          {canary.at ? (
+                            <>
+                              {" "}
+                              <Time value={canary.at} />
+                            </>
+                          ) : null}
+                        </div>
+                        {canary.detail ? (
+                          <div
+                            className="truncate text-muted-foreground"
+                            title={canary.detail}
+                          >
+                            {canary.detail}
+                          </div>
+                        ) : null}
                       </td>
                       <td className="px-3 py-3 text-text-secondary tabular-nums">
                         {metrics.success}

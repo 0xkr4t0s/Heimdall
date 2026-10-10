@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import AsyncIterator
 from typing import Any
@@ -11,12 +12,14 @@ import pyotp
 import pytest
 from fastapi import FastAPI
 from sqlalchemy import select
+from typer.testing import CliRunner
 
 from heimdall.adapters.registry import Registry
 from heimdall.api.app import create_app
 from heimdall.api.state import AppState
 from heimdall.audit.models import AuditLog
 from heimdall.auth.service import create_operator
+from heimdall.cli import app as cli
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
 from heimdall.jobs.runner import Deps
@@ -288,6 +291,62 @@ async def test_core012_adapters_listed_and_can_be_turned_off(api: Api) -> None:
     assert r.status_code == 409
     bad = await api.patch("/api/adapters/demo_echo", json={"egress_route": "nowhere"})
     assert bad.status_code == 422
+
+
+def record_canaries(*outcomes: dict[str, Any]) -> tuple[int, list[dict[str, Any]]]:
+    """`heimdall canaries record`, as scripts/run_canaries.py calls it (08 §5)."""
+    result = CliRunner().invoke(cli, ["canaries", "record"], input=json.dumps(list(outcomes)))
+    lines = [json.loads(line) for line in result.output.splitlines() if line.startswith("{")]
+    return result.exit_code, lines
+
+
+def canary(status: str, ran_at: str, message: str | None = None) -> dict[str, Any]:
+    return {
+        "adapter": "demo_echo",
+        "status": status,
+        "ran_at": ran_at,
+        "duration_ms": 1200,
+        "message": message,
+    }
+
+
+async def test_core012_canary_results_on_the_health_page(api: Api) -> None:
+    """Canary outcomes join the adapter listing; two failures in a row raise the alert, a skipped run
+    neither clears nor extends the streak, and a pass clears it."""
+    await signed_in(api)
+
+    async def demo() -> dict[str, Any]:
+        listed = (await api.client.get("/api/adapters")).json()
+        return next(a for a in listed if a["name"] == "demo_echo")
+
+    assert (await demo())["canary"] is None
+    code, lines = await asyncio.to_thread(record_canaries, canary("failed", "2026-10-09T03:00:00Z", "boom"))
+    assert code == 0 and lines == [
+        {"adapter": "demo_echo", "status": "failed", "consecutive_failures": 1, "alert": False}
+    ]
+    code, lines = await asyncio.to_thread(
+        record_canaries,
+        canary("failed", "2026-10-10T03:00:00Z", "x" * 900),
+        canary("skipped", "2026-10-10T03:05:00Z", "no key"),
+    )
+    assert code == 0 and [line["alert"] for line in lines] == [True, True]
+    state = (await demo())["canary"]
+    assert state == {
+        "last_status": "skipped", "last_run_at": "2026-10-10T03:05:00Z", "last_duration_ms": 1200,
+        "last_pass_at": None, "last_failure_at": "2026-10-10T03:00:00Z",
+        "consecutive_failures": 2, "alert": True, "message": "no key",
+    }  # fmt: skip
+    await asyncio.to_thread(record_canaries, canary("passed", "2026-10-11T03:00:00Z"))
+    state = (await demo())["canary"]
+    assert state["consecutive_failures"] == 0 and state["alert"] is False
+    assert (
+        state["last_pass_at"] == "2026-10-11T03:00:00Z" and state["last_failure_at"] == "2026-10-10T03:00:00Z"
+    )
+
+    code, _ = await asyncio.to_thread(
+        record_canaries, {**canary("passed", "2026-10-11T03:00:00Z"), "adapter": "nope"}
+    )
+    assert code != 0
 
 
 async def test_evd003_capture_endpoint_and_noisy_toggle(api: Api, db: Database) -> None:

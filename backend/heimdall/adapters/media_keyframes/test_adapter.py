@@ -138,3 +138,16 @@ async def test_core005_cancelled_before_extraction_stops_cleanly(tmp_path: Path)
     ctx.cancelled.set()
     summary = await ADAPTER.run(ctx, KeyframesInput(video_sha256=VIDEO_SHA))
     assert summary.message == "cancelled" and ctx.captures == []
+
+
+# ---- canary (08 §5): the installed ffmpeg on the scene-cut video; run with the live canaries ----
+
+
+@pytest.mark.live
+async def test_canary(tmp_path: Path) -> None:
+    """No external source: this checks the installed ffmpeg still finds the three cuts, e.g. after a
+    tool upgrade (06 §9)."""
+    ctx = context(tmp_path)
+    summary = await ADAPTER.run(ctx, KeyframesInput(video_sha256=VIDEO_SHA))
+    scene_cuts = {r.timestamp_s for r in ctx.results if isinstance(r, Keyframe) and r.reason == "scene"}
+    assert scene_cuts == set(CUTS), summary.message

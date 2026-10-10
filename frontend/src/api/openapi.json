@@ -68,6 +68,16 @@
       },
       "AdapterOut": {
         "properties": {
+          "canary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CanaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "default_route": {
             "title": "Default Route",
             "type": "string"
@@ -185,6 +195,7 @@
           "last_failure_at",
           "last_failure_class",
           "metrics",
+          "canary",
           "input_schema"
         ],
         "title": "AdapterOut",
@@ -230,6 +241,84 @@
           "file"
         ],
         "title": "Body_upload_evidence",
+        "type": "object"
+      },
+      "CanaryOut": {
+        "description": "The adapter's live canary (08 \u00a75), as scripts/run_canaries.py last recorded it.",
+        "properties": {
+          "alert": {
+            "title": "Alert",
+            "type": "boolean"
+          },
+          "consecutive_failures": {
+            "title": "Consecutive Failures",
+            "type": "integer"
+          },
+          "last_duration_ms": {
+            "title": "Last Duration Ms",
+            "type": "integer"
+          },
+          "last_failure_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Failure At"
+          },
+          "last_pass_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Pass At"
+          },
+          "last_run_at": {
+            "format": "date-time",
+            "title": "Last Run At",
+            "type": "string"
+          },
+          "last_status": {
+            "enum": [
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Last Status",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "required": [
+          "last_status",
+          "last_run_at",
+          "last_duration_ms",
+          "last_pass_at",
+          "last_failure_at",
+          "consecutive_failures",
+          "alert",
+          "message"
+        ],
+        "title": "CanaryOut",
         "type": "object"
       },
       "CaptureIn": {
@@ -1265,7 +1354,7 @@
   "paths": {
     "/api/adapters": {
       "get": {
-        "description": "The adapter registry with state and recent health (CORE-012). Canary results join in M1.12.",
+        "description": "The adapter registry with state, recent health and canary results (CORE-012).",
         "operationId": "list_adapters",
         "responses": {
           "200": {

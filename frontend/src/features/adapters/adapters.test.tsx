@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 
 import { api, demoAdapter, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
-import { adapterHealth, metricCells } from "./adapter-health-page"
+import { adapterHealth, canaryCell, metricCells } from "./adapter-health-page"
 
 describe("adapter health (CORE-012)", () => {
   it("turns an adapter off", async () => {
@@ -87,5 +87,61 @@ describe("adapter health (CORE-012)", () => {
     await renderApp("/adapters")
     expect(await screen.findByText("80% of 5")).toBeInTheDocument()
     expect(screen.getByText("250 ms / 12 s")).toBeInTheDocument()
+  })
+
+  it("shows canary results and flags two failures in a row (08 §5)", async () => {
+    const failing = {
+      last_status: "failed" as const,
+      last_run_at: "2026-10-10T03:00:00Z",
+      last_duration_ms: 42_000,
+      last_pass_at: "2026-10-08T03:00:00Z",
+      last_failure_at: "2026-10-10T03:00:00Z",
+      consecutive_failures: 2,
+      alert: true,
+      message: "test_canary: assert 0 >= 3",
+    }
+    expect(canaryCell(null)).toEqual({ text: "Not run" })
+    expect(
+      canaryCell({
+        ...failing,
+        last_status: "passed",
+        consecutive_failures: 0,
+        alert: false,
+        message: null,
+      })
+    ).toEqual({
+      text: "Passed",
+      at: "2026-10-10T03:00:00Z",
+      detail: undefined,
+    })
+    expect(canaryCell(failing).detail).toBe(
+      "2 failures in a row. test_canary: assert 0 >= 3"
+    )
+    expect(
+      adapterHealth({
+        ...demoAdapter,
+        last_success_at: "2026-10-10T10:00:00Z",
+        canary: failing,
+      }).status
+    ).toBe("canary_failing")
+    expect(
+      adapterHealth({
+        ...demoAdapter,
+        enabled: false,
+        off_reason: "turned off",
+        canary: failing,
+      }).status
+    ).toBe("off")
+
+    server.use(
+      http.get(api("/adapters"), () =>
+        HttpResponse.json([{ ...demoAdapter, canary: failing }])
+      )
+    )
+    await renderApp("/adapters")
+    expect(await screen.findByText("Canary failing")).toBeInTheDocument()
+    expect(
+      screen.getByText("2 failures in a row. test_canary: assert 0 >= 3")
+    ).toBeInTheDocument()
   })
 })

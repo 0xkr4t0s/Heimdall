@@ -44,6 +44,7 @@ export type AdapterMetrics = {
  * AdapterOut
  */
 export type AdapterOut = {
+    canary: CanaryOut | null;
     /**
      * Default Route
      */
@@ -131,6 +132,46 @@ export type BodyUploadEvidence = {
      * File
      */
     file: Blob | File;
+};
+
+/**
+ * CanaryOut
+ *
+ * The adapter's live canary (08 §5), as scripts/run_canaries.py last recorded it.
+ */
+export type CanaryOut = {
+    /**
+     * Alert
+     */
+    alert: boolean;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
+    /**
+     * Last Duration Ms
+     */
+    last_duration_ms: number;
+    /**
+     * Last Failure At
+     */
+    last_failure_at: string | null;
+    /**
+     * Last Pass At
+     */
+    last_pass_at: string | null;
+    /**
+     * Last Run At
+     */
+    last_run_at: string;
+    /**
+     * Last Status
+     */
+    last_status: 'passed' | 'failed' | 'skipped';
+    /**
+     * Message
+     */
+    message: string | null;
 };
 
 /**
