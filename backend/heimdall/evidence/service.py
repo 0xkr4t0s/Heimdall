@@ -161,6 +161,35 @@ async def _record(
     return EvidenceRef(sha256=blob.sha256, case_id=case_id, size=blob.size, mime=mime, phash=phash)
 
 
+async def record_archive(
+    session: AsyncSession,
+    *,
+    sha256: str,
+    case_id: str,
+    service: str,
+    entry: dict[str, Any],
+    actor: str,
+    run_id: str | None = None,
+) -> None:
+    """Add a third-party archive copy to `archive_urls` (EVD-004, 05 §2.6). Metadata only: the
+    blob and its hash never change. Audited in the caller's transaction."""
+    item = await session.get(EvidenceItem, (sha256, case_id))
+    if item is None or item.deleted_at is not None:
+        raise EvidenceNotFound(sha256)
+    # A new dict, so SQLAlchemy sees the JSONB column change.
+    item.archive_urls = {**(item.archive_urls or {}), service: entry}
+    await audit(
+        session,
+        actor=actor,
+        action="evidence.archive",
+        case_id=case_id,
+        subject_type="evidence",
+        subject_id=sha256,
+        details={"service": service, "run_id": run_id, **entry},
+    )
+    await session.flush()
+
+
 @dataclass(frozen=True)
 class VerifyOutcome:
     sha256: str

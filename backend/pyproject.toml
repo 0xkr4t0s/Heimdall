@@ -26,6 +26,7 @@ dependencies = [
     "structlog>=26.1",
     "typer>=0.27",
     "uvicorn[standard]>=0.54",
+    "warcio>=1.7.5",
     "yt-dlp[default,curl-cffi,deno]==2026.8.19",  # pinned; bump with scripts/update_tools.sh and run the canaries (06 §9)
 ]
 
@@ -120,10 +121,13 @@ name = "Adapters never import each other (add each new adapter package here)"
 type = "independence"
 modules = [
     "heimdall.adapters.browser_warmup",
+    "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",
     "heimdall.adapters.media_ingest",
     "heimdall.adapters.media_keyframes",
     "heimdall.adapters.media_crop",
+    "heimdall.adapters.media_metadata",
+    "heimdall.adapters.media_ocr",
     "heimdall.adapters.revimg_google_lens",
     "heimdall.adapters.revimg_yandex",
     "heimdall.adapters.registry",

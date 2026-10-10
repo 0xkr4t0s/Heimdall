@@ -65,6 +65,8 @@ async def update_case(session: AsyncSession, case_id: str, changes: dict[str, An
     if "tags" in changes and changes["tags"] is not None:
         case.tags = _clean_tags(list(changes["tags"]))
         applied["tags"] = case.tags
+    if "noisy_actions" in changes and changes["noisy_actions"] is not None:
+        applied["noisy_actions"] = case.noisy_actions = bool(changes["noisy_actions"])
     if "status" in changes and changes["status"] is not None:
         status = str(changes["status"])
         if status not in CASE_STATUSES:

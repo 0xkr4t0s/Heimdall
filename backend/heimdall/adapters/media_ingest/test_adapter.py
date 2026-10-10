@@ -26,7 +26,6 @@ from heimdall.adapters.media_ingest.adapter import IngestInput, MediaIngest
 from heimdall.adapters.media_ingest.parse import (
     MediaItem,
     Unsupported,
-    check_url,
     classify_error,
     item_from_info,
     parse_progress,
@@ -35,6 +34,7 @@ from heimdall.adapters.media_ingest.parse import (
 )
 from heimdall.adapters.testing import FakeContext
 from heimdall.core.egress import ResolvedRoute
+from heimdall.core.egress import check_public_url as check_url
 from heimdall.core.errors import (
     ERROR_CLASSES,
     Blocked,

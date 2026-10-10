@@ -31,6 +31,7 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { TERMINAL_JOB, type LiveRun } from "./job-events"
+import { ResultView } from "./result-view"
 import { useJobEvents } from "./use-job-events"
 
 // UI-002: live progress per adapter run, partial results as they arrive, and errors.
@@ -244,7 +245,7 @@ export function JobCard({
                   key={r.id}
                   className="rounded-md bg-muted px-2.5 py-1.5 break-all"
                 >
-                  {JSON.stringify(r.payload)}
+                  <ResultView result={r} />
                 </li>
               ))}
             </ol>

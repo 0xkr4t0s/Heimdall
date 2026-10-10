@@ -288,3 +288,37 @@ async def test_core012_adapters_listed_and_can_be_turned_off(api: Api) -> None:
     assert r.status_code == 409
     bad = await api.patch("/api/adapters/demo_echo", json={"egress_route": "nowhere"})
     assert bad.status_code == 422
+
+
+async def test_evd003_capture_endpoint_and_noisy_toggle(api: Api, db: Database) -> None:
+    """POST /captures starts the page_capture recipe; archiving (EVD-004) is a noisy action, refused
+    until the case allows it (06 §4)."""
+    await signed_in(api)
+    case = (await api.post("/api/cases", json={"title": "Capture"})).json()
+    cid = case["id"]
+    assert case["noisy_actions"] is False
+
+    r = await api.post(f"/api/cases/{cid}/captures", json={"url": "https://example.org/a"})
+    assert r.status_code == 202
+    job = (await api.client.get(f"/api/jobs/{r.json()['job_id']}")).json()
+    assert job["recipe"] == "page_capture"
+    (run,) = job["runs"]
+    assert run["adapter"] == "capture_page" and run["queue"] == "browser" and run["egress_route"] == "vpn"
+
+    noisy = {"url": "https://example.org/a", "archive": True}
+    r = await api.post(f"/api/cases/{cid}/captures", json=noisy)
+    assert r.status_code == 409 and r.json()["detail"] == "noisy actions are off for this case"
+    r = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["capture_page"], "input": noisy})
+    assert r.status_code == 409  # the generic job endpoint enforces it too
+
+    patched = await api.patch(f"/api/cases/{cid}", json={"noisy_actions": True})
+    assert patched.status_code == 200 and patched.json()["noisy_actions"] is True
+    assert (await api.post(f"/api/cases/{cid}/captures", json=noisy)).status_code == 202
+    async with db.session() as s:
+        actions = (
+            await s.scalars(select(AuditLog).where(AuditLog.case_id == cid, AuditLog.action == "case.update"))
+        ).all()
+    assert any(a.details.get("noisy_actions") is True for a in actions)
+
+    r = await api.post(f"/api/cases/{cid}/captures", json={"url": "http://redis:6379/"})
+    assert r.status_code == 422  # internal hosts are refused before any request (06 §8)

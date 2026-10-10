@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { errorMessage } from "@/api/errors"
 import {
   cancelJobMutation,
-  createJobMutation,
+  createCaptureMutation,
   getJobQueryKey,
   listAdaptersOptions,
   listJobsQueryKey,
@@ -314,7 +314,7 @@ function HitRowView({
 }) {
   const queryClient = useQueryClient()
   const capture = useMutation({
-    ...createJobMutation(),
+    ...createCaptureMutation(),
     onSuccess: () => {
       toast.success("Capturing the page", {
         description: domainOf(hit.page_url),
@@ -386,11 +386,7 @@ function HitRowView({
             onClick={() =>
               capture.mutate({
                 path: { case_id: caseId },
-                body: {
-                  adapters: [CAPTURE],
-                  input: { url: hit.page_url },
-                  recipe: "page_capture",
-                },
+                body: { url: hit.page_url },
               })
             }
           >

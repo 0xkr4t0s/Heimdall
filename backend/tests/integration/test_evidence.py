@@ -16,6 +16,7 @@ from heimdall.evidence.service import (
     Provenance,
     capture_bytes,
     capture_file,
+    record_archive,
     tombstone_delete,
     verify_all,
 )
@@ -185,3 +186,50 @@ async def test_undecodable_images_are_stored_without_a_phash(
     async with db.session() as s, s.begin():
         ref = await capture_bytes(s, store, case_id=case_id, data=broken, provenance=UPLOAD)
     assert ref.mime.startswith("image/") and ref.phash is None
+
+
+async def test_evd004_archive_urls_are_metadata_beside_an_unchanged_blob(
+    db: Database, store: FilesystemBlobStore
+) -> None:
+    case_id = await make_case(db)
+    manifest = b'{"format": "heimdall.page_capture/1"}\n'
+    capture = Provenance(origin="capture", actor="adapter:capture_page", original_name="capture.json")
+    async with db.session() as s, s.begin():
+        ref = await capture_bytes(s, store, case_id=case_id, data=manifest, provenance=capture)
+    ia = {"url": "https://web.archive.org/web/20261010171900/https://example.org/", "archived_at": "x"}
+    today = {"url": "https://archive.ph/AbCd1", "archived_at": None}
+    async with db.session() as s, s.begin():
+        await record_archive(
+            s,
+            sha256=ref.sha256,
+            case_id=case_id,
+            service="internet_archive",
+            entry=ia,
+            actor="adapter:capture_page",
+        )
+    async with db.session() as s, s.begin():
+        await record_archive(
+            s,
+            sha256=ref.sha256,
+            case_id=case_id,
+            service="archive_today",
+            entry=today,
+            actor="adapter:capture_page",
+        )
+    async with db.session() as s:
+        item = await s.get(EvidenceItem, (ref.sha256, case_id))
+        audits = (
+            await s.scalars(
+                select(AuditLog).where(
+                    AuditLog.subject_id == ref.sha256, AuditLog.action == "evidence.archive"
+                )
+            )
+        ).all()
+    assert item is not None and item.archive_urls == {"internet_archive": ia, "archive_today": today}
+    assert store.verify(ref.sha256) == ref.sha256  # the blob is untouched
+    assert sorted(a.details["service"] for a in audits) == ["archive_today", "internet_archive"]
+    with pytest.raises(EvidenceNotFound):
+        async with db.session() as s, s.begin():
+            await record_archive(
+                s, sha256="0" * 64, case_id=case_id, service="x", entry={}, actor="adapter:capture_page"
+            )

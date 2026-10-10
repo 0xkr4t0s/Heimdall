@@ -33,7 +33,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 |----|------|------|---------|
 | M1.1 | `media_ingest` (upload/URL, yt-dlp download with metadata) | MV-008 | M0 |
 | M1.2 ∥ | `media_keyframes` (ffmpeg scene score + interval in one pass, phash dedup, derived evidence; ADR-0015) | MV-002, EVD-008 | M1.1 |
-| M1.3 ∥ | `media_metadata` (ExifTool/ffprobe) and `media_ocr` | MV-007, MV-016 | M1.1 |
+| M1.3 ∥ | `media_metadata` (ExifTool/ffprobe, highlights GPS/device/software/dates, tool JSON as derived evidence) and `media_ocr` (Tesseract eng+rus+ara, text as derived evidence; search with M2.9) | MV-007, MV-016 | M1.1 |
 | M1.4a | Browser runtime: `heimdall-browser` image (Playwright Chromium in Xvfb), `ctx.browser` built from the egress route (locale/timezone per route, no WebRTC leaks), leased persistent profiles with recycling, `heimdall profiles list/add/recycle`, `selectors.yaml` loading plus version lint, consent dismissal and challenge → `needs_human` → re-check, fixture-page tests | UI-003 (part), NFR-009 | M0 |
 | M1.4b | Live view: VNC on the browser worker relayed by the API over an authenticated WebSocket with a one-time token, noVNC hand-off page from the job view on `needs_human`, profile warm-up as a `browser_warmup` job | UI-003 | M1.4a |
 | M1.5 ∥ | `revimg_yandex` | MV-003 | M1.4a |
@@ -41,7 +41,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | ~~M1.7~~ | ~~`revimg_bing`~~: dropped 2026-10-04 (owner decision; Bing's web UI no longer does reverse image search, see 11) | MV-003 | — |
 | M1.8 | `revimg_tineye`: **parked** 2026-10-04 (owner decision). Cloudflare rejects automation-driven browsers even after a human solves its check, so the web UI isn't usable; revisit with TinEye's paid API or later | MV-003 | — |
 | M1.9 | Fusion: normalisation, thumbnail phash (via thumbnail proxy), grouping, scoring plus a golden test set | MV-004/005 | M1.5 |
-| M1.10 | `capture_page` (screenshot/HTML/WARC/headers/manifest) and archive submission | EVD-003/004 | M1.4a |
+| M1.10 | `capture_page` (screenshot/HTML/WARC/headers/manifest; the WARC is written from the browser's own responses, MHTML through CDP as the fallback) and archive submission (Save Page Now, archive.today) behind the per-case noisy-actions toggle; `POST /api/cases/{id}/captures`; ADR-0017 | EVD-003/004 | M1.4a |
 | M1.11 | UI: video workspace (frame strip, select/crop), engine toggles, live per-engine results, fused results with score breakdown, capture/add-to-graph actions | MV-001/006/009 | M1.2, M1.9 |
 | M1.12 ∥ | Canaries for all M1 adapters plus `run_canaries.py` | 08 §5 | M1.5, M1.6 |
 

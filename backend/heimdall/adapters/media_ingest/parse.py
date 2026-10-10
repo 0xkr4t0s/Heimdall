@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import ipaddress
 import re
 from datetime import UTC, date, datetime
 from typing import Any, Literal
-from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field
 
@@ -76,24 +74,6 @@ def media_kind(mime: str) -> MediaKind | None:
     if major in ("video", "image", "audio"):
         return major  # type: ignore[return-value]
     return None
-
-
-def check_url(url: str) -> None:
-    """Reject URLs that point inside the platform's own network (defence in depth; 06 §8).
-
-    Internal services have dot-less Docker names (redis, postgres, api) or private addresses.
-    """
-    host = (urlsplit(url).hostname or "").strip(".").lower()
-    if not host:
-        raise InvalidInput("URL has no host")
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        if "." not in host or host.endswith((".local", ".internal", ".localhost")):
-            raise InvalidInput(f"refusing internal host {host!r}") from None
-        return
-    if not ip.is_global:
-        raise InvalidInput(f"refusing non-public address {host}")
 
 
 def parse_progress(line: str) -> tuple[int, int | None] | None:

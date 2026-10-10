@@ -25,6 +25,9 @@ class CasePatch(BaseModel):
     description: str | None = Field(default=None, max_length=20000)
     tags: list[str] | None = Field(default=None, max_length=50)
     status: Literal["open", "archived"] | None = None
+    noisy_actions: bool | None = Field(
+        default=None, description="Allow actions visible to third parties, e.g. archive submissions (06 §4)"
+    )
 
 
 class CaseOut(BaseModel):
@@ -34,6 +37,7 @@ class CaseOut(BaseModel):
     description: str
     tags: list[str]
     status: str
+    noisy_actions: bool
     created_at: datetime
     updated_at: datetime
 

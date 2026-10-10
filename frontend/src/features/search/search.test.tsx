@@ -367,13 +367,18 @@ describe("search results (MV-001/003/009)", () => {
       ],
     }
     serveJobs([search], results, posted, "01K6JOBCAPT")
+    const captured: unknown[] = []
     server.use(
       http.get(api("/adapters"), () =>
         HttpResponse.json([
           ...ADAPTERS,
           adapter("capture_page", "Page capture"),
         ])
-      )
+      ),
+      http.post(api(`/cases/${CASE}/captures`), async ({ request }) => {
+        captured.push(await request.json())
+        return HttpResponse.json({ job_id: "01K6JOBCAPT" }, { status: 202 })
+      })
     )
     const user = userEvent.setup()
     await renderApp(`/cases/${CASE}/jobs/${search.id}`)
@@ -460,12 +465,8 @@ describe("search results (MV-001/003/009)", () => {
       .getByRole("link", { name: "Grain terminal fire" })
       .closest("tr") as HTMLElement
     await user.click(within(row).getByRole("button", { name: "Capture page" }))
-    await waitFor(() => expect(posted).toHaveLength(1))
-    expect(posted[0].body).toEqual({
-      adapters: ["capture_page"],
-      input: { url: "https://news.example/fire" },
-      recipe: "page_capture",
-    })
+    await waitFor(() => expect(captured).toHaveLength(1))
+    expect(captured).toEqual([{ url: "https://news.example/fire" }])
     expect(
       await within(row).findByRole("button", { name: "Capturing" })
     ).toBeDisabled()

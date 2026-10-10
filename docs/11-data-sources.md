@@ -21,12 +21,20 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 |------|-----|------------------|-------|
 | InVID-WeVerify plugin (AFP-Medialab/verification-plugin) | Reference for features (keyframes, magnifier, forensic filters); some back-end services may be reusable | Active; v0.93 on 2026-07-28; last commit 2026-10-02; MIT | ✅ |
 | ffmpeg / ffprobe | Keyframes (`select` on the scene score, ADR-0015), probing | Mature; Debian 5.1 in the image, checked 2026-10-04 | ✅ |
-| ExifTool | Metadata | Mature | ✅ |
+| ExifTool | Metadata (`media_metadata`, MV-007): `-j -G1 -a -n` without the System group (host paths and file dates), plus ffprobe's format and streams for video | Mature; Debian 12.x in the image, checked 2026-10-10 (12.76 in local tests) | ✅ |
 | yt-dlp | Video download (`media_ingest`, MV-008). Pinned in `uv.lock` with the `default,curl-cffi,deno` extras (JS-challenge solver, impersonation). Bump with `scripts/update_tools.sh`. Rate: 1 download / 10 s, burst 3, 2 concurrent (shared `ytdlp` bucket; no published limits). Checked 2026-10-03 from a datacenter IP: Dailymotion, X/Twitter and archive.org download without login; YouTube answers "Sign in to confirm you're not a bot" and Vimeo needs a logged-in session (both reported as `Blocked`; a VPN exit or research-account cookies may be needed) | Very active; update often | ✅ |
 | imagehash | Reference for pHash; Heimdall computes the same hash with numpy + Pillow (`heimdall.core.imaging`, ADR-0015) | Mature | ✅ |
-| Tesseract | OCR | Mature | ✅ |
+| Tesseract | OCR (`media_ocr`, MV-016): eng+rus+ara by default (traineddata `tesseract-ocr-eng/rus/ara` in the image; add a package per extra language), TSV output for line boxes and confidences, `OMP_THREAD_LIMIT=1` per run | Mature; Debian 5.3 in the image, checked 2026-10-10 (5.3.4 in local tests) | ✅ |
 | Whisper-family (faster-whisper / whisper.cpp) | Transcription, local | Mature | ✅ |
 | Google Fact Check Tools API | Claim search (MV-010) | Free with an API key | ❓ quota |
+
+## Page capture and web archives
+
+| Service | Adapter | Access / limits | Conf. |
+|---------|---------|-----------------|-------|
+| Target pages | `capture_page` (EVD-003) | Browser on the `capture` profiles over `vpn`. 1 page load / 5 s, burst 2, 1 concurrent; archive submissions and status polls of a run take tokens from the same bucket. | — |
+| Internet Archive Save Page Now | `capture_page` with `archive: true` (EVD-004) | Anonymous `GET https://web.archive.org/save/<url>` through `ctx.http`: the answer is a redirect to (or `Content-Location` of) `/web/<14-digit timestamp>/<url>`, or the SPN2 status page with a job id polled at `/save/status/<job>` (JSON `status`, `timestamp`, `original_url`). Not checked live yet (2026-10-10: the build sandbox has no route to web.archive.org); the anonymous rate limit is unpublished, so a 429 is reported, not retried. | ❓ |
+| archive.today | `capture_page` with `archive: true` (EVD-004) | No API: `GET <archive_today_url>/submit/?anyway=1&url=<url>` in the browser, then wait (≤ `archive_timeout_s`) for `/wip/<id>` to become `/<id>`; any of its mirror domains counts. CAPTCHAs are common and go to the operator once. Not checked live yet (same reason). | ❓ |
 
 ## Threat intel
 

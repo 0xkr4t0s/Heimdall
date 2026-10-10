@@ -34,7 +34,6 @@ from heimdall.adapters.media_ingest.parse import (
     PROGRESS_TEMPLATE,
     MediaItem,
     Unsupported,
-    check_url,
     classify_error,
     item_from_info,
     media_kind,
@@ -45,6 +44,7 @@ from heimdall.adapters.media_ingest.parse import (
     scrub_info,
 )
 from heimdall.core.canonical import canonical_json
+from heimdall.core.egress import check_public_url as check_url
 from heimdall.core.egress import tool_env
 from heimdall.core.errors import InvalidInput, ParseError, SourceUnavailable, Timeout
 from heimdall.core.timeutil import utcnow

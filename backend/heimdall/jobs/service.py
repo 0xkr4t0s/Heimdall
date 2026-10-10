@@ -85,6 +85,17 @@ async def create_job(
                         f"input rejected by {name}",
                         [{"loc": _input_loc(e["loc"], item, j), "msg": e["msg"]} for e in exc.errors()],
                     ) from exc
+                if reg.adapter.noisy(validated) and not case.noisy_actions:
+                    raise JobRequestError(
+                        "noisy actions are off for this case",
+                        [
+                            {
+                                "loc": ["input"],
+                                "msg": f"{name}: this input is visible to third parties (06 §4)",
+                            }
+                        ],
+                        status=409,
+                    )
                 route = state.egress_route
                 borrowed = reg.adapter.browser_of(validated)
                 if borrowed is not None:

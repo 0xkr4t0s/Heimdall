@@ -33,12 +33,12 @@ Details are in [05-evidence-spec.md](05-evidence-spec.md).
 |----|-----|----|-------------|--------|
 | EVD-001 | M | M0 | Every captured artifact (upload, screenshot, page capture, downloaded media, API response) shall be stored as an immutable evidence item, addressed by its SHA-256 hash computed at capture time. | done |
 | EVD-002 | M | M0 | Each evidence item shall record: SHA-256, size, MIME type, capture timestamp (UTC), source URL or upload origin, capturing adapter and version, job ID, and case ID. | done |
-| EVD-003 | M | M1 | Web page capture: given a URL, the system shall save a full-page screenshot (PNG), the rendered HTML, a WARC (or MHTML if WARC fails), and the HTTP response headers, as linked evidence items. | planned |
-| EVD-004 | S | M1 | Web page capture shall optionally submit the URL to the Internet Archive (Save Page Now) and archive.today, and record the resulting archive URLs and times. | planned |
+| EVD-003 | M | M1 | Web page capture: given a URL, the system shall save a full-page screenshot (PNG), the rendered HTML, a WARC (or MHTML if WARC fails), and the HTTP response headers, as linked evidence items. | done (`capture_page`, M1.10; live canary not yet run) |
+| EVD-004 | S | M1 | Web page capture shall optionally submit the URL to the Internet Archive (Save Page Now) and archive.today, and record the resulting archive URLs and times. | in-progress (`capture_page`, M1.10: built and contract-tested; both services still to be checked live) |
 | EVD-005 | M | M0 | The system shall verify the integrity of stored evidence on demand and on a weekly schedule by re-hashing files. Mismatches raise a critical alert. | in-progress (alert is a critical log line until CORE-009, M6) |
 | EVD-006 | C | M6 | The system shall optionally obtain RFC 3161 trusted timestamps for evidence hashes from a configured TSA. | planned |
 | EVD-007 | M | M0 | Evidence items shall never be modified or deleted by adapters. Deletion is operator-only, logged in the audit log, and leaves a tombstone record holding the hash. | done |
-| EVD-008 | S | M1 | Derived artifacts (keyframes, crops, thumbnails, OCR text) shall be evidence items that link to their parent through `derived_from` and record the transformation and its parameters. | in-progress (keyframes: M1.2; crops, thumbnails, OCR text later) |
+| EVD-008 | S | M1 | Derived artifacts (keyframes, crops, thumbnails, OCR text) shall be evidence items that link to their parent through `derived_from` and record the transformation and its parameters. | in-progress (keyframes: M1.2; OCR text and metadata tool output: M1.3; crops, thumbnails later) |
 
 ## GRAPH — Unified entity graph
 
@@ -65,7 +65,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-004 | M | M1 | **Result fusion.** Results shall be normalised and grouped by canonical page URL and by perceptual hash of the result image. Each group shall show: engines that found it, frames that matched, earliest known date (e.g. TinEye first-seen, page publish date when parseable), page title, domain, and thumbnail. | planned |
 | MV-005 | M | M1 | Fused results shall be ranked by a documented score (default: `2·engines_count + frames_count + exact_match_bonus`, tunable in config). The UI shall show the score breakdown. | planned |
 | MV-006 | M | M1 | Reverse image search shall also accept a single image (upload, URL, or paste) through the same pipeline. | in-progress (M1.11: an image from the case, an upload, a paste or a link goes through the same search; merged results wait on fusion, M1.9) |
-| MV-007 | M | M1 | Metadata extraction: for images and videos, the system shall extract and display all metadata (ExifTool for images, ffprobe and ExifTool for video), highlighting GPS, device, software, and created/modified timestamps. | planned |
+| MV-007 | M | M1 | Metadata extraction: for images and videos, the system shall extract and display all metadata (ExifTool for images, ffprobe and ExifTool for video), highlighting GPS, device, software, and created/modified timestamps. | done |
 | MV-008 | M | M1 | Video download: given a URL from a supported platform, the system shall download the best available video using yt-dlp and store it as evidence with the platform metadata (uploader, upload date, title, description). | done |
 | MV-009 | S | M1 | Each result group shall offer "capture page" (EVD-003) and "add to graph" actions. | in-progress (M1.11: "Capture page" on each result, shown once `capture_page` (M1.10) is installed; it moves to result groups with fusion, M1.9; "add to graph" waits on the graph, M2.13) |
 | MV-010 | S | M6 | Fact-check lookup: the system shall search claim text and image context against the Google Fact Check Tools API (claim search) and show matching published fact checks. | planned |
@@ -74,7 +74,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | planned |
 | MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | planned |
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
-| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | planned |
+| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | in-progress (extraction done in M1.3; searchable with CORE-007, M2.9) |
 
 ## TI — Threat intel / cyber
 

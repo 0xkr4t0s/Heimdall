@@ -26,11 +26,13 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
    - `capture.warc.gz` (using Playwright's request interception, or MHTML through CDP `Page.captureSnapshot` as a fallback)
    - `headers.json` (final URL, redirect chain, response headers, TLS certificate summary)
    - `capture.json` manifest listing the above hashes, browser version, viewport, egress route label (not the IP), and timestamps. The manifest is itself an evidence item, and its hash identifies the bundle.
+
+   `capture_page` builds it ([ADR-0017](adr/0017-page-capture-warc-from-browser-responses.md)). The WARC (1.1, gzipped per record, `warcio`) holds a request and a response record for every http(s) response the page received during the load, the scroll pass for lazy content and the settle wait, with the browser cache off so nothing is missing. Bodies are stored as the browser decoded them, so `Content-Encoding`/`Transfer-Encoding` are dropped and `Content-Length` matches the stored body; `headers.json` keeps the final document's headers as received. Request records never carry `Cookie` or `Authorization` (the research profile's session, §2.7). Bodies beyond `warc_max_mb` (default 200) are left out and counted in the manifest's `warc` section, with the hosts seen. If writing the WARC fails, `capture.mhtml` (CDP `Page.captureSnapshot`) takes its place and the manifest says `archive_format: "mhtml"`.
 6. **Third-party archiving (EVD-004),** optional per capture:
    - Internet Archive Save Page Now: submit; record the returned snapshot URL and timestamp.
    - archive.today: submit through the browser worker (it has no stable API); record the resulting URL.
-   - Store the results in `item.archive_urls`. A failure here never fails the capture.
-   - Note: archive submissions tell those services, and anyone watching them, that the page is of interest. They're **off by default** and get a per-case toggle ([06-security-opsec.md](06-security-opsec.md)).
+   - Store the results in `item.archive_urls` of the bundle manifest (`ctx.record_archive`, audited as `evidence.archive`). A failure here never fails the capture; it is reported as an `ArchiveSubmission` result with its error.
+   - Note: archive submissions tell those services, and anyone watching them, that the page is of interest. They're **off by default** and get a per-case toggle, `core.case.noisy_actions` ([06-security-opsec.md](06-security-opsec.md) §4).
 7. **Tool metadata is not an original.** A downloader's metadata JSON (e.g. yt-dlp's info JSON) is the tool's own output, so it's stored after removing session material (`cookies`), never with it. The media bytes it describes are stored untouched.
 8. **Large files never pass through memory.** Adapters write big downloads into `ctx.scratch_dir` (on the evidence filesystem) and capture the `Path`; the store hard-links it into place and hashes it in chunks.
 

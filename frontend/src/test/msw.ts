@@ -21,6 +21,7 @@ export function makeCase(overrides: Partial<CaseOut> = {}): CaseOut {
     description: "Find the first upload.",
     tags: ["media"],
     status: "open",
+    noisy_actions: false,
     created_at: "2026-10-03T08:00:00Z",
     updated_at: "2026-10-03T08:30:00Z",
     ...overrides,
