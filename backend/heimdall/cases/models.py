@@ -22,6 +22,8 @@ class Case(Base):
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
     tags: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default="{}")
     status: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
+    # 06 §4: actions visible to third parties (archive submissions, ...) are off until switched on.
+    noisy_actions: Mapped[bool] = mapped_column(default=False, server_default="false")
     llm_policy: Mapped[str] = mapped_column(String(20), default="default", server_default="default")
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

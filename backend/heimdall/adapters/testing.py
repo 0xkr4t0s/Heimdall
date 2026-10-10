@@ -82,6 +82,7 @@ class FakeContext:
         self.progress_calls: list[tuple[float, str]] = []
         self.handoffs: list[str] = []
         self.evidence_items: dict[str, EvidenceFile] = {}
+        self.archives: dict[str, dict[str, dict[str, Any]]] = {}  # sha256 → service → entry
         self._scratch = scratch
         self._http = http
         self._route = route or ResolvedRoute(label="direct", proxy=None)
@@ -138,6 +139,11 @@ class FakeContext:
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         return self.evidence_items.get(sha256)
 
+    async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:
+        if sha256 not in self.blobs and sha256 not in self.evidence_items:
+            raise AssertionError(f"record_archive on {sha256}, which is not evidence of this run")
+        self.archives.setdefault(sha256, {})[service] = entry
+
     def add_evidence(self, path: Path, *, mime: str, origin: str = "upload", **kw: Any) -> EvidenceFile:
         """Make an existing file look like evidence of this case."""
         raw = path.read_bytes()
@@ -170,6 +176,7 @@ def _sniff(raw: bytes) -> str:
 class _FixtureBrowser:
     page: Page
     profile: str = "fixture/0"
+    browser_version: str | None = None
 
 
 _LOCAL = ("http://127.0.0.1", "http://localhost", "data:", "about:", "blob:")
@@ -195,7 +202,7 @@ async def fixture_browser(*, offline: bool = True) -> AsyncIterator[_FixtureBrow
             context = await browser.new_context()
             if offline:
                 await context.route("**/*", _offline)
-            yield _FixtureBrowser(await context.new_page())
+            yield _FixtureBrowser(await context.new_page(), browser_version=f"chromium {browser.version}")
         finally:
             await browser.close()
 

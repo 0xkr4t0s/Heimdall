@@ -115,6 +115,11 @@ class BrowserSession(Protocol):
         """ "<source_key>/<n>", for logs."""
         ...
 
+    @property
+    def browser_version(self) -> str | None:
+        """e.g. "chromium 140.0.7339.16" (NFR-012), for capture manifests."""
+        ...
+
 
 class RunContext(Protocol):
     @property
@@ -166,6 +171,12 @@ class RunContext(Protocol):
         """An existing, non-deleted evidence item of this run's case, or None."""
         ...
 
+    async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:
+        """Record a third-party archive copy (EVD-004) in `archive_urls` of an evidence item this
+        run captured, e.g. `("internet_archive", {"url": ..., "archived_at": ...})`. Only that
+        metadata changes; the blob never does."""
+        ...
+
     async def emit_entity(
         self,
         schema: str,
@@ -186,6 +197,11 @@ class Adapter(ABC):
 
     @abstractmethod
     async def run(self, ctx: RunContext, inp: Any) -> RunSummary: ...
+
+    def noisy(self, inp: Any) -> bool:
+        """True when this input makes the run visible to third parties beyond the source itself
+        (06 §4, e.g. an archive submission). Such jobs need the case's noisy-actions toggle."""
+        return False
 
     def browser_of(self, inp: Any) -> str | None:
         """For browser adapters that work on another browser adapter's profiles (e.g. warm-up): that

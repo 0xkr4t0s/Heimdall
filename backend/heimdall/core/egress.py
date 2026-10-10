@@ -8,6 +8,7 @@ Routes that are down fail closed: `SourceUnavailable`, never a direct fallback.
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import os
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from heimdall.core.config import BrowserSettings, EgressRoute, Settings
-from heimdall.core.errors import NotConfigured, SourceUnavailable
+from heimdall.core.errors import InvalidInput, NotConfigured, SourceUnavailable
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
@@ -52,6 +53,24 @@ async def ensure_route_up(route: ResolvedRoute, timeout_s: float = 3.0) -> None:
         raise SourceUnavailable(f"egress route {route.label} down") from exc
     writer.close()
     await writer.wait_closed()
+
+
+def check_public_url(url: str) -> None:
+    """Reject URLs that point inside the platform's own network, before any request (06 §8).
+
+    Internal services have dot-less Docker names (redis, postgres, api) or private addresses.
+    """
+    host = (urlsplit(url).hostname or "").strip(".").lower()
+    if not host:
+        raise InvalidInput("URL has no host")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        if "." not in host or host.endswith((".local", ".internal", ".localhost")):
+            raise InvalidInput(f"refusing internal host {host!r}") from None
+        return
+    if not ip.is_global:
+        raise InvalidInput(f"refusing non-public address {host}")
 
 
 def build_http_client(

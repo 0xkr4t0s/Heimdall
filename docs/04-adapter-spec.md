@@ -54,10 +54,13 @@ class RunContext:
     async def capture(self, data: bytes | Path, *, mime, source_url=None,
                       derived_from=None, transform=None) -> EvidenceRef   # → evidence store
     async def read_evidence(self, sha256) -> EvidenceFile | None    # an item of this case: ref + read-only path
+    async def record_archive(self, sha256, service, entry) -> None  # third-party archive copy → item.archive_urls (EVD-004)
     async def emit_entity(self, schema: str, props: dict, *, evidence: EvidenceRef | None = None,
                           confidence: float | None = None) -> EntityRef
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None  # browser handoff (UI-003)
 ```
+
+An adapter whose input makes the run visible to third parties beyond the source itself (06 §4, e.g. `capture_page` with `archive: true`) overrides `noisy(inp)` to return True; job creation then refuses it (409) unless the case's `noisy_actions` is on. `ctx.browser.browser_version` (e.g. "chromium 140.0.7339.16") is there for capture manifests.
 
 Rules:
 1. **No side channels.** Adapters get network access only through `ctx.http` / `ctx.browser`, which applies egress, UA and rate limits. They write output only through `ctx.result` / `ctx.capture` / `ctx.emit_entity`.

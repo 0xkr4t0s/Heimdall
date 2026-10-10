@@ -67,7 +67,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 
 ### `core`
 ```
-case(id ulid pk, title, description, tags text[], status, llm_policy, created_at, updated_at)
+case(id ulid pk, title, description, tags text[], status, noisy_actions bool, llm_policy, created_at, updated_at)
 note(id, case_id fk, entity_id null, body_md, created_at, updated_at)
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
@@ -75,6 +75,7 @@ setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabl
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 ```
+`noisy_actions` (migration `0003`, M1.10) is the per-case switch for actions visible to third parties (06 §4), off by default.
 A case can be hard-deleted only while it has no jobs or evidence (the foreign keys `RESTRICT`); after that it's archived instead, because evidence stays on record (EVD-007).
 
 ### `jobs`
@@ -94,7 +95,7 @@ item(sha256 pk-part, case_id pk-part, size, mime, original_name, captured_at, so
      archive_urls jsonb, deleted_at null, tombstone_reason null)
 integrity_check(id, sha256, checked_at, ok bool, observed_sha256, detail)
 ```
-`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_extracted` is added by the M2 search migration.
+`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_extracted` is added by the M2 search migration. `archive_urls` maps an archive service to its copy, `{"internet_archive": {"url", "archived_at", "submitted_at"}, "archive_today": {...}}`; page captures record it on the bundle manifest (05 §2.6). It is metadata: the blob never changes.
 Run statuses: `queued`, `running`, `needs_human`, `succeeded`, `failed`, `cancelled`. Job statuses follow CORE-003/004.
 The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob may be referenced by several cases, with one row per case.
 

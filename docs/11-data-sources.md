@@ -28,6 +28,14 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Whisper-family (faster-whisper / whisper.cpp) | Transcription, local | Mature | ✅ |
 | Google Fact Check Tools API | Claim search (MV-010) | Free with an API key | ❓ quota |
 
+## Page capture and web archives
+
+| Service | Adapter | Access / limits | Conf. |
+|---------|---------|-----------------|-------|
+| Target pages | `capture_page` (EVD-003) | Browser on the `capture` profiles over `vpn`. 1 page load / 5 s, burst 2, 1 concurrent; archive submissions and status polls of a run take tokens from the same bucket. | — |
+| Internet Archive Save Page Now | `capture_page` with `archive: true` (EVD-004) | Anonymous `GET https://web.archive.org/save/<url>` through `ctx.http`: the answer is a redirect to (or `Content-Location` of) `/web/<14-digit timestamp>/<url>`, or the SPN2 status page with a job id polled at `/save/status/<job>` (JSON `status`, `timestamp`, `original_url`). Not checked live yet (2026-10-10: the build sandbox has no route to web.archive.org); the anonymous rate limit is unpublished, so a 429 is reported, not retried. | ❓ |
+| archive.today | `capture_page` with `archive: true` (EVD-004) | No API: `GET <archive_today_url>/submit/?anyway=1&url=<url>` in the browser, then wait (≤ `archive_timeout_s`) for `/wip/<id>` to become `/<id>`; any of its mirror domains counts. CAPTCHAs are common and go to the operator once. Not checked live yet (same reason). | ❓ |
+
 ## Threat intel
 
 | Source | Adapter | Access / limits | Conf. |

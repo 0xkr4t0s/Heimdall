@@ -22,7 +22,7 @@ from heimdall.core.logging import get_logger
 from heimdall.core.ratelimit import RateLimiter
 from heimdall.evidence.blobstore import FilesystemBlobStore, link_or_copy_into_temp
 from heimdall.evidence.models import EvidenceItem
-from heimdall.evidence.service import Provenance, capture_bytes, capture_file
+from heimdall.evidence.service import Provenance, capture_bytes, capture_file, record_archive
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
@@ -171,6 +171,18 @@ class WorkerRunContext:
         await publish(self._redis, event, self._reg.name)
         self.evidence += 1
         return ref
+
+    async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:
+        async with self._db.session() as s, s.begin():
+            await record_archive(
+                s,
+                sha256=sha256,
+                case_id=self.case_id,
+                service=service,
+                entry=entry,
+                actor=f"adapter:{self._reg.name}",
+                run_id=self.run_id,
+            )
 
     async def emit_entity(
         self,

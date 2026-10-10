@@ -38,6 +38,8 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - EVD-005: deleting a blob file on disk → the integrity job raises a critical alert.
 - NFR-007: `scripts/backup-restore-smoke.sh` backs up a throwaway stack, deletes a blob, restores, and requires `heimdall verify --all` to pass with the blob back (monthly, and whenever the backup scripts change).
 - Export: `verify_export.py` passes on a fresh export and fails after any byte change.
+- EVD-003: a page capture of a synthetic site (served through `page.route`) stores the five bundle files; every hash in `capture.json` matches the stored bytes; the WARC parses (`warcio`) with the page, its stylesheet, images and the lazy image, and no request record carries a cookie; a real 301 from a local server shows in `headers.json` and the WARC; a failing WARC write falls back to MHTML; a challenge page is handed to the operator before the capture. (`capture_page/test_adapter.py`)
+- EVD-004: Save Page Now (queued job, then polled) and archive.today (submit → work in progress → snapshot) end up in the manifest's `archive_urls`; failures of either leave the capture intact; `archive: true` is refused with 409 until the case's `noisy_actions` is on, on both `/captures` and `/jobs`. (`capture_page/test_adapter.py`, `tests/integration/test_api.py`, `tests/integration/test_evidence.py`)
 
 ### Graph
 - Normalisation table ([03 §3](03-data-model.md)): a parametrised test per row, including IDNA domains, tracking-param URLs, and E.164 phones.

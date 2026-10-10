@@ -35,7 +35,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 
 ## 4. Noisy actions
 
-These actions are visible to third parties and are **off by default**. They're switched on per case and shown with a 📣 icon in the UI:
+These actions are visible to third parties and are **off by default**. They're switched on per case (`noisy_actions`, `PATCH /api/cases/{id}`, audited) and shown with a 📣 icon in the UI. An adapter marks such inputs with `noisy(inp)` (04 §3), and job creation refuses them with 409 while the case's toggle is off:
 - Internet Archive / archive.today submission (EVD-004)
 - urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default.
 - Any adapter that sends requests directly to target-owned infrastructure (e.g. page capture of a target's site) shows an indicator, and runs through `vpn`.
