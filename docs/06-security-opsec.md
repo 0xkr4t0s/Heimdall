@@ -62,7 +62,7 @@ These actions are visible to third parties and are **off by default**. They're s
 
 ## 8. Handling hostile content
 
-- Media parsers (ExifTool, ffmpeg, Tesseract, yt-dlp) run in the `worker` container as a non-root user, with no access to the Docker socket and a read-only root filesystem except for scratch dirs.
+- Media parsers (ExifTool, ffmpeg, Tesseract, yt-dlp, the Whisper engine) run in the `worker` container as a non-root user, with no access to the Docker socket and a read-only root filesystem except for scratch dirs.
 - The browser worker runs Chromium with its sandbox enabled, as non-root, with `no-new-privileges` and a read-only root filesystem. Docker's default seccomp profile blocks the user namespaces the sandbox needs, so the browser worker uses `deploy/seccomp/chromium.json`: Docker's default plus `clone`/`unshare`/`setns` ([ADR-0012](adr/0012-browser-runtime.md)). Downloads are refused (`accept_downloads=False`) until an adapter needs them; then they're captured into evidence and never opened by the host.
 - Captured HTML is never rendered in the Heimdall UI origin. It's displayed as a screenshot, or in a sandboxed iframe (`sandbox=""`) served from a separate origin/port with CSP `default-src 'none'`.
 - Uploaded file size limits are configurable (default 4 GB for video, 100 MB otherwise). The same limits apply to downloads (`media_ingest`: yt-dlp `--max-filesize`, direct images capped while streaming).
