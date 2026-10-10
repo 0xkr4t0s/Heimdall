@@ -28,8 +28,8 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET/POST /api/cases/{case_id}/notes` · `PATCH/DELETE /api/notes/{id}` | Notes | CORE-010 |
 | `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health | CORE-012 |
 | `PATCH /api/adapters/{name}` | Enable/disable, egress override | CORE-012 |
-| `POST /api/cases/{case_id}/jobs` | Create a job: `{recipe?, adapters?, input}` | CORE-003 |
-| `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs | CORE-003 |
+| `POST /api/cases/{case_id}/jobs` | Create a job: `{recipe?, adapters, input, each?}`. With `each`, one run per adapter per item, each item's fields laid over `input` (e.g. frames × engines for a reverse search, MV-001); at most 100 runs a job | CORE-003 |
+| `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs, each with its validated input | CORE-003 |
 | `POST /api/jobs/{job_id}/cancel` | Cancel | CORE-005 |
 | `GET /api/jobs/{job_id}/events` | **SSE** stream of run events | CORE-003 |
 | `GET /api/jobs/{job_id}/results?kind=` | Normalised run results | — |
@@ -74,6 +74,8 @@ A recipe is a named, server-defined job template that wires several adapters and
 | `page_capture` | `capture_page` (+ archive if enabled) |
 
 Recipes with an operator step (like frame selection) pause in a `waiting_for_input` sub-state that's reported over SSE.
+
+Until server-side recipes exist, the UI runs `reverse_video_search` and `reverse_image_search` as plain jobs tagged with the recipe name: a `media_keyframes` job (the operator picks and crops frames in its job view; crops are `media_crop` jobs), then one search job of every chosen frame on every engine that is on, through `each`. Fusion (M1.9) reads that one search job.
 
 ## 4. SSE event format
 

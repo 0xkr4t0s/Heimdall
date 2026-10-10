@@ -67,6 +67,7 @@ export function makeJob(overrides: Partial<JobOut> = {}): JobOut {
         adapter: "demo_echo",
         adapter_version: "1.0.0",
         tool_version: null,
+        input: { message: "hello" },
         status: "running",
         error_class: null,
         error_message: null,

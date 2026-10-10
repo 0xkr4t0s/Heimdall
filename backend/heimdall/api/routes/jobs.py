@@ -25,6 +25,8 @@ TERMINAL_JOB = frozenset({"succeeded", "partial", "failed", "cancelled"})
 class JobIn(BaseModel):
     adapters: list[str] = Field(min_length=1, max_length=50)
     input: dict[str, Any]
+    # One run per adapter per item, the item's fields laid over `input` (e.g. frames by engines, MV-001).
+    each: list[dict[str, Any]] | None = Field(default=None, min_length=1, max_length=50)
     recipe: str | None = None
 
 
@@ -38,6 +40,7 @@ class RunOut(BaseModel):
     adapter: str
     adapter_version: str
     tool_version: str | None
+    input: dict[str, Any]  # this run's validated input, e.g. which frame an engine searched
     status: str
     error_class: str | None
     error_message: str | None
@@ -91,6 +94,7 @@ async def create_job(case_id: str, body: JobIn, state: State) -> JobAccepted:
             case_id=case_id,
             adapters=body.adapters,
             input=body.input,
+            each=body.each,
             recipe=body.recipe,
         )
     except JobRequestError as exc:

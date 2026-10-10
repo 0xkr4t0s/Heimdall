@@ -49,6 +49,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 
 ### Media / fusion
 - MV-002: a 60 s test video with 3 known scene cuts → frames include each scene; near-identical frames are dropped (phash ≤ 6). (`media_keyframes/fixtures/2026-10-04_four_scenes.mp4`, through real ffmpeg; CI installs it.) pHash is cross-checked against `imagehash` when it changes.
+- MV-001: `media_crop` cuts a box (in displayed pixels, after EXIF orientation) into derived PNG evidence and refuses boxes that don't fit; a job with `each` runs every adapter on every item (`tests/integration/test_jobs.py`); the workspace (frame picking, crop, engine switches, live per-engine results, capture) is covered by vitest (`frontend/src/features/search/`).
 - MV-004/005: golden fusion set, a JSON of hits from 3 engines × 3 frames with known overlaps → expected groups and ranking order. The **golden set is versioned**, and scoring changes must update it deliberately.
 - MV-007: metadata of a fixture JPEG with GPS → GPS shown; a fixture video with creation_time → parsed. (`media_metadata/fixtures/2026-10-10_gps.jpg` and `2026-10-10_phone_style.mov`, through real ExifTool and ffprobe; CI installs both.)
 - MV-016: a fixture sign in English, Russian and Arabic → all three lines read in order; a frame without text → no text and no evidence; a 320 px keyframe is enlarged and its line boxes stay in its own pixels. (`media_ocr/fixtures/2026-10-10_street_sign.jpg`, through real Tesseract with the eng, rus and ara data; CI installs them.)

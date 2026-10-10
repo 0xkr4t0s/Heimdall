@@ -404,6 +404,12 @@ export type JobIn = {
      */
     adapters: Array<string>;
     /**
+     * Each
+     */
+    each?: Array<{
+        [key: string]: unknown;
+    }> | null;
+    /**
      * Input
      */
     input: {
@@ -641,6 +647,12 @@ export type RunOut = {
      * Id
      */
     id: string;
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
     /**
      * Queue
      */

@@ -703,6 +703,23 @@
             "title": "Adapters",
             "type": "array"
           },
+          "each": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Each"
+          },
           "input": {
             "additionalProperties": true,
             "title": "Input",
@@ -1101,6 +1118,11 @@
             "title": "Id",
             "type": "string"
           },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
           "queue": {
             "title": "Queue",
             "type": "string"
@@ -1138,6 +1160,7 @@
           "adapter",
           "adapter_version",
           "tool_version",
+          "input",
           "status",
           "error_class",
           "error_message",
