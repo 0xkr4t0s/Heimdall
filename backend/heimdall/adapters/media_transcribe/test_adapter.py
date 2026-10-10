@@ -277,7 +277,9 @@ async def test_ai005_real_whisper_transcribes_english_with_timestamps(
     result = ctx.results[0]
     assert isinstance(result, Transcript) and result.transcript_sha256 and result.language == "en"
     text = result.text.lower()
-    assert "meeting" in text and "harbo" in text and "documents" in text
+    # tiny on espeak-ng hears e.g. "the meeting in at the old harbor at i look like tomorrow morning,
+    # bring the document and the blue car."; check the words it gets right
+    assert all(word in text for word in ("meeting", "harbo", "tomorrow morning", "document", "blue car"))
     starts = [s.start_s for s in result.segments]
     assert starts == sorted(starts) and 0.5 <= starts[0] <= 2.0  # speech starts after 1 s of silence
     assert result.segments[-1].end_s <= 10.0
