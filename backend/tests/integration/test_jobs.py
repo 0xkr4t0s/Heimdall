@@ -234,6 +234,50 @@ async def test_invalid_input_is_rejected_with_locations(deps: Deps) -> None:
     assert exc_info.value.status == 422
 
 
+async def test_mv001_each_fans_out_one_run_per_adapter_per_item(deps: Deps) -> None:
+    """A reverse video search is one job: every chosen frame by every engine (02 §6.2)."""
+    case_id = await make_case(deps.db)
+    job = await create_job(
+        deps.db,
+        deps.redis,
+        deps.enqueuer,
+        deps.registry,
+        case_id=case_id,
+        adapters=["demo_echo", "always_fails"],  # always_fails captures nothing, so no evidence races
+        input={"delay_s": 0.01, "steps": 1},
+        each=[{"message": "frame a"}, {"message": "frame b"}, {"message": "frame a"}],  # a repeat
+        recipe="reverse_video_search",
+    )
+    done = await wait_for(deps, job.id, {"succeeded", "partial", "failed"})
+    assert done.status == "partial"
+    assert done.input["each"] == [{"message": "frame a"}, {"message": "frame b"}]
+    pairs = sorted((r.adapter, r.input["message"]) for r in done.runs)
+    assert pairs == [
+        ("always_fails", "frame a"),
+        ("always_fails", "frame b"),
+        ("demo_echo", "frame a"),
+        ("demo_echo", "frame b"),
+    ]
+    assert all(r.input["steps"] == 1 for r in done.runs)
+
+
+async def test_each_errors_point_at_the_item_and_runs_are_capped(deps: Deps) -> None:
+    case_id = await make_case(deps.db)
+
+    async def create(**kw: Any) -> None:
+        await create_job(
+            deps.db, deps.redis, deps.enqueuer, deps.registry, case_id=case_id, adapters=["demo_echo"], **kw
+        )
+
+    with pytest.raises(JobRequestError) as exc_info:
+        await create(input={"steps": 2}, each=[{"message": "ok"}, {"message": ""}])
+    assert [e["loc"] for e in exc_info.value.errors] == [["each", 1, "message"]]
+    with pytest.raises(JobRequestError, match="at most 100 adapter runs, not 101"):
+        await create(input={}, each=[{"message": str(n)} for n in range(101)])
+    async with deps.db.session() as s:
+        assert await s.scalar(select(func.count()).select_from(Job)) == 0
+
+
 async def test_adr0006_orphaned_runs_are_re_enqueued(deps: Deps) -> None:
     case_id = await make_case(deps.db)
     paused = InlineEnqueuer()  # records, never runs

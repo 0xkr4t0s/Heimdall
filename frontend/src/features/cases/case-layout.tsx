@@ -1,11 +1,12 @@
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, Outlet } from "@tanstack/react-router"
+import { SearchIcon } from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
 import { getCaseOptions } from "@/api/gen/@tanstack/react-query.gen"
 import { StatusBadge } from "@/components/status-badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -68,14 +69,26 @@ export function CaseLayout({ caseId }: { caseId: string }) {
               <Skeleton className="h-7 w-72" />
             )}
           </div>
-          <Button
-            variant="outline"
-            disabled={!kase.data || archived}
-            title={archived ? "Reopen the case to run jobs" : undefined}
-            onClick={() => setNewJob(true)}
-          >
-            New job
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={!kase.data || archived}
+              title={archived ? "Reopen the case to run jobs" : undefined}
+              onClick={() => setNewJob(true)}
+            >
+              New job
+            </Button>
+            {kase.data && !archived ? (
+              <Link
+                to="/cases/$caseId/reverse-search"
+                params={{ caseId }}
+                className={buttonVariants()}
+              >
+                <SearchIcon />
+                Reverse search
+              </Link>
+            ) : null}
+          </div>
         </div>
         <nav aria-label="Case sections" className="-mb-px flex flex-wrap gap-1">
           {TABS.map((tab) => (

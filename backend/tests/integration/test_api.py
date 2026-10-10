@@ -241,6 +241,29 @@ async def test_core003_job_over_api_with_sse_stream(api: Api) -> None:
     assert [x["payload"]["step"] for x in results] == [1, 2]
 
 
+async def test_mv001_frames_by_engines_job_over_api(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Frames"})).json()["id"]
+    r = await api.post(
+        f"/api/cases/{cid}/jobs",
+        json={
+            "adapters": ["demo_echo"],
+            "input": {"steps": 1, "delay_s": 0},
+            "each": [{"message": "one"}, {"message": "two"}],
+            "recipe": "reverse_video_search",
+        },
+    )
+    assert r.status_code == 202
+    job_id = r.json()["job_id"]
+    async with api.client.stream("GET", f"/api/jobs/{job_id}/events") as stream:
+        async for _ in stream.aiter_lines():  # until the job finishes
+            pass
+    job = (await api.client.get(f"/api/jobs/{job_id}")).json()
+    assert job["status"] == "succeeded"
+    assert sorted(run["input"]["message"] for run in job["runs"]) == ["one", "two"]
+    assert job["input"]["each"] == [{"message": "one"}, {"message": "two"}]
+
+
 async def test_job_input_rejected_with_locations(api: Api) -> None:
     await signed_in(api)
     cid = (await api.post("/api/cases", json={"title": "Bad job"})).json()["id"]

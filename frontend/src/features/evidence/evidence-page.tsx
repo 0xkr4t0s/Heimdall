@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { ReverseSearchButton } from "@/features/search/reverse-search-button"
 import { formatBytes, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -292,6 +293,7 @@ function EvidenceDetail({
         ) : null}
       </dl>
       <div className="flex flex-wrap gap-2">
+        <ReverseSearchButton item={item} />
         <Button
           variant="outline"
           size="sm"

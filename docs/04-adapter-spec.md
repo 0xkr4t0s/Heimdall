@@ -7,7 +7,7 @@ Version 0.1 · 2026-10-03. Every external source, search engine and bundled tool
 | Kind | Runs on queue | Examples |
 |------|---------------|----------|
 | `api` | `default` | crt.sh, RDAP, Companies House, GLEIF, adsb.lol (on-demand lookups), GDELT, urlscan |
-| `tool` | `default` / `media` | Maigret, Sherlock, ExifTool, yt-dlp, holehe, ffmpeg-based keyframes |
+| `tool` | `default` / `media` | Maigret, Sherlock, ExifTool, yt-dlp, holehe, ffmpeg-based keyframes, Pillow crops |
 | `browser` | `browser` | Google Lens, Yandex, TinEye, page capture, social profile capture |
 | `collector` | (collector process) | aisstream.io WebSocket, ADS-B AOI polling |
 | `ai` | `ai` | entity extraction, summarisation, transcription |

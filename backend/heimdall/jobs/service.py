@@ -13,6 +13,7 @@ from sqlalchemy.orm import selectinload
 from heimdall.adapters.registry import Registry
 from heimdall.audit.service import append as audit
 from heimdall.cases.models import Case
+from heimdall.core.canonical import canonical_json
 from heimdall.core.db import Database
 from heimdall.core.ids import new_id
 from heimdall.core.timeutil import utcnow
@@ -22,6 +23,8 @@ from heimdall.jobs.events import add_event, publish
 from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job, RunEvent
 from heimdall.jobs.queue import Enqueuer
 from heimdall.jobs.status import job_status
+
+MAX_RUNS = 100  # adapters times items in one job
 
 
 class JobRequestError(Exception):
@@ -41,21 +44,29 @@ async def create_job(
     case_id: str,
     adapters: list[str],
     input: dict[str, Any],
+    each: list[dict[str, Any]] | None = None,
     recipe: str | None = None,
 ) -> Job:
+    """One run per adapter, or with `each`, one run per adapter per item, each item's fields laid
+    over `input` (e.g. every chosen frame by every engine for a reverse video search, MV-001)."""
     if not adapters:
         raise JobRequestError("choose at least one adapter")
+    items = list({canonical_json(i): i for i in each}.values()) if each else [{}]
+    names = list(dict.fromkeys(adapters))
+    if len(names) * len(items) > MAX_RUNS:
+        raise JobRequestError(f"a job runs at most {MAX_RUNS} adapter runs, not {len(names) * len(items)}")
     async with db.session() as s, s.begin():
         case = await s.get(Case, case_id)
         if case is None:
             raise JobRequestError("case not found", status=404)
         if case.status != "open":
             raise JobRequestError("case is archived; reopen it to run jobs", status=409)
-        job = Job(id=new_id(), case_id=case_id, recipe=recipe, input=input, status="queued")
+        job_input = {**input, "each": items} if each else input
+        job = Job(id=new_id(), case_id=case_id, recipe=recipe, input=job_input, status="queued")
         s.add(job)
         await s.flush()
         runs: list[AdapterRun] = []
-        for i, name in enumerate(dict.fromkeys(adapters)):
+        for i, name in enumerate(names):
             reg = registry.get(name)
             if reg is None:
                 raise JobRequestError(
@@ -66,36 +77,37 @@ async def create_job(
                 raise JobRequestError(
                     "adapter is off", [{"loc": ["adapters", i], "msg": f"{name}: {state.reason}"}], status=409
                 )
-            try:
-                validated = reg.adapter.Input.model_validate(input)
-            except ValidationError as exc:
-                raise JobRequestError(
-                    f"input rejected by {name}",
-                    [{"loc": ["input", *e["loc"]], "msg": e["msg"]} for e in exc.errors()],
-                ) from exc
-            route = state.egress_route
-            borrowed = reg.adapter.browser_of(validated)
-            if borrowed is not None:
-                target = registry.get(borrowed)
-                if target is None or target.adapter.meta.kind != "browser":
+            for j, item in enumerate(items):
+                try:
+                    validated = reg.adapter.Input.model_validate({**input, **item})
+                except ValidationError as exc:
                     raise JobRequestError(
                         f"input rejected by {name}",
-                        [{"loc": ["input"], "msg": f"no browser adapter {borrowed!r}"}],
-                    )
-                route = (await adapter_state(s, target)).egress_route  # its exit, its profile
-            run = AdapterRun(
-                id=new_id(),
-                job_id=job.id,
-                adapter=name,
-                adapter_version=reg.adapter.meta.version,
-                config_hash=reg.config_hash,
-                input=validated.model_dump(mode="json"),
-                queue=reg.adapter.meta.queue_name,
-                status="queued",
-                egress_route=route,
-            )
-            s.add(run)
-            runs.append(run)
+                        [{"loc": _input_loc(e["loc"], item, j), "msg": e["msg"]} for e in exc.errors()],
+                    ) from exc
+                route = state.egress_route
+                borrowed = reg.adapter.browser_of(validated)
+                if borrowed is not None:
+                    target = registry.get(borrowed)
+                    if target is None or target.adapter.meta.kind != "browser":
+                        raise JobRequestError(
+                            f"input rejected by {name}",
+                            [{"loc": ["input"], "msg": f"no browser adapter {borrowed!r}"}],
+                        )
+                    route = (await adapter_state(s, target)).egress_route  # its exit, its profile
+                run = AdapterRun(
+                    id=new_id(),
+                    job_id=job.id,
+                    adapter=name,
+                    adapter_version=reg.adapter.meta.version,
+                    config_hash=reg.config_hash,
+                    input=validated.model_dump(mode="json"),
+                    queue=reg.adapter.meta.queue_name,
+                    status="queued",
+                    egress_route=route,
+                )
+                s.add(run)
+                runs.append(run)
         await s.flush()
         await audit(
             s,
@@ -104,7 +116,7 @@ async def create_job(
             case_id=case_id,
             subject_type="job",
             subject_id=job.id,
-            details={"recipe": recipe, "adapters": [r.adapter for r in runs], "input": input},
+            details={"recipe": recipe, "adapters": names, "input": job_input, "runs": len(runs)},
         )
         event = await add_event(
             s, job_id=job.id, run_id=None, type_="job_status", payload={"status": "queued"}
@@ -113,6 +125,13 @@ async def create_job(
     for run in runs:
         await enqueuer.enqueue(run.id, run.queue, attempt=1)
     return job
+
+
+def _input_loc(loc: tuple[int | str, ...], item: dict[str, Any], index: int) -> list[int | str]:
+    """Point an error at the `each` item that supplied the field, else at `input`."""
+    if loc and loc[0] in item:
+        return ["each", index, *loc]
+    return ["input", *loc]
 
 
 async def load_job(session: AsyncSession, job_id: str) -> Job | None:

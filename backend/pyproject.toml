@@ -123,6 +123,7 @@ modules = [
     "heimdall.adapters.demo_echo",
     "heimdall.adapters.media_ingest",
     "heimdall.adapters.media_keyframes",
+    "heimdall.adapters.media_crop",
     "heimdall.adapters.revimg_google_lens",
     "heimdall.adapters.revimg_yandex",
     "heimdall.adapters.registry",
