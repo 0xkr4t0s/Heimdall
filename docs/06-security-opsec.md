@@ -25,6 +25,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - A VPN container (gluetun, compose profile `vpn`) provides the `vpn` route through its HTTP proxy; CONNECT tunnelling means DNS resolves at the VPN exit. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
 - DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy; Chromium resolves through SOCKS5 proxies itself). Browser contexts disable WebRTC IP leakage (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`) and Chromium's background traffic (updates, sync, metrics). Chromium can't authenticate to SOCKS proxies, so a SOCKS route with credentials is refused for browsers rather than used without them.
 - The egress route label, never the exit IP, is recorded on each run.
+- The hosted LLM API is reached through a route too (`HEIMDALL_AI__ROUTE`, default `direct`), with a client from `core.egress` that ignores ambient proxy settings. The local model (Ollama) is on the internal network and takes no route.
 
 ## 3. Browser profiles and research accounts
 
@@ -57,7 +58,8 @@ These actions are visible to third parties and are **off by default**. They're s
 
 - Secrets live in `deploy/.env` (git-ignored) or Docker secrets files. `deploy/.env.example` lists every key with an empty value.
 - Settings marked `SecretStr` are redacted by the structlog filter and never serialised into `run.input`, events, audit details or evidence.
-- **Never send secrets to the LLM.** The AI module builds prompts only from evidence text, entities and notes.
+- **Never send secrets to the LLM.** The AI module builds prompts only from evidence text, entities and notes, and refuses to send any prompt that contains a configured secret value (SecretStr settings, proxy passwords, secret-named `HEIMDALL_*` variables) to either provider.
+- Cases whose material must not leave the host use `llm_policy = local_only` (or `disabled`); see [ADR-0010](adr/0010-llm-provider-abstraction.md).
 - A pre-commit hook (gitleaks) blocks committed secrets.
 
 ## 8. Handling hostile content

@@ -218,6 +218,35 @@
         "title": "AdapterPatch",
         "type": "object"
       },
+      "AiStatus": {
+        "properties": {
+          "default_policy": {
+            "title": "Default Policy",
+            "type": "string"
+          },
+          "hosted": {
+            "$ref": "#/components/schemas/HostedProviderStatus"
+          },
+          "local": {
+            "$ref": "#/components/schemas/LocalProviderStatus"
+          },
+          "policies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Policies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hosted",
+          "local",
+          "policies",
+          "default_policy"
+        ],
+        "title": "AiStatus",
+        "type": "object"
+      },
       "Body_upload_evidence": {
         "properties": {
           "file": {
@@ -262,6 +291,17 @@
             "title": "Description",
             "type": "string"
           },
+          "llm_policy": {
+            "default": "hosted",
+            "description": "Which LLM may see this case's material: hosted (Claude API), local_only (Ollama) or disabled",
+            "enum": [
+              "hosted",
+              "local_only",
+              "disabled"
+            ],
+            "title": "Llm Policy",
+            "type": "string"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -298,6 +338,15 @@
             "title": "Id",
             "type": "string"
           },
+          "llm_policy": {
+            "enum": [
+              "hosted",
+              "local_only",
+              "disabled"
+            ],
+            "title": "Llm Policy",
+            "type": "string"
+          },
           "noisy_actions": {
             "title": "Noisy Actions",
             "type": "boolean"
@@ -330,6 +379,7 @@
           "tags",
           "status",
           "noisy_actions",
+          "llm_policy",
           "created_at",
           "updated_at"
         ],
@@ -376,6 +426,23 @@
               }
             ],
             "title": "Description"
+          },
+          "llm_policy": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hosted",
+                  "local_only",
+                  "disabled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which LLM may see this case's material: hosted (Claude API), local_only (Ollama) or disabled",
+            "title": "Llm Policy"
           },
           "noisy_actions": {
             "anyOf": [
@@ -679,6 +746,44 @@
         "title": "Health",
         "type": "object"
       },
+      "HostedProviderStatus": {
+        "properties": {
+          "api_key_set": {
+            "title": "Api Key Set",
+            "type": "boolean"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "effort": {
+            "title": "Effort",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "route_known": {
+            "title": "Route Known",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "api_key_set",
+          "model",
+          "effort",
+          "route",
+          "route_known"
+        ],
+        "title": "HostedProviderStatus",
+        "type": "object"
+      },
       "JobAccepted": {
         "properties": {
           "job_id": {
@@ -851,6 +956,34 @@
           "next_cursor"
         ],
         "title": "JobPage",
+        "type": "object"
+      },
+      "LocalProviderStatus": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "embed_model": {
+            "title": "Embed Model",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "url_set": {
+            "title": "Url Set",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "url_set",
+          "model",
+          "embed_model"
+        ],
+        "title": "LocalProviderStatus",
         "type": "object"
       },
       "LoginIn": {
@@ -1338,6 +1471,28 @@
         "summary": "Update Adapter",
         "tags": [
           "adapters"
+        ]
+      }
+    },
+    "/api/ai/status": {
+      "get": {
+        "description": "Which LLM providers are configured (ADR-0010). Nothing is contacted.",
+        "operationId": "get_ai_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Status",
+        "tags": [
+          "ai"
         ]
       }
     },

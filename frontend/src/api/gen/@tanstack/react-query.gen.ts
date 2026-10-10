@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { cancelJob, createCapture, createCase, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getCase, getEvidence, getJob, health, jobResults, listAdapters, listCases, listEvidence, listJobs, listNotes, login, logout, me, type Options, resumeRun, startHandoff, updateAdapter, updateCase, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetCaseData, GetCaseError, GetCaseResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetJobData, GetJobError, GetJobResponse, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { cancelJob, createCapture, createCase, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEvidence, getJob, health, jobResults, listAdapters, listCases, listEvidence, listJobs, listNotes, login, logout, me, type Options, resumeRun, startHandoff, updateAdapter, updateCase, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetJobData, GetJobError, GetJobResponse, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -75,6 +75,26 @@ export const updateAdapterMutation = (options?: Partial<Options<UpdateAdapterDat
     };
     return mutationOptions;
 };
+
+export const getAiStatusQueryKey = (options?: Options<GetAiStatusData>) => createQueryKey('getAiStatus', options);
+
+/**
+ * Get Ai Status
+ *
+ * Which LLM providers are configured (ADR-0010). Nothing is contacted.
+ */
+export const getAiStatusOptions = (options?: Options<GetAiStatusData>) => queryOptions<GetAiStatusResponse, DefaultError, GetAiStatusResponse, ReturnType<typeof getAiStatusQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAiStatus({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAiStatusQueryKey(options)
+});
 
 /**
  * Login

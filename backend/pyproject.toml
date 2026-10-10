@@ -5,10 +5,12 @@ description = "Private, self-hosted OSINT platform: API, workers and adapters."
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20",
+    "anthropic>=1.13,<2",
     "argon2-cffi>=25.1",
     "arq>=0.28",
     "asyncpg>=0.31",
     "fastapi>=0.142",
+    "httpx2[socks]>=2.13",
     "httpx[socks]>=0.28",
     "numpy>=2",
     "pillow>=11",
@@ -92,7 +94,7 @@ layers = [
     "heimdall.jobs",
     "heimdall.browser",
     "heimdall.adapters",
-    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai",
     "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",
@@ -103,6 +105,7 @@ name = "Adapters use only adapters.base, core and evidence types (02 §5, 04 §3
 type = "forbidden"
 source_modules = ["heimdall.adapters"]
 forbidden_modules = [
+    "heimdall.ai",
     "heimdall.api",
     "heimdall.workers",
     "heimdall.cli",

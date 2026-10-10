@@ -3,6 +3,7 @@ import { setupServer } from "msw/node"
 
 import type {
   AdapterOut,
+  AiStatus,
   CaseOut,
   EvidenceOut,
   JobOut,
@@ -22,6 +23,7 @@ export function makeCase(overrides: Partial<CaseOut> = {}): CaseOut {
     tags: ["media"],
     status: "open",
     noisy_actions: false,
+    llm_policy: "hosted",
     created_at: "2026-10-03T08:00:00Z",
     updated_at: "2026-10-03T08:30:00Z",
     ...overrides,
@@ -125,6 +127,25 @@ export const demoAdapter: AdapterOut = {
 
 export const notes: NoteOut[] = []
 
+export const aiStatus: AiStatus = {
+  hosted: {
+    configured: true,
+    api_key_set: true,
+    model: "claude-opus-5-5",
+    effort: "high",
+    route: "direct",
+    route_known: true,
+  },
+  local: {
+    configured: false,
+    url_set: false,
+    model: "llama3.1:8b",
+    embed_model: "nomic-embed-text",
+  },
+  policies: ["hosted", "local_only", "disabled"],
+  default_policy: "hosted",
+}
+
 /** Default handlers: a signed-in operator with one open case and nothing else. Tests override per case. */
 export const handlers = [
   http.get(api("/auth/me"), () => HttpResponse.json(me)),
@@ -142,6 +163,7 @@ export const handlers = [
     HttpResponse.json({ items: notes, next_cursor: null })
   ),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
+  http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
 ]
 
 export const server = setupServer(...handlers)

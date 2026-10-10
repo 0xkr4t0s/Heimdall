@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.audit.service import append as audit
-from heimdall.cases.models import CASE_STATUSES, Case, Note
+from heimdall.cases.models import CASE_STATUSES, LLM_POLICIES, Case, Note
 from heimdall.core.ids import new_id
 from heimdall.core.timeutil import utcnow
 
@@ -25,11 +25,27 @@ def _clean_tags(tags: list[str]) -> list[str]:
     return list(dict.fromkeys(t.strip().lower() for t in tags if t.strip()))
 
 
+def _check_llm_policy(policy: str) -> str:
+    if policy not in LLM_POLICIES:
+        raise CaseError(f"llm_policy must be one of {', '.join(LLM_POLICIES)}", status=422)
+    return policy
+
+
 async def create_case(
-    session: AsyncSession, *, title: str, description: str = "", tags: list[str] | None = None
+    session: AsyncSession,
+    *,
+    title: str,
+    description: str = "",
+    tags: list[str] | None = None,
+    llm_policy: str = "hosted",
 ) -> Case:
     case = Case(
-        id=new_id(), title=title.strip(), description=description, tags=_clean_tags(tags or []), status="open"
+        id=new_id(),
+        title=title.strip(),
+        description=description,
+        tags=_clean_tags(tags or []),
+        status="open",
+        llm_policy=_check_llm_policy(llm_policy),
     )
     session.add(case)
     await session.flush()
@@ -40,7 +56,7 @@ async def create_case(
         case_id=case.id,
         subject_type="case",
         subject_id=case.id,
-        details={"title": case.title, "tags": case.tags},
+        details={"title": case.title, "tags": case.tags, "llm_policy": case.llm_policy},
     )
     await session.refresh(case)
     return case
@@ -67,6 +83,8 @@ async def update_case(session: AsyncSession, case_id: str, changes: dict[str, An
         applied["tags"] = case.tags
     if "noisy_actions" in changes and changes["noisy_actions"] is not None:
         applied["noisy_actions"] = case.noisy_actions = bool(changes["noisy_actions"])
+    if "llm_policy" in changes and changes["llm_policy"] is not None:
+        applied["llm_policy"] = case.llm_policy = _check_llm_policy(str(changes["llm_policy"]))
     if "status" in changes and changes["status"] is not None:
         status = str(changes["status"])
         if status not in CASE_STATUSES:

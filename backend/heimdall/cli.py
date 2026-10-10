@@ -145,6 +145,46 @@ def verify(
     raise typer.Exit(code=1 if asyncio.run(go()) else 0)
 
 
+@app.command("ai-check")
+def ai_check(
+    policy: Annotated[str, typer.Option(help="hosted | local_only: which provider to try")] = "hosted",
+    embed: Annotated[bool, typer.Option(help="Also try the local embedding model")] = False,
+) -> None:
+    """Send a fixed test prompt (no case data) to an LLM provider and report the reply (ADR-0010)."""
+
+    async def go() -> int:
+        import time
+
+        from heimdall.ai import prompts
+        from heimdall.ai.policy import build_providers
+        from heimdall.core.config import get_settings
+        from heimdall.core.errors import AdapterError
+
+        providers = build_providers(get_settings())
+        try:
+            provider = providers.for_policy(policy)
+            started = time.monotonic()
+            out = await provider.complete(
+                prompts.render(prompts.load("ping"), word="heimdall"), max_tokens=2000
+            )
+            took = time.monotonic() - started
+            ok = "heimdall" in out.text.lower()
+            p = out.provenance
+            reply = out.text.strip()[:80]
+            typer.echo(f"{'ok  ' if ok else 'ODD '} {p.provider} {p.model} {p.prompt} {took:.1f}s: {reply}")
+            if embed:
+                vectors = await providers.embedder_for(policy).embed(["heimdall"])
+                typer.echo(f"ok   embeddings: {len(vectors[0])} dimensions")
+            return 0 if ok else 1
+        except AdapterError as exc:
+            typer.echo(f"FAIL {exc.error_class}: {exc.message}")
+            return 1
+        finally:
+            await providers.aclose()
+
+    raise typer.Exit(code=asyncio.run(go()))
+
+
 @app.command()
 def openapi() -> None:
     """Print the OpenAPI document (input for the frontend's `npm run gen:api`)."""

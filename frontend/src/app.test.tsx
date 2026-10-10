@@ -132,3 +132,12 @@ describe("themes (UI-005)", () => {
     expect(window.localStorage.getItem("heimdall:theme")).toBe("dark")
   })
 })
+
+describe("AI settings (AI-006)", () => {
+  it("shows which providers are configured, never a key", async () => {
+    await renderApp("/settings")
+    expect(await screen.findByText("Ready")).toBeInTheDocument()
+    expect(screen.getByText("Not set up")).toBeInTheDocument()
+    expect(screen.getByText(/claude-opus-5-5, high effort/)).toBeInTheDocument()
+  })
+})

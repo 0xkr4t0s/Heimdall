@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 
+import { LlmPolicyField } from "./llm-policy"
+
 const section = "flex flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
 
 export function CaseOverview({ caseId }: { caseId: string }) {
@@ -111,6 +113,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
             </Link>
           ))}
         </div>
+        {kase.data ? <LlmPolicyField kase={kase.data} /> : null}
         {kase.data ? (
           <p className="text-[13px] text-muted-foreground">
             Created <Time value={kase.data.created_at} />. Last change{" "}

@@ -19,6 +19,8 @@ open http://127.0.0.1:8080
 ```
 Then, in the UI under **Settings → Adapters**, check that the adapters you expect are enabled, and run **Canaries → Run all**.
 
+AI (optional, [ADR-0010](adr/0010-llm-provider-abstraction.md)): set `HEIMDALL_AI__ANTHROPIC_API_KEY` for the Claude API. For a local model, run Ollama where the containers can reach it, pull the chat and embedding models (`ollama pull llama3.1:8b`, `ollama pull nomic-embed-text`, or whatever `HEIMDALL_AI__OLLAMA_MODEL` / `HEIMDALL_AI__OLLAMA_EMBED_MODEL` name), and set `HEIMDALL_AI__OLLAMA_URL`. Then run `heimdall ai-check` (and `--policy local_only --embed`). Settings shows which providers are ready; each case picks its policy on its overview.
+
 Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex`; optionally the engine's start URL). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
 ## 3. Daily operation
@@ -94,7 +96,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -105,6 +107,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall migrate` | Apply DB migrations |
 | `heimdall create-operator` / `reset-totp` | Account management |
 | `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
+| `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider |
 | `heimdall egress check` | Test each egress route; show the exit country |
 | `heimdall profiles list\|add\|recycle` | Browser profiles |
 | `heimdall datasets refresh opensanctions` | Refresh the sanctions data |

@@ -322,3 +322,34 @@ async def test_evd003_capture_endpoint_and_noisy_toggle(api: Api, db: Database) 
 
     r = await api.post(f"/api/cases/{cid}/captures", json={"url": "http://redis:6379/"})
     assert r.status_code == 422  # internal hosts are refused before any request (06 §8)
+
+
+async def test_ai006_case_llm_policy(api: Api, db: Database) -> None:
+    """Each case picks which LLM may see its material (ADR-0010); hosted by default, changes audited."""
+    await signed_in(api)
+    case = (await api.post("/api/cases", json={"title": "Default policy"})).json()
+    assert case["llm_policy"] == "hosted"
+    sensitive = (await api.post("/api/cases", json={"title": "Sensitive", "llm_policy": "local_only"})).json()
+    assert sensitive["llm_policy"] == "local_only"
+
+    patched = await api.patch(f"/api/cases/{case['id']}", json={"llm_policy": "disabled"})
+    assert patched.status_code == 200 and patched.json()["llm_policy"] == "disabled"
+    assert (await api.patch(f"/api/cases/{case['id']}", json={"llm_policy": "default"})).status_code == 422
+    async with db.session() as s:
+        actions = (
+            await s.scalars(
+                select(AuditLog).where(AuditLog.case_id == case["id"], AuditLog.action == "case.update")
+            )
+        ).all()
+    assert any(a.details.get("llm_policy") == "disabled" for a in actions)
+
+
+async def test_ai006_status_reports_configuration_never_keys(api: Api, settings: Settings) -> None:
+    await signed_in(api)
+    r = await api.client.get("/api/ai/status")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["policies"] == ["hosted", "local_only", "disabled"] and body["default_policy"] == "hosted"
+    assert body["hosted"]["api_key_set"] is False and body["hosted"]["configured"] is False
+    assert body["hosted"]["model"] == settings.ai.model
+    assert body["local"]["configured"] is False

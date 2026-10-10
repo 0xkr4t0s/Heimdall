@@ -14,10 +14,17 @@ from heimdall.cases.service import CaseError
 router = APIRouter(tags=["cases"], dependencies=[RequireOperator])
 
 
+LlmPolicy = Literal["hosted", "local_only", "disabled"]
+LLM_POLICY_DOC = (
+    "Which LLM may see this case's material: hosted (Claude API), local_only (Ollama) or disabled"
+)
+
+
 class CaseIn(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     description: str = Field(default="", max_length=20000)
     tags: list[str] = Field(default_factory=list, max_length=50)
+    llm_policy: LlmPolicy = Field(default="hosted", description=LLM_POLICY_DOC)
 
 
 class CasePatch(BaseModel):
@@ -28,6 +35,7 @@ class CasePatch(BaseModel):
     noisy_actions: bool | None = Field(
         default=None, description="Allow actions visible to third parties, e.g. archive submissions (06 §4)"
     )
+    llm_policy: LlmPolicy | None = Field(default=None, description=LLM_POLICY_DOC)
 
 
 class CaseOut(BaseModel):
@@ -38,6 +46,7 @@ class CaseOut(BaseModel):
     tags: list[str]
     status: str
     noisy_actions: bool
+    llm_policy: LlmPolicy
     created_at: datetime
     updated_at: datetime
 
@@ -83,7 +92,9 @@ async def list_cases(s: DbSession, status: Literal["open", "archived"] | None = 
 @router.post("/cases", response_model=CaseOut, status_code=201)
 async def create_case(body: CaseIn, s: DbSession) -> CaseOut:
     return CaseOut.model_validate(
-        await service.create_case(s, title=body.title, description=body.description, tags=body.tags)
+        await service.create_case(
+            s, title=body.title, description=body.description, tags=body.tags, llm_policy=body.llm_policy
+        )
     )
 
 

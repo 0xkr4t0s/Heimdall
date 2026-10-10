@@ -24,7 +24,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 |---------------|---------|-----|
 | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Session auth with TOTP | NFR-002 |
 | `GET /api/health` | Liveness and dependency status | NFR-006 |
-| `GET/POST /api/cases` · `GET/PATCH/DELETE /api/cases/{case_id}` | Cases; `PATCH` also switches `noisy_actions` (06 §4) | CORE-001 |
+| `GET/POST /api/cases` · `GET/PATCH/DELETE /api/cases/{case_id}` | Cases; `PATCH` also switches `noisy_actions` (06 §4) and `llm_policy` (`hosted`, `local_only`, `disabled`; also settable on `POST`) | CORE-001, AI-006 |
 | `GET/POST /api/cases/{case_id}/notes` · `PATCH/DELETE /api/notes/{id}` | Notes | CORE-010 |
 | `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health | CORE-012 |
 | `PATCH /api/adapters/{name}` | Enable/disable, egress override | CORE-012 |
@@ -48,6 +48,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/entities/{id}/pivots` | Adapters applicable to this entity | GRAPH-007 |
 | `POST /api/entities/merge` · `POST /api/entities/{id}/split` · `POST /api/merges/{id}/undo` | Merging | GRAPH-004 |
 | `GET /api/cases/{case_id}/merge-suggestions` · `POST .../{id}/accept|reject` | Suggestions | GRAPH-003 |
+| `GET /api/ai/status` | Which LLM providers are configured: model, effort, route, whether a key is set (never its value) | AI-006 |
 | `GET /api/cases/{case_id}/ai/proposals` · `POST /api/ai/proposals/{id}/accept|reject` | AI proposals | AI-001 |
 | `POST /api/cases/{case_id}/ai/summary` | Case summary → job | AI-003 |
 | `GET /api/fusion/{job_id}` | Fused reverse-search results | MV-004/005 |

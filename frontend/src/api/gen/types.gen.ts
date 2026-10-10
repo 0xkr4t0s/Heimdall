@@ -124,6 +124,22 @@ export type AdapterPatch = {
 };
 
 /**
+ * AiStatus
+ */
+export type AiStatus = {
+    /**
+     * Default Policy
+     */
+    default_policy: string;
+    hosted: HostedProviderStatus;
+    local: LocalProviderStatus;
+    /**
+     * Policies
+     */
+    policies: Array<string>;
+};
+
+/**
  * Body_upload_evidence
  */
 export type BodyUploadEvidence = {
@@ -158,6 +174,12 @@ export type CaseIn = {
      */
     description?: string;
     /**
+     * Llm Policy
+     *
+     * Which LLM may see this case's material: hosted (Claude API), local_only (Ollama) or disabled
+     */
+    llm_policy?: 'hosted' | 'local_only' | 'disabled';
+    /**
      * Tags
      */
     tags?: Array<string>;
@@ -183,6 +205,10 @@ export type CaseOut = {
      * Id
      */
     id: string;
+    /**
+     * Llm Policy
+     */
+    llm_policy: 'hosted' | 'local_only' | 'disabled';
     /**
      * Noisy Actions
      */
@@ -227,6 +253,12 @@ export type CasePatch = {
      * Description
      */
     description?: string | null;
+    /**
+     * Llm Policy
+     *
+     * Which LLM may see this case's material: hosted (Claude API), local_only (Ollama) or disabled
+     */
+    llm_policy?: 'hosted' | 'local_only' | 'disabled' | null;
     /**
      * Noisy Actions
      *
@@ -386,6 +418,36 @@ export type Health = {
 };
 
 /**
+ * HostedProviderStatus
+ */
+export type HostedProviderStatus = {
+    /**
+     * Api Key Set
+     */
+    api_key_set: boolean;
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Effort
+     */
+    effort: string;
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Route
+     */
+    route: string;
+    /**
+     * Route Known
+     */
+    route_known: boolean;
+};
+
+/**
  * JobAccepted
  */
 export type JobAccepted = {
@@ -477,6 +539,28 @@ export type JobPage = {
      * Next Cursor
      */
     next_cursor: string | null;
+};
+
+/**
+ * LocalProviderStatus
+ */
+export type LocalProviderStatus = {
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Embed Model
+     */
+    embed_model: string;
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Url Set
+     */
+    url_set: boolean;
 };
 
 /**
@@ -768,6 +852,22 @@ export type UpdateAdapterResponses = {
 };
 
 export type UpdateAdapterResponse = UpdateAdapterResponses[keyof UpdateAdapterResponses];
+
+export type GetAiStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/status';
+};
+
+export type GetAiStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiStatus;
+};
+
+export type GetAiStatusResponse = GetAiStatusResponses[keyof GetAiStatusResponses];
 
 export type LoginData = {
     body: LoginIn;
