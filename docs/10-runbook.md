@@ -37,6 +37,8 @@ python scripts/run_canaries.py
 ```
 Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run the canaries (`cd backend && uv run pytest -m live --force-enable-socket heimdall/adapters/media_ingest`).
 
+The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
+
 ## 5. A broken adapter (canary red, or many failures)
 
 1. Open the adapter's latest failed run → check the error class:

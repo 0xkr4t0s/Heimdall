@@ -12,7 +12,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 | `download` | Video via yt-dlp, image fetched from a result | Original bytes plus the downloader's metadata JSON (as a separate item): yt-dlp's info JSON with its `cookies` fields removed (§2.7), or for a direct link a request descriptor like `api`'s |
 | `capture` | Page screenshot, rendered HTML, WARC, results-page screenshot of a search engine | Each format is its own item |
 | `api` | Raw JSON/XML response that a result came from | Raw body plus a request descriptor (URL, method, timestamp, status; **no secrets**) |
-| `derived` | Keyframes, crops (`media_crop`: lossless PNG, `transform.box` in the source's displayed pixels), thumbnails, OCR text, transcripts, forensic overlays, saved map tracks | Bytes plus `derived_from` and `transform` (tool, version, parameters) |
+| `derived` | Keyframes, crops (`media_crop`: lossless PNG, `transform.box` in the source's displayed pixels), thumbnails, OCR text, transcripts (`media_transcribe`: WebVTT, `transform` names the model and its SHA-256), forensic overlays, saved map tracks | Bytes plus `derived_from` and `transform` (tool, version, parameters) |
 
 ## 2. Capture rules
 

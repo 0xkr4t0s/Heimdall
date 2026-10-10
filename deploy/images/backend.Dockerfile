@@ -6,7 +6,8 @@
 #     docker build -f deploy/images/backend.Dockerfile --target browser .
 # Media tools: yt-dlp (with deno and curl_cffi) is a Python dependency pinned in uv.lock; ffmpeg comes
 # from Debian, held to its 5.1 series (security updates only), as are ExifTool (12.x) and Tesseract (5.3,
-# with English, Russian and Arabic data for MV-016) since M1.3.
+# with English, Russian and Arabic data for MV-016) since M1.3. faster-whisper is pinned in uv.lock and its
+# model is baked in below (M2.8, ADR-0018); runs never download one.
 
 FROM node:24.21.0-slim AS web
 WORKDIR /web
@@ -45,6 +46,15 @@ WORKDIR /app
 COPY --from=pydeps /app/.venv /app/.venv
 COPY backend/ ./
 RUN uv sync --frozen --no-dev
+# Whisper model for media_transcribe (AI-005). Another size: --build-arg WHISPER_MODEL=medium, plus
+# HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium at run time (10 §4).
+ARG WHISPER_MODEL=small
+ARG WHISPER_MODEL_REVISION=main
+RUN HF_HUB_DISABLE_TELEMETRY=1 /app/.venv/bin/python -c "import sys; from huggingface_hub import snapshot_download; \
+snapshot_download('Systran/faster-whisper-' + sys.argv[1], revision=sys.argv[2], local_dir='/models/whisper/' + sys.argv[1], \
+allow_patterns=['config.json', 'model.bin', 'tokenizer.json', 'vocabulary.*', 'preprocessor_config.json'])" \
+    "$WHISPER_MODEL" "$WHISPER_MODEL_REVISION" \
+ && rm -rf /models/whisper/*/.cache
 COPY --from=web /web/dist /app/web
 ENV PATH=/app/.venv/bin:$PATH \
     HEIMDALL_WEB_DIST=/app/web \

@@ -60,7 +60,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M2.5 | Cross-case matching | GRAPH-006 |
 | M2.6 | LLM provider abstraction (Claude + Ollama), versioned prompts, per-case policy | AI-006 |
 | M2.7 | Entity extraction with citations → proposals UI | AI-001/002 |
-| M2.8 ∥ | Transcription (local Whisper-family) | AI-005 |
+| M2.8 ∥ | Transcription: `media_transcribe` (faster-whisper `small` baked into the image, ffmpeg decode, VAD, optional translation to English, WebVTT as derived evidence; ADR-0018; search with M2.9) | AI-005 |
 | M2.9 ∥ | Global search (Postgres FTS over notes, OCR, transcripts, entities) | CORE-007 |
 | M2.10 | Case summary and pivot suggestions | AI-003/004 |
 | M2.11 | AI eval corpus plus harness | AI-007 |
