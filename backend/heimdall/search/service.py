@@ -35,6 +35,7 @@ _RESULT_STRINGS = (
 # Normalisation 32: rank / (rank + 1), so scores from different kinds sit in the same 0..1 range.
 _RANK = "ts_rank_cd({vec}, q.query, 32)"
 
+# Every source names its columns: UNION takes the names of whichever comes first.
 # The SQL below is built from constants only; the operator's words and IDs are always bound (:q, ...).
 
 _SOURCES: dict[Kind, str] = {
@@ -44,11 +45,13 @@ _SOURCES: dict[Kind, str] = {
         FROM core.note n, q
         WHERE n.search_tsv @@ q.query {{case_filter:n}}""",
     "evidence": f"""
-        SELECT 'evidence', e.sha256, e.case_id, e.captured_at, {_RANK.format(vec="e.text_extracted")}
+        SELECT 'evidence' AS kind, e.sha256 AS id, e.case_id, e.captured_at AS ts,
+            {_RANK.format(vec="e.text_extracted")} AS rank
         FROM evidence.item e, q
         WHERE e.text_extracted @@ q.query AND e.deleted_at IS NULL {{case_filter:e}}""",
     "result": f"""
-        SELECT 'result', r.id, j.case_id, r.created_at, {_RANK.format(vec="r.search_tsv")}
+        SELECT 'result' AS kind, r.id AS id, j.case_id, r.created_at AS ts,
+            {_RANK.format(vec="r.search_tsv")} AS rank
         FROM jobs.run_result r
         JOIN jobs.adapter_run ar ON ar.id = r.run_id
         JOIN jobs.job j ON j.id = ar.job_id, q

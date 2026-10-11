@@ -124,6 +124,8 @@ async def test_core007_finds_notes_ocr_transcripts_and_results(
     # Across cases unless filtered; by kind when asked.
     assert ("note", "A terminal in another case.") in await _search(db, "terminal")
     assert await _search(db, "terminal", case_id=case_id, kinds=["note"]) == [("note", "Berth 7")]
+    assert {k for k, _ in await _search(db, "terminal", case_id=case_id, kinds=["evidence"])} == {"evidence"}
+    assert {k for k, _ in await _search(db, "terminal", case_id=case_id, kinds=["result"])} == {"result"}
 
 
 async def test_core007_words_as_written_and_stemmed(db: Database, store: FilesystemBlobStore) -> None:
