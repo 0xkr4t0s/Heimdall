@@ -16,6 +16,20 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
+# Third-party dependencies are synced in their own stage because PyICU (needed by followthemoney's
+# normality, M2.1) has no wheels and builds against libicu; the compiler stays out of the final image.
+FROM python:3.12.15-slim-bookworm AS pydeps
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends build-essential pkg-config libicu-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /usr/local/bin/uv
+WORKDIR /app
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
 FROM python:3.12.15-slim-bookworm AS backend
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -23,14 +37,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libmagic1 tini 'ffmpeg=7:5.1.*' \
+ && apt-get install -y --no-install-recommends libmagic1 libicu72 tini 'ffmpeg=7:5.1.*' \
       'libimage-exiftool-perl=12.*' 'tesseract-ocr=5.3.*' tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /usr/local/bin/uv
 RUN useradd --create-home --uid 10001 heimdall
 WORKDIR /app
-COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+COPY --from=pydeps /app/.venv /app/.venv
 COPY backend/ ./
 RUN uv sync --frozen --no-dev
 # Whisper model for media_transcribe (AI-005). Another size: --build-arg WHISPER_MODEL=medium, plus

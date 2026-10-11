@@ -65,7 +65,9 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M2.10 | Case summary and pivot suggestions | AI-003/004 |
 | M2.11 | AI eval corpus plus harness | AI-007 |
 | M2.12 | Near-duplicate finder across evidence | MV-014 |
-| M2.13 | Retrofit M1: fused results and page captures promote to `HdWebResult`/`Page` entities | GRAPH-001 |
+| M2.13 | Retrofit M1: fused results and page captures promote to `HdWebResult`/`HyperText` entities | GRAPH-001 |
+
+**Status (2026-10-10), M2.1:** done. followthemoney 4.11 is pinned and loads with the `Hd*` schemata from `graph/schema/heimdall.yml` (`graph/model.py`); every 03 §3 normalisation rule is in `graph/normalize.py`; entity IDs and fingerprints are in `graph/identity.py`. FtM's `normality` needs PyICU, which builds from source, so CI and the image install `libicu-dev` (ADR-0005).
 
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 

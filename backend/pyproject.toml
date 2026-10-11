@@ -9,10 +9,13 @@ dependencies = [
     "arq>=0.28",
     "asyncpg>=0.31",
     "fastapi>=0.142",
+    "followthemoney>=4.11,<4.12",
     "httpx[socks]>=0.28",
     "numpy>=2",
+    "phonenumbers>=9",
     "pillow>=11",
     "playwright==1.63.0",
+    "publicsuffixlist>=1.0",
     "pydantic>=2.13",
     "pydantic-settings>=2.15",
     "pyotp>=2.10",
@@ -76,8 +79,8 @@ ignore = [
 include = ["heimdall", "tests"]
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
-# 08-test-plan §1: strict on core, evidence (graph and fusion join when they exist).
-strict = ["heimdall/core", "heimdall/evidence"]
+# 08-test-plan §1: strict on core, evidence, graph (fusion joins once it is strict-clean).
+strict = ["heimdall/core", "heimdall/evidence", "heimdall/graph"]
 reportMissingTypeStubs = false
 
 [tool.importlinter]
