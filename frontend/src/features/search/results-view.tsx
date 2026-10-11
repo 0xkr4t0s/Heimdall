@@ -8,11 +8,12 @@ import { errorMessage } from "@/api/errors"
 import {
   cancelJobMutation,
   createCaptureMutation,
+  getFusionOptions,
   getJobQueryKey,
   listAdaptersOptions,
   listJobsQueryKey,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { JobOut, RunOut } from "@/api/gen/types.gen"
+import type { FusedGroup, JobOut, RunOut } from "@/api/gen/types.gen"
 import { Segmented } from "@/components/segmented"
 import { StatusBadge, type Status } from "@/components/status-badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -20,25 +21,36 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { TERMINAL_JOB, type LiveRun } from "@/features/jobs/job-events"
 import { useJobEvents } from "@/features/jobs/use-job-events"
 import { useDensity } from "@/hooks/use-density"
+import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import {
   CAPTURE,
   MATCH_LABEL,
+  cachedThumbs,
   domainOf,
+  engineAdapter,
   evidenceUrl,
+  filterGroups,
   frameLabel,
   frameOfRun,
   hitsOf,
+  scoreParts,
   searchedEngines,
   searchedFrames,
+  thumbUrl,
+  type Frame,
   type HitRow,
 } from "./model"
 import { useFrames } from "./use-frames"
 import { useJobResults } from "./use-job-results"
 
+type View = "fused" | "engines"
+
 /**
  * MV-001/006: one search job, every frame by every engine. Each engine's run shows its own state,
- * and its results appear as soon as it has them. Each result can be captured (MV-009).
+ * and its results appear as soon as it has them. Fused, they are one ranked set grouped by page and
+ * by picture, with the score's parts (MV-004/005); "By engine" lists each engine's own results.
+ * Each result can be captured (MV-009).
  */
 export function ResultsView({ job }: { job: JobOut }) {
   const caseId = job.case_id
@@ -46,6 +58,7 @@ export function ResultsView({ job }: { job: JobOut }) {
   const active = !TERMINAL_JOB.has(job.status)
   const live = useJobEvents(job.id, caseId, active)
   const results = useJobResults(job.id, live)
+  const fusion = useQuery(getFusionOptions({ path: { job_id: job.id } }))
   const adapters = useQuery(listAdaptersOptions())
   const titleOf = (name: string) =>
     adapters.data?.find((a) => a.name === name)?.title ?? name
@@ -54,10 +67,19 @@ export function ResultsView({ job }: { job: JobOut }) {
   const frames = useFrames(caseId, searchedFrames(job))
   const engines = searchedEngines(job)
   const hits = hitsOf(results.data ?? [], job.runs)
+  const groups = fusion.data?.groups ?? []
+  const thumbs = cachedThumbs(results.data ?? [], groups)
+  const [view, setView] = React.useState<View>("fused")
   const [engine, setEngine] = React.useState<string>("all")
   const [frame, setFrame] = React.useState<string | null>(null)
   const [density, setDensity] = useDensity("reverse-search")
   const status = (live.status ?? job.status) as Status
+  const fused = view === "fused"
+  const shownGroups = filterGroups(
+    groups,
+    engine === "all" ? null : engine,
+    frame
+  )
 
   const shown = hits
     .filter((h) => engine === "all" || h.adapter === engine)
@@ -170,18 +192,38 @@ export function ResultsView({ job }: { job: JobOut }) {
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-base font-semibold">Results</h2>
           <Segmented
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "fused", label: "Fused" },
+              { value: "engines", label: "By engine" },
+            ]}
+          />
+          <Segmented
             label="Engine"
             value={engine}
             onChange={setEngine}
             options={[
-              { value: "all", label: "All engines", count: hits.length },
+              {
+                value: "all",
+                label: "All engines",
+                count: fused ? groups.length : hits.length,
+              },
               ...engines.map((name) => ({
                 value: name,
                 label: titleOf(name),
-                count: hits.filter((h) => h.adapter === name).length,
+                count: fused
+                  ? filterGroups(groups, name, null).length
+                  : hits.filter((h) => h.adapter === name).length,
               })),
             ]}
           />
+          {fused && fusion.data?.thumbnails_pending ? (
+            <span className="text-[13px] text-muted-foreground">
+              Fetching thumbnails
+            </span>
+          ) : null}
           <div className="flex-1" />
           <Segmented
             label="Density"
@@ -193,7 +235,53 @@ export function ResultsView({ job }: { job: JobOut }) {
             ]}
           />
         </div>
-        {results.isPending ? (
+        {fused ? (
+          fusion.isPending ? (
+            <Skeleton className="h-40 w-full" />
+          ) : shownGroups.length === 0 ? (
+            <p className="rounded-xl border bg-card px-5 py-6 text-muted-foreground">
+              {TERMINAL_JOB.has(status)
+                ? "No engine found this image."
+                : "Results appear here as each engine finishes."}
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border bg-card">
+              <table className="w-full min-w-[820px] text-left">
+                <thead className="border-b text-[13px] text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-2.5 font-normal">Page</th>
+                    <th className="px-3 py-2.5 font-normal">Engines</th>
+                    <th className="px-3 py-2.5 font-normal">Frames</th>
+                    <th className="px-3 py-2.5 font-normal">Earliest</th>
+                    <th className="px-3 py-2.5 text-right font-normal">
+                      Score
+                    </th>
+                    <th className="px-3 py-2.5 font-normal">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shownGroups.map((group) => (
+                    <GroupRowView
+                      key={group.key}
+                      group={group}
+                      dense={density === "console"}
+                      engines={group.engines.map((e) =>
+                        density === "console"
+                          ? engineAdapter(e)
+                          : titleOf(engineAdapter(e))
+                      )}
+                      frames={frames}
+                      caseId={caseId}
+                      canCapture={Boolean(capture)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : results.isPending ? (
           <Skeleton className="h-40 w-full" />
         ) : shown.length === 0 ? (
           <p className="rounded-xl border bg-card px-5 py-6 text-muted-foreground">
@@ -232,6 +320,11 @@ export function ResultsView({ job }: { job: JobOut }) {
                     )}
                     caseId={caseId}
                     canCapture={Boolean(capture)}
+                    thumb={
+                      hit.thumb_url && thumbs.has(hit.thumb_url)
+                        ? hit.thumb_url
+                        : null
+                    }
                   />
                 ))}
               </tbody>
@@ -304,6 +397,7 @@ function HitRowView({
   frame,
   caseId,
   canCapture,
+  thumb,
 }: {
   hit: HitRow
   dense: boolean
@@ -311,20 +405,8 @@ function HitRowView({
   frame: string
   caseId: string
   canCapture: boolean
+  thumb: string | null
 }) {
-  const queryClient = useQueryClient()
-  const capture = useMutation({
-    ...createCaptureMutation(),
-    onSuccess: () => {
-      toast.success("Capturing the page", {
-        description: domainOf(hit.page_url),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
-      })
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  })
   const title = hit.page_title || hit.site_name || domainOf(hit.page_url)
   const cell = dense ? "py-1.5" : "py-3"
 
@@ -332,28 +414,9 @@ function HitRowView({
     <tr className="border-b last:border-b-0">
       <td className={cn("px-5", cell)}>
         <div className="flex items-center gap-3">
-          {dense ? null : (
-            // Third-party thumbnails are never hot-linked (06 §3); the proxy arrives with fusion (M1.9).
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-14 shrink-0 items-center justify-center rounded bg-secondary text-muted-foreground"
-            >
-              <ImageIcon className="size-4" />
-            </span>
-          )}
+          {dense ? null : <Thumb caseId={caseId} url={thumb} />}
           <div className="flex min-w-0 flex-col">
-            <a
-              href={hit.page_url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="flex items-center gap-1 font-medium text-accent-foreground hover:underline"
-            >
-              <span className="truncate">{title}</span>
-              <ExternalLinkIcon
-                className="size-3.5 shrink-0"
-                aria-hidden="true"
-              />
-            </a>
+            <PageLink url={hit.page_url} title={title} />
             <span className="truncate text-[13px] text-muted-foreground">
               {domainOf(hit.page_url)}
               {hit.match_type !== "unknown"
@@ -379,21 +442,176 @@ function HitRowView({
       <td className={cn("px-3 text-right tabular-nums", cell)}>{hit.rank}</td>
       <td className={cn("px-3 text-right", cell)}>
         {canCapture ? (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={capture.isPending || capture.isSuccess}
-            onClick={() =>
-              capture.mutate({
-                path: { case_id: caseId },
-                body: { url: hit.page_url },
-              })
-            }
-          >
-            {capture.isSuccess ? "Capturing" : "Capture page"}
-          </Button>
+          <CaptureButton caseId={caseId} url={hit.page_url} />
         ) : null}
       </td>
     </tr>
+  )
+}
+
+/** One fused result: a page (or pages showing the same picture) with what found it and its score. */
+function GroupRowView({
+  group,
+  dense,
+  engines,
+  frames,
+  caseId,
+  canCapture,
+}: {
+  group: FusedGroup
+  dense: boolean
+  engines: string[]
+  frames: Frame[]
+  caseId: string
+  canCapture: boolean
+}) {
+  const title = group.page_title || group.site_name || domainOf(group.page_url)
+  const cell = dense ? "py-1.5" : "py-3"
+  const others = group.urls.length - 1
+  const hints = Object.values(group.hints ?? {}).flat()
+  const parts = scoreParts(group.score)
+
+  return (
+    <tr className="border-b last:border-b-0">
+      <td className={cn("px-5", cell)}>
+        <div className="flex items-center gap-3">
+          {dense ? null : (
+            <Thumb
+              caseId={caseId}
+              url={group.thumb_sha256 ? (group.thumb_url ?? null) : null}
+            />
+          )}
+          <div className="flex min-w-0 flex-col">
+            <PageLink url={group.page_url} title={title} />
+            <span className="truncate text-[13px] text-muted-foreground">
+              {group.domain ?? domainOf(group.page_url)}
+              {group.match_types.includes("exact")
+                ? ` · ${MATCH_LABEL.exact}`
+                : ""}
+              {group.width && group.height
+                ? ` · ${group.width}×${group.height}`
+                : ""}
+              {others > 0
+                ? ` · ${others === 1 ? "1 more page" : `${others} more pages`} with this picture`
+                : ""}
+            </span>
+            {hints.length > 0 && !dense ? (
+              <span className="line-clamp-1 text-[13px] text-text-secondary">
+                {hints.join(" · ")}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </td>
+      <td
+        className={cn(
+          "px-3 text-text-secondary",
+          cell,
+          dense && "font-mono text-xs"
+        )}
+      >
+        {engines.join(", ")}
+      </td>
+      <td className={cn("px-3 font-mono text-xs text-text-secondary", cell)}>
+        {group.frames
+          .map((sha) =>
+            frameLabel(
+              frames.find((f) => f.sha256 === sha) ?? { sha256: sha },
+              frames
+            )
+          )
+          .join(", ")}
+      </td>
+      <td
+        className={cn(
+          "px-3 text-[13px] whitespace-nowrap text-text-secondary",
+          cell
+        )}
+      >
+        {group.earliest ? formatDate(group.earliest) : "—"}
+      </td>
+      <td className={cn("px-3 text-right", cell)}>
+        <div className="flex flex-col items-end">
+          <span
+            className="font-semibold tabular-nums"
+            aria-label={`Score ${group.score.total}: ${parts.join(", ")}`}
+          >
+            {group.score.total}
+          </span>
+          <span className="text-[12px] whitespace-nowrap text-muted-foreground">
+            {parts.join(" + ")}
+          </span>
+        </div>
+      </td>
+      <td className={cn("px-3 text-right", cell)}>
+        {canCapture ? (
+          <CaptureButton caseId={caseId} url={group.page_url} />
+        ) : null}
+      </td>
+    </tr>
+  )
+}
+
+function PageLink({ url, title }: { url: string; title: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="flex items-center gap-1 font-medium text-accent-foreground hover:underline"
+    >
+      <span className="truncate">{title}</span>
+      <ExternalLinkIcon className="size-3.5 shrink-0" aria-hidden="true" />
+    </a>
+  )
+}
+
+/** The case's copy of a result thumbnail (GET /api/thumbs); never the engine's own URL (06 §5). */
+function Thumb({ caseId, url }: { caseId: string; url: string | null }) {
+  const [failed, setFailed] = React.useState<string | null>(null)
+  if (url && failed !== url) {
+    return (
+      <img
+        src={thumbUrl(caseId, url)}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed(url)}
+        className="h-10 w-14 shrink-0 rounded bg-media object-cover"
+      />
+    )
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-10 w-14 shrink-0 items-center justify-center rounded bg-secondary text-muted-foreground"
+    >
+      <ImageIcon className="size-4" />
+    </span>
+  )
+}
+
+function CaptureButton({ caseId, url }: { caseId: string; url: string }) {
+  const queryClient = useQueryClient()
+  const capture = useMutation({
+    ...createCaptureMutation(),
+    onSuccess: () => {
+      toast.success("Capturing the page", { description: domainOf(url) })
+      void queryClient.invalidateQueries({
+        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
+      })
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  })
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={capture.isPending || capture.isSuccess}
+      onClick={() =>
+        capture.mutate({ path: { case_id: caseId }, body: { url } })
+      }
+    >
+      {capture.isSuccess ? "Capturing" : "Capture page"}
+    </Button>
   )
 }

@@ -97,7 +97,7 @@ heimdall/
 │   │   ├── browser/           # browser runtime: leased profiles, Chromium sessions, recycling (ADR-0012)
 │   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
 │   │   ├── graph/             # FtM schema ext, statements, edges, queries (M2.2); entity resolution (M2.3)
-│   │   ├── fusion/            # cross-engine result fusion (MV-004/005); hits.py: the shared RevImgHit
+│   │   ├── fusion/            # cross-engine result fusion (MV-004/005): hits.py the shared RevImgHit, fuse.py grouping and score
 │   │   ├── search/            # global search over notes, evidence text, job results (CORE-007, ADR-0019)
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
 │   │   ├── ai/                # LLM providers, prompts (versioned), extraction, eval
@@ -145,7 +145,7 @@ heimdall/
 3. The worker picks up a run, acquires a rate-limit token for the source, resolves the egress route, and calls `adapter.run(ctx, input)`.
 4. The adapter streams **events** (`progress`, `result`, `evidence`, `entity`, `needs_human`, `log`) through `ctx`. Events are persisted and published on Redis channel `job:{id}`.
 5. The API relays events to the UI over SSE (`GET /api/jobs/{id}/events`).
-6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run (fusion, entity resolution).
+6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run (entity resolution). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
 
 ### 6.2 Reverse video search (MV-001)
 

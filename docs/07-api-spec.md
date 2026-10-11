@@ -52,8 +52,8 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/ai/status` | Which LLM providers are configured: model, effort, route, whether a key is set (never its value) | AI-006 |
 | `GET /api/cases/{case_id}/ai/proposals` · `POST /api/ai/proposals/{id}/accept|reject` | AI proposals | AI-001 |
 | `POST /api/cases/{case_id}/ai/summary` | Case summary → job | AI-003 |
-| `GET /api/fusion/{job_id}` | Fused reverse-search results | MV-004/005 |
-| `GET /api/thumbs?url=` | Thumbnail proxy (cached, egress-routed) | 06 §5 |
+| `GET /api/fusion/{job_id}` | Fused reverse-search results: groups with score breakdowns (04 §5.5), the weights, and whether thumbnail runs are still pending. Computed on each call | MV-004/005 |
+| `GET /api/thumbs?case_id=&url=` | Thumbnail proxy: the case's copy of a result thumbnail, fetched by `media_thumbs` through the egress route; 404 until fetched. The API makes no outbound request ([ADR-0021](adr/0021-result-thumbnails-fetched-by-an-adapter.md)) | 06 §5 |
 | `GET/POST /api/aois` · `GET/POST /api/watches` | AOIs and watches | GEO-001/002 |
 | `GET /api/geo/tracks?kind=&id=&from=&to=` · `GET /api/geo/positions?bbox=&at=` | Track queries | GEO-003 |
 | `GET /api/geo/imagery/search?aoi=&from=&to=&max_cloud=` | STAC search | GEO-004 |
@@ -77,7 +77,7 @@ A recipe is a named, server-defined job template that wires several adapters and
 
 Recipes with an operator step (like frame selection) pause in a `waiting_for_input` sub-state that's reported over SSE.
 
-Until server-side recipes exist, the UI runs `reverse_video_search` and `reverse_image_search` as plain jobs tagged with the recipe name: a `media_keyframes` job (the operator picks and crops frames in its job view; crops are `media_crop` jobs), then one search job of every chosen frame on every engine that is on, through `each`. Fusion (M1.9) reads that one search job.
+Until server-side recipes exist, the UI runs `reverse_video_search` and `reverse_image_search` as plain jobs tagged with the recipe name: a `media_keyframes` job (the operator picks and crops frames in its job view; crops are `media_crop` jobs), then one search job of every chosen frame on every engine that is on, through `each`. The job runner adds `media_thumbs` runs to that job as engines finish, and fusion (M1.9) reads it.
 
 ## 4. SSE event format
 

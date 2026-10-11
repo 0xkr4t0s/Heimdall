@@ -535,6 +535,156 @@ export type EvidencePage = {
 };
 
 /**
+ * FusedGroup
+ */
+export type FusedGroup = {
+    /**
+     * Best Rank
+     */
+    best_rank: number;
+    /**
+     * Canonical Url
+     */
+    canonical_url: string;
+    /**
+     * Domain
+     */
+    domain?: string | null;
+    /**
+     * Earliest
+     */
+    earliest?: string | null;
+    /**
+     * Engines
+     */
+    engines: Array<string>;
+    /**
+     * Frames
+     */
+    frames: Array<string>;
+    /**
+     * Height
+     */
+    height?: number | null;
+    /**
+     * Hints
+     */
+    hints?: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Hits
+     */
+    hits: Array<GroupHit>;
+    /**
+     * Image Url
+     */
+    image_url?: string | null;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Match Types
+     */
+    match_types: Array<string>;
+    /**
+     * Page Title
+     */
+    page_title?: string | null;
+    /**
+     * Page Url
+     */
+    page_url: string;
+    score: ScoreBreakdown;
+    /**
+     * Site Name
+     */
+    site_name?: string | null;
+    /**
+     * Thumb Phash
+     */
+    thumb_phash?: string | null;
+    /**
+     * Thumb Sha256
+     */
+    thumb_sha256?: string | null;
+    /**
+     * Thumb Url
+     */
+    thumb_url?: string | null;
+    /**
+     * Urls
+     */
+    urls: Array<string>;
+    /**
+     * Width
+     */
+    width?: number | null;
+};
+
+/**
+ * FusionOut
+ */
+export type FusionOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Groups
+     */
+    groups: Array<FusedGroup>;
+    /**
+     * Hits
+     */
+    hits: number;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Job Status
+     */
+    job_status: string;
+    /**
+     * Thumbnails Pending
+     */
+    thumbnails_pending: boolean;
+    weights: FusionSettings;
+};
+
+/**
+ * FusionSettings
+ *
+ * Reverse-search fusion (MV-004/005, 04 §5.5): the score is
+ * `engine_weight·engines + frame_weight·frames + exact_match_bonus`. Changing a default changes the
+ * golden set (tests/unit/fusion_golden.json, 08 §3).
+ */
+export type FusionSettings = {
+    /**
+     * Engine Weight
+     */
+    engine_weight?: number;
+    /**
+     * Exact Match Bonus
+     */
+    exact_match_bonus?: number;
+    /**
+     * Frame Weight
+     */
+    frame_weight?: number;
+    /**
+     * Phash Max Distance
+     */
+    phash_max_distance?: number;
+};
+
+/**
  * GraphEdge
  */
 export type GraphEdge = {
@@ -622,6 +772,36 @@ export type GraphOut = {
      * Truncated
      */
     truncated: boolean;
+};
+
+/**
+ * GroupHit
+ */
+export type GroupHit = {
+    /**
+     * Engine
+     */
+    engine: string;
+    /**
+     * First Seen
+     */
+    first_seen?: string | null;
+    /**
+     * Frame Sha256
+     */
+    frame_sha256: string;
+    /**
+     * Match Type
+     */
+    match_type: string;
+    /**
+     * Page Url
+     */
+    page_url: string;
+    /**
+     * Rank
+     */
+    rank: number;
 };
 
 /**
@@ -1074,6 +1254,40 @@ export type RunOut = {
      * Tool Version
      */
     tool_version: string | null;
+};
+
+/**
+ * ScoreBreakdown
+ */
+export type ScoreBreakdown = {
+    /**
+     * Engine Points
+     */
+    engine_points: number;
+    /**
+     * Engines
+     */
+    engines: number;
+    /**
+     * Exact
+     */
+    exact: boolean;
+    /**
+     * Exact Points
+     */
+    exact_points: number;
+    /**
+     * Frame Points
+     */
+    frame_points: number;
+    /**
+     * Frames
+     */
+    frames: number;
+    /**
+     * Total
+     */
+    total: number;
 };
 
 /**
@@ -2147,6 +2361,36 @@ export type VerifyEvidenceResponses = {
 
 export type VerifyEvidenceResponse = VerifyEvidenceResponses[keyof VerifyEvidenceResponses];
 
+export type GetFusionData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/fusion/{job_id}';
+};
+
+export type GetFusionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetFusionError = GetFusionErrors[keyof GetFusionErrors];
+
+export type GetFusionResponses = {
+    /**
+     * Successful Response
+     */
+    200: FusionOut;
+};
+
+export type GetFusionResponse = GetFusionResponses[keyof GetFusionResponses];
+
 export type HealthData = {
     body?: never;
     path?: never;
@@ -2433,3 +2677,39 @@ export type SearchResponses = {
 };
 
 export type SearchResponse = SearchResponses[keyof SearchResponses];
+
+export type GetThumbData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Case Id
+         *
+         * The case whose search listed the thumbnail
+         */
+        case_id: string;
+        /**
+         * Url
+         *
+         * The thumbnail URL as the engine listed it
+         */
+        url: string;
+    };
+    url: '/api/thumbs';
+};
+
+export type GetThumbErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetThumbError = GetThumbErrors[keyof GetThumbErrors];
+
+export type GetThumbResponses = {
+    /**
+     * The thumbnail's bytes
+     */
+    200: unknown;
+};

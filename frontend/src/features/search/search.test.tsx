@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest"
 
 import type {
   AdapterOut,
+  FusedGroup,
+  FusionOut,
   JobIn,
   JobOut,
   ResultOut,
@@ -77,6 +79,61 @@ const keyframesJob: JobOut = makeJob({
 
 type Posted = { body: JobIn }
 
+/** What GET /api/fusion returns for a job without thumbnails: one group per page, best rank first. */
+function fusionOf(job: JobOut, results: ResultOut[]): FusionOut {
+  const adapterOf = new Map(job.runs.map((r) => [r.id, r.adapter]))
+  const groups: FusedGroup[] = results
+    .filter((r) => r.kind === "RevImgHit")
+    .map((r) => {
+      const h = r.payload as {
+        frame_sha256: string
+        rank: number
+        page_url: string
+        page_title?: string
+        match_type: string
+      }
+      const engine = (adapterOf.get(r.run_id) ?? "").replace("revimg_", "")
+      const exact = h.match_type === "exact"
+      return {
+        key: h.page_url,
+        canonical_url: h.page_url,
+        page_url: h.page_url,
+        page_title: h.page_title,
+        engines: [engine],
+        frames: [h.frame_sha256],
+        match_types: [h.match_type],
+        best_rank: h.rank,
+        urls: [h.page_url],
+        hits: [{ ...h, engine }],
+        score: {
+          engines: 1,
+          frames: 1,
+          exact,
+          engine_points: 2,
+          frame_points: 1,
+          exact_points: exact ? 2 : 0,
+          total: exact ? 5 : 3,
+        },
+      }
+    })
+    .sort((a, b) => a.best_rank - b.best_rank)
+  return {
+    job_id: job.id,
+    case_id: CASE,
+    job_status: job.status,
+    hits: groups.length,
+    thumbnails_pending: false,
+    weights: {
+      engine_weight: 2,
+      frame_weight: 1,
+      exact_match_bonus: 2,
+      phash_max_distance: 6,
+    },
+    groups,
+    computed_at: "2026-10-10T00:00:00Z",
+  }
+}
+
 /** Serves jobs by id and records every job the page starts. */
 function serveJobs(
   jobs: JobOut[],
@@ -100,6 +157,15 @@ function serveJobs(
     http.get(api("/jobs/:id/results"), ({ params }) =>
       HttpResponse.json(results[String(params.id)] ?? [])
     ),
+    http.get(api("/fusion/:id"), ({ params }) => {
+      const job = jobs.find((j) => j.id === params.id)
+      return job
+        ? HttpResponse.json(fusionOf(job, results[job.id] ?? []))
+        : HttpResponse.json(
+            { title: "Not found", status: 404 },
+            { status: 404 }
+          )
+    }),
     http.get(api("/evidence/:sha"), ({ params }) => {
       const sha = String(params.sha)
       if (sha === CROP)
@@ -470,6 +536,123 @@ describe("search results (MV-001/003/009)", () => {
     expect(
       await within(row).findByRole("button", { name: "Capturing" })
     ).toBeDisabled()
+  })
+
+  it("shows fused results with the score's parts, merged pages and proxied thumbnails (MV-004/005)", async () => {
+    const thumb = "https://avatars.example-cdn.net/i?id=7"
+    const group: FusedGroup = {
+      key: "https://news.example/fire",
+      canonical_url: "https://news.example/fire",
+      page_url: "https://news.example/fire",
+      page_title: "Grain terminal fire",
+      domain: "news.example",
+      thumb_url: thumb,
+      thumb_sha256: "9".repeat(64),
+      engines: ["google_lens", "yandex"],
+      frames: [F1, F3],
+      match_types: ["exact", "unknown"],
+      earliest: "2019-05-01T00:00:00Z",
+      best_rank: 1,
+      urls: ["https://news.example/fire", "https://mirror.example/copy"],
+      hits: [
+        {
+          engine: "yandex",
+          frame_sha256: F1,
+          rank: 1,
+          page_url: "https://news.example/fire",
+          match_type: "unknown",
+        },
+        {
+          engine: "google_lens",
+          frame_sha256: F3,
+          rank: 2,
+          page_url: "https://mirror.example/copy",
+          match_type: "exact",
+        },
+      ],
+      hints: { yandex: ["Fire at the grain terminal"] },
+      score: {
+        engines: 2,
+        frames: 2,
+        exact: true,
+        engine_points: 4,
+        frame_points: 2,
+        exact_points: 2,
+        total: 8,
+      },
+    }
+    const results = {
+      [search.id]: [
+        hit(
+          "h1",
+          "01K6RUNY1",
+          F1,
+          1,
+          "https://news.example/fire",
+          "Grain terminal fire"
+        ),
+      ],
+    }
+    serveJobs([{ ...search, status: "succeeded" }], results, [])
+    server.use(
+      http.get(api("/fusion/:id"), () =>
+        HttpResponse.json({
+          ...fusionOf(search, []),
+          hits: 2,
+          thumbnails_pending: true,
+          groups: [group],
+        })
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/jobs/${search.id}`)
+
+    const link = await screen.findByRole("link", {
+      name: "Grain terminal fire",
+    })
+    const row = link.closest("tr") as HTMLElement
+    expect(
+      within(row).getByText(/1 more page with this picture/)
+    ).toBeInTheDocument()
+    expect(
+      within(row).getByText("Fire at the grain terminal")
+    ).toBeInTheDocument()
+    expect(
+      within(row).getByText("Google Lens, Yandex Images")
+    ).toBeInTheDocument()
+    expect(within(row).getByText("0:00.0, 0:30.0")).toBeInTheDocument()
+    expect(within(row).getByText("1 May 2019")).toBeInTheDocument()
+    expect(
+      within(row).getByLabelText(
+        "Score 8: 4 for 2 engines, 2 for 2 frames, 2 exact match"
+      )
+    ).toHaveTextContent("8")
+    expect(
+      within(row).getByText("4 for 2 engines + 2 for 2 frames + 2 exact match")
+    ).toBeInTheDocument()
+    const img = row.querySelector("img") as HTMLImageElement
+    expect(img.getAttribute("src")).toBe(
+      `/api/thumbs?case_id=${CASE}&url=${encodeURIComponent(thumb)}`
+    )
+    expect(screen.getByText("Fetching thumbnails")).toBeInTheDocument()
+
+    // The frame filter keeps groups that include the frame.
+    const grid = screen.getByRole("region", { name: "Engines and frames" })
+    await user.click(within(grid).getByRole("button", { name: /0:30.0/ }))
+    expect(
+      screen.getByRole("link", { name: "Grain terminal fire" })
+    ).toBeInTheDocument()
+
+    await user.click(within(grid).getByRole("button", { name: /0:30.0/ }))
+
+    // By engine: each engine's own results with their rank.
+    await user.click(screen.getByRole("button", { name: "By engine" }))
+    expect(
+      screen.getByRole("columnheader", { name: "Rank" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("columnheader", { name: "Score" })
+    ).not.toBeInTheDocument()
   })
 
   it("offers no capture action while page capture is not installed", async () => {
