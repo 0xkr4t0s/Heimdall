@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest"
 
-import type { ResultOut } from "@/api/gen/types.gen"
+import type { FusedGroup, ResultOut } from "@/api/gen/types.gen"
 import { retryBody } from "@/features/jobs/jobs-page"
 import { makeJob } from "@/test/msw"
 import {
+  cachedThumbs,
+  filterGroups,
   frameLabel,
   hitsOf,
   keyframesOf,
   maxFrames,
+  scoreParts,
   searchedEngines,
   searchedFrames,
   shaList,
+  thumbUrl,
   timecode,
 } from "./model"
 
@@ -146,5 +150,80 @@ describe("reverse search model (MV-001)", () => {
       input: { message: "hello" },
       recipe: null,
     })
+  })
+})
+
+describe("fused results (MV-004/005)", () => {
+  const score = {
+    engines: 2,
+    frames: 1,
+    exact: false,
+    engine_points: 4,
+    frame_points: 1,
+    exact_points: 0,
+    total: 5,
+  }
+  const group = (
+    key: string,
+    engines: string[],
+    frames: string[],
+    thumb?: string
+  ): FusedGroup => ({
+    key,
+    canonical_url: key,
+    page_url: key,
+    engines,
+    frames,
+    match_types: ["unknown"],
+    best_rank: 1,
+    urls: [key],
+    hits: engines.map((engine) => ({
+      engine,
+      frame_sha256: frames[0],
+      rank: 1,
+      page_url: key,
+      match_type: "unknown",
+    })),
+    score,
+    thumb_url: thumb,
+    thumb_sha256: thumb ? "9".repeat(64) : null,
+  })
+
+  it("spells out the score's parts", () => {
+    expect(scoreParts(score)).toEqual(["4 for 2 engines", "1 for 1 frame"])
+    expect(
+      scoreParts({ ...score, exact: true, exact_points: 2.5, total: 7.5 })
+    ).toEqual(["4 for 2 engines", "1 for 1 frame", "2.5 exact match"])
+  })
+
+  it("filters groups by engine adapter and by frame", () => {
+    const groups = [
+      group("https://a.example/", ["yandex"], [A]),
+      group("https://b.example/", ["google_lens", "yandex"], [B]),
+    ]
+    expect(filterGroups(groups, null, null)).toHaveLength(2)
+    expect(
+      filterGroups(groups, "revimg_google_lens", null).map((g) => g.key)
+    ).toEqual(["https://b.example/"])
+    expect(filterGroups(groups, "revimg_yandex", A).map((g) => g.key)).toEqual([
+      "https://a.example/",
+    ])
+  })
+
+  it("knows which thumbnails the case holds and proxies them through the API", () => {
+    const cached = cachedThumbs(
+      [result("Thumbnail", { url: "https://cdn.example/1", sha256: A })],
+      [
+        group("https://a.example/", ["yandex"], [A], "https://cdn.example/2"),
+        group("https://b.example/", ["yandex"], [A]),
+      ]
+    )
+    expect([...cached].sort()).toEqual([
+      "https://cdn.example/1",
+      "https://cdn.example/2",
+    ])
+    expect(thumbUrl("C1", "https://cdn.example/i?id=1&n=13")).toBe(
+      "/api/thumbs?case_id=C1&url=https%3A%2F%2Fcdn.example%2Fi%3Fid%3D1%26n%3D13"
+    )
   })
 })

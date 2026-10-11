@@ -35,6 +35,7 @@ from heimdall.jobs.events import add_event, publish
 from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job, RunEvent
 from heimdall.jobs.queue import Enqueuer
 from heimdall.jobs.service import finalize_job
+from heimdall.jobs.thumbs import add_thumbs_run
 
 log = get_logger(module="jobs.runner")
 
@@ -241,6 +242,7 @@ def _classify(exc: AdapterError, reg: RegisteredAdapter | None, attempts: int) -
 
 async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdapter | None) -> None:
     events: list[tuple[RunEvent, str | None]] = []
+    thumbs: AdapterRun | None = None
     async with deps.db.session() as s, s.begin():
         run = await s.scalar(select(AdapterRun).where(AdapterRun.id == run_id).with_for_update())
         assert run is not None
@@ -277,6 +279,10 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
             if outcome.summary:
                 payload["summary"] = outcome.summary.message
             events.append((await _status_event(s, run, status, **payload), run.adapter))
+            if status == "succeeded":  # fusion needs its hits' thumbnails (M1.9)
+                thumbs = await add_thumbs_run(s, deps.registry, job, run)
+                if thumbs is not None:
+                    events.append((await _status_event(s, thumbs, "queued"), thumbs.adapter))
         events += await finalize_job(s, job)
         requeue = run.status == "queued"
         attempt, queue = run.attempts + 1, run.queue
@@ -284,6 +290,8 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
         await publish(deps.redis, ev, adapter)
     if requeue:
         await deps.enqueuer.enqueue(run_id, queue, attempt=attempt, defer_s=outcome.retry_in_s)
+    if thumbs is not None:
+        await deps.enqueuer.enqueue(thumbs.id, thumbs.queue, attempt=1)
     log.info(
         "run.finished",
         run_id=run_id,

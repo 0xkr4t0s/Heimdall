@@ -45,7 +45,7 @@ These actions are visible to third parties and are **off by default**. They're s
 
 - One operator account: Argon2id password hash plus TOTP (RFC 6238). Sessions use HTTP-only, SameSite=Strict cookies with a 12 h idle timeout.
 - `api` publishes only on `127.0.0.1:8080`. Remote access uses Tailscale (or an SSH tunnel). There's no public reverse proxy.
-- CSRF protection on state-changing requests. Strict CSP on the SPA (no inline scripts; `img-src` allows `blob:`, `data:` and the API origin. Third-party thumbnails are proxied through the API, never hot-linked, so viewing results doesn't leak to engines).
+- CSRF protection on state-changing requests. Strict CSP on the SPA (no inline scripts; `img-src` allows `blob:`, `data:` and the API origin. Third-party thumbnails are never hot-linked, so viewing results doesn't leak to engines: `media_thumbs` fetches them through the egress route into the case, and `GET /api/thumbs` serves that copy, ADR-0019).
 - Failed logins are rate-limited and audited.
 
 ## 6. Data at rest

@@ -81,6 +81,17 @@ class AiSettings(BaseModel):
     ollama_timeout_s: float = 600.0
 
 
+class FusionSettings(BaseModel):
+    """Reverse-search fusion (MV-004/005, 04 §5.5): the score is
+    `engine_weight·engines + frame_weight·frames + exact_match_bonus`. Changing a default changes the
+    golden set (tests/unit/fusion_golden.json, 08 §3)."""
+
+    engine_weight: float = 2.0
+    frame_weight: float = 1.0
+    exact_match_bonus: float = 2.0
+    phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="HEIMDALL_",
@@ -101,6 +112,7 @@ class Settings(BaseSettings):
     auth: AuthSettings = AuthSettings()
     browser: BrowserSettings = BrowserSettings()
     ai: AiSettings = AiSettings()
+    fusion: FusionSettings = FusionSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},

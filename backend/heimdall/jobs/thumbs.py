@@ -1,0 +1,91 @@
+"""Thumbnail runs for reverse-search jobs (M1.9, MV-004, 06 §5).
+
+When an engine run succeeds, its hits' thumbnails that the case doesn't hold yet are fetched by one
+`media_thumbs` run added to the same job, so the job (and its SSE stream) ends only once fusion has
+every pHash it can get. Thumbnails already in the case, or already asked for by another run of this
+job, aren't fetched again.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from heimdall.adapters.registry import Registry
+from heimdall.audit.service import append as audit
+from heimdall.core.ids import new_id
+from heimdall.evidence.models import EvidenceItem
+from heimdall.fusion.fuse import HIT_KIND, THUMBS_ADAPTER
+from heimdall.jobs.adapter_state import adapter_state
+from heimdall.jobs.models import AdapterRun, Job, RunResult
+
+MAX_URLS = 200  # media_thumbs takes at most this many per run
+
+
+async def add_thumbs_run(
+    session: AsyncSession, registry: Registry, job: Job, run: AdapterRun
+) -> AdapterRun | None:
+    """Queue a thumbnail run for what `run` found, in the caller's transaction. None when there is
+    nothing to fetch, the job is being cancelled, or the adapter is off."""
+    if job.cancel_requested or run.adapter == THUMBS_ADAPTER:
+        return None
+    reg = registry.get(THUMBS_ADAPTER)
+    if reg is None:
+        return None
+    payloads = (
+        await session.scalars(
+            select(RunResult.payload).where(RunResult.run_id == run.id, RunResult.kind == HIT_KIND)
+        )
+    ).all()
+    wanted = list(dict.fromkeys(u for p in payloads if isinstance(u := p.get("thumb_url"), str) and u))
+    if not wanted:
+        return None
+    have = set(
+        (
+            await session.scalars(
+                select(EvidenceItem.source_url).where(
+                    EvidenceItem.case_id == job.case_id,
+                    EvidenceItem.adapter == THUMBS_ADAPTER,
+                    EvidenceItem.deleted_at.is_(None),
+                    EvidenceItem.source_url.in_(wanted),
+                )
+            )
+        ).all()
+    )
+    asked = (
+        await session.scalars(
+            select(AdapterRun.input).where(AdapterRun.job_id == job.id, AdapterRun.adapter == THUMBS_ADAPTER)
+        )
+    ).all()
+    for other in asked:
+        have.update(other.get("urls", []))
+    urls = [u for u in wanted if u not in have][:MAX_URLS]
+    if not urls:
+        return None
+    state = await adapter_state(session, reg)
+    if not state.enabled:
+        return None
+    validated = reg.adapter.Input.model_validate({"urls": urls})
+    thumbs = AdapterRun(
+        id=new_id(),
+        job_id=job.id,
+        adapter=THUMBS_ADAPTER,
+        adapter_version=reg.adapter.meta.version,
+        config_hash=reg.config_hash,
+        input=validated.model_dump(mode="json"),
+        queue=reg.adapter.meta.queue_name,
+        status="queued",
+        egress_route=state.egress_route,
+    )
+    session.add(thumbs)
+    await session.flush()
+    await audit(
+        session,
+        actor="system",
+        action="job.add_run",
+        case_id=job.case_id,
+        subject_type="run",
+        subject_id=thumbs.id,
+        details={"job_id": job.id, "adapter": THUMBS_ADAPTER, "after_run": run.id, "urls": len(urls)},
+    )
+    return thumbs

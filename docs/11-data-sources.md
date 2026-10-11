@@ -15,6 +15,12 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Baidu, Sogou | `revimg_baidu`, `revimg_sogou` | Web UI | Should-have; good for Chinese-language content. | ❓ |
 | Google Cloud Vision Web Detection | `revimg_gcv` (optional) | API key | First 1,000 units/month free, then $3.50 / 1,000. An optional extra signal. | ✅ |
 
+### Result thumbnails
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| Engine image CDNs (e.g. `avatars.mds.yandex.net` for Yandex) | `media_thumbs` (MV-004, ADR-0019) | Plain `GET` of the thumbnail URLs the engines list, over `vpn` like the engines. No published limits; the adapter takes 4 / s, burst 8, 2 concurrent (bucket `thumbs`), at most 2 MB a thumbnail. Google Lens lists no thumbnail URL. Not checked live yet (2026-10-11: no route from the build sandbox). | ❓ |
+
 ## Media tooling (bundled, self-hosted)
 
 | Tool | Use | Status / licence | Conf. |

@@ -39,3 +39,13 @@ export function formatTime(iso: string): { text: string; title: string } {
   if (readPreference("time-display") === "utc") return { text: utc, title: utc }
   return { text: LOCAL.format(date), title: utc }
 }
+
+const DATE = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+})
+
+/** A calendar date a source reported (e.g. a page's publish date), shown as it was given: UTC. */
+export function formatDate(iso: string): string {
+  return DATE.format(new Date(iso))
+}

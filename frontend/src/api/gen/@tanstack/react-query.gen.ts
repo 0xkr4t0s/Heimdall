@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { cancelJob, createCapture, createCase, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEvidence, getJob, health, jobResults, listAdapters, listCases, listEvidence, listJobs, listNotes, login, logout, me, type Options, resumeRun, startHandoff, updateAdapter, updateCase, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetJobData, GetJobError, GetJobResponse, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { cancelJob, createCapture, createCase, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEvidence, getFusion, getJob, getThumb, health, jobResults, listAdapters, listCases, listEvidence, listJobs, listNotes, login, logout, me, type Options, resumeRun, startHandoff, updateAdapter, updateCase, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -529,6 +529,28 @@ export const verifyEvidenceMutation = (options?: Partial<Options<VerifyEvidenceD
     return mutationOptions;
 };
 
+export const getFusionQueryKey = (options: Options<GetFusionData>) => createQueryKey('getFusion', options);
+
+/**
+ * Get Fusion
+ *
+ * The search job's hits from every engine and frame, grouped by page and by thumbnail and
+ * ranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the
+ * results so far while the job runs.
+ */
+export const getFusionOptions = (options: Options<GetFusionData>) => queryOptions<GetFusionResponse, GetFusionError, GetFusionResponse, ReturnType<typeof getFusionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getFusion({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getFusionQueryKey(options)
+});
+
 export const healthQueryKey = (options?: Options<HealthData>) => createQueryKey('health', options);
 
 /**
@@ -673,3 +695,24 @@ export const resumeRunMutation = (options?: Partial<Options<ResumeRunData>>): Us
     };
     return mutationOptions;
 };
+
+export const getThumbQueryKey = (options: Options<GetThumbData>) => createQueryKey('getThumb', options);
+
+/**
+ * Get Thumb
+ *
+ * A result thumbnail from the case's copy (06 §5): the browser never contacts the engine's CDN.
+ * `media_thumbs` fetched it through the egress route; 404 until it has.
+ */
+export const getThumbOptions = (options: Options<GetThumbData>) => queryOptions<unknown, GetThumbError, unknown, ReturnType<typeof getThumbQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getThumb({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getThumbQueryKey(options)
+});

@@ -762,6 +762,322 @@
         "title": "EvidencePage",
         "type": "object"
       },
+      "FusedGroup": {
+        "properties": {
+          "best_rank": {
+            "title": "Best Rank",
+            "type": "integer"
+          },
+          "canonical_url": {
+            "title": "Canonical Url",
+            "type": "string"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "earliest": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest"
+          },
+          "engines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Engines",
+            "type": "array"
+          },
+          "frames": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "hints": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Hints",
+            "type": "object"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/GroupHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "match_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Match Types",
+            "type": "array"
+          },
+          "page_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Title"
+          },
+          "page_url": {
+            "title": "Page Url",
+            "type": "string"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreBreakdown"
+          },
+          "site_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Name"
+          },
+          "thumb_phash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Phash"
+          },
+          "thumb_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Sha256"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url"
+          },
+          "urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Urls",
+            "type": "array"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "key",
+          "canonical_url",
+          "page_url",
+          "engines",
+          "frames",
+          "match_types",
+          "best_rank",
+          "score",
+          "urls",
+          "hits"
+        ],
+        "title": "FusedGroup",
+        "type": "object"
+      },
+      "FusionOut": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/FusedGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "job_status": {
+            "title": "Job Status",
+            "type": "string"
+          },
+          "thumbnails_pending": {
+            "title": "Thumbnails Pending",
+            "type": "boolean"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/FusionSettings"
+          }
+        },
+        "required": [
+          "job_id",
+          "case_id",
+          "job_status",
+          "hits",
+          "thumbnails_pending",
+          "weights",
+          "groups",
+          "computed_at"
+        ],
+        "title": "FusionOut",
+        "type": "object"
+      },
+      "FusionSettings": {
+        "description": "Reverse-search fusion (MV-004/005, 04 \u00a75.5): the score is\n`engine_weight\u00b7engines + frame_weight\u00b7frames + exact_match_bonus`. Changing a default changes the\ngolden set (tests/unit/fusion_golden.json, 08 \u00a73).",
+        "properties": {
+          "engine_weight": {
+            "default": 2.0,
+            "title": "Engine Weight",
+            "type": "number"
+          },
+          "exact_match_bonus": {
+            "default": 2.0,
+            "title": "Exact Match Bonus",
+            "type": "number"
+          },
+          "frame_weight": {
+            "default": 1.0,
+            "title": "Frame Weight",
+            "type": "number"
+          },
+          "phash_max_distance": {
+            "default": 6,
+            "title": "Phash Max Distance",
+            "type": "integer"
+          }
+        },
+        "title": "FusionSettings",
+        "type": "object"
+      },
+      "GroupHit": {
+        "properties": {
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "first_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seen"
+          },
+          "frame_sha256": {
+            "title": "Frame Sha256",
+            "type": "string"
+          },
+          "match_type": {
+            "title": "Match Type",
+            "type": "string"
+          },
+          "page_url": {
+            "title": "Page Url",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "engine",
+          "frame_sha256",
+          "rank",
+          "page_url",
+          "match_type"
+        ],
+        "title": "GroupHit",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1393,6 +1709,49 @@
           "finished_at"
         ],
         "title": "RunOut",
+        "type": "object"
+      },
+      "ScoreBreakdown": {
+        "properties": {
+          "engine_points": {
+            "title": "Engine Points",
+            "type": "number"
+          },
+          "engines": {
+            "title": "Engines",
+            "type": "integer"
+          },
+          "exact": {
+            "title": "Exact",
+            "type": "boolean"
+          },
+          "exact_points": {
+            "title": "Exact Points",
+            "type": "number"
+          },
+          "frame_points": {
+            "title": "Frame Points",
+            "type": "number"
+          },
+          "frames": {
+            "title": "Frames",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "engines",
+          "frames",
+          "exact",
+          "engine_points",
+          "frame_points",
+          "exact_points",
+          "total"
+        ],
+        "title": "ScoreBreakdown",
         "type": "object"
       },
       "ValidationError": {
@@ -2472,6 +2831,49 @@
         ]
       }
     },
+    "/api/fusion/{job_id}": {
+      "get": {
+        "description": "The search job's hits from every engine and frame, grouped by page and by thumbnail and\nranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the\nresults so far while the job runs.",
+        "operationId": "get_fusion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FusionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Fusion",
+        "tags": [
+          "fusion"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "description": "Liveness and dependency status (NFR-006). Public.",
@@ -2879,6 +3281,59 @@
         "summary": "Resume Run",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/thumbs": {
+      "get": {
+        "description": "A result thumbnail from the case's copy (06 \u00a75): the browser never contacts the engine's CDN.\n`media_thumbs` fetched it through the egress route; 404 until it has.",
+        "operationId": "get_thumb",
+        "parameters": [
+          {
+            "description": "The case whose search listed the thumbnail",
+            "in": "query",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "description": "The case whose search listed the thumbnail",
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The thumbnail URL as the engine listed it",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "description": "The thumbnail URL as the engine listed it",
+              "maxLength": 4096,
+              "title": "Url",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {}
+            },
+            "description": "The thumbnail's bytes"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Thumb",
+        "tags": [
+          "fusion"
         ]
       }
     }

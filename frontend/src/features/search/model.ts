@@ -2,9 +2,11 @@
 import type {
   AdapterOut,
   EvidenceOut,
+  FusedGroup,
   JobOut,
   ResultOut,
   RunOut,
+  ScoreBreakdown,
 } from "@/api/gen/types.gen"
 import { readPreference, writePreference } from "@/lib/preferences"
 
@@ -13,6 +15,8 @@ export const ENGINE_PREFIX = "revimg_"
 export const KEYFRAMES = "media_keyframes"
 export const CROP = "media_crop"
 export const CAPTURE = "capture_page"
+/** Fetches result thumbnails into the case (M1.9); not an engine. */
+export const THUMBS = "media_thumbs"
 /** The server's cap on runs in one job (adapters times frames). */
 export const MAX_RUNS = 100
 export const MAX_RESULTS = 50
@@ -141,6 +145,7 @@ export type Hit = {
   page_title?: string | null
   site_name?: string | null
   image_url?: string | null
+  thumb_url?: string | null
   match_type: "exact" | "visually_similar" | "entity" | "unknown"
   first_seen?: string | null
   width?: number | null
@@ -159,6 +164,59 @@ export function hitsOf(results: ResultOut[], runs: RunOut[]): HitRow[] {
       runId: r.run_id,
       adapter: adapterOf.get(r.run_id) ?? "",
     }))
+}
+
+/** A result thumbnail from the case's copy: the browser never contacts the engine's CDN (06 §5). */
+export function thumbUrl(caseId: string, url: string): string {
+  return `/api/thumbs?case_id=${encodeURIComponent(caseId)}&url=${encodeURIComponent(url)}`
+}
+
+/** Thumbnail URLs the case holds a copy of: fetched by this job, or by an earlier search. */
+export function cachedThumbs(
+  results: ResultOut[],
+  groups: FusedGroup[]
+): Set<string> {
+  const out = new Set<string>()
+  for (const r of results) {
+    const url = (r.payload as { url?: unknown }).url
+    if (r.kind === "Thumbnail" && typeof url === "string") out.add(url)
+  }
+  for (const g of groups)
+    if (g.thumb_sha256 && g.thumb_url) out.add(g.thumb_url)
+  return out
+}
+
+function points(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1)
+}
+
+/** The MV-005 score as its parts, e.g. ["4 for 2 engines", "3 for 3 frames", "2 exact match"]. */
+export function scoreParts(score: ScoreBreakdown): string[] {
+  const parts = [
+    `${points(score.engine_points)} for ${score.engines === 1 ? "1 engine" : `${score.engines} engines`}`,
+    `${points(score.frame_points)} for ${score.frames === 1 ? "1 frame" : `${score.frames} frames`}`,
+  ]
+  if (score.exact) parts.push(`${points(score.exact_points)} exact match`)
+  return parts
+}
+
+/** Groups that include this engine and this frame (null: any). */
+export function filterGroups(
+  groups: FusedGroup[],
+  engine: string | null,
+  frame: string | null
+): FusedGroup[] {
+  return groups.filter(
+    (g) =>
+      (engine === null ||
+        g.hits.some((h) => engineAdapter(h.engine) === engine)) &&
+      (frame === null || g.frames.includes(frame))
+  )
+}
+
+/** The adapter of an engine name in a hit, e.g. "yandex" → "revimg_yandex". */
+export function engineAdapter(engine: string): string {
+  return `${ENGINE_PREFIX}${engine}`
 }
 
 export function domainOf(url: string): string {

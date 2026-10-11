@@ -176,14 +176,24 @@ class RevImgHit(BaseModel):
     site_name: str | None
     image_url: HttpUrl | None      # the matching image itself
     thumb_url: HttpUrl | None
-    thumb_phash: str | None        # computed by fusion after fetching thumb (cached)
+    thumb_phash: str | None        # unset; fusion reads the pHash of the case's copy (ADR-0019)
     match_type: Literal["exact", "visually_similar", "entity", "unknown"]
     first_seen: datetime | None    # e.g. TinEye crawl date
     width: int | None; height: int | None
     extra: dict = {}               # engine-specific (e.g. Lens "entity" labels, Yandex "sites" text)
 ```
 
-Fusion (`heimdall/fusion/`) groups hits by `canonical_url`, then merges groups whose `thumb_phash` Hamming distance is ≤ 6. It then computes the MV-005 score. Engine-specific labels (e.g. Google Lens's "visual matches" entity guess, Yandex's text suggestions) are kept as **hints** on the fused result.
+### 5.5 Fusion (MV-004/005)
+
+`heimdall.fusion.fuse` is pure: the search job's hits and the case's thumbnail copies in, ranked groups out. `GET /api/fusion/{job_id}` runs it on each call, so it reflects the results so far.
+
+1. **Thumbnails.** When an engine run succeeds, the job runner adds a `media_thumbs` run to the same job for the hits' `thumb_url`s the case doesn't hold yet (ADR-0019). Each thumbnail becomes an evidence item (`source_url` = the URL the engine listed) with its pHash.
+2. **Grouping.** Hits are grouped by `canonical_url`; groups whose thumbnails' pHashes are within 6 bits (Hamming) are merged, single linkage, so the same picture on two pages is one group. Hits without a fetched thumbnail group by page only.
+3. **Score** (MV-005): `engine_weight·engines + frame_weight·frames + exact_match_bonus`, defaults 2, 1 and 2; the bonus applies when any engine called a hit in the group an exact match. The weights and the merge distance are `HEIMDALL_FUSION__ENGINE_WEIGHT`, `__FRAME_WEIGHT`, `__EXACT_MATCH_BONUS` and `__PHASH_MAX_DISTANCE`. Each group carries its breakdown.
+4. **Order:** score, then the best engine rank in the group, then the earliest date, then the URL, so the same hits always give the same order.
+5. **What a group shows:** the best-ranked hit's page (title and site from the first hit that has them), its registrable domain, every page URL in the group, the engines and frames, the earliest `first_seen`, a thumbnail and its evidence SHA-256, and every hit. Engine-specific labels (e.g. Yandex's description of a page) are kept as **hints**, per engine.
+
+Changing a default weight changes the golden set (`tests/unit/fusion_golden.json`, 08 §3): update both, and bump its `version`.
 
 ## 6. Tool adapters (subprocess)
 - Call bundled CLI tools with `asyncio.create_subprocess_exec` (never `shell=True`) inside the worker container, with a timeout, and with the egress proxy passed through env (`HTTPS_PROXY`, `ALL_PROXY`). `heimdall.adapters.tool_kit.run_tool` does this: own process group, stdout lines to a callback, stderr tail, cancellation checks every 2 s, and a short grace period for the tool to exit after closing stdout (killing it there turned successes into failures on Linux).

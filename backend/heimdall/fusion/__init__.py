@@ -1,1 +1,1 @@
-"""Cross-engine result fusion (MV-004/005, M1.9). M1.5 adds the shared hit model."""
+"""Cross-engine result fusion (MV-004/005): `hits` is the shared RevImgHit, `fuse` groups and ranks."""
