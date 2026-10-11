@@ -41,3 +41,10 @@ class InlineEnqueuer:
         task = asyncio.create_task(go())
         self.tasks.add(task)
         task.add_done_callback(self.tasks.discard)
+
+    async def drain(self) -> None:
+        """Stop runs still in flight, so they can't write while the next test truncates the tables."""
+        pending = list(self.tasks)
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)

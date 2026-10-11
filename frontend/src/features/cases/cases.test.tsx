@@ -124,3 +124,27 @@ describe("cases (CORE-001)", () => {
     expect(await within(dialog).findByText("too long")).toBeInTheDocument()
   })
 })
+
+describe("case AI policy (AI-006)", () => {
+  it("switches a case to the local model only", async () => {
+    let body: unknown
+    server.use(
+      http.patch(api("/cases/:id"), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(makeCase({ llm_policy: "local_only" }))
+      })
+    )
+    await renderApp(`/cases/${makeCase().id}`)
+    const user = userEvent.setup()
+    expect(
+      await screen.findByRole("radio", { name: "Claude API" })
+    ).toBeChecked()
+    await user.click(screen.getByRole("radio", { name: "Local model only" }))
+    await waitFor(() => expect(body).toEqual({ llm_policy: "local_only" }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole("radio", { name: "Local model only" })
+      ).toBeChecked()
+    )
+  })
+})

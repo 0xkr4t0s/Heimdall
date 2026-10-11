@@ -4,18 +4,23 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, String, Text, func
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from heimdall.core.db import Base, created_at_col, ulid_pk
 
 CASE_STATUSES = ("open", "archived")
+# ADR-0010: which LLM may see the case's material. heimdall.ai.policy applies it.
+LLM_POLICIES = ("hosted", "local_only", "disabled")
 
 
 class Case(Base):
     __tablename__ = "case"
-    __table_args__ = {"schema": "core"}
+    __table_args__ = (
+        CheckConstraint(f"llm_policy IN ({', '.join(repr(p) for p in LLM_POLICIES)})", name="llm_policy"),
+        {"schema": "core"},
+    )
 
     id: Mapped[str] = ulid_pk()
     title: Mapped[str] = mapped_column(String(300))
@@ -24,7 +29,7 @@ class Case(Base):
     status: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
     # 06 §4: actions visible to third parties (archive submissions, ...) are off until switched on.
     noisy_actions: Mapped[bool] = mapped_column(default=False, server_default="false")
-    llm_policy: Mapped[str] = mapped_column(String(20), default="default", server_default="default")
+    llm_policy: Mapped[str] = mapped_column(String(20), default="hosted", server_default="hosted")
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 

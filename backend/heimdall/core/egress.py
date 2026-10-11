@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 import httpx
+import httpx2
 
 from heimdall.core.config import BrowserSettings, EgressRoute, Settings
 from heimdall.core.errors import InvalidInput, NotConfigured, SourceUnavailable
@@ -87,6 +88,19 @@ def build_http_client(
         follow_redirects=True,
         trust_env=False,  # only the configured route, never ambient proxy env vars
         event_hooks=event_hooks or {},  # pyright: ignore[reportArgumentType]
+    )
+
+
+def build_sdk_http_client(route: ResolvedRoute, *, timeout_s: float = 300.0) -> httpx2.AsyncClient:
+    """Client for vendor SDKs that take their own `httpx2` client (the Anthropic SDK, ADR-0010).
+
+    Same rules as `build_http_client`: only the route's proxy, never ambient proxy env vars.
+    """
+    return httpx2.AsyncClient(
+        proxy=route.proxy,
+        timeout=httpx2.Timeout(timeout_s, connect=15.0),
+        follow_redirects=False,
+        trust_env=False,
     )
 
 

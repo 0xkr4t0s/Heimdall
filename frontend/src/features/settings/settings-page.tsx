@@ -1,5 +1,8 @@
 import * as React from "react"
+import { useQuery } from "@tanstack/react-query"
 
+import { getAiStatusOptions } from "@/api/gen/@tanstack/react-query.gen"
+import type { AiStatus } from "@/api/gen/types.gen"
 import { PageHeader } from "@/components/page-header"
 import { useTheme, type Theme } from "@/components/theme-provider"
 import {
@@ -11,6 +14,7 @@ import {
   FieldSet,
 } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   getDefaultDensity,
   setDefaultDensity,
@@ -76,7 +80,7 @@ function ChoiceGroup<T extends string>({
 
 type TimeDisplay = "local" | "utc"
 
-// UI-005 and docs/12-ui-design.md §3–5. AI, API key and network-route sections arrive with their APIs.
+// UI-005 and docs/12-ui-design.md §3–5, AI-006. API key and network-route sections arrive with their APIs.
 export function SettingsPage() {
   const { theme, setTheme } = useTheme()
   const [density, setDensity] = React.useState<Density>(getDefaultDensity)
@@ -146,7 +150,68 @@ export function SettingsPage() {
             ]}
           />
         </section>
+        <AiSection />
       </div>
     </>
   )
+}
+
+// AI-006, ADR-0010: which LLM providers are configured. Key values never reach the UI (NFR-008).
+function AiSection() {
+  const status = useQuery(getAiStatusOptions())
+  return (
+    <section
+      aria-labelledby="ai"
+      className="mt-6 flex flex-col gap-4 rounded-xl border bg-card p-6"
+    >
+      <h2 id="ai" className="text-[17px] font-semibold">
+        AI
+      </h2>
+      <p className="text-muted-foreground">
+        Each case chooses which of these may see its material, on its overview.
+        New cases use the Claude API.
+      </p>
+      {status.data ? (
+        <dl className="grid gap-4 sm:grid-cols-2">
+          {providerRows(status.data).map((row) => (
+            <div key={row.name} className="flex flex-col gap-1">
+              <dt className="font-medium">{row.name}</dt>
+              <dd className="text-muted-foreground">
+                <span className={row.ok ? "text-success" : undefined}>
+                  {row.state}
+                </span>
+                {row.detail ? <> · {row.detail}</> : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : status.isError ? (
+        <p className="text-destructive">Couldn't load the AI status.</p>
+      ) : (
+        <Skeleton className="h-12" />
+      )}
+    </section>
+  )
+}
+
+function providerRows(s: AiStatus) {
+  const hosted = s.hosted
+  return [
+    {
+      name: "Claude API",
+      ok: hosted.configured,
+      state: hosted.configured
+        ? "Ready"
+        : !hosted.api_key_set
+          ? "No API key set"
+          : `Unknown network route "${hosted.route}"`,
+      detail: `${hosted.model}, ${hosted.effort} effort, via ${hosted.route}`,
+    },
+    {
+      name: "Local model (Ollama)",
+      ok: s.local.configured,
+      state: s.local.configured ? "Ready" : "Not set up",
+      detail: `${s.local.model}; embeddings ${s.local.embed_model}`,
+    },
+  ]
 }

@@ -69,7 +69,8 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 
 ### `core`
 ```
-case(id ulid pk, title, description, tags text[], status, noisy_actions bool, llm_policy, created_at, updated_at)
+case(id ulid pk, title, description, tags text[], status, noisy_actions bool,
+     llm_policy ['hosted'|'local_only'|'disabled'] default 'hosted', created_at, updated_at)   -- ADR-0010
 note(id, case_id fk, entity_id null, body_md, created_at, updated_at)
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05

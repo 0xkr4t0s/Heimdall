@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -58,6 +59,28 @@ class BrowserSettings(BaseModel):
     live_view_host: str | None = None  # how the API reaches this worker; default: the container's IP
 
 
+class AiSettings(BaseModel):
+    """LLM providers (ADR-0010, AI-006). A case's `llm_policy` picks between them.
+
+    `model` is the hosted (Anthropic Claude API) model ID; upgrading it is a config change gated by the
+    AI eval (08 §6). Ollama runs on the operator's own hardware and is used for `local_only` cases and
+    for embeddings.
+    """
+
+    model: str = "claude-opus-5-5"
+    anthropic_api_key: SecretStr | None = None
+    effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
+    max_tokens: int = 16000
+    timeout_s: float = 300.0
+    route: str = "direct"  # egress route for the hosted API (06 §2)
+    refusal_fallback: bool = True  # server-side fallback model when the requested one declines
+
+    ollama_url: str | None = None  # e.g. http://ollama:11434; unset = no local model
+    ollama_model: str = "llama3.1:8b"
+    ollama_embed_model: str = "nomic-embed-text"
+    ollama_timeout_s: float = 600.0
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="HEIMDALL_",
@@ -77,6 +100,7 @@ class Settings(BaseSettings):
 
     auth: AuthSettings = AuthSettings()
     browser: BrowserSettings = BrowserSettings()
+    ai: AiSettings = AiSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},
