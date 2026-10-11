@@ -37,7 +37,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.12.0"
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 postgresql-client ffmpeg libimage-exiftool-perl tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 libicu-dev pkg-config postgresql-client ffmpeg libimage-exiftool-perl tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara
       - name: Create Heimdall roles (as deploy/postgres/init does)
         working-directory: deploy/postgres/init
         env:
@@ -49,6 +49,15 @@ jobs:
           HEIMDALL_DB_APP_PASSWORD: test-app
         run: ./01-heimdall.sh
       - run: uv sync --frozen
+      # media_transcribe's real-engine tests (AI-005) run on Whisper tiny, downloaded here, not in tests.
+      - uses: actions/cache@v4
+        with:
+          path: ~/whisper-models/tiny
+          key: whisper-faster-tiny-v1
+      - name: Whisper tiny model
+        run: |
+          test -f ~/whisper-models/tiny/model.bin || uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-tiny', local_dir='$HOME/whisper-models/tiny')"
+          echo "HEIMDALL_TEST_WHISPER_MODEL=$HOME/whisper-models/tiny" >> "$GITHUB_ENV"
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pyright

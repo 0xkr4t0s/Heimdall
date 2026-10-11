@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * List Adapters
  *
- * The adapter registry with state and recent health (CORE-012). Canary results join in M1.12.
+ * The adapter registry with state, recent health and canary results (CORE-012).
  */
 export const listAdapters = <ThrowOnError extends boolean = false>(options?: Options<ListAdaptersData, ThrowOnError>): RequestResult<ListAdaptersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListAdaptersResponses, unknown, ThrowOnError>({ url: '/api/adapters', ...options });
 

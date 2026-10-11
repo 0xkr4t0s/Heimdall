@@ -47,6 +47,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-10), M1.11:** the reverse search workspace landed: start page (case media, upload, paste, link), video workspace (video, keyframe grid, select, crop through the new `media_crop` adapter), engine switches, one frames × engines job (`each` on job create), live per-engine results with a console density, and "Capture page" per result once `capture_page` (M1.10) is installed. Still open: the fused results view with score breakdown and proxied thumbnails (needs M1.9), the archive option behind the case's noisy-actions switch (needs M1.10's API), and "add to graph" (M2.13).
 
+**Status (2026-10-10), M1.12:** every M1 adapter has a canary. `scripts/run_canaries.py` runs them on the host, one pytest process per adapter, and records each outcome in `core.setting` through `heimdall canaries record`; the adapter health page shows the last result and turns an adapter to "Canary failing" after two failures in a row, when the script also prints an alert and exits 2. The media adapters have no external source, so their canaries run the installed tools on the committed fixtures. The live canaries themselves have not been run from the build sandbox (no route to the sources).
+
 **Exit criteria:** a 2-minute test video → frames in ≤60 s → 3 frames × 3 engines → fused results (meets NFR-004); a CAPTCHA on any engine can be solved through handoff; a captured result page has all bundle files and passes integrity checks.
 
 ## M2 — Entity graph and AI
@@ -60,12 +62,14 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 | M2.5 | Cross-case matching | GRAPH-006 |
 | M2.6 | LLM provider abstraction (Claude + Ollama), versioned prompts, per-case policy | AI-006 |
 | M2.7 | Entity extraction with citations → proposals UI | AI-001/002 |
-| M2.8 ∥ | Transcription (local Whisper-family) | AI-005 |
+| M2.8 ∥ | Transcription: `media_transcribe` (faster-whisper `small` baked into the image, ffmpeg decode, VAD, optional translation to English, WebVTT as derived evidence; ADR-0018; search with M2.9) | AI-005 |
 | M2.9 ∥ | Global search (Postgres FTS over notes, OCR, transcripts, entities) | CORE-007 |
 | M2.10 | Case summary and pivot suggestions | AI-003/004 |
 | M2.11 | AI eval corpus plus harness | AI-007 |
 | M2.12 | Near-duplicate finder across evidence | MV-014 |
-| M2.13 | Retrofit M1: fused results and page captures promote to `HdWebResult`/`Page` entities | GRAPH-001 |
+| M2.13 | Retrofit M1: fused results and page captures promote to `HdWebResult`/`HyperText` entities | GRAPH-001 |
+
+**Status (2026-10-10), M2.1:** done. followthemoney 4.11 is pinned and loads with the `Hd*` schemata from `graph/schema/heimdall.yml` (`graph/model.py`); every 03 §3 normalisation rule is in `graph/normalize.py`; entity IDs and fingerprints are in `graph/identity.py`. FtM's `normality` needs PyICU, which builds from source, so CI and the image install `libicu-dev` (ADR-0005).
 
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 

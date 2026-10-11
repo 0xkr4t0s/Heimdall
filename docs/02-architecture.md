@@ -50,7 +50,7 @@ flowchart TB
 | Container | Responsibility | Scaling |
 |-----------|----------------|---------|
 | `api` | HTTP API, auth, serves the built SPA, streams job events over SSE, enqueues jobs. **Never calls external sources itself.** | 1 |
-| `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). One process per queue: `worker` (`default`), `media-worker` (`media`: downloads, keyframes), later `ai`. | 1–N processes |
+| `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). One process per queue: `worker` (`default`), `media-worker` (`media`: downloads, keyframes, OCR, transcription), later `ai`. | 1–N processes |
 | `browser-worker` | Runs browser adapters (reverse image engines, page capture, social capture) using persistent Playwright profiles. Serves its display over VNC on the internal network; the API relays it for CAPTCHA handoff. | 1 (concurrency = number of profiles) |
 | `collector` | Long-running ingest loops: aisstream.io WebSocket and ADS-B polling for AOIs and watches. Writes to TimescaleDB hypertables. | 1 |
 | `postgres` | System of record: cases, jobs, entities, statements, evidence metadata, audit log, time series, geo. | 1 |
@@ -71,7 +71,7 @@ flowchart TB
 | Database | PostgreSQL 16 + PostGIS + TimescaleDB | [0004](adr/0004-postgres-as-system-of-record.md) |
 | Entity schema | FollowTheMoney (`followthemoney` Python lib) + Heimdall extensions | [0005](adr/0005-followthemoney-entity-schema.md) |
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
-| Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash in `heimdall.core.imaging` (numpy + Pillow), Tesseract | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md) |
+| Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash in `heimdall.core.imaging` (numpy + Pillow), Tesseract, faster-whisper (transcription, ADR-0018) | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md), [0018](adr/0018-transcription-with-faster-whisper.md) |
 | LLM | Provider abstraction: Anthropic Claude API (default), Ollama (local) | [0010](adr/0010-llm-provider-abstraction.md) |
 | Frontend | TypeScript, React, Vite, TanStack Query/Router/Table, Tailwind v4 | 0003 |
 | UI components | shadcn/ui (Base UI primitives), lucide icons, bundled Fontsource fonts; design in [12](12-ui-design.md) | [0011](adr/0011-shadcn-ui-component-layer.md) |
@@ -190,7 +190,7 @@ The collector reads the active AOIs and watches from Postgres every 60 s. The AI
 
 - `deploy/docker-compose.yml` defines all containers. Volumes: `pgdata`, `evidence`, `browser-profiles`, `redis`.
 - The API is published only on `127.0.0.1:8080` by default; it's the only published port (the live view goes through it, ADR-0013). Remote access goes through Tailscale or an SSH tunnel, never a public port.
-- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, maigret, sherlock) and `heimdall-browser` (adds Playwright's Chromium, Xvfb, x11vnc and fonts). Both are targets (`backend`, `browser`) of `deploy/images/backend.Dockerfile`, so they share one source tree and dependency set.
+- Images: `heimdall-backend` (api, worker, collector; includes ffmpeg, exiftool, tesseract, yt-dlp, faster-whisper with its `small` model, maigret, sherlock) and `heimdall-browser` (adds Playwright's Chromium, Xvfb, x11vnc and fonts). Both are targets (`backend`, `browser`) of `deploy/images/backend.Dockerfile`, so they share one source tree and dependency set.
 - The browser worker runs with `shm_size: 1gb` and the seccomp profile `deploy/seccomp/chromium.json` so Chromium's sandbox works ([ADR-0012](adr/0012-browser-runtime.md)).
 
 ## 9. Quality attributes → tactics

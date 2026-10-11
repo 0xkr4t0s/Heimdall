@@ -53,6 +53,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - MV-004/005: golden fusion set, a JSON of hits from 3 engines × 3 frames with known overlaps → expected groups and ranking order. The **golden set is versioned**, and scoring changes must update it deliberately.
 - MV-007: metadata of a fixture JPEG with GPS → GPS shown; a fixture video with creation_time → parsed. (`media_metadata/fixtures/2026-10-10_gps.jpg` and `2026-10-10_phone_style.mov`, through real ExifTool and ffprobe; CI installs both.)
 - MV-016: a fixture sign in English, Russian and Arabic → all three lines read in order; a frame without text → no text and no evidence; a 320 px keyframe is enlarged and its line boxes stay in its own pixels. (`media_ocr/fixtures/2026-10-10_street_sign.jpg`, through real Tesseract with the eng, rus and ara data; CI installs them.)
+- AI-005: English speech (espeak-ng) in an Ogg and under an MP4 picture → detected as `en`, the words read, segments start after the leading second of silence; the transcript is WebVTT derived evidence with model and parameters in its `transform`; a video without audio and a run without speech give an empty result and no evidence. (`media_transcribe/fixtures/2026-10-10_harbour_speech.*`, through real ffmpeg and a real Whisper `tiny` model that CI downloads and caches, `HEIMDALL_TEST_WHISPER_MODEL`; without it locally those two tests skip and the rest use a stand-in engine.)
 
 ### Browser adapters
 - Challenge detection: a fixture page containing the challenge selector → `needs_human` emitted; after the fixture switches to results, the run resumes.
@@ -81,7 +82,9 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 ## 5. Live canaries
 
 - One canary per adapter, with a stable, well-known input. Example: reverse image search of a famous public-domain photo expects ≥1 result from a known domain (e.g. wikimedia.org); `ti_crtsh` for `example.com` expects ≥1 certificate.
-- `scripts/run_canaries.py` runs them all and writes results to the adapter health table (CORE-012). It alerts on two consecutive failures.
+- A canary is a `@pytest.mark.live` test in the adapter's `test_adapter.py`. Adapters with no external source (the media tools, `media_crop`) still have one: it runs the installed tool on the committed fixture, so a tool upgrade (06 §9) that breaks it shows up the same way.
+- `scripts/run_canaries.py [adapter…]` runs them on the host from the dev checkout (the images carry no test tools), one `pytest -m live` per adapter, and records each outcome through `heimdall canaries record` in the api container (`--record local` uses `uv run heimdall` with `HEIMDALL_DB__URL` set; `--record none` only runs them). Outcomes go to `core.setting` under `canary:<adapter>`, which `GET /api/adapters` and the adapter health page show (CORE-012). A run whose live tests were all skipped (e.g. a missing key) is recorded as skipped and neither clears nor extends a failure streak.
+- It alerts on two consecutive failures: the adapter shows "Canary failing", and the script prints an `ALERT` line and exits 2 (1 when a canary failed once, 0 otherwise), so a cron job mails it.
 - A failing canary is the trigger for the "broken adapter" runbook procedure ([10 §5](10-runbook.md)).
 
 ## 6. AI evaluation (AI-007)

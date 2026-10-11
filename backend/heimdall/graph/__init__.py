@@ -1,1 +1,1 @@
-"""Entity graph (03, M2): FtM schema extensions, statements, resolution. M1 uses only `normalize`."""
+"""Entity graph (03, M2): FtM model with `Hd*` schemata, normalisation, entity IDs; statements next."""

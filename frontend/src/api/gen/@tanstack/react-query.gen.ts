@@ -44,7 +44,7 @@ export const listAdaptersQueryKey = (options?: Options<ListAdaptersData>) => cre
 /**
  * List Adapters
  *
- * The adapter registry with state and recent health (CORE-012). Canary results join in M1.12.
+ * The adapter registry with state, recent health and canary results (CORE-012).
  */
 export const listAdaptersOptions = (options?: Options<ListAdaptersData>) => queryOptions<ListAdaptersResponse, DefaultError, ListAdaptersResponse, ReturnType<typeof listAdaptersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

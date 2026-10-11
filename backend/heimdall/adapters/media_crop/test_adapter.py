@@ -90,3 +90,17 @@ def test_oversized_images_are_refused_before_decoding(tmp_path: Path) -> None:
     raw = quadrants(tmp_path / "frame.png").read_bytes()
     with pytest.raises(InvalidInput, match="too big"):
         crop_png(raw, box("0" * 64, 0, 0, 20, 20), min_side=16, max_pixels=1000)
+
+
+# ---- canary (08 §5): the installed Pillow; run with the live canaries ----
+
+
+@pytest.mark.live
+async def test_canary(tmp_path: Path) -> None:
+    """No external source: a crop of a drawn frame still comes out as a PNG of the box."""
+    ctx = FakeContext(ADAPTER)
+    src = ctx.add_evidence(quadrants(tmp_path / "frame.png"), mime="image/png")
+    summary = await ADAPTER.run(ctx, box(src.ref.sha256, 100, 10, 60, 40))
+    assert summary.evidence == 1
+    with Image.open(io.BytesIO(ctx.blobs[ctx.captures[0]["sha256"]])) as out:
+        assert out.format == "PNG" and out.size == (60, 40)

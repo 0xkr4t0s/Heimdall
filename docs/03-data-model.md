@@ -11,12 +11,12 @@ Version 0.1 · 2026-10-03. Related: [ADR-0005](adr/0005-followthemoney-entity-sc
 
 ## 2. Entity schemata used
 
-### 2.1 FtM core (as of followthemoney 3.x; verify the names)
+### 2.1 FtM core (followthemoney 4.11, names checked by `tests/unit/test_graph_model.py`)
 
 | Domain | Schemata |
 |--------|----------|
 | Actors | `Person`, `Organization`, `Company`, `PublicBody`, `LegalEntity` |
-| Online | `UserAccount` (platform account), `Page`/`Document` (captured pages), `Image`, `Video`, `Audio` |
+| Online | `UserAccount` (platform account), `HyperText` (a captured web page; FtM's `Page` is a page of a multi-page document, not a web page), `Document`, `Image`, `Video`, `Audio` |
 | Assets / transport | `Vessel`, `Airplane`, `Vehicle` |
 | Places / events | `Address`, `Event` |
 | Relationships (interval schemata) | `Ownership`, `Directorship`, `Membership`, `Employment`, `Family`, `Associate`, `UnknownLink`, `Identification`, `Sanction` |
@@ -24,22 +24,23 @@ Version 0.1 · 2026-10-03. Related: [ADR-0005](adr/0005-followthemoney-entity-sc
 
 ### 2.2 Heimdall extension schemata
 
-Defined in `backend/heimdall/graph/schema/heimdall.yml` and loaded into the FtM model at startup. They're namespaced with the `Hd` prefix to avoid clashing with future FtM names.
+Defined in `backend/heimdall/graph/schema/heimdall.yml` and loaded with FtM's own schemata into `heimdall.graph.model.model`, which also becomes FtM's `Model.instance()` so entities read back from JSON or statements resolve `Hd*` names. They're namespaced with the `Hd` prefix to avoid clashing with future FtM names; loading fails if FtM ever defines an `Hd*` name. Properties a parent already defines (`Thing.name`, `Thing.createdAt`, `Thing.country`, `Thing.address`, `Event.location`) are inherited, never redefined, which is why the IP and onion address properties are `ipAddress` and `onionAddress`.
 
 | Schema | Extends | Key properties | Strong identifier |
 |--------|---------|----------------|-------------------|
-| `HdDomain` | `Thing` | `name` (FQDN, lower-case, IDNA), `registrar`, `createdAt`, `expiresAt`, `nameservers` | `name` |
-| `HdIpAddress` | `Thing` | `address`, `version`, `asn`, `asnOrg`, `country`, `hostingProvider` | `address` |
+| `HdDomain` | `Thing` | `name` (FQDN, lower-case, IDNA), `registrableDomain`, `registrar`, `createdAt`, `expiresAt`, `nameservers` | `name` |
+| `HdIpAddress` | `Thing` | `ipAddress`, `version`, `asn`, `asnOrg`, `country`, `hostingProvider` | `ipAddress` |
 | `HdCertificate` | `Thing` | `sha256`, `serial`, `issuer`, `subject`, `sans[]`, `notBefore`, `notAfter`, `ctLogIds[]` | `sha256` |
 | `HdDnsRecord` | interval (`Interest`) | `domain` → HdDomain, `rrtype`, `value`, `firstSeen`, `lastSeen`, `source` | (domain, rrtype, value) |
 | `HdBreach` | `Thing` | `name`, `breachDate`, `dataClasses[]`, `source` | (source, name) |
 | `HdWebResult` | `Thing` | `url`, `canonicalUrl`, `title`, `domain`, `firstSeen`, `engines[]`, `thumbnailPhash` | `canonicalUrl` |
 | `HdMediaFrame` | `Image` | `sourceMedia` → Video, `offsetMs`, `phash` | (sourceMedia, offsetMs) |
-| `HdOnionService` | `Thing` | `address` (v3 onion), `title` | `address` |
+| `HdOnionService` | `Thing` | `onionAddress` (v3 onion), `title` | `onionAddress` |
 | `HdAreaOfInterest` | `Thing` | `name`, `geometry` (GeoJSON) | ULID |
 | `HdConflictEvent` | `Event` | `source` (gdelt/acled), `sourceEventId`, `eventType`, `fatalities`, `location` | (source, sourceEventId) |
+| `HdAirplane` | `Airplane` | `icao24` (FtM's `icaoCode` is the type designator, e.g. A320), plus `Airplane`'s `registrationNumber`, `type` | `icao24` |
 
-Relationship extensions: `HdResolvesTo` (HdDomain → HdIpAddress, interval), `HdUsesCertificate` (HdDomain → HdCertificate), `HdSameAvatar` (UserAccount ↔ UserAccount, from INV-003), `HdAppearsIn` (any entity → Image/Video/Page, i.e. "seen in this evidence").
+Relationship extensions (interval schemata extending `Interest`, each with an FtM `edge`): `HdResolvesTo` (`domain` HdDomain → `ipAddress` HdIpAddress), `HdUsesCertificate` (`domain` HdDomain → `certificate` HdCertificate), `HdSameAvatar` (`subject` UserAccount ↔ `object` UserAccount, undirected, with `phashDistance`; from INV-003), `HdAppearsIn` (`subject` any `Thing` → `document` Image/Video/HyperText, i.e. "seen in this evidence", with an optional `offsetMs`).
 
 If a needed concept is missing, add an `Hd*` schema to the YAML and to this table in the same PR.
 
@@ -47,19 +48,20 @@ If a needed concept is missing, add an `Hd*` schema to the YAML and to this tabl
 
 - **Entity ID:** `hd-` + SHA-1 of `(case_id, schema, strong identifier normalised)` for entities with a strong identifier, so the same thing emitted twice in a case gets the same ID. For entities without one, use a ULID-based ID (`hd-u-<ulid>`).
 - **Fingerprint (cross-case):** SHA-1 of `(schema-family, strong identifier normalised)` without the case. It's stored on the entity and indexed, and used for GRAPH-006.
-- **Normalisation rules** live in `graph/normalize.py` and are tested:
+- The strong identifier per schema (the last column of §2.2, plus `UserAccount`, `Vessel` and `LegalEntity`/`Company`/`Organization`/`PublicBody`) is read by `graph/identity.py`, which computes both. A malformed strong identifier raises instead of falling back to a ULID. The schema family for the fingerprint is the schema itself, except that the four legal-entity schemata share `LegalEntity`. Identifiers that reference another entity (`HdDnsRecord`'s domain, `HdMediaFrame`'s video) use that entity's case-scoped ID, so their fingerprints only match within a case.
+- **Normalisation rules** live in `graph/normalize.py` and are tested (a rule raises `NormalizationError` on input that can't be that identifier):
 
 | Type | Rule |
 |------|------|
 | email | lower-case, trim, Unicode NFC. Do **not** strip `+tags` or Gmail dots for the ID; store a `emailCanonical` variant for matching. |
-| domain | lower-case, strip trailing dot, IDNA-encode. Registrable domain via the Public Suffix List stored as `registrableDomain`. |
+| domain | lower-case, strip trailing dot, IDNA-encode. Registrable domain via the Public Suffix List (the `publicsuffixlist` package's bundled copy, private suffixes included) stored as `registrableDomain`. |
 | URL | lower-case scheme and host; remove default ports, fragment and tracking params (`utm_*`, `fbclid`, `gclid`, `igshid`, `si`); sort query params; strip trailing slash except on the root. Result: `canonicalUrl`. |
-| phone | E.164 via libphonenumber. |
-| username | as found, plus `usernameCanonical` = lower-case. Strong ID = (platform, canonical). |
-| IP | `ipaddress` compressed form. |
-| vessel | IMO (7 digits) if known, otherwise MMSI (9 digits). |
+| phone | E.164 via libphonenumber (`phonenumbers`); a number without `+` needs a region. Possible numbers are accepted, not only those valid in the current metadata. |
+| username | as found (trimmed, leading `@` dropped), plus `usernameCanonical` = lower-case. Strong ID = (platform lower-cased, canonical). |
+| IP | `ipaddress` compressed form; an IPv4-mapped IPv6 address becomes the IPv4 address. |
+| vessel | IMO (7 digits, check digit verified) if known, otherwise MMSI (9 digits): `imo:…` / `mmsi:…`. |
 | aircraft | ICAO 24-bit hex, lower-case. |
-| company | (jurisdiction, registration number) or LEI. |
+| company | LEI (ISO 17442 check digits verified) if known, otherwise (jurisdiction, registration number): `lei:…` / `gb:00445790`. |
 
 ## 4. Relational schema (PostgreSQL)
 
@@ -72,7 +74,8 @@ case(id ulid pk, title, description, tags text[], status, noisy_actions bool,
 note(id, case_id fk, entity_id null, body_md, created_at, updated_at)
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
-setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route}
+setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route};
+                                               --      canary:<name> → last canary outcome and failure streak (08 §5)
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 ```

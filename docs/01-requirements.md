@@ -23,7 +23,7 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | CORE-009 | S | M6 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
 | CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | in-progress (notes on entities need M2.2) |
 | CORE-011 | S | M6 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
-| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | in-progress (canary results: M1.12) |
+| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | done (canary results: M1.12, `scripts/run_canaries.py`) |
 
 ## EVD — Evidence & chain of custody
 
@@ -46,7 +46,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | planned |
+| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | in-progress (M2.1: FtM model, `Hd*` schemata, normalisation, entity IDs; adapters emit from M2.2) |
 | GRAPH-002 | M | M2 | Every property value shall be stored as a *statement* with provenance: adapter, job, evidence item (if any), observed time, and confidence. | planned |
 | GRAPH-003 | M | M2 | The system shall detect duplicate entities (same strong identifier, e.g. email, domain, IMO, ICAO hex, LEI, or the same username+platform) and merge them automatically. Weaker matches shall be offered to the operator as merge suggestions. | planned |
 | GRAPH-004 | M | M2 | The operator shall be able to manually merge and split entities. Merges keep all statements, can be undone, and are logged. | planned |
@@ -124,7 +124,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | planned |
 | AI-003 | S | M2 | Case summary: the system shall generate a summary of a case's current findings, with citations, on demand. | planned |
 | AI-004 | S | M2 | Pivot suggestions: given the graph, the system shall suggest next investigative steps as adapter runs the operator can launch with one click. | planned |
-| AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | planned |
+| AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | in-progress (transcription with timestamps done in M2.8, `media_transcribe`; searchable with CORE-007, M2.9) |
 | AI-006 | M | M2 | LLM provider abstraction: the default is the Anthropic Claude API, with an option for a local model (Ollama), selectable per case for sensitive material ([ADR-0010](adr/0010-llm-provider-abstraction.md)). | done |
 | AI-007 | S | M2 | AI evaluation set: a fixed set of documents with expected entities, used to measure extraction precision and recall when prompts or models change (see [08-test-plan.md](08-test-plan.md)). | planned |
 

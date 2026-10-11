@@ -32,7 +32,7 @@ jobs:
       - run: npm ci
       - name: Generated API client matches the backend's OpenAPI document
         run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 libicu-dev pkg-config  # pyicu (followthemoney) builds from source
           npm run gen:api
           git diff --exit-code -- src/api
       - run: npm run lint

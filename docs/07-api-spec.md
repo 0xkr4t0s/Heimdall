@@ -26,7 +26,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/health` | Liveness and dependency status | NFR-006 |
 | `GET/POST /api/cases` · `GET/PATCH/DELETE /api/cases/{case_id}` | Cases; `PATCH` also switches `noisy_actions` (06 §4) and `llm_policy` (`hosted`, `local_only`, `disabled`; also settable on `POST`) | CORE-001, AI-006 |
 | `GET/POST /api/cases/{case_id}/notes` · `PATCH/DELETE /api/notes/{id}` | Notes | CORE-010 |
-| `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health | CORE-012 |
+| `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health, last canary result (`canary`, with `alert` after two failures in a row) | CORE-012 |
 | `PATCH /api/adapters/{name}` | Enable/disable, egress override | CORE-012 |
 | `POST /api/cases/{case_id}/jobs` | Create a job: `{recipe?, adapters, input, each?}`. With `each`, one run per adapter per item, each item's fields laid over `input` (e.g. frames × engines for a reverse search, MV-001); at most 100 runs a job | CORE-003 |
 | `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs, each with its validated input | CORE-003 |
