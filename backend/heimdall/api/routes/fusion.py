@@ -6,16 +6,17 @@ from datetime import datetime
 
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
 from heimdall.core.config import FusionSettings
 from heimdall.core.timeutil import utcnow
-from heimdall.fusion.fuse import HIT_KIND, THUMBS_ADAPTER, FusedGroup, Thumb, fuse
-from heimdall.fusion.hits import RevImgHit
-from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job, RunResult
+from heimdall.fusion.fuse import THUMBS_ADAPTER, FusedGroup, fuse
+from heimdall.graph.service import GraphError
+from heimdall.jobs import promote
+from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job
 from heimdall.jobs.thumbs import case_thumbnails
 
 router = APIRouter(tags=["fusion"], dependencies=[RequireOperator])
@@ -32,41 +33,43 @@ class FusionOut(BaseModel):
     computed_at: datetime
 
 
-async def _thumbs(s: DbSession, case_id: str, urls: set[str]) -> dict[str, Thumb]:
-    """The case's copies of these thumbnails (media_thumbs captures), newest first per URL."""
-    found = await case_thumbnails(s, case_id, urls)
-    return {url: Thumb(sha256=item.sha256, phash=item.phash) for url, item in found.items()}
+class AddToGraphIn(BaseModel):
+    key: str = Field(max_length=4096, description="The fused group's `key`")
+
+
+class WebResultOut(BaseModel):
+    id: str
+    caption: str
+    created: bool = Field(description="The entity is new; otherwise statements were added or seen again")
+
+
+class AddToGraphOut(BaseModel):
+    entities: list[WebResultOut]
+
+
+async def _job(s: DbSession, job_id: str) -> Job:
+    job = await s.get(Job, job_id)
+    if job is None:
+        raise Problem(404, "job not found")
+    return job
 
 
 @router.get("/fusion/{job_id}", response_model=FusionOut)
 async def get_fusion(job_id: str, s: DbSession, state: State) -> FusionOut:
     """The search job's hits from every engine and frame, grouped by page and by thumbnail and
     ranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the
-    results so far while the job runs."""
-    job = await s.get(Job, job_id)
-    if job is None:
-        raise Problem(404, "job not found")
-    payloads = (
-        await s.scalars(
-            select(RunResult.payload)
-            .join(AdapterRun, AdapterRun.id == RunResult.run_id)
-            .where(AdapterRun.job_id == job_id, RunResult.kind == HIT_KIND)
-            .order_by(RunResult.id)
-        )
-    ).all()
-    hits: list[RevImgHit] = []
-    for payload in payloads:
-        try:
-            hits.append(RevImgHit.model_validate(payload))
-        except ValidationError:
-            continue  # a hit stored by an older engine version that no longer validates
-    thumbs = await _thumbs(s, job.case_id, {str(h.thumb_url) for h in hits if h.thumb_url})
+    results so far while the job runs. `entity_ids` lists the group's pages already in the graph."""
+    job = await _job(s, job_id)
+    hits = [h.hit for h in await promote.job_hits(s, job_id)]
+    thumbs = await promote.thumbnails(s, job.case_id, hits)
     statuses = (
         await s.scalars(
             select(AdapterRun.status).where(AdapterRun.job_id == job_id, AdapterRun.adapter == THUMBS_ADAPTER)
         )
     ).all()
     weights = state.settings.fusion
+    groups = fuse(hits, thumbs, weights)
+    await promote.mark_in_graph(s, job.case_id, groups)
     return FusionOut(
         job_id=job.id,
         case_id=job.case_id,
@@ -74,8 +77,30 @@ async def get_fusion(job_id: str, s: DbSession, state: State) -> FusionOut:
         hits=len(hits),
         thumbnails_pending=any(st not in TERMINAL_RUN for st in statuses),
         weights=weights,
-        groups=fuse(hits, thumbs, weights),
+        groups=groups,
         computed_at=utcnow(),
+    )
+
+
+@router.post("/fusion/{job_id}/graph", response_model=AddToGraphOut)
+async def add_to_graph(job_id: str, body: AddToGraphIn, s: DbSession, state: State) -> AddToGraphOut:
+    """Add to graph (MV-009): each page of the fused group becomes an `HdWebResult`, with every
+    engine hit as a statement citing its run and results page. Repeating it adds nothing new."""
+    job = await _job(s, job_id)
+    stored = await promote.job_hits(s, job_id)
+    hits = [h.hit for h in stored]
+    thumbs = await promote.thumbnails(s, job.case_id, hits)
+    group = next((g for g in fuse(hits, thumbs, state.settings.fusion) if g.key == body.key), None)
+    if group is None:
+        raise Problem(404, "no such result group in this search")
+    try:
+        written = await promote.add_group(
+            s, case_id=job.case_id, group=group, hits=stored, thumbs=thumbs, registry=state.registry
+        )
+    except GraphError as exc:
+        raise Problem(exc.status, exc.detail) from exc
+    return AddToGraphOut(
+        entities=[WebResultOut(id=w.entity.id, caption=w.entity.caption, created=w.created) for w in written]
     )
 
 

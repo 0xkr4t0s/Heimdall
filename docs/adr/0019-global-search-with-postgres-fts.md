@@ -25,5 +25,5 @@ CORE-007 asks for one search over notes, evidence text (OCR, extracted) and job 
 ## Consequences
 - New searchable text needs no code path of its own: notes and results are indexed on write, evidence on capture.
 - Substring search inside a word (part of a hash or a URL path) is not covered; `pg_trgm` can add it later.
-- Entity search (M2.2) adds a fourth source to the same union.
+- Entity search adds a fourth source to the same union (M2.13: `graph.statement.search_tsv`, migration `0007`; an entity ranks by its best live statement).
 - `text_content` doubles the storage of text evidence in the database (capped at 2 MiB each).

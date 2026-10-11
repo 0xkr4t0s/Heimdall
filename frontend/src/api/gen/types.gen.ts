@@ -125,6 +125,28 @@ export type AdapterPatch = {
 };
 
 /**
+ * AddToGraphIn
+ */
+export type AddToGraphIn = {
+    /**
+     * Key
+     *
+     * The fused group's `key`
+     */
+    key: string;
+};
+
+/**
+ * AddToGraphOut
+ */
+export type AddToGraphOut = {
+    /**
+     * Entities
+     */
+    entities: Array<WebResultOut>;
+};
+
+/**
  * AiStatus
  */
 export type AiStatus = {
@@ -558,6 +580,10 @@ export type FusedGroup = {
      * Engines
      */
     engines: Array<string>;
+    /**
+     * Entity Ids
+     */
+    entity_ids?: Array<string>;
     /**
      * Frames
      */
@@ -1311,9 +1337,15 @@ export type SearchHit = {
      */
     derived_from_sha256?: string | null;
     /**
+     * Entity Schema
+     *
+     * FtM schema: Person, HdWebResult, ...
+     */
+    entity_schema?: string | null;
+    /**
      * Id
      *
-     * Note ID, evidence sha256 or job result ID
+     * Entity ID, note ID, evidence sha256 or job result ID
      */
     id: string;
     /**
@@ -1323,7 +1355,7 @@ export type SearchHit = {
     /**
      * Kind
      */
-    kind: 'note' | 'evidence' | 'result';
+    kind: 'entity' | 'note' | 'evidence' | 'result';
     /**
      * Mime
      */
@@ -1357,7 +1389,7 @@ export type SearchHit = {
     /**
      * Ts
      *
-     * Note updated, evidence captured or result recorded
+     * Entity or note updated, evidence captured or result recorded
      */
     ts: string;
 };
@@ -1504,6 +1536,26 @@ export type VerifyOut = {
      * Sha256
      */
     sha256: string;
+};
+
+/**
+ * WebResultOut
+ */
+export type WebResultOut = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Created
+     *
+     * The entity is new; otherwise statements were added or seen again
+     */
+    created: boolean;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 export type ListAdaptersData = {
@@ -2391,6 +2443,36 @@ export type GetFusionResponses = {
 
 export type GetFusionResponse = GetFusionResponses[keyof GetFusionResponses];
 
+export type AddToGraphData = {
+    body: AddToGraphIn;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/fusion/{job_id}/graph';
+};
+
+export type AddToGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddToGraphError = AddToGraphErrors[keyof AddToGraphErrors];
+
+export type AddToGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: AddToGraphOut;
+};
+
+export type AddToGraphResponse = AddToGraphResponses[keyof AddToGraphResponses];
+
 export type HealthData = {
     body?: never;
     path?: never;
@@ -2647,7 +2729,7 @@ export type SearchData = {
          *
          * Only these kinds (default: all)
          */
-        kind?: Array<'note' | 'evidence' | 'result'> | null;
+        kind?: Array<'entity' | 'note' | 'evidence' | 'result'> | null;
         /**
          * Limit
          */

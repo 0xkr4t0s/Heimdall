@@ -1,14 +1,16 @@
 import * as React from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { ExternalLinkIcon, ImageIcon } from "lucide-react"
+import { CheckIcon, ExternalLinkIcon, ImageIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import {
+  addToGraphMutation,
   cancelJobMutation,
   createCaptureMutation,
   getFusionOptions,
+  getFusionQueryKey,
   getJobQueryKey,
   listAdaptersOptions,
   listJobsQueryKey,
@@ -50,7 +52,7 @@ type View = "fused" | "engines"
  * MV-001/006: one search job, every frame by every engine. Each engine's run shows its own state,
  * and its results appear as soon as it has them. Fused, they are one ranked set grouped by page and
  * by picture, with the score's parts (MV-004/005); "By engine" lists each engine's own results.
- * Each result can be captured (MV-009).
+ * Each result can be captured, and a fused result added to the graph (MV-009).
  */
 export function ResultsView({ job }: { job: JobOut }) {
   const caseId = job.case_id
@@ -274,6 +276,7 @@ export function ResultsView({ job }: { job: JobOut }) {
                       )}
                       frames={frames}
                       caseId={caseId}
+                      jobId={job.id}
                       canCapture={Boolean(capture)}
                     />
                   ))}
@@ -456,6 +459,7 @@ function GroupRowView({
   engines,
   frames,
   caseId,
+  jobId,
   canCapture,
 }: {
   group: FusedGroup
@@ -463,6 +467,7 @@ function GroupRowView({
   engines: string[]
   frames: Frame[]
   caseId: string
+  jobId: string
   canCapture: boolean
 }) {
   const title = group.page_title || group.site_name || domainOf(group.page_url)
@@ -544,11 +549,66 @@ function GroupRowView({
         </div>
       </td>
       <td className={cn("px-3 text-right", cell)}>
-        {canCapture ? (
-          <CaptureButton caseId={caseId} url={group.page_url} />
-        ) : null}
+        <div className="flex items-center justify-end gap-2">
+          <AddToGraphButton group={group} caseId={caseId} jobId={jobId} />
+          {canCapture ? (
+            <CaptureButton caseId={caseId} url={group.page_url} />
+          ) : null}
+        </div>
       </td>
     </tr>
+  )
+}
+
+/** MV-009: each page of the group becomes a web result entity, with the engines' hits as provenance. */
+function AddToGraphButton({
+  group,
+  caseId,
+  jobId,
+}: {
+  group: FusedGroup
+  caseId: string
+  jobId: string
+}) {
+  const queryClient = useQueryClient()
+  const add = useMutation({
+    ...addToGraphMutation(),
+    onSuccess: (out) => {
+      const pages = out.entities.length
+      toast.success("Added to the graph", {
+        description: pages === 1 ? "1 web result" : `${pages} web results`,
+      })
+      void queryClient.invalidateQueries({
+        queryKey: getFusionQueryKey({ path: { job_id: jobId } }),
+      })
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  })
+  if ((group.entity_ids ?? []).length > 0)
+    return (
+      <Link
+        to="/cases/$caseId/graph"
+        params={{ caseId }}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "text-text-secondary"
+        )}
+      >
+        <CheckIcon aria-hidden="true" />
+        In graph
+      </Link>
+    )
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={add.isPending}
+      onClick={() =>
+        add.mutate({ path: { job_id: jobId }, body: { key: group.key } })
+      }
+    >
+      Add to graph
+    </Button>
   )
 }
 

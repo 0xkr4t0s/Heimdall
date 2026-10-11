@@ -655,6 +655,54 @@ describe("search results (MV-001/003/009)", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("adds a fused result to the graph, then shows it as in the graph (MV-009)", async () => {
+    const results = {
+      [search.id]: [
+        hit(
+          "h1",
+          "01K6RUNY1",
+          F1,
+          1,
+          "https://news.example/fire",
+          "Grain terminal fire"
+        ),
+      ],
+    }
+    serveJobs([{ ...search, status: "succeeded" }], results, [])
+    const added: unknown[] = []
+    let inGraph: string[] = []
+    server.use(
+      http.get(api("/fusion/:id"), () => {
+        const fused = fusionOf(search, results[search.id])
+        return HttpResponse.json({
+          ...fused,
+          groups: fused.groups.map((g) => ({ ...g, entity_ids: inGraph })),
+        })
+      }),
+      http.post(api("/fusion/:id/graph"), async ({ request }) => {
+        added.push(await request.json())
+        inGraph = ["hd-0123"]
+        return HttpResponse.json({
+          entities: [
+            { id: "hd-0123", caption: "Grain terminal fire", created: true },
+          ],
+        })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/jobs/${search.id}`)
+
+    const row = (
+      await screen.findByRole("link", { name: "Grain terminal fire" })
+    ).closest("tr") as HTMLElement
+    await user.click(within(row).getByRole("button", { name: "Add to graph" }))
+    await waitFor(() =>
+      expect(added).toEqual([{ key: "https://news.example/fire" }])
+    )
+    const link = await within(row).findByRole("link", { name: "In graph" })
+    expect(link.getAttribute("href")).toBe(`/cases/${CASE}/graph`)
+  })
+
   it("offers no capture action while page capture is not installed", async () => {
     serveJobs(
       [{ ...search, status: "succeeded" }],

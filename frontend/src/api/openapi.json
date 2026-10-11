@@ -229,6 +229,37 @@
         "title": "AdapterPatch",
         "type": "object"
       },
+      "AddToGraphIn": {
+        "properties": {
+          "key": {
+            "description": "The fused group's `key`",
+            "maxLength": 4096,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "AddToGraphIn",
+        "type": "object"
+      },
+      "AddToGraphOut": {
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/WebResultOut"
+            },
+            "title": "Entities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entities"
+        ],
+        "title": "AddToGraphOut",
+        "type": "object"
+      },
       "AiStatus": {
         "properties": {
           "default_policy": {
@@ -1004,6 +1035,13 @@
               "type": "string"
             },
             "title": "Engines",
+            "type": "array"
+          },
+          "entity_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Entity Ids",
             "type": "array"
           },
           "frames": {
@@ -2224,8 +2262,20 @@
             ],
             "title": "Derived From Sha256"
           },
+          "entity_schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "FtM schema: Person, HdWebResult, ...",
+            "title": "Entity Schema"
+          },
           "id": {
-            "description": "Note ID, evidence sha256 or job result ID",
+            "description": "Entity ID, note ID, evidence sha256 or job result ID",
             "title": "Id",
             "type": "string"
           },
@@ -2242,6 +2292,7 @@
           },
           "kind": {
             "enum": [
+              "entity",
               "note",
               "evidence",
               "result"
@@ -2310,7 +2361,7 @@
             "type": "string"
           },
           "ts": {
-            "description": "Note updated, evidence captured or result recorded",
+            "description": "Entity or note updated, evidence captured or result recorded",
             "format": "date-time",
             "title": "Ts",
             "type": "string"
@@ -2573,6 +2624,30 @@
           "detail"
         ],
         "title": "VerifyOut",
+        "type": "object"
+      },
+      "WebResultOut": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "created": {
+            "description": "The entity is new; otherwise statements were added or seen again",
+            "title": "Created",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "caption",
+          "created"
+        ],
+        "title": "WebResultOut",
         "type": "object"
       }
     }
@@ -3980,7 +4055,7 @@
     },
     "/api/fusion/{job_id}": {
       "get": {
-        "description": "The search job's hits from every engine and frame, grouped by page and by thumbnail and\nranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the\nresults so far while the job runs.",
+        "description": "The search job's hits from every engine and frame, grouped by page and by thumbnail and\nranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the\nresults so far while the job runs. `entity_ids` lists the group's pages already in the graph.",
         "operationId": "get_fusion",
         "parameters": [
           {
@@ -4016,6 +4091,59 @@
           }
         },
         "summary": "Get Fusion",
+        "tags": [
+          "fusion"
+        ]
+      }
+    },
+    "/api/fusion/{job_id}/graph": {
+      "post": {
+        "description": "Add to graph (MV-009): each page of the fused group becomes an `HdWebResult`, with every\nengine hit as a statement citing its run and results page. Repeating it adds nothing new.",
+        "operationId": "add_to_graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToGraphIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddToGraphOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add To Graph",
         "tags": [
           "fusion"
         ]
@@ -4433,7 +4561,7 @@
     },
     "/api/search": {
       "get": {
-        "description": "Search notes, evidence text (OCR, transcripts, page text) and job results, best first (CORE-007).",
+        "description": "Search entities, notes, evidence text (OCR, transcripts, page text) and job results, best\nfirst (CORE-007).",
         "operationId": "search",
         "parameters": [
           {
@@ -4475,6 +4603,7 @@
                 {
                   "items": {
                     "enum": [
+                      "entity",
                       "note",
                       "evidence",
                       "result"

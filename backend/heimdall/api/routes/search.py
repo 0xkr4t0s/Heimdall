@@ -16,7 +16,7 @@ from heimdall.search import service
 
 router = APIRouter(tags=["search"], dependencies=[RequireOperator])
 
-HitKind = Literal["note", "evidence", "result"]
+HitKind = Literal["entity", "note", "evidence", "result"]
 
 
 class SnippetPart(BaseModel):
@@ -26,13 +26,15 @@ class SnippetPart(BaseModel):
 
 class SearchHit(BaseModel):
     kind: HitKind
-    id: str = Field(description="Note ID, evidence sha256 or job result ID")
+    id: str = Field(description="Entity ID, note ID, evidence sha256 or job result ID")
     case_id: str
     case_title: str
     title: str
     snippet: list[SnippetPart]
     rank: float
-    ts: datetime = Field(description="Note updated, evidence captured or result recorded")
+    ts: datetime = Field(description="Entity or note updated, evidence captured or result recorded")
+    # entities
+    entity_schema: str | None = Field(default=None, description="FtM schema: Person, HdWebResult, ...")
     # evidence
     mime: str | None = None
     op: str | None = Field(default=None, description="For derived evidence: ocr, transcribe, crop, ...")
@@ -72,7 +74,8 @@ async def search(
     limit: int = Query(20, ge=1, le=service.MAX_LIMIT),
     cursor: str | None = None,
 ) -> SearchPage:
-    """Search notes, evidence text (OCR, transcripts, page text) and job results, best first (CORE-007)."""
+    """Search entities, notes, evidence text (OCR, transcripts, page text) and job results, best
+    first (CORE-007)."""
     offset = _decode_cursor(cursor, q) if cursor else 0
     page = await service.search(s, q, case_id=case_id, kinds=kind, limit=limit, offset=offset)
     return SearchPage(
