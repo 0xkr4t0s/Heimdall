@@ -18,7 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from heimdall import __version__
 from heimdall.adapters.registry import Registry
 from heimdall.api.problems import Problem, handle_http, handle_problem, handle_validation, problem_response
-from heimdall.api.routes import adapters, ai, auth, cases, evidence, health, jobs, liveview
+from heimdall.api.routes import adapters, ai, auth, cases, evidence, health, jobs, liveview, search
 from heimdall.api.state import AppState
 from heimdall.core.config import Settings, get_settings
 from heimdall.core.db import Database
@@ -92,7 +92,7 @@ def create_app(
     app.add_exception_handler(Problem, handle_problem)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.add_exception_handler(StarletteHTTPException, handle_http)
-    for module in (health, auth, cases, adapters, jobs, liveview, evidence, ai):
+    for module in (health, auth, cases, adapters, jobs, liveview, evidence, ai, search):
         app.include_router(module.router, prefix="/api")
 
     @app.api_route(

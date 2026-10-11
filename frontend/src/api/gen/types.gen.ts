@@ -797,6 +797,108 @@ export type RunOut = {
 };
 
 /**
+ * SearchHit
+ */
+export type SearchHit = {
+    /**
+     * Adapter
+     */
+    adapter?: string | null;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256?: string | null;
+    /**
+     * Id
+     *
+     * Note ID, evidence sha256 or job result ID
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id?: string | null;
+    /**
+     * Kind
+     */
+    kind: 'note' | 'evidence' | 'result';
+    /**
+     * Mime
+     */
+    mime?: string | null;
+    /**
+     * Op
+     *
+     * For derived evidence: ocr, transcribe, crop, ...
+     */
+    op?: string | null;
+    /**
+     * Rank
+     */
+    rank: number;
+    /**
+     * Result Kind
+     */
+    result_kind?: string | null;
+    /**
+     * Run Id
+     */
+    run_id?: string | null;
+    /**
+     * Snippet
+     */
+    snippet: Array<SnippetPart>;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Ts
+     *
+     * Note updated, evidence captured or result recorded
+     */
+    ts: string;
+};
+
+/**
+ * SearchPage
+ */
+export type SearchPage = {
+    /**
+     * Items
+     */
+    items: Array<SearchHit>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * SnippetPart
+ */
+export type SnippetPart = {
+    /**
+     * Match
+     *
+     * One of the words searched for
+     */
+    match: boolean;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -1713,3 +1815,53 @@ export type ResumeRunResponses = {
 };
 
 export type ResumeRunResponse = ResumeRunResponses[keyof ResumeRunResponses];
+
+export type SearchData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Q
+         *
+         * Words; "a phrase", or, -word
+         */
+        q: string;
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+        /**
+         * Kind
+         *
+         * Only these kinds (default: all)
+         */
+        kind?: Array<'note' | 'evidence' | 'result'> | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/search';
+};
+
+export type SearchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchError = SearchErrors[keyof SearchErrors];
+
+export type SearchResponses = {
+    /**
+     * Successful Response
+     */
+    200: SearchPage;
+};
+
+export type SearchResponse = SearchResponses[keyof SearchResponses];

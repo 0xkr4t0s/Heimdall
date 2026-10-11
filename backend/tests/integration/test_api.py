@@ -413,3 +413,33 @@ async def test_ai006_status_reports_configuration_never_keys(api: Api, settings:
     assert body["hosted"]["api_key_set"] is False and body["hosted"]["configured"] is False
     assert body["hosted"]["model"] == settings.ai.model
     assert body["local"]["configured"] is False
+
+
+async def test_core007_search_endpoint(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Harbour fire"})).json()["id"]
+    await api.post(f"/api/cases/{cid}/notes", json={"body_md": "Tug *Volna* left berth 7 at dawn."})
+    for i in range(2):
+        await api.post(
+            f"/api/cases/{cid}/evidence",
+            files={"file": (f"log{i}.txt", f"Harbour log {i}: tug Volna sighted".encode(), "text/plain")},
+        )
+    first = (await api.client.get("/api/search", params={"q": "volna", "limit": 2})).json()
+    assert len(first["items"]) == 2 and first["next_cursor"]
+    rest = (
+        await api.client.get("/api/search", params={"q": "volna", "limit": 2, "cursor": first["next_cursor"]})
+    ).json()
+    hits = first["items"] + rest["items"]
+    assert sorted(h["kind"] for h in hits) == ["evidence", "evidence", "note"] and rest["next_cursor"] is None
+    assert all(h["case_id"] == cid and h["case_title"] == "Harbour fire" for h in hits)
+    assert any(p["match"] and p["text"].lower() == "volna" for p in hits[0]["snippet"])
+    notes = (
+        await api.client.get("/api/search", params={"q": "volna", "kind": ["note"], "case_id": cid})
+    ).json()
+    assert [h["kind"] for h in notes["items"]] == ["note"]
+    evidence = next(h for h in hits if h["kind"] == "evidence")
+    assert evidence["mime"] == "text/plain" and evidence["title"].startswith("log")
+    # A cursor belongs to its query; an empty query is invalid input.
+    bad = await api.client.get("/api/search", params={"q": "tug", "cursor": first["next_cursor"]})
+    assert bad.status_code == 400
+    assert (await api.client.get("/api/search", params={"q": ""})).status_code == 422

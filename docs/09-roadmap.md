@@ -71,6 +71,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-10), M2.1:** done. followthemoney 4.11 is pinned and loads with the `Hd*` schemata from `graph/schema/heimdall.yml` (`graph/model.py`); every 03 §3 normalisation rule is in `graph/normalize.py`; entity IDs and fingerprints are in `graph/identity.py`. FtM's `normality` needs PyICU, which builds from source, so CI and the image install `libicu-dev` (ADR-0005).
 
+**Status (2026-10-11), M2.9:** notes, evidence text and job results are searchable (ADR-0019). Migration `0005` adds generated tsvector columns with GIN indexes; evidence text is taken at capture (OCR output, WebVTT transcripts, visible text of HTML captures, text uploads), and `heimdall search reindex` indexes text evidence captured before. `GET /api/search` ranks one list across them with highlighted snippets, filterable by case and kind; the Search screen (`/search`) is on the rail and links each hit to its note, evidence item or job. Still open: entities, once the statements store lands (M2.2).
+
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 
 ## M3 — Investigations

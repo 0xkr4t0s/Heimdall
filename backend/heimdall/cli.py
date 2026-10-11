@@ -254,6 +254,38 @@ def canaries_record() -> None:
     asyncio.run(go())
 
 
+search_app = typer.Typer(help="Global search (CORE-007).")
+app.add_typer(search_app, name="search")
+
+
+@search_app.command("reindex")
+def search_reindex() -> None:
+    """Index the text of evidence captured before global search existed (M2.9). Safe to re-run."""
+
+    async def go() -> int:
+        from heimdall.core.config import get_settings
+        from heimdall.core.db import Database
+        from heimdall.evidence.blobstore import FilesystemBlobStore
+        from heimdall.evidence.service import index_text
+
+        settings = get_settings()
+        db = Database(settings.db.url.get_secret_value())
+        store = FilesystemBlobStore(settings.evidence_dir)
+        total = 0
+        try:
+            while True:
+                async with db.session() as s, s.begin():
+                    done = await index_text(s, store)
+                if not done:
+                    return total
+                total += done
+                typer.echo(f"indexed {total} evidence items")
+        finally:
+            await db.dispose()
+
+    typer.echo(f"done: {asyncio.run(go())} evidence items looked at")
+
+
 profiles_app = typer.Typer(help="Browser profiles (10-runbook §6). Run in the browser-worker container.")
 app.add_typer(profiles_app, name="profiles")
 

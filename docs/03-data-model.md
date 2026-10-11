@@ -71,7 +71,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 ```
 case(id ulid pk, title, description, tags text[], status, noisy_actions bool,
      llm_policy ['hosted'|'local_only'|'disabled'] default 'hosted', created_at, updated_at)   -- ADR-0010
-note(id, case_id fk, entity_id null, body_md, created_at, updated_at)
+note(id, case_id fk, entity_id null, body_md, created_at, updated_at, search_tsv tsvector generated)
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
 setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route};
@@ -88,18 +88,20 @@ job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, create
 adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb, queue,
             status, error_class, error_message, egress_route, started_at, finished_at, attempts)
 run_event(id bigserial, job_id, run_id null, ts, type, payload jsonb)   -- SSE log; run_id null for job-level events
-run_result(id ulid, run_id, kind, payload jsonb)                 -- normalised adapter results (e.g. RevImgHit)
+run_result(id ulid, run_id, kind, payload jsonb,                 -- normalised adapter results (e.g. RevImgHit)
+           search_tsv tsvector generated)                       -- every string in payload; not for OcrText/Transcript
 ```
 
 ### `evidence`
 ```
 item(sha256 pk-part, case_id pk-part, size, mime, original_name, captured_at, source_url, origin
      ['upload'|'capture'|'download'|'api'|'derived'], adapter, adapter_version, run_id,
-     derived_from_sha256 null, transform jsonb null, phash bit(64) null, text_extracted tsvector null,
+     derived_from_sha256 null, transform jsonb null, phash bit(64) null, text_content text null,
+     text_extracted tsvector generated,
      archive_urls jsonb, deleted_at null, tombstone_reason null)
 integrity_check(id, sha256, checked_at, ok bool, observed_sha256, detail)
 ```
-`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_extracted` is added by the M2 search migration. `archive_urls` maps an archive service to its copy, `{"internet_archive": {"url", "archived_at", "submitted_at"}, "archive_today": {...}}`; page captures record it on the bundle manifest (05 §2.6). It is metadata: the blob never changes.
+`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_content` (migration `0005`, M2.9) is the item's text, taken at capture by `heimdall.evidence.text` for text evidence: plain text such as OCR output as it is, WebVTT transcripts without timings, HTML page captures as their visible text; `heimdall search reindex` fills it for evidence captured earlier. `text_extracted`, `core.note.search_tsv` and `jobs.run_result.search_tsv` are generated tsvector columns with GIN indexes for global search (CORE-007, [ADR-0019](adr/0019-global-search-with-postgres-fts.md)). `archive_urls` maps an archive service to its copy, `{"internet_archive": {"url", "archived_at", "submitted_at"}, "archive_today": {...}}`; page captures record it on the bundle manifest (05 §2.6). It is metadata: the blob never changes.
 Run statuses: `queued`, `running`, `needs_human`, `succeeded`, `failed`, `cancelled`. Job statuses follow CORE-003/004.
 The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob may be referenced by several cases, with one row per case.
 

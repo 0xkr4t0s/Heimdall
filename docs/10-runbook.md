@@ -42,6 +42,8 @@ docker compose -f deploy/docker-compose.yml build
 docker compose -f deploy/docker-compose.yml up -d    # migrations run automatically
 python scripts/run_canaries.py
 ```
+After the update that brings global search (M2.9, migration `0005`), index the text of evidence captured before it once: `docker compose -f deploy/docker-compose.yml exec api heimdall search reindex` (safe to re-run).
+
 Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run the canaries (`cd backend && uv run pytest -m live --force-enable-socket heimdall/adapters/media_ingest`).
 
 The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
@@ -103,7 +105,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `search reindex`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -115,6 +117,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall create-operator` / `reset-totp` | Account management |
 | `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider |
+| `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall egress check` | Test each egress route; show the exit country |
 | `heimdall profiles list\|add\|recycle` | Browser profiles |
 | `heimdall datasets refresh opensanctions` | Refresh the sanctions data |
