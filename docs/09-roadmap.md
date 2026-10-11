@@ -47,6 +47,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-10), M1.11:** the reverse search workspace landed: start page (case media, upload, paste, link), video workspace (video, keyframe grid, select, crop through the new `media_crop` adapter), engine switches, one frames × engines job (`each` on job create), live per-engine results with a console density, and "Capture page" per result once `capture_page` (M1.10) is installed. Still open: the fused results view with score breakdown and proxied thumbnails (needs M1.9), the archive option behind the case's noisy-actions switch (needs M1.10's API), and "add to graph" (M2.13).
 
+**Status (2026-10-10), M1.12:** every M1 adapter has a canary. `scripts/run_canaries.py` runs them on the host, one pytest process per adapter, and records each outcome in `core.setting` through `heimdall canaries record`; the adapter health page shows the last result and turns an adapter to "Canary failing" after two failures in a row, when the script also prints an alert and exits 2. The media adapters have no external source, so their canaries run the installed tools on the committed fixtures. The live canaries themselves have not been run from the build sandbox (no route to the sources).
+
 **Exit criteria:** a 2-minute test video → frames in ≤60 s → 3 frames × 3 engines → fused results (meets NFR-004); a CAPTCHA on any engine can be solved through handoff; a captured result page has all bundle files and passes integrity checks.
 
 ## M2 — Entity graph and AI

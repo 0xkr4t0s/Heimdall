@@ -23,7 +23,7 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | CORE-009 | S | M6 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
 | CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | in-progress (notes on entities need M2.2) |
 | CORE-011 | S | M6 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
-| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | in-progress (canary results: M1.12) |
+| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | done (canary results: M1.12, `scripts/run_canaries.py`) |
 
 ## EVD — Evidence & chain of custody
 

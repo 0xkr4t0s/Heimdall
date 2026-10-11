@@ -82,7 +82,9 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 ## 5. Live canaries
 
 - One canary per adapter, with a stable, well-known input. Example: reverse image search of a famous public-domain photo expects ≥1 result from a known domain (e.g. wikimedia.org); `ti_crtsh` for `example.com` expects ≥1 certificate.
-- `scripts/run_canaries.py` runs them all and writes results to the adapter health table (CORE-012). It alerts on two consecutive failures.
+- A canary is a `@pytest.mark.live` test in the adapter's `test_adapter.py`. Adapters with no external source (the media tools, `media_crop`) still have one: it runs the installed tool on the committed fixture, so a tool upgrade (06 §9) that breaks it shows up the same way.
+- `scripts/run_canaries.py [adapter…]` runs them on the host from the dev checkout (the images carry no test tools), one `pytest -m live` per adapter, and records each outcome through `heimdall canaries record` in the api container (`--record local` uses `uv run heimdall` with `HEIMDALL_DB__URL` set; `--record none` only runs them). Outcomes go to `core.setting` under `canary:<adapter>`, which `GET /api/adapters` and the adapter health page show (CORE-012). A run whose live tests were all skipped (e.g. a missing key) is recorded as skipped and neither clears nor extends a failure streak.
+- It alerts on two consecutive failures: the adapter shows "Canary failing", and the script prints an `ALERT` line and exits 2 (1 when a canary failed once, 0 otherwise), so a cron job mails it.
 - A failing canary is the trigger for the "broken adapter" runbook procedure ([10 §5](10-runbook.md)).
 
 ## 6. AI evaluation (AI-007)

@@ -181,7 +181,7 @@ Use one `StatusBadge` component (a shadcn `badge` variant: dot + text) everywher
 | `failed` | Failed | `destructive-muted` / `destructive` |
 | `cancelled` | Cancelled | `secondary` / `muted-foreground` |
 
-Adapter health adds Healthy (success), Canary failing (destructive), Reconnecting (warning), Off and Not set up (secondary).
+Adapter health adds Healthy (success), Canary failing (destructive), Reconnecting (warning), Off and Not set up (secondary). Canary failing means two canary failures in a row (08 §5) and outranks the latest runs; the Canary column shows the last outcome, its time, and the streak and message when it isn't passing.
 
 AI content (AI-002) carries an "AI draft" badge in `ai-muted` / `ai`, with the model and prompt version next to it, until the operator accepts it.
 

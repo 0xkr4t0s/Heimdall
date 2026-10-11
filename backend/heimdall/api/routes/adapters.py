@@ -12,6 +12,7 @@ from heimdall.api.problems import Problem
 from heimdall.audit.service import append as audit
 from heimdall.core.timeutil import utcnow
 from heimdall.jobs.adapter_state import adapter_state, set_adapter_override
+from heimdall.jobs.canaries import CanaryStatus, canary_state
 from heimdall.jobs.models import AdapterRun
 
 router = APIRouter(prefix="/adapters", tags=["adapters"], dependencies=[RequireOperator])
@@ -31,6 +32,19 @@ class AdapterMetrics(BaseModel):
     latency_p95_ms: int | None
 
 
+class CanaryOut(BaseModel):
+    """The adapter's live canary (08 §5), as scripts/run_canaries.py last recorded it."""
+
+    last_status: CanaryStatus
+    last_run_at: datetime
+    last_duration_ms: int
+    last_pass_at: datetime | None
+    last_failure_at: datetime | None
+    consecutive_failures: int
+    alert: bool  # failed twice or more in a row: follow the broken-adapter runbook (10 §5)
+    message: str | None
+
+
 class AdapterOut(BaseModel):
     name: str
     title: str
@@ -47,6 +61,7 @@ class AdapterOut(BaseModel):
     last_failure_at: datetime | None
     last_failure_class: str | None
     metrics: AdapterMetrics
+    canary: CanaryOut | None  # null until the canary has run
     input_schema: dict[str, Any]  # JSON Schema of the adapter input, for generic forms
 
 
@@ -74,8 +89,10 @@ async def _describe(s: DbSession, state: State, name: str) -> AdapterOut:
             .limit(1)
         )
     ).first()
+    canary = await canary_state(s, name)
     return AdapterOut(
         metrics=await _metrics(s, name),
+        canary=(CanaryOut.model_validate({**canary.model_dump(), "alert": canary.alert}) if canary else None),
         name=name,
         title=meta.title,
         version=meta.version,
@@ -127,7 +144,7 @@ async def _metrics(s: DbSession, name: str) -> AdapterMetrics:
 
 @router.get("", response_model=list[AdapterOut])
 async def list_adapters(s: DbSession, state: State) -> list[AdapterOut]:
-    """The adapter registry with state and recent health (CORE-012). Canary results join in M1.12."""
+    """The adapter registry with state, recent health and canary results (CORE-012)."""
     return [await _describe(s, state, reg.name) for reg in state.registry]
 
 

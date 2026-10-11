@@ -171,3 +171,17 @@ async def test_core005_cancelled_run_stops_cleanly(tmp_path: Path) -> None:
     ctx.cancelled.set()
     summary = await ADAPTER.run(ctx, OcrInput(image_sha256=sha))
     assert summary.message == "cancelled" and ctx.captures == [] and ctx.results == []
+
+
+# ---- canary (08 §5): the installed Tesseract and its language data; run with the live canaries ----
+
+
+@pytest.mark.live
+async def test_canary(tmp_path: Path) -> None:
+    """No external source: this checks the installed Tesseract still reads all three scripts on the
+    sign, e.g. after a tool upgrade (06 §9)."""
+    ctx, sha = context(tmp_path, SIGN)
+    summary = await ADAPTER.run(ctx, OcrInput(image_sha256=sha))
+    (result,) = ctx.results
+    assert isinstance(result, OcrText), summary.message
+    assert [line.text for line in result.lines] == SIGN_LINES
