@@ -41,6 +41,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/evidence/{sha256}/content` | Stream the blob (`Content-Disposition: attachment` unless image/video) | — |
 | `POST /api/evidence/{sha256}/verify` | Integrity check | EVD-005 |
 | `DELETE /api/evidence/{sha256}?case_id=&reason=` | Tombstone delete | EVD-007 |
+| `GET /api/cases/{case_id}/near-duplicates?max_distance=6` | Images in the case whose pHash is within `max_distance` (0-16, default 6) of other live evidence in any case: per item `{sha256, total, matches[]}`, each match with its case, title and distance, closest first, at most 20 per item | MV-014 |
 | `POST /api/cases/{case_id}/captures` | Page capture `{url, archive: bool}` → job (`page_capture` recipe, one `capture_page` run). `archive: true` needs the case's `noisy_actions` (else 409); internal hosts are refused (422) | EVD-003/004 |
 | `GET /api/cases/{case_id}/entities` · `GET /api/entities/{id}` | Entities (with statements and provenance) | GRAPH-002 |
 | `POST /api/cases/{case_id}/entities` · `PATCH /api/entities/{id}` | Operator-created entity or statements | GRAPH-002 |

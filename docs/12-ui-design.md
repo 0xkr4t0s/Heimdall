@@ -219,7 +219,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Sign in | `/login` | NFR-002 | M0 |
 | Case list | `/cases` | CORE-001 | M0 |
 | Case overview | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-006 | M0 (AI parts M2) |
-| Evidence | `/cases/:id/evidence` | EVD-001/002/005/007/008 | M0 |
+| Evidence (near-duplicate badge and match list, M2) | `/cases/:id/evidence` | EVD-001/002/005/007/008, MV-014 | M0 |
 | Jobs | `/cases/:id/jobs` | CORE-003/004/005, UI-002 | M0 |
 | Adapter health | `/adapters` | CORE-012 | M0 |
 | Settings | `/settings` | UI-005, AI-006, NFR-008/009 | M0 |

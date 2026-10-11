@@ -1127,6 +1127,100 @@
         "title": "Me",
         "type": "object"
       },
+      "NearDuplicateMatch": {
+        "properties": {
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_title": {
+            "title": "Case Title",
+            "type": "string"
+          },
+          "derived_from_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derived From Sha256"
+          },
+          "distance": {
+            "title": "Distance",
+            "type": "integer"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "original_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Name"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256",
+          "case_id",
+          "case_title",
+          "distance",
+          "mime",
+          "original_name",
+          "captured_at",
+          "origin",
+          "derived_from_sha256"
+        ],
+        "title": "NearDuplicateMatch",
+        "type": "object"
+      },
+      "NearDuplicatesOut": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/NearDuplicateMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sha256",
+          "total",
+          "matches"
+        ],
+        "title": "NearDuplicatesOut",
+        "type": "object"
+      },
       "NoteIn": {
         "properties": {
           "body_md": {
@@ -2354,6 +2448,65 @@
         "summary": "Create Job",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/near-duplicates": {
+      "get": {
+        "description": "Images and frames in the case that are near-duplicates of other evidence in any case (MV-014).",
+        "operationId": "list_near_duplicates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_distance",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "maximum": 16,
+              "minimum": 0,
+              "title": "Max Distance",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NearDuplicatesOut"
+                  },
+                  "title": "Response List Near Duplicates",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Near Duplicates",
+        "tags": [
+          "evidence"
         ]
       }
     },

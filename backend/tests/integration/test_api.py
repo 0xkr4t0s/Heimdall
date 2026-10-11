@@ -197,6 +197,29 @@ async def test_evd001_upload_list_download_verify_delete(api: Api) -> None:
     assert (await api.delete(f"/api/cases/{cid}")).status_code == 409
 
 
+async def test_mv014_near_duplicates_over_api(api: Api) -> None:
+    await signed_in(api)
+    here = (await api.post("/api/cases", json={"title": "Here"})).json()["id"]
+    other = (await api.post("/api/cases", json={"title": "Elsewhere"})).json()["id"]
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.radial_gradient("L").save(buf, "PNG")
+    for cid in (here, other):
+        await api.post(
+            f"/api/cases/{cid}/evidence", files={"file": ("photo.png", buf.getvalue(), "image/png")}
+        )
+    found = (await api.client.get(f"/api/cases/{here}/near-duplicates")).json()
+    assert len(found) == 1 and found[0]["total"] == 1
+    match = found[0]["matches"][0]
+    assert match["case_id"] == other and match["case_title"] == "Elsewhere" and match["distance"] == 0
+    too_far = await api.client.get(f"/api/cases/{here}/near-duplicates", params={"max_distance": 17})
+    assert too_far.status_code == 422
+    assert (await api.client.get("/api/cases/01K6NOCASE0000000000000000/near-duplicates")).status_code == 404
+
+
 async def test_evidence_pagination(api: Api) -> None:
     await signed_in(api)
     cid = (await api.post("/api/cases", json={"title": "Paging"})).json()["id"]
