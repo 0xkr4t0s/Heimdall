@@ -67,6 +67,7 @@ async def app_and_secret(settings: Settings, db: Database, redis: Any) -> AsyncI
         state: AppState = app.state.heimdall
         enqueuer.deps = Deps(state.db, state.redis, state.store, state.registry, settings, enqueuer)
         yield app, new.totp_secret
+        await enqueuer.drain()
 
 
 @pytest.fixture
