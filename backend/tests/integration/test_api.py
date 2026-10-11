@@ -413,3 +413,77 @@ async def test_ai006_status_reports_configuration_never_keys(api: Api, settings:
     assert body["hosted"]["api_key_set"] is False and body["hosted"]["configured"] is False
     assert body["hosted"]["model"] == settings.ai.model
     assert body["local"]["configured"] is False
+
+
+async def test_graph002_operator_entities_statements_graph_and_notes(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Graph"})).json()["id"]
+    other = (await api.post("/api/cases", json={"title": "Other"})).json()["id"]
+    r = await api.post(
+        f"/api/cases/{cid}/entities",
+        json={"schema": "HdDomain", "properties": {"name": ["Example.com"], "registrar": ["Gandi"]}},
+    )
+    assert r.status_code == 201
+    domain = r.json()
+    assert domain["schema"] == "HdDomain" and domain["caption"] == "Example.com"
+    assert {st["origin"] for st in domain["statements"]} == {"operator"}
+    ip = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={"schema": "HdIpAddress", "properties": {"ipAddress": ["192.0.2.1"]}},
+        )
+    ).json()
+    link = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={
+                "schema": "HdResolvesTo",
+                "properties": {"domain": [domain["id"]], "ipAddress": [ip["id"]]},
+            },
+        )
+    ).json()
+    bad = await api.post(
+        f"/api/cases/{cid}/entities", json={"schema": "HdDomain", "properties": {"name": ["not a domain!"]}}
+    )
+    assert bad.status_code == 422 and "domain" in bad.json()["detail"]
+
+    graph = (await api.client.get(f"/api/cases/{cid}/graph", params={"root": domain["id"]})).json()
+    assert {n["id"] for n in graph["nodes"]} == {domain["id"], ip["id"]}
+    assert graph["edges"] == [
+        {
+            "source_id": domain["id"],
+            "target_id": ip["id"],
+            "rel_entity_id": link["id"],
+            "schema": "HdResolvesTo",
+            "prop": None,
+            "directed": True,
+        }
+    ]
+    assert (
+        await api.client.get(f"/api/cases/{other}/graph", params={"root": domain["id"]})
+    ).status_code == 404
+
+    registrar = next(st["id"] for st in domain["statements"] if st["prop"] == "registrar")
+    patched = (
+        await api.patch(
+            f"/api/entities/{domain['id']}",
+            json={"add": {"nameservers": ["ns1.example.net"]}, "retract": [registrar]},
+        )
+    ).json()
+    assert patched["properties"] == {"name": ["Example.com"], "nameservers": ["ns1.example.net"]}
+    listed = (await api.client.get(f"/api/cases/{cid}/entities", params={"schema": "HdDomain"})).json()[
+        "items"
+    ]
+    assert [e["id"] for e in listed] == [domain["id"]]
+
+    note = await api.post(
+        f"/api/cases/{cid}/notes", json={"body_md": "registered last week", "entity_id": domain["id"]}
+    )
+    assert note.status_code == 201
+    await api.post(f"/api/cases/{cid}/notes", json={"body_md": "case note"})
+    on_entity = (await api.client.get(f"/api/cases/{cid}/notes", params={"entity_id": domain["id"]})).json()[
+        "items"
+    ]
+    assert [n["body_md"] for n in on_entity] == ["registered last week"]
+    foreign = await api.post(f"/api/cases/{other}/notes", json={"body_md": "x", "entity_id": domain["id"]})
+    assert foreign.status_code == 422

@@ -40,7 +40,9 @@ class Note(Base):
 
     id: Mapped[str] = ulid_pk()
     case_id: Mapped[str] = mapped_column(ForeignKey("core.case.id", ondelete="CASCADE"), index=True)
-    entity_id: Mapped[str | None] = mapped_column(String(80), default=None)
+    entity_id: Mapped[str | None] = mapped_column(
+        ForeignKey("graph.entity.id", ondelete="CASCADE"), default=None, index=True
+    )
     body_md: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

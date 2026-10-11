@@ -126,9 +126,11 @@ async def delete_case(case_id: str, s: DbSession) -> Response:
 
 
 @router.get("/cases/{case_id}/notes", response_model=NotePage)
-async def list_notes(case_id: str, s: DbSession) -> NotePage:
+async def list_notes(case_id: str, s: DbSession, entity_id: str | None = None) -> NotePage:
+    """The case's notes; with `entity_id`, only the notes on that entity (CORE-010)."""
     try:
-        return NotePage(items=[NoteOut.model_validate(n) for n in await service.list_notes(s, case_id)])
+        notes = await service.list_notes(s, case_id, entity_id=entity_id)
+        return NotePage(items=[NoteOut.model_validate(n) for n in notes])
     except CaseError as exc:
         raise _problem(exc) from exc
 

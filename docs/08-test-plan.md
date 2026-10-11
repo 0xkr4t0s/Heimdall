@@ -46,6 +46,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GRAPH-003: two adapters emit the same email → one entity, statements from both, with provenance intact.
 - GRAPH-004: merge then undo restores the exact previous state (statement counts, edges).
 - AI-001: `proposed` statements don't appear in the graph endpoint until accepted.
+- GRAPH-002: an adapter's emits carry adapter, run, evidence, time and confidence; a repeat emit moves `last_seen` instead of adding a row; retraction removes the derived edge but keeps the statement; bad values raise instead of being dropped.
 
 ### Media / fusion
 - MV-002: a 60 s test video with 3 known scene cuts → frames include each scene; near-identical frames are dropped (phash ≤ 6). (`media_keyframes/fixtures/2026-10-04_four_scenes.mp4`, through real ffmpeg; CI installs it.) pHash is cross-checked against `imagehash` when it changes.

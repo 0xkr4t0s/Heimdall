@@ -2,7 +2,7 @@
 
 ctx = FakeContext(ADAPTER, scratch=tmp_path)
 summary = await ADAPTER.run(ctx, ADAPTER.Input(...))
-assert ctx.results and ctx.captures
+assert ctx.results and ctx.captures and ctx.entities
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import hashlib
 import http.server
 import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,8 @@ from heimdall.adapters.base import Adapter, BrowserSession
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.graph.identity import entity_id as graph_entity_id
+from heimdall.graph.props import clean_props
 
 
 class _Log:
@@ -49,6 +51,15 @@ class _Rate:
 
     async def acquire(self) -> None:
         self.tokens += 1
+
+
+@dataclass
+class EmittedEntity:
+    """An entity as the fake context's graph holds it: cleaned values per property."""
+
+    id: str
+    schema: str
+    props: dict[str, list[str]] = field(default_factory=dict)
 
 
 class FakeContext:
@@ -83,6 +94,8 @@ class FakeContext:
         self.handoffs: list[str] = []
         self.evidence_items: dict[str, EvidenceFile] = {}
         self.archives: dict[str, dict[str, dict[str, Any]]] = {}  # sha256 → service → entry
+        self.entities: dict[str, EmittedEntity] = {}  # entity ID → merged statements
+        self.emits: list[dict[str, Any]] = []  # every emit_entity call, in order
         self._scratch = scratch
         self._http = http
         self._route = route or ResolvedRoute(label="direct", proxy=None)
@@ -158,8 +171,41 @@ class FakeContext:
         self.evidence_items[item.ref.sha256] = item
         return item
 
-    async def emit_entity(self, schema: str, props: dict[str, Any], **kw: Any) -> str:
-        raise NotImplementedError("the entity graph arrives in M2 (GRAPH-001)")
+    async def emit_entity(
+        self,
+        schema: str,
+        props: dict[str, Any],
+        *,
+        evidence: EvidenceRef | None = None,
+        confidence: float | None = None,
+    ) -> str:
+        """Cleans the props as the real store does, so a bad value fails the adapter's own test,
+        and returns the same entity ID. Entity references must name an entity emitted earlier."""
+        values = clean_props(schema, props)
+        for value in values:
+            if value.prop_type == "entity" and value.value not in self.entities:
+                raise AssertionError(f"{schema}.{value.prop} names {value.value}, which was not emitted")
+        if (
+            evidence is not None
+            and evidence.sha256 not in self.blobs
+            and evidence.sha256 not in self.evidence_items
+        ):
+            raise AssertionError(f"emit_entity cites {evidence.sha256}, which is not evidence of this run")
+        entity_id = graph_entity_id(self.case_id, schema, props)
+        entity = self.entities.setdefault(entity_id, EmittedEntity(entity_id, schema))
+        for value in values:
+            if value.value not in entity.props.setdefault(value.prop, []):
+                entity.props[value.prop].append(value.value)
+        self.emits.append(
+            {
+                "id": entity_id,
+                "schema": schema,
+                "props": props,
+                "evidence": evidence,
+                "confidence": confidence,
+            }
+        )
+        return entity_id
 
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None:
         """Records the hand-off; `on_handoff` stands in for the operator (e.g. it fixes the page)."""

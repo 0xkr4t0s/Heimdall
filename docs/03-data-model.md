@@ -106,17 +106,22 @@ The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob 
 ### `graph`
 ```
 entity(id pk, case_id, schema, caption, fingerprint, merged_into null, created_at, updated_at)
-statement(id bigserial, entity_id, case_id, prop, value text, value_norm text, lang null,
+statement(id bigserial, key, entity_id, case_id, prop, prop_type, value text, value_norm text null, lang null,
           origin ['adapter'|'operator'|'ai'], adapter null, run_id null, evidence_sha256 null,
           confidence real default 1.0, observed_at, first_seen, last_seen,
           ai_status null ['proposed'|'accepted'|'rejected'], retracted_at null)
-merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status)
-merge_log(id, case_id, kept_id, merged_id, actor, ts, undone_at null)
+edge(id bigserial, case_id, entity_id, source_id, target_id, rel_entity_id null, schema, prop null, directed)
+merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status)        -- M2.3
+merge_log(id, case_id, kept_id, merged_id, actor, ts, undone_at null)          -- M2.3
 ```
+Migration `0005` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
+- `prop_type` is the FtM property type (`email`, `entity`, `date`, ...). `value` is the value as FtM's type cleaned it; `run_id` references `jobs.adapter_run`, and `(evidence_sha256, case_id)` references `evidence.item`.
+- `key` is the SHA-1 of (entity, prop, value, origin, adapter, evidence). It's unique among live (not retracted) statements, so the same adapter stating the same value from the same evidence again only moves `last_seen` and keeps the higher `confidence`. A different adapter, origin or evidence item adds its own statement, so every source stays on record.
+- Retraction sets `retracted_at`; the row stays, with its provenance.
 - Relationships are entities of interval schemata (e.g. `Ownership` with `owner`/`asset` statements). Edges for graph queries are derived from statements whose property type is `entity`.
-- A materialised view `graph.edge(case_id, source_id, target_id, rel_entity_id, schema)` is refreshed on write. Neighbourhood queries use recursive CTEs over it.
-- `value_norm` is indexed (btree + trigram) for pivots ("all entities with this email").
-- Statements with `ai_status='proposed'` are **excluded** from the graph view and from fusion until accepted (AI-001).
+- `graph.edge` is a table rebuilt per entity in the same transaction as every statement change ([ADR-0019](adr/0019-graph-edges-as-a-table-rebuilt-per-entity.md)), not a materialised view. An edge schema gives one edge per (`edge_source`, `edge_target`) pair with `rel_entity_id` set; any other entity-typed property gives an edge from the entity holding it, with `prop` set. Neighbourhood queries (`heimdall.graph.queries.neighbourhood`) use a recursive CTE over it, walking edges in both directions, up to depth 3.
+- `value_norm` is the pivot form of a value: the §3 rule for its type or strong-identifier property, otherwise case-folded with whitespace collapsed. `text`, `html` and `json` values and values over 1,000 characters aren't pivots and have no `value_norm`. It's indexed (btree + trigram) for pivots ("all entities with this email", `queries.find_by_value`, within a case or across cases).
+- Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status.
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
 ```
@@ -139,11 +144,13 @@ alert(id, monitor_id, case_id, ts, severity, title, payload jsonb, seen_at null)
 
 ## 5. Adapter output → graph
 
-Adapters never write tables directly. They emit through `ctx.emit_entity(schema, props, evidence=..., confidence=...)`, which:
+Adapters never write tables directly. They emit through `ctx.emit_entity(schema, props, evidence=..., confidence=...)`, which returns the entity ID. `props` maps FtM property names to a value or a list of values; entity-typed properties take IDs returned by earlier emits in the same case. It:
 
-1. Normalises values (section 3) and computes the entity ID.
-2. Writes statements with provenance (`adapter`, `run_id`, `evidence_sha256`, `observed_at`).
-3. Queues entity-resolution checks (strong-ID auto-merge; weak-ID merge suggestions: same name + same birth date, same avatar phash, same display name + same location, etc.).
+1. Cleans every value with its FtM property type and computes the entity ID (section 3). A value the type can't hold, an unknown property, an abstract schema or a reference to an entity outside the case raises `ParseError`, never a silent drop.
+2. Writes statements with provenance (`adapter`, `run_id`, `evidence_sha256`, `observed_at`) in one transaction with an audit row (`statement.create`) and an `entity` run event, then rebuilds the entity's caption and edges.
+3. Queues entity-resolution checks (strong-ID auto-merge; weak-ID merge suggestions: same name + same birth date, same avatar phash, same display name + same location, etc.). From M2.3.
+
+`ai`-kind adapters write `origin='ai'` statements with `ai_status='proposed'` (AI-001). The operator's own statements (`POST /api/cases/{id}/entities`, `PATCH /api/entities/{id}`) go through the same path (`heimdall.graph.service.write_entity`) with `origin='operator'`.
 
 Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. Only what's worth keeping is promoted to the graph, either automatically (configured per adapter) or by the operator ("add to graph").
 
@@ -154,5 +161,7 @@ Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. O
 - Parsed from a page by a scraper: 0.8
 - Username-enumeration hit without profile parsing: 0.6 (false positives are common)
 - AI-extracted and accepted by the operator: 0.7; operator-entered: 1.0
+
+`emit_entity` without `confidence` uses the adapter kind's default: `browser` 0.8, `ai` 0.7, everything else 1.0. An adapter whose source fits another row (e.g. an unparsed username hit) passes it.
 
 The UI shows a dot whose shade reflects confidence, and filters on it.

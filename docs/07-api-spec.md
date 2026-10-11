@@ -42,9 +42,9 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `POST /api/evidence/{sha256}/verify` | Integrity check | EVD-005 |
 | `DELETE /api/evidence/{sha256}?case_id=&reason=` | Tombstone delete | EVD-007 |
 | `POST /api/cases/{case_id}/captures` | Page capture `{url, archive: bool}` → job (`page_capture` recipe, one `capture_page` run). `archive: true` needs the case's `noisy_actions` (else 409); internal hosts are refused (422) | EVD-003/004 |
-| `GET /api/cases/{case_id}/entities` · `GET /api/entities/{id}` | Entities (with statements and provenance) | GRAPH-002 |
-| `POST /api/cases/{case_id}/entities` · `PATCH /api/entities/{id}` | Operator-created entity or statements | GRAPH-002 |
-| `GET /api/cases/{case_id}/graph?root=&depth=&schema=&source=&since=` | Graph neighbourhood (nodes and edges) | GRAPH-005 |
+| `GET /api/cases/{case_id}/entities?schema=&q=&limit=` · `GET /api/entities/{id}` | Entities; one entity with its live values by property and every statement with provenance (AI proposals marked) | GRAPH-002 |
+| `POST /api/cases/{case_id}/entities` `{schema, properties}` · `PATCH /api/entities/{id}` `{add, retract}` | Operator statements (confidence 1.0); an entity whose strong identifier already exists in the case gets the statements added. `retract` takes statement ids | GRAPH-002 |
+| `GET /api/cases/{case_id}/graph?root=&depth=&schema=&limit=` | Graph neighbourhood: nodes within `depth` (≤3) hops with their depth, the edges between them, `truncated`. `source=` and `since=` filters arrive with M2.4 | GRAPH-005 |
 | `GET /api/entities/{id}/pivots` | Adapters applicable to this entity | GRAPH-007 |
 | `POST /api/entities/merge` · `POST /api/entities/{id}/split` · `POST /api/merges/{id}/undo` | Merging | GRAPH-004 |
 | `GET /api/cases/{case_id}/merge-suggestions` · `POST .../{id}/accept|reject` | Suggestions | GRAPH-003 |

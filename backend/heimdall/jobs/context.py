@@ -16,7 +16,7 @@ from heimdall.adapters.base import BrowserSession
 from heimdall.adapters.registry import RegisteredAdapter
 from heimdall.core.db import Database
 from heimdall.core.egress import ResolvedRoute, build_http_client
-from heimdall.core.errors import ChallengeRequired, NotConfigured
+from heimdall.core.errors import ChallengeRequired, NotConfigured, ParseError
 from heimdall.core.ids import new_id
 from heimdall.core.logging import get_logger
 from heimdall.core.ratelimit import RateLimiter
@@ -24,10 +24,13 @@ from heimdall.evidence.blobstore import FilesystemBlobStore, link_or_copy_into_t
 from heimdall.evidence.models import EvidenceItem
 from heimdall.evidence.service import Provenance, capture_bytes, capture_file, record_archive
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.graph.service import GraphError, Source, write_entity
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
 from heimdall.jobs.models import AdapterRun, RunResult
 
+# 03 §6: scraped from a page 0.8, AI-extracted 0.7, structured API or tool output 1.0.
+_DEFAULT_CONFIDENCE = {"browser": 0.8, "ai": 0.7}
 _DEFAULT_ORIGIN = {"browser": "capture", "api": "api", "tool": "download", "ai": "api", "collector": "api"}
 
 
@@ -192,7 +195,43 @@ class WorkerRunContext:
         evidence: EvidenceRef | None = None,
         confidence: float | None = None,
     ) -> str:
-        raise NotImplementedError("the entity graph arrives in M2 (GRAPH-001)")
+        """Write the entity's statements with this run as provenance (03 §5) and stream an `entity`
+        event. Returns the entity ID, to reference from later emits (e.g. `Ownership.owner`)."""
+        meta = self._reg.adapter.meta
+        if evidence is not None and evidence.case_id != self.case_id:
+            raise ParseError(f"evidence {evidence.sha256} belongs to another case")
+        ai = meta.kind == "ai"
+        source = Source(
+            origin="ai" if ai else "adapter",
+            actor=f"adapter:{meta.name}",
+            adapter=meta.name,
+            run_id=self.run_id,
+            evidence_sha256=evidence.sha256 if evidence is not None else None,
+            confidence=_DEFAULT_CONFIDENCE.get(meta.kind, 1.0) if confidence is None else confidence,
+            ai_status="proposed" if ai else None,  # AI-001: the operator accepts or rejects
+        )
+        async with self._db.session() as s, s.begin():
+            try:
+                written = await write_entity(
+                    s, case_id=self.case_id, schema=schema, props=props, source=source
+                )
+            except GraphError as exc:
+                raise ParseError(f"emit_entity({schema}): {exc.detail}") from exc
+            event = await add_event(
+                s,
+                job_id=self.job_id,
+                run_id=self.run_id,
+                type_="entity",
+                payload={
+                    "id": written.entity.id,
+                    "schema": written.entity.schema,
+                    "caption": written.entity.caption,
+                    "created": written.created,
+                    "statements": written.new_statements,
+                },
+            )
+        await publish(self._redis, event, self._reg.name)
+        return written.entity.id
 
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None:
         """Pause until the operator resumes (UI-003). Waiting does not count towards the run timeout."""
