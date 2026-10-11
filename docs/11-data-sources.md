@@ -19,7 +19,7 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 
 | Source | Adapter | Access / limits | Conf. |
 |--------|---------|-----------------|-------|
-| Engine image CDNs (e.g. `avatars.mds.yandex.net` for Yandex) | `media_thumbs` (MV-004, ADR-0019) | Plain `GET` of the thumbnail URLs the engines list, over `vpn` like the engines. No published limits; the adapter takes 4 / s, burst 8, 2 concurrent (bucket `thumbs`), at most 2 MB a thumbnail. Google Lens lists no thumbnail URL. Not checked live yet (2026-10-11: no route from the build sandbox). | ❓ |
+| Engine image CDNs (e.g. `avatars.mds.yandex.net` for Yandex) | `media_thumbs` (MV-004, ADR-0021) | Plain `GET` of the thumbnail URLs the engines list, over `vpn` like the engines. No published limits; the adapter takes 4 / s, burst 8, 2 concurrent (bucket `thumbs`), at most 2 MB a thumbnail. Google Lens lists no thumbnail URL. Not checked live yet (2026-10-11: no route from the build sandbox). | ❓ |
 
 ## Media tooling (bundled, self-hosted)
 

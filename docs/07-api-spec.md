@@ -52,7 +52,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/cases/{case_id}/ai/proposals` · `POST /api/ai/proposals/{id}/accept|reject` | AI proposals | AI-001 |
 | `POST /api/cases/{case_id}/ai/summary` | Case summary → job | AI-003 |
 | `GET /api/fusion/{job_id}` | Fused reverse-search results: groups with score breakdowns (04 §5.5), the weights, and whether thumbnail runs are still pending. Computed on each call | MV-004/005 |
-| `GET /api/thumbs?case_id=&url=` | Thumbnail proxy: the case's copy of a result thumbnail, fetched by `media_thumbs` through the egress route; 404 until fetched. The API makes no outbound request ([ADR-0019](adr/0019-result-thumbnails-fetched-by-an-adapter.md)) | 06 §5 |
+| `GET /api/thumbs?case_id=&url=` | Thumbnail proxy: the case's copy of a result thumbnail, fetched by `media_thumbs` through the egress route; 404 until fetched. The API makes no outbound request ([ADR-0021](adr/0021-result-thumbnails-fetched-by-an-adapter.md)) | 06 §5 |
 | `GET/POST /api/aois` · `GET/POST /api/watches` | AOIs and watches | GEO-001/002 |
 | `GET /api/geo/tracks?kind=&id=&from=&to=` · `GET /api/geo/positions?bbox=&at=` | Track queries | GEO-003 |
 | `GET /api/geo/imagery/search?aoi=&from=&to=&max_cloud=` | STAC search | GEO-004 |

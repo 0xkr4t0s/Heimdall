@@ -1,4 +1,4 @@
-# 0019 — Result thumbnails are fetched by an adapter and served from the case's copy
+# 0021 — Result thumbnails are fetched by an adapter and served from the case's copy
 
 - **Status:** Proposed
 - **Date:** 2026-10-11
