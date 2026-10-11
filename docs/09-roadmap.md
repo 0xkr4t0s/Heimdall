@@ -71,6 +71,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-10), M2.1:** done. followthemoney 4.11 is pinned and loads with the `Hd*` schemata from `graph/schema/heimdall.yml` (`graph/model.py`); every 03 §3 normalisation rule is in `graph/normalize.py`; entity IDs and fingerprints are in `graph/identity.py`. FtM's `normality` needs PyICU, which builds from source, so CI and the image install `libicu-dev` (ADR-0005).
 
+**Status (2026-10-11), M2.12:** done. `heimdall.evidence.neardup` compares each image in a case with all live evidence in every case as `bit_count(a # b)` in Postgres over the pHash stored at capture, with no new index or migration (a sequential scan is fine at one operator's volume). `GET /api/cases/{case_id}/near-duplicates` serves it, and the Evidence tab marks flagged items and lists their matches with a link to the other case.
+
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 
 ## M3 — Investigations

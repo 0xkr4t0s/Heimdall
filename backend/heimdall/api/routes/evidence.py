@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from dataclasses import asdict
 from datetime import datetime
 from typing import Any
 
@@ -14,7 +15,7 @@ from sqlalchemy import select
 from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
 from heimdall.cases.models import Case
-from heimdall.evidence import service
+from heimdall.evidence import neardup, service
 from heimdall.evidence.blobstore import CHUNK, IntegrityError
 from heimdall.evidence.models import EvidenceItem
 
@@ -45,6 +46,24 @@ class EvidenceOut(BaseModel):
 class EvidencePage(BaseModel):
     items: list[EvidenceOut]
     next_cursor: str | None
+
+
+class NearDuplicateMatch(BaseModel):
+    sha256: str
+    case_id: str
+    case_title: str
+    distance: int  # Hamming distance between the two pHashes, 0-64
+    mime: str
+    original_name: str | None
+    captured_at: datetime
+    origin: str
+    derived_from_sha256: str | None
+
+
+class NearDuplicatesOut(BaseModel):
+    sha256: str
+    total: int
+    matches: list[NearDuplicateMatch]
 
 
 class VerifyOut(BaseModel):
@@ -118,6 +137,28 @@ async def list_evidence(
         items=[EvidenceOut.model_validate(i) for i in items],
         next_cursor=_encode_cursor(items[-1]) if more else None,
     )
+
+
+@router.get("/cases/{case_id}/near-duplicates", response_model=list[NearDuplicatesOut])
+async def list_near_duplicates(
+    case_id: str,
+    s: DbSession,
+    max_distance: int = Query(neardup.DEFAULT_MAX_DISTANCE, ge=0, le=neardup.MAX_DISTANCE_LIMIT),
+) -> list[NearDuplicatesOut]:
+    """Images and frames in the case that are near-duplicates of other evidence in any case (MV-014)."""
+    if await s.get(Case, case_id) is None:
+        raise Problem(404, "case not found")
+    found = await neardup.find_for_case(s, case_id, max_distance=max_distance)
+    case_ids = {m.case_id for g in found for m in g.matches}
+    titles = dict((await s.execute(select(Case.id, Case.title).where(Case.id.in_(case_ids)))).tuples().all())
+    return [
+        NearDuplicatesOut(
+            sha256=g.sha256,
+            total=g.total,
+            matches=[NearDuplicateMatch(**asdict(m), case_title=titles[m.case_id]) for m in g.matches],
+        )
+        for g in found
+    ]
 
 
 async def _item(s: DbSession, sha256: str, case_id: str | None) -> EvidenceItem:
