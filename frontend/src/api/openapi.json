@@ -1,6 +1,36 @@
 {
   "components": {
     "schemas": {
+      "AcceptIn": {
+        "properties": {
+          "edits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Statement ID \u2192 the operator's value, stated instead",
+            "title": "Edits",
+            "type": "object"
+          },
+          "statement_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The statements to accept; all when left out",
+            "title": "Statement Ids"
+          }
+        },
+        "title": "AcceptIn",
+        "type": "object"
+      },
       "AdapterMetrics": {
         "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
         "properties": {
@@ -964,6 +994,55 @@
           "next_cursor"
         ],
         "title": "EvidencePage",
+        "type": "object"
+      },
+      "ExtractAccepted": {
+        "properties": {
+          "evidence_sha256": {
+            "description": "The text the model reads; for a note, its snapshot",
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "evidence_sha256"
+        ],
+        "title": "ExtractAccepted",
+        "type": "object"
+      },
+      "ExtractIn": {
+        "properties": {
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "maxLength": 26,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          }
+        },
+        "title": "ExtractIn",
         "type": "object"
       },
       "FusedGroup": {
@@ -1996,6 +2075,194 @@
         "title": "NotePatch",
         "type": "object"
       },
+      "ProposalOut": {
+        "properties": {
+          "adapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter"
+          },
+          "caption": {
+            "description": "The entity's caption with this proposal accepted",
+            "title": "Caption",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_live": {
+            "description": "The entity is already in the graph; this adds to it",
+            "title": "Entity Live",
+            "type": "boolean"
+          },
+          "entity_schema": {
+            "title": "Entity Schema",
+            "type": "string"
+          },
+          "id": {
+            "description": "<run_id>.<entity_id>",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/ProposedStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "targets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Linked entity ID \u2192 caption, for entity-typed values",
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "entity_id",
+          "entity_schema",
+          "caption",
+          "entity_live",
+          "adapter",
+          "model",
+          "prompt",
+          "created_at",
+          "statements",
+          "targets"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProposalPage",
+        "type": "object"
+      },
+      "ProposedStatement": {
+        "properties": {
+          "ai_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "provider, model and prompt version, and the cited passage: quote, start, end (character offsets in the evidence item's text)",
+            "title": "Ai Meta"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "prop": {
+            "title": "Prop",
+            "type": "string"
+          },
+          "prop_type": {
+            "title": "Prop Type",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "prop",
+          "prop_type",
+          "value",
+          "evidence_sha256",
+          "confidence",
+          "ai_meta"
+        ],
+        "title": "ProposedStatement",
+        "type": "object"
+      },
+      "RejectOut": {
+        "properties": {
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rejected"
+        ],
+        "title": "RejectOut",
+        "type": "object"
+      },
       "ResultOut": {
         "properties": {
           "created_at": {
@@ -2388,6 +2655,19 @@
             ],
             "title": "Adapter"
           },
+          "ai_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI output (AI-002): provider, model, prompt version and the cited passage (quote, start, end in the evidence item's text)",
+            "title": "Ai Meta"
+          },
           "ai_status": {
             "anyOf": [
               {
@@ -2658,6 +2938,102 @@
         "summary": "Update Adapter",
         "tags": [
           "adapters"
+        ]
+      }
+    },
+    "/api/ai/proposals/{proposal_id}/accept": {
+      "post": {
+        "description": "Accept a proposal, or the chosen statements of it with edits; the rest is rejected. An\nedited value becomes the operator's statement, citing the same evidence.",
+        "operationId": "accept_proposal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Proposal",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/proposals/{proposal_id}/reject": {
+      "post": {
+        "description": "Turn a proposal down. Its statements stay on record as rejected.",
+        "operationId": "reject_proposal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RejectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Proposal",
+        "tags": [
+          "ai"
         ]
       }
     },
@@ -2974,6 +3350,114 @@
         "summary": "Update Case",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/ai/extract": {
+      "post": {
+        "description": "Extract entities from a text evidence item or a note \u2192 job (one `ai_extract` run). A note is\nfirst saved as text evidence, so every proposal cites the exact text the model read (AI-002).\nThe results are proposals (`GET /cases/{case_id}/ai/proposals`).",
+        "operationId": "extract_entities",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Extract Entities",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/ai/proposals": {
+      "get": {
+        "description": "Open AI proposals, newest first: one per entity per extraction run, each statement with the\npassage it cites.",
+        "operationId": "list_proposals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Proposals",
+        "tags": [
+          "ai"
         ]
       }
     },

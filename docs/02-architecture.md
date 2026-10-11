@@ -50,7 +50,7 @@ flowchart TB
 | Container | Responsibility | Scaling |
 |-----------|----------------|---------|
 | `api` | HTTP API, auth, serves the built SPA, streams job events over SSE, enqueues jobs. **Never calls external sources itself.** | 1 |
-| `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). One process per queue: `worker` (`default`), `media-worker` (`media`: downloads, keyframes, OCR, transcription), later `ai`. | 1–N processes |
+| `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). One process per queue: `worker` (`default`), `media-worker` (`media`: downloads, keyframes, OCR, transcription), `ai-worker` (`ai`: entity extraction, M2.7). | 1–N processes |
 | `browser-worker` | Runs browser adapters (reverse image engines, page capture, social capture) using persistent Playwright profiles. Serves its display over VNC on the internal network; the API relays it for CAPTCHA handoff. | 1 (concurrency = number of profiles) |
 | `collector` | Long-running ingest loops: aisstream.io WebSocket and ADS-B polling for AOIs and watches. Writes to TimescaleDB hypertables. | 1 |
 | `postgres` | System of record: cases, jobs, entities, statements, evidence metadata, audit log, time series, geo. | 1 |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import shutil
 import time
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,9 @@ import httpx
 from pydantic import BaseModel
 from redis.asyncio import Redis
 
-from heimdall.adapters.base import BrowserSession
+from heimdall.adapters.base import BrowserSession, Citation, LlmSession
 from heimdall.adapters.registry import RegisteredAdapter
+from heimdall.ai.policy import Providers
 from heimdall.core.db import Database
 from heimdall.core.egress import ResolvedRoute, build_http_client
 from heimdall.core.errors import ChallengeRequired, NotConfigured, ParseError
@@ -27,6 +29,7 @@ from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.graph.service import GraphError, Source, write_entity
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
+from heimdall.jobs.llm import WorkerLlm
 from heimdall.jobs.models import AdapterRun, RunResult
 
 # 03 §6: scraped from a page 0.8, AI-extracted 0.7, structured API or tool output 1.0.
@@ -47,6 +50,7 @@ class WorkerRunContext:
         case_id: str,
         route: ResolvedRoute,
         limiter: RateLimiter,
+        providers: Callable[[], Providers] | None = None,
     ) -> None:
         self._db = db
         self._redis = redis
@@ -56,6 +60,9 @@ class WorkerRunContext:
         self._http: httpx.AsyncClient | None = None
         self._browser: BrowserSession | None = None
         self._scratch: Path | None = None
+        self._llm: WorkerLlm | None = None
+        if reg.adapter.meta.kind == "ai" and providers is not None:
+            self._llm = WorkerLlm(db=db, case_id=case_id, rate=limiter, providers=providers)
         self.run_id = run_id
         self.job_id = job_id
         self.case_id = case_id
@@ -84,6 +91,12 @@ class WorkerRunContext:
         if self._browser is None:
             raise NotConfigured("only browser adapters get a browser, and only in the browser worker")
         return self._browser
+
+    @property
+    def llm(self) -> LlmSession:
+        if self._llm is None:
+            raise NotConfigured("only ai adapters get the case's LLM")
+        return self._llm
 
     def attach_browser(self, session: BrowserSession) -> None:
         self._browser = session
@@ -194,26 +207,43 @@ class WorkerRunContext:
         *,
         evidence: EvidenceRef | None = None,
         confidence: float | None = None,
+        ai: Mapping[str, str] | None = None,
+        citations: Mapping[str, Mapping[str, Citation]] | None = None,
+        on_invalid: Callable[[str], None] | None = None,
     ) -> str:
         """Write the entity's statements with this run as provenance (03 §5) and stream an `entity`
         event. Returns the entity ID, to reference from later emits (e.g. `Ownership.owner`)."""
         meta = self._reg.adapter.meta
         if evidence is not None and evidence.case_id != self.case_id:
             raise ParseError(f"evidence {evidence.sha256} belongs to another case")
-        ai = meta.kind == "ai"
+        is_ai = meta.kind == "ai"
+        if is_ai and not ai:
+            raise ParseError("ai adapters state the model and prompt of their output (AI-002): pass ai=")
         source = Source(
-            origin="ai" if ai else "adapter",
+            origin="ai" if is_ai else "adapter",
             actor=f"adapter:{meta.name}",
             adapter=meta.name,
             run_id=self.run_id,
             evidence_sha256=evidence.sha256 if evidence is not None else None,
             confidence=_DEFAULT_CONFIDENCE.get(meta.kind, 1.0) if confidence is None else confidence,
-            ai_status="proposed" if ai else None,  # AI-001: the operator accepts or rejects
+            ai_status="proposed" if is_ai else None,  # AI-001: the operator accepts or rejects
+            ai_meta=dict(ai) if is_ai and ai else None,
+        )
+        cited = (
+            {p: {v: c.model_dump() for v, c in by_value.items()} for p, by_value in citations.items()}
+            if citations
+            else None
         )
         async with self._db.session() as s, s.begin():
             try:
                 written = await write_entity(
-                    s, case_id=self.case_id, schema=schema, props=props, source=source
+                    s,
+                    case_id=self.case_id,
+                    schema=schema,
+                    props=props,
+                    source=source,
+                    citations=cited,
+                    on_invalid=on_invalid,
                 )
             except GraphError as exc:
                 raise ParseError(f"emit_entity({schema}): {exc.detail}") from exc
@@ -266,6 +296,8 @@ class WorkerRunContext:
         await publish(self._redis, event, self._reg.name)
 
     async def aclose(self) -> None:
+        if self._llm is not None:
+            await self._llm.aclose()
         if self._http is not None:
             await self._http.aclose()
         if self._scratch is not None:

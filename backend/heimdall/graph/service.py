@@ -8,7 +8,7 @@ queue up and each sees the other's statements when it rebuilds the caption and e
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -44,6 +44,12 @@ class Source:
     evidence_sha256: str | None = None
     confidence: float = 1.0
     ai_status: str | None = None  # 'proposed' for AI output until the operator accepts it (AI-001)
+    ai_meta: Mapping[str, str] | None = None  # AI output: provider, model, prompt version (AI-002)
+
+
+# Per property, per value as given: where in the evidence text an AI statement comes from (AI-002),
+# {"quote", "start", "end"}.
+Citations = Mapping[str, Mapping[str, Mapping[str, Any]]]
 
 
 @dataclass(frozen=True)
@@ -69,7 +75,7 @@ def statement_key(entity_id: str, value: CleanValue, source: Source) -> str:
     return hashlib.sha1(canonical_json(parts).encode(), usedforsecurity=False).hexdigest()
 
 
-def _live() -> Any:
+def live_statement() -> Any:
     """Statements that count for captions and edges: not retracted, and not AI output still waiting
     for the operator or turned down (AI-001)."""
     return (Statement.retracted_at.is_(None)) & (
@@ -107,17 +113,27 @@ async def write_entity(
     props: Mapping[str, Any],
     source: Source,
     entity_id: str | None = None,
+    citations: Citations | None = None,
+    on_invalid: Callable[[str], None] | None = None,
 ) -> WriteResult:
     """Normalise `props`, find or create the entity (03 §3 ID) and add one statement per value with
     `source` as provenance. A value already stated by the same origin, adapter and evidence only
     moves its `last_seen` (and keeps the higher confidence). Pass `entity_id` to add statements to an
-    existing entity, e.g. one without a strong identifier."""
+    existing entity, e.g. one without a strong identifier.
+
+    `citations` adds each AI statement's cited passage to its `ai_meta`. With `on_invalid`, values
+    that can't be stored are reported to it and skipped instead of failing the write."""
     if source.origin not in ORIGINS:
         raise ValueError(f"origin must be one of {ORIGINS}")
     if not 0.0 <= source.confidence <= 1.0:
         raise GraphError("confidence must be between 0 and 1", status=422)
     try:
-        values = clean_props(schema, props)
+        values = clean_props(schema, props, on_invalid=on_invalid)
+        if on_invalid is not None:
+            # The identity comes from what survived cleaning, so a dropped value can't key it.
+            props = {}
+            for v in values:
+                props.setdefault(v.prop, []).append(v.value)
         if entity_id is None:
             entity_id = identity.entity_id(case_id, schema, props)
             fingerprint = identity.fingerprint(schema, props)
@@ -171,6 +187,7 @@ async def write_entity(
             first_seen=now,
             last_seen=now,
             ai_status=source.ai_status,
+            ai_meta=_ai_meta(source, value, citations),
         )
         stmt = stmt.on_conflict_do_update(
             index_elements=[Statement.key],
@@ -203,6 +220,13 @@ async def write_entity(
     return WriteResult(entity=entity, created=created, new_statements=new)
 
 
+def _ai_meta(source: Source, value: CleanValue, citations: Citations | None) -> dict[str, Any] | None:
+    if source.ai_meta is None:
+        return None
+    cited = (citations or {}).get(value.prop, {}).get(value.raw)
+    return {**source.ai_meta, **(dict(cited) if cited else {})}
+
+
 async def refresh_entity(session: AsyncSession, entity_id: str) -> Entity:
     """Recompute the caption and rebuild the edges from the entity's live statements. Call after
     any change to its statements, in the same transaction."""
@@ -212,7 +236,7 @@ async def refresh_entity(session: AsyncSession, entity_id: str) -> Entity:
     rows = (
         await session.execute(
             select(Statement.prop, Statement.value)
-            .where(Statement.entity_id == entity_id, _live())
+            .where(Statement.entity_id == entity_id, live_statement())
             .order_by(Statement.id)
         )
     ).all()

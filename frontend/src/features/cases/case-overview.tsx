@@ -10,6 +10,7 @@ import {
   listEvidenceOptions,
   listJobsOptions,
   listNotesOptions,
+  listProposalsOptions,
   updateCaseMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
 import { StatusBadge, type Status } from "@/components/status-badge"
@@ -30,6 +31,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
     listEvidenceOptions({ path, query: { limit: 200 } })
   )
   const notes = useQuery(listNotesOptions({ path }))
+  const proposals = useQuery(listProposalsOptions({ path }))
   const counts = [
     {
       label: "Evidence items",
@@ -49,6 +51,11 @@ export function CaseOverview({ caseId }: { caseId: string }) {
       label: "Notes",
       value: notes.data ? String(notes.data.items.length) : null,
       to: "/cases/$caseId/notes",
+    },
+    {
+      label: "AI proposals to review",
+      value: proposals.data ? String(proposals.data.items.length) : null,
+      to: "/cases/$caseId/proposals",
     },
   ] as const
 

@@ -54,6 +54,11 @@ class StatementOut(BaseModel):
     first_seen: datetime
     last_seen: datetime
     ai_status: str | None = Field(description="proposed/accepted/rejected for AI output (AI-001)")
+    ai_meta: dict[str, Any] | None = Field(
+        default=None,
+        description="AI output (AI-002): provider, model, prompt version and the cited passage "
+        "(quote, start, end in the evidence item's text)",
+    )
     retracted_at: datetime | None
 
 
@@ -117,7 +122,7 @@ def _entity_out(entity: Entity) -> dict[str, Any]:
     }
 
 
-async def _detail(s: AsyncSession, entity: Entity) -> EntityDetail:
+async def entity_detail(s: AsyncSession, entity: Entity) -> EntityDetail:
     statements = await queries.statements_of(s, entity.id)
     properties: dict[str, list[str]] = {}
     for st in statements:
@@ -158,13 +163,13 @@ async def create_entity(case_id: str, body: EntityIn, s: DbSession) -> EntityDet
         )
     except GraphError as exc:
         raise _problem(exc) from exc
-    return await _detail(s, written.entity)
+    return await entity_detail(s, written.entity)
 
 
 @router.get("/entities/{entity_id}", response_model=EntityDetail, response_model_by_alias=True)
 async def get_entity(entity_id: str, s: DbSession) -> EntityDetail:
     try:
-        return await _detail(s, await queries.get_entity(s, entity_id))
+        return await entity_detail(s, await queries.get_entity(s, entity_id))
     except GraphError as exc:
         raise _problem(exc) from exc
 
@@ -186,7 +191,7 @@ async def update_entity(entity_id: str, body: EntityPatch, s: DbSession) -> Enti
             )
         for statement_id in body.retract:
             await retract_statement(s, statement_id, entity_id=entity.id)
-        return await _detail(s, await queries.get_entity(s, entity_id))
+        return await entity_detail(s, await queries.get_entity(s, entity_id))
     except GraphError as exc:
         raise _problem(exc) from exc
 

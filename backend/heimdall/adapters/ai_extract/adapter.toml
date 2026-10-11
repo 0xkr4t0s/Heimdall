@@ -1,0 +1,35 @@
+# M2.7 (AI-001, AI-002): entities and relationships in an evidence item's text, as AI proposals.
+name = "ai_extract"
+version = "1.0.0"
+kind = "ai"
+title = "Entity extraction (AI)"
+inputs = ["Evidence"]
+outputs = ["Extraction"]
+source_key = "llm"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per model call, shared by every ai adapter run (source_key "llm").
+rate = 1
+per_seconds = 2
+burst = 2
+concurrency = 2
+
+[timeouts]
+# Several chunks, each up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).
+run_s = 1800
+
+[egress]
+# The run's own route is unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is
+# on the internal network (ADR-0010).
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+chunk_chars = 24000      # text per model call, split at paragraph breaks
+max_chunks = 8           # longer texts: only the first max_chunks * chunk_chars characters are read
+prompt_version = 0       # 0: the latest extract_entities.vN.md

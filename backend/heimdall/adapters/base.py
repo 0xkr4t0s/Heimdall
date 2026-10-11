@@ -8,6 +8,8 @@ from __future__ import annotations
 import asyncio
 import tomllib
 from abc import ABC, abstractmethod
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Literal, Protocol
 
@@ -121,6 +123,40 @@ class BrowserSession(Protocol):
         ...
 
 
+@dataclass(frozen=True)
+class LlmReply[T: BaseModel]:
+    """What `ctx.llm.structured` returns: the validated output and its provenance (AI-002)."""
+
+    data: T
+    provenance: dict[str, str]  # {"provider", "model", "prompt"}: pass it to emit_entity(ai=...)
+
+
+class LlmSession(Protocol):
+    """`ctx.llm` for `ai` adapters (ADR-0022): the case's LLM under its `llm_policy` (ADR-0010).
+    The runner picks the provider; adapters never import `heimdall.ai` or build a client."""
+
+    async def hosted(self) -> bool:
+        """True when prompts leave the operator's hardware (the Claude API); raises when the case's
+        policy allows no model."""
+        ...
+
+    async def structured[T: BaseModel](
+        self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str
+    ) -> LlmReply[T]:
+        """Render prompt file `prompt` (`heimdall/ai/prompts/<prompt>.v<N>.md`, the latest version
+        unless `version` is given) with `values`, and return output constrained to `schema`. Each
+        call takes a rate-limit token."""
+        ...
+
+
+class Citation(BaseModel):
+    """Where in an evidence item's text (its `text_content`) a stated value comes from (AI-002)."""
+
+    quote: str
+    start: int = Field(ge=0)
+    end: int = Field(ge=0)
+
+
 class RunContext(Protocol):
     @property
     def run_id(self) -> str: ...
@@ -142,6 +178,11 @@ class RunContext(Protocol):
     @property
     def browser(self) -> BrowserSession:
         """Browser adapters only; anything else raises NotConfigured."""
+        ...
+
+    @property
+    def llm(self) -> LlmSession:
+        """`ai` adapters only; anything else raises NotConfigured."""
         ...
 
     @property
@@ -184,11 +225,18 @@ class RunContext(Protocol):
         *,
         evidence: EvidenceRef | None = None,
         confidence: float | None = None,
+        ai: Mapping[str, str] | None = None,
+        citations: Mapping[str, Mapping[str, Citation]] | None = None,
+        on_invalid: Callable[[str], None] | None = None,
     ) -> str:
         """Write an entity's statements with this run (and `evidence`, if given) as provenance
         (03 §5) and return its ID. `props` maps FtM property names to a value or a list of values;
         entity-typed properties take IDs returned by earlier emits. `confidence` defaults per
-        adapter kind (03 §6). A value the schema can't hold raises `ParseError`."""
+        adapter kind (03 §6). A value the schema can't hold raises `ParseError`, unless
+        `on_invalid` is given: then it gets the message and the value is skipped.
+
+        `ai` adapters must pass `ai` (the `LlmReply.provenance`) and should cite each value:
+        `citations[prop][value as given]`. Their statements are proposals (AI-001)."""
         ...
 
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None: ...

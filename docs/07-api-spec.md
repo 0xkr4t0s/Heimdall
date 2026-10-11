@@ -50,7 +50,8 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `POST /api/entities/merge` · `POST /api/entities/{id}/split` · `POST /api/merges/{id}/undo` | Merging | GRAPH-004 |
 | `GET /api/cases/{case_id}/merge-suggestions` · `POST .../{id}/accept|reject` | Suggestions | GRAPH-003 |
 | `GET /api/ai/status` | Which LLM providers are configured: model, effort, route, whether a key is set (never its value) | AI-006 |
-| `GET /api/cases/{case_id}/ai/proposals` · `POST /api/ai/proposals/{id}/accept|reject` | AI proposals | AI-001 |
+| `POST /api/cases/{case_id}/ai/extract` `{evidence_sha256 | note_id}` | Entity extraction → job (one `ai_extract` run, recipe `entity_extraction`). A note is first saved as text evidence, whose `evidence_sha256` is returned with the `job_id`. 409 when the case's `llm_policy` is `disabled` | AI-001 |
+| `GET /api/cases/{case_id}/ai/proposals` · `POST /api/ai/proposals/{id}/accept|reject` | AI proposals, one per entity per extraction run (`id` = `<run_id>.<entity_id>`), newest first, each statement with `ai_meta` (model, prompt version, cited passage and its offsets). `accept` takes `{statement_ids?, edits?}`: the rest is rejected, an edited value is stated as the operator's with the same evidence, and linked entities from the same run come along; it returns the entity. `reject` returns `{rejected}` | AI-001/002 |
 | `POST /api/cases/{case_id}/ai/summary` | Case summary → job | AI-003 |
 | `GET /api/fusion/{job_id}` | Fused reverse-search results: groups with score breakdowns (04 §5.5), the weights, and whether thumbnail runs are still pending. Computed on each call | MV-004/005 |
 | `GET /api/thumbs?case_id=&url=` | Thumbnail proxy: the case's copy of a result thumbnail, fetched by `media_thumbs` through the egress route; 404 until fetched. The API makes no outbound request ([ADR-0021](adr/0021-result-thumbnails-fetched-by-an-adapter.md)) | 06 §5 |

@@ -111,7 +111,7 @@ entity(id pk, case_id, schema, caption, fingerprint, merged_into null, created_a
 statement(id bigserial, key, entity_id, case_id, prop, prop_type, value text, value_norm text null, lang null,
           origin ['adapter'|'operator'|'ai'], adapter null, run_id null, evidence_sha256 null,
           confidence real default 1.0, observed_at, first_seen, last_seen,
-          ai_status null ['proposed'|'accepted'|'rejected'], retracted_at null)
+          ai_status null ['proposed'|'accepted'|'rejected'], ai_meta jsonb null, retracted_at null)
 edge(id bigserial, case_id, entity_id, source_id, target_id, rel_entity_id null, schema, prop null, directed)
 merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status)        -- M2.3
 merge_log(id, case_id, kept_id, merged_id, actor, ts, undone_at null)          -- M2.3
@@ -123,7 +123,8 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 - Relationships are entities of interval schemata (e.g. `Ownership` with `owner`/`asset` statements). Edges for graph queries are derived from statements whose property type is `entity`.
 - `graph.edge` is a table rebuilt per entity in the same transaction as every statement change ([ADR-0020](adr/0020-graph-edges-as-a-table-rebuilt-per-entity.md)), not a materialised view. An edge schema gives one edge per (`edge_source`, `edge_target`) pair with `rel_entity_id` set; any other entity-typed property gives an edge from the entity holding it, with `prop` set. Neighbourhood queries (`heimdall.graph.queries.neighbourhood`) use a recursive CTE over it, walking edges in both directions, up to depth 3.
 - `value_norm` is the pivot form of a value: the §3 rule for its type or strong-identifier property, otherwise case-folded with whitespace collapsed. `text`, `html` and `json` values and values over 1,000 characters aren't pivots and have no `value_norm`. It's indexed (btree + trigram) for pivots ("all entities with this email", `queries.find_by_value`, within a case or across cases).
-- Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status.
+- Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status; entities known only from proposals aren't listed until one is accepted.
+- `ai_meta` (migration `0007`, M2.7) holds what AI-002 asks for on `origin='ai'` statements: `{provider, model, prompt, quote, start, end}`, the model that answered, the prompt version, and the cited passage with its character offsets in the evidence item's `text_content`. A partial index on open proposals by case serves the proposals queue ([ADR-0022](adr/0022-ai-adapters-reach-the-llm-through-the-run-context.md)).
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
 ```
@@ -152,7 +153,7 @@ Adapters never write tables directly. They emit through `ctx.emit_entity(schema,
 2. Writes statements with provenance (`adapter`, `run_id`, `evidence_sha256`, `observed_at`) in one transaction with an audit row (`statement.create`) and an `entity` run event, then rebuilds the entity's caption and edges.
 3. Queues entity-resolution checks (strong-ID auto-merge; weak-ID merge suggestions: same name + same birth date, same avatar phash, same display name + same location, etc.). From M2.3.
 
-`ai`-kind adapters write `origin='ai'` statements with `ai_status='proposed'` (AI-001). The operator's own statements (`POST /api/cases/{id}/entities`, `PATCH /api/entities/{id}`) go through the same path (`heimdall.graph.service.write_entity`) with `origin='operator'`.
+`ai`-kind adapters write `origin='ai'` statements with `ai_status='proposed'` (AI-001), passing the model's provenance and each value's cited passage (`ai=`, `citations=`, AI-002). The operator reviews them in the proposals queue (`heimdall.graph.proposals`): one proposal per entity per run, accepted whole, in part or with edits (an edited value becomes an operator statement citing the same evidence), or rejected; accepting a link brings along the not-yet-live entities it points at from the same run. The operator's own statements (`POST /api/cases/{id}/entities`, `PATCH /api/entities/{id}`) go through the same path (`heimdall.graph.service.write_entity`) with `origin='operator'`.
 
 Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. Only what's worth keeping is promoted to the graph, either automatically (configured per adapter) or by the operator ("add to graph").
 

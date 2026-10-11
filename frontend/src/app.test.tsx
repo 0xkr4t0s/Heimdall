@@ -30,7 +30,15 @@ describe("app shell (UI-001)", () => {
     const nav = screen.getByRole("navigation", { name: "Case sections" })
     expect(
       Array.from(nav.querySelectorAll("a")).map((a) => a.textContent)
-    ).toEqual(["Overview", "Graph", "Map", "Evidence", "Jobs", "Notes"])
+    ).toEqual([
+      "Overview",
+      "Graph",
+      "Proposals",
+      "Map",
+      "Evidence",
+      "Jobs",
+      "Notes",
+    ])
     expect(screen.getByRole("link", { name: "Evidence" })).toHaveAttribute(
       "aria-current",
       "page"

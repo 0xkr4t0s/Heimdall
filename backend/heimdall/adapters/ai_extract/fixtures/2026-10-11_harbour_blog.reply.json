@@ -1,0 +1,43 @@
+{
+  "entities": [
+    {"ref": "e1", "type": "Vessel", "properties": [
+      {"prop": "name", "value": "Morning Star", "quote": "The trawler Morning Star (IMO 9234563)"},
+      {"prop": "imoNumber", "value": "9234563", "quote": "Morning Star (IMO 9234563)"},
+      {"prop": "type", "value": "trawler", "quote": "The trawler Morning Star"}
+    ], "links": []},
+    {"ref": "e2", "type": "Company", "properties": [
+      {"prop": "name", "value": "Northwind Shipping Ltd", "quote": "bought by Northwind Shipping Ltd"},
+      {"prop": "jurisdiction", "value": "Malta", "quote": "a company registered in Malta"},
+      {"prop": "website", "value": "northwind-shipping.example", "quote": "The company website, northwind-shipping.example"}
+    ], "links": []},
+    {"ref": "e3", "type": "Ownership", "properties": [], "links": [
+      {"prop": "owner", "ref": "e2", "quote": "has been bought by Northwind Shipping Ltd"},
+      {"prop": "asset", "ref": "e1", "quote": "The trawler Morning Star (IMO 9234563) has been bought"}
+    ]},
+    {"ref": "e4", "type": "Person", "properties": [
+      {"prop": "name", "value": "Jana Kovacs", "quote": "Northwind's director, Jana Kovacs"},
+      {"prop": "email", "value": "jana.kovacs@northwind-shipping.example", "quote": "jana.kovacs@northwind-shipping.example"},
+      {"prop": "birthDate", "value": "1980-04-02", "quote": "Jana Kovacs, born 2 April 1980"},
+      {"prop": "phone", "value": "Malta", "quote": "registered in Malta"}
+    ], "links": []},
+    {"ref": "e5", "type": "Directorship", "properties": [
+      {"prop": "role", "value": "director", "quote": "Northwind's director, Jana Kovacs"}
+    ], "links": [
+      {"prop": "director", "ref": "e4", "quote": "Northwind's director, Jana Kovacs"},
+      {"prop": "organization", "ref": "e2", "quote": "Northwind's director"}
+    ]},
+    {"ref": "e6", "type": "UserAccount", "properties": [
+      {"prop": "service", "value": "Telegram", "quote": "posts as @jkovacs_sea on Telegram"},
+      {"prop": "username", "value": "jkovacs_sea", "quote": "posts as @jkovacs_sea on Telegram"}
+    ], "links": [
+      {"prop": "owner", "ref": "e4", "quote": "She can be reached at"},
+      {"prop": "owner", "ref": "e9", "quote": "posts as @jkovacs_sea"}
+    ]},
+    {"ref": "e7", "type": "HdDomain", "properties": [
+      {"prop": "name", "value": "northwind-shipping.example", "quote": "“The company website, northwind-shipping.example”"}
+    ], "links": []},
+    {"ref": "e8", "type": "Weapon", "properties": [
+      {"prop": "name", "value": "Harpoon", "quote": "The trawler"}
+    ], "links": []}
+  ]
+}

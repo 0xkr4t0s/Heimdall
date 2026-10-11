@@ -26,6 +26,7 @@ from tests.integration.helpers import InlineEnqueuer, make_case
 from tests.integration.test_jobs import wait_for
 
 OP = Source(origin="operator", actor="operator")
+AI_PROVENANCE = {"provider": "anthropic", "model": "claude-test", "prompt": "extract_entities.v1"}
 
 
 def emitter(name: str, kind: str = "api") -> DemoEcho:
@@ -36,13 +37,15 @@ def emitter(name: str, kind: str = "api") -> DemoEcho:
 
         async def run(self, ctx: RunContext, inp: BaseModel) -> RunSummary:
             page = await ctx.capture(b"<html>jdoe on GitHub</html>", mime="text/html")
+            ai = AI_PROVENANCE if kind == "ai" else None
             person = await ctx.emit_entity(
-                "Person", {"name": "John Doe", "email": "John@Example.com"}, evidence=page
+                "Person", {"name": "John Doe", "email": "John@Example.com"}, evidence=page, ai=ai
             )
             await ctx.emit_entity(
                 "UserAccount",
                 {"service": "GitHub", "username": "jdoe", "owner": person, "email": "john@example.com"},
                 evidence=page,
+                ai=ai,
             )
             return RunSummary(message="emitted", results=0, evidence=1)
 
@@ -144,6 +147,7 @@ async def test_ai001_ai_statements_are_proposed_and_stay_out_of_the_graph(deps: 
         edges = await s.scalar(select(func.count()).select_from(Edge).where(Edge.case_id == case_id))
     assert {st.ai_status for st in statements} == {"proposed"} and {st.origin for st in statements} == {"ai"}
     assert all(st.confidence == pytest.approx(0.7) for st in statements)
+    assert all(st.ai_meta == AI_PROVENANCE for st in statements)  # AI-002: model and prompt version
     assert edges == 0 and account.caption == "User account"  # FtM's label: no accepted values yet
 
 
