@@ -13,7 +13,7 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
 | CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | done |
-| CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | in-progress (entities arrive in M2.2) |
+| CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | done (entities from M2.2; AI outputs carry the case from M2.7) |
 | CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | done |
 | CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done |
 | CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done |
@@ -21,7 +21,7 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | in-progress (notes, evidence text and job results done in M2.9; entities need M2.2) |
 | CORE-008 | S | M6 | The system shall support **monitors**: saved queries re-run on a schedule (e.g. new certificates for a domain keyword, an aircraft entering an area). New results raise alerts. | planned |
 | CORE-009 | S | M6 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
-| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | in-progress (notes on entities need M2.2) |
+| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | done (notes on entities: M2.2, `GET /api/cases/{id}/notes?entity_id=`) |
 | CORE-011 | S | M6 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
 | CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | done (canary results: M1.12, `scripts/run_canaries.py`) |
 
@@ -46,8 +46,8 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | in-progress (M2.1: FtM model, `Hd*` schemata, normalisation, entity IDs; adapters emit from M2.2) |
-| GRAPH-002 | M | M2 | Every property value shall be stored as a *statement* with provenance: adapter, job, evidence item (if any), observed time, and confidence. | planned |
+| GRAPH-001 | M | M2 | All adapters shall emit findings as entities and relationships using the FollowTheMoney (FtM) schema, plus Heimdall extension schemata ([ADR-0005](adr/0005-followthemoney-entity-schema.md)). | in-progress (M2.1: FtM model, `Hd*` schemata, normalisation, entity IDs; M2.2: `ctx.emit_entity`; M1 adapters start emitting in M2.13) |
+| GRAPH-002 | M | M2 | Every property value shall be stored as a *statement* with provenance: adapter, job, evidence item (if any), observed time, and confidence. | done (M2.2: `graph.statement`, `ctx.emit_entity`, entity API) |
 | GRAPH-003 | M | M2 | The system shall detect duplicate entities (same strong identifier, e.g. email, domain, IMO, ICAO hex, LEI, or the same username+platform) and merge them automatically. Weaker matches shall be offered to the operator as merge suggestions. | planned |
 | GRAPH-004 | M | M2 | The operator shall be able to manually merge and split entities. Merges keep all statements, can be undone, and are logged. | planned |
 | GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | planned |

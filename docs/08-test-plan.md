@@ -46,6 +46,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GRAPH-003: two adapters emit the same email → one entity, statements from both, with provenance intact.
 - GRAPH-004: merge then undo restores the exact previous state (statement counts, edges).
 - AI-001: `proposed` statements don't appear in the graph endpoint until accepted.
+- GRAPH-002: an adapter's emits carry adapter, run, evidence, time and confidence; a repeat emit moves `last_seen` instead of adding a row; retraction removes the derived edge but keeps the statement; bad values raise instead of being dropped.
 
 ### Search
 - CORE-007: one query finds a note, OCR text (Cyrillic and Arabic as written), a WebVTT transcript (English stemmed, timings left out) and a job result, each with its case and a highlighted snippet; OCR results are found once, as evidence; the case and kind filters, pages and the cursor work; tombstoned evidence is never found; `heimdall search reindex` makes older text evidence searchable. (`tests/integration/test_search.py`, `tests/integration/test_api.py`, `tests/unit/test_search_text.py`; the Search screen in `frontend/src/features/global-search/`)

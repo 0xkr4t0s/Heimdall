@@ -96,7 +96,7 @@ heimdall/
 │   │   ├── jobs/              # job model, orchestration, events, arq task entrypoints
 │   │   ├── browser/           # browser runtime: leased profiles, Chromium sessions, recycling (ADR-0012)
 │   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
-│   │   ├── graph/             # FtM schema ext, statements, entity resolution, queries (M1: normalize.py only)
+│   │   ├── graph/             # FtM schema ext, statements, edges, queries (M2.2); entity resolution (M2.3)
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005); hits.py: the shared RevImgHit
 │   │   ├── search/            # global search over notes, evidence text, job results (CORE-007, ADR-0019)
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)

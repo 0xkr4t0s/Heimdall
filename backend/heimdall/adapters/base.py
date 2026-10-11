@@ -184,7 +184,13 @@ class RunContext(Protocol):
         *,
         evidence: EvidenceRef | None = None,
         confidence: float | None = None,
-    ) -> str: ...
+    ) -> str:
+        """Write an entity's statements with this run (and `evidence`, if given) as provenance
+        (03 §5) and return its ID. `props` maps FtM property names to a value or a list of values;
+        entity-typed properties take IDs returned by earlier emits. `confidence` defaults per
+        adapter kind (03 §6). A value the schema can't hold raises `ParseError`."""
+        ...
+
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None: ...
 
 

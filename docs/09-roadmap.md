@@ -75,6 +75,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-11), M2.9:** notes, evidence text and job results are searchable (ADR-0019). Migration `0005` adds generated tsvector columns with GIN indexes; evidence text is taken at capture (OCR output, WebVTT transcripts, visible text of HTML captures, text uploads), and `heimdall search reindex` indexes text evidence captured before. `GET /api/search` ranks one list across them with highlighted snippets, filterable by case and kind; the Search screen (`/search`) is on the rail and links each hit to its note, evidence item or job. Still open: entities, once the statements store lands (M2.2).
 
+**Status (2026-10-11), M2.2:** done. Migration `0006` adds `graph.entity`, `graph.statement` and `graph.edge`; `ctx.emit_entity` and the operator's entity API both write through `graph/service.py`, which cleans values with FtM's types, keeps one live statement per (entity, prop, value, origin, adapter, evidence) and rebuilds the entity's caption and edges in the same transaction. Edges are a table rather than a materialised view (ADR-0020). `graph/queries.py` has entity lists, value pivots across cases and depth-limited neighbourhoods, served by `GET /api/cases/{id}/graph`. Notes can hang off an entity (CORE-010). Still open: the graph endpoint's `source`/`since` filters (M2.4) and entity resolution (M2.3); no M1 adapter emits yet (M2.13).
+
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 
 ## M3 — Investigations
