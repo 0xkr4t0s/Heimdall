@@ -72,7 +72,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-011 | S | M6 | Forensic checks for images: Error Level Analysis, noise analysis, clone detection, JPEG quantisation and ghost analysis, shown as overlay images. The result is advisory only. | planned |
 | MV-012 | S | M6 | Chronolocation helper: given a location (lat/lon), a date range, and a measured shadow direction or object-to-shadow ratio, the system shall compute candidate times from the sun's position (e.g. a SunCalc-equivalent algorithm) and plot the sun's azimuth on a map. | planned |
 | MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | planned |
-| MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | planned |
+| MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | done |
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
 | MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | in-progress (extraction done in M1.3; searchable with CORE-007, M2.9) |
 

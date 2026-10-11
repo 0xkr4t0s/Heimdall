@@ -641,6 +641,66 @@ export type Me = {
 };
 
 /**
+ * NearDuplicateMatch
+ */
+export type NearDuplicateMatch = {
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256: string | null;
+    /**
+     * Distance
+     */
+    distance: number;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Original Name
+     */
+    original_name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * NearDuplicatesOut
+ */
+export type NearDuplicatesOut = {
+    /**
+     * Matches
+     */
+    matches: Array<NearDuplicateMatch>;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * NoteIn
  */
 export type NoteIn = {
@@ -1279,6 +1339,43 @@ export type CreateJobResponses = {
 };
 
 export type CreateJobResponse = CreateJobResponses[keyof CreateJobResponses];
+
+export type ListNearDuplicatesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Max Distance
+         */
+        max_distance?: number;
+    };
+    url: '/api/cases/{case_id}/near-duplicates';
+};
+
+export type ListNearDuplicatesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListNearDuplicatesError = ListNearDuplicatesErrors[keyof ListNearDuplicatesErrors];
+
+export type ListNearDuplicatesResponses = {
+    /**
+     * Response List Near Duplicates
+     *
+     * Successful Response
+     */
+    200: Array<NearDuplicatesOut>;
+};
+
+export type ListNearDuplicatesResponse = ListNearDuplicatesResponses[keyof ListNearDuplicatesResponses];
 
 export type ListNotesData = {
     body?: never;
