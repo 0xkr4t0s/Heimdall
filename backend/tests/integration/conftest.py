@@ -36,6 +36,9 @@ REDIS_URL = os.environ.get("HEIMDALL_TEST_REDIS_URL", "redis://127.0.0.1:56379/0
 # Truncated between tests. core.audit_log is append-only and is never truncated; its chain simply grows.
 DATA_TABLES = (
     "core.note",
+    "graph.edge",
+    "graph.statement",
+    "graph.entity",
     "core.session",
     "core.operator",
     "core.setting",

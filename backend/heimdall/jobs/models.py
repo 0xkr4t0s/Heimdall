@@ -5,14 +5,22 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, ForeignKey, Identity, Integer, String, Text
+from sqlalchemy import BigInteger, Computed, ForeignKey, Identity, Index, Integer, String, Text
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from heimdall.core import fts
 from heimdall.core.db import Base, created_at_col, ulid_pk
 
 JOB_STATUSES = ("queued", "running", "succeeded", "partial", "failed", "cancelled")
 RUN_STATUSES = ("queued", "running", "needs_human", "succeeded", "failed", "cancelled")
 TERMINAL_RUN = frozenset({"succeeded", "failed", "cancelled"})
+# Results whose text is also captured as evidence, where search finds it (CORE-007): not indexed twice.
+TEXT_AS_EVIDENCE = ("OcrText", "Transcript")
+RESULT_SEARCH_TSV = (
+    f"CASE WHEN kind IN ({', '.join(repr(k) for k in TEXT_AS_EVIDENCE)}) THEN NULL "
+    f"ELSE {fts.tsvector(fts.JSON_STRINGS.format(col='payload'))} END"
+)
 
 
 class Job(Base):
@@ -72,10 +80,16 @@ class RunEvent(Base):
 
 class RunResult(Base):
     __tablename__ = "run_result"
-    __table_args__ = {"schema": "jobs"}
+    __table_args__ = (
+        Index("ix_run_result_search_tsv", "search_tsv", postgresql_using="gin"),
+        {"schema": "jobs"},
+    )
 
     id: Mapped[str] = ulid_pk()
     run_id: Mapped[str] = mapped_column(ForeignKey("jobs.adapter_run.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(80), index=True)
     payload: Mapped[dict[str, Any]]
     created_at: Mapped[datetime] = created_at_col()
+    search_tsv: Mapped[str | None] = mapped_column(  # CORE-007: every string in the payload
+        TSVECTOR, Computed(RESULT_SEARCH_TSV, persisted=True), deferred=True
+    )

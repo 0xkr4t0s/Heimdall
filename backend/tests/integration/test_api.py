@@ -197,6 +197,29 @@ async def test_evd001_upload_list_download_verify_delete(api: Api) -> None:
     assert (await api.delete(f"/api/cases/{cid}")).status_code == 409
 
 
+async def test_mv014_near_duplicates_over_api(api: Api) -> None:
+    await signed_in(api)
+    here = (await api.post("/api/cases", json={"title": "Here"})).json()["id"]
+    other = (await api.post("/api/cases", json={"title": "Elsewhere"})).json()["id"]
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.radial_gradient("L").save(buf, "PNG")
+    for cid in (here, other):
+        await api.post(
+            f"/api/cases/{cid}/evidence", files={"file": ("photo.png", buf.getvalue(), "image/png")}
+        )
+    found = (await api.client.get(f"/api/cases/{here}/near-duplicates")).json()
+    assert len(found) == 1 and found[0]["total"] == 1
+    match = found[0]["matches"][0]
+    assert match["case_id"] == other and match["case_title"] == "Elsewhere" and match["distance"] == 0
+    too_far = await api.client.get(f"/api/cases/{here}/near-duplicates", params={"max_distance": 17})
+    assert too_far.status_code == 422
+    assert (await api.client.get("/api/cases/01K6NOCASE0000000000000000/near-duplicates")).status_code == 404
+
+
 async def test_evidence_pagination(api: Api) -> None:
     await signed_in(api)
     cid = (await api.post("/api/cases", json={"title": "Paging"})).json()["id"]
@@ -413,3 +436,107 @@ async def test_ai006_status_reports_configuration_never_keys(api: Api, settings:
     assert body["hosted"]["api_key_set"] is False and body["hosted"]["configured"] is False
     assert body["hosted"]["model"] == settings.ai.model
     assert body["local"]["configured"] is False
+
+
+async def test_graph002_operator_entities_statements_graph_and_notes(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Graph"})).json()["id"]
+    other = (await api.post("/api/cases", json={"title": "Other"})).json()["id"]
+    r = await api.post(
+        f"/api/cases/{cid}/entities",
+        json={"schema": "HdDomain", "properties": {"name": ["Example.com"], "registrar": ["Gandi"]}},
+    )
+    assert r.status_code == 201
+    domain = r.json()
+    assert domain["schema"] == "HdDomain" and domain["caption"] == "Example.com"
+    assert {st["origin"] for st in domain["statements"]} == {"operator"}
+    ip = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={"schema": "HdIpAddress", "properties": {"ipAddress": ["192.0.2.1"]}},
+        )
+    ).json()
+    link = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={
+                "schema": "HdResolvesTo",
+                "properties": {"domain": [domain["id"]], "ipAddress": [ip["id"]]},
+            },
+        )
+    ).json()
+    bad = await api.post(
+        f"/api/cases/{cid}/entities", json={"schema": "HdDomain", "properties": {"name": ["not a domain!"]}}
+    )
+    assert bad.status_code == 422 and "domain" in bad.json()["detail"]
+
+    graph = (await api.client.get(f"/api/cases/{cid}/graph", params={"root": domain["id"]})).json()
+    assert {n["id"] for n in graph["nodes"]} == {domain["id"], ip["id"]}
+    assert graph["edges"] == [
+        {
+            "source_id": domain["id"],
+            "target_id": ip["id"],
+            "rel_entity_id": link["id"],
+            "schema": "HdResolvesTo",
+            "prop": None,
+            "directed": True,
+        }
+    ]
+    assert (
+        await api.client.get(f"/api/cases/{other}/graph", params={"root": domain["id"]})
+    ).status_code == 404
+
+    registrar = next(st["id"] for st in domain["statements"] if st["prop"] == "registrar")
+    patched = (
+        await api.patch(
+            f"/api/entities/{domain['id']}",
+            json={"add": {"nameservers": ["ns1.example.net"]}, "retract": [registrar]},
+        )
+    ).json()
+    assert patched["properties"] == {"name": ["Example.com"], "nameservers": ["ns1.example.net"]}
+    listed = (await api.client.get(f"/api/cases/{cid}/entities", params={"schema": "HdDomain"})).json()[
+        "items"
+    ]
+    assert [e["id"] for e in listed] == [domain["id"]]
+
+    note = await api.post(
+        f"/api/cases/{cid}/notes", json={"body_md": "registered last week", "entity_id": domain["id"]}
+    )
+    assert note.status_code == 201
+    await api.post(f"/api/cases/{cid}/notes", json={"body_md": "case note"})
+    on_entity = (await api.client.get(f"/api/cases/{cid}/notes", params={"entity_id": domain["id"]})).json()[
+        "items"
+    ]
+    assert [n["body_md"] for n in on_entity] == ["registered last week"]
+    foreign = await api.post(f"/api/cases/{other}/notes", json={"body_md": "x", "entity_id": domain["id"]})
+    assert foreign.status_code == 422
+
+
+async def test_core007_search_endpoint(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Harbour fire"})).json()["id"]
+    await api.post(f"/api/cases/{cid}/notes", json={"body_md": "Tug *Volna* left berth 7 at dawn."})
+    for i in range(2):
+        await api.post(
+            f"/api/cases/{cid}/evidence",
+            files={"file": (f"log{i}.txt", f"Harbour log {i}: tug Volna sighted".encode(), "text/plain")},
+        )
+    first = (await api.client.get("/api/search", params={"q": "volna", "limit": 2})).json()
+    assert len(first["items"]) == 2 and first["next_cursor"]
+    rest = (
+        await api.client.get("/api/search", params={"q": "volna", "limit": 2, "cursor": first["next_cursor"]})
+    ).json()
+    hits = first["items"] + rest["items"]
+    assert sorted(h["kind"] for h in hits) == ["evidence", "evidence", "note"] and rest["next_cursor"] is None
+    assert all(h["case_id"] == cid and h["case_title"] == "Harbour fire" for h in hits)
+    assert any(p["match"] and p["text"].lower() == "volna" for p in hits[0]["snippet"])
+    notes = (
+        await api.client.get("/api/search", params={"q": "volna", "kind": ["note"], "case_id": cid})
+    ).json()
+    assert [h["kind"] for h in notes["items"]] == ["note"]
+    evidence = next(h for h in hits if h["kind"] == "evidence")
+    assert evidence["mime"] == "text/plain" and evidence["title"].startswith("log")
+    # A cursor belongs to its query; an empty query is invalid input.
+    bad = await api.client.get("/api/search", params={"q": "tug", "cursor": first["next_cursor"]})
+    assert bad.status_code == 400
+    assert (await api.client.get("/api/search", params={"q": ""})).status_code == 422

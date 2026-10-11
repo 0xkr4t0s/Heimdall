@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { cancelJob, createCapture, createCase, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEvidence, getFusion, getJob, getThumb, health, jobResults, listAdapters, listCases, listEvidence, listJobs, listNotes, login, logout, me, type Options, resumeRun, startHandoff, updateAdapter, updateCase, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getJob, getThumb, health, jobResults, listAdapters, listCases, listEntities, listEvidence, listJobs, listNearDuplicates, listNotes, login, logout, me, type Options, resumeRun, search, startHandoff, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -257,6 +257,44 @@ export const createCaptureMutation = (options?: Partial<Options<CreateCaptureDat
     return mutationOptions;
 };
 
+export const listEntitiesQueryKey = (options: Options<ListEntitiesData>) => createQueryKey('listEntities', options);
+
+/**
+ * List Entities
+ */
+export const listEntitiesOptions = (options: Options<ListEntitiesData>) => queryOptions<ListEntitiesResponse, ListEntitiesError, ListEntitiesResponse, ReturnType<typeof listEntitiesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listEntities({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listEntitiesQueryKey(options)
+});
+
+/**
+ * Create Entity
+ *
+ * Operator-entered statements (confidence 1.0). An entity with a strong identifier that already
+ * exists in the case gets the statements added rather than a duplicate.
+ */
+export const createEntityMutation = (options?: Partial<Options<CreateEntityData>>): UseMutationOptions<CreateEntityResponse, CreateEntityError, Options<CreateEntityData>> => {
+    const mutationOptions: UseMutationOptions<CreateEntityResponse, CreateEntityError, Options<CreateEntityData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createEntity({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listEvidenceQueryKey = (options: Options<ListEvidenceData>) => createQueryKey('listEvidence', options);
 
 /**
@@ -353,6 +391,27 @@ export const uploadEvidenceMutation = (options?: Partial<Options<UploadEvidenceD
     return mutationOptions;
 };
 
+export const getGraphQueryKey = (options: Options<GetGraphData>) => createQueryKey('getGraph', options);
+
+/**
+ * Get Graph
+ *
+ * The neighbourhood of `root`: entities within `depth` hops, nearest first, and the edges
+ * between them. AI proposals and retracted statements make no edges (AI-001).
+ */
+export const getGraphOptions = (options: Options<GetGraphData>) => queryOptions<GetGraphResponse, GetGraphError, GetGraphResponse, ReturnType<typeof getGraphQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getGraph({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getGraphQueryKey(options)
+});
+
 export const listJobsQueryKey = (options: Options<ListJobsData>) => createQueryKey('listJobs', options);
 
 /**
@@ -420,10 +479,32 @@ export const createJobMutation = (options?: Partial<Options<CreateJobData>>): Us
     return mutationOptions;
 };
 
+export const listNearDuplicatesQueryKey = (options: Options<ListNearDuplicatesData>) => createQueryKey('listNearDuplicates', options);
+
+/**
+ * List Near Duplicates
+ *
+ * Images and frames in the case that are near-duplicates of other evidence in any case (MV-014).
+ */
+export const listNearDuplicatesOptions = (options: Options<ListNearDuplicatesData>) => queryOptions<ListNearDuplicatesResponse, ListNearDuplicatesError, ListNearDuplicatesResponse, ReturnType<typeof listNearDuplicatesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listNearDuplicates({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listNearDuplicatesQueryKey(options)
+});
+
 export const listNotesQueryKey = (options: Options<ListNotesData>) => createQueryKey('listNotes', options);
 
 /**
  * List Notes
+ *
+ * The case's notes; with `entity_id`, only the notes on that entity (CORE-010).
  */
 export const listNotesOptions = (options: Options<ListNotesData>) => queryOptions<ListNotesResponse, ListNotesError, ListNotesResponse, ReturnType<typeof listNotesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -445,6 +526,44 @@ export const createNoteMutation = (options?: Partial<Options<CreateNoteData>>): 
     const mutationOptions: UseMutationOptions<CreateNoteResponse, CreateNoteError, Options<CreateNoteData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await createNote({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getEntityQueryKey = (options: Options<GetEntityData>) => createQueryKey('getEntity', options);
+
+/**
+ * Get Entity
+ */
+export const getEntityOptions = (options: Options<GetEntityData>) => queryOptions<GetEntityResponse, GetEntityError, GetEntityResponse, ReturnType<typeof getEntityQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getEntity({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getEntityQueryKey(options)
+});
+
+/**
+ * Update Entity
+ *
+ * Add operator statements and retract statements (any origin). Retracted statements stay on
+ * record with their provenance.
+ */
+export const updateEntityMutation = (options?: Partial<Options<UpdateEntityData>>): UseMutationOptions<UpdateEntityResponse, UpdateEntityError, Options<UpdateEntityData>> => {
+    const mutationOptions: UseMutationOptions<UpdateEntityResponse, UpdateEntityError, Options<UpdateEntityData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateEntity({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -694,6 +813,58 @@ export const resumeRunMutation = (options?: Partial<Options<ResumeRunData>>): Us
         }
     };
     return mutationOptions;
+};
+
+export const searchQueryKey = (options: Options<SearchData>) => createQueryKey('search', options);
+
+/**
+ * Search
+ *
+ * Search notes, evidence text (OCR, transcripts, page text) and job results, best first (CORE-007).
+ */
+export const searchOptions = (options: Options<SearchData>) => queryOptions<SearchResponse, SearchError, SearchResponse, ReturnType<typeof searchQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await search({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: searchQueryKey(options)
+});
+
+export const searchInfiniteQueryKey = (options: Options<SearchData>): QueryKey<Options<SearchData>> => createQueryKey('search', options, true);
+
+/**
+ * Search
+ *
+ * Search notes, evidence text (OCR, transcripts, page text) and job results, best first (CORE-007).
+ */
+export const searchInfiniteOptions = (options: Options<SearchData>) => {
+    const opts = infiniteQueryOptions<SearchResponse, SearchError, InfiniteData<SearchResponse>, QueryKey<Options<SearchData>>, string | null | Pick<QueryKey<Options<SearchData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<SearchData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await search({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: searchInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
 };
 
 export const getThumbQueryKey = (options: Options<GetThumbData>) => createQueryKey('getThumb', options);

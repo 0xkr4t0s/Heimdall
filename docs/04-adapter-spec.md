@@ -56,7 +56,7 @@ class RunContext:
     async def read_evidence(self, sha256) -> EvidenceFile | None    # an item of this case: ref + read-only path
     async def record_archive(self, sha256, service, entry) -> None  # third-party archive copy → item.archive_urls (EVD-004)
     async def emit_entity(self, schema: str, props: dict, *, evidence: EvidenceRef | None = None,
-                          confidence: float | None = None) -> EntityRef
+                          confidence: float | None = None) -> str   # entity ID; 03 §5
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None  # browser handoff (UI-003)
 ```
 
@@ -212,7 +212,7 @@ Changing a default weight changes the golden set (`tests/unit/fusion_golden.json
 
 ## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
 - `parse.py` unit tests on at least 2 fixtures (one normal, one edge or empty result).
-- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`). Browser adapters serve saved pages with `serve_fixtures(dir)` and pass `browser=` from `fixture_browser()` (headless Chromium); `on_handoff=` stands in for the operator solving a challenge.
+- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`). Browser adapters serve saved pages with `serve_fixtures(dir)` and pass `browser=` from `fixture_browser()` (headless Chromium); `on_handoff=` stands in for the operator solving a challenge. `FakeContext.emit_entity` cleans props as the real store does and returns the same entity IDs; `ctx.entities` holds what was emitted.
 - A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand (`uv run pytest heimdall/adapters/<name> -m live --force-enable-socket`). Browser canaries use `heimdall.adapters.testing.live_browser()` and keep the captured page (or a screenshot of where the run stopped) on failure.
 - Fixtures recorded from real pages go through `scripts/sanitize_fixture.py` (drops scripts, styles, embedded app state, session and request IDs, and any elements you name, e.g. a location footer, then reports what still looks like a token, IP address or place). In browser contract tests, `fixture_browser()` aborts every request that isn't to localhost, and the saved pages answer the engine's own URLs through `page.route(...)`.
 - Browser adapters must tell "the page hasn't finished loading" from "no results": wait for items, or for the page's loading placeholders to clear, and raise `SourceUnavailable` (retried) if they don't, rather than report zero hits.

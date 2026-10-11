@@ -12,6 +12,7 @@ from heimdall.audit.service import append as audit
 from heimdall.cases.models import CASE_STATUSES, LLM_POLICIES, Case, Note
 from heimdall.core.ids import new_id
 from heimdall.core.timeutil import utcnow
+from heimdall.graph.models import Entity
 
 
 class CaseError(Exception):
@@ -142,6 +143,10 @@ async def create_note(
     session: AsyncSession, case_id: str, *, body_md: str, entity_id: str | None = None
 ) -> Note:
     await get_case(session, case_id)
+    if entity_id is not None:
+        entity = await session.get(Entity, entity_id)
+        if entity is None or entity.case_id != case_id:
+            raise CaseError("no such entity in this case", status=422)
     note = Note(id=new_id(), case_id=case_id, body_md=body_md, entity_id=entity_id)
     session.add(note)
     await session.flush()
@@ -194,7 +199,10 @@ async def delete_note(session: AsyncSession, note_id: str) -> None:
     await session.flush()
 
 
-async def list_notes(session: AsyncSession, case_id: str) -> list[Note]:
+async def list_notes(session: AsyncSession, case_id: str, *, entity_id: str | None = None) -> list[Note]:
     await get_case(session, case_id)
-    q = select(Note).where(Note.case_id == case_id).order_by(Note.created_at.desc(), Note.id.desc())
+    q = select(Note).where(Note.case_id == case_id)
+    if entity_id is not None:
+        q = q.where(Note.entity_id == entity_id)
+    q = q.order_by(Note.created_at.desc(), Note.id.desc())
     return list((await session.scalars(q)).all())

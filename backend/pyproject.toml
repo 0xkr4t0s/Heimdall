@@ -76,6 +76,7 @@ ignore = [
 "tests/**" = ["S", "ASYNC", "PT018"]
 "heimdall/adapters/*/test_*.py" = ["S", "PT018"]
 "heimdall/cli.py" = ["T20"]
+"heimdall/search/service.py" = ["S608"]  # SQL from constants; the operator's words are bound
 
 [tool.pyright]
 include = ["heimdall", "tests"]
@@ -98,7 +99,7 @@ layers = [
     "heimdall.jobs",
     "heimdall.browser",
     "heimdall.adapters",
-    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search",
     "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",

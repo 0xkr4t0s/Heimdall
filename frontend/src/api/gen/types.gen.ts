@@ -321,6 +321,136 @@ export type CasePatch = {
 };
 
 /**
+ * EntityDetail
+ */
+export type EntityDetail = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Fingerprint
+     */
+    fingerprint: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Properties
+     *
+     * Values of the live statements by property (AI proposals left out)
+     */
+    properties: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Statements
+     */
+    statements: Array<StatementOut>;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * EntityIn
+ */
+export type EntityIn = {
+    /**
+     * Properties
+     */
+    properties: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * EntityOut
+ */
+export type EntityOut = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Fingerprint
+     */
+    fingerprint: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * EntityPage
+ */
+export type EntityPage = {
+    /**
+     * Items
+     */
+    items: Array<EntityOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * EntityPatch
+ */
+export type EntityPatch = {
+    /**
+     * Add
+     *
+     * Statements to add, by property
+     */
+    add?: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Retract
+     *
+     * Statement ids
+     */
+    retract?: Array<number>;
+};
+
+/**
  * EvidenceOut
  */
 export type EvidenceOut = {
@@ -552,6 +682,96 @@ export type FusionSettings = {
      * Phash Max Distance
      */
     phash_max_distance?: number;
+};
+
+/**
+ * GraphEdge
+ */
+export type GraphEdge = {
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * Prop
+     *
+     * The entity-typed property, for edges that aren't an edge schema
+     */
+    prop: string | null;
+    /**
+     * Rel Entity Id
+     *
+     * The interval entity, for edge schemata (Ownership, ...)
+     */
+    rel_entity_id: string | null;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Source Id
+     */
+    source_id: string;
+    /**
+     * Target Id
+     */
+    target_id: string;
+};
+
+/**
+ * GraphNode
+ */
+export type GraphNode = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Depth
+     */
+    depth: number;
+    /**
+     * Fingerprint
+     */
+    fingerprint: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * GraphOut
+ */
+export type GraphOut = {
+    /**
+     * Edges
+     */
+    edges: Array<GraphEdge>;
+    /**
+     * Nodes
+     */
+    nodes: Array<GraphNode>;
+    /**
+     * Truncated
+     */
+    truncated: boolean;
 };
 
 /**
@@ -821,6 +1041,66 @@ export type Me = {
 };
 
 /**
+ * NearDuplicateMatch
+ */
+export type NearDuplicateMatch = {
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256: string | null;
+    /**
+     * Distance
+     */
+    distance: number;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Original Name
+     */
+    original_name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * NearDuplicatesOut
+ */
+export type NearDuplicatesOut = {
+    /**
+     * Matches
+     */
+    matches: Array<NearDuplicateMatch>;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * NoteIn
  */
 export type NoteIn = {
@@ -1008,6 +1288,172 @@ export type ScoreBreakdown = {
      * Total
      */
     total: number;
+};
+
+/**
+ * SearchHit
+ */
+export type SearchHit = {
+    /**
+     * Adapter
+     */
+    adapter?: string | null;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256?: string | null;
+    /**
+     * Id
+     *
+     * Note ID, evidence sha256 or job result ID
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id?: string | null;
+    /**
+     * Kind
+     */
+    kind: 'note' | 'evidence' | 'result';
+    /**
+     * Mime
+     */
+    mime?: string | null;
+    /**
+     * Op
+     *
+     * For derived evidence: ocr, transcribe, crop, ...
+     */
+    op?: string | null;
+    /**
+     * Rank
+     */
+    rank: number;
+    /**
+     * Result Kind
+     */
+    result_kind?: string | null;
+    /**
+     * Run Id
+     */
+    run_id?: string | null;
+    /**
+     * Snippet
+     */
+    snippet: Array<SnippetPart>;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Ts
+     *
+     * Note updated, evidence captured or result recorded
+     */
+    ts: string;
+};
+
+/**
+ * SearchPage
+ */
+export type SearchPage = {
+    /**
+     * Items
+     */
+    items: Array<SearchHit>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * SnippetPart
+ */
+export type SnippetPart = {
+    /**
+     * Match
+     *
+     * One of the words searched for
+     */
+    match: boolean;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * StatementOut
+ */
+export type StatementOut = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Ai Status
+     *
+     * proposed/accepted/rejected for AI output (AI-001)
+     */
+    ai_status: string | null;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Last Seen
+     */
+    last_seen: string;
+    /**
+     * Observed At
+     */
+    observed_at: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Prop
+     */
+    prop: string;
+    /**
+     * Prop Type
+     */
+    prop_type: string;
+    /**
+     * Retracted At
+     */
+    retracted_at: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Value
+     */
+    value: string;
 };
 
 /**
@@ -1356,6 +1802,79 @@ export type CreateCaptureResponses = {
 
 export type CreateCaptureResponse = CreateCaptureResponses[keyof CreateCaptureResponses];
 
+export type ListEntitiesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Schema
+         */
+        schema?: Array<string> | null;
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/cases/{case_id}/entities';
+};
+
+export type ListEntitiesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEntitiesError = ListEntitiesErrors[keyof ListEntitiesErrors];
+
+export type ListEntitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityPage;
+};
+
+export type ListEntitiesResponse = ListEntitiesResponses[keyof ListEntitiesResponses];
+
+export type CreateEntityData = {
+    body: EntityIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/entities';
+};
+
+export type CreateEntityErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateEntityError = CreateEntityErrors[keyof CreateEntityErrors];
+
+export type CreateEntityResponses = {
+    /**
+     * Successful Response
+     */
+    201: EntityDetail;
+};
+
+export type CreateEntityResponse = CreateEntityResponses[keyof CreateEntityResponses];
+
 export type ListEvidenceData = {
     body?: never;
     path: {
@@ -1424,6 +1943,55 @@ export type UploadEvidenceResponses = {
 };
 
 export type UploadEvidenceResponse = UploadEvidenceResponses[keyof UploadEvidenceResponses];
+
+export type GetGraphData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query: {
+        /**
+         * Root
+         */
+        root: string;
+        /**
+         * Depth
+         */
+        depth?: number;
+        /**
+         * Schema
+         *
+         * Schemata the walk may reach
+         */
+        schema?: Array<string> | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/cases/{case_id}/graph';
+};
+
+export type GetGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetGraphError = GetGraphErrors[keyof GetGraphErrors];
+
+export type GetGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: GraphOut;
+};
+
+export type GetGraphResponse = GetGraphResponses[keyof GetGraphResponses];
 
 export type ListJobsData = {
     body?: never;
@@ -1494,6 +2062,43 @@ export type CreateJobResponses = {
 
 export type CreateJobResponse = CreateJobResponses[keyof CreateJobResponses];
 
+export type ListNearDuplicatesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Max Distance
+         */
+        max_distance?: number;
+    };
+    url: '/api/cases/{case_id}/near-duplicates';
+};
+
+export type ListNearDuplicatesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListNearDuplicatesError = ListNearDuplicatesErrors[keyof ListNearDuplicatesErrors];
+
+export type ListNearDuplicatesResponses = {
+    /**
+     * Response List Near Duplicates
+     *
+     * Successful Response
+     */
+    200: Array<NearDuplicatesOut>;
+};
+
+export type ListNearDuplicatesResponse = ListNearDuplicatesResponses[keyof ListNearDuplicatesResponses];
+
 export type ListNotesData = {
     body?: never;
     path: {
@@ -1502,7 +2107,12 @@ export type ListNotesData = {
          */
         case_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Entity Id
+         */
+        entity_id?: string | null;
+    };
     url: '/api/cases/{case_id}/notes';
 };
 
@@ -1553,6 +2163,66 @@ export type CreateNoteResponses = {
 };
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
+
+export type GetEntityData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}';
+};
+
+export type GetEntityErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetEntityError = GetEntityErrors[keyof GetEntityErrors];
+
+export type GetEntityResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityDetail;
+};
+
+export type GetEntityResponse = GetEntityResponses[keyof GetEntityResponses];
+
+export type UpdateEntityData = {
+    body: EntityPatch;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}';
+};
+
+export type UpdateEntityErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateEntityError = UpdateEntityErrors[keyof UpdateEntityErrors];
+
+export type UpdateEntityResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityDetail;
+};
+
+export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
 
 export type DeleteEvidenceData = {
     body?: never;
@@ -1957,6 +2627,56 @@ export type ResumeRunResponses = {
 };
 
 export type ResumeRunResponse = ResumeRunResponses[keyof ResumeRunResponses];
+
+export type SearchData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Q
+         *
+         * Words; "a phrase", or, -word
+         */
+        q: string;
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+        /**
+         * Kind
+         *
+         * Only these kinds (default: all)
+         */
+        kind?: Array<'note' | 'evidence' | 'result'> | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/search';
+};
+
+export type SearchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchError = SearchErrors[keyof SearchErrors];
+
+export type SearchResponses = {
+    /**
+     * Successful Response
+     */
+    200: SearchPage;
+};
+
+export type SearchResponse = SearchResponses[keyof SearchResponses];
 
 export type GetThumbData = {
     body?: never;
