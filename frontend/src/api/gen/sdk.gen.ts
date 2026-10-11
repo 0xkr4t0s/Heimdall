@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelJobData, CancelJobErrors, CancelJobResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, GetAiStatusData, GetAiStatusResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGraphData, GetGraphErrors, GetGraphResponses, GetJobData, GetJobErrors, GetJobResponses, GetThumbData, GetThumbErrors, GetThumbResponses, HealthData, HealthResponses, JobResultsData, JobResultsErrors, JobResultsResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, SearchData, SearchErrors, SearchResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses } from './types.gen';
+import type { CancelJobData, CancelJobErrors, CancelJobResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, GetAiStatusData, GetAiStatusResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetJobData, GetJobErrors, GetJobResponses, GetThumbData, GetThumbErrors, GetThumbResponses, HealthData, HealthResponses, JobResultsData, JobResultsErrors, JobResultsResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, SearchData, SearchErrors, SearchResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -166,9 +166,16 @@ export const uploadEvidence = <ThrowOnError extends boolean = false>(options: Op
  * Get Graph
  *
  * The neighbourhood of `root`: entities within `depth` hops, nearest first, and the edges
- * between them. AI proposals and retracted statements make no edges (AI-001).
+ * between them. Without `root`, the case's entities, newest change first, at depth 0. `source`
+ * and `since` keep the entities, and the edges, that have a statement from those sources seen
+ * since then; the root always stays. AI proposals and retracted statements make no edges (AI-001).
  */
 export const getGraph = <ThrowOnError extends boolean = false>(options: Options<GetGraphData, ThrowOnError>): RequestResult<GetGraphResponses, GetGraphErrors, ThrowOnError> => (options.client ?? client).get<GetGraphResponses, GetGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph', ...options });
+
+/**
+ * Get Graph Facets
+ */
+export const getGraphFacets = <ThrowOnError extends boolean = false>(options: Options<GetGraphFacetsData, ThrowOnError>): RequestResult<GetGraphFacetsResponses, GetGraphFacetsErrors, ThrowOnError> => (options.client ?? client).get<GetGraphFacetsResponses, GetGraphFacetsErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/facets', ...options });
 
 /**
  * List Jobs
@@ -234,6 +241,14 @@ export const updateEntity = <ThrowOnError extends boolean = false>(options: Opti
         ...options.headers
     }
 });
+
+/**
+ * List Pivots
+ *
+ * Adapters that take this entity, or one of its values, as input, each with the input that
+ * runs it (GRAPH-007). Adapters that are off are listed with the reason.
+ */
+export const listPivots = <ThrowOnError extends boolean = false>(options: Options<ListPivotsData, ThrowOnError>): RequestResult<ListPivotsResponses, ListPivotsErrors, ThrowOnError> => (options.client ?? client).get<ListPivotsResponses, ListPivotsErrors, ThrowOnError>({ url: '/api/entities/{entity_id}/pivots', ...options });
 
 /**
  * Delete Evidence

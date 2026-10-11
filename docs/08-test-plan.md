@@ -46,6 +46,8 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GRAPH-003: two adapters emit the same email → one entity, statements from both, with provenance intact.
 - GRAPH-004: merge then undo restores the exact previous state (statement counts, edges).
 - AI-001: `proposed` statements don't appear in the graph endpoint until accepted.
+- GRAPH-005: the `source` and `since` filters keep only entities with a matching live statement, the walk doesn't cross an edge made by a filtered-out source, the root always stays, and interval entities are edges, never nodes. The graph view sends the filters and merges expanded neighbourhoods (vitest, Cytoscape mocked).
+- GRAPH-007: an image entity with its evidence hash offers the image adapters and its URL the URL adapters, each with an input `POST .../jobs` accepts; every adapter's `[pivot]` names a field of its input.
 - GRAPH-002: an adapter's emits carry adapter, run, evidence, time and confidence; a repeat emit moves `last_seen` instead of adding a row; retraction removes the derived edge but keeps the statement; bad values raise instead of being dropped.
 
 ### Search

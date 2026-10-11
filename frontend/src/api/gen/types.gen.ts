@@ -719,6 +719,40 @@ export type GraphEdge = {
 };
 
 /**
+ * GraphFacets
+ *
+ * What the graph view's filters can pick from (GRAPH-005).
+ */
+export type GraphFacets = {
+    /**
+     * Schemata
+     *
+     * Entities by schema (interval schemata aside)
+     */
+    schemata: {
+        [key: string]: number;
+    };
+    /**
+     * Seen From
+     *
+     * Earliest last_seen of a live statement
+     */
+    seen_from: string | null;
+    /**
+     * Seen To
+     */
+    seen_to: string | null;
+    /**
+     * Sources
+     *
+     * Entities by source: the adapter of their statements, or `operator`/`ai`
+     */
+    sources: {
+        [key: string]: number;
+    };
+};
+
+/**
  * GraphNode
  */
 export type GraphNode = {
@@ -1166,6 +1200,52 @@ export type NotePatch = {
      * Body Md
      */
     body_md: string;
+};
+
+/**
+ * PivotOut
+ */
+export type PivotOut = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Input
+     *
+     * The job input that runs this pivot (POST .../jobs)
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Kind
+     *
+     * Url, Image, Video, Audio, Evidence or a schema name
+     */
+    kind: string;
+    /**
+     * Noisy
+     *
+     * Needs the case's noisy-actions switch (06 §4)
+     */
+    noisy: boolean;
+    /**
+     * Off Reason
+     */
+    off_reason: string | null;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Value
+     */
+    value: string;
 };
 
 /**
@@ -1952,11 +2032,13 @@ export type GetGraphData = {
          */
         case_id: string;
     };
-    query: {
+    query?: {
         /**
          * Root
+         *
+         * Omit for the whole case
          */
-        root: string;
+        root?: string | null;
         /**
          * Depth
          */
@@ -1967,6 +2049,18 @@ export type GetGraphData = {
          * Schemata the walk may reach
          */
         schema?: Array<string> | null;
+        /**
+         * Source
+         *
+         * Adapter names or `operator`/`ai`: entities with a statement from one
+         */
+        source?: Array<string> | null;
+        /**
+         * Since
+         *
+         * Entities with a statement seen at or after this
+         */
+        since?: string | null;
         /**
          * Limit
          */
@@ -1992,6 +2086,36 @@ export type GetGraphResponses = {
 };
 
 export type GetGraphResponse = GetGraphResponses[keyof GetGraphResponses];
+
+export type GetGraphFacetsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/graph/facets';
+};
+
+export type GetGraphFacetsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetGraphFacetsError = GetGraphFacetsErrors[keyof GetGraphFacetsErrors];
+
+export type GetGraphFacetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: GraphFacets;
+};
+
+export type GetGraphFacetsResponse = GetGraphFacetsResponses[keyof GetGraphFacetsResponses];
 
 export type ListJobsData = {
     body?: never;
@@ -2223,6 +2347,38 @@ export type UpdateEntityResponses = {
 };
 
 export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
+
+export type ListPivotsData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}/pivots';
+};
+
+export type ListPivotsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListPivotsError = ListPivotsErrors[keyof ListPivotsErrors];
+
+export type ListPivotsResponses = {
+    /**
+     * Response List Pivots
+     *
+     * Successful Response
+     */
+    200: Array<PivotOut>;
+};
+
+export type ListPivotsResponse = ListPivotsResponses[keyof ListPivotsResponses];
 
 export type DeleteEvidenceData = {
     body?: never;

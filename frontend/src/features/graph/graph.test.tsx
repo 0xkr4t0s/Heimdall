@@ -1,0 +1,254 @@
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { http, HttpResponse } from "msw"
+import { describe, expect, it, vi } from "vitest"
+
+import type {
+  EntityDetail,
+  GraphNode,
+  GraphOut,
+  PivotOut,
+} from "@/api/gen/types.gen"
+import { api, server } from "@/test/msw"
+import { renderApp } from "@/test/render-app"
+
+// Cytoscape draws on a canvas jsdom doesn't have; the page's own entity list is what we drive.
+vi.mock("./cytoscape-view", () => ({
+  CytoscapeView: ({
+    nodes,
+    onExpand,
+  }: {
+    nodes: GraphNode[]
+    onExpand: (id: string) => void
+  }) => (
+    <div data-testid="canvas">
+      {nodes.map((n) => (
+        <button key={n.id} type="button" onDoubleClick={() => onExpand(n.id)}>
+          node {n.caption}
+        </button>
+      ))}
+    </div>
+  ),
+}))
+
+const CASE = "01K6CASE000000000000000001"
+const SHA = "9f2c41d0b8a7e3c155d09fa2c4e18b670a3d9e2f71c6b458e2d1a90c77b3e41a"
+
+function node(id: string, caption: string, schema: string, depth = 0) {
+  return {
+    id,
+    case_id: CASE,
+    schema,
+    caption,
+    fingerprint: null,
+    created_at: "2026-10-11T08:00:00Z",
+    updated_at: "2026-10-11T08:00:00Z",
+    depth,
+  } satisfies GraphNode
+}
+
+const jane = node("e-jane", "Jane Doe", "Person")
+const photo = node("e-photo", "photo.png", "Image")
+const account = node("e-acct", "jdoe", "UserAccount", 1)
+
+const detail: EntityDetail = {
+  ...photo,
+  properties: { fileName: ["photo.png"], contentHash: [SHA] },
+  statements: [
+    {
+      id: 1,
+      prop: "fileName",
+      prop_type: "string",
+      value: "photo.png",
+      origin: "adapter",
+      adapter: "demo_echo",
+      run_id: "r1",
+      evidence_sha256: SHA,
+      confidence: 0.8,
+      observed_at: "2026-10-11T08:00:00Z",
+      first_seen: "2026-10-11T08:00:00Z",
+      last_seen: "2026-10-11T08:00:00Z",
+      ai_status: null,
+      retracted_at: null,
+    },
+    {
+      id: 2,
+      prop: "title",
+      prop_type: "string",
+      value: "Port at dusk",
+      origin: "ai",
+      adapter: null,
+      run_id: null,
+      evidence_sha256: null,
+      confidence: 0.5,
+      observed_at: "2026-10-11T08:00:00Z",
+      first_seen: "2026-10-11T08:00:00Z",
+      last_seen: "2026-10-11T08:00:00Z",
+      ai_status: "proposed",
+      retracted_at: null,
+    },
+  ],
+}
+
+const pivots: PivotOut[] = [
+  {
+    adapter: "revimg_yandex",
+    title: "Yandex Images (reverse search)",
+    kind: "Image",
+    value: SHA,
+    input: { image_sha256: SHA },
+    enabled: true,
+    off_reason: null,
+    noisy: false,
+  },
+  {
+    adapter: "revimg_google_lens",
+    title: "Google Lens (reverse search)",
+    kind: "Image",
+    value: SHA,
+    input: { image_sha256: SHA },
+    enabled: false,
+    off_reason: "turned off",
+    noisy: false,
+  },
+]
+
+function mockGraph(onQuery: (q: URLSearchParams) => GraphOut) {
+  server.use(
+    http.get(api(`/cases/${CASE}/graph`), ({ request }) =>
+      HttpResponse.json(onQuery(new URL(request.url).searchParams))
+    ),
+    http.get(api(`/cases/${CASE}/graph/facets`), () =>
+      HttpResponse.json({
+        schemata: { Image: 1, Person: 1, UserAccount: 1 },
+        sources: { demo_echo: 2, operator: 1 },
+        seen_from: "2026-10-11T08:00:00Z",
+        seen_to: "2026-10-11T08:00:00Z",
+      })
+    )
+  )
+}
+
+describe("graph view (GRAPH-005)", () => {
+  it("filters by source and type and expands an entity's neighbours", async () => {
+    const queries: URLSearchParams[] = []
+    mockGraph((q) => {
+      queries.push(q)
+      if (q.get("root") === jane.id)
+        return {
+          nodes: [{ ...jane, depth: 0 }, account],
+          edges: [
+            {
+              source_id: account.id,
+              target_id: jane.id,
+              rel_entity_id: null,
+              schema: "UserAccount",
+              prop: "owner",
+              directed: true,
+            },
+          ],
+          truncated: false,
+        }
+      if (q.getAll("source").includes("operator"))
+        return { nodes: [jane], edges: [], truncated: false }
+      return { nodes: [jane, photo], edges: [], truncated: false }
+    })
+    await renderApp(`/cases/${CASE}/graph`)
+    const list = await screen.findByRole("navigation", {
+      name: "Entities in view",
+    })
+    await within(list).findByText("photo.png")
+    expect(within(list).getByText("2 entities")).toBeInTheDocument()
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole("button", { name: /Sources/ }))
+    await user.click(
+      await screen.findByRole("menuitemcheckbox", { name: /You/ })
+    )
+    await waitFor(() =>
+      expect(within(list).queryByText("photo.png")).not.toBeInTheDocument()
+    )
+    expect(queries.at(-1)?.getAll("source")).toEqual(["operator"])
+
+    await user.dblClick(screen.getByRole("button", { name: "node Jane Doe" }))
+    await within(list).findByText("jdoe")
+    const expansion = queries.find((q) => q.get("root") === jane.id)
+    expect(expansion?.get("depth")).toBe("1")
+    expect(expansion?.getAll("source")).toEqual(["operator"])
+  })
+
+  it("shows an entity's statements with provenance and runs a pivot in one click", async () => {
+    mockGraph(() => ({ nodes: [jane, photo], edges: [], truncated: false }))
+    let job: unknown
+    server.use(
+      http.get(api(`/entities/${photo.id}`), () => HttpResponse.json(detail)),
+      http.get(api(`/entities/${photo.id}/pivots`), () =>
+        HttpResponse.json(pivots)
+      ),
+      http.post(api(`/cases/${CASE}/jobs`), async ({ request }) => {
+        job = await request.json()
+        return HttpResponse.json({ job_id: "j1" }, { status: 202 })
+      })
+    )
+    await renderApp(`/cases/${CASE}/graph`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: /^photo\.png/ }))
+    const panel = await screen.findByRole("complementary", {
+      name: "Selected entity",
+    })
+    expect(await within(panel).findByText("Port at dusk")).toBeInTheDocument()
+    expect(within(panel).getByText("AI proposal")).toBeInTheDocument()
+    expect(
+      within(panel).getByRole("link", { name: /evidence 9f2c41d0/ })
+    ).toHaveAttribute("href", `/cases/${CASE}/evidence?sha=${SHA}`)
+
+    const lens = await within(panel).findByRole("button", {
+      name: `Run Google Lens (reverse search) on ${SHA}`,
+    })
+    expect(lens).toBeDisabled()
+    await user.click(
+      within(panel).getByRole("button", {
+        name: `Run Yandex Images (reverse search) on ${SHA}`,
+      })
+    )
+    await waitFor(() =>
+      expect(job).toEqual({
+        adapters: ["revimg_yandex"],
+        input: { image_sha256: SHA },
+      })
+    )
+    expect(
+      await screen.findByText("Started Yandex Images (reverse search)")
+    ).toBeInTheDocument()
+  })
+
+  it("opens one entity's network from ?root=", async () => {
+    const queries: URLSearchParams[] = []
+    mockGraph((q) => {
+      queries.push(q)
+      return {
+        nodes: [{ ...jane, depth: 0 }, account],
+        edges: [],
+        truncated: false,
+      }
+    })
+    server.use(
+      http.get(api(`/entities/${jane.id}`), () =>
+        HttpResponse.json({ ...jane, properties: {}, statements: [] })
+      ),
+      http.get(api(`/entities/${jane.id}/pivots`), () => HttpResponse.json([]))
+    )
+    await renderApp(`/cases/${CASE}/graph?root=${jane.id}`)
+    expect(
+      await screen.findByRole("button", { name: /show whole case/ })
+    ).toBeInTheDocument()
+    expect(queries[0]?.get("root")).toBe(jane.id)
+    expect(queries[0]?.get("depth")).toBe("2")
+    const panel = await screen.findByRole("complementary", {
+      name: "Selected entity",
+    })
+    expect(
+      await within(panel).findByText("No tool takes this entity as input yet.")
+    ).toBeInTheDocument()
+  })
+})

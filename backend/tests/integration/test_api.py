@@ -540,3 +540,61 @@ async def test_core007_search_endpoint(api: Api) -> None:
     bad = await api.client.get("/api/search", params={"q": "tug", "cursor": first["next_cursor"]})
     assert bad.status_code == 400
     assert (await api.client.get("/api/search", params={"q": ""})).status_code == 422
+
+
+async def test_graph005_graph_view_filters_and_graph007_pivots(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Pivots"})).json()["id"]
+    sha = (
+        await api.post(f"/api/cases/{cid}/evidence", files={"file": ("photo.png", PNG, "image/png")})
+    ).json()["sha256"]
+    image = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={
+                "schema": "Image",
+                "properties": {
+                    "fileName": ["photo.png"],
+                    "contentHash": [sha.upper()],
+                    "sourceUrl": ["https://example.com/photo.png"],
+                },
+            },
+        )
+    ).json()
+    person = (
+        await api.post(
+            f"/api/cases/{cid}/entities", json={"schema": "Person", "properties": {"name": ["Jo"]}}
+        )
+    ).json()
+
+    whole = (await api.client.get(f"/api/cases/{cid}/graph")).json()
+    assert {n["id"] for n in whole["nodes"]} == {image["id"], person["id"]} and whole["truncated"] is False
+    assert all(n["depth"] == 0 for n in whole["nodes"])
+    none = await api.client.get(f"/api/cases/{cid}/graph", params={"source": "revimg_yandex"})
+    assert none.json()["nodes"] == []
+    filtered = await api.client.get(
+        f"/api/cases/{cid}/graph", params={"source": ["operator"], "since": "2000-01-01T00:00:00Z"}
+    )
+    assert len(filtered.json()["nodes"]) == 2
+    facets = (await api.client.get(f"/api/cases/{cid}/graph/facets")).json()
+    assert facets["schemata"] == {"Image": 1, "Person": 1} and facets["sources"] == {"operator": 2}
+
+    pivots = (await api.client.get(f"/api/entities/{image['id']}/pivots")).json()
+    offered = {(p["adapter"], p["kind"]) for p in pivots}
+    assert {
+        ("revimg_yandex", "Image"),
+        ("revimg_google_lens", "Image"),
+        ("media_ocr", "Image"),
+        ("media_metadata", "Image"),
+        ("capture_page", "Url"),
+        ("media_ingest", "Url"),
+    } <= offered
+    assert not any(p["adapter"] == "media_keyframes" for p in pivots)  # a video pivot; this is an image
+    yandex = next(p for p in pivots if p["adapter"] == "revimg_yandex")
+    assert yandex["input"] == {"image_sha256": sha} and yandex["noisy"] is False
+    assert (await api.client.get(f"/api/entities/{person['id']}/pivots")).json() == []
+    assert (await api.client.get("/api/entities/nope/pivots")).status_code == 404
+
+    # One click: the pivot's input is a job input as it stands.
+    job = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["media_ocr"], "input": yandex["input"]})
+    assert job.status_code == 202

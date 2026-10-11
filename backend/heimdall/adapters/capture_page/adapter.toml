@@ -35,3 +35,6 @@ warc_max_mb = 200       # response bodies beyond this are left out of the WARC (
 spn_url = "https://web.archive.org"
 archive_today_url = "https://archive.ph"
 archive_timeout_s = 180 # per archive service
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Url = "url"

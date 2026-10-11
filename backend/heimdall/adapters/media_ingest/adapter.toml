@@ -35,3 +35,6 @@ max_image_mb = 100         # direct image links (06 §8)
 socket_timeout_s = 30
 retries = 3
 ytdlp_bin = ""             # empty: the pinned yt-dlp in this environment
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Url = "url"
