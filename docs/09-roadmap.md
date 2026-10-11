@@ -73,6 +73,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-11), M2.12:** done. `heimdall.evidence.neardup` compares each image in a case with all live evidence in every case as `bit_count(a # b)` in Postgres over the pHash stored at capture, with no new index or migration (a sequential scan is fine at one operator's volume). `GET /api/cases/{case_id}/near-duplicates` serves it, and the Evidence tab marks flagged items and lists their matches with a link to the other case.
 
+**Status (2026-10-11), M2.9:** notes, evidence text and job results are searchable (ADR-0019). Migration `0005` adds generated tsvector columns with GIN indexes; evidence text is taken at capture (OCR output, WebVTT transcripts, visible text of HTML captures, text uploads), and `heimdall search reindex` indexes text evidence captured before. `GET /api/search` ranks one list across them with highlighted snippets, filterable by case and kind; the Search screen (`/search`) is on the rail and links each hit to its note, evidence item or job. Still open: entities, once the statements store lands (M2.2).
+
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 
 ## M3 — Investigations

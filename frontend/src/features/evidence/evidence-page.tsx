@@ -38,14 +38,28 @@ import { formatBytes, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 // EVD-001/002/005/007: every item shows where it came from, and its SHA-256 is one click away.
-export function EvidencePage({ caseId }: { caseId: string }) {
+export function EvidencePage({
+  caseId,
+  initialSha,
+}: {
+  caseId: string
+  initialSha?: string
+}) {
   const queryClient = useQueryClient()
   const fileInput = React.useRef<HTMLInputElement>(null)
-  const [selected, setSelected] = React.useState<string | null>(null)
+  // Until the operator picks an item, the one asked for by link (?sha=), if any.
+  const [picked, setPicked] = React.useState<string | null>()
+  const selected = picked === undefined ? (initialSha ?? null) : picked
   const [dragging, setDragging] = React.useState(false)
   const evidence = useInfiniteQuery(evidenceInfiniteOptions(caseId))
   const items = evidence.data?.pages.flatMap((p) => p.items) ?? []
   const current = items.find((i) => i.sha256 === selected) ?? items[0]
+  // An item asked for by link may sit on a later page: load pages until it shows.
+  const missing = selected !== null && !items.some((i) => i.sha256 === selected)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = evidence
+  React.useEffect(() => {
+    if (missing && hasNextPage && !isFetchingNextPage) void fetchNextPage()
+  }, [missing, hasNextPage, isFetchingNextPage, fetchNextPage])
   // MV-014: images here that look like other evidence, in this case or any other.
   const nearDuplicates = useQuery(
     listNearDuplicatesOptions({ path: { case_id: caseId } })
@@ -69,7 +83,7 @@ export function EvidencePage({ caseId }: { caseId: string }) {
       toast.success(`Saved ${item.original_name ?? "file"}`, {
         description: `SHA-256 ${shortHash(item.sha256)}`,
       })
-      setSelected(item.sha256)
+      setPicked(item.sha256)
       void refresh()
     },
     onError: (e) => toast.error(errorMessage(e)),
@@ -172,7 +186,7 @@ export function EvidencePage({ caseId }: { caseId: string }) {
                       <td className="px-5 py-3">
                         <button
                           type="button"
-                          onClick={() => setSelected(item.sha256)}
+                          onClick={() => setPicked(item.sha256)}
                           className="flex flex-col text-left"
                         >
                           <span className="font-semibold">
@@ -221,7 +235,7 @@ export function EvidencePage({ caseId }: { caseId: string }) {
               key={current.sha256}
               item={current}
               lookalikes={lookalikes.get(current.sha256)}
-              onDeleted={() => setSelected(null)}
+              onDeleted={() => setPicked(null)}
               refresh={refresh}
             />
           ) : null}

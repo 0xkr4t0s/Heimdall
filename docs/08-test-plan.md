@@ -47,6 +47,9 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GRAPH-004: merge then undo restores the exact previous state (statement counts, edges).
 - AI-001: `proposed` statements don't appear in the graph endpoint until accepted.
 
+### Search
+- CORE-007: one query finds a note, OCR text (Cyrillic and Arabic as written), a WebVTT transcript (English stemmed, timings left out) and a job result, each with its case and a highlighted snippet; OCR results are found once, as evidence; the case and kind filters, pages and the cursor work; tombstoned evidence is never found; `heimdall search reindex` makes older text evidence searchable. (`tests/integration/test_search.py`, `tests/integration/test_api.py`, `tests/unit/test_search_text.py`; the Search screen in `frontend/src/features/global-search/`)
+
 ### Media / fusion
 - MV-002: a 60 s test video with 3 known scene cuts → frames include each scene; near-identical frames are dropped (phash ≤ 6). (`media_keyframes/fixtures/2026-10-04_four_scenes.mp4`, through real ffmpeg; CI installs it.) pHash is cross-checked against `imagehash` when it changes.
 - MV-001: `media_crop` cuts a box (in displayed pixels, after EXIF orientation) into derived PNG evidence and refuses boxes that don't fit; a job with `each` runs every adapter on every item (`tests/integration/test_jobs.py`); the workspace (frame picking, crop, engine switches, live per-engine results, capture) is covered by vitest (`frontend/src/features/search/`).

@@ -69,6 +69,7 @@ flowchart TB
 | Jobs | arq (asyncio, Redis-based) | [0006](adr/0006-job-queue-arq.md) |
 | Browser automation | Playwright (Python, async) + Chromium, headed in Xvfb | [0002](adr/0002-browser-automation-for-search-engines.md) |
 | Database | PostgreSQL 16 + PostGIS + TimescaleDB | [0004](adr/0004-postgres-as-system-of-record.md) |
+| Search | Postgres full-text search: generated tsvector columns (`english` + `simple`), GIN indexes | [0019](adr/0019-global-search-with-postgres-fts.md) |
 | Entity schema | FollowTheMoney (`followthemoney` Python lib) + Heimdall extensions | [0005](adr/0005-followthemoney-entity-schema.md) |
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
 | Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash in `heimdall.core.imaging` (numpy + Pillow), Tesseract, faster-whisper (transcription, ADR-0018) | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md), [0018](adr/0018-transcription-with-faster-whisper.md) |
@@ -97,6 +98,7 @@ heimdall/
 │   │   ├── evidence/          # BlobStore, capture, hashing, integrity, archiving
 │   │   ├── graph/             # FtM schema ext, statements, entity resolution, queries (M1: normalize.py only)
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005); hits.py: the shared RevImgHit
+│   │   ├── search/            # global search over notes, evidence text, job results (CORE-007, ADR-0019)
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
 │   │   ├── ai/                # LLM providers, prompts (versioned), extraction, eval
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors

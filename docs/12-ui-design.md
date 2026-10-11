@@ -227,6 +227,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Reverse search: video workspace (keyframes job) and results (search job) | `/cases/:id/jobs/:jobId?crops=` | MV-001…009 | M1 |
 | CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
 | Graph | `/cases/:id/graph` | GRAPH-002…007 | M2 |
+| Search: one query over notes, OCR text, transcripts, page text and job results; case and kind filters; hits link to the note, evidence item (`/cases/:id/evidence?sha=`) or job | `/search?q=&case=&kind=` | CORE-007 | M2 |
 | Map, Notes, Monitors, command palette, empty and error states | — | GEO-003, CORE-010, CORE-008, UI-004 | Not designed yet |
 
 Settings shows only whether each API key is set; values never reach the UI (NFR-008).
