@@ -22,6 +22,7 @@ from heimdall.core.logging import get_logger
 from heimdall.core.timeutil import utcnow
 from heimdall.evidence.blobstore import FilesystemBlobStore, StoredBlob
 from heimdall.evidence.models import ORIGINS, EvidenceItem, IntegrityCheck
+from heimdall.evidence.text import MAX_TEXT_BYTES, is_text_mime, searchable_text
 from heimdall.evidence.types import EvidenceRef
 
 log = get_logger(module="evidence")
@@ -68,11 +69,13 @@ async def capture_file(
 ) -> EvidenceRef:
     """Store a scratch file (consumed) as evidence for a case."""
     mime = await asyncio.to_thread(sniff_mime, path)
-    phash = (
-        await asyncio.to_thread(phash_or_none, path) if _is_image(mime) else None
-    )  # before put_file moves it
+    # Both before put_file moves the file.
+    phash = await asyncio.to_thread(phash_or_none, path) if _is_image(mime) else None
+    text = await asyncio.to_thread(_text_of_file, path, mime)
     blob = await asyncio.to_thread(store.put_file, path, expected_sha256=expected_sha256)
-    return await _record(session, case_id=case_id, blob=blob, mime=mime, phash=phash, provenance=provenance)
+    return await _record(
+        session, case_id=case_id, blob=blob, mime=mime, phash=phash, text=text, provenance=provenance
+    )
 
 
 async def capture_bytes(
@@ -85,12 +88,21 @@ async def capture_bytes(
 ) -> EvidenceRef:
     mime = sniff_mime_bytes(data)
     phash = await asyncio.to_thread(phash_or_none, data) if _is_image(mime) else None
+    text = searchable_text(mime, data)
     blob = await asyncio.to_thread(store.put_bytes, data)
-    return await _record(session, case_id=case_id, blob=blob, mime=mime, phash=phash, provenance=provenance)
+    return await _record(
+        session, case_id=case_id, blob=blob, mime=mime, phash=phash, text=text, provenance=provenance
+    )
 
 
 def _is_image(mime: str) -> bool:
     return mime.startswith("image/")
+
+
+def _text_of_file(path: Path, mime: str) -> str | None:
+    if not is_text_mime(mime) or path.stat().st_size > MAX_TEXT_BYTES:
+        return None
+    return searchable_text(mime, path.read_bytes())
 
 
 async def _record(
@@ -100,6 +112,7 @@ async def _record(
     blob: StoredBlob,
     mime: str,
     phash: str | None,
+    text: str | None,
     provenance: Provenance,
 ) -> EvidenceRef:
     existing = await session.get(EvidenceItem, (blob.sha256, case_id))
@@ -129,6 +142,7 @@ async def _record(
                 derived_from_sha256=p.derived_from_sha256,
                 transform=p.transform,
                 phash=phash,
+                text_content=text,
                 archive_urls={},
             )
         )
@@ -137,6 +151,8 @@ async def _record(
         existing.deleted_at = None
         existing.tombstone_reason = None
         existing.phash = existing.phash or phash
+        if text is not None:
+            existing.text_content = text
     await audit(
         session,
         actor=p.actor,
@@ -284,3 +300,26 @@ async def list_items(
         q = q.where(tuple_(EvidenceItem.captured_at, EvidenceItem.sha256) < tuple_(*before))
     q = q.order_by(EvidenceItem.captured_at.desc(), EvidenceItem.sha256.desc()).limit(limit)
     return list((await session.scalars(q)).all())
+
+
+async def index_text(session: AsyncSession, store: FilesystemBlobStore, *, limit: int = 500) -> int:
+    """Fill `text_content` for text evidence captured before global search (CORE-007, M2.9), up to
+    `limit` blobs per call. Returns how many items were looked at; 0 means none are left."""
+    q = (
+        select(EvidenceItem)
+        .where(
+            EvidenceItem.text_content.is_(None),
+            EvidenceItem.deleted_at.is_(None),
+            EvidenceItem.mime.like("text/%") | (EvidenceItem.mime == "application/xhtml+xml"),
+            EvidenceItem.size <= MAX_TEXT_BYTES,
+        )
+        .order_by(EvidenceItem.captured_at, EvidenceItem.sha256)
+        .limit(limit)
+    )
+    items = list((await session.scalars(q)).all())
+    for item in items:
+        path = store.path(item.sha256)
+        text = await asyncio.to_thread(_text_of_file, path, item.mime) if path.exists() else None
+        item.text_content = text if text is not None else ""  # "": looked at, nothing to index
+    await session.flush()
+    return len(items)

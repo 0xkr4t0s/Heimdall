@@ -18,7 +18,7 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 | CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done |
 | CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done |
 | CORE-006 | M | M0 | The system shall keep an append-only audit log of every operator action and every adapter run (who/what, when, inputs, outputs referenced by ID, tool version). See [05-evidence-spec.md](05-evidence-spec.md). | done |
-| CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | planned |
+| CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | in-progress (notes, evidence text and job results done in M2.9; entities need M2.2) |
 | CORE-008 | S | M6 | The system shall support **monitors**: saved queries re-run on a schedule (e.g. new certificates for a domain keyword, an aircraft entering an area). New results raise alerts. | planned |
 | CORE-009 | S | M6 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
 | CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | done (notes on entities: M2.2, `GET /api/cases/{id}/notes?entity_id=`) |
@@ -72,9 +72,9 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-011 | S | M6 | Forensic checks for images: Error Level Analysis, noise analysis, clone detection, JPEG quantisation and ghost analysis, shown as overlay images. The result is advisory only. | planned |
 | MV-012 | S | M6 | Chronolocation helper: given a location (lat/lon), a date range, and a measured shadow direction or object-to-shadow ratio, the system shall compute candidate times from the sun's position (e.g. a SunCalc-equivalent algorithm) and plot the sun's azimuth on a map. | planned |
 | MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | planned |
-| MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | planned |
+| MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | done |
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
-| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | in-progress (extraction done in M1.3; searchable with CORE-007, M2.9) |
+| MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | done (extraction in M1.3; searchable since M2.9) |
 
 ## TI — Threat intel / cyber
 
@@ -124,7 +124,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | planned |
 | AI-003 | S | M2 | Case summary: the system shall generate a summary of a case's current findings, with citations, on demand. | planned |
 | AI-004 | S | M2 | Pivot suggestions: given the graph, the system shall suggest next investigative steps as adapter runs the operator can launch with one click. | planned |
-| AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | in-progress (transcription with timestamps done in M2.8, `media_transcribe`; searchable with CORE-007, M2.9) |
+| AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | done (transcription with timestamps in M2.8, `media_transcribe`; searchable since M2.9) |
 | AI-006 | M | M2 | LLM provider abstraction: the default is the Anthropic Claude API, with an option for a local model (Ollama), selectable per case for sensitive material ([ADR-0010](adr/0010-llm-provider-abstraction.md)). | done |
 | AI-007 | S | M2 | AI evaluation set: a fixed set of documents with expected entities, used to measure extraction precision and recall when prompts or models change (see [08-test-plan.md](08-test-plan.md)). | planned |
 

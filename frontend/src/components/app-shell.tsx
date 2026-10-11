@@ -5,6 +5,7 @@ import {
   ActivityIcon,
   FolderIcon,
   LogOutIcon,
+  SearchIcon,
   SettingsIcon,
 } from "lucide-react"
 
@@ -23,9 +24,10 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
-// The rail from docs/12-ui-design.md §2. Search and Monitors join it when they are built.
+// The rail from docs/12-ui-design.md §2. Monitors join it when they are built.
 const NAV = [
   { to: "/cases", label: "Cases", icon: FolderIcon },
+  { to: "/search", label: "Search", icon: SearchIcon },
   { to: "/adapters", label: "Adapter health", icon: ActivityIcon },
 ] as const
 

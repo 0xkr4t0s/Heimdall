@@ -861,6 +861,66 @@ export type Me = {
 };
 
 /**
+ * NearDuplicateMatch
+ */
+export type NearDuplicateMatch = {
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256: string | null;
+    /**
+     * Distance
+     */
+    distance: number;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Original Name
+     */
+    original_name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * NearDuplicatesOut
+ */
+export type NearDuplicatesOut = {
+    /**
+     * Matches
+     */
+    matches: Array<NearDuplicateMatch>;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * NoteIn
  */
 export type NoteIn = {
@@ -1014,6 +1074,108 @@ export type RunOut = {
      * Tool Version
      */
     tool_version: string | null;
+};
+
+/**
+ * SearchHit
+ */
+export type SearchHit = {
+    /**
+     * Adapter
+     */
+    adapter?: string | null;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256?: string | null;
+    /**
+     * Id
+     *
+     * Note ID, evidence sha256 or job result ID
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id?: string | null;
+    /**
+     * Kind
+     */
+    kind: 'note' | 'evidence' | 'result';
+    /**
+     * Mime
+     */
+    mime?: string | null;
+    /**
+     * Op
+     *
+     * For derived evidence: ocr, transcribe, crop, ...
+     */
+    op?: string | null;
+    /**
+     * Rank
+     */
+    rank: number;
+    /**
+     * Result Kind
+     */
+    result_kind?: string | null;
+    /**
+     * Run Id
+     */
+    run_id?: string | null;
+    /**
+     * Snippet
+     */
+    snippet: Array<SnippetPart>;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Ts
+     *
+     * Note updated, evidence captured or result recorded
+     */
+    ts: string;
+};
+
+/**
+ * SearchPage
+ */
+export type SearchPage = {
+    /**
+     * Items
+     */
+    items: Array<SearchHit>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * SnippetPart
+ */
+export type SnippetPart = {
+    /**
+     * Match
+     *
+     * One of the words searched for
+     */
+    match: boolean;
+    /**
+     * Text
+     */
+    text: string;
 };
 
 /**
@@ -1686,6 +1848,43 @@ export type CreateJobResponses = {
 
 export type CreateJobResponse = CreateJobResponses[keyof CreateJobResponses];
 
+export type ListNearDuplicatesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Max Distance
+         */
+        max_distance?: number;
+    };
+    url: '/api/cases/{case_id}/near-duplicates';
+};
+
+export type ListNearDuplicatesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListNearDuplicatesError = ListNearDuplicatesErrors[keyof ListNearDuplicatesErrors];
+
+export type ListNearDuplicatesResponses = {
+    /**
+     * Response List Near Duplicates
+     *
+     * Successful Response
+     */
+    200: Array<NearDuplicatesOut>;
+};
+
+export type ListNearDuplicatesResponse = ListNearDuplicatesResponses[keyof ListNearDuplicatesResponses];
+
 export type ListNotesData = {
     body?: never;
     path: {
@@ -2184,3 +2383,53 @@ export type ResumeRunResponses = {
 };
 
 export type ResumeRunResponse = ResumeRunResponses[keyof ResumeRunResponses];
+
+export type SearchData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Q
+         *
+         * Words; "a phrase", or, -word
+         */
+        q: string;
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+        /**
+         * Kind
+         *
+         * Only these kinds (default: all)
+         */
+        kind?: Array<'note' | 'evidence' | 'result'> | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/search';
+};
+
+export type SearchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchError = SearchErrors[keyof SearchErrors];
+
+export type SearchResponses = {
+    /**
+     * Successful Response
+     */
+    200: SearchPage;
+};
+
+export type SearchResponse = SearchResponses[keyof SearchResponses];

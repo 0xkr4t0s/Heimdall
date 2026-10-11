@@ -71,7 +71,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 ```
 case(id ulid pk, title, description, tags text[], status, noisy_actions bool,
      llm_policy ['hosted'|'local_only'|'disabled'] default 'hosted', created_at, updated_at)   -- ADR-0010
-note(id, case_id fk, entity_id null, body_md, created_at, updated_at)
+note(id, case_id fk, entity_id null, body_md, created_at, updated_at, search_tsv tsvector generated)
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
 setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route};
@@ -88,18 +88,20 @@ job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, create
 adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb, queue,
             status, error_class, error_message, egress_route, started_at, finished_at, attempts)
 run_event(id bigserial, job_id, run_id null, ts, type, payload jsonb)   -- SSE log; run_id null for job-level events
-run_result(id ulid, run_id, kind, payload jsonb)                 -- normalised adapter results (e.g. RevImgHit)
+run_result(id ulid, run_id, kind, payload jsonb,                 -- normalised adapter results (e.g. RevImgHit)
+           search_tsv tsvector generated)                       -- every string in payload; not for OcrText/Transcript
 ```
 
 ### `evidence`
 ```
 item(sha256 pk-part, case_id pk-part, size, mime, original_name, captured_at, source_url, origin
      ['upload'|'capture'|'download'|'api'|'derived'], adapter, adapter_version, run_id,
-     derived_from_sha256 null, transform jsonb null, phash bit(64) null, text_extracted tsvector null,
+     derived_from_sha256 null, transform jsonb null, phash bit(64) null, text_content text null,
+     text_extracted tsvector generated,
      archive_urls jsonb, deleted_at null, tombstone_reason null)
 integrity_check(id, sha256, checked_at, ok bool, observed_sha256, detail)
 ```
-`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_extracted` is added by the M2 search migration. `archive_urls` maps an archive service to its copy, `{"internet_archive": {"url", "archived_at", "submitted_at"}, "archive_today": {...}}`; page captures record it on the bundle manifest (05 §2.6). It is metadata: the blob never changes.
+`phash` (migration `0002`, M1.2) is filled at capture for every decodable image by `heimdall.core.imaging.phash` (ADR-0015), so near-duplicate queries run in the database as `bit_count(a # b)`. `text_content` (migration `0005`, M2.9) is the item's text, taken at capture by `heimdall.evidence.text` for text evidence: plain text such as OCR output as it is, WebVTT transcripts without timings, HTML page captures as their visible text; `heimdall search reindex` fills it for evidence captured earlier. `text_extracted`, `core.note.search_tsv` and `jobs.run_result.search_tsv` are generated tsvector columns with GIN indexes for global search (CORE-007, [ADR-0019](adr/0019-global-search-with-postgres-fts.md)). `archive_urls` maps an archive service to its copy, `{"internet_archive": {"url", "archived_at", "submitted_at"}, "archive_today": {...}}`; page captures record it on the bundle manifest (05 §2.6). It is metadata: the blob never changes.
 Run statuses: `queued`, `running`, `needs_human`, `succeeded`, `failed`, `cancelled`. Job statuses follow CORE-003/004.
 The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob may be referenced by several cases, with one row per case.
 
@@ -114,12 +116,12 @@ edge(id bigserial, case_id, entity_id, source_id, target_id, rel_entity_id null,
 merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status)        -- M2.3
 merge_log(id, case_id, kept_id, merged_id, actor, ts, undone_at null)          -- M2.3
 ```
-Migration `0005` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
+Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
 - `prop_type` is the FtM property type (`email`, `entity`, `date`, ...). `value` is the value as FtM's type cleaned it; `run_id` references `jobs.adapter_run`, and `(evidence_sha256, case_id)` references `evidence.item`.
 - `key` is the SHA-1 of (entity, prop, value, origin, adapter, evidence). It's unique among live (not retracted) statements, so the same adapter stating the same value from the same evidence again only moves `last_seen` and keeps the higher `confidence`. A different adapter, origin or evidence item adds its own statement, so every source stays on record.
 - Retraction sets `retracted_at`; the row stays, with its provenance.
 - Relationships are entities of interval schemata (e.g. `Ownership` with `owner`/`asset` statements). Edges for graph queries are derived from statements whose property type is `entity`.
-- `graph.edge` is a table rebuilt per entity in the same transaction as every statement change ([ADR-0019](adr/0019-graph-edges-as-a-table-rebuilt-per-entity.md)), not a materialised view. An edge schema gives one edge per (`edge_source`, `edge_target`) pair with `rel_entity_id` set; any other entity-typed property gives an edge from the entity holding it, with `prop` set. Neighbourhood queries (`heimdall.graph.queries.neighbourhood`) use a recursive CTE over it, walking edges in both directions, up to depth 3.
+- `graph.edge` is a table rebuilt per entity in the same transaction as every statement change ([ADR-0020](adr/0020-graph-edges-as-a-table-rebuilt-per-entity.md)), not a materialised view. An edge schema gives one edge per (`edge_source`, `edge_target`) pair with `rel_entity_id` set; any other entity-typed property gives an edge from the entity holding it, with `prop` set. Neighbourhood queries (`heimdall.graph.queries.neighbourhood`) use a recursive CTE over it, walking edges in both directions, up to depth 3.
 - `value_norm` is the pivot form of a value: the §3 rule for its type or strong-identifier property, otherwise case-folded with whitespace collapsed. `text`, `html` and `json` values and values over 1,000 characters aren't pivots and have no `value_norm`. It's indexed (btree + trigram) for pivots ("all entities with this email", `queries.find_by_value`, within a case or across cases).
 - Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status.
 

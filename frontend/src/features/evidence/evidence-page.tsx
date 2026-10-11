@@ -2,9 +2,11 @@ import * as React from "react"
 import {
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { UploadIcon } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { CopyIcon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -12,12 +14,15 @@ import { evidenceInfiniteOptions } from "@/api/infinite"
 import {
   deleteEvidenceMutation,
   listEvidenceInfiniteQueryKey,
+  listNearDuplicatesOptions,
+  listNearDuplicatesQueryKey,
   uploadEvidenceMutation,
   verifyEvidenceMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { EvidenceOut } from "@/api/gen/types.gen"
+import type { EvidenceOut, NearDuplicatesOut } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Time } from "@/components/time"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -33,18 +38,44 @@ import { formatBytes, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 // EVD-001/002/005/007: every item shows where it came from, and its SHA-256 is one click away.
-export function EvidencePage({ caseId }: { caseId: string }) {
+export function EvidencePage({
+  caseId,
+  initialSha,
+}: {
+  caseId: string
+  initialSha?: string
+}) {
   const queryClient = useQueryClient()
   const fileInput = React.useRef<HTMLInputElement>(null)
-  const [selected, setSelected] = React.useState<string | null>(null)
+  // Until the operator picks an item, the one asked for by link (?sha=), if any.
+  const [picked, setPicked] = React.useState<string | null>()
+  const selected = picked === undefined ? (initialSha ?? null) : picked
   const [dragging, setDragging] = React.useState(false)
   const evidence = useInfiniteQuery(evidenceInfiniteOptions(caseId))
   const items = evidence.data?.pages.flatMap((p) => p.items) ?? []
   const current = items.find((i) => i.sha256 === selected) ?? items[0]
+  // An item asked for by link may sit on a later page: load pages until it shows.
+  const missing = selected !== null && !items.some((i) => i.sha256 === selected)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = evidence
+  React.useEffect(() => {
+    if (missing && hasNextPage && !isFetchingNextPage) void fetchNextPage()
+  }, [missing, hasNextPage, isFetchingNextPage, fetchNextPage])
+  // MV-014: images here that look like other evidence, in this case or any other.
+  const nearDuplicates = useQuery(
+    listNearDuplicatesOptions({ path: { case_id: caseId } })
+  )
+  const lookalikes = new Map(
+    (nearDuplicates.data ?? []).map((g) => [g.sha256, g])
+  )
   const refresh = () =>
-    queryClient.invalidateQueries({
-      queryKey: listEvidenceInfiniteQueryKey({ path: { case_id: caseId } }),
-    })
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: listEvidenceInfiniteQueryKey({ path: { case_id: caseId } }),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: listNearDuplicatesQueryKey({ path: { case_id: caseId } }),
+      }),
+    ])
 
   const upload = useMutation({
     ...uploadEvidenceMutation(),
@@ -52,7 +83,7 @@ export function EvidencePage({ caseId }: { caseId: string }) {
       toast.success(`Saved ${item.original_name ?? "file"}`, {
         description: `SHA-256 ${shortHash(item.sha256)}`,
       })
-      setSelected(item.sha256)
+      setPicked(item.sha256)
       void refresh()
     },
     onError: (e) => toast.error(errorMessage(e)),
@@ -155,7 +186,7 @@ export function EvidencePage({ caseId }: { caseId: string }) {
                       <td className="px-5 py-3">
                         <button
                           type="button"
-                          onClick={() => setSelected(item.sha256)}
+                          onClick={() => setPicked(item.sha256)}
                           className="flex flex-col text-left"
                         >
                           <span className="font-semibold">
@@ -164,6 +195,12 @@ export function EvidencePage({ caseId }: { caseId: string }) {
                           <span className="text-[13px] text-muted-foreground">
                             {item.mime}, {formatBytes(item.size)}
                           </span>
+                          {lookalikes.has(item.sha256) ? (
+                            <Badge variant="secondary" className="mt-1">
+                              <CopyIcon />
+                              Near-duplicate
+                            </Badge>
+                          ) : null}
                         </button>
                       </td>
                       <td className="px-3 py-3 text-text-secondary">
@@ -197,7 +234,8 @@ export function EvidencePage({ caseId }: { caseId: string }) {
             <EvidenceDetail
               key={current.sha256}
               item={current}
-              onDeleted={() => setSelected(null)}
+              lookalikes={lookalikes.get(current.sha256)}
+              onDeleted={() => setPicked(null)}
               refresh={refresh}
             />
           ) : null}
@@ -209,10 +247,12 @@ export function EvidencePage({ caseId }: { caseId: string }) {
 
 function EvidenceDetail({
   item,
+  lookalikes,
   onDeleted,
   refresh,
 }: {
   item: EvidenceOut
+  lookalikes: NearDuplicatesOut | undefined
   onDeleted: () => void
   refresh: () => Promise<unknown>
 }) {
@@ -292,6 +332,9 @@ function EvidenceDetail({
           </>
         ) : null}
       </dl>
+      {lookalikes ? (
+        <NearDuplicateList group={lookalikes} caseId={item.case_id} />
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <ReverseSearchButton item={item} />
         <Button
@@ -342,5 +385,59 @@ function EvidenceDetail({
         }
       />
     </aside>
+  )
+}
+
+function NearDuplicateList({
+  group,
+  caseId,
+}: {
+  group: NearDuplicatesOut
+  caseId: string
+}) {
+  const more = group.total - group.matches.length
+  return (
+    <section
+      aria-label="Near-duplicates"
+      className="flex flex-col gap-2 border-t pt-3.5"
+    >
+      <h3 className="text-[13.5px] font-semibold">
+        Looks like {group.total} other {group.total === 1 ? "item" : "items"}
+      </h3>
+      <ul className="flex flex-col gap-1.5 text-[13px]">
+        {group.matches.map((m) => (
+          <li
+            key={`${m.case_id}/${m.sha256}`}
+            className="flex flex-wrap items-baseline gap-x-2"
+          >
+            <span className="font-medium break-all">
+              {m.original_name ?? shortHash(m.sha256)}
+            </span>
+            <span className="text-muted-foreground">
+              {m.case_id === caseId ? (
+                "this case"
+              ) : (
+                <Link
+                  to="/cases/$caseId/evidence"
+                  params={{ caseId: m.case_id }}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {m.case_title}
+                </Link>
+              )}
+              ,{" "}
+              {m.sha256 === group.sha256
+                ? "same file"
+                : `distance ${m.distance}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {more > 0 ? (
+        <span className="text-[12.5px] text-muted-foreground">
+          and {more} more
+        </span>
+      ) : null}
+    </section>
   )
 }

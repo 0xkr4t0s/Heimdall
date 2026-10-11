@@ -5,12 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, ForeignKey, Identity, String, Text
-from sqlalchemy.dialects.postgresql import BIT, BitString
+from sqlalchemy import BigInteger, Computed, ForeignKey, Identity, Index, String, Text
+from sqlalchemy.dialects.postgresql import BIT, TSVECTOR, BitString
 from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import TypeDecorator
 
+from heimdall.core import fts
 from heimdall.core.db import Base
 
 ORIGINS = ("upload", "capture", "download", "api", "derived")
@@ -32,7 +33,10 @@ class Phash(TypeDecorator[str]):
 
 class EvidenceItem(Base):
     __tablename__ = "item"
-    __table_args__ = {"schema": "evidence"}
+    __table_args__ = (
+        Index("ix_item_text_extracted", "text_extracted", postgresql_using="gin"),
+        {"schema": "evidence"},
+    )
 
     sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
     case_id: Mapped[str] = mapped_column(ForeignKey("core.case.id", ondelete="RESTRICT"), primary_key=True)
@@ -48,6 +52,11 @@ class EvidenceItem(Base):
     derived_from_sha256: Mapped[str | None] = mapped_column(String(64))
     transform: Mapped[dict[str, Any] | None]
     phash: Mapped[str | None] = mapped_column(Phash())  # images only (MV-002/004/014)
+    # Global search (CORE-007): the item's text (evidence.text), and Postgres's index of it.
+    text_content: Mapped[str | None] = mapped_column(Text, deferred=True)
+    text_extracted: Mapped[str | None] = mapped_column(
+        TSVECTOR, Computed(fts.tsvector("text_content"), persisted=True), deferred=True
+    )
     archive_urls: Mapped[dict[str, Any]] = mapped_column(default=dict, server_default="{}")
     deleted_at: Mapped[datetime | None]
     tombstone_reason: Mapped[str | None] = mapped_column(Text)

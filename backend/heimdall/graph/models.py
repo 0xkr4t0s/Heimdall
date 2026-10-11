@@ -1,7 +1,7 @@
 """graph.entity, graph.statement and graph.edge (03 §4, GRAPH-002).
 
 An entity is the aggregate of its statements. `graph.edge` is derived from the entity-typed
-statements and rebuilt per entity in the same transaction as the write (ADR-0019), so the graph view
+statements and rebuilt per entity in the same transaction as the write (ADR-0020), so the graph view
 never lags the statements.
 """
 

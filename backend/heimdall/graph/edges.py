@@ -1,4 +1,4 @@
-"""Edges derived from one entity's entity-typed statements (03 §4, ADR-0019). Pure, no I/O.
+"""Edges derived from one entity's entity-typed statements (03 §4, ADR-0020). Pure, no I/O.
 
 An edge schema (FtM `edge: true`, e.g. `Ownership`, `HdResolvesTo`) becomes one edge per
 (source, target) pair, labelled by the interval entity. Any other entity-typed property

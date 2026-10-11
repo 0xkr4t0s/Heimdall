@@ -197,6 +197,29 @@ async def test_evd001_upload_list_download_verify_delete(api: Api) -> None:
     assert (await api.delete(f"/api/cases/{cid}")).status_code == 409
 
 
+async def test_mv014_near_duplicates_over_api(api: Api) -> None:
+    await signed_in(api)
+    here = (await api.post("/api/cases", json={"title": "Here"})).json()["id"]
+    other = (await api.post("/api/cases", json={"title": "Elsewhere"})).json()["id"]
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.radial_gradient("L").save(buf, "PNG")
+    for cid in (here, other):
+        await api.post(
+            f"/api/cases/{cid}/evidence", files={"file": ("photo.png", buf.getvalue(), "image/png")}
+        )
+    found = (await api.client.get(f"/api/cases/{here}/near-duplicates")).json()
+    assert len(found) == 1 and found[0]["total"] == 1
+    match = found[0]["matches"][0]
+    assert match["case_id"] == other and match["case_title"] == "Elsewhere" and match["distance"] == 0
+    too_far = await api.client.get(f"/api/cases/{here}/near-duplicates", params={"max_distance": 17})
+    assert too_far.status_code == 422
+    assert (await api.client.get("/api/cases/01K6NOCASE0000000000000000/near-duplicates")).status_code == 404
+
+
 async def test_evidence_pagination(api: Api) -> None:
     await signed_in(api)
     cid = (await api.post("/api/cases", json={"title": "Paging"})).json()["id"]
@@ -487,3 +510,33 @@ async def test_graph002_operator_entities_statements_graph_and_notes(api: Api) -
     assert [n["body_md"] for n in on_entity] == ["registered last week"]
     foreign = await api.post(f"/api/cases/{other}/notes", json={"body_md": "x", "entity_id": domain["id"]})
     assert foreign.status_code == 422
+
+
+async def test_core007_search_endpoint(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Harbour fire"})).json()["id"]
+    await api.post(f"/api/cases/{cid}/notes", json={"body_md": "Tug *Volna* left berth 7 at dawn."})
+    for i in range(2):
+        await api.post(
+            f"/api/cases/{cid}/evidence",
+            files={"file": (f"log{i}.txt", f"Harbour log {i}: tug Volna sighted".encode(), "text/plain")},
+        )
+    first = (await api.client.get("/api/search", params={"q": "volna", "limit": 2})).json()
+    assert len(first["items"]) == 2 and first["next_cursor"]
+    rest = (
+        await api.client.get("/api/search", params={"q": "volna", "limit": 2, "cursor": first["next_cursor"]})
+    ).json()
+    hits = first["items"] + rest["items"]
+    assert sorted(h["kind"] for h in hits) == ["evidence", "evidence", "note"] and rest["next_cursor"] is None
+    assert all(h["case_id"] == cid and h["case_title"] == "Harbour fire" for h in hits)
+    assert any(p["match"] and p["text"].lower() == "volna" for p in hits[0]["snippet"])
+    notes = (
+        await api.client.get("/api/search", params={"q": "volna", "kind": ["note"], "case_id": cid})
+    ).json()
+    assert [h["kind"] for h in notes["items"]] == ["note"]
+    evidence = next(h for h in hits if h["kind"] == "evidence")
+    assert evidence["mime"] == "text/plain" and evidence["title"].startswith("log")
+    # A cursor belongs to its query; an empty query is invalid input.
+    bad = await api.client.get("/api/search", params={"q": "tug", "cursor": first["next_cursor"]})
+    assert bad.status_code == 400
+    assert (await api.client.get("/api/search", params={"q": ""})).status_code == 422

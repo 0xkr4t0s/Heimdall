@@ -1,4 +1,4 @@
-# 0019 — Graph edges as a table rebuilt per entity, not a materialised view
+# 0020 — Graph edges as a table rebuilt per entity, not a materialised view
 
 - **Status:** Accepted
 - **Date:** 2026-10-11

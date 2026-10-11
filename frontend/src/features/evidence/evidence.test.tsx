@@ -62,3 +62,68 @@ describe("evidence (EVD-001/002/007)", () => {
     expect(new URLSearchParams(query).get("case_id")).toBe(CASE)
   })
 })
+
+describe("near-duplicates (MV-014)", () => {
+  it("flags an image that looks like evidence in another case", async () => {
+    const item = makeEvidence()
+    const lone = makeEvidence({
+      sha256: "a".repeat(64),
+      original_name: "map.png",
+    })
+    server.use(
+      http.get(api(`/cases/${CASE}/evidence`), () =>
+        HttpResponse.json({ items: [item, lone], next_cursor: null })
+      ),
+      http.get(api(`/cases/${CASE}/near-duplicates`), () =>
+        HttpResponse.json([
+          {
+            sha256: item.sha256,
+            total: 3,
+            matches: [
+              {
+                sha256: item.sha256,
+                case_id: "01K6CASE000000000000000002",
+                case_title: "Harbour video",
+                distance: 0,
+                mime: "image/png",
+                original_name: "still.png",
+                captured_at: "2026-10-02T08:00:00Z",
+                origin: "upload",
+                derived_from_sha256: null,
+              },
+              {
+                sha256: "b".repeat(64),
+                case_id: CASE,
+                case_title: "Grain terminal fire",
+                distance: 4,
+                mime: "image/jpeg",
+                original_name: "crop.jpg",
+                captured_at: "2026-10-03T09:00:00Z",
+                origin: "derived",
+                derived_from_sha256: null,
+              },
+            ],
+          },
+        ])
+      )
+    )
+    await renderApp(`/cases/${CASE}/evidence`)
+    const rows = await screen.findAllByRole("row")
+    const flagged = rows.find((r) => within(r).queryByText("frame.png"))
+    const other = rows.find((r) => within(r).queryByText("map.png"))
+    expect(
+      await within(flagged!).findByText("Near-duplicate")
+    ).toBeInTheDocument()
+    expect(within(other!).queryByText("Near-duplicate")).not.toBeInTheDocument()
+    const list = await screen.findByLabelText("Near-duplicates")
+    expect(
+      within(list).getByText("Looks like 3 other items")
+    ).toBeInTheDocument()
+    expect(
+      within(list).getByRole("link", { name: "Harbour video" })
+    ).toHaveAttribute("href", "/cases/01K6CASE000000000000000002/evidence")
+    expect(within(list).getByText(/same file/)).toBeInTheDocument()
+    expect(within(list).getByText(/this case, distance 4/)).toBeInTheDocument()
+    expect(within(list).getByText("and 1 more")).toBeInTheDocument()
+  })
+})
