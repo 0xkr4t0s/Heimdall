@@ -20,6 +20,42 @@ from heimdall.jobs.adapter_state import adapter_state
 from heimdall.jobs.models import AdapterRun, Job, RunResult
 
 MAX_URLS = 200  # media_thumbs takes at most this many per run
+THUMB_KIND = "Thumbnail"  # media_thumbs' result: the URL as listed and the sha256 of its copy
+
+
+async def case_thumbnails(session: AsyncSession, case_id: str, urls: set[str]) -> dict[str, EvidenceItem]:
+    """The case's live copies of these thumbnail URLs, newest fetch first per URL.
+
+    Looked up through media_thumbs' results, not `EvidenceItem.source_url`: evidence is one row per
+    (sha256, case), so a thumbnail whose bytes the case already held (another URL, another adapter)
+    keeps the first row's source_url."""
+    if not urls:
+        return {}
+    url = RunResult.payload["url"].astext
+    rows = (
+        await session.execute(
+            select(url, EvidenceItem)
+            .join(AdapterRun, AdapterRun.id == RunResult.run_id)
+            .join(Job, Job.id == AdapterRun.job_id)
+            .join(
+                EvidenceItem,
+                (EvidenceItem.case_id == Job.case_id)
+                & (EvidenceItem.sha256 == RunResult.payload["sha256"].astext),
+            )
+            .where(
+                Job.case_id == case_id,
+                AdapterRun.adapter == THUMBS_ADAPTER,
+                RunResult.kind == THUMB_KIND,
+                url.in_(urls),
+                EvidenceItem.deleted_at.is_(None),
+            )
+            .order_by(RunResult.id.desc())
+        )
+    ).all()
+    out: dict[str, EvidenceItem] = {}
+    for u, item in rows:
+        out.setdefault(u, item)
+    return out
 
 
 async def add_thumbs_run(
@@ -40,18 +76,7 @@ async def add_thumbs_run(
     wanted = list(dict.fromkeys(u for p in payloads if isinstance(u := p.get("thumb_url"), str) and u))
     if not wanted:
         return None
-    have = set(
-        (
-            await session.scalars(
-                select(EvidenceItem.source_url).where(
-                    EvidenceItem.case_id == job.case_id,
-                    EvidenceItem.adapter == THUMBS_ADAPTER,
-                    EvidenceItem.deleted_at.is_(None),
-                    EvidenceItem.source_url.in_(wanted),
-                )
-            )
-        ).all()
-    )
+    have = set(await case_thumbnails(session, job.case_id, set(wanted)))
     asked = (
         await session.scalars(
             select(AdapterRun.input).where(AdapterRun.job_id == job.id, AdapterRun.adapter == THUMBS_ADAPTER)

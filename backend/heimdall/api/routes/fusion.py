@@ -13,10 +13,10 @@ from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
 from heimdall.core.config import FusionSettings
 from heimdall.core.timeutil import utcnow
-from heimdall.evidence.models import EvidenceItem
 from heimdall.fusion.fuse import HIT_KIND, THUMBS_ADAPTER, FusedGroup, Thumb, fuse
 from heimdall.fusion.hits import RevImgHit
 from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job, RunResult
+from heimdall.jobs.thumbs import case_thumbnails
 
 router = APIRouter(tags=["fusion"], dependencies=[RequireOperator])
 
@@ -34,25 +34,8 @@ class FusionOut(BaseModel):
 
 async def _thumbs(s: DbSession, case_id: str, urls: set[str]) -> dict[str, Thumb]:
     """The case's copies of these thumbnails (media_thumbs captures), newest first per URL."""
-    if not urls:
-        return {}
-    rows = (
-        await s.execute(
-            select(EvidenceItem.source_url, EvidenceItem.sha256, EvidenceItem.phash)
-            .where(
-                EvidenceItem.case_id == case_id,
-                EvidenceItem.adapter == THUMBS_ADAPTER,
-                EvidenceItem.deleted_at.is_(None),
-                EvidenceItem.source_url.in_(urls),
-            )
-            .order_by(EvidenceItem.captured_at.desc())
-        )
-    ).all()
-    out: dict[str, Thumb] = {}
-    for url, sha256, phash in rows:
-        if url is not None and url not in out:
-            out[url] = Thumb(sha256=sha256, phash=phash)
-    return out
+    found = await case_thumbnails(s, case_id, urls)
+    return {url: Thumb(sha256=item.sha256, phash=item.phash) for url, item in found.items()}
 
 
 @router.get("/fusion/{job_id}", response_model=FusionOut)
@@ -109,17 +92,7 @@ async def get_thumb(
 ) -> FileResponse:
     """A result thumbnail from the case's copy (06 §5): the browser never contacts the engine's CDN.
     `media_thumbs` fetched it through the egress route; 404 until it has."""
-    item = await s.scalar(
-        select(EvidenceItem)
-        .where(
-            EvidenceItem.case_id == case_id,
-            EvidenceItem.adapter == THUMBS_ADAPTER,
-            EvidenceItem.deleted_at.is_(None),
-            EvidenceItem.source_url == url,
-        )
-        .order_by(EvidenceItem.captured_at.desc())
-        .limit(1)
-    )
+    item = (await case_thumbnails(s, case_id, {url})).get(url)
     if item is None or not item.mime.startswith("image/") or item.mime == "image/svg+xml":
         raise Problem(404, "no copy of this thumbnail in the case")
     path = state.store.path(item.sha256)

@@ -205,3 +205,24 @@ async def test_thumbnail_runs_respect_the_adapter_switch(api: Api, db: Database)
     assert set(runs) == {"revimg_fake"}
     body = (await api.client.get(f"/api/fusion/{job.id}")).json()
     assert len(body["groups"]) == 3  # without thumbnails, grouping is by page only
+
+
+async def test_mv004_thumbnails_with_the_same_bytes_at_two_urls(
+    api: Api, db: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The mirror's thumbnail URL serves the story's exact bytes: one evidence row, two URLs.
+    monkeypatch.setitem(CDN_FILES, f"{CDN}left-small", CDN_FILES[f"{CDN}left"])
+    deps: Deps = api.deps  # type: ignore[attr-defined]
+    case_id = await make_case(db)
+    job_id = await search(api, case_id)
+    assert (await wait_for(deps, job_id, {"succeeded", "partial", "failed"})).status == "succeeded"
+
+    for url in (f"{CDN}left", f"{CDN}left-small"):
+        thumb = await api.client.get("/api/thumbs", params={"case_id": case_id, "url": url})
+        assert thumb.status_code == 200, url
+        assert thumb.content == CDN_FILES[f"{CDN}left"]
+    groups = (await api.client.get(f"/api/fusion/{job_id}")).json()["groups"]
+    assert groups[0]["urls"] == ["https://news.example.com/story", "https://mirror.example.net/copy"]
+    # A second search fetches nothing again, though only one URL is the row's source_url.
+    second = await wait_for(deps, await search(api, case_id), {"succeeded"})
+    assert [r for r in second.runs if r.adapter == "media_thumbs"] == []
