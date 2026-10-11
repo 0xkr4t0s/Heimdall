@@ -322,6 +322,9 @@ export type CasePatch = {
 
 /**
  * EntityDetail
+ *
+ * A merged-away entity shows only its own statements and names its root in `merged_into`;
+ * the root shows the statements of everything merged into it.
  */
 export type EntityDetail = {
     /**
@@ -344,6 +347,12 @@ export type EntityDetail = {
      * Id
      */
     id: string;
+    /**
+     * Merged Into
+     *
+     * The entity this one was merged into (GRAPH-004)
+     */
+    merged_into: string | null;
     /**
      * Properties
      *
@@ -407,6 +416,12 @@ export type EntityOut = {
      */
     id: string;
     /**
+     * Merged Into
+     *
+     * The entity this one was merged into (GRAPH-004)
+     */
+    merged_into: string | null;
+    /**
      * Schema
      */
     schema: string;
@@ -448,6 +463,24 @@ export type EntityPatch = {
      * Statement ids
      */
     retract?: Array<number>;
+};
+
+/**
+ * EntityRef
+ */
+export type EntityRef = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
 };
 
 /**
@@ -747,6 +780,12 @@ export type GraphNode = {
      */
     id: string;
     /**
+     * Merged Into
+     *
+     * The entity this one was merged into (GRAPH-004)
+     */
+    merged_into: string | null;
+    /**
      * Schema
      */
     schema: string;
@@ -1038,6 +1077,69 @@ export type Me = {
      * Username
      */
     username: string;
+};
+
+/**
+ * MergeIn
+ */
+export type MergeIn = {
+    /**
+     * Keep
+     *
+     * The entity that stays
+     */
+    keep: string;
+    /**
+     * Merge
+     */
+    merge: Array<string>;
+};
+
+/**
+ * MergeList
+ */
+export type MergeList = {
+    /**
+     * Items
+     */
+    items: Array<MergeOut>;
+};
+
+/**
+ * MergeOut
+ */
+export type MergeOut = {
+    /**
+     * Actor
+     *
+     * operator, or system for a strong-identifier auto-merge
+     */
+    actor: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kept Id
+     */
+    kept_id: string;
+    merged: EntityRef;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Ts
+     */
+    ts: string;
+    /**
+     * Undone At
+     */
+    undone_at: string | null;
 };
 
 /**
@@ -1393,6 +1495,16 @@ export type SnippetPart = {
 };
 
 /**
+ * SplitIn
+ */
+export type SplitIn = {
+    /**
+     * Statement Ids
+     */
+    statement_ids: Array<number>;
+};
+
+/**
  * StatementOut
  */
 export type StatementOut = {
@@ -1410,6 +1522,12 @@ export type StatementOut = {
      * Confidence
      */
     confidence: number;
+    /**
+     * Entity Id
+     *
+     * The entity holding it: this one, or one merged into it
+     */
+    entity_id: string;
     /**
      * Evidence Sha256
      */
@@ -1454,6 +1572,48 @@ export type StatementOut = {
      * Value
      */
     value: string;
+};
+
+/**
+ * SuggestionList
+ */
+export type SuggestionList = {
+    /**
+     * Items
+     */
+    items: Array<SuggestionOut>;
+};
+
+/**
+ * SuggestionOut
+ */
+export type SuggestionOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    entity_a: EntityRef;
+    entity_b: EntityRef;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Status
+     */
+    status: string;
 };
 
 /**
@@ -2062,6 +2222,109 @@ export type CreateJobResponses = {
 
 export type CreateJobResponse = CreateJobResponses[keyof CreateJobResponses];
 
+export type ListMergeSuggestionsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/cases/{case_id}/merge-suggestions';
+};
+
+export type ListMergeSuggestionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMergeSuggestionsError = ListMergeSuggestionsErrors[keyof ListMergeSuggestionsErrors];
+
+export type ListMergeSuggestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SuggestionList;
+};
+
+export type ListMergeSuggestionsResponse = ListMergeSuggestionsResponses[keyof ListMergeSuggestionsResponses];
+
+export type AcceptMergeSuggestionData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Suggestion Id
+         */
+        suggestion_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/merge-suggestions/{suggestion_id}/accept';
+};
+
+export type AcceptMergeSuggestionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AcceptMergeSuggestionError = AcceptMergeSuggestionErrors[keyof AcceptMergeSuggestionErrors];
+
+export type AcceptMergeSuggestionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type AcceptMergeSuggestionResponse = AcceptMergeSuggestionResponses[keyof AcceptMergeSuggestionResponses];
+
+export type RejectMergeSuggestionData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Suggestion Id
+         */
+        suggestion_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/merge-suggestions/{suggestion_id}/reject';
+};
+
+export type RejectMergeSuggestionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RejectMergeSuggestionError = RejectMergeSuggestionErrors[keyof RejectMergeSuggestionErrors];
+
+export type RejectMergeSuggestionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RejectMergeSuggestionResponse = RejectMergeSuggestionResponses[keyof RejectMergeSuggestionResponses];
+
 export type ListNearDuplicatesData = {
     body?: never;
     path: {
@@ -2164,6 +2427,31 @@ export type CreateNoteResponses = {
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
 
+export type MergeEntitiesData = {
+    body: MergeIn;
+    path?: never;
+    query?: never;
+    url: '/api/entities/merge';
+};
+
+export type MergeEntitiesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MergeEntitiesError = MergeEntitiesErrors[keyof MergeEntitiesErrors];
+
+export type MergeEntitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityDetail;
+};
+
+export type MergeEntitiesResponse = MergeEntitiesResponses[keyof MergeEntitiesResponses];
+
 export type GetEntityData = {
     body?: never;
     path: {
@@ -2223,6 +2511,66 @@ export type UpdateEntityResponses = {
 };
 
 export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
+
+export type ListMergesData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}/merges';
+};
+
+export type ListMergesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMergesError = ListMergesErrors[keyof ListMergesErrors];
+
+export type ListMergesResponses = {
+    /**
+     * Successful Response
+     */
+    200: MergeList;
+};
+
+export type ListMergesResponse = ListMergesResponses[keyof ListMergesResponses];
+
+export type SplitEntityData = {
+    body: SplitIn;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}/split';
+};
+
+export type SplitEntityErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SplitEntityError = SplitEntityErrors[keyof SplitEntityErrors];
+
+export type SplitEntityResponses = {
+    /**
+     * Successful Response
+     */
+    201: EntityOut;
+};
+
+export type SplitEntityResponse = SplitEntityResponses[keyof SplitEntityResponses];
 
 export type DeleteEvidenceData = {
     body?: never;
@@ -2503,6 +2851,36 @@ export type JobResultsResponses = {
 };
 
 export type JobResultsResponse = JobResultsResponses[keyof JobResultsResponses];
+
+export type UndoMergeData = {
+    body?: never;
+    path: {
+        /**
+         * Merge Id
+         */
+        merge_id: string;
+    };
+    query?: never;
+    url: '/api/merges/{merge_id}/undo';
+};
+
+export type UndoMergeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UndoMergeError = UndoMergeErrors[keyof UndoMergeErrors];
+
+export type UndoMergeResponses = {
+    /**
+     * Successful Response
+     */
+    200: MergeOut;
+};
+
+export type UndoMergeResponse = UndoMergeResponses[keyof UndoMergeResponses];
 
 export type DeleteNoteData = {
     body?: never;

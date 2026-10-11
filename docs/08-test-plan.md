@@ -43,8 +43,8 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 
 ### Graph
 - Normalisation table ([03 §3](03-data-model.md)): a parametrised test per row, including IDNA domains, tracking-param URLs, and E.164 phones.
-- GRAPH-003: two adapters emit the same email → one entity, statements from both, with provenance intact.
-- GRAPH-004: merge then undo restores the exact previous state (statement counts, edges).
+- GRAPH-003: two adapters emit the same email → one entity, statements from both, with provenance intact. A Company and a LegalEntity with one LEI merge (the kept one becomes a Company); a Person and a Company never merge; different LEIs never merge on a shared email. Weak matches become suggestions with their rule and score (same name + birth date, same name + country), best first; a name alone or an incompatible schema suggests nothing; accept merges (older kept), reject keeps the pair apart even when they match again. (`tests/integration/test_resolution.py`)
+- GRAPH-004: merge then undo restores the exact previous state (entities, captions, statement counts, edges), including the edges of entities that named the merged one; a write to a merged entity lands on the kept one; an undone auto-merge doesn't merge again; split copies statements with provenance, retracts the originals and keeps the two apart; chained merges undo in any order and recompute the schema. The endpoints (`tests/integration/test_api.py`) and the overview's suggestion cards and the entity panel's merge, split and undo controls (vitest, `frontend/src/features/entities/`) are covered too.
 - AI-001: `proposed` statements don't appear in the graph endpoint until accepted.
 - GRAPH-002: an adapter's emits carry adapter, run, evidence, time and confidence; a repeat emit moves `last_seen` instead of adding a row; retraction removes the derived edge but keeps the statement; bad values raise instead of being dropped.
 

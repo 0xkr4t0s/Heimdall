@@ -107,14 +107,16 @@ The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob 
 
 ### `graph`
 ```
-entity(id pk, case_id, schema, caption, fingerprint, merged_into null, created_at, updated_at)
+entity(id pk, case_id, schema, base_schema, caption, fingerprint, merged_into null, created_at, updated_at)
 statement(id bigserial, key, entity_id, case_id, prop, prop_type, value text, value_norm text null, lang null,
           origin ['adapter'|'operator'|'ai'], adapter null, run_id null, evidence_sha256 null,
           confidence real default 1.0, observed_at, first_seen, last_seen,
           ai_status null ['proposed'|'accepted'|'rejected'], retracted_at null)
 edge(id bigserial, case_id, entity_id, source_id, target_id, rel_entity_id null, schema, prop null, directed)
-merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status)        -- M2.3
-merge_log(id, case_id, kept_id, merged_id, actor, ts, undone_at null)          -- M2.3
+merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status ['open'|'accepted'|'rejected'],
+                 created_at, updated_at)                                         -- M2.3, one row per pair
+merge_log(id, case_id, kept_id, merged_id, actor ['operator'|'system'], reason, suggestion_id null,
+          ts, undone_at null)                                                   -- M2.3
 ```
 Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
 - `prop_type` is the FtM property type (`email`, `entity`, `date`, ...). `value` is the value as FtM's type cleaned it; `run_id` references `jobs.adapter_run`, and `(evidence_sha256, case_id)` references `evidence.item`.
@@ -123,6 +125,7 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 - Relationships are entities of interval schemata (e.g. `Ownership` with `owner`/`asset` statements). Edges for graph queries are derived from statements whose property type is `entity`.
 - `graph.edge` is a table rebuilt per entity in the same transaction as every statement change ([ADR-0020](adr/0020-graph-edges-as-a-table-rebuilt-per-entity.md)), not a materialised view. An edge schema gives one edge per (`edge_source`, `edge_target`) pair with `rel_entity_id` set; any other entity-typed property gives an edge from the entity holding it, with `prop` set. Neighbourhood queries (`heimdall.graph.queries.neighbourhood`) use a recursive CTE over it, walking edges in both directions, up to depth 3.
 - `value_norm` is the pivot form of a value: the §3 rule for its type or strong-identifier property, otherwise case-folded with whitespace collapsed. `text`, `html` and `json` values and values over 1,000 characters aren't pivots and have no `value_norm`. It's indexed (btree + trigram) for pivots ("all entities with this email", `queries.find_by_value`, within a case or across cases).
+- **Entity resolution** (GRAPH-003/004, migration `0007`, [ADR-0022](adr/0022-merges-keep-statements-in-place.md)). A merge never moves a statement: the merged entity keeps its statements and gets `merged_into`, and the kept entity (the root) shows the statements, caption and edges of its whole cluster; references to a member resolve to the root. Writes aimed at a member land on the root. `schema` is the most specific of the entity's own `base_schema` and the schemata merged into it (a Company merged into a LegalEntity makes it a Company); schemata where neither is a kind of the other don't merge. Undo sets `undone_at` and restores both sides exactly. Split copies the chosen statements, with their provenance, onto a new `hd-u-` entity and retracts the originals. A `rejected` suggestion row also records pairs the operator split or un-merged; neither auto-merge nor suggestions pair them again. Every graph change in a case takes the case's advisory lock first, so they run one at a time.
 - Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status.
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
@@ -150,7 +153,7 @@ Adapters never write tables directly. They emit through `ctx.emit_entity(schema,
 
 1. Cleans every value with its FtM property type and computes the entity ID (section 3). A value the type can't hold, an unknown property, an abstract schema or a reference to an entity outside the case raises `ParseError`, never a silent drop.
 2. Writes statements with provenance (`adapter`, `run_id`, `evidence_sha256`, `observed_at`) in one transaction with an audit row (`statement.create`) and an `entity` run event, then rebuilds the entity's caption and edges.
-3. Queues entity-resolution checks (strong-ID auto-merge; weak-ID merge suggestions: same name + same birth date, same avatar phash, same display name + same location, etc.). From M2.3.
+3. Runs entity resolution in the same transaction (`heimdall.graph.resolution.resolve_entity`, M2.3). **Auto-merge** on a strong match: the same 03 §3 fingerprint (so a `Company` and a `LegalEntity` with one LEI become one), or, for people and organisations (`LegalEntity` and its descendants), the same email. The older entity is kept. **Suggestions** for weaker matches, best rule first: same name + birth date (0.9), same phone (0.8), same email between schemata where email isn't strong (0.8), same name + address (0.7), same name + country or jurisdiction (0.6). A name alone suggests nothing. Two entities with different strong identifiers are never matched, and AI proposals don't resolve until accepted. Same-avatar suggestions come with INV-003 (M3).
 
 `ai`-kind adapters write `origin='ai'` statements with `ai_status='proposed'` (AI-001). The operator's own statements (`POST /api/cases/{id}/entities`, `PATCH /api/entities/{id}`) go through the same path (`heimdall.graph.service.write_entity`) with `origin='operator'`.
 
