@@ -605,3 +605,64 @@ async def test_graph005_source_values_are_capped(api: Api) -> None:
     cid = (await api.post("/api/cases", json={"title": "Caps"})).json()["id"]
     r = await api.client.get(f"/api/cases/{cid}/graph", params={"source": "x" * 81})
     assert r.status_code == 422
+
+
+async def test_graph003_graph004_merge_suggestions_merge_split_undo(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "People"})).json()["id"]
+
+    async def person(props: dict[str, list[str]]) -> dict[str, Any]:
+        r = await api.post(f"/api/cases/{cid}/entities", json={"schema": "Person", "properties": props})
+        assert r.status_code == 201
+        return r.json()
+
+    jane = await person({"name": ["Jane Doe"], "birthDate": ["1980-02-03"]})
+    twin = await person({"name": ["Jane Doe"], "birthDate": ["1980-02-03"], "alias": ["JD"]})
+    by_mail = await person({"name": ["J"], "email": ["jd@example.com"]})
+    same_mail = await person({"name": ["Jay"], "email": ["JD@example.com"]})
+    assert same_mail["id"] == by_mail["id"] and same_mail["merged_into"] is None  # auto-merged
+    assert len({st["entity_id"] for st in same_mail["statements"]}) == 2  # each keeps its statements
+
+    suggestions = (await api.client.get(f"/api/cases/{cid}/merge-suggestions")).json()["items"]
+    assert [(s["reason"], {s["entity_a"]["id"], s["entity_b"]["id"]}) for s in suggestions] == [
+        ("same name and birth date", {jane["id"], twin["id"]})
+    ]
+    accepted = await api.post(f"/api/cases/{cid}/merge-suggestions/{suggestions[0]['id']}/accept")
+    assert accepted.status_code == 204
+    again = await api.post(f"/api/cases/{cid}/merge-suggestions/{suggestions[0]['id']}/reject")
+    assert again.status_code == 409
+    merged_twin = (await api.client.get(f"/api/entities/{twin['id']}")).json()
+    assert merged_twin["merged_into"] == jane["id"]
+
+    company = (
+        await api.post(
+            f"/api/cases/{cid}/entities", json={"schema": "Company", "properties": {"name": ["Acme"]}}
+        )
+    ).json()
+    bad = await api.post("/api/entities/merge", json={"keep": jane["id"], "merge": [company["id"]]})
+    assert bad.status_code == 422
+    merged = await api.post("/api/entities/merge", json={"keep": jane["id"], "merge": [by_mail["id"]]})
+    assert merged.status_code == 200
+    detail = merged.json()
+    assert detail["properties"]["email"] == ["jd@example.com", "JD@example.com"]
+    assert detail["properties"]["alias"] == ["JD"]
+
+    history = (await api.client.get(f"/api/entities/{jane['id']}/merges")).json()["items"]
+    assert [(m["merged"]["id"], m["actor"]) for m in history][:2] == [
+        (by_mail["id"], "operator"),
+        (twin["id"], "operator"),
+    ]
+    undone = await api.post(f"/api/merges/{history[0]['id']}/undo")
+    assert undone.status_code == 200 and undone.json()["undone_at"]
+    assert (await api.post(f"/api/merges/{history[0]['id']}/undo")).status_code == 409
+    assert (await api.post("/api/merges/nope/undo")).status_code == 404
+
+    alias = next(st["id"] for st in detail["statements"] if st["prop"] == "alias")
+    split = await api.post(f"/api/entities/{jane['id']}/split", json={"statement_ids": [alias]})
+    assert split.status_code == 201
+    new = split.json()
+    assert new["schema"] == "Person" and new["caption"] == "JD"
+    after = (await api.client.get(f"/api/entities/{jane['id']}")).json()
+    assert "alias" not in after["properties"]
+    bad_split = await api.post(f"/api/entities/{jane['id']}/split", json={"statement_ids": [alias]})
+    assert bad_split.status_code == 422

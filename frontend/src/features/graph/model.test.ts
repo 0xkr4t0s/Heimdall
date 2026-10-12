@@ -9,6 +9,7 @@ const n = (id: string, depth: number): GraphNode => ({
   schema: "Person",
   caption: id,
   fingerprint: null,
+  merged_into: null,
   created_at: "",
   updated_at: "",
   depth,

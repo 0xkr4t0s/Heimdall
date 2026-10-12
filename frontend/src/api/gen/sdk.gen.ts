@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelJobData, CancelJobErrors, CancelJobResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, GetAiStatusData, GetAiStatusResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetJobData, GetJobErrors, GetJobResponses, GetThumbData, GetThumbErrors, GetThumbResponses, HealthData, HealthResponses, JobResultsData, JobResultsErrors, JobResultsResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, SearchData, SearchErrors, SearchResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses } from './types.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, CancelJobData, CancelJobErrors, CancelJobResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, GetAiStatusData, GetAiStatusResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetJobData, GetJobErrors, GetJobResponses, GetThumbData, GetThumbErrors, GetThumbResponses, HealthData, HealthResponses, JobResultsData, JobResultsErrors, JobResultsResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, SearchData, SearchErrors, SearchResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -131,7 +131,8 @@ export const listEntities = <ThrowOnError extends boolean = false>(options: Opti
  * Create Entity
  *
  * Operator-entered statements (confidence 1.0). An entity with a strong identifier that already
- * exists in the case gets the statements added rather than a duplicate.
+ * exists in the case gets the statements added rather than a duplicate, and entity resolution
+ * runs (GRAPH-003): the answer is the entity carrying the statements, which may be an older one.
  */
 export const createEntity = <ThrowOnError extends boolean = false>(options: Options<CreateEntityData, ThrowOnError>): RequestResult<CreateEntityResponses, CreateEntityErrors, ThrowOnError> => (options.client ?? client).post<CreateEntityResponses, CreateEntityErrors, ThrowOnError>({
     url: '/api/cases/{case_id}/entities',
@@ -197,6 +198,27 @@ export const createJob = <ThrowOnError extends boolean = false>(options: Options
 });
 
 /**
+ * List Merge Suggestions
+ *
+ * Open suggestions of entities that may be one thing, best first (GRAPH-003).
+ */
+export const listMergeSuggestions = <ThrowOnError extends boolean = false>(options: Options<ListMergeSuggestionsData, ThrowOnError>): RequestResult<ListMergeSuggestionsResponses, ListMergeSuggestionsErrors, ThrowOnError> => (options.client ?? client).get<ListMergeSuggestionsResponses, ListMergeSuggestionsErrors, ThrowOnError>({ url: '/api/cases/{case_id}/merge-suggestions', ...options });
+
+/**
+ * Accept Merge Suggestion
+ *
+ * Merge the two entities; the older one is kept.
+ */
+export const acceptMergeSuggestion = <ThrowOnError extends boolean = false>(options: Options<AcceptMergeSuggestionData, ThrowOnError>): RequestResult<AcceptMergeSuggestionResponses, AcceptMergeSuggestionErrors, ThrowOnError> => (options.client ?? client).post<AcceptMergeSuggestionResponses, AcceptMergeSuggestionErrors, ThrowOnError>({ url: '/api/cases/{case_id}/merge-suggestions/{suggestion_id}/accept', ...options });
+
+/**
+ * Reject Merge Suggestion
+ *
+ * Keep the two apart: neither suggestions nor auto-merge pair them again.
+ */
+export const rejectMergeSuggestion = <ThrowOnError extends boolean = false>(options: Options<RejectMergeSuggestionData, ThrowOnError>): RequestResult<RejectMergeSuggestionResponses, RejectMergeSuggestionErrors, ThrowOnError> => (options.client ?? client).post<RejectMergeSuggestionResponses, RejectMergeSuggestionErrors, ThrowOnError>({ url: '/api/cases/{case_id}/merge-suggestions/{suggestion_id}/reject', ...options });
+
+/**
  * List Near Duplicates
  *
  * Images and frames in the case that are near-duplicates of other evidence in any case (MV-014).
@@ -223,6 +245,21 @@ export const createNote = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
+ * Merge Entities
+ *
+ * Merge entities into `keep` (GRAPH-004). All statements stay; each merge is logged and can be
+ * undone. The schemata must be compatible (a Company can join a LegalEntity, not a Person).
+ */
+export const mergeEntities = <ThrowOnError extends boolean = false>(options: Options<MergeEntitiesData, ThrowOnError>): RequestResult<MergeEntitiesResponses, MergeEntitiesErrors, ThrowOnError> => (options.client ?? client).post<MergeEntitiesResponses, MergeEntitiesErrors, ThrowOnError>({
+    url: '/api/entities/merge',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Get Entity
  */
 export const getEntity = <ThrowOnError extends boolean = false>(options: Options<GetEntityData, ThrowOnError>): RequestResult<GetEntityResponses, GetEntityErrors, ThrowOnError> => (options.client ?? client).get<GetEntityResponses, GetEntityErrors, ThrowOnError>({ url: '/api/entities/{entity_id}', ...options });
@@ -230,8 +267,9 @@ export const getEntity = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Update Entity
  *
- * Add operator statements and retract statements (any origin). Retracted statements stay on
- * record with their provenance.
+ * Add operator statements and retract statements (any origin, including statements of entities
+ * merged into this one). Retracted statements stay on record with their provenance. On a merged
+ * entity, added statements go to the entity it was merged into.
  */
 export const updateEntity = <ThrowOnError extends boolean = false>(options: Options<UpdateEntityData, ThrowOnError>): RequestResult<UpdateEntityResponses, UpdateEntityErrors, ThrowOnError> => (options.client ?? client).patch<UpdateEntityResponses, UpdateEntityErrors, ThrowOnError>({
     url: '/api/entities/{entity_id}',
@@ -243,12 +281,33 @@ export const updateEntity = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 /**
+ * List Merges
+ *
+ * The merge log of the entity and everything merged into it, newest first, undone ones included.
+ */
+export const listMerges = <ThrowOnError extends boolean = false>(options: Options<ListMergesData, ThrowOnError>): RequestResult<ListMergesResponses, ListMergesErrors, ThrowOnError> => (options.client ?? client).get<ListMergesResponses, ListMergesErrors, ThrowOnError>({ url: '/api/entities/{entity_id}/merges', ...options });
+
+/**
  * List Pivots
  *
  * Adapters that take this entity, or one of its values, as input, each with the input that
  * runs it (GRAPH-007). Adapters that are off are listed with the reason.
  */
 export const listPivots = <ThrowOnError extends boolean = false>(options: Options<ListPivotsData, ThrowOnError>): RequestResult<ListPivotsResponses, ListPivotsErrors, ThrowOnError> => (options.client ?? client).get<ListPivotsResponses, ListPivotsErrors, ThrowOnError>({ url: '/api/entities/{entity_id}/pivots', ...options });
+
+/**
+ * Split Entity
+ *
+ * Move the chosen statements to a new entity. The originals are retracted and stay on record.
+ */
+export const splitEntity = <ThrowOnError extends boolean = false>(options: Options<SplitEntityData, ThrowOnError>): RequestResult<SplitEntityResponses, SplitEntityErrors, ThrowOnError> => (options.client ?? client).post<SplitEntityResponses, SplitEntityErrors, ThrowOnError>({
+    url: '/api/entities/{entity_id}/split',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Delete Evidence
@@ -304,6 +363,14 @@ export const cancelJob = <ThrowOnError extends boolean = false>(options: Options
  * Job Results
  */
 export const jobResults = <ThrowOnError extends boolean = false>(options: Options<JobResultsData, ThrowOnError>): RequestResult<JobResultsResponses, JobResultsErrors, ThrowOnError> => (options.client ?? client).get<JobResultsResponses, JobResultsErrors, ThrowOnError>({ url: '/api/jobs/{job_id}/results', ...options });
+
+/**
+ * Undo Merge
+ *
+ * Undo a merge: the merged entity stands on its own again, exactly as before, and the two are
+ * kept apart from then on.
+ */
+export const undoMerge = <ThrowOnError extends boolean = false>(options: Options<UndoMergeData, ThrowOnError>): RequestResult<UndoMergeResponses, UndoMergeErrors, ThrowOnError> => (options.client ?? client).post<UndoMergeResponses, UndoMergeErrors, ThrowOnError>({ url: '/api/merges/{merge_id}/undo', ...options });
 
 /**
  * Delete Note

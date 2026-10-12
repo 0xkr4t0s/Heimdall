@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { EntityResolution } from "@/features/entities/entity-resolution"
 import { propLabel, schemaLabel } from "./model"
 
 // GRAPH-002/007: one entity's values, every statement with where it came from, and the tools that
@@ -130,6 +131,7 @@ export function EntityPanel({
             captionOf={captionOf}
             onOpen={onOpen}
           />
+          <EntityResolution entity={entity.data} onOpen={onOpen} />
         </>
       ) : (
         <Skeleton className="h-40 w-full" />

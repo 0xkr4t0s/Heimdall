@@ -41,6 +41,7 @@ function node(id: string, caption: string, schema: string, depth = 0) {
     schema,
     caption,
     fingerprint: null,
+    merged_into: null,
     created_at: "2026-10-11T08:00:00Z",
     updated_at: "2026-10-11T08:00:00Z",
     depth,
@@ -57,6 +58,7 @@ const detail: EntityDetail = {
   statements: [
     {
       id: 1,
+      entity_id: "e-photo",
       prop: "fileName",
       prop_type: "string",
       value: "photo.png",
@@ -73,6 +75,7 @@ const detail: EntityDetail = {
     },
     {
       id: 2,
+      entity_id: "e-photo",
       prop: "title",
       prop_type: "string",
       value: "Port at dusk",
@@ -118,6 +121,7 @@ function mockGraph(onQuery: (q: URLSearchParams) => GraphOut) {
     http.get(api(`/cases/${CASE}/graph`), ({ request }) =>
       HttpResponse.json(onQuery(new URL(request.url).searchParams))
     ),
+    http.get(api("/entities/:id/merges"), () => HttpResponse.json([])),
     http.get(api(`/cases/${CASE}/graph/facets`), () =>
       HttpResponse.json({
         schemata: { Image: 1, Person: 1, UserAccount: 1 },
@@ -196,7 +200,11 @@ describe("graph view (GRAPH-005)", () => {
     const panel = await screen.findByRole("complementary", {
       name: "Selected entity",
     })
-    expect(await within(panel).findByText("Port at dusk")).toBeInTheDocument()
+    expect(
+      (await within(panel).findAllByText("Port at dusk")).length
+    ).toBeGreaterThan(0)
+    // M2.3 merge and split controls sit in the same panel.
+    expect(within(panel).getByText("Merge with")).toBeInTheDocument()
     expect(within(panel).getByText("AI proposal")).toBeInTheDocument()
     expect(
       within(panel).getByRole("link", { name: /evidence 9f2c41d0/ })
