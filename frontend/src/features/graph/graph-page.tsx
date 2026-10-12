@@ -1,5 +1,10 @@
 import * as React from "react"
-import { useQueries, useQuery } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { ChevronDownIcon, XIcon } from "lucide-react"
 
@@ -8,6 +13,7 @@ import {
   getCaseOptions,
   getGraphFacetsOptions,
   getGraphOptions,
+  getJobOptions,
   listAdaptersOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { GetGraphData } from "@/api/gen/types.gen"
@@ -30,6 +36,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { CytoscapeView } from "./cytoscape-view"
 import { EntityPanel } from "./entity-panel"
 import {
@@ -56,6 +63,8 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
   const [sinceIso, setSinceIso] = React.useState<string | undefined>()
   const [expanded, setExpanded] = React.useState<string[]>([])
   const [selected, setSelected] = React.useState<string | null>(root ?? null)
+  // Pivot jobs started here: when one ends, the graph reloads to show what it found.
+  const [pivotJobs, setPivotJobs] = React.useState<string[]>([])
 
   const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
   const facets = useQuery(getGraphFacetsOptions({ path: { case_id: caseId } }))
@@ -71,12 +80,15 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
     since: sinceIso,
     limit: LIMIT,
   }
-  const base = useQuery(
-    getGraphOptions({
+  // Keep the last graph on screen while a filter change loads, so the canvas stays mounted and
+  // updates in place rather than laying out from scratch.
+  const base = useQuery({
+    ...getGraphOptions({
       path: { case_id: caseId },
       query: root ? { ...query, root, depth: 2 } : query,
-    })
-  )
+    }),
+    placeholderData: keepPreviousData,
+  })
   const expansions = useQueries({
     queries: expanded.map((id) =>
       getGraphOptions({
@@ -86,6 +98,7 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
     ),
     combine: (results) => results.map((r) => r.data),
   })
+  usePivotJobsRefresh(caseId, pivotJobs)
   const view = React.useMemo(
     () => mergeGraphs([base.data, ...expansions]),
     [base.data, expansions]
@@ -203,10 +216,14 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
           </Button>
         ) : null}
       </div>
-      {view.truncated ? (
+      {base.data?.truncated ? (
         <p className="text-sm text-warning">
           Showing the first {LIMIT} entities. Filter or open one entity&apos;s
           network to see the rest.
+        </p>
+      ) : view.truncated ? (
+        <p className="text-sm text-warning">
+          Some expanded neighbourhoods were cut at {LIMIT} entities.
         </p>
       ) : null}
       {base.isError ? (
@@ -246,6 +263,7 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
               sourceTitle={sourceTitle}
               captionOf={(id) => view.nodes.find((n) => n.id === id)?.caption}
               onOpen={setSelected}
+              onJobStarted={(id) => setPivotJobs((all) => [...all, id])}
               onExpand={() => expand(selected)}
               onFocus={() => focus(selected)}
               onClose={() => setSelected(null)}
@@ -370,4 +388,34 @@ function EntityList({
       )}
     </nav>
   )
+}
+
+// Watches pivot jobs until they end, then reloads the graph, its filters and the open entity.
+function usePivotJobsRefresh(caseId: string, jobIds: string[]) {
+  const queryClient = useQueryClient()
+  const statuses = useQueries({
+    queries: jobIds.map((id) => ({
+      ...getJobOptions({ path: { job_id: id } }),
+      refetchInterval: (q: { state: { data?: { status: string } } }) =>
+        q.state.data && TERMINAL_JOB.has(q.state.data.status) ? false : 3000,
+    })),
+    combine: (results) =>
+      results.filter((r) => r.data && TERMINAL_JOB.has(r.data.status)).length,
+  })
+  React.useEffect(() => {
+    if (statuses === 0) return
+    void queryClient.invalidateQueries({
+      predicate: (q) => {
+        const key = q.queryKey[0] as {
+          _id?: string
+          path?: { case_id?: string }
+        }
+        return (
+          ((key._id === "getGraph" || key._id === "getGraphFacets") &&
+            key.path?.case_id === caseId) ||
+          key._id === "getEntity"
+        )
+      },
+    })
+  }, [statuses, caseId, queryClient])
 }

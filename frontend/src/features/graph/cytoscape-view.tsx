@@ -136,6 +136,7 @@ export function CytoscapeView({
 }: Props) {
   const container = React.useRef<HTMLDivElement>(null)
   const cy = React.useRef<cytoscape.Core | null>(null)
+  const layout = React.useRef<cytoscape.Layouts | null>(null)
   const handlers = React.useRef({ onSelect, onExpand })
   React.useEffect(() => {
     handlers.current = { onSelect, onExpand }
@@ -164,15 +165,14 @@ export function CytoscapeView({
       attributes: true,
       attributeFilter: ["class"],
     })
-    // The canvas narrows when the entity panel opens: tell Cytoscape and fit the graph again.
-    const resized = new ResizeObserver(() => {
-      instance.resize()
-      instance.fit(undefined, 40)
-    })
+    // The canvas narrows when the entity panel opens: tell Cytoscape, but keep the zoom and pan.
+    // Re-fitting here would move the node between the two taps of a double-click.
+    const resized = new ResizeObserver(() => instance.resize())
     if (container.current) resized.observe(container.current)
     return () => {
       resized.disconnect()
       observer.disconnect()
+      layout.current?.stop()
       instance.destroy()
       cy.current = null
     }
@@ -233,7 +233,9 @@ export function CytoscapeView({
         }
     })
     if (!changed || instance.nodes().length === 0) return
-    const layout = instance.layout({
+    // One layout at a time: two running together both write positions.
+    layout.current?.stop()
+    layout.current = instance.layout({
       name: "cose",
       animate: !fresh && !reducedMotion(),
       animationDuration: 300,
@@ -245,7 +247,7 @@ export function CytoscapeView({
       idealEdgeLength: () => 110,
       componentSpacing: 90,
     } as cytoscape.LayoutOptions)
-    layout.run()
+    layout.current.run()
   }, [nodes, edges])
 
   React.useEffect(() => {

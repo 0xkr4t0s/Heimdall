@@ -304,7 +304,11 @@ async def facets(session: AsyncSession, case_id: str) -> Facets:
         Statement.case_id == case_id,
         _live(),
         Statement.entity_id.in_(
-            select(Entity.id).where(Entity.merged_into.is_(None), Entity.schema.not_in(edge_schemata()))
+            select(Entity.id).where(
+                Entity.case_id == case_id,
+                Entity.merged_into.is_(None),
+                Entity.schema.not_in(edge_schemata()),
+            )
         ),
     )
     sources = (

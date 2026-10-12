@@ -598,3 +598,10 @@ async def test_graph005_graph_view_filters_and_graph007_pivots(api: Api) -> None
     # One click: the pivot's input is a job input as it stands.
     job = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["media_ocr"], "input": yandex["input"]})
     assert job.status_code == 202
+
+
+async def test_graph005_source_values_are_capped(api: Api) -> None:
+    await signed_in(api)
+    cid = (await api.post("/api/cases", json={"title": "Caps"})).json()["id"]
+    r = await api.client.get(f"/api/cases/{cid}/graph", params={"source": "x" * 81})
+    assert r.status_code == 422

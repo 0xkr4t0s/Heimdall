@@ -251,4 +251,27 @@ describe("graph view (GRAPH-005)", () => {
       await within(panel).findByText("No tool takes this entity as input yet.")
     ).toBeInTheDocument()
   })
+
+  it("doesn't offer pivots for an entity of another case", async () => {
+    let asked = false
+    mockGraph(() => ({ nodes: [], edges: [], truncated: false }))
+    server.use(
+      http.get(api(`/entities/${photo.id}`), () =>
+        HttpResponse.json({ ...detail, case_id: "01K6CASE000000000000000002" })
+      ),
+      http.get(api(`/entities/${photo.id}/pivots`), () => {
+        asked = true
+        return HttpResponse.json(pivots)
+      })
+    )
+    await renderApp(`/cases/${CASE}/graph?root=${photo.id}`)
+    const panel = await screen.findByRole("complementary", {
+      name: "Selected entity",
+    })
+    expect(
+      await within(panel).findByText("This entity belongs to another case.")
+    ).toBeInTheDocument()
+    expect(within(panel).queryByRole("button", { name: /^Run/ })).toBeNull()
+    expect(asked).toBe(false)
+  })
 })

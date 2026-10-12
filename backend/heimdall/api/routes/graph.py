@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.api.deps import DbSession, RequireOperator, State
@@ -223,9 +223,9 @@ async def get_graph(
     depth: Annotated[int, Query(ge=0, le=queries.MAX_DEPTH)] = 1,
     schema: Annotated[list[str] | None, Query(description="Schemata the walk may reach")] = None,
     source: Annotated[
-        list[str] | None,
+        list[Annotated[str, StringConstraints(max_length=80)]] | None,
         Query(
-            max_length=80, description="Adapter names or `operator`/`ai`: entities with a statement from one"
+            max_length=50, description="Adapter names or `operator`/`ai`: entities with a statement from one"
         ),
     ] = None,
     since: Annotated[

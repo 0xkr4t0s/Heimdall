@@ -29,6 +29,7 @@ export function EntityPanel({
   sourceTitle,
   captionOf,
   onOpen,
+  onJobStarted,
   onExpand,
   onFocus,
   onClose,
@@ -39,12 +40,19 @@ export function EntityPanel({
   sourceTitle: (source: string) => string
   captionOf: (entityId: string) => string | undefined
   onOpen: (entityId: string) => void
+  onJobStarted: (jobId: string) => void
   onExpand: () => void
   onFocus: () => void
   onClose: () => void
 }) {
   const entity = useQuery(getEntityOptions({ path: { entity_id: entityId } }))
-  const pivots = useQuery(listPivotsOptions({ path: { entity_id: entityId } }))
+  // A link can name an entity of another case (?root=): show it as such, and offer no pivots,
+  // which would run in this case.
+  const elsewhere = entity.data !== undefined && entity.data.case_id !== caseId
+  const pivots = useQuery({
+    ...listPivotsOptions({ path: { entity_id: entityId } }),
+    enabled: entity.data?.case_id === caseId,
+  })
 
   return (
     <aside
@@ -75,18 +83,24 @@ export function EntityPanel({
           <XIcon />
         </Button>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" onClick={onExpand}>
-          <ExpandIcon />
-          Expand neighbours
-        </Button>
-        <Button variant="outline" size="sm" onClick={onFocus}>
-          <Share2Icon />
-          Show only its network
-        </Button>
-      </div>
+      {elsewhere ? null : (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={onExpand}>
+            <ExpandIcon />
+            Expand neighbours
+          </Button>
+          <Button variant="outline" size="sm" onClick={onFocus}>
+            <Share2Icon />
+            Show only its network
+          </Button>
+        </div>
+      )}
       {entity.isError ? (
         <p className="text-destructive">{errorMessage(entity.error)}</p>
+      ) : elsewhere ? (
+        <p className="text-muted-foreground">
+          This entity belongs to another case.
+        </p>
       ) : entity.data ? (
         <>
           <Properties
@@ -107,6 +121,7 @@ export function EntityPanel({
             loading={pivots.isPending}
             error={pivots.isError ? errorMessage(pivots.error) : null}
             noisyActions={noisyActions}
+            onJobStarted={onJobStarted}
           />
           <Statements
             caseId={caseId}
@@ -186,18 +201,21 @@ function Pivots({
   loading,
   error,
   noisyActions,
+  onJobStarted,
 }: {
   caseId: string
   pivots: PivotOut[] | undefined
   loading: boolean
   error: string | null
   noisyActions: boolean
+  onJobStarted: (jobId: string) => void
 }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const run = useMutation({
     ...createJobMutation(),
     onSuccess: (job, vars) => {
+      onJobStarted(job.job_id)
       void queryClient.invalidateQueries({
         queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
       })
