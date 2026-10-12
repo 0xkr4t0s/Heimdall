@@ -9,6 +9,7 @@ stored baseline (backend/tests/ai_eval/baseline.json).
     python scripts/ai_eval.py --policy local_only     # the local Ollama model
     python scripts/ai_eval.py --prompt-version 2 --out report.json
     python scripts/ai_eval.py --update-baseline       # after a change is accepted: store the new numbers
+    python scripts/ai_eval.py --update-baseline --accept-regression   # store numbers that fail the gate
 
 Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.
 """

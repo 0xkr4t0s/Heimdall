@@ -205,6 +205,10 @@ def ai_eval(
     update_baseline: Annotated[
         bool, typer.Option("--update-baseline", help="Store this run as the baseline (whole corpus only)")
     ] = False,
+    accept_regression: Annotated[
+        bool,
+        typer.Option("--accept-regression", help="With --update-baseline: store a run that fails the gate"),
+    ] = False,
 ) -> None:
     """Measure entity extraction on the eval corpus and check the merge gate (08 §6, AI-007).
 
@@ -237,6 +241,15 @@ def ai_eval(
             typer.echo("FAIL --update-baseline needs the whole corpus")
             return 2
 
+        fingerprint = eval_corpus.fingerprint(directory)
+        try:
+            stored = None if doc else read_baseline(baseline_path)  # a subset isn't comparable
+        except (OSError, ValueError) as exc:
+            typer.echo(f"FAIL baseline: {exc}")
+            return 2
+        same_corpus = stored is not None and stored[1].get("corpus") == fingerprint
+        before = stored[0] if stored and same_corpus else None
+
         providers = build_providers(get_settings())
         try:
             provider = providers.for_policy(policy)
@@ -249,15 +262,16 @@ def ai_eval(
             return 2
         finally:
             await providers.aclose()
+        report.corpus = fingerprint
 
-        stored = read_baseline(baseline_path)
-        before = stored[0] if stored and not doc else None  # a subset isn't comparable
         typer.echo(f"\n{report.prompt} on {report.provider} {report.model}, {report.documents} documents")
         if stored and before:
             about = stored[1]
             typer.echo(
                 f"baseline: {about['prompt']} on {about['provider']} {about['model']} ({about['ran_at']})"
             )
+        elif stored:
+            typer.echo("the baseline is for a different corpus: checking thresholds only")
         else:
             typer.echo(f"no baseline compared ({baseline_path}): checking thresholds only")
         for name in sorted(report.metrics, key=lambda k: (k not in OVERALL, k)):
@@ -269,17 +283,35 @@ def ai_eval(
                 line += f"  min {THRESHOLDS[name]:.2f}"
             typer.echo(line)
         if out:
-            out.write_text(report.to_json(), encoding="utf-8")
+            try:
+                out.write_text(report.to_json(), encoding="utf-8")
+            except OSError as exc:
+                typer.echo(f"FAIL report: {exc}")
+                return 2
             typer.echo(f"report: {out}")
         failures = gate(report.totals, before, errors=report.errors)
-        for failure in failures:
-            typer.echo(f"FAIL {failure}")
+        other_corpus = "the baseline is for a different corpus; store a new one with --update-baseline"
+        if stored and not before:
+            failures.append(other_corpus)
         if update_baseline:
+            # A run that fails against a baseline on the same corpus would lower the bar: only on purpose.
+            regressed = before is not None and bool(failures)
             if report.errors:
                 typer.echo("not stored as the baseline: some documents could not be scored")
-                return 1
-            write_baseline(report, baseline_path)
-            typer.echo(f"stored as the baseline: {baseline_path}")
+            elif regressed and not accept_regression:
+                typer.echo(
+                    "not stored as the baseline: it fails the gate (--accept-regression to store anyway)"
+                )
+            else:
+                try:
+                    write_baseline(report, baseline_path)
+                except OSError as exc:
+                    typer.echo(f"FAIL baseline: {exc}")
+                    return 2
+                typer.echo(f"stored as the baseline: {baseline_path}")
+                failures = [f for f in failures if f != other_corpus]
+        for failure in failures:
+            typer.echo(f"FAIL {failure}")
         typer.echo("gate: " + ("FAIL" if failures else "pass"))
         return 1 if failures else 0
 

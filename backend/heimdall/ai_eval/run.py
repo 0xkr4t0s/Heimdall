@@ -47,6 +47,7 @@ class Report:
     documents: int
     metrics: dict[str, float]
     support: dict[str, int]
+    corpus: str | None = None  # `corpus.fingerprint` of what was run
     docs: list[DocScore] = field(default_factory=list[DocScore])
 
     @property
@@ -62,12 +63,17 @@ class Report:
 
 
 def read_baseline(path: Path) -> tuple[Totals, dict[str, Any]] | None:
-    """The stored baseline's metrics, and what it was measured with; None when there is none yet."""
+    """The stored baseline's metrics, and what it was measured with; None when there is none yet.
+    A file that isn't a baseline raises ValueError."""
     if not path.is_file():
         return None
-    data = json.loads(path.read_text(encoding="utf-8"))
-    about = {k: data.get(k) for k in ("prompt", "provider", "model", "ran_at", "documents")}
-    return Totals(metrics=data["metrics"], support=data["support"]), about
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        totals = Totals(metrics=dict(data["metrics"]), support=dict(data["support"]))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"{path} is not a baseline: {exc}") from exc
+    about = {k: data.get(k) for k in ("prompt", "provider", "model", "ran_at", "documents", "corpus")}
+    return totals, about
 
 
 def write_baseline(report: Report, path: Path) -> None:
@@ -107,7 +113,7 @@ async def evaluate(
         extractions: list[tuple[int, str, Extraction]] = []
         try:
             for offset, piece in chunks(doc.text, config.chunk_chars, config.max_chunks):
-                out = await ask(prompts.render(prompt, source=doc.expected.source, text=piece))
+                out = await ask(prompts.render(prompt, source=doc.source, text=piece))
                 provenance = out.provenance.as_dict()
                 extractions.append((offset, piece, out.data))
             score = score_doc(doc, extractions)

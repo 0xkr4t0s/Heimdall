@@ -50,13 +50,19 @@ OVERALL = ("entity.precision", "entity.recall", "relation.precision", "relation.
 
 @dataclass
 class Counts:
+    """Precision is counted under the proposed schema (`tp`, `fp`), recall under the expected one's
+    first schema (`found`, `fn`): a company proposed as an Organization is a hit for Organization's
+    precision and for Company's recall."""
+
     tp: int = 0
     fp: int = 0
+    found: int = 0
     fn: int = 0
 
     def add(self, other: Counts) -> None:
         self.tp += other.tp
         self.fp += other.fp
+        self.found += other.found
         self.fn += other.fn
 
 
@@ -153,6 +159,7 @@ def _match_entities(
             score.spurious.append(f"{_caption(p)} (a second entity for {hit.names[0]!r})")
         else:
             _bucket(score.entities, p.schema).tp += 1
+            _bucket(score.entities, hit.schemata[0]).found += 1
             matched.add(hit.id)
     for e in expected:
         if not e.optional and e.id not in matched:
@@ -232,6 +239,7 @@ def _match_relations(
             score.spurious.append(f"{label} (stated twice)")
         else:
             _bucket(score.relations, key[0]).tp += 1
+            _bucket(score.relations, expected[i].schemata[0]).found += 1
             matched.add(i)
     for i, r in enumerate(expected):
         if not r.optional and i not in matched:
@@ -272,9 +280,9 @@ def _ratios(prefix: str, c: Counts, metrics: dict[str, float], support: dict[str
     if c.tp + c.fp:
         metrics[f"{prefix}.precision"] = c.tp / (c.tp + c.fp)
         support[f"{prefix}.precision"] = c.tp + c.fp
-    if c.tp + c.fn:
-        metrics[f"{prefix}.recall"] = c.tp / (c.tp + c.fn)
-        support[f"{prefix}.recall"] = c.tp + c.fn
+    if c.found + c.fn:
+        metrics[f"{prefix}.recall"] = c.found / (c.found + c.fn)
+        support[f"{prefix}.recall"] = c.found + c.fn
 
 
 def totals(scores: list[DocScore]) -> Totals:

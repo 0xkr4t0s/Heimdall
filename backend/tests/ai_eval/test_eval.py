@@ -20,6 +20,7 @@ from heimdall.adapters.ai_extract.parse import (
     Extraction,
     locate,
 )
+from heimdall.ai import prompts
 from heimdall.ai.policy import Providers
 from heimdall.ai.testing import FakeProvider
 from heimdall.ai_eval import corpus
@@ -120,7 +121,7 @@ def test_ai007_corpus_check_rejects_bad_expectations(tmp_path: Path) -> None:
     def write(line: dict[str, object]) -> None:
         (tmp_path / "expected.jsonl").write_text(json.dumps(line) + "\n")
 
-    base = {"doc": "a.txt", "source": "a text document"}
+    base = {"doc": "a.txt"}
     write({**base, "entities": [{"id": "p1", "schema": "Person", "names": ["John Doe"]}]})
     with pytest.raises(CorpusError, match="not in the text"):
         corpus.load(tmp_path)
@@ -179,9 +180,9 @@ async def test_ai007_a_perfect_answer_scores_one_everywhere(docs: list[Document]
     assert report.prompt == "extract_entities.v1"
     assert (report.provider, report.model) == ("anthropic", "fake-model")
     assert gate(report.totals, None) == []
-    # The prompt went out as ai_extract sends it: the corpus's source description and the text.
+    # The prompt went out as ai_extract sends it: production's source description and the text.
     assert len(provider.prompts) == len(docs)
-    assert docs[0].expected.source in provider.prompts[0].user
+    assert docs[0].source in provider.prompts[0].user
     assert docs[0].text in provider.prompts[0].user
 
 
@@ -193,7 +194,6 @@ TEXT = (
 )
 EXPECTED = {
     "doc": "t.txt",
-    "source": "a text document",
     "entities": [
         {"id": "p1", "schema": "Person", "names": ["Jane Roe"]},
         {"id": "p2", "schema": "Person", "names": ["John Roe"]},
@@ -280,6 +280,37 @@ def test_ai007_undirected_relations_match_either_way_round() -> None:
     )
     s = score_doc(_doc(), [(0, TEXT, answer)])
     assert (s.relations["Family"].tp, s.relations["Family"].fp, s.relations["Family"].fn) == (1, 0, 0)
+
+
+def test_ai007_recall_is_counted_under_the_expected_schema() -> None:
+    """A company proposed as an Organization is Organization's precision hit and Company's recall hit."""
+    answer = Extraction(
+        entities=[_ent("e1", "Organization", [("name", "Acme Widgets Ltd", "Acme Widgets Ltd")])]
+    )
+    t = totals([score_doc(_doc(), [(0, TEXT, answer)])])
+    assert t.metrics["entity.Organization.precision"] == 1.0
+    assert t.metrics["entity.Company.recall"] == 1.0
+    assert "entity.Organization.recall" not in t.metrics
+    assert "entity.Company.precision" not in t.metrics
+
+
+def test_ai007_sources_are_what_ai_extract_sends(docs: list[Document]) -> None:
+    by_name = {d.name: d.source for d in docs}
+    assert by_name["01_news_port_contract.txt"] == "a text document"
+    assert by_name["18_ocr_business_card.txt"] == "text read from an image (OCR)"
+    assert by_name["16_transcript_podcast.vtt"] == "a transcript of speech in a video or audio file"
+    assert by_name["12_page_company_about.html"] == (
+        "the visible text of a captured web page from https://harrowgate-precision.example/about"
+    )
+
+
+def test_ai007_a_stored_baseline_is_for_the_latest_prompt() -> None:
+    """A prompt bump has to come with a new baseline (08 §6)."""
+    stored = read_baseline(corpus.CORPUS_DIR.parent / "baseline.json")
+    if stored is None:
+        pytest.skip("no baseline stored yet")
+    assert stored[1]["prompt"] == prompts.load("extract_entities").id
+    assert stored[1]["corpus"] == corpus.fingerprint()
 
 
 def test_ai007_totals_leave_out_what_nothing_was_measured_on() -> None:
@@ -409,6 +440,30 @@ def test_ai007_cli_stores_and_compares_a_baseline(
     empty = runner.invoke(app, ["ai-eval", "--interval", "0", "--corpus", str(work)])
     assert empty.exit_code == 1
     assert "FAIL entity.recall dropped" in empty.output
+
+    # Storing that broken run would lower the bar: refused unless asked for.
+    refused = runner.invoke(app, ["ai-eval", "--interval", "0", "--corpus", str(work), "--update-baseline"])
+    assert refused.exit_code == 1
+    assert "not stored as the baseline" in refused.output
+    assert read_baseline(tmp_path / "baseline.json") == stored
+    forced = runner.invoke(
+        app, ["ai-eval", "--interval", "0", "--corpus", str(work), "--update-baseline", "--accept-regression"]
+    )
+    assert "stored as the baseline" in forced.output
+    lowered = read_baseline(tmp_path / "baseline.json")
+    assert lowered is not None and lowered[0].metrics["entity.recall"] == 0.0
+
+    # The corpus changed: the old baseline isn't compared, and the run fails until a new one is stored.
+    (work / "26_generic_no_entities.txt").write_text("Nothing to see here.\n")
+    other = runner.invoke(app, ["ai-eval", "--interval", "0", "--corpus", str(work)])
+    assert other.exit_code == 1
+    assert "baseline is for a different corpus" in other.output
+    assert "dropped" not in other.output
+
+    (tmp_path / "baseline.json").write_text("{not json")
+    corrupt = runner.invoke(app, ["ai-eval", "--interval", "0", "--corpus", str(work)])
+    assert corrupt.exit_code == 2
+    assert "FAIL baseline" in corrupt.output
 
     unknown = runner.invoke(app, ["ai-eval", "--interval", "0", "--corpus", str(work), "--doc", "nope.txt"])
     assert unknown.exit_code == 2

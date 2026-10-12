@@ -2,11 +2,13 @@
 
 One line per document:
 
-    {"doc": "03_news_fraud_trial.txt", "source": "a news article",
+    {"doc": "03_news_fraud_trial.txt",
      "entities": [{"id": "p1", "schema": "Person", "names": ["Pieter Van Aelst"]}, ...],
      "relations": [{"schema": "Family", "from": "p1", "to": "p2"}, ...]}
 
-- `source` fills the prompt's `{{source}}`, as `ai_extract` describes evidence.
+- `origin`, `source_url` and `original_name` are what the evidence item would carry (default: an
+  upload with neither); with the file's type they give the prompt's `{{source}}` through
+  `ai_extract`'s own `describe_source`, so the eval sends what production sends.
 - An entity's `schema` is one schema or a list of acceptable ones (a company named only by its name
   can fairly be a Company or an Organization); the first is the one recall is counted under.
   `names` are the identifying values the document gives for it (a name as written, a username, a
@@ -22,13 +24,15 @@ One line per document:
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-from heimdall.adapters.ai_extract.parse import SCHEMATA
+from heimdall.adapters.ai_extract.parse import SCHEMATA, describe_source
 from heimdall.evidence.text import searchable_text
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "tests" / "ai_eval" / "corpus"
@@ -87,7 +91,9 @@ class ExpectedDoc(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     doc: str
-    source: str
+    origin: Literal["upload", "capture", "download", "api", "derived"] = "upload"
+    source_url: str | None = None
+    original_name: str | None = None
     entities: list[ExpectedEntity] = Field(default_factory=list[ExpectedEntity])
     relations: list[ExpectedRelation] = Field(default_factory=list[ExpectedRelation])
 
@@ -100,6 +106,25 @@ class Document:
     @property
     def name(self) -> str:
         return self.expected.doc
+
+    @property
+    def source(self) -> str:
+        """The prompt's `{{source}}`, exactly as `ai_extract` would describe this evidence."""
+        e = self.expected
+        mime = MIMES[Path(e.doc).suffix]
+        return describe_source(mime, e.origin, e.source_url, e.original_name)
+
+
+def fingerprint(directory: Path = CORPUS_DIR) -> str:
+    """SHA-256 over expected.jsonl and every document it lists, so a baseline is only compared with
+    runs on the same corpus."""
+    expected = (directory / EXPECTED).read_bytes()
+    h = hashlib.sha256(expected)
+    for line in expected.decode("utf-8").splitlines():
+        if line.strip():
+            name = json.loads(line)["doc"]
+            h.update(b"\0" + name.encode() + b"\0" + (directory / name).read_bytes())
+    return h.hexdigest()
 
 
 def fold(value: str) -> str:
