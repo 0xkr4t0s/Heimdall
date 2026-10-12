@@ -22,6 +22,12 @@ class LlmProvider(Protocol):
         """True when prompts leave the operator's hardware."""
         ...
 
+    @property
+    def input_chars(self) -> int | None:
+        """Roughly how many characters of prompt the model takes, or None when that is far beyond
+        anything a task sends (the hosted model)."""
+        ...
+
     async def complete(self, prompt: RenderedPrompt, *, max_tokens: int | None = None) -> Completion: ...
 
     async def structured[T: BaseModel](

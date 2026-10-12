@@ -104,6 +104,11 @@ def _psl() -> PublicSuffixList:
     return PublicSuffixList()  # bundled list; no network
 
 
+@cache
+def _icann_psl() -> PublicSuffixList:
+    return PublicSuffixList(only_icann=True)
+
+
 def domain(value: str) -> str:
     """Lower-case, strip a trailing dot, IDNA-encode (the same encoding `canonical_url` uses, so a
     domain and the host of a URL on it agree)."""
@@ -123,6 +128,13 @@ def registrable_domain(value: str) -> str | None:
     `www.example.co.uk`. Private suffixes count, so `user.github.io` is its own registrable domain.
     `None` for a bare public suffix."""
     return _psl().privatesuffix(domain(value))
+
+
+def icann_registered_domain(value: str) -> str | None:
+    """The domain one label below its ICANN public suffix: what a registry has a record of, e.g.
+    `herokuapp.com` for `myapp.herokuapp.com` and `github.io` itself (private suffixes are
+    ignored, unlike `registrable_domain`). `None` for a bare ICANN suffix."""
+    return _icann_psl().privatesuffix(domain(value))
 
 
 # ---------- phone ----------

@@ -593,7 +593,32 @@ async def test_graph005_graph_view_filters_and_graph007_pivots(api: Api) -> None
     yandex = next(p for p in pivots if p["adapter"] == "revimg_yandex")
     assert yandex["input"] == {"image_sha256": sha} and yandex["noisy"] is False
     assert (await api.client.get(f"/api/entities/{person['id']}/pivots")).json() == []
+    domain = (
+        await api.post(
+            f"/api/cases/{cid}/entities", json={"schema": "HdDomain", "properties": {"name": ["example.com"]}}
+        )
+    ).json()
+    crtsh = [
+        p
+        for p in (await api.client.get(f"/api/entities/{domain['id']}/pivots")).json()
+        if p["adapter"] == "ti_crtsh"
+    ]
+    assert [(p["kind"], p["input"]) for p in crtsh] == [("HdDomain", {"domain": "example.com"})]  # TI-001
     assert (await api.client.get("/api/entities/nope/pivots")).status_code == 404
+    domain = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={"schema": "HdDomain", "properties": {"name": ["www.example.com"]}},
+        )
+    ).json()
+    domain_pivots = (await api.client.get(f"/api/entities/{domain['id']}/pivots")).json()
+    assert {(p["adapter"], p["kind"]) for p in domain_pivots} >= {
+        ("ti_dns", "HdDomain"),
+        ("ti_rdap", "HdDomain"),
+    }
+    assert all(
+        p["input"] == {"domain": "www.example.com"} for p in domain_pivots if p["adapter"].startswith("ti_")
+    )
 
     # One click: the pivot's input is a job input as it stands.
     job = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["media_ocr"], "input": yandex["input"]})
@@ -666,3 +691,36 @@ async def test_graph003_graph004_merge_suggestions_merge_split_undo(api: Api) ->
     assert "alias" not in after["properties"]
     bad_split = await api.post(f"/api/entities/{jane['id']}/split", json={"statement_ids": [alias]})
     assert bad_split.status_code == 422
+
+
+async def test_graph006_cross_case_matches_over_api(api: Api) -> None:
+    api = await signed_in(api)
+    cids = []
+    for title in ("Harbour fire", "Grain fraud"):
+        cids.append((await api.post("/api/cases", json={"title": title})).json()["id"])
+    ids = []
+    for cid in cids:
+        made = await api.post(
+            f"/api/cases/{cid}/entities",
+            json={"schema": "Vessel", "properties": {"name": ["Grain Runner"], "imoNumber": ["9074729"]}},
+        )
+        ids.append(made.json()["id"])
+
+    listed = (await api.client.get(f"/api/cases/{cids[0]}/cross-case-matches")).json()["items"]
+    assert listed == [
+        {
+            "entity": {"id": ids[0], "schema": "Vessel", "caption": "Grain Runner"},
+            "matches": [
+                {
+                    "entity": {"id": ids[1], "schema": "Vessel", "caption": "Grain Runner"},
+                    "case_id": cids[1],
+                    "case_title": "Grain fraud",
+                    "reason": "same strong identifier",
+                }
+            ],
+        }
+    ]
+    links = (await api.client.get(f"/api/entities/{ids[1]}/cross-case-matches")).json()["items"]
+    assert [(m["entity"]["id"], m["case_id"]) for m in links] == [(ids[0], cids[0])]
+    assert (await api.client.get("/api/cases/nope/cross-case-matches")).status_code == 404
+    assert (await api.client.get("/api/entities/nope/cross-case-matches")).status_code == 404

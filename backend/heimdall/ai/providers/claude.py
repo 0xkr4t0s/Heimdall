@@ -38,6 +38,7 @@ Effort = Literal["low", "medium", "high", "xhigh", "max"]
 class ClaudeProvider:
     name: Literal["anthropic"] = "anthropic"
     hosted = True
+    input_chars: int | None = None  # a long context; no case file comes near it
 
     def __init__(
         self,

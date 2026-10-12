@@ -1,5 +1,5 @@
 """AI: provider status for Settings (AI-006; never a key's value, NFR-008), entity extraction and
-the proposals queue (AI-001, AI-002)."""
+the proposals queue (AI-001, AI-002), case summaries and next-step suggestions (AI-003, AI-004)."""
 
 from __future__ import annotations
 
@@ -8,18 +8,27 @@ from typing import Any
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from heimdall.adapters.ai_suggest.adapter import PivotSuggestions, Suggestion
+from heimdall.adapters.ai_summary.adapter import CaseSummary
+from heimdall.adapters.case_kit import CaseInput
 from heimdall.ai.policy import DEFAULT_POLICY, LLM_POLICIES
 from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
 from heimdall.api.routes.graph import EntityDetail, entity_detail
 from heimdall.api.routes.jobs import JobAccepted
+from heimdall.api.state import AppState
 from heimdall.cases.models import Case, Note
 from heimdall.evidence import service as evidence
 from heimdall.evidence.models import EvidenceItem
 from heimdall.graph import proposals
 from heimdall.graph.service import GraphError
 from heimdall.jobs import service as jobs
+from heimdall.jobs.adapter_state import adapter_state
+from heimdall.jobs.findings import covers
+from heimdall.jobs.models import AdapterRun, Job, RunResult
 from heimdall.jobs.service import JobRequestError
 
 router = APIRouter(tags=["ai"], dependencies=[RequireOperator])
@@ -241,3 +250,180 @@ async def reject_proposal(proposal_id: str, s: DbSession) -> RejectOut:
         return RejectOut(rejected=await proposals.reject(s, proposal_id))
     except GraphError as exc:
         raise Problem(exc.status, exc.detail) from exc
+
+
+# ---- case summary and next-step suggestions (AI-003, AI-004) ----
+
+SUMMARY_ADAPTER = "ai_summary"
+SUGGEST_ADAPTER = "ai_suggest"
+
+
+async def _start_case_job(
+    state: AppState, case_id: str, adapter: str, recipe: str, body: CaseInput
+) -> JobAccepted:
+    async with state.db.session() as s:
+        case = await s.get(Case, case_id)
+        if case is None:
+            raise Problem(404, "case not found")
+        if case.llm_policy not in ("hosted", "local_only"):
+            raise Problem(409, "AI is turned off for this case; change its LLM policy first")
+    try:
+        job = await jobs.create_job(
+            state.db,
+            state.redis,
+            state.enqueuer,
+            state.registry,
+            case_id=case_id,
+            adapters=[adapter],
+            input=body.model_dump(),
+            recipe=recipe,
+        )
+    except JobRequestError as exc:
+        raise Problem(exc.status, exc.detail, errors=exc.errors) from exc
+    return JobAccepted(job_id=job.id)
+
+
+class Generated(BaseModel):
+    job_id: str
+    run_id: str
+    created_at: datetime
+
+
+async def _latest(s: AsyncSession, case_id: str, adapter: str, kind: str) -> tuple[RunResult, str] | None:
+    row = (
+        await s.execute(
+            select(RunResult, AdapterRun.job_id)
+            .join(AdapterRun, AdapterRun.id == RunResult.run_id)
+            .join(Job, Job.id == AdapterRun.job_id)
+            .where(Job.case_id == case_id, AdapterRun.adapter == adapter, RunResult.kind == kind)
+            .order_by(RunResult.created_at.desc(), RunResult.id.desc())
+            .limit(1)
+        )
+    ).first()
+    return (row[0], row[1]) if row else None
+
+
+async def _pending(s: AsyncSession, case_id: str, adapter: str) -> str | None:
+    return await s.scalar(
+        select(Job.id)
+        .join(AdapterRun, AdapterRun.job_id == Job.id)
+        .where(
+            Job.case_id == case_id,
+            AdapterRun.adapter == adapter,
+            AdapterRun.status.in_(("queued", "running")),
+        )
+        .order_by(Job.created_at.desc())
+        .limit(1)
+    )
+
+
+class GeneratedSummary(Generated, CaseSummary):
+    pass
+
+
+class LatestSummary(BaseModel):
+    latest: GeneratedSummary | None = Field(description="The newest summary of the case, if any")
+    pending_job_id: str | None = Field(description="A summary job still queued or running")
+
+
+@router.post("/cases/{case_id}/ai/summary", response_model=JobAccepted, status_code=202)
+async def summarise_case(case_id: str, state: State, body: CaseInput | None = None) -> JobAccepted:
+    """Summarise the case's current findings → job (one `ai_summary` run, recipe `case_summary`).
+    Every point cites the statements and notes behind it (AI-002). 409 when the case's
+    `llm_policy` is `disabled`."""
+    return await _start_case_job(state, case_id, SUMMARY_ADAPTER, "case_summary", body or CaseInput())
+
+
+@router.get("/cases/{case_id}/ai/summary", response_model=LatestSummary)
+async def latest_summary(case_id: str, s: DbSession) -> LatestSummary:
+    """The newest case summary, and a summary job still running, if any."""
+    if await s.get(Case, case_id) is None:
+        raise Problem(404, "case not found")
+    found = await _latest(s, case_id, SUMMARY_ADAPTER, "CaseSummary")
+    latest = (
+        GeneratedSummary.model_validate(
+            {
+                **found[0].payload,
+                "job_id": found[1],
+                "run_id": found[0].run_id,
+                "created_at": found[0].created_at,
+            }
+        )
+        if found
+        else None
+    )
+    return LatestSummary(latest=latest, pending_job_id=await _pending(s, case_id, SUMMARY_ADAPTER))
+
+
+class NextStepOut(Suggestion):
+    enabled: bool = Field(description="The adapter is on now")
+    off_reason: str | None
+    started_job_id: str | None = Field(description="A job started with this input since the suggestion")
+    started_status: str | None
+
+
+class GeneratedSuggestions(Generated, PivotSuggestions):
+    suggestions: list[NextStepOut]  # pyright: ignore[reportIncompatibleVariableOverride]
+
+
+class LatestSuggestions(BaseModel):
+    latest: GeneratedSuggestions | None = Field(description="The newest suggestions for the case, if any")
+    pending_job_id: str | None = Field(description="A suggestions job still queued or running")
+
+
+@router.post("/cases/{case_id}/ai/suggestions", response_model=JobAccepted, status_code=202)
+async def suggest_next_steps(case_id: str, state: State, body: CaseInput | None = None) -> JobAccepted:
+    """Suggest the next adapter runs → job (one `ai_suggest` run, recipe `pivot_suggestions`). The
+    model chooses among the case's pivots that haven't run yet. 409 when the case's `llm_policy` is
+    `disabled`."""
+    return await _start_case_job(state, case_id, SUGGEST_ADAPTER, "pivot_suggestions", body or CaseInput())
+
+
+@router.get("/cases/{case_id}/ai/suggestions", response_model=LatestSuggestions)
+async def latest_suggestions(case_id: str, s: DbSession, state: State) -> LatestSuggestions:
+    """The newest suggestions, each with whether its adapter is on now and the job started from it
+    since, if any; and a suggestions job still running."""
+    if await s.get(Case, case_id) is None:
+        raise Problem(404, "case not found")
+    pending = await _pending(s, case_id, SUGGEST_ADAPTER)
+    found = await _latest(s, case_id, SUGGEST_ADAPTER, "PivotSuggestions")
+    if found is None:
+        return LatestSuggestions(latest=None, pending_job_id=pending)
+    result, job_id = found
+    made = PivotSuggestions.model_validate(result.payload)
+    runs = (
+        await s.execute(
+            select(AdapterRun.adapter, AdapterRun.input, AdapterRun.status, Job.id)
+            .join(Job, Job.id == AdapterRun.job_id)
+            .where(
+                Job.case_id == case_id,
+                Job.created_at >= result.created_at,
+                AdapterRun.adapter.in_({x.adapter for x in made.suggestions}),
+            )
+            .order_by(Job.created_at.desc())
+        )
+    ).all()
+    out: list[NextStepOut] = []
+    for sug in made.suggestions:
+        reg = state.registry.get(sug.adapter)
+        adapter_on = await adapter_state(s, reg) if reg is not None else None
+        started = next((r for r in runs if r.adapter == sug.adapter and covers(r.input, sug.input)), None)
+        out.append(
+            NextStepOut(
+                **sug.model_dump(),
+                enabled=bool(adapter_on and adapter_on.enabled),
+                off_reason=(adapter_on.reason if adapter_on else "no such adapter any more"),
+                started_job_id=started.id if started else None,
+                started_status=started.status if started else None,
+            )
+        )
+    latest = GeneratedSuggestions.model_validate(
+        {
+            **made.model_dump(),
+            "suggestions": out,
+            "job_id": job_id,
+            "run_id": result.run_id,
+            "created_at": result.created_at,
+        }
+    )
+    return LatestSuggestions(latest=latest, pending_job_id=pending)

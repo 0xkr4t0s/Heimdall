@@ -137,6 +137,51 @@ describe("merge suggestions (GRAPH-003)", () => {
   })
 })
 
+describe("cross-case matches (GRAPH-006)", () => {
+  it("flags entities also in other cases on the overview, linking both", async () => {
+    const OTHER = "01K6CASE000000000000000002"
+    server.use(
+      http.get(api(`/cases/${CASE}/cross-case-matches`), () =>
+        HttpResponse.json({
+          items: [
+            {
+              entity: ref("hd-jane", "Jane Doe"),
+              matches: [
+                {
+                  entity: ref("hd-jane-2", "J. Doe"),
+                  case_id: OTHER,
+                  case_title: "Harbour fire",
+                  reason: "same email",
+                },
+              ],
+            },
+          ],
+          truncated: true,
+        })
+      )
+    )
+    await renderApp(`/cases/${CASE}`)
+    const notice = await screen.findByRole("alert", {
+      name: "1 entity is also in another case",
+    })
+    expect(
+      within(notice).getByRole("link", { name: "Jane Doe" })
+    ).toHaveAttribute("href", `/cases/${CASE}/graph?root=hd-jane`)
+    expect(
+      within(notice).getByRole("link", { name: "Harbour fire" })
+    ).toHaveAttribute("href", `/cases/${OTHER}/graph?root=hd-jane-2`)
+    expect(
+      within(notice).getByText("Only the first matches are listed.")
+    ).toBeInTheDocument()
+  })
+
+  it("shows no notice when nothing matches", async () => {
+    await renderApp(`/cases/${CASE}`)
+    await screen.findByRole("heading", { name: "Recent jobs" })
+    expect(screen.queryByText(/also in/)).not.toBeInTheDocument()
+  })
+})
+
 describe("merge, split and undo (GRAPH-004)", () => {
   it("undoes a merge from the history", async () => {
     const merge: MergeOut = {
