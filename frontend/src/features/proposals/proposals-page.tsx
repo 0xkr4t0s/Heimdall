@@ -135,6 +135,9 @@ function ProposalCard({
     onError: (e) => toast.error(errorMessage(e)),
   })
   const pending = accept.isPending || reject.isPending
+  const blankEdit = Object.entries(edits).some(
+    ([id, value]) => chosen.has(Number(id)) && !value.trim()
+  )
   const toggle = (id: number) =>
     setChosen((prev) => {
       const next = new Set(prev)
@@ -205,7 +208,7 @@ function ProposalCard({
       <footer className="flex flex-wrap items-center gap-2 border-t pt-4">
         <Button
           size="sm"
-          disabled={pending || chosen.size === 0}
+          disabled={pending || chosen.size === 0 || blankEdit}
           onClick={() => {
             const ids = [...chosen]
             const changed = Object.fromEntries(
@@ -230,6 +233,7 @@ function ProposalCard({
           Reject
         </Button>
         <span className="text-[12.5px] text-muted-foreground">
+          {blankEdit ? "An edited value can't be empty. " : null}
           Unticked lines are rejected. An edited value is saved as yours, citing
           the same evidence.
         </span>

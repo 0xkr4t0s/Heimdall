@@ -6,7 +6,8 @@ Accepting takes all of them or a chosen subset; the rest are rejected. An edited
 operator's statement, not the model's: the AI statement is rejected and the operator's value is
 stated with the same evidence. Accepting a relationship (an entity-typed value) also accepts the
 proposals of the entities it points to from the same run that nothing has made live yet, so an
-accepted edge never ends at an entity the graph doesn't show. Every decision is audited (05 §3).
+accepted edge never ends at an entity the graph doesn't show; a link to an entity that is neither
+live nor brought along (its proposal was rejected) is refused with 409. Every decision is audited (05 §3).
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.audit.service import append as audit
@@ -77,22 +78,34 @@ async def _previews(session: AsyncSession, entity_ids: set[str]) -> dict[str, st
 async def list_proposals(
     session: AsyncSession, case_id: str, *, limit: int = MAX_PROPOSALS
 ) -> list[Proposal]:
-    """Open proposals of a case, newest first."""
+    """Open proposals of a case, newest first. The newest `limit` groups are chosen in SQL, so
+    only their statements are loaded."""
+    newest = func.max(Statement.first_seen).label("newest")
+    picked = (
+        await session.execute(
+            select(Statement.run_id, Statement.entity_id, newest)
+            .where(Statement.case_id == case_id, _open(), Statement.run_id.is_not(None))
+            .group_by(Statement.run_id, Statement.entity_id)
+            .order_by(newest.desc(), Statement.entity_id)
+            .limit(limit)
+        )
+    ).all()
+    groups: dict[tuple[str, str], list[Statement]] = {(r, e): [] for r, e, _ in picked if r is not None}
+    if not groups:
+        return []
     statements = (
         await session.scalars(
             select(Statement)
-            .where(Statement.case_id == case_id, _open())
-            .order_by(Statement.first_seen.desc(), Statement.id)
+            .where(
+                Statement.case_id == case_id,
+                _open(),
+                tuple_(Statement.run_id, Statement.entity_id).in_(list(groups)),
+            )
+            .order_by(Statement.id)
         )
     ).all()
-    groups: dict[tuple[str, str], list[Statement]] = {}
     for st in statements:
-        if st.run_id is None:
-            continue
-        key = (st.run_id, st.entity_id)
-        if key not in groups and len(groups) >= limit:
-            continue
-        groups.setdefault(key, []).append(st)
+        groups[(str(st.run_id), st.entity_id)].append(st)
     ids = {eid for _, eid in groups} | {
         st.value for sts in groups.values() for st in sts if st.prop_type == "entity"
     }
@@ -170,6 +183,10 @@ async def accept(
         raise GraphError(f"edits for statements not chosen: {', '.join(map(str, stray))}", status=422)
     if linked := [i for i in edits if by_id[i].prop_type == "entity"]:
         raise GraphError(f"links can't be edited, only accepted or left out: {linked}", status=422)
+    if blank := [i for i, v in edits.items() if not v.strip()]:
+        raise GraphError(
+            f"an edited value can't be empty; untick the line to leave it out: {blank}", status=422
+        )
     edits = {i: v.strip() for i, v in edits.items() if v.strip() != by_id[i].value}
 
     accepted = [i for i in chosen if i not in edits]
@@ -202,7 +219,14 @@ async def accept(
             continue
         linked_group = await _group(session, run_id, target)
         if not linked_group:
-            continue
+            # Rejected, or never proposed by this run: the edge would end at an entity the graph
+            # doesn't show. Nothing is written (the request's transaction rolls back).
+            name = (await _previews(session, {target})).get(target) or target
+            raise GraphError(
+                f"this links to {name}, which isn't in the graph and has no open proposal from this "
+                "extraction; untick the link to accept the rest",
+                status=409,
+            )
         await _set_status(session, [st.id for st in linked_group], "accepted")
         await refresh_entity(session, target)
         also.append(target)

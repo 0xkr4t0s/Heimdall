@@ -72,6 +72,10 @@ def statement_key(entity_id: str, value: CleanValue, source: Source) -> str:
         source.adapter or "",
         source.evidence_sha256 or "",
     ]
+    if source.origin == "ai":
+        # Each extraction run's proposals are its own rows (ADR-0022): a rerun, perhaps with a new
+        # prompt or model, never inherits an earlier run's status, group or provenance.
+        parts.append(source.run_id or "")
     return hashlib.sha1(canonical_json(parts).encode(), usedforsecurity=False).hexdigest()
 
 
@@ -103,6 +107,32 @@ async def _check_evidence(session: AsyncSession, case_id: str, sha256: str | Non
     )
     if found is None:
         raise GraphError(f"no such evidence in this case: {sha256}", status=422)
+
+
+async def _not_yet_live(
+    session: AsyncSession,
+    entity_id: str,
+    values: list[CleanValue],
+    on_invalid: Callable[[str], None] | None,
+) -> list[CleanValue]:
+    """AI proposals leave out values the entity already holds live (from any source): there is
+    nothing to decide about them. Reported through `on_invalid` when given."""
+    rows = await session.execute(
+        select(Statement.prop, Statement.value).where(
+            Statement.entity_id == entity_id,
+            live_statement(),
+            Statement.prop.in_({v.prop for v in values}),
+        )
+    )
+    live = {(prop, value) for prop, value in rows.all()}
+    kept: list[CleanValue] = []
+    for v in values:
+        if (v.prop, v.value) in live:
+            if on_invalid is not None:
+                on_invalid(f"{v.prop}: {v.value[:80]!r} is already in the graph")
+            continue
+        kept.append(v)
+    return kept
 
 
 async def write_entity(
@@ -148,6 +178,10 @@ async def write_entity(
         raise GraphError(str(exc), status=422) from exc
     if not values:
         raise GraphError("no property values to state", status=422)
+    if source.origin == "ai":
+        values = await _not_yet_live(session, entity_id, values, on_invalid)
+        if not values:
+            raise GraphError("everything stated is already in the graph", status=409)
     await _check_refs(session, case_id, values)
     await _check_evidence(session, case_id, source.evidence_sha256)
 

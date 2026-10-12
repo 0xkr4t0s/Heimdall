@@ -136,6 +136,8 @@ describe("AI proposals (AI-001, AI-002)", () => {
     await user.click(screen.getByRole("button", { name: "Edit name" }))
     const input = screen.getByLabelText("New value for name")
     await user.clear(input)
+    expect(screen.getByRole("button", { name: "Accept 1 of 2" })).toBeDisabled()
+    expect(screen.getByText(/edited value can't be empty/)).toBeInTheDocument()
     await user.type(input, "Jana Kovács")
     await user.click(screen.getByRole("button", { name: "Accept 1 of 2" }))
     await waitFor(() =>

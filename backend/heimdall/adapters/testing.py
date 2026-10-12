@@ -29,6 +29,7 @@ from heimdall.core.errors import ParseError
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.graph.identity import entity_id as graph_entity_id
+from heimdall.graph.normalize import NormalizationError
 from heimdall.graph.props import clean_props
 
 
@@ -232,7 +233,12 @@ class FakeContext:
             and evidence.sha256 not in self.evidence_items
         ):
             raise AssertionError(f"emit_entity cites {evidence.sha256}, which is not evidence of this run")
-        entity_id = graph_entity_id(self.case_id, schema, props)
+        try:
+            entity_id = graph_entity_id(self.case_id, schema, props)
+        except NormalizationError as exc:
+            if on_invalid is None:
+                raise
+            raise ParseError(f"emit_entity({schema}): {exc}") from exc  # as the real store reports it
         entity = self.entities.setdefault(entity_id, EmittedEntity(entity_id, schema))
         for value in values:
             if value.value not in entity.props.setdefault(value.prop, []):

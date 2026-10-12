@@ -34,6 +34,13 @@ SCHEMATA: dict[str, frozenset[str]] = {
 MAX_QUOTE = 1000
 MAX_VALUE = 2000
 
+# AI-002: a value must appear in the passage it cites. Properties the prompt asks to normalise
+# (ISO dates, countries) can't be matched letter for letter: a date needs its year in the passage,
+# and the countries and gender (which FtM turns into codes anyway) aren't matched.
+DATE_PROPS = frozenset({"birthDate", "incorporationDate", "startDate", "endDate"})
+UNMATCHED_PROPS = frozenset({"country", "nationality", "jurisdiction", "flag", "gender"})
+PHONE_PROPS = frozenset({"phone"})
+
 
 # ---- the model's output (structured output, ADR-0010) ----
 
@@ -128,6 +135,24 @@ class Plan:
     dropped: list[str]  # why each left-out value or entity was left out, for the run log
 
 
+def _fold(value: str) -> str:
+    return " ".join(value.split()).casefold()
+
+
+def supports(prop: str, value: str, passage: str) -> bool:
+    """Whether the cited passage states `value` (AI-002): the value, case-folded with whitespace
+    collapsed, is in it; a phone's digits are; a date's year is. Countries and gender aren't checked."""
+    if prop in UNMATCHED_PROPS:
+        return True
+    if prop in DATE_PROPS:
+        year = re.match(r"\d{4}", value.strip())
+        return year is not None and year[0] in passage
+    if prop in PHONE_PROPS:
+        digits = re.sub(r"\D", "", value)
+        return len(digits) >= 5 and digits[-7:] in re.sub(r"\D", "", passage)
+    return _fold(value) in _fold(passage)
+
+
 def _cite(text: str, offset: int, quote: str) -> Citation | None:
     if len(quote) > MAX_QUOTE:
         return None
@@ -140,7 +165,8 @@ def _cite(text: str, offset: int, quote: str) -> Citation | None:
 def plan(extractions: list[tuple[int, str, Extraction]]) -> Plan:
     """Turn each chunk's extraction, as (offset, chunk text, extraction), into entities to emit.
 
-    Values whose quote isn't in the chunk are dropped (AI-002: every statement cites the text), as
+    Values whose quote isn't in the chunk, or whose quote doesn't state them, are dropped (AI-002:
+    every statement cites the text that says it), as
     are schemata and links the prompt doesn't offer, links to refs the model never defined, and
     entities left with nothing to state. Refs are scoped to their chunk."""
     dropped: list[str] = []
@@ -166,6 +192,9 @@ def plan(extractions: list[tuple[int, str, Extraction]]) -> Plan:
                 cite = _cite(text, offset, v.quote)
                 if cite is None:
                     dropped.append(f"{ent.ref}.{v.prop}: quote not found in the text")
+                    continue
+                if not supports(v.prop, value, cite.quote):
+                    dropped.append(f"{ent.ref}.{v.prop}: {value[:80]!r} is not in its quote")
                     continue
                 if value not in item.props.setdefault(v.prop, []):
                     item.props[v.prop].append(value)

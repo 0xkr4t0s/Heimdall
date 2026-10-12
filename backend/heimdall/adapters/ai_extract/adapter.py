@@ -101,11 +101,22 @@ class AiExtract(Adapter):
         for p in planned.entities:
             props: dict[str, Any] = {k: v for k, v in p.props.items() if v}
             citations: dict[str, dict[str, Citation]] = {k: dict(v) for k, v in p.citations.items()}
-            for prop, targets in p.links.items():
-                if targets:
-                    props[prop] = [ids[t] for t in targets]
-                    citations[prop] = {ids[t]: c for t, c in p.link_citations[prop].items()}
             label = p.ref.split(":", 1)[1]
+            for prop, targets in p.links.items():
+                # A target whose own emit failed has no ID: its links go too.
+                kept = [t for t in targets if t in ids]
+                dropped.extend(
+                    f"{label}.{prop}: link to {t.split(':', 1)[1]}, which was not proposed"
+                    for t in targets
+                    if t not in ids
+                )
+                if kept:
+                    props[prop] = [ids[t] for t in kept]
+                    citations[prop] = {ids[t]: p.link_citations[prop][t] for t in kept}
+            if not props:
+                dropped.append(f"{label}: nothing left to state")
+                continue
+            skipped = len(dropped)
             try:
                 entity_id = await ctx.emit_entity(
                     p.schema,
@@ -120,7 +131,8 @@ class AiExtract(Adapter):
                 continue
             ids[p.ref] = entity_id
             hint = next((p.props[k][0] for k in _NAME_PROPS if p.props.get(k)), p.schema)
-            values = sum(len(v) for v in props.values())
+            # on_invalid also reports values the graph already holds, which aren't proposed again.
+            values = sum(len(v) for v in props.values()) - (len(dropped) - skipped)
             items.append(
                 ExtractedItem(entity_id=entity_id, entity_schema=p.schema, caption_hint=hint, values=values)
             )

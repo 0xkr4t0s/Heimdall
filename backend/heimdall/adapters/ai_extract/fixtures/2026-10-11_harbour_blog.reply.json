@@ -18,7 +18,8 @@
       {"prop": "name", "value": "Jana Kovacs", "quote": "Northwind's director, Jana Kovacs"},
       {"prop": "email", "value": "jana.kovacs@northwind-shipping.example", "quote": "jana.kovacs@northwind-shipping.example"},
       {"prop": "birthDate", "value": "1980-04-02", "quote": "Jana Kovacs, born 2 April 1980"},
-      {"prop": "phone", "value": "Malta", "quote": "registered in Malta"}
+      {"prop": "phone", "value": "+356 2122 3344", "quote": "registered in Malta"},
+      {"prop": "email", "value": "northwind-shipping.example", "quote": "The company website, northwind-shipping.example"}
     ], "links": []},
     {"ref": "e5", "type": "Directorship", "properties": [
       {"prop": "role", "value": "director", "quote": "Northwind's director, Jana Kovacs"}

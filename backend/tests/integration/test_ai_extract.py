@@ -20,11 +20,16 @@ from heimdall.api.app import create_app
 from heimdall.api.state import AppState
 from heimdall.audit.models import AuditLog
 from heimdall.auth.service import create_operator
+from heimdall.cases.models import Case
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
+from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.evidence.models import EvidenceItem
+from heimdall.evidence.service import Provenance, capture_bytes
 from heimdall.graph.models import Statement
-from heimdall.jobs.runner import Deps
+from heimdall.jobs.models import AdapterRun, Job, RunResult
+from heimdall.jobs.runner import Deps, execute_run
+from heimdall.jobs.service import create_job
 from tests.integration.helpers import InlineEnqueuer, make_case
 from tests.integration.test_api import PASSWORD, Api
 from tests.integration.test_jobs import wait_for
@@ -233,3 +238,163 @@ async def test_ai006_extraction_follows_the_case_policy(api: Api, db: Database, 
 
     r = await api.post(f"/api/cases/{case_id}/ai/extract", json={"evidence_sha256": sha, "note_id": "x"})
     assert r.status_code == 422
+
+
+async def test_ai001_a_link_to_a_rejected_entity_is_refused(
+    api: Api, db: Database, model: FakeProvider
+) -> None:
+    case_id = await make_case(db)
+    sha = await upload_page(api, case_id)
+    model.replies.append(REPLY)
+    await extract(api, case_id, evidence_sha256=sha)
+    proposals = by_schema((await api.client.get(f"/api/cases/{case_id}/ai/proposals")).json()["items"])
+    assert (await api.post(f"/api/ai/proposals/{proposals['Person']['id']}/reject")).status_code == 200
+    r = await api.post(f"/api/ai/proposals/{proposals['Directorship']['id']}/accept", json={})
+    assert r.status_code == 409 and "isn't in the graph" in r.json()["detail"]
+    # Nothing was written: the directorship is still open, and no edge exists.
+    left = by_schema((await api.client.get(f"/api/cases/{case_id}/ai/proposals")).json()["items"])
+    assert "Directorship" in left
+    # An edit that clears the value is refused up front.
+    company = left["Company"]
+    name = next(st["id"] for st in company["statements"] if st["prop"] == "name")
+    r = await api.post(f"/api/ai/proposals/{company['id']}/accept", json={"edits": {str(name): "  "}})
+    assert r.status_code == 422 and "can't be empty" in r.json()["detail"]
+
+    # Unticking the link to the rejected person accepts the rest.
+    ds = left["Directorship"]
+    keep = [st["id"] for st in ds["statements"] if st["prop"] != "director"]
+    r = await api.post(f"/api/ai/proposals/{ds['id']}/accept", json={"statement_ids": keep})
+    assert r.status_code == 200, r.text
+    assert "director" not in r.json()["properties"]
+
+
+async def test_ai002_a_second_extraction_has_its_own_proposals_and_provenance(
+    api: Api, db: Database, model: FakeProvider
+) -> None:
+    case_id = await make_case(db)
+    sha = await upload_page(api, case_id)
+    model.replies.append(REPLY)
+    await extract(api, case_id, evidence_sha256=sha)
+    first = by_schema((await api.client.get(f"/api/cases/{case_id}/ai/proposals")).json()["items"])
+    assert (await api.post(f"/api/ai/proposals/{first['Vessel']['id']}/accept", json={})).status_code == 200
+    assert (await api.post(f"/api/ai/proposals/{first['HdDomain']['id']}/reject")).status_code == 200
+
+    model.model = "claude-test-2"
+    model.replies.append(REPLY)
+    status, _ = await extract(api, case_id, evidence_sha256=sha)
+    assert status == "succeeded"
+    items = (await api.client.get(f"/api/cases/{case_id}/ai/proposals")).json()["items"]
+    second = [p for p in items if p["model"] == "claude-test-2"]
+    schemata = {p["entity_schema"] for p in second}
+    # The vessel is already in the graph: nothing to decide, so it isn't proposed again. The
+    # rejected domain is proposed again, under the new run, with the new model on it.
+    assert "Vessel" not in schemata and "HdDomain" in schemata
+    domain = next(p for p in second if p["entity_schema"] == "HdDomain")
+    assert domain["id"] != first["HdDomain"]["id"]
+    assert {st["ai_meta"]["model"] for st in domain["statements"]} == {"claude-test-2"}
+    # The first run's still-open proposals stay in their own groups.
+    assert {p["id"] for p in items if p["model"] == "claude-test"} == {
+        first[s]["id"] for s in ("Company", "Ownership", "Person", "Directorship", "UserAccount")
+    }
+    async with db.session() as s:
+        results = (
+            await s.scalars(
+                select(RunResult.payload)
+                .join(AdapterRun, AdapterRun.id == RunResult.run_id)
+                .join(Job, Job.id == AdapterRun.job_id)
+                .where(Job.case_id == case_id)
+                .order_by(RunResult.created_at)
+            )
+        ).all()
+    latest = results[-1]
+    assert "Vessel" not in {e["entity_schema"] for e in latest["entities"]}  # reports what was proposed
+    assert any("already in the graph" in d for d in latest["dropped"])
+
+
+class FlipsPolicy(FakeProvider):
+    """Answers, then the operator switches the case to `disabled` while the run goes on."""
+
+    db: Database | None = None
+    case_id: str = ""
+
+    async def structured(self, prompt: Any, schema: Any, *, max_tokens: int | None = None) -> Any:
+        out = await super().structured(prompt, schema, max_tokens=max_tokens)
+        assert self.db is not None
+        async with self.db.session() as s, s.begin():
+            case = await s.get(Case, self.case_id)
+            assert case is not None
+            case.llm_policy = "disabled"
+        return out
+
+
+async def test_ai006_a_policy_change_stops_a_running_extraction(
+    routes: None, settings: Settings, db: Database, redis: Any
+) -> None:
+    case_id = await make_case(db)
+    flips = FlipsPolicy(model="claude-test", replies=['{"entities": []}'] * 2)
+    flips.db, flips.case_id = db, case_id
+    store = FilesystemBlobStore(settings.evidence_dir)
+    enqueuer = InlineEnqueuer()
+    deps = Deps(
+        db, redis, store, Registry([ADAPTER], environ={}), settings, enqueuer,
+        providers=lambda: Providers(hosted=flips, local=None),
+    )  # fmt: skip
+    enqueuer.deps = deps
+    text = ("Ann Lee met Bob Stone at the harbour office. " * 600).encode()  # two chunks
+    async with db.session() as s, s.begin():
+        ref = await capture_bytes(
+            s, store, case_id=case_id, data=text,
+            provenance=Provenance(origin="upload", actor="operator", original_name="long.txt"),
+        )  # fmt: skip
+    job = await create_job(
+        db, redis, enqueuer, deps.registry, case_id=case_id, adapters=["ai_extract"],
+        input={"evidence_sha256": ref.sha256},
+    )  # fmt: skip
+    done = await wait_for(deps, job.id, {"succeeded", "failed", "partial"})
+    assert done.status == "failed"
+    assert len(flips.prompts) == 1  # the second chunk was never sent
+    run = done.runs[0]
+    assert run.error_class == "AiDisabled"
+    await enqueuer.drain()
+
+
+class Holds:
+    """An enqueuer that keeps runs queued, so the case can change before a worker takes them."""
+
+    def __init__(self) -> None:
+        self.runs: list[str] = []
+
+    async def enqueue(self, run_id: str, queue: str, attempt: int, defer_s: float = 0) -> None:
+        self.runs.append(run_id)
+
+
+async def test_ai006_disabling_after_the_job_is_queued_sends_nothing(
+    routes: None, settings: Settings, db: Database, redis: Any, model: FakeProvider
+) -> None:
+    case_id = await make_case(db)
+    store = FilesystemBlobStore(settings.evidence_dir)
+    holds = Holds()
+    deps = Deps(
+        db, redis, store, Registry([ADAPTER], environ={}), settings, holds,
+        providers=lambda: Providers(hosted=model, local=None),
+    )  # fmt: skip
+    async with db.session() as s, s.begin():
+        ref = await capture_bytes(
+            s, store, case_id=case_id, data=b"Ann Lee met Bob Stone.",
+            provenance=Provenance(origin="upload", actor="operator", original_name="t.txt"),
+        )  # fmt: skip
+    job = await create_job(
+        db, redis, holds, deps.registry, case_id=case_id, adapters=["ai_extract"],
+        input={"evidence_sha256": ref.sha256},
+    )  # fmt: skip
+    async with db.session() as s, s.begin():
+        case = await s.get(Case, case_id)
+        assert case is not None
+        case.llm_policy = "disabled"
+    (run_id,) = holds.runs
+    assert await execute_run(deps, run_id) == "failed"
+    assert model.prompts == []
+    async with db.session() as s:
+        run = await s.get(AdapterRun, run_id)
+    assert run is not None and run.error_class == "AiDisabled"
+    assert job.id

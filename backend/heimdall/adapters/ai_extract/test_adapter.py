@@ -6,11 +6,13 @@ Fixtures (made 2026-10-11, fictional):
   an AI at the end.
 - 2026-10-11_harbour_blog.reply.json: an answer in the shape of extract_entities.v1's output,
   written by hand. Most of it is right; it also holds a value whose quote isn't in the text, a
-  value its type can't hold, a link to a ref it never defines and a schema the prompt doesn't offer.
+  value paired with a real sentence that doesn't state it, a value its type can't hold, a link to a
+  ref it never defines and a schema the prompt doesn't offer.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -25,6 +27,7 @@ from heimdall.adapters.ai_extract.parse import (
     chunks,
     locate,
     plan,
+    supports,
 )
 from heimdall.adapters.testing import FakeContext, FakeLlm
 from heimdall.core.errors import InvalidInput
@@ -119,6 +122,22 @@ def test_plan_drops_unoffered_schemata_misplaced_links_and_breaks_cycles() -> No
     assert {p.ref for p in result.entities} == {"0:p"}
 
 
+def test_ai002_a_value_must_be_stated_by_its_quote() -> None:
+    assert supports("name", "Jana  KOVACS", "Northwind's director, Jana Kovacs")
+    assert not supports("email", "jana@evil.example", "Contact the harbour office for details.")
+    assert supports("phone", "+44 20 7946 0123", "call 020 7946 0123 after six")
+    assert not supports("phone", "+44 20 7946 0123", "call the office after six")
+    assert supports("birthDate", "1980-04-02", "born on 2 April 1980")
+    assert not supports("birthDate", "1979-04-02", "born on 2 April 1980")
+    assert supports("country", "mt", "registered in Malta")  # normalised: not matched
+
+    text = "Contact the harbour office for details."
+    made_up = _ent("p", "Person", [("email", "jana@evil.example", text)], [])
+    result = plan([(0, text, Extraction(entities=[made_up]))])
+    assert result.entities == []
+    assert "p.email: 'jana@evil.example' is not in its quote" in result.dropped
+
+
 # ---- the adapter ----
 
 
@@ -189,7 +208,13 @@ async def test_ai001_ai002_entities_with_citations_from_a_captured_page(
     assert len(result.entities) == 7
     assert {e.entity_schema: e.caption_hint for e in result.entities}["Vessel"] == "Morning Star"
     dropped = "\n".join(result.dropped)
-    for why in ("birthDate: quote not found", "Person.phone: not a valid phone", "link to e9", "'Weapon'"):
+    for why in (
+        "birthDate: quote not found",
+        "e4.phone: '+356 2122 3344' is not in its quote",  # a real sentence, but not this value
+        "Person.email: not a valid email",
+        "link to e9",
+        "'Weapon'",
+    ):
         assert why in dropped
     assert summary.message == "7 entities proposed for review"
 
@@ -220,3 +245,32 @@ async def test_evidence_without_text_is_refused(tmp_path: Path) -> None:
         await ADAPTER.run(ctx, ExtractInput(evidence_sha256=item.ref.sha256))
     with pytest.raises(InvalidInput, match="no evidence"):
         await ADAPTER.run(ctx, ExtractInput(evidence_sha256="0" * 64))
+
+
+async def test_a_link_to_an_entity_that_failed_to_emit_is_left_out(tmp_path: Path) -> None:
+    text = "Ann Lee runs the site at northwind shipping online."
+    path = tmp_path / "t.txt"
+    path.write_text(text)
+    reply = {
+        "entities": [
+            # FtM keeps the name, but it isn't a domain, so the store can't key it: the emit fails.
+            {"ref": "d", "type": "HdDomain", "links": [],
+             "properties": [{"prop": "name", "value": "northwind shipping", "quote": "northwind shipping"}]},
+            {"ref": "p", "type": "Person", "links": [],
+             "properties": [{"prop": "name", "value": "Ann Lee", "quote": "Ann Lee runs"}]},
+            {"ref": "l", "type": "UnknownLink", "properties": [],
+             "links": [{"prop": "subject", "ref": "p", "quote": "Ann Lee runs the site"},
+                       {"prop": "object", "ref": "d", "quote": "the site at northwind shipping"}]},
+        ]
+    }  # fmt: skip
+    ctx = FakeContext(ADAPTER, llm=FakeLlm(replies=[json.dumps(reply)]))
+    item = ctx.add_evidence(path, mime="text/plain")
+    summary = await ADAPTER.run(ctx, ExtractInput(evidence_sha256=item.ref.sha256))
+    (result,) = ctx.results
+    assert isinstance(result, ExtractionResult)
+    assert [e.entity_schema for e in result.entities] == ["Person", "UnknownLink"]
+    link = next(e for e in ctx.emits if e["schema"] == "UnknownLink")
+    assert set(link["props"]) == {"subject"}
+    assert any("d: emit_entity(HdDomain)" in d for d in result.dropped)
+    assert "l.object: link to d, which was not proposed" in result.dropped
+    assert summary.message == "2 entities proposed for review"
