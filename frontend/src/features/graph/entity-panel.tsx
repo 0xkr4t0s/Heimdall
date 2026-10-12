@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
 import { propLabel, schemaLabel } from "./model"
 
@@ -116,6 +117,7 @@ export function EntityPanel({
             captionOf={captionOf}
             onOpen={onOpen}
           />
+          <EntityCrossCaseLinks entityId={entityId} />
           <Pivots
             caseId={caseId}
             pivots={pivots.data}

@@ -653,6 +653,99 @@
         "title": "CasePatch",
         "type": "object"
       },
+      "CrossCaseEntity": {
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/EntityRef"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/CrossCaseLink"
+            },
+            "title": "Matches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entity",
+          "matches"
+        ],
+        "title": "CrossCaseEntity",
+        "type": "object"
+      },
+      "CrossCaseLink": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_title": {
+            "title": "Case Title",
+            "type": "string"
+          },
+          "entity": {
+            "$ref": "#/components/schemas/EntityRef",
+            "description": "The matching entity in the other case"
+          },
+          "reason": {
+            "description": "same strong identifier, or same email (people and organisations)",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity",
+          "case_id",
+          "case_title",
+          "reason"
+        ],
+        "title": "CrossCaseLink",
+        "type": "object"
+      },
+      "CrossCaseLinks": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CrossCaseLink"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "More matches than the answer holds",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ],
+        "title": "CrossCaseLinks",
+        "type": "object"
+      },
+      "CrossCaseList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CrossCaseEntity"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "More matches than the answer holds",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ],
+        "title": "CrossCaseList",
+        "type": "object"
+      },
       "EntityDetail": {
         "description": "A merged-away entity shows only its own statements and names its root in `merged_into`;\nthe root shows the statements of everything merged into it.",
         "properties": {
@@ -3951,6 +4044,49 @@
         ]
       }
     },
+    "/api/cases/{case_id}/cross-case-matches": {
+      "get": {
+        "description": "Entities of the case that are also in other cases (GRAPH-006), by caption, each with the\nmatching entities and their cases. Computed on each call.",
+        "operationId": "list_cross_case_matches",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrossCaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cross Case Matches",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/cases/{case_id}/entities": {
       "get": {
         "operationId": "list_entities",
@@ -4968,6 +5104,49 @@
           }
         },
         "summary": "Update Entity",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/cross-case-matches": {
+      "get": {
+        "description": "Entities of other cases that are the same thing as this one (or the entity it was merged\ninto), with their cases (GRAPH-006).",
+        "operationId": "list_entity_cross_case_matches",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrossCaseLinks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Entity Cross Case Matches",
         "tags": [
           "graph"
         ]

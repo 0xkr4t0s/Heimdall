@@ -691,3 +691,36 @@ async def test_graph003_graph004_merge_suggestions_merge_split_undo(api: Api) ->
     assert "alias" not in after["properties"]
     bad_split = await api.post(f"/api/entities/{jane['id']}/split", json={"statement_ids": [alias]})
     assert bad_split.status_code == 422
+
+
+async def test_graph006_cross_case_matches_over_api(api: Api) -> None:
+    api = await signed_in(api)
+    cids = []
+    for title in ("Harbour fire", "Grain fraud"):
+        cids.append((await api.post("/api/cases", json={"title": title})).json()["id"])
+    ids = []
+    for cid in cids:
+        made = await api.post(
+            f"/api/cases/{cid}/entities",
+            json={"schema": "Vessel", "properties": {"name": ["Grain Runner"], "imoNumber": ["9074729"]}},
+        )
+        ids.append(made.json()["id"])
+
+    listed = (await api.client.get(f"/api/cases/{cids[0]}/cross-case-matches")).json()["items"]
+    assert listed == [
+        {
+            "entity": {"id": ids[0], "schema": "Vessel", "caption": "Grain Runner"},
+            "matches": [
+                {
+                    "entity": {"id": ids[1], "schema": "Vessel", "caption": "Grain Runner"},
+                    "case_id": cids[1],
+                    "case_title": "Grain fraud",
+                    "reason": "same strong identifier",
+                }
+            ],
+        }
+    ]
+    links = (await api.client.get(f"/api/entities/{ids[1]}/cross-case-matches")).json()["items"]
+    assert [(m["entity"]["id"], m["case_id"]) for m in links] == [(ids[0], cids[0])]
+    assert (await api.client.get("/api/cases/nope/cross-case-matches")).status_code == 404
+    assert (await api.client.get("/api/entities/nope/cross-case-matches")).status_code == 404
