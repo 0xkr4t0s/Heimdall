@@ -91,12 +91,12 @@ root_package = "heimdall"
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
-name = "Layers: cli > api | workers > jobs > browser > adapters > domains > audit > core (02 §5)"
+name = "Layers: cli > api | workers > jobs | ai_eval > browser > adapters > domains > audit > core (02 §5)"
 type = "layers"
 layers = [
     "heimdall.cli",
     "heimdall.api | heimdall.workers",
-    "heimdall.jobs",
+    "heimdall.jobs | heimdall.ai_eval",
     "heimdall.browser",
     "heimdall.adapters",
     "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search",

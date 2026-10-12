@@ -87,6 +87,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Status (2026-10-11), M2.3:** done ([ADR-0022](adr/0022-merges-keep-statements-in-place.md)). `heimdall.graph.resolution` runs with every write: the same strong identifier (or, for people and organisations, the same email) merges automatically, and weaker matches (same name + birth date, phone, name + address or country) become suggestions. Merges keep statements in place under `merged_into`, so undo is exact; split moves chosen statements to a new entity; rejected suggestions, undone merges and splits keep the pair apart. Migration `0007` adds `graph.merge_suggestion`, `graph.merge_log` and `entity.base_schema`. The case overview lists open suggestions with Merge and Keep apart; `EntityResolution` (`frontend/src/features/entities/`) has the merge history with undo, merge-with and split in the graph view's entity side panel (M2.4). Same-avatar suggestions come with INV-003.
 
+**Status (2026-10-12), M2.11:** done for the corpus and harness. `backend/tests/ai_eval/corpus/` holds 30 fictional documents and `expected.jsonl`; `heimdall.ai_eval` sends each one to the model as `ai_extract` would, scores entity and relation precision and recall per schema and citation validity, and checks the gate in 08 §6 (`heimdall ai-eval`, `scripts/ai_eval.py`). No baseline is stored yet: the first run against the real model with `--update-baseline` stores it, and from then on a prompt or model change has to hold it.
+
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 
 ## M3 — Investigations

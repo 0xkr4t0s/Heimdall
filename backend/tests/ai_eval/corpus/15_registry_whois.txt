@@ -1,0 +1,13 @@
+Domain Name: quickparcel-tracking.example
+Registry Domain ID: 2871104_DOMAIN_EXAMPLE
+Registrar: Bluefin Names Inc.
+Creation Date: 2026-08-29T11:42:07Z
+Registry Expiry Date: 2027-08-29T11:42:07Z
+Registrant Organization: Parcelino Logistics SRL
+Registrant Country: RO
+Registrant Email: admin@parcelino.example
+Name Server: ns1.cheapdns.example
+Name Server: ns2.cheapdns.example
+DNSSEC: unsigned
+
+A record: 192.0.2.188

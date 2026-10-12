@@ -1,0 +1,11 @@
+SHIP REGISTER ENTRY
+
+Name of ship: NORTHERN WREN
+IMO number: 9478120
+MMSI: 538007211
+Call sign: V7AB3
+Flag: Marshall Islands
+Type: Oil/chemical tanker
+
+Registered owner: Wren Tankers Inc., Majuro
+Ship manager / operator: Aldebaran Maritime Services GmbH, Hamburg
