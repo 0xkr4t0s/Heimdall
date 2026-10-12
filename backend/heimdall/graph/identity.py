@@ -5,8 +5,9 @@ same thing emitted twice in a case lands on the same ID. One without gets `hd-u-
 fingerprint drops the case and uses the schema *family* (`Company`, `Organization` and `PublicBody`
 are all `LegalEntity`), so GRAPH-006 can find the same thing across cases.
 
-Identifiers that reference another entity (an `HdDnsRecord`'s domain, an `HdMediaFrame`'s video) use
-that entity's ID, which is case-scoped, so their fingerprints only match within a case.
+Identifiers that reference another entity (an `HdDnsRecord`'s domain, an `HdMediaFrame`'s video, an
+`HdUsesCertificate`'s domain and certificate) use that entity's ID, which is case-scoped, so their
+fingerprints only match within a case.
 """
 
 from __future__ import annotations
@@ -128,6 +129,7 @@ STRONG_IDS: dict[str, StrongId] = {
     "HdOnionService": StrongId("HdOnionService", _one("onionAddress", n.onion)),
     "HdConflictEvent": StrongId("HdConflictEvent", _pair("source", n.platform, "sourceEventId", _plain)),
     "HdAirplane": StrongId("HdAirplane", _one("icao24", n.icao24)),
+    "HdUsesCertificate": StrongId("HdUsesCertificate", _pair("domain", _plain, "certificate", _plain)),
     # FtM core
     "UserAccount": StrongId("UserAccount", _pair("service", n.platform, "username", n.username_canonical)),
     "Vessel": StrongId("Vessel", _vessel),

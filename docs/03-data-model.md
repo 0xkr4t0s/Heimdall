@@ -40,7 +40,7 @@ Defined in `backend/heimdall/graph/schema/heimdall.yml` and loaded with FtM's ow
 | `HdConflictEvent` | `Event` | `source` (gdelt/acled), `sourceEventId`, `eventType`, `fatalities`, `location` | (source, sourceEventId) |
 | `HdAirplane` | `Airplane` | `icao24` (FtM's `icaoCode` is the type designator, e.g. A320), plus `Airplane`'s `registrationNumber`, `type` | `icao24` |
 
-Relationship extensions (interval schemata extending `Interest`, each with an FtM `edge`): `HdResolvesTo` (`domain` HdDomain → `ipAddress` HdIpAddress), `HdUsesCertificate` (`domain` HdDomain → `certificate` HdCertificate), `HdSameAvatar` (`subject` UserAccount ↔ `object` UserAccount, undirected, with `phashDistance`; from INV-003), `HdAppearsIn` (`subject` any `Thing` → `document` Image/Video/HyperText, i.e. "seen in this evidence", with an optional `offsetMs`).
+Relationship extensions (interval schemata extending `Interest`, each with an FtM `edge`): `HdResolvesTo` (`domain` HdDomain → `ipAddress` HdIpAddress), `HdUsesCertificate` (`domain` HdDomain → `certificate` HdCertificate; keyed by that pair, so re-runs don't duplicate it), `HdSameAvatar` (`subject` UserAccount ↔ `object` UserAccount, undirected, with `phashDistance`; from INV-003), `HdAppearsIn` (`subject` any `Thing` → `document` Image/Video/HyperText, i.e. "seen in this evidence", with an optional `offsetMs`).
 
 If a needed concept is missing, add an `Hd*` schema to the YAML and to this table in the same PR.
 
@@ -48,7 +48,7 @@ If a needed concept is missing, add an `Hd*` schema to the YAML and to this tabl
 
 - **Entity ID:** `hd-` + SHA-1 of `(case_id, schema, strong identifier normalised)` for entities with a strong identifier, so the same thing emitted twice in a case gets the same ID. For entities without one, use a ULID-based ID (`hd-u-<ulid>`).
 - **Fingerprint (cross-case):** SHA-1 of `(schema-family, strong identifier normalised)` without the case. It's stored on the entity and indexed, and used for GRAPH-006.
-- The strong identifier per schema (the last column of §2.2, plus `UserAccount`, `Vessel` and `LegalEntity`/`Company`/`Organization`/`PublicBody`) is read by `graph/identity.py`, which computes both. A malformed strong identifier raises instead of falling back to a ULID. The schema family for the fingerprint is the schema itself, except that the four legal-entity schemata share `LegalEntity`. Identifiers that reference another entity (`HdDnsRecord`'s domain, `HdMediaFrame`'s video) use that entity's case-scoped ID, so their fingerprints only match within a case.
+- The strong identifier per schema (the last column of §2.2, plus `UserAccount`, `Vessel` and `LegalEntity`/`Company`/`Organization`/`PublicBody`) is read by `graph/identity.py`, which computes both. A malformed strong identifier raises instead of falling back to a ULID. The schema family for the fingerprint is the schema itself, except that the four legal-entity schemata share `LegalEntity`. Identifiers that reference another entity (`HdDnsRecord`'s domain, `HdMediaFrame`'s video, `HdUsesCertificate`'s domain and certificate) use that entity's case-scoped ID, so their fingerprints only match within a case.
 - **Normalisation rules** live in `graph/normalize.py` and are tested (a rule raises `NormalizationError` on input that can't be that identifier):
 
 | Type | Rule |
@@ -162,6 +162,7 @@ Adapters never write tables directly. They emit through `ctx.emit_entity(schema,
 Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. Only what's worth keeping is promoted to the graph, either automatically (configured per adapter) or by the operator ("add to graph").
 
 - `capture_page` emits automatically: a `HyperText` (`title`, `sourceUrl` = final URL, `retrievedAt`, `mimeType`, `contentHash` = `page.html`'s sha256) and the `HdWebResult` of the requested URL (`canonicalUrl`, `url` requested and final, `title`, `domain` of the requested URL, `proof` → the `HyperText`), both citing the bundle manifest.
+- `ti_crtsh` emits automatically: an `HdDomain` (`name`, `registrableDomain`) for the queried domain and each name under it that CT lists, citing the crt.sh answer that listed it; an `HdCertificate` per downloaded certificate (`sha256` of its DER bytes, `serial`, `issuer`, `subject` = common name, `sans`, `notBefore`, `notAfter`, `ctLogIds` = `crt.sh:<id>`) citing the PEM; and an `HdUsesCertificate` from each in-scope name on it to the certificate.
 - Reverse-search hits are promoted by the operator, per fused group (MV-009, `heimdall.jobs.promote`, [ADR-0023](adr/0023-fused-results-enter-the-graph-with-engine-provenance.md)): one `HdWebResult` per page of the group, keyed by canonical URL. Each hit is written as the engine's own statement (`origin='adapter'`, the engine run, the results-page capture named by the hit's `evidence_sha256` as evidence, the engine kind's confidence), and the thumbnail's `thumbnailPhash` cites the `media_thumbs` copy and run. The operator is the audit actor. A page that is both a result and a capture is one entity.
 
 ## 6. Confidence
