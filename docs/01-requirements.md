@@ -50,9 +50,9 @@ Details are in [03-data-model.md](03-data-model.md).
 | GRAPH-002 | M | M2 | Every property value shall be stored as a *statement* with provenance: adapter, job, evidence item (if any), observed time, and confidence. | done (M2.2: `graph.statement`, `ctx.emit_entity`, entity API) |
 | GRAPH-003 | M | M2 | The system shall detect duplicate entities (same strong identifier, e.g. email, domain, IMO, ICAO hex, LEI, or the same username+platform) and merge them automatically. Weaker matches shall be offered to the operator as merge suggestions. | done (M2.3: `graph/resolution.py`, ADR-0022; same-avatar suggestions arrive with INV-003) |
 | GRAPH-004 | M | M2 | The operator shall be able to manually merge and split entities. Merges keep all statements, can be undone, and are logged. | done (M2.3: merge, split, undo, `graph.merge_log`) |
-| GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | planned |
+| GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | done (M2.4: Graph tab on Cytoscape, `GET /api/cases/{id}/graph` with `source`/`since`, `.../graph/facets`) |
 | GRAPH-006 | S | M2 | The system shall flag when an entity in one case matches an entity in another case, and show the link. | planned |
-| GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | planned |
+| GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | done (M2.4: `[pivot]` in adapter.toml, `GET /api/entities/{id}/pivots`, Run in the entity panel) |
 | GRAPH-008 | S | M6 | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | planned |
 
 ## MV — Media verification

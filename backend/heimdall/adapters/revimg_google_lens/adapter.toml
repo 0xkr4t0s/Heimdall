@@ -28,3 +28,6 @@ on = ["RateLimited", "SourceUnavailable", "Timeout"]
 
 [config]
 start_url = "https://images.google.com/"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Image = "image_sha256"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -240,3 +241,39 @@ async def test_core002_case_delete_cascades_operator_entities(db: Database) -> N
         await delete_case(s, case_id)
     async with db.session() as s:
         assert await s.get(Entity, person) is None
+
+
+async def test_graph005_source_and_time_filters(deps: Deps) -> None:
+    case_id = await make_case(deps.db)
+    await run_job(deps, case_id, "emit_a")
+    account = (await account_of(deps.db, case_id)).id
+    async with deps.db.session() as s:
+        person = await s.scalar(select(Entity.id).where(Entity.case_id == case_id, Entity.schema == "Person"))
+    assert person is not None
+    acme = await write(deps.db, case_id, "Company", {"name": "Acme", "leiCode": "5493001KJTIIGC8Y1R12"})
+    await write(deps.db, case_id, "Ownership", {"owner": person, "asset": acme})
+    only = queries.GraphFilter
+
+    async with deps.db.session() as s:
+        everything = await queries.case_graph(s, case_id)
+        from_a = await queries.neighbourhood(s, case_id, account, depth=3, flt=only(sources=("emit_a",)))
+        by_hand = await queries.neighbourhood(s, case_id, account, depth=3, flt=only(sources=("operator",)))
+        by_hand_case = await queries.case_graph(s, case_id, flt=only(sources=("operator",)))
+        later = only(since=datetime.now(UTC) + timedelta(hours=1))
+        nothing_new = await queries.case_graph(s, case_id, flt=later)
+        root_only = await queries.neighbourhood(s, case_id, account, depth=3, flt=later)
+        recent = await queries.case_graph(s, case_id, flt=only(since=datetime.now(UTC) - timedelta(hours=1)))
+        facets = await queries.facets(s, case_id)
+
+    # Interval entities (the Ownership) are edges, never nodes.
+    assert {n.entity.id for n in everything.nodes} == {account, person, acme}
+    assert {(e.source_id, e.target_id) for e in everything.edges} == {(account, person), (person, acme)}
+    assert {n.entity.id for n in from_a.nodes} == {account, person}
+    # The account → owner edge comes from emit_a's statements, so an operator-only walk can't take it.
+    assert [n.entity.id for n in by_hand.nodes] == [account] and by_hand.edges == []
+    assert [n.entity.id for n in by_hand_case.nodes] == [acme]
+    assert nothing_new.nodes == [] and [n.entity.id for n in root_only.nodes] == [account]
+    assert {n.entity.id for n in recent.nodes} == {account, person, acme}
+    assert facets.schemata == {"Company": 1, "Person": 1, "UserAccount": 1}
+    assert facets.sources == {"emit_a": 2, "operator": 1}
+    assert facets.seen_from is not None and facets.seen_to is not None

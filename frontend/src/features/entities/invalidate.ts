@@ -5,6 +5,8 @@ const GRAPH_QUERIES = new Set([
   "getEntity",
   "listEntities",
   "getGraph",
+  "getGraphFacets",
+  "listPivots",
   "listMerges",
   "listMergeSuggestions",
 ])

@@ -1,4 +1,5 @@
-"""Entities with their statements, operator statements and graph neighbourhoods (07 §2, GRAPH-002)."""
+"""Entities with their statements, operator statements, the graph view and pivots (07 §2, GRAPH-002,
+GRAPH-005, GRAPH-007)."""
 
 from __future__ import annotations
 
@@ -6,15 +7,16 @@ from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from heimdall.api.deps import DbSession, RequireOperator
+from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
 from heimdall.cases.models import Case
 from heimdall.graph import queries
 from heimdall.graph.models import Entity
 from heimdall.graph.service import GraphError, Source, retract_statement, root_of, write_entity
+from heimdall.jobs.pivots import pivots_for
 
 router = APIRouter(tags=["graph"], dependencies=[RequireOperator])
 
@@ -102,6 +104,28 @@ class GraphOut(BaseModel):
     nodes: list[GraphNode]
     edges: list[GraphEdge]
     truncated: bool
+
+
+class GraphFacets(BaseModel):
+    """What the graph view's filters can pick from (GRAPH-005)."""
+
+    schemata: dict[str, int] = Field(description="Entities by schema (interval schemata aside)")
+    sources: dict[str, int] = Field(
+        description="Entities by source: the adapter of their statements, or `operator`/`ai`"
+    )
+    seen_from: datetime | None = Field(description="Earliest last_seen of a live statement")
+    seen_to: datetime | None
+
+
+class PivotOut(BaseModel):
+    adapter: str
+    title: str
+    kind: str = Field(description="Url, Image, Video, Audio, Evidence or a schema name")
+    value: str
+    input: dict[str, Any] = Field(description="The job input that runs this pivot (POST .../jobs)")
+    enabled: bool
+    off_reason: str | None
+    noisy: bool = Field(description="Needs the case's noisy-actions switch (06 §4)")
 
 
 def _problem(exc: GraphError) -> Problem:
@@ -208,16 +232,33 @@ async def update_entity(entity_id: str, body: EntityPatch, s: DbSession) -> Enti
 async def get_graph(
     case_id: str,
     s: DbSession,
-    root: Annotated[str, Query(max_length=80)],
+    root: Annotated[str | None, Query(max_length=80, description="Omit for the whole case")] = None,
     depth: Annotated[int, Query(ge=0, le=queries.MAX_DEPTH)] = 1,
     schema: Annotated[list[str] | None, Query(description="Schemata the walk may reach")] = None,
+    source: Annotated[
+        list[Annotated[str, StringConstraints(max_length=80)]] | None,
+        Query(
+            max_length=50, description="Adapter names or `operator`/`ai`: entities with a statement from one"
+        ),
+    ] = None,
+    since: Annotated[
+        datetime | None, Query(description="Entities with a statement seen at or after this")
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=queries.MAX_NODES)] = 500,
 ) -> GraphOut:
     """The neighbourhood of `root`: entities within `depth` hops, nearest first, and the edges
-    between them. AI proposals and retracted statements make no edges (AI-001)."""
+    between them. Without `root`, the case's entities, newest change first, at depth 0. `source`
+    and `since` keep the entities, and the edges, that have a statement from those sources seen
+    since then; the root always stays. AI proposals and retracted statements make no edges (AI-001)."""
     await _case(s, case_id)
+    flt = queries.GraphFilter(sources=tuple(source or ()), since=since)
     try:
-        hood = await queries.neighbourhood(s, case_id, root, depth=depth, schemata=schema, limit=limit)
+        if root is None:
+            hood = await queries.case_graph(s, case_id, schemata=schema, limit=limit, flt=flt)
+        else:
+            hood = await queries.neighbourhood(
+                s, case_id, root, depth=depth, schemata=schema, limit=limit, flt=flt
+            )
     except GraphError as exc:
         raise _problem(exc) from exc
     return GraphOut(
@@ -225,3 +266,23 @@ async def get_graph(
         edges=[GraphEdge.model_validate(e) for e in hood.edges],
         truncated=hood.truncated,
     )
+
+
+@router.get("/cases/{case_id}/graph/facets", response_model=GraphFacets)
+async def get_graph_facets(case_id: str, s: DbSession) -> GraphFacets:
+    await _case(s, case_id)
+    f = await queries.facets(s, case_id)
+    return GraphFacets(schemata=f.schemata, sources=f.sources, seen_from=f.seen_from, seen_to=f.seen_to)
+
+
+@router.get("/entities/{entity_id}/pivots", response_model=list[PivotOut])
+async def list_pivots(entity_id: str, s: DbSession, state: State) -> list[PivotOut]:
+    """Adapters that take this entity, or one of its values, as input, each with the input that
+    runs it (GRAPH-007). Adapters that are off are listed with the reason."""
+    try:
+        entity = await queries.get_entity(s, entity_id)
+    except GraphError as exc:
+        raise _problem(exc) from exc
+    return [
+        PivotOut.model_validate(p, from_attributes=True) for p in await pivots_for(s, state.registry, entity)
+    ]

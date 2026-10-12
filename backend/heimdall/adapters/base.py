@@ -63,6 +63,9 @@ class AdapterMeta(BaseModel):
     title: str
     inputs: list[str] = Field(default_factory=list)
     outputs: list[str] = Field(default_factory=list)
+    # Pivots (GRAPH-007): input kind (`Url`, `Image`, `Video`, `Audio`, `Evidence` or a schema name)
+    # → the input field that takes the entity's value. Adapters without it offer no pivots.
+    pivot: dict[str, str] = Field(default_factory=dict)
     source_key: str
     enabled_by_default: bool = True
     requires: list[str] = Field(default_factory=list)

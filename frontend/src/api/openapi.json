@@ -1458,6 +1458,60 @@
         "title": "GraphEdge",
         "type": "object"
       },
+      "GraphFacets": {
+        "description": "What the graph view's filters can pick from (GRAPH-005).",
+        "properties": {
+          "schemata": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Entities by schema (interval schemata aside)",
+            "title": "Schemata",
+            "type": "object"
+          },
+          "seen_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Earliest last_seen of a live statement",
+            "title": "Seen From"
+          },
+          "seen_to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen To"
+          },
+          "sources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Entities by source: the adapter of their statements, or `operator`/`ai`",
+            "title": "Sources",
+            "type": "object"
+          }
+        },
+        "required": [
+          "schemata",
+          "sources",
+          "seen_from",
+          "seen_to"
+        ],
+        "title": "GraphFacets",
+        "type": "object"
+      },
       "GraphNode": {
         "properties": {
           "caption": {
@@ -2273,6 +2327,65 @@
           "body_md"
         ],
         "title": "NotePatch",
+        "type": "object"
+      },
+      "PivotOut": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The job input that runs this pivot (POST .../jobs)",
+            "title": "Input",
+            "type": "object"
+          },
+          "kind": {
+            "description": "Url, Image, Video, Audio, Evidence or a schema name",
+            "title": "Kind",
+            "type": "string"
+          },
+          "noisy": {
+            "description": "Needs the case's noisy-actions switch (06 \u00a74)",
+            "title": "Noisy",
+            "type": "boolean"
+          },
+          "off_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off Reason"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adapter",
+          "title",
+          "kind",
+          "value",
+          "input",
+          "enabled",
+          "off_reason",
+          "noisy"
+        ],
+        "title": "PivotOut",
         "type": "object"
       },
       "ProposalOut": {
@@ -4102,7 +4215,7 @@
     },
     "/api/cases/{case_id}/graph": {
       "get": {
-        "description": "The neighbourhood of `root`: entities within `depth` hops, nearest first, and the edges\nbetween them. AI proposals and retracted statements make no edges (AI-001).",
+        "description": "The neighbourhood of `root`: entities within `depth` hops, nearest first, and the edges\nbetween them. Without `root`, the case's entities, newest change first, at depth 0. `source`\nand `since` keep the entities, and the edges, that have a statement from those sources seen\nsince then; the root always stays. AI proposals and retracted statements make no edges (AI-001).",
         "operationId": "get_graph",
         "parameters": [
           {
@@ -4115,13 +4228,22 @@
             }
           },
           {
+            "description": "Omit for the whole case",
             "in": "query",
             "name": "root",
-            "required": true,
+            "required": false,
             "schema": {
-              "maxLength": 80,
-              "title": "Root",
-              "type": "string"
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Omit for the whole case",
+              "title": "Root"
             }
           },
           {
@@ -4155,6 +4277,48 @@
               ],
               "description": "Schemata the walk may reach",
               "title": "Schema"
+            }
+          },
+          {
+            "description": "Adapter names or `operator`/`ai`: entities with a statement from one",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "maxLength": 80,
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Adapter names or `operator`/`ai`: entities with a statement from one",
+              "title": "Source"
+            }
+          },
+          {
+            "description": "Entities with a statement seen at or after this",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Entities with a statement seen at or after this",
+              "title": "Since"
             }
           },
           {
@@ -4193,6 +4357,48 @@
           }
         },
         "summary": "Get Graph",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/graph/facets": {
+      "get": {
+        "operationId": "get_graph_facets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphFacets"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Graph Facets",
         "tags": [
           "graph"
         ]
@@ -4805,6 +5011,53 @@
           }
         },
         "summary": "List Merges",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/pivots": {
+      "get": {
+        "description": "Adapters that take this entity, or one of its values, as input, each with the input that\nruns it (GRAPH-007). Adapters that are off are listed with the reason.",
+        "operationId": "list_pivots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PivotOut"
+                  },
+                  "title": "Response List Pivots",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Pivots",
         "tags": [
           "graph"
         ]

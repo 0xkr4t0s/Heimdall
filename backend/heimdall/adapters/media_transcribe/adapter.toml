@@ -37,3 +37,7 @@ beam_size = 5
 vad = true                      # skip silence (Silero VAD) so music and quiet don't turn into words
 ffmpeg_bin = "ffmpeg"
 ffprobe_bin = "ffprobe"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Audio = "media_sha256"
+Video = "media_sha256"

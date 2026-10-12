@@ -36,3 +36,6 @@ max_frames = 300        # keep at most this many after de-duplication
 jpeg_quality = 2        # ffmpeg -q:v (2 = high quality)
 ffmpeg_bin = "ffmpeg"
 ffprobe_bin = "ffprobe"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Video = "video_sha256"

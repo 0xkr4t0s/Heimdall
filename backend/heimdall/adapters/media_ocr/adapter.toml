@@ -35,3 +35,6 @@ min_confidence = 40        # drop lines whose mean word confidence is below this
 min_side = 480             # enlarge images whose shorter side is below this many pixels...
 max_scale = 4              # ...by up to this factor
 tesseract_bin = "tesseract"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Image = "image_sha256"

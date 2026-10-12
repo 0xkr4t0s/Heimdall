@@ -31,3 +31,7 @@ on = []
 [config]
 exiftool_bin = "exiftool"
 ffprobe_bin = "ffprobe"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Image = "media_sha256"
+Video = "media_sha256"
