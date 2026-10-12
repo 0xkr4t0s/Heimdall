@@ -58,6 +58,7 @@ def test_graph_entity_without_strong_id_gets_a_ulid() -> None:
         ("HdMediaFrame", {"sourceMedia": "hd-v", "offsetMs": "1500.0"}, ("hd-v", "1500")),
         ("HdConflictEvent", {"source": "GDELT", "sourceEventId": "123"}, ("gdelt", "123")),
         ("HdAirplane", {"icao24": "4CA7B4"}, ("4ca7b4",)),
+        ("HdUsesCertificate", {"domain": "hd-d", "certificate": "hd-c"}, ("hd-d", "hd-c")),
         ("Vessel", {"imoNumber": "9074729", "mmsi": "353136000"}, ("imo:9074729",)),
         ("Company", {"leiCode": "529900T8BM49AURSDO55"}, ("lei:529900T8BM49AURSDO55",)),
         ("HdAreaOfInterest", {"name": "Port"}, None),
