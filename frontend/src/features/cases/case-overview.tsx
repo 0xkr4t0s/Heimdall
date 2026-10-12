@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 
+import { MergeSuggestions } from "@/features/entities/merge-suggestions"
+
 import { LlmPolicyField } from "./llm-policy"
 
 const section = "flex flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
@@ -62,6 +64,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
   return (
     <div className="flex flex-wrap items-start gap-7">
       <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-6">
+        <MergeSuggestions caseId={caseId} />
         {kase.data ? (
           <Brief caseId={caseId} description={kase.data.description} />
         ) : (

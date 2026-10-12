@@ -46,7 +46,7 @@ class RunContext:
     http: httpx.AsyncClient              # pre-built with egress route, UA, timeouts
     browser: BrowserSession | None       # browser adapters only (Playwright context + page)
     rate: RateLimiter                    # await ctx.rate.acquire()  (also auto-acquired by ctx.http)
-    llm: LlmSession                      # ai adapters only: the case's LLM per its llm_policy (ADR-0022)
+    llm: LlmSession                      # ai adapters only: the case's LLM per its llm_policy (ADR-0023)
     egress: ResolvedRoute                # the run's route; tool adapters hand it to core.egress.tool_env
     scratch_dir: Path                    # private, on the evidence filesystem, removed after the run
     cancelled: asyncio.Event
@@ -64,7 +64,7 @@ class RunContext:
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None  # browser handoff (UI-003)
 ```
 
-`ai` adapters call `await ctx.llm.structured("<prompt name>", Schema, **values)`, which renders `heimdall/ai/prompts/<name>.vN.md`, sends it to the provider the case's `llm_policy` allows, re-read before every call (failing closed), takes a rate-limit token and returns `LlmReply(data, provenance)`. They never import `heimdall.ai` ([ADR-0022](adr/0022-ai-adapters-reach-the-llm-through-the-run-context.md)). `ai_extract` (M2.7) is the reference: it reads an evidence item's text, drops every value whose quote isn't in it or doesn't state it, and emits the rest as proposals with their citations.
+`ai` adapters call `await ctx.llm.structured("<prompt name>", Schema, **values)`, which renders `heimdall/ai/prompts/<name>.vN.md`, sends it to the provider the case's `llm_policy` allows, re-read before every call (failing closed), takes a rate-limit token and returns `LlmReply(data, provenance)`. They never import `heimdall.ai` ([ADR-0023](adr/0023-ai-adapters-reach-the-llm-through-the-run-context.md)). `ai_extract` (M2.7) is the reference: it reads an evidence item's text, drops every value whose quote isn't in it or doesn't state it, and emits the rest as proposals with their citations.
 
 An adapter whose input makes the run visible to third parties beyond the source itself (06 §4, e.g. `capture_page` with `archive: true`) overrides `noisy(inp)` to return True; job creation then refuses it (409) unless the case's `noisy_actions` is on. `ctx.browser.browser_version` (e.g. "chromium 140.0.7339.16") is there for capture manifests.
 

@@ -1,0 +1,19 @@
+import type { QueryClient } from "@tanstack/react-query"
+
+// Queries a merge, undo or split can change (GRAPH-003/004).
+const GRAPH_QUERIES = new Set([
+  "getEntity",
+  "listEntities",
+  "getGraph",
+  "listMerges",
+  "listMergeSuggestions",
+])
+
+export function invalidateGraph(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({
+    predicate: (q) =>
+      GRAPH_QUERIES.has(
+        (q.queryKey[0] as { _id?: string } | undefined)?._id ?? ""
+      ),
+  })
+}

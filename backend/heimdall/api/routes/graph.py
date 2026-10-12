@@ -14,7 +14,7 @@ from heimdall.api.problems import Problem
 from heimdall.cases.models import Case
 from heimdall.graph import queries
 from heimdall.graph.models import Entity
-from heimdall.graph.service import GraphError, Source, retract_statement, write_entity
+from heimdall.graph.service import GraphError, Source, retract_statement, root_of, write_entity
 
 router = APIRouter(tags=["graph"], dependencies=[RequireOperator])
 
@@ -30,6 +30,7 @@ class EntityOut(BaseModel):
     schema_: str = Field(alias="schema", serialization_alias="schema")
     caption: str
     fingerprint: str | None
+    merged_into: str | None = Field(description="The entity this one was merged into (GRAPH-004)")
     created_at: datetime
     updated_at: datetime
 
@@ -42,6 +43,7 @@ class EntityPage(BaseModel):
 class StatementOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    entity_id: str = Field(description="The entity holding it: this one, or one merged into it")
     prop: str
     prop_type: str
     value: str
@@ -63,6 +65,9 @@ class StatementOut(BaseModel):
 
 
 class EntityDetail(EntityOut):
+    """A merged-away entity shows only its own statements and names its root in `merged_into`;
+    the root shows the statements of everything merged into it."""
+
     properties: dict[str, list[str]] = Field(
         description="Values of the live statements by property (AI proposals left out)"
     )
@@ -117,6 +122,7 @@ def _entity_out(entity: Entity) -> dict[str, Any]:
         "schema": entity.schema,
         "caption": entity.caption,
         "fingerprint": entity.fingerprint,
+        "merged_into": entity.merged_into,
         "created_at": entity.created_at,
         "updated_at": entity.updated_at,
     }
@@ -155,7 +161,8 @@ async def list_entities(
 )
 async def create_entity(case_id: str, body: EntityIn, s: DbSession) -> EntityDetail:
     """Operator-entered statements (confidence 1.0). An entity with a strong identifier that already
-    exists in the case gets the statements added rather than a duplicate."""
+    exists in the case gets the statements added rather than a duplicate, and entity resolution
+    runs (GRAPH-003): the answer is the entity carrying the statements, which may be an older one."""
     await _case(s, case_id)
     try:
         written = await write_entity(
@@ -176,8 +183,9 @@ async def get_entity(entity_id: str, s: DbSession) -> EntityDetail:
 
 @router.patch("/entities/{entity_id}", response_model=EntityDetail, response_model_by_alias=True)
 async def update_entity(entity_id: str, body: EntityPatch, s: DbSession) -> EntityDetail:
-    """Add operator statements and retract statements (any origin). Retracted statements stay on
-    record with their provenance."""
+    """Add operator statements and retract statements (any origin, including statements of entities
+    merged into this one). Retracted statements stay on record with their provenance. On a merged
+    entity, added statements go to the entity it was merged into."""
     try:
         entity = await queries.get_entity(s, entity_id)
         if any(body.add.values()):
@@ -191,7 +199,7 @@ async def update_entity(entity_id: str, body: EntityPatch, s: DbSession) -> Enti
             )
         for statement_id in body.retract:
             await retract_statement(s, statement_id, entity_id=entity.id)
-        return await entity_detail(s, await queries.get_entity(s, entity_id))
+        return await entity_detail(s, await queries.get_entity(s, await root_of(s, entity_id)))
     except GraphError as exc:
         raise _problem(exc) from exc
 

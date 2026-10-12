@@ -23,7 +23,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from heimdall.audit.service import append as audit
 from heimdall.graph.models import Entity, Statement
 from heimdall.graph.props import caption
-from heimdall.graph.service import GraphError, Source, live_statement, refresh_entity, write_entity
+from heimdall.graph.resolution import resolve_entity
+from heimdall.graph.service import (
+    GraphError,
+    Source,
+    cluster_of,
+    is_live,
+    refresh_entity,
+    roots_of,
+    write_entity,
+)
 
 MAX_PROPOSALS = 500
 
@@ -65,7 +74,7 @@ async def _previews(session: AsyncSession, entity_ids: set[str]) -> dict[str, st
     rows = (
         await session.execute(
             select(Statement.entity_id, Statement.prop, Statement.value)
-            .where(Statement.entity_id.in_(entity_ids), live_statement() | _open())
+            .where(Statement.entity_id.in_(entity_ids), is_live() | _open())
             .order_by(Statement.id)
         )
     ).all()
@@ -151,13 +160,16 @@ async def _set_status(session: AsyncSession, ids: Sequence[int], status: str) ->
 
 
 async def live_entities(session: AsyncSession, entity_ids: set[str]) -> set[str]:
-    """Which of these entities the graph shows: those with a live statement."""
-    if not entity_ids:
-        return set()
-    rows = await session.scalars(
-        select(Statement.entity_id).where(Statement.entity_id.in_(entity_ids), live_statement()).distinct()
-    )
-    return set(rows.all())
+    """Which of these entities the graph shows: those whose root (after merges) has a live
+    statement on it or on anything merged into it."""
+    shown: set[str] = set()
+    for entity_id, root in (await roots_of(session, entity_ids)).items():
+        members = await cluster_of(session, root)
+        if await session.scalar(
+            select(Statement.id).where(Statement.entity_id.in_(members), is_live()).limit(1)
+        ):
+            shown.add(entity_id)
+    return shown
 
 
 async def accept(
@@ -194,13 +206,15 @@ async def accept(
     await _set_status(session, accepted, "accepted")
     await _set_status(session, rejected, "rejected")
     entity = await refresh_entity(session, entity_id)
+    member = await session.get(Entity, entity_id)
+    assert member is not None
     for statement_id, value in edits.items():
         st = by_id[statement_id]
         source = Source(origin="operator", actor=actor, evidence_sha256=st.evidence_sha256, confidence=1.0)
         await write_entity(
             session,
             case_id=entity.case_id,
-            schema=entity.schema,
+            schema=member.schema,
             props={st.prop: [value]},
             source=source,
             entity_id=entity_id,
@@ -228,7 +242,6 @@ async def accept(
                 status=409,
             )
         await _set_status(session, [st.id for st in linked_group], "accepted")
-        await refresh_entity(session, target)
         also.append(target)
         pending += [st.value for st in linked_group if st.prop_type == "entity"]
 
@@ -247,7 +260,10 @@ async def accept(
             "also_accepted": also,
         },
     )
-    return await refresh_entity(session, entity_id)
+    # Accepted statements now count, so entity resolution (GRAPH-003) runs on them.
+    for target in also:
+        await resolve_entity(session, target)
+    return await resolve_entity(session, entity_id)
 
 
 async def reject(session: AsyncSession, pid: str, *, actor: str = "operator") -> int:

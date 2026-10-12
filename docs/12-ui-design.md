@@ -218,7 +218,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 |---|---|---|---|
 | Sign in | `/login` | NFR-002 | M0 |
 | Case list | `/cases` | CORE-001 | M0 |
-| Case overview | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-006 | M0 (AI parts M2) |
+| Case overview (open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003) | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-003/006 | M0 (AI parts M2) |
 | Evidence (near-duplicate badge and match list, M2) | `/cases/:id/evidence` | EVD-001/002/005/007/008, MV-014 | M0 |
 | Jobs | `/cases/:id/jobs` | CORE-003/004/005, UI-002 | M0 |
 | Adapter health | `/adapters` | CORE-012 | M0 |
@@ -226,7 +226,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Reverse search: start (pick, upload, paste or link an image or video) | `/cases/:id/reverse-search?images=` | MV-001, MV-006 | M1 |
 | Reverse search: video workspace (keyframes job) and results (search job) | `/cases/:id/jobs/:jobId?crops=` | MV-001…009 | M1 |
 | CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
-| Graph | `/cases/:id/graph` | GRAPH-002…007 | M2 |
+| Graph (the entity side panel carries `EntityResolution`: merge history with Undo, merge with another entity, split chosen statements off) | `/cases/:id/graph` | GRAPH-002…007 | M2 |
 | AI proposals: one card per extracted entity with the AI draft badge, model and prompt version, and each value with its quoted passage; tick, edit, accept or reject. Extract entities sits on text evidence and on notes | `/cases/:id/proposals` | AI-001/002 | M2 |
 | Search: one query over notes, OCR text, transcripts, page text and job results; case and kind filters; hits link to the note, evidence item (`/cases/:id/evidence?sha=`) or job | `/search?q=&case=&kind=` | CORE-007 | M2 |
 | Map, Notes, Monitors, command palette, empty and error states | — | GEO-003, CORE-010, CORE-008, UI-004 | Not designed yet |

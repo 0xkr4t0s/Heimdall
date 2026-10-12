@@ -161,6 +161,9 @@ export const handlers = [
     HttpResponse.json({ items: [], next_cursor: null })
   ),
   http.get(api("/cases/:id/near-duplicates"), () => HttpResponse.json([])),
+  http.get(api("/cases/:id/merge-suggestions"), () =>
+    HttpResponse.json({ items: [] })
+  ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })
   ),

@@ -1,5 +1,6 @@
 """Reads over the statement store: entity lists, an entity with its statements, value pivots and
-neighbourhoods (03 §4, GRAPH-002). Merged-away entities (M2.3) are left out everywhere."""
+neighbourhoods (03 §4, GRAPH-002). Merged-away entities (GRAPH-003/004) are left out of lists,
+pivots and neighbourhoods; their statements show on the entity they were merged into."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ from sqlalchemy.types import Integer, String
 
 from heimdall.graph.models import Edge, Entity, Statement
 from heimdall.graph.props import pivot_forms
-from heimdall.graph.service import GraphError, live_statement
+from heimdall.graph.service import GraphError, cluster_of, is_live, roots_of
 
 MAX_DEPTH = 3
 MAX_NODES = 2000
@@ -28,7 +29,7 @@ async def list_entities(
 ) -> list[Entity]:
     """A case's entities, newest change first. `q` matches the caption, case-insensitively. Entities
     known only from AI proposals (none accepted yet) aren't listed; the proposals queue shows them."""
-    live = select(Statement.id).where(Statement.entity_id == Entity.id, live_statement()).exists()
+    live = select(Statement.id).where(Statement.entity_id == Entity.id, is_live()).exists()
     stmt = select(Entity).where(Entity.case_id == case_id, Entity.merged_into.is_(None), live)
     if schemata:
         stmt = stmt.where(Entity.schema.in_(schemata))
@@ -49,9 +50,9 @@ async def get_entity(session: AsyncSession, entity_id: str) -> Entity:
 async def statements_of(
     session: AsyncSession, entity_id: str, *, include_retracted: bool = False
 ) -> list[Statement]:
-    """Every statement of the entity with its provenance, AI proposals included (the caller shows
-    their status); retracted ones only on request."""
-    stmt = select(Statement).where(Statement.entity_id == entity_id)
+    """Every statement of the entity and of the entities merged into it, with provenance, AI
+    proposals included (the caller shows their status); retracted ones only on request."""
+    stmt = select(Statement).where(Statement.entity_id.in_(await cluster_of(session, entity_id)))
     if not include_retracted:
         stmt = stmt.where(Statement.retracted_at.is_(None))
     return list((await session.scalars(stmt.order_by(Statement.prop, Statement.id))).all())
@@ -68,24 +69,33 @@ async def find_by_value(
     session: AsyncSession, value: str, *, case_id: str | None = None, limit: int = 200
 ) -> list[PivotHit]:
     """Entities holding `value` in any pivotable property ("all entities with this email"), in one
-    case or across cases. The value is matched in each normal form it can take (03 §3)."""
+    case or across cases. The value is matched in each normal form it can take (03 §3). A value held
+    by a merged entity is reported on the entity it was merged into."""
     forms = pivot_forms(value)
     if not forms:
         return []
     stmt = (
-        select(Entity, Statement.prop, Statement.value)
-        .join(Statement, Statement.entity_id == Entity.id)
+        select(Statement.entity_id, Statement.prop, Statement.value)
         .where(
             Statement.value_norm.in_(forms),
-            live_statement(),
-            Entity.merged_into.is_(None),
+            is_live(),
         )
         .distinct()
         .limit(limit)
     )
     if case_id is not None:
         stmt = stmt.where(Statement.case_id == case_id)
-    return [PivotHit(e, p, v) for e, p, v in (await session.execute(stmt)).all()]
+    rows = (await session.execute(stmt)).all()
+    roots = await roots_of(session, (row.entity_id for row in rows))
+    entities = {
+        e.id: e
+        for e in (await session.scalars(select(Entity).where(Entity.id.in_(set(roots.values()))))).all()
+    }
+    hits: dict[tuple[str, str, str], PivotHit] = {}
+    for entity_id, prop, val in rows:
+        root = entities[roots[entity_id]]
+        hits.setdefault((root.id, prop, val), PivotHit(root, prop, val))
+    return list(hits.values())
 
 
 @dataclass(frozen=True)
