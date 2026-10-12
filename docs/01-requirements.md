@@ -92,8 +92,8 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| INV-001 | M | M3 | **Username enumeration.** Given a username, the system shall run Maigret (primary) and Sherlock (secondary), merge their hits by platform, and create `UserAccount` entities with profile URL, plus extracted fields (name, location, links, avatar) where Maigret parses them. | planned |
-| INV-002 | M | M3 | Username enumeration shall support Maigret's recursive mode (follow newly discovered usernames/IDs) with a configurable depth (default 1, max 3). | planned |
+| INV-001 | M | M3 | **Username enumeration.** Given a username, the system shall run Maigret (primary) and Sherlock (secondary), merge their hits by platform, and create `UserAccount` entities with profile URL, plus extracted fields (name, location, links, avatar) where Maigret parses them. | done (M3: `inv_username`; links become `HdWebResult`s joined by `HdProfileLink`; the avatar URL is in the result until INV-003 captures it) |
+| INV-002 | M | M3 | Username enumeration shall support Maigret's recursive mode (follow newly discovered usernames/IDs) with a configurable depth (default 1, max 3). | done (M3: `inv_username` runs the hops itself, capped at `max_identifiers` searches per run) |
 | INV-003 | S | M3 | Avatars found by username enumeration shall be captured as evidence and perceptually hashed, so that accounts sharing an avatar are linked. | planned |
 | INV-004 | S | M3 | Email pivot: check which services an email is registered on using open-source tools (e.g. holehe), plus Gravatar lookup. | planned |
 | INV-005 | M | M3 | **Company lookup.** Given a company name or number, the system shall query UK Companies House and GLEIF, plus OpenCorporates if a key is configured. It merges companies, officers, addresses and ownership into the graph as FtM `Company`, `Person`, `Directorship` and `Ownership` entities. | planned |

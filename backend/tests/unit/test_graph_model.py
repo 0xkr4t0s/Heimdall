@@ -29,6 +29,7 @@ DOCUMENTED = {
     "HdUsesCertificate": "Interest",
     "HdSameAvatar": "Interest",
     "HdAppearsIn": "Interest",
+    "HdProfileLink": "Interest",
 }
 # 03 §2.1: the FtM core schemata Heimdall relies on, checked against the installed library.
 FTM_CORE = [
@@ -71,6 +72,7 @@ def test_graph_statement_entity_round_trip() -> None:
         ("HdUsesCertificate", "domain", "certificate"),
         ("HdSameAvatar", "subject", "object"),
         ("HdAppearsIn", "subject", "document"),
+        ("HdProfileLink", "account", "page"),
     ],
 )
 def test_graph_relationship_schemata_are_edges(schema: str, source: str, target: str) -> None:
@@ -85,6 +87,7 @@ def test_graph_reverse_properties_reach_ftm_schemata() -> None:
     assert model["UserAccount"].get("sameAvatarAs") is not None
     assert model["Person"].get("appearsIn") is not None  # range Thing reaches every descendant
     assert model["HdDomain"].get("resolvesTo") is not None
+    assert model["UserAccount"].get("profileLinks") is not None
 
 
 def test_graph_every_strong_id_names_a_schema() -> None:

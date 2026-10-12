@@ -428,6 +428,39 @@ HdSameAvatar:
       label: "Perceptual hash distance"
       type: number
 
+HdProfileLink:
+  label: "Profile link"
+  plural: "Profile links"
+  extends:
+    - Interest
+  matchable: false
+  featured:
+    - account
+    - page
+  required:
+    - account
+    - page
+  edge:
+    source: account
+    label: "links to"
+    target: page
+    directed: true
+  properties:
+    account:
+      label: "Account"
+      type: entity
+      range: UserAccount
+      reverse:
+        name: profileLinks
+        label: "Links on profile"
+    page:
+      label: "Linked page"
+      type: entity
+      range: HdWebResult
+      reverse:
+        name: linkedFromProfiles
+        label: "Linked from profiles"
+
 HdAppearsIn:
   label: "Appears in"
   plural: "Appearances"

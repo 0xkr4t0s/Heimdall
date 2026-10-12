@@ -100,6 +100,8 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 `inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
 Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed fields in the graph; company lookup → company, officers and ownership graph; sanctions matches shown.
 
+**Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Not in scope: avatar capture and same-avatar links (INV-003) and the `username_sweep` recipe.
+
 ## M4 — Threat intel
 
 `ti_dns` · `ti_rdap` · `ti_crtsh` · passive-DNS adapters (key-gated; see [11](11-data-sources.md)) · `ti_ip_enrich` (ASN/geo) · `ti_shodan`/`ti_censys` (key-gated) · `ti_hibp` (key-gated) · `ti_ahmia` over Tor + Tor page capture · `ti_urlscan` (search; private submit).

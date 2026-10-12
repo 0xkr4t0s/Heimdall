@@ -136,6 +136,7 @@ STRONG_IDS: dict[str, StrongId] = {
     "HdBreach": StrongId("HdBreach", _pair("source", n.platform, "name", _folded)),
     "HdWebResult": StrongId("HdWebResult", _web_result),
     "HdMediaFrame": StrongId("HdMediaFrame", _media_frame),
+    "HdProfileLink": StrongId("HdProfileLink", _pair("account", _plain, "page", _plain)),
     "HdOnionService": StrongId("HdOnionService", _one("onionAddress", n.onion)),
     "HdConflictEvent": StrongId("HdConflictEvent", _pair("source", n.platform, "sourceEventId", _plain)),
     "HdAirplane": StrongId("HdAirplane", _one("icao24", n.icao24)),
