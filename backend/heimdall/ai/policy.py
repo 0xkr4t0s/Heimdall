@@ -90,6 +90,7 @@ def build_providers(settings: Settings, environ: Mapping[str, str] | None = None
             embed_model=ai.ollama_embed_model,
             secrets=secrets,
             max_tokens=ai.max_tokens,
+            num_ctx=ai.ollama_num_ctx,
             timeout_s=ai.ollama_timeout_s,
         )
     return Providers(hosted=hosted, local=local)

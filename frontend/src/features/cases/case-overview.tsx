@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 
+import { CaseSummaryCard, NextStepsCard } from "@/features/case-ai/case-ai"
 import { CrossCaseMatches } from "@/features/entities/cross-case-matches"
 import { MergeSuggestions } from "@/features/entities/merge-suggestions"
 
@@ -72,6 +73,8 @@ export function CaseOverview({ caseId }: { caseId: string }) {
         ) : (
           <Skeleton className="h-32" />
         )}
+        {kase.data ? <CaseSummaryCard kase={kase.data} /> : null}
+        {kase.data ? <NextStepsCard kase={kase.data} /> : null}
         <section className={section} aria-labelledby="recent-jobs">
           <h2 id="recent-jobs" className="text-base font-semibold">
             Recent jobs

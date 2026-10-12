@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, CancelJobData, CancelJobErrors, CancelJobResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, GetAiStatusData, GetAiStatusResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetJobData, GetJobErrors, GetJobResponses, GetThumbData, GetThumbErrors, GetThumbResponses, HealthData, HealthResponses, JobResultsData, JobResultsErrors, JobResultsResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, SearchData, SearchErrors, SearchResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses } from './types.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, CancelJobData, CancelJobErrors, CancelJobResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, GetAiStatusData, GetAiStatusResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetJobData, GetJobErrors, GetJobResponses, GetThumbData, GetThumbErrors, GetThumbResponses, HealthData, HealthResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, SearchData, SearchErrors, SearchResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -152,6 +152,53 @@ export const extractEntities = <ThrowOnError extends boolean = false>(options: O
  * passage it cites.
  */
 export const listProposals = <ThrowOnError extends boolean = false>(options: Options<ListProposalsData, ThrowOnError>): RequestResult<ListProposalsResponses, ListProposalsErrors, ThrowOnError> => (options.client ?? client).get<ListProposalsResponses, ListProposalsErrors, ThrowOnError>({ url: '/api/cases/{case_id}/ai/proposals', ...options });
+
+/**
+ * Latest Suggestions
+ *
+ * The newest suggestions, each with whether its adapter is on now and the job started from it
+ * since, if any; and a suggestions job still running.
+ */
+export const latestSuggestions = <ThrowOnError extends boolean = false>(options: Options<LatestSuggestionsData, ThrowOnError>): RequestResult<LatestSuggestionsResponses, LatestSuggestionsErrors, ThrowOnError> => (options.client ?? client).get<LatestSuggestionsResponses, LatestSuggestionsErrors, ThrowOnError>({ url: '/api/cases/{case_id}/ai/suggestions', ...options });
+
+/**
+ * Suggest Next Steps
+ *
+ * Suggest the next adapter runs → job (one `ai_suggest` run, recipe `pivot_suggestions`). The
+ * model chooses among the case's pivots that haven't run yet. 409 when the case's `llm_policy` is
+ * `disabled`.
+ */
+export const suggestNextSteps = <ThrowOnError extends boolean = false>(options: Options<SuggestNextStepsData, ThrowOnError>): RequestResult<SuggestNextStepsResponses, SuggestNextStepsErrors, ThrowOnError> => (options.client ?? client).post<SuggestNextStepsResponses, SuggestNextStepsErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/ai/suggestions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Latest Summary
+ *
+ * The newest case summary, and a summary job still running, if any.
+ */
+export const latestSummary = <ThrowOnError extends boolean = false>(options: Options<LatestSummaryData, ThrowOnError>): RequestResult<LatestSummaryResponses, LatestSummaryErrors, ThrowOnError> => (options.client ?? client).get<LatestSummaryResponses, LatestSummaryErrors, ThrowOnError>({ url: '/api/cases/{case_id}/ai/summary', ...options });
+
+/**
+ * Summarise Case
+ *
+ * Summarise the case's current findings → job (one `ai_summary` run, recipe `case_summary`).
+ * Every point cites the statements and notes behind it (AI-002). 409 when the case's
+ * `llm_policy` is `disabled`.
+ */
+export const summariseCase = <ThrowOnError extends boolean = false>(options: Options<SummariseCaseData, ThrowOnError>): RequestResult<SummariseCaseResponses, SummariseCaseErrors, ThrowOnError> => (options.client ?? client).post<SummariseCaseResponses, SummariseCaseErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/ai/summary',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Create Capture

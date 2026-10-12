@@ -1,0 +1,32 @@
+{
+ "suggestions": [
+  {
+   "option": "P1",
+   "why": "The company's own website may name its directors.",
+   "facts": [
+    "F5",
+    "N1"
+   ]
+  },
+  {
+   "option": "P1",
+   "why": "duplicate",
+   "facts": []
+  },
+  {
+   "option": "P7",
+   "why": "Not on offer.",
+   "facts": [
+    "F1"
+   ]
+  },
+  {
+   "option": "[p2]",
+   "why": "A photo of the vessel could show where it was seen.",
+   "facts": [
+    "F1",
+    "F42"
+   ]
+  }
+ ]
+}

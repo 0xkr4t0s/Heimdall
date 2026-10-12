@@ -157,6 +157,7 @@ def _context(
         route=route,
         limiter=RateLimiter(deps.redis, meta.source_key, meta.rate_limit.limit()),
         providers=deps.providers or (lambda: build_providers(deps.settings)),
+        registry=deps.registry,
     )
 
 
