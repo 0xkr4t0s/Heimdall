@@ -10,6 +10,7 @@ import tomllib
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar, Literal, Protocol
 
@@ -160,6 +161,64 @@ class Citation(BaseModel):
     end: int = Field(ge=0)
 
 
+class FindingStatement(BaseModel):
+    """One live statement of a case entity (accepted AI values included, proposals never)."""
+
+    id: int
+    prop: str
+    prop_type: str
+    value: str
+    target_caption: str | None = None  # entity-typed values: the caption of the entity named
+    origin: str  # adapter | operator | ai (accepted by the operator)
+    adapter: str | None = None
+    evidence_sha256: str | None = None
+    quote: str | None = None  # accepted AI statements: the passage they cite (AI-002)
+    last_seen: datetime
+
+
+class FindingEntity(BaseModel):
+    id: str
+    entity_schema: str
+    caption: str
+    statements: list[FindingStatement]
+    statements_total: int
+
+
+class FindingNote(BaseModel):
+    id: str
+    entity_id: str | None
+    text: str
+    truncated: bool
+    updated_at: datetime
+
+
+class PivotOption(BaseModel):
+    """An adapter run the operator could start from an entity (GRAPH-007) that hasn't run yet in
+    this case: `input` is the job input, as `POST /cases/{id}/jobs` takes it."""
+
+    adapter: str
+    title: str
+    kind: str
+    value: str
+    input: dict[str, Any]
+    entity_id: str
+    noisy: bool
+
+
+class CaseFindings(BaseModel):
+    """What `ctx.read_case` returns: the case's current findings, newest change first, for `ai`
+    adapters that summarise or suggest (AI-003, AI-004)."""
+
+    case_id: str
+    title: str
+    brief: str
+    entities: list[FindingEntity]
+    entities_total: int
+    notes: list[FindingNote]
+    notes_total: int
+    pivots: list[PivotOption]
+
+
 class RunContext(Protocol):
     @property
     def run_id(self) -> str: ...
@@ -213,6 +272,22 @@ class RunContext(Protocol):
     ) -> EvidenceRef: ...
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         """An existing, non-deleted evidence item of this run's case, or None."""
+        ...
+
+    async def read_case(
+        self,
+        *,
+        max_entities: int = 150,
+        max_statements: int = 40,
+        max_notes: int = 40,
+        note_chars: int = 2000,
+        pivots: bool = False,
+    ) -> CaseFindings:
+        """`ai` adapters only (AI-003/004): the case's live graph (the newest `max_entities`
+        entities, each with up to `max_statements` live statements; AI proposals and retracted
+        values left out) and notes. With `pivots`, also the enabled adapter runs that could start
+        from those entities and haven't run in the case yet (noisy ones only when the case allows
+        noisy actions)."""
         ...
 
     async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:

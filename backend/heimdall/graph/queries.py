@@ -44,6 +44,17 @@ async def list_entities(
     return list((await session.scalars(stmt)).all())
 
 
+async def count_entities(session: AsyncSession, case_id: str) -> int:
+    """How many entities `list_entities` would list without a limit."""
+    live = select(Statement.id).where(Statement.entity_id == Entity.id, is_live()).exists()
+    stmt = (
+        select(func.count())
+        .select_from(Entity)
+        .where(Entity.case_id == case_id, Entity.merged_into.is_(None), live)
+    )
+    return int(await session.scalar(stmt) or 0)
+
+
 async def get_entity(session: AsyncSession, entity_id: str) -> Entity:
     entity = await session.get(Entity, entity_id)
     if entity is None:

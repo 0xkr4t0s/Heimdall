@@ -129,6 +129,8 @@ name = "Adapters never import each other (add each new adapter package here)"
 type = "independence"
 modules = [
     "heimdall.adapters.ai_extract",
+    "heimdall.adapters.ai_suggest",
+    "heimdall.adapters.ai_summary",
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",

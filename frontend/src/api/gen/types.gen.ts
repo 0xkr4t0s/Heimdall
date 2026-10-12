@@ -249,6 +249,59 @@ export type CaptureIn = {
 };
 
 /**
+ * CaseCitation
+ *
+ * What one cited reference stands for (AI-002): a statement of an entity, with the evidence
+ * item it came from when it has one, or a note.
+ */
+export type CaseCitation = {
+    /**
+     * Caption
+     */
+    caption: string | null;
+    /**
+     * Entity Id
+     */
+    entity_id: string | null;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Note Id
+     */
+    note_id: string | null;
+    /**
+     * Quote
+     *
+     * Accepted AI values: the passage of the evidence they cite
+     */
+    quote: string | null;
+    /**
+     * Ref
+     *
+     * The briefing reference the model cited (F12, N3)
+     */
+    ref: string;
+    /**
+     * Source
+     *
+     * The adapter, `operator`, or `ai` for accepted AI values
+     */
+    source: string | null;
+    /**
+     * Statement Id
+     */
+    statement_id: number | null;
+    /**
+     * Text
+     *
+     * The fact as the model read it
+     */
+    text: string;
+};
+
+/**
  * CaseIn
  */
 export type CaseIn = {
@@ -270,6 +323,18 @@ export type CaseIn = {
      * Title
      */
     title: string;
+};
+
+/**
+ * CaseInput
+ */
+export type CaseInput = {
+    /**
+     * Focus
+     *
+     * Optional: a question or angle to concentrate on, e.g. who runs the domain
+     */
+    focus?: string;
 };
 
 /**
@@ -794,6 +859,148 @@ export type FusionSettings = {
 };
 
 /**
+ * GeneratedSuggestions
+ */
+export type GeneratedSuggestions = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Dropped
+     */
+    dropped: Array<string>;
+    /**
+     * Entities
+     */
+    entities: number;
+    /**
+     * Entities Total
+     */
+    entities_total: number;
+    /**
+     * Focus
+     */
+    focus: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Notes
+     */
+    notes: number;
+    /**
+     * Notes Total
+     */
+    notes_total: number;
+    /**
+     * Options
+     *
+     * Runs on offer the model chose from
+     */
+    options: number;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Suggestions
+     */
+    suggestions: Array<NextStepOut>;
+    /**
+     * Truncated
+     */
+    truncated: boolean;
+};
+
+/**
+ * GeneratedSummary
+ */
+export type GeneratedSummary = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Dropped
+     *
+     * Points and citations left out, and why
+     */
+    dropped: Array<string>;
+    /**
+     * Entities
+     *
+     * Entities the model read
+     */
+    entities: number;
+    /**
+     * Entities Total
+     */
+    entities_total: number;
+    /**
+     * Focus
+     */
+    focus: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Notes
+     *
+     * Notes the model read
+     */
+    notes: number;
+    /**
+     * Notes Total
+     */
+    notes_total: number;
+    /**
+     * Open Questions
+     */
+    open_questions: Array<SummaryPoint>;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Sections
+     */
+    sections: Array<SummarySection>;
+    /**
+     * Truncated
+     *
+     * The case holds more than the model read
+     */
+    truncated: boolean;
+};
+
+/**
  * GraphEdge
  */
 export type GraphEdge = {
@@ -1132,6 +1339,38 @@ export type JobPage = {
 };
 
 /**
+ * LatestSuggestions
+ */
+export type LatestSuggestions = {
+    /**
+     * The newest suggestions for the case, if any
+     */
+    latest: GeneratedSuggestions | null;
+    /**
+     * Pending Job Id
+     *
+     * A suggestions job still queued or running
+     */
+    pending_job_id: string | null;
+};
+
+/**
+ * LatestSummary
+ */
+export type LatestSummary = {
+    /**
+     * The newest summary of the case, if any
+     */
+    latest: GeneratedSummary | null;
+    /**
+     * Pending Job Id
+     *
+     * A summary job still queued or running
+     */
+    pending_job_id: string | null;
+};
+
+/**
  * LocalProviderStatus
  */
 export type LocalProviderStatus = {
@@ -1310,6 +1549,76 @@ export type NearDuplicatesOut = {
      * Total
      */
     total: number;
+};
+
+/**
+ * NextStepOut
+ */
+export type NextStepOut = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Caption
+     */
+    caption: string | null;
+    /**
+     * Citations
+     */
+    citations: Array<CaseCitation>;
+    /**
+     * Enabled
+     *
+     * The adapter is on now
+     */
+    enabled: boolean;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Input
+     *
+     * The job input that starts it
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Noisy
+     */
+    noisy: boolean;
+    /**
+     * Off Reason
+     */
+    off_reason: string | null;
+    /**
+     * Started Job Id
+     *
+     * A job started with this input since the suggestion
+     */
+    started_job_id: string | null;
+    /**
+     * Started Status
+     */
+    started_status: string | null;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Why
+     */
+    why: string;
 };
 
 /**
@@ -1909,6 +2218,34 @@ export type SuggestionOut = {
 };
 
 /**
+ * SummaryPoint
+ */
+export type SummaryPoint = {
+    /**
+     * Citations
+     */
+    citations: Array<CaseCitation>;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * SummarySection
+ */
+export type SummarySection = {
+    /**
+     * Points
+     */
+    points: Array<SummaryPoint>;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -2368,6 +2705,132 @@ export type ListProposalsResponses = {
 };
 
 export type ListProposalsResponse = ListProposalsResponses[keyof ListProposalsResponses];
+
+export type LatestSuggestionsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/suggestions';
+};
+
+export type LatestSuggestionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LatestSuggestionsError = LatestSuggestionsErrors[keyof LatestSuggestionsErrors];
+
+export type LatestSuggestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LatestSuggestions;
+};
+
+export type LatestSuggestionsResponse = LatestSuggestionsResponses[keyof LatestSuggestionsResponses];
+
+export type SuggestNextStepsData = {
+    /**
+     * Body
+     */
+    body?: CaseInput | null;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/suggestions';
+};
+
+export type SuggestNextStepsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SuggestNextStepsError = SuggestNextStepsErrors[keyof SuggestNextStepsErrors];
+
+export type SuggestNextStepsResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobAccepted;
+};
+
+export type SuggestNextStepsResponse = SuggestNextStepsResponses[keyof SuggestNextStepsResponses];
+
+export type LatestSummaryData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/summary';
+};
+
+export type LatestSummaryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LatestSummaryError = LatestSummaryErrors[keyof LatestSummaryErrors];
+
+export type LatestSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: LatestSummary;
+};
+
+export type LatestSummaryResponse = LatestSummaryResponses[keyof LatestSummaryResponses];
+
+export type SummariseCaseData = {
+    /**
+     * Body
+     */
+    body?: CaseInput | null;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/summary';
+};
+
+export type SummariseCaseErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SummariseCaseError = SummariseCaseErrors[keyof SummariseCaseErrors];
+
+export type SummariseCaseResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobAccepted;
+};
+
+export type SummariseCaseResponse = SummariseCaseResponses[keyof SummariseCaseResponses];
 
 export type CreateCaptureData = {
     body: CaptureIn;

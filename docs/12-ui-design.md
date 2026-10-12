@@ -218,7 +218,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 |---|---|---|---|
 | Sign in | `/login` | NFR-002 | M0 |
 | Case list | `/cases` | CORE-001 | M0 |
-| Case overview (open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003) | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-003/006 | M0 (AI parts M2) |
+| Case overview (open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003; a Summary card and a Suggested next steps card, each with an optional focus, the AI draft badge, model and prompt version, and every point or suggestion with its cited facts linking to the entity in the graph or the notes; each suggestion has Run, or the status of the job started from it, M2.10) | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-003/006 | M0 (AI parts M2) |
 | Evidence (near-duplicate badge and match list, M2) | `/cases/:id/evidence` | EVD-001/002/005/007/008, MV-014 | M0 |
 | Jobs | `/cases/:id/jobs` | CORE-003/004/005, UI-002 | M0 |
 | Adapter health | `/adapters` | CORE-012 | M0 |

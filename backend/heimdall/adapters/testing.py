@@ -23,7 +23,14 @@ import magic
 from playwright.async_api import Page, Route, async_playwright
 from pydantic import BaseModel
 
-from heimdall.adapters.base import Adapter, BrowserSession, Citation, LlmReply, LlmSession
+from heimdall.adapters.base import (
+    Adapter,
+    BrowserSession,
+    CaseFindings,
+    Citation,
+    LlmReply,
+    LlmSession,
+)
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.errors import ParseError
 from heimdall.core.imaging import phash_or_none
@@ -107,6 +114,7 @@ class FakeContext:
         browser: BrowserSession | None = None,
         on_handoff: Callable[[str], Awaitable[None]] | None = None,
         llm: FakeLlm | None = None,
+        findings: CaseFindings | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
         self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
@@ -128,6 +136,8 @@ class FakeContext:
         self._browser = browser
         self._on_handoff = on_handoff
         self._llm = llm
+        self.findings = findings
+        self.case_reads: list[dict[str, Any]] = []
 
     @property
     def tokens(self) -> int:
@@ -184,6 +194,29 @@ class FakeContext:
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         return self.evidence_items.get(sha256)
+
+    async def read_case(
+        self,
+        *,
+        max_entities: int = 150,
+        max_statements: int = 40,
+        max_notes: int = 40,
+        note_chars: int = 2000,
+        pivots: bool = False,
+    ) -> CaseFindings:
+        """`findings` as given (pivots only when asked for); the limits are recorded, not applied."""
+        if self.findings is None:
+            raise AssertionError("pass findings=CaseFindings(...) to read the case")
+        self.case_reads.append(
+            {
+                "max_entities": max_entities,
+                "max_statements": max_statements,
+                "max_notes": max_notes,
+                "note_chars": note_chars,
+                "pivots": pivots,
+            }
+        )
+        return self.findings if pivots else self.findings.model_copy(update={"pivots": []})
 
     async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:
         if sha256 not in self.blobs and sha256 not in self.evidence_items:
