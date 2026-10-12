@@ -8,7 +8,7 @@ Each call takes one of the adapter's rate-limit tokens.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -24,7 +24,7 @@ from heimdall.core.errors import InvalidInput
 
 class WorkerLlm:
     def __init__(
-        self, *, db: Database, case_id: str, rate: RateGate, providers: Callable[[], Providers]
+        self, *, db: Database, case_id: str, rate: RateGate, providers: Callable[[], Awaitable[Providers]]
     ) -> None:
         self._db = db
         self._case_id = case_id
@@ -36,7 +36,7 @@ class WorkerLlm:
     async def _get(self) -> LlmProvider:
         async with self._db.session() as s:
             policy = await s.scalar(select(Case.llm_policy).where(Case.id == self._case_id))
-        self._providers = self._providers or self._make()
+        self._providers = self._providers or await self._make()
         provider = self._providers.for_policy(policy or "disabled")  # fails closed (ADR-0010)
         if self._provider is not None and provider is not self._provider:
             raise AiDisabled("the case's LLM policy changed during this run; nothing more was sent")

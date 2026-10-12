@@ -5,9 +5,12 @@ from __future__ import annotations
 import asyncio
 import getpass
 from pathlib import Path
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 import typer
+
+if TYPE_CHECKING:
+    from heimdall.ai.policy import Providers
 
 app = typer.Typer(help="Heimdall: API, workers and maintenance commands.", no_args_is_help=True)
 
@@ -145,6 +148,40 @@ def verify(
     raise typer.Exit(code=1 if asyncio.run(go()) else 0)
 
 
+@app.command("secrets-key")
+def secrets_key() -> None:
+    """Print a new HEIMDALL_SECRETS_KEY, which encrypts the keys entered in Settings (ADR-0028).
+
+    Put it in deploy/.env. Changing it later makes the stored keys unreadable: enter them again."""
+    from heimdall.core.vault import new_master_key
+
+    typer.echo(new_master_key())
+
+
+async def _providers() -> Providers:
+    """The LLM providers as the workers see them: the key stored in Settings when this shell has
+    HEIMDALL_SECRETS_KEY and reaches the database, else the environment's."""
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from heimdall.ai.policy import build_providers, load_providers
+    from heimdall.core.config import get_settings
+    from heimdall.core.db import Database
+
+    settings = get_settings()
+    if settings.secrets_key is None:
+        return build_providers(settings)
+    db = Database(settings.db.url.get_secret_value())
+    try:
+        return await load_providers(db, settings)
+    except (OSError, SQLAlchemyError) as exc:
+        typer.echo(
+            f"note: couldn't read the key stored in Settings ({type(exc).__name__}); using the environment"
+        )
+        return build_providers(settings)
+    finally:
+        await db.dispose()
+
+
 @app.command("ai-check")
 def ai_check(
     policy: Annotated[str, typer.Option(help="hosted | local_only: which provider to try")] = "hosted",
@@ -156,11 +193,9 @@ def ai_check(
         import time
 
         from heimdall.ai import prompts
-        from heimdall.ai.policy import build_providers
-        from heimdall.core.config import get_settings
         from heimdall.core.errors import AdapterError
 
-        providers = build_providers(get_settings())
+        providers = await _providers()
         try:
             provider = providers.for_policy(policy)
             started = time.monotonic()
@@ -217,11 +252,9 @@ def ai_eval(
     async def go() -> int:
         from dataclasses import replace
 
-        from heimdall.ai.policy import build_providers
         from heimdall.ai_eval import corpus as eval_corpus
         from heimdall.ai_eval.run import RunConfig, evaluate, read_baseline, write_baseline
         from heimdall.ai_eval.score import OVERALL, THRESHOLDS, gate
-        from heimdall.core.config import get_settings
         from heimdall.core.errors import AdapterError
 
         directory = corpus or eval_corpus.CORPUS_DIR
@@ -250,7 +283,7 @@ def ai_eval(
         same_corpus = stored is not None and stored[1].get("corpus") == fingerprint
         before = stored[0] if stored and same_corpus else None
 
-        providers = build_providers(get_settings())
+        providers = await _providers()
         try:
             provider = providers.for_policy(policy)
             config = RunConfig(prompt_version=prompt_version)

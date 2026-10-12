@@ -109,6 +109,8 @@ class Settings(BaseSettings):
 
     db: DatabaseSettings = DatabaseSettings()
     redis_url: SecretStr = SecretStr("redis://127.0.0.1:6379/0")
+    # Encrypts keys entered in Settings (core.vault, ADR-0028); `heimdall secrets-key` makes one.
+    secrets_key: SecretStr | None = None
     evidence_dir: Path = Path("/evidence")
     web_dist: Path | None = None  # built SPA served by the API, if present
 

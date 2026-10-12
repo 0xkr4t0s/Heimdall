@@ -11,7 +11,7 @@ import asyncio
 import contextlib
 import dataclasses
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,7 +20,7 @@ from sqlalchemy import select
 
 from heimdall.adapters.base import RunSummary
 from heimdall.adapters.registry import RegisteredAdapter, Registry
-from heimdall.ai.policy import Providers, build_providers
+from heimdall.ai.policy import Providers, load_providers
 from heimdall.audit.service import append as audit
 from heimdall.browser.runtime import BrowserLease, BrowserRuntime
 from heimdall.core.config import Settings
@@ -58,7 +58,8 @@ class Deps:
     settings: Settings
     enqueuer: Enqueuer
     browsers: BrowserRuntime | None = None  # only in the browser worker
-    providers: Callable[[], Providers] | None = None  # LLMs for ai adapters; default: from settings
+    # LLMs for ai adapters; default: the settings, with the key stored in Settings (core.vault)
+    providers: Callable[[], Awaitable[Providers]] | None = None
 
 
 @dataclass(frozen=True)
@@ -156,7 +157,7 @@ def _context(
         case_id=case_id,
         route=route,
         limiter=RateLimiter(deps.redis, meta.source_key, meta.rate_limit.limit()),
-        providers=deps.providers or (lambda: build_providers(deps.settings)),
+        providers=deps.providers or (lambda: load_providers(deps.db, deps.settings)),
         registry=deps.registry,
     )
 

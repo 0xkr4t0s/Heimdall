@@ -231,7 +231,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Search: one query over notes, OCR text, transcripts, page text and job results; case and kind filters; hits link to the note, evidence item (`/cases/:id/evidence?sha=`) or job | `/search?q=&case=&kind=` | CORE-007 | M2 |
 | Map, Notes, Monitors, command palette, empty and error states | — | GEO-003, CORE-010, CORE-008, UI-004 | Not designed yet |
 
-Settings shows only whether each API key is set; values never reach the UI (NFR-008).
+Settings shows only whether each API key is set; values never reach the UI (NFR-008). The Anthropic key can be entered there in a password field: after saving, Settings shows only its last 4 characters, with Replace and Remove ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)).
 
 ## 9. Writing
 

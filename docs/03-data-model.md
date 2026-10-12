@@ -76,6 +76,8 @@ audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
 setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route};
                                                --      canary:<name> → last canary outcome and failure streak (08 §5)
+                                               --      secret:<name> → {sealed, key_id, hint, updated_at}: a key entered
+                                               --        in Settings, AES-GCM under HEIMDALL_SECRETS_KEY (ADR-0028)
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 ```

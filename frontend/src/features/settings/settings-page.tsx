@@ -1,18 +1,27 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { getAiStatusOptions } from "@/api/gen/@tanstack/react-query.gen"
-import type { AiStatus } from "@/api/gen/types.gen"
+import { errorMessage } from "@/api/errors"
+import {
+  clearAnthropicKeyMutation,
+  getAiStatusOptions,
+  getAiStatusQueryKey,
+  setAnthropicKeyMutation,
+} from "@/api/gen/@tanstack/react-query.gen"
+import type { AiStatus, HostedProviderStatus } from "@/api/gen/types.gen"
 import { PageHeader } from "@/components/page-header"
 import { useTheme, type Theme } from "@/components/theme-provider"
+import { Button } from "@/components/ui/button"
 import {
   Field,
   FieldContent,
   FieldDescription,
+  FieldError,
   FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -156,7 +165,8 @@ export function SettingsPage() {
   )
 }
 
-// AI-006, ADR-0010: which LLM providers are configured. Key values never reach the UI (NFR-008).
+// AI-006, ADR-0010: which LLM providers are configured. Key values never reach the UI (NFR-008);
+// the Anthropic key can be entered here, write-only (ADR-0028).
 function AiSection() {
   const status = useQuery(getAiStatusOptions())
   return (
@@ -190,7 +200,124 @@ function AiSection() {
       ) : (
         <Skeleton className="h-12" />
       )}
+      {status.data ? <AnthropicKeyField hosted={status.data.hosted} /> : null}
     </section>
+  )
+}
+
+// ADR-0028: write-only. Once saved, only the key's last 4 characters come back.
+function AnthropicKeyField({ hosted }: { hosted: HostedProviderStatus }) {
+  const queryClient = useQueryClient()
+  const [editing, setEditing] = React.useState(false)
+  const [value, setValue] = React.useState("")
+  const done = (next?: AiStatus) => {
+    setValue("")
+    setEditing(false)
+    if (next) queryClient.setQueryData(getAiStatusQueryKey(), next)
+    else void queryClient.invalidateQueries({ queryKey: getAiStatusQueryKey() })
+  }
+  const save = useMutation({ ...setAnthropicKeyMutation(), onSuccess: done })
+  const clear = useMutation({
+    ...clearAnthropicKeyMutation(),
+    onSuccess: () => done(),
+  })
+  const stored = hosted.api_key_source === "settings"
+  const showForm = hosted.key_storage_ready && (editing || !stored)
+
+  let current: string
+  if (stored) {
+    current = hosted.api_key_hint
+      ? `A key ending in ${hosted.api_key_hint} was entered here.`
+      : "A key was entered here."
+  } else if (hosted.api_key_source === "environment") {
+    current =
+      "Using the key from the environment (HEIMDALL_AI__ANTHROPIC_API_KEY). A key entered here takes over."
+  } else {
+    current = "No key yet."
+  }
+
+  return (
+    <FieldSet className="border-t pt-4">
+      <FieldLegend variant="label">Anthropic API key</FieldLegend>
+      <FieldDescription>
+        {current} The key is stored encrypted and can't be shown again, only
+        replaced or removed.
+      </FieldDescription>
+      {hosted.api_key_problem ? (
+        <p className="text-destructive">{hosted.api_key_problem}</p>
+      ) : null}
+      {!hosted.key_storage_ready ? (
+        <p className="text-muted-foreground">
+          To enter a key here, set HEIMDALL_SECRETS_KEY in deploy/.env (
+          <code>heimdall secrets-key</code> makes one) and restart Heimdall.
+        </p>
+      ) : null}
+      {showForm ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            save.mutate({ body: { api_key: value } })
+          }}
+        >
+          <Field data-invalid={save.isError || undefined}>
+            <FieldLabel htmlFor="anthropic-key" className="sr-only">
+              New Anthropic API key
+            </FieldLabel>
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="anthropic-key"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="sk-ant-…"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                className="min-w-[240px] flex-1 font-mono"
+              />
+              <Button type="submit" disabled={!value.trim() || save.isPending}>
+                Save key
+              </Button>
+              {stored ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setValue("")
+                    setEditing(false)
+                    save.reset()
+                  }}
+                >
+                  Cancel
+                </Button>
+              ) : null}
+            </div>
+            {save.isError ? (
+              <FieldError>{errorMessage(save.error)}</FieldError>
+            ) : null}
+          </Field>
+        </form>
+      ) : null}
+      {stored && !showForm ? (
+        <div className="flex flex-wrap gap-2">
+          {hosted.key_storage_ready ? (
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              Replace key
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            disabled={clear.isPending}
+            onClick={() => clear.mutate({})}
+          >
+            Remove key
+          </Button>
+        </div>
+      ) : null}
+      {clear.isError ? (
+        <p className="text-destructive">{errorMessage(clear.error)}</p>
+      ) : null}
+    </FieldSet>
   )
 }
 
@@ -202,9 +329,11 @@ function providerRows(s: AiStatus) {
       ok: hosted.configured,
       state: hosted.configured
         ? "Ready"
-        : !hosted.api_key_set
-          ? "No API key set"
-          : `Unknown network route "${hosted.route}"`,
+        : hosted.api_key_problem
+          ? "Key can't be read"
+          : !hosted.api_key_set
+            ? "No API key set"
+            : `Unknown network route "${hosted.route}"`,
       detail: `${hosted.model}, ${hosted.effort} effort, via ${hosted.route}`,
     },
     {

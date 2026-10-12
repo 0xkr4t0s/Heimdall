@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import shutil
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,7 @@ class WorkerRunContext:
         case_id: str,
         route: ResolvedRoute,
         limiter: RateLimiter,
-        providers: Callable[[], Providers] | None = None,
+        providers: Callable[[], Awaitable[Providers]] | None = None,
         registry: Registry | None = None,
     ) -> None:
         self._db = db

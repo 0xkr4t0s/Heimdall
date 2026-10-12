@@ -149,7 +149,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | NFR-005 | M | **Rate-limit compliance:** every adapter shall enforce its source's documented rate limit centrally (token bucket). It shall never exceed it, even when several jobs run in parallel. | done |
 | NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done |
 | NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | done |
-| NFR-008 | M | **Secrets:** API keys and credentials live only in environment/secret files that are excluded from git. They are never logged and never sent to the LLM. | done |
+| NFR-008 | M | **Secrets:** API keys and credentials live only in environment/secret files that are excluded from git, except the Anthropic key, which can also be entered in Settings: write-only, encrypted at rest under a master key from the environment ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). They are never logged and never sent to the LLM. | done |
 | NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | done |
 | NFR-010 | S | **Storage growth:** a position time-series retention policy (default: raw points 90 days, downsampled data kept indefinitely), configurable. | planned |
 | NFR-011 | M | **Maintainability:** each adapter is self-contained (code, config, selectors, fixtures, tests) in its own directory. Adding an adapter requires no change to core code beyond registration. | done |
