@@ -279,7 +279,7 @@ async def _emit(
             "canonicalUrl": canonical_url(requested_url),
             "url": list(dict.fromkeys([requested_url, final_url])),
             "title": title or [],
-            "domain": domain_of(final_url) or [],
+            "domain": domain_of(requested_url) or [],  # the key's domain, as promotion does
             "proof": page_id,
         },
         evidence=manifest,

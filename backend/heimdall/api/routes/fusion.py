@@ -117,7 +117,8 @@ async def get_thumb(
 ) -> FileResponse:
     """A result thumbnail from the case's copy (06 §5): the browser never contacts the engine's CDN.
     `media_thumbs` fetched it through the egress route; 404 until it has."""
-    item = (await case_thumbnails(s, case_id, {url})).get(url)
+    found = (await case_thumbnails(s, case_id, {url})).get(url)
+    item = found.item if found is not None else None
     if item is None or not item.mime.startswith("image/") or item.mime == "image/svg+xml":
         raise Problem(404, "no copy of this thumbnail in the case")
     path = state.store.path(item.sha256)

@@ -59,7 +59,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/geo/tracks?kind=&id=&from=&to=` · `GET /api/geo/positions?bbox=&at=` | Track queries | GEO-003 |
 | `GET /api/geo/imagery/search?aoi=&from=&to=&max_cloud=` | STAC search | GEO-004 |
 | `GET/POST /api/monitors` · `GET /api/alerts` · `POST /api/alerts/{id}/seen` | Monitors and alerts | CORE-008/009 |
-| `GET /api/search?q=&case_id=&kind=&limit=&cursor=` | Global search over notes, evidence text (OCR, transcripts, page text) and job results, best first. `q` takes web-search syntax (`"a phrase"`, `or`, `-word`); `kind` (repeatable) is `entity`, `note`, `evidence` or `result`. Each hit carries its case, a title and a snippet as plain and matched runs (`[{text, match}]`), never markup. Entities are found by their live statements (not retracted, no pending AI proposals, not merged away) and carry `entity_schema` | CORE-007 |
+| `GET /api/search?q=&case_id=&kind=&limit=&cursor=` | Global search over notes, evidence text (OCR, transcripts, page text) and job results, best first. `q` takes web-search syntax (`"a phrase"`, `or`, `-word`); `kind` (repeatable) is `entity`, `note`, `evidence` or `result`. Each hit carries its case, a title and a snippet as plain and matched runs (`[{text, match}]`), never markup. Entities are found by their live statements (not retracted, no pending AI proposals, not merged away) and carry `entity_schema`; every word must be in one value of the entity (ADR-0019) | CORE-007 |
 | `POST /api/cases/{case_id}/export` | Export → job → ZIP | CORE-011 |
 
 ## 3. Recipes

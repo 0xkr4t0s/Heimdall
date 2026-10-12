@@ -23,7 +23,9 @@ from heimdall.api.state import AppState
 from heimdall.auth.service import create_operator
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
+from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.evidence.models import EvidenceItem
+from heimdall.evidence.service import Provenance, capture_bytes
 from heimdall.fusion.hits import RevImgHit
 from heimdall.jobs.models import AdapterRun
 from heimdall.jobs.runner import Deps
@@ -286,3 +288,28 @@ async def test_mv009_add_to_graph_promotes_each_page_with_its_hits_as_provenance
 
     missing = await api.post(f"/api/fusion/{job.id}/graph", json={"key": "https://nowhere.example/"})
     assert missing.status_code == 404
+
+
+async def test_mv009_thumbnail_phash_cites_the_media_thumbs_run_when_the_case_held_the_bytes(
+    api: Api, db: Database, settings: Settings
+) -> None:
+    # The operator uploaded the picture first, so the evidence row carries the upload's provenance.
+    deps: Deps = api.deps  # type: ignore[attr-defined]
+    case_id = await make_case(db)
+    async with db.session() as s, s.begin():
+        upload = await capture_bytes(
+            s,
+            FilesystemBlobStore(settings.evidence_dir),
+            case_id=case_id,
+            data=CDN_FILES[f"{CDN}left"],
+            provenance=Provenance(origin="upload", actor="operator"),
+        )
+    job = await wait_for(deps, await search(api, case_id), {"succeeded"})
+    top = (await api.client.get(f"/api/fusion/{job.id}")).json()["groups"][0]
+    assert top["thumb_sha256"] == upload.sha256
+
+    r = await api.post(f"/api/fusion/{job.id}/graph", json={"key": top["key"]})
+    story = (await api.client.get(f"/api/entities/{r.json()['entities'][0]['id']}")).json()
+    phash = [st for st in story["statements"] if st["prop"] == "thumbnailPhash"]
+    thumb_runs = {r.id for r in job.runs if r.adapter == "media_thumbs"}
+    assert phash and all(st["run_id"] in thumb_runs for st in phash)

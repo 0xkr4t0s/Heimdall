@@ -60,7 +60,7 @@ async def job_hits(session: AsyncSession, job_id: str) -> list[StoredHit]:
 async def thumbnails(session: AsyncSession, case_id: str, hits: Iterable[RevImgHit]) -> dict[str, Thumb]:
     """The case's copies of these hits' thumbnails (media_thumbs captures), newest first per URL."""
     found = await case_thumbnails(session, case_id, {str(h.thumb_url) for h in hits if h.thumb_url})
-    return {url: Thumb(sha256=i.sha256, phash=i.phash, run_id=i.run_id) for url, i in found.items()}
+    return {url: Thumb(sha256=t.item.sha256, phash=t.item.phash, run_id=t.run_id) for url, t in found.items()}
 
 
 def web_result_id(case_id: str, url: str) -> str:

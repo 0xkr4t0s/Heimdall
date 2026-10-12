@@ -156,7 +156,7 @@ Adapters never write tables directly. They emit through `ctx.emit_entity(schema,
 
 Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. Only what's worth keeping is promoted to the graph, either automatically (configured per adapter) or by the operator ("add to graph").
 
-- `capture_page` emits automatically: a `HyperText` (`title`, `sourceUrl` = final URL, `retrievedAt`, `mimeType`, `contentHash` = `page.html`'s sha256) and the `HdWebResult` of the requested URL (`canonicalUrl`, `url` requested and final, `title`, `domain`, `proof` → the `HyperText`), both citing the bundle manifest.
+- `capture_page` emits automatically: a `HyperText` (`title`, `sourceUrl` = final URL, `retrievedAt`, `mimeType`, `contentHash` = `page.html`'s sha256) and the `HdWebResult` of the requested URL (`canonicalUrl`, `url` requested and final, `title`, `domain` of the requested URL, `proof` → the `HyperText`), both citing the bundle manifest.
 - Reverse-search hits are promoted by the operator, per fused group (MV-009, `heimdall.jobs.promote`, [ADR-0022](adr/0022-fused-results-enter-the-graph-with-engine-provenance.md)): one `HdWebResult` per page of the group, keyed by canonical URL. Each hit is written as the engine's own statement (`origin='adapter'`, the engine run, the results-page capture named by the hit's `evidence_sha256` as evidence, the engine kind's confidence), and the thumbnail's `thumbnailPhash` cites the `media_thumbs` copy and run. The operator is the audit actor. A page that is both a result and a capture is one entity.
 
 ## 6. Confidence

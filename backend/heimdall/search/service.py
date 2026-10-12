@@ -3,7 +3,9 @@
 One ranked list across the generated tsvector columns of migrations 0005 and 0007 (core.fts).
 Snippets come from `ts_headline`, computed for the returned page only. An entity is found by its
 live statements (not retracted, not an AI proposal waiting or turned down) and ranked by the best
-of them; entities merged into another are left out. Tombstoned evidence is never returned.
+of them; entities merged into another are left out. Matching is per statement: every word of the
+query has to be in one value, and `-word` only rules out the values that hold it (ADR-0019).
+Tombstoned evidence is never returned.
 """
 
 from __future__ import annotations
@@ -81,7 +83,7 @@ SELECT h.kind, h.id, h.case_id, c.title AS case_title, h.ts, h.rank,
     ts_headline('english',
         left(CASE h.kind
             WHEN 'entity' THEN (
-                SELECT string_agg(st.value, ' · ' ORDER BY st.id) FROM graph.statement st
+                SELECT string_agg(DISTINCT st.value, ' · ' ORDER BY st.value) FROM graph.statement st
                 WHERE st.entity_id = h.id AND st.search_tsv @@ q.query AND {_LIVE_STATEMENT})
             WHEN 'note' THEN n.body_md
             WHEN 'evidence' THEN e.text_content

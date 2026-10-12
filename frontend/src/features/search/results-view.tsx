@@ -584,7 +584,10 @@ function AddToGraphButton({
     },
     onError: (e) => toast.error(errorMessage(e)),
   })
-  if ((group.entity_ids ?? []).length > 0)
+  // "In graph" only once every page is an entity: a page captured on its own, or one that joined
+  // the group after it was promoted, leaves the rest (and the engines' hits) still to add.
+  const missing = group.urls.length - (group.entity_ids ?? []).length
+  if (missing <= 0)
     return (
       <Link
         to="/cases/$caseId/graph"
@@ -607,7 +610,7 @@ function AddToGraphButton({
         add.mutate({ path: { job_id: jobId }, body: { key: group.key } })
       }
     >
-      Add to graph
+      {missing < group.urls.length ? `Add ${missing} more` : "Add to graph"}
     </Button>
   )
 }

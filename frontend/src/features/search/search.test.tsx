@@ -703,6 +703,40 @@ describe("search results (MV-001/003/009)", () => {
     expect(link.getAttribute("href")).toBe(`/cases/${CASE}/graph`)
   })
 
+  it("keeps offering the pages of a group that aren't in the graph yet (MV-009)", async () => {
+    serveJobs([{ ...search, status: "succeeded" }], {}, [])
+    const two: FusedGroup = {
+      ...fusionOf(search, [
+        hit(
+          "h1",
+          "01K6RUNY1",
+          F1,
+          1,
+          "https://news.example/fire",
+          "Grain terminal fire"
+        ),
+      ]).groups[0],
+      urls: ["https://news.example/fire", "https://mirror.example/copy"],
+      // The first page was captured on its own, so only it is an entity.
+      entity_ids: ["hd-0123"],
+    }
+    server.use(
+      http.get(api("/fusion/:id"), () =>
+        HttpResponse.json({ ...fusionOf(search, []), groups: [two] })
+      )
+    )
+    await renderApp(`/cases/${CASE}/jobs/${search.id}`)
+    const row = (
+      await screen.findByRole("link", { name: "Grain terminal fire" })
+    ).closest("tr") as HTMLElement
+    expect(
+      within(row).getByRole("button", { name: "Add 1 more" })
+    ).toBeInTheDocument()
+    expect(
+      within(row).queryByRole("link", { name: "In graph" })
+    ).not.toBeInTheDocument()
+  })
+
   it("offers no capture action while page capture is not installed", async () => {
     serveJobs(
       [{ ...search, status: "succeeded" }],
