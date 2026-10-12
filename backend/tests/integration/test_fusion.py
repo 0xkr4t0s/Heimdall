@@ -23,7 +23,9 @@ from heimdall.api.state import AppState
 from heimdall.auth.service import create_operator
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
+from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.evidence.models import EvidenceItem
+from heimdall.evidence.service import Provenance, capture_bytes
 from heimdall.fusion.hits import RevImgHit
 from heimdall.jobs.models import AdapterRun
 from heimdall.jobs.runner import Deps
@@ -67,9 +69,16 @@ class FakeEngine(Adapter):
     )
     Input = EngineInput
     Result = RevImgHit
+    capture_pages = False  # capture a results page per frame and cite it on the hits, as engines do
 
     async def run(self, ctx: RunContext, inp: EngineInput) -> RunSummary:
         frame = inp.image_sha256
+        extra: dict[str, Any] = {}
+        if self.capture_pages:
+            page = await ctx.capture(
+                f"<html>results for {frame}</html>".encode(), mime="text/html", original_name="results.html"
+            )
+            extra["evidence_sha256"] = page.sha256
         rows: list[dict[str, Any]] = [
             # both frames find the story
             {"page_url": "https://news.example.com/story?utm_source=x", "thumb_url": f"{CDN}left"},
@@ -80,7 +89,9 @@ class FakeEngine(Adapter):
             rows.append({"page_url": "https://other.example.org/", "thumb_url": f"{CDN}right"})
         for rank, row in enumerate(rows, start=1):
             await ctx.result(
-                RevImgHit.make(engine="fake", frame_sha256=frame, rank=rank, match_type="unknown", **row)
+                RevImgHit.make(
+                    engine="fake", frame_sha256=frame, rank=rank, match_type="unknown", extra=extra, **row
+                )
             )
         return RunSummary(results=len(rows))
 
@@ -226,3 +237,79 @@ async def test_mv004_thumbnails_with_the_same_bytes_at_two_urls(
     # A second search fetches nothing again, though only one URL is the row's source_url.
     second = await wait_for(deps, await search(api, case_id), {"succeeded"})
     assert [r for r in second.runs if r.adapter == "media_thumbs"] == []
+
+
+async def test_mv009_add_to_graph_promotes_each_page_with_its_hits_as_provenance(
+    api: Api, db: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(FakeEngine, "capture_pages", True)
+    deps: Deps = api.deps  # type: ignore[attr-defined]
+    case_id = await make_case(db)
+    job = await wait_for(deps, await search(api, case_id), {"succeeded"})
+    top = (await api.client.get(f"/api/fusion/{job.id}")).json()["groups"][0]
+    assert top["entity_ids"] == []
+
+    r = await api.post(f"/api/fusion/{job.id}/graph", json={"key": top["key"]})
+    assert r.status_code == 200, r.text
+    entities = r.json()["entities"]
+    assert [e["caption"] for e in entities] == top["urls"]  # one HdWebResult per page, best first
+    assert all(e["created"] for e in entities)
+
+    story = (await api.client.get(f"/api/entities/{entities[0]['id']}")).json()
+    assert story["schema"] == "HdWebResult"
+    assert story["properties"]["canonicalUrl"] == ["https://news.example.com/story"]
+    assert story["properties"]["url"] == ["https://news.example.com/story?utm_source=x"]
+    assert story["properties"]["engines"] == ["fake"]
+    assert story["properties"]["domain"] == ["example.com"]
+    assert story["properties"]["thumbnailPhash"]
+    engine_runs = {r.id for r in job.runs if r.adapter == "revimg_fake"}
+    hit_statements = [st for st in story["statements"] if st["adapter"] == "revimg_fake"]
+    # Both frames' searches found it: each hit cites its own run and the results page it came from.
+    assert {st["run_id"] for st in hit_statements} == engine_runs
+    async with db.session() as s:
+        pages = {
+            i.run_id: i.sha256
+            for i in await s.scalars(select(EvidenceItem).where(EvidenceItem.original_name == "results.html"))
+        }
+    assert {(st["run_id"], st["evidence_sha256"]) for st in hit_statements} == set(pages.items())
+    assert all(st["origin"] == "adapter" and st["confidence"] == 1.0 for st in hit_statements)
+    (phash,) = [st for st in story["statements"] if st["prop"] == "thumbnailPhash"]
+    assert phash["adapter"] == "media_thumbs" and phash["evidence_sha256"] == top["thumb_sha256"]
+    assert phash["run_id"] in {r.id for r in job.runs if r.adapter == "media_thumbs"}
+
+    again = (await api.client.get(f"/api/fusion/{job.id}")).json()["groups"]
+    assert again[0]["entity_ids"] == [e["id"] for e in entities]
+    assert again[1]["entity_ids"] == []
+
+    repeat = await api.post(f"/api/fusion/{job.id}/graph", json={"key": top["key"]})
+    assert [e["created"] for e in repeat.json()["entities"]] == [False, False]
+    after = (await api.client.get(f"/api/entities/{entities[0]['id']}")).json()
+    assert len(after["statements"]) == len(story["statements"])  # seen again, nothing added
+
+    missing = await api.post(f"/api/fusion/{job.id}/graph", json={"key": "https://nowhere.example/"})
+    assert missing.status_code == 404
+
+
+async def test_mv009_thumbnail_phash_cites_the_media_thumbs_run_when_the_case_held_the_bytes(
+    api: Api, db: Database, settings: Settings
+) -> None:
+    # The operator uploaded the picture first, so the evidence row carries the upload's provenance.
+    deps: Deps = api.deps  # type: ignore[attr-defined]
+    case_id = await make_case(db)
+    async with db.session() as s, s.begin():
+        upload = await capture_bytes(
+            s,
+            FilesystemBlobStore(settings.evidence_dir),
+            case_id=case_id,
+            data=CDN_FILES[f"{CDN}left"],
+            provenance=Provenance(origin="upload", actor="operator"),
+        )
+    job = await wait_for(deps, await search(api, case_id), {"succeeded"})
+    top = (await api.client.get(f"/api/fusion/{job.id}")).json()["groups"][0]
+    assert top["thumb_sha256"] == upload.sha256
+
+    r = await api.post(f"/api/fusion/{job.id}/graph", json={"key": top["key"]})
+    story = (await api.client.get(f"/api/entities/{r.json()['entities'][0]['id']}")).json()
+    phash = [st for st in story["statements"] if st["prop"] == "thumbnailPhash"]
+    thumb_runs = {r.id for r in job.runs if r.adapter == "media_thumbs"}
+    assert phash and all(st["run_id"] in thumb_runs for st in phash)

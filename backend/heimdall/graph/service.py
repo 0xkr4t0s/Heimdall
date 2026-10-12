@@ -68,6 +68,14 @@ class WriteResult:
     new_statements: int
 
 
+_DEFAULT_CONFIDENCE = {"browser": 0.8, "ai": 0.7}  # 03 §6; any other adapter kind states 1.0
+
+
+def default_confidence(adapter_kind: str) -> float:
+    """The confidence of an adapter's statements when it passes none (03 §6)."""
+    return _DEFAULT_CONFIDENCE.get(adapter_kind, 1.0)
+
+
 # In an upsert's RETURNING: true when the row was inserted, false when an existing row was updated.
 _INSERTED = literal_column("xmax = 0", Boolean)
 
@@ -83,7 +91,7 @@ def key_of(
 ) -> str:
     parts = [entity_id, prop, value, origin, adapter or "", evidence_sha256 or ""]
     if origin == "ai":
-        # Each extraction run's proposals are its own rows (ADR-0023): a rerun, perhaps with a new
+        # Each extraction run's proposals are its own rows (ADR-0024): a rerun, perhaps with a new
         # prompt or model, never inherits an earlier run's status, group or provenance.
         parts.append(run_id or "")
     return hashlib.sha1(canonical_json(parts).encode(), usedforsecurity=False).hexdigest()

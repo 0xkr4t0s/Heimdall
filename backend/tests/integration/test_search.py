@@ -1,11 +1,11 @@
-"""Global search over notes, evidence text and job results (CORE-007, MV-016, AI-005; M2.9)."""
+"""Global search over entities, notes, evidence text and job results (CORE-007, MV-016, AI-005)."""
 
 from __future__ import annotations
 
 from typing import Any
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from heimdall.cases.models import Note
 from heimdall.core.config import Settings
@@ -14,6 +14,8 @@ from heimdall.core.ids import new_id
 from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.evidence.models import EvidenceItem
 from heimdall.evidence.service import Provenance, capture_bytes, index_text, tombstone_delete
+from heimdall.graph.models import Entity, Statement
+from heimdall.graph.service import Source, retract_statement, write_entity
 from heimdall.jobs.models import AdapterRun, Job, RunResult
 from heimdall.search.service import search
 from tests.integration.helpers import PNG, make_case
@@ -176,3 +178,54 @@ async def test_core007_reindex_fills_text_of_older_evidence(db: Database, store:
     async with db.session() as s, s.begin():
         assert await index_text(s, store) == 0
     assert await _search(db, "tugs") == [("evidence", "clip.vtt")]
+
+
+OPERATOR = Source(origin="operator", actor="operator")
+AI = Source(
+    origin="ai", actor="adapter:ai_extract", adapter="ai_extract", confidence=0.7, ai_status="proposed"
+)
+
+
+async def test_core007_finds_entities_by_their_live_statements(db: Database) -> None:
+    case_id = await make_case(db, "Harbour fire")
+    async with db.session() as s, s.begin():
+        tug = await write_entity(
+            s,
+            case_id=case_id,
+            schema="Vessel",
+            props={"name": "Grain Runner", "imoNumber": "IMO 9074729", "notes": "Seen at the grain terminal"},
+            source=OPERATOR,
+        )
+        # An AI proposal waiting for the operator is not searchable (AI-001).
+        await write_entity(s, case_id=case_id, schema="Person", props={"name": "Grain Proposal"}, source=AI)
+        page = await write_entity(
+            s,
+            case_id=case_id,
+            schema="HdWebResult",
+            props={"canonicalUrl": "https://news.example/fire", "title": "Fire at the terminal"},
+            source=OPERATOR,
+        )
+    hits = await _search(db, "grain", case_id=case_id)
+    assert hits == [("entity", "Grain Runner")]
+    async with db.session() as s:
+        found = (await search(s, "grain terminal", case_id=case_id, kinds=["entity"])).items
+    assert [h.id for h in found] == [tug.entity.id] and found[0].detail == {"entity_schema": "Vessel"}
+    # The snippet is the entity's values that match: here its notes, not its name.
+    assert "".join(p.text for p in found[0].snippet) == "Seen at the grain terminal"
+    assert set(await _search(db, "terminal", case_id=case_id, kinds=["entity"])) == {
+        ("entity", "Grain Runner"),
+        ("entity", "Fire at the terminal"),
+    }
+
+    # Retracted values and merged entities are not found; entity references are never indexed.
+    async with db.session() as s, s.begin():
+        title = await s.scalar(
+            select(Statement.id).where(Statement.entity_id == page.entity.id, Statement.prop == "title")
+        )
+        assert title is not None
+        await retract_statement(s, title)
+    assert ("entity", "https://news.example/fire") not in await _search(db, "fire", case_id=case_id)
+    async with db.session() as s, s.begin():
+        await s.execute(update(Entity).where(Entity.id == tug.entity.id).values(merged_into=page.entity.id))
+    assert await _search(db, "grain", case_id=case_id) == []
+    assert await _search(db, page.entity.id, case_id=case_id) == []

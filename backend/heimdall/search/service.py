@@ -1,8 +1,11 @@
-"""Global search over notes, evidence text and job results (CORE-007, M2.9).
+"""Global search over entities, notes, evidence text and job results (CORE-007, M2.9, M2.13).
 
-One ranked list across the generated tsvector columns of migration 0005 (core.fts). Snippets come
-from `ts_headline`, computed for the returned page only. Entities join once the statements store
-exists (M2.2). Tombstoned evidence is never returned.
+One ranked list across the generated tsvector columns of migrations 0005 and 0008 (core.fts).
+Snippets come from `ts_headline`, computed for the returned page only. An entity is found by its
+live statements (not retracted, not an AI proposal waiting or turned down) and ranked by the best
+of them; entities merged into another are left out. Matching is per statement: every word of the
+query has to be in one value, and `-word` only rules out the values that hold it (ADR-0019).
+Tombstoned evidence is never returned.
 """
 
 from __future__ import annotations
@@ -17,8 +20,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.core import fts
 
-Kind = Literal["note", "evidence", "result"]
-KINDS: tuple[Kind, ...] = ("note", "evidence", "result")
+Kind = Literal["entity", "note", "evidence", "result"]
+KINDS: tuple[Kind, ...] = ("entity", "note", "evidence", "result")
 MAX_LIMIT = 100
 
 # Private-use characters mark the matched words; split out into segments before they leave here.
@@ -32,6 +35,7 @@ _RESULT_STRINGS = (
     "(SELECT string_agg(v #>> '{}', ' · ') FROM "
     "jsonb_path_query(r.payload, 'strict $.** ? (@.type() == \"string\")') v)"
 )
+_LIVE_STATEMENT = "st.retracted_at IS NULL AND (st.ai_status IS NULL OR st.ai_status = 'accepted')"
 # Normalisation 32: rank / (rank + 1), so scores from different kinds sit in the same 0..1 range.
 _RANK = "ts_rank_cd({vec}, q.query, 32)"
 
@@ -39,6 +43,13 @@ _RANK = "ts_rank_cd({vec}, q.query, 32)"
 # The SQL below is built from constants only; the operator's words and IDs are always bound (:q, ...).
 
 _SOURCES: dict[Kind, str] = {
+    "entity": f"""
+        SELECT 'entity' AS kind, en.id AS id, en.case_id, en.updated_at AS ts,
+            max({_RANK.format(vec="st.search_tsv")}) AS rank
+        FROM graph.statement st
+        JOIN graph.entity en ON en.id = st.entity_id AND en.merged_into IS NULL, q
+        WHERE st.search_tsv @@ q.query AND {_LIVE_STATEMENT} {{case_filter:en}}
+        GROUP BY en.id, en.case_id, en.updated_at""",
     "note": f"""
         SELECT 'note' AS kind, n.id AS id, n.case_id, n.updated_at AS ts,
             {_RANK.format(vec="n.search_tsv")} AS rank
@@ -68,8 +79,12 @@ SELECT h.kind, h.id, h.case_id, c.title AS case_title, h.ts, h.rank,
     e.mime, e.original_name, e.adapter AS evidence_adapter, e.derived_from_sha256,
     e.transform ->> 'op' AS op,
     r.kind AS result_kind, ar.adapter AS result_adapter, ar.id AS run_id, ar.job_id,
+    en.caption, en.schema AS entity_schema,
     ts_headline('english',
         left(CASE h.kind
+            WHEN 'entity' THEN (
+                SELECT string_agg(DISTINCT st.value, ' · ' ORDER BY st.value) FROM graph.statement st
+                WHERE st.entity_id = h.id AND st.search_tsv @@ q.query AND {_LIVE_STATEMENT})
             WHEN 'note' THEN n.body_md
             WHEN 'evidence' THEN e.text_content
             ELSE {_RESULT_STRINGS} END, {fts.INDEX_CHARS}),
@@ -81,6 +96,7 @@ LEFT JOIN core.note n ON h.kind = 'note' AND n.id = h.id
 LEFT JOIN evidence.item e ON h.kind = 'evidence' AND e.sha256 = h.id AND e.case_id = h.case_id
 LEFT JOIN jobs.run_result r ON h.kind = 'result' AND r.id = h.id
 LEFT JOIN jobs.adapter_run ar ON ar.id = r.run_id
+LEFT JOIN graph.entity en ON h.kind = 'entity' AND en.id = h.id
 ORDER BY h.rank DESC, h.ts DESC, h.id
 """
 
@@ -94,7 +110,7 @@ class Segment:
 @dataclass(frozen=True)
 class Hit:
     kind: Kind
-    id: str  # note ID, evidence sha256 or result ID
+    id: str  # entity ID, note ID, evidence sha256 or result ID
     case_id: str
     case_title: str
     title: str
@@ -135,7 +151,7 @@ async def search(
 
 
 def _with_case_filter(sql: str, on: bool) -> str:
-    for alias in ("n", "e", "j"):
+    for alias in ("en", "n", "e", "j"):
         sql = sql.replace(f"{{case_filter:{alias}}}", f"AND {alias}.case_id = :case_id" if on else "")
     return sql
 
@@ -143,7 +159,10 @@ def _with_case_filter(sql: str, on: bool) -> str:
 def _hit(row: Any) -> Hit:
     kind: Kind = row["kind"]
     detail: dict[str, Any]
-    if kind == "note":
+    if kind == "entity":
+        title = row["caption"] or row["id"]
+        detail = {"entity_schema": row["entity_schema"]}
+    elif kind == "note":
         title = _note_title(row["note_body"] or "")
         detail = {}
     elif kind == "evidence":

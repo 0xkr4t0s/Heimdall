@@ -132,7 +132,7 @@ class LlmReply[T: BaseModel]:
 
 
 class LlmSession(Protocol):
-    """`ctx.llm` for `ai` adapters (ADR-0023): the case's LLM under its `llm_policy` (ADR-0010).
+    """`ctx.llm` for `ai` adapters (ADR-0024): the case's LLM under its `llm_policy` (ADR-0010).
     The runner picks the provider; adapters never import `heimdall.ai` or build a client."""
 
     async def hosted(self) -> bool:

@@ -8,6 +8,8 @@ job, aren't fetched again.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,18 +25,25 @@ MAX_URLS = 200  # media_thumbs takes at most this many per run
 THUMB_KIND = "Thumbnail"  # media_thumbs' result: the URL as listed and the sha256 of its copy
 
 
-async def case_thumbnails(session: AsyncSession, case_id: str, urls: set[str]) -> dict[str, EvidenceItem]:
+@dataclass(frozen=True)
+class CaseThumb:
+    item: EvidenceItem
+    run_id: str  # the media_thumbs run whose result named this URL (not `item.run_id`, see below)
+
+
+async def case_thumbnails(session: AsyncSession, case_id: str, urls: set[str]) -> dict[str, CaseThumb]:
     """The case's live copies of these thumbnail URLs, newest fetch first per URL.
 
     Looked up through media_thumbs' results, not `EvidenceItem.source_url`: evidence is one row per
     (sha256, case), so a thumbnail whose bytes the case already held (another URL, another adapter)
-    keeps the first row's source_url."""
+    keeps the first row's source_url and run. The run returned is the media_thumbs run that fetched
+    this URL, which is the provenance of anything stated from the thumbnail."""
     if not urls:
         return {}
     url = RunResult.payload["url"].astext
     rows = (
         await session.execute(
-            select(url, EvidenceItem)
+            select(url, EvidenceItem, AdapterRun.id)
             .join(AdapterRun, AdapterRun.id == RunResult.run_id)
             .join(Job, Job.id == AdapterRun.job_id)
             .join(
@@ -52,9 +61,9 @@ async def case_thumbnails(session: AsyncSession, case_id: str, urls: set[str]) -
             .order_by(RunResult.id.desc())
         )
     ).all()
-    out: dict[str, EvidenceItem] = {}
-    for u, item in rows:
-        out.setdefault(u, item)
+    out: dict[str, CaseThumb] = {}
+    for u, item, run_id in rows:
+        out.setdefault(u, CaseThumb(item, run_id))
     return out
 
 

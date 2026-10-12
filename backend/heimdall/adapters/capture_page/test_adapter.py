@@ -191,6 +191,18 @@ async def test_evd003_bundle_with_manifest_warc_and_headers(tmp_path: Path) -> N
     assert result.manifest_sha256 == files["capture.json"]["sha256"]
     assert result.files == {n: files[n]["sha256"] for n in BUNDLE if n != "capture.json"}
 
+    # GRAPH-001 (M2.13): the captured document and the web result it documents, citing the manifest.
+    page_emit, result_emit = ctx.emits
+    assert page_emit["schema"] == "HyperText" and result_emit["schema"] == "HdWebResult"
+    assert {e["evidence"].sha256 for e in ctx.emits} == {result.manifest_sha256}
+    page_entity = ctx.entities[page_emit["id"]]
+    assert page_entity.props["title"] == ["Harbour fire: what we know"]
+    assert page_entity.props["sourceUrl"] == [FINAL]
+    assert page_entity.props["contentHash"] == [files["page.html"]["sha256"]]
+    web = ctx.entities[result_emit["id"]]
+    assert web.props["canonicalUrl"] == [FINAL] and web.props["domain"] == ["example.org"]
+    assert web.props["proof"] == [page_emit["id"]]
+
     # Screenshot is a full-page PNG, page.html the rendered DOM.
     assert ctx.blobs[files["screenshot.png"]["sha256"]].startswith(b"\x89PNG")
     assert b'id="end"' in ctx.blobs[files["page.html"]["sha256"]]
@@ -231,6 +243,8 @@ async def test_redirect_chain_in_headers_and_warc(tmp_path: Path) -> None:
     files = bundle(ctx)
     headers = json.loads(ctx.blobs[files["headers.json"]["sha256"]])
     assert headers["final_url"] == f"{base}/news/" and headers["status"] == 200
+    web = next(e for e in ctx.entities.values() if e.schema == "HdWebResult")
+    assert web.props["url"] == [f"{base}/news", f"{base}/news/"]  # requested, then where it ended
     assert headers["redirect_chain"] == [{"url": f"{base}/news", "status": 301, "location": "/news/"}]
     warc = ctx.blobs[files["capture.warc.gz"]["sha256"]]
     statuses = {

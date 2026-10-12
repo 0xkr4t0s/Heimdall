@@ -1,4 +1,4 @@
-"""`ctx.llm` for `ai` adapters (ADR-0023): the case's LLM, chosen by its `llm_policy` (ADR-0010).
+"""`ctx.llm` for `ai` adapters (ADR-0024): the case's LLM, chosen by its `llm_policy` (ADR-0010).
 
 The policy is read again right before every call, so switching a case to `local_only` or `disabled`
 stops a running extraction before its next chunk leaves (ADR-0010: strict, fail closed). A run never
