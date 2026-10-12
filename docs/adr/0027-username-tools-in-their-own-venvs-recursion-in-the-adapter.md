@@ -1,4 +1,4 @@
-# 0025 — Username tools run from their own venvs, and the adapter does the recursion
+# 0027 — Username tools run from their own venvs, and the adapter does the recursion
 
 - **Status:** Proposed
 - **Date:** 2026-10-12

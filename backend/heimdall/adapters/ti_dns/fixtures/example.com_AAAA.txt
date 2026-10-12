@@ -1,0 +1,8 @@
+id 0
+opcode QUERY
+rcode NOERROR
+flags QR RD RA
+;QUESTION
+example.com. IN AAAA
+;ANSWER
+example.com. 300 IN AAAA 2001:db8:0:0::10

@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addToGraph, cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getGraphFacets, getJob, getThumb, health, jobResults, listAdapters, listCases, listEntities, listEvidence, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, login, logout, me, mergeEntities, type Options, rejectMergeSuggestion, rejectProposal, resumeRun, search, splitEntity, startHandoff, undoMerge, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addToGraph, cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getGraphFacets, getJob, getThumb, health, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, login, logout, me, mergeEntities, type Options, rejectMergeSuggestion, rejectProposal, resumeRun, search, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -318,6 +318,89 @@ export const listProposalsOptions = (options: Options<ListProposalsData>) => que
     queryKey: listProposalsQueryKey(options)
 });
 
+export const latestSuggestionsQueryKey = (options: Options<LatestSuggestionsData>) => createQueryKey('latestSuggestions', options);
+
+/**
+ * Latest Suggestions
+ *
+ * The newest suggestions, each with whether its adapter is on now and the job started from it
+ * since, if any; and a suggestions job still running.
+ */
+export const latestSuggestionsOptions = (options: Options<LatestSuggestionsData>) => queryOptions<LatestSuggestionsResponse, LatestSuggestionsError, LatestSuggestionsResponse, ReturnType<typeof latestSuggestionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await latestSuggestions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: latestSuggestionsQueryKey(options)
+});
+
+/**
+ * Suggest Next Steps
+ *
+ * Suggest the next adapter runs → job (one `ai_suggest` run, recipe `pivot_suggestions`). The
+ * model chooses among the case's pivots that haven't run yet. 409 when the case's `llm_policy` is
+ * `disabled`.
+ */
+export const suggestNextStepsMutation = (options?: Partial<Options<SuggestNextStepsData>>): UseMutationOptions<SuggestNextStepsResponse, SuggestNextStepsError, Options<SuggestNextStepsData>> => {
+    const mutationOptions: UseMutationOptions<SuggestNextStepsResponse, SuggestNextStepsError, Options<SuggestNextStepsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await suggestNextSteps({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const latestSummaryQueryKey = (options: Options<LatestSummaryData>) => createQueryKey('latestSummary', options);
+
+/**
+ * Latest Summary
+ *
+ * The newest case summary, and a summary job still running, if any.
+ */
+export const latestSummaryOptions = (options: Options<LatestSummaryData>) => queryOptions<LatestSummaryResponse, LatestSummaryError, LatestSummaryResponse, ReturnType<typeof latestSummaryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await latestSummary({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: latestSummaryQueryKey(options)
+});
+
+/**
+ * Summarise Case
+ *
+ * Summarise the case's current findings → job (one `ai_summary` run, recipe `case_summary`).
+ * Every point cites the statements and notes behind it (AI-002). 409 when the case's
+ * `llm_policy` is `disabled`.
+ */
+export const summariseCaseMutation = (options?: Partial<Options<SummariseCaseData>>): UseMutationOptions<SummariseCaseResponse, SummariseCaseError, Options<SummariseCaseData>> => {
+    const mutationOptions: UseMutationOptions<SummariseCaseResponse, SummariseCaseError, Options<SummariseCaseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await summariseCase({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 /**
  * Create Capture
  *
@@ -337,6 +420,27 @@ export const createCaptureMutation = (options?: Partial<Options<CreateCaptureDat
     };
     return mutationOptions;
 };
+
+export const listCrossCaseMatchesQueryKey = (options: Options<ListCrossCaseMatchesData>) => createQueryKey('listCrossCaseMatches', options);
+
+/**
+ * List Cross Case Matches
+ *
+ * Entities of the case that are also in other cases (GRAPH-006), by caption, each with the
+ * matching entities and their cases. Computed on each call.
+ */
+export const listCrossCaseMatchesOptions = (options: Options<ListCrossCaseMatchesData>) => queryOptions<ListCrossCaseMatchesResponse, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ReturnType<typeof listCrossCaseMatchesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCrossCaseMatches({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCrossCaseMatchesQueryKey(options)
+});
 
 export const listEntitiesQueryKey = (options: Options<ListEntitiesData>) => createQueryKey('listEntities', options);
 
@@ -754,6 +858,27 @@ export const updateEntityMutation = (options?: Partial<Options<UpdateEntityData>
     };
     return mutationOptions;
 };
+
+export const listEntityCrossCaseMatchesQueryKey = (options: Options<ListEntityCrossCaseMatchesData>) => createQueryKey('listEntityCrossCaseMatches', options);
+
+/**
+ * List Entity Cross Case Matches
+ *
+ * Entities of other cases that are the same thing as this one (or the entity it was merged
+ * into), with their cases (GRAPH-006).
+ */
+export const listEntityCrossCaseMatchesOptions = (options: Options<ListEntityCrossCaseMatchesData>) => queryOptions<ListEntityCrossCaseMatchesResponse, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ReturnType<typeof listEntityCrossCaseMatchesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listEntityCrossCaseMatches({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listEntityCrossCaseMatchesQueryKey(options)
+});
 
 export const listMergesQueryKey = (options: Options<ListMergesData>) => createQueryKey('listMerges', options);
 

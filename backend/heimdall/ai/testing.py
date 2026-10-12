@@ -17,6 +17,7 @@ class FakeProvider:
     name: Literal["anthropic", "ollama"] = "anthropic"
     model: str = "fake-model"
     hosted: bool = True
+    input_chars: int | None = None
     replies: list[str] = field(default_factory=list[str])
     secrets: frozenset[str] = frozenset()
     prompts: list[RenderedPrompt] = field(default_factory=list[RenderedPrompt])

@@ -164,11 +164,23 @@ export const handlers = [
   http.get(api("/cases/:id/merge-suggestions"), () =>
     HttpResponse.json({ items: [] })
   ),
+  http.get(api("/cases/:id/cross-case-matches"), () =>
+    HttpResponse.json({ items: [], truncated: false })
+  ),
+  http.get(api("/entities/:id/cross-case-matches"), () =>
+    HttpResponse.json({ items: [], truncated: false })
+  ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })
   ),
   http.get(api("/cases/:id/ai/proposals"), () =>
     HttpResponse.json({ items: [] })
+  ),
+  http.get(api("/cases/:id/ai/summary"), () =>
+    HttpResponse.json({ latest: null, pending_job_id: null })
+  ),
+  http.get(api("/cases/:id/ai/suggestions"), () =>
+    HttpResponse.json({ latest: null, pending_job_id: null })
   ),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),

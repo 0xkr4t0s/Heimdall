@@ -417,3 +417,21 @@ async def test_ollama_errors() -> None:
     with pytest.raises(InvalidInput):
         await provider.complete(RenderedPrompt(id="t.v1", system="hunter2-secret", user="x"))
     assert seen == []
+
+
+async def test_ollama_sends_its_context_size_and_refuses_prompts_that_would_be_cut() -> None:
+    provider, seen = _ollama(lambda _r: httpx.Response(200, json=_chat("hello")))
+    await provider.complete(PROMPT)
+    assert json.loads(seen[0].content)["options"]["num_ctx"] == 32768
+    assert provider.input_chars == (32768 - 16000) * 3
+    small = OllamaProvider(
+        url="http://ollama:11434/",
+        model="llama3.1:8b",
+        embed_model="nomic-embed-text",
+        secrets=frozenset(),
+        max_tokens=100,
+        num_ctx=105,  # room for 15 characters of prompt
+        client=httpx.AsyncClient(transport=httpx.MockTransport(lambda _r: httpx.Response(500))),
+    )
+    with pytest.raises(InvalidInput, match="OLLAMA_NUM_CTX"):
+        await small.complete(PROMPT)  # "Be brief." + "Say hi." is 16; nothing is sent

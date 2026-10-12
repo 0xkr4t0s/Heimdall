@@ -13,8 +13,8 @@ import httpx
 from pydantic import BaseModel
 from redis.asyncio import Redis
 
-from heimdall.adapters.base import BrowserSession, Citation, LlmSession
-from heimdall.adapters.registry import RegisteredAdapter
+from heimdall.adapters.base import BrowserSession, CaseFindings, Citation, LlmSession
+from heimdall.adapters.registry import RegisteredAdapter, Registry
 from heimdall.ai.policy import Providers
 from heimdall.core.db import Database
 from heimdall.core.egress import ResolvedRoute, build_http_client
@@ -29,6 +29,7 @@ from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.graph.service import GraphError, Source, default_confidence, write_entity
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
+from heimdall.jobs.findings import read_case
 from heimdall.jobs.llm import WorkerLlm
 from heimdall.jobs.models import AdapterRun, RunResult
 
@@ -50,8 +51,10 @@ class WorkerRunContext:
         route: ResolvedRoute,
         limiter: RateLimiter,
         providers: Callable[[], Providers] | None = None,
+        registry: Registry | None = None,
     ) -> None:
         self._db = db
+        self._registry = registry
         self._redis = redis
         self._store = store
         self._reg = reg
@@ -128,6 +131,31 @@ class WorkerRunContext:
             source_url=item.source_url,
             original_name=item.original_name,
         )
+
+    async def read_case(
+        self,
+        *,
+        max_entities: int = 150,
+        max_statements: int = 40,
+        max_notes: int = 40,
+        note_chars: int = 2000,
+        pivots: bool = False,
+    ) -> CaseFindings:
+        if self._reg.adapter.meta.kind != "ai":
+            raise NotConfigured("only ai adapters read a whole case")
+        if pivots and self._registry is None:
+            raise NotConfigured("this run has no adapter registry to find pivots in")
+        async with self._db.session() as s:
+            return await read_case(
+                s,
+                self._registry or Registry([], environ={}),
+                self.case_id,
+                max_entities=max_entities,
+                max_statements=max_statements,
+                max_notes=max_notes,
+                note_chars=note_chars,
+                pivots=pivots,
+            )
 
     async def progress(self, pct: float, msg: str) -> None:
         await self.events.emit("progress", {"pct": round(max(0.0, min(100.0, pct)), 1), "msg": msg})

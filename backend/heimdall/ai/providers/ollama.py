@@ -17,9 +17,10 @@ from heimdall.ai.guard import check_prompt
 from heimdall.ai.prompts import RenderedPrompt
 from heimdall.ai.types import Completion, Provenance, Structured, Usage
 from heimdall.core.egress import ResolvedRoute, build_http_client
-from heimdall.core.errors import NotConfigured, ParseError, SourceUnavailable, Timeout
+from heimdall.core.errors import InvalidInput, NotConfigured, ParseError, SourceUnavailable, Timeout
 
 LOCAL_ROUTE = ResolvedRoute(label="local", proxy=None)
+CHARS_PER_TOKEN = 3  # cautious: English runs nearer 4, other scripts lower
 
 
 class OllamaProvider:
@@ -34,6 +35,7 @@ class OllamaProvider:
         embed_model: str,
         secrets: frozenset[str],
         max_tokens: int = 16000,
+        num_ctx: int = 32768,
         timeout_s: float = 600.0,
         client: httpx.AsyncClient | None = None,
     ) -> None:
@@ -42,7 +44,13 @@ class OllamaProvider:
         self._url = url.rstrip("/")
         self._secrets = secrets
         self._max_tokens = max_tokens
+        self._num_ctx = num_ctx
         self._client = client or build_http_client(LOCAL_ROUTE, timeout_s=timeout_s, user_agent="heimdall")
+
+    @property
+    def input_chars(self) -> int:
+        """What the context window leaves for the prompt once the output is reserved."""
+        return max(0, self._num_ctx - self._max_tokens) * CHARS_PER_TOKEN
 
     async def complete(self, prompt: RenderedPrompt, *, max_tokens: int | None = None) -> Completion:
         body = await self._chat(prompt, max_tokens=max_tokens, fmt=None)
@@ -76,6 +84,13 @@ class OllamaProvider:
         self, prompt: RenderedPrompt, *, max_tokens: int | None, fmt: dict[str, Any] | None
     ) -> dict[str, Any]:
         check_prompt(prompt, self._secrets)
+        size = len(prompt.system) + len(prompt.user)
+        if size > self.input_chars:
+            # Ollama would cut the prompt silently to fit; refuse instead (ADR-0026).
+            raise InvalidInput(
+                f"{prompt.id}: the prompt ({size} characters) is longer than the local model's "
+                f"context leaves room for ({self.input_chars}); raise HEIMDALL_AI__OLLAMA_NUM_CTX"
+            )
         messages = [{"role": "user", "content": prompt.user}]
         if prompt.system:
             messages.insert(0, {"role": "system", "content": prompt.system})
@@ -83,7 +98,7 @@ class OllamaProvider:
             "model": self.model,
             "messages": messages,
             "stream": False,
-            "options": {"num_predict": max_tokens or self._max_tokens},
+            "options": {"num_predict": max_tokens or self._max_tokens, "num_ctx": self._num_ctx},
         }
         if fmt is not None:
             payload["format"] = fmt

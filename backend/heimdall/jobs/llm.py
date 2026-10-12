@@ -43,6 +43,9 @@ class WorkerLlm:
         self._provider = provider
         return provider
 
+    async def input_chars(self) -> int | None:
+        return (await self._get()).input_chars
+
     async def hosted(self) -> bool:
         return (await self._get()).hosted
 
