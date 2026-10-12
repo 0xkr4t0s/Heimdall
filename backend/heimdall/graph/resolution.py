@@ -177,20 +177,22 @@ async def merge(
 ) -> Merged:
     """Merge `merged_id` (its whole cluster) into `kept_id`'s root (GRAPH-004). The kept entity shows
     the more specific of the two schemata. Logged and audited; undo with `undo_merge`."""
+    first, second = await _entity(session, kept_id), await _entity(session, merged_id)
+    if first.case_id != second.case_id:
+        raise GraphError("entities of different cases can't be merged", status=422)
+    # Roots and schemata are read only under the case lock: a concurrent merge may have moved them.
+    await lock_case(session, first.case_id)
     roots = await roots_of(session, [kept_id, merged_id])
     kept_root, merged_root = roots[kept_id], roots[merged_id]
     if kept_root == merged_root:
         raise GraphError("these entities are already one", status=409)
-    kept = await _entity(session, kept_root)
-    other = await _entity(session, merged_root)
-    if kept.case_id != other.case_id:
-        raise GraphError("entities of different cases can't be merged", status=422)
-    await lock_case(session, kept.case_id)
+    kept = await _entity(session, kept_root, lock=True)
+    other = await _entity(session, merged_root, lock=True)
+    assert kept.merged_into is None
+    assert other.merged_into is None
     schema = compatible(kept.schema, other.schema)
     if schema is None:
         raise GraphError(f"a {kept.schema} can't be merged with a {other.schema}", status=422)
-    kept = await _entity(session, kept_root, lock=True)
-    other = await _entity(session, merged_root, lock=True)
 
     moved = await cluster_of(session, other.id)
     other.merged_into = kept.id
@@ -330,6 +332,8 @@ async def split(
     await session.execute(update(Statement).where(Statement.id.in_(wanted)).values(retracted_at=now))
     await session.flush()
     await _fill_fingerprint(session, new)
+    for donor in sorted({st.entity_id for st in chosen}):
+        await _recompute_fingerprint(session, await _entity(session, donor))
     await refresh_entity(session, root.id)
     new = await refresh_entity(session, new.id)
     await _keep_apart(session, root.case_id, root.id, new.id, "split by the operator")
@@ -367,6 +371,19 @@ async def _fill_fingerprint(session: AsyncSession, entity: Entity) -> None:
     except (NormalizationError, KeyError):
         return
     if fp is not None:
+        entity.fingerprint = fp
+        await session.flush()
+
+
+async def _recompute_fingerprint(session: AsyncSession, entity: Entity) -> None:
+    """After a split, an entity whose strong identifier moved off keeps no fingerprint for it, so
+    cross-case matching doesn't flag it. A re-emit of that identifier still hashes to its ID and
+    puts it back (ADR-0022)."""
+    try:
+        fp = identity.fingerprint(entity.base_schema, await _own_props(session, entity.id))
+    except (NormalizationError, KeyError):
+        return
+    if fp != entity.fingerprint:
         entity.fingerprint = fp
         await session.flush()
 
@@ -553,14 +570,22 @@ async def list_suggestions(session: AsyncSession, case_id: str, *, limit: int = 
 async def decide_suggestion(
     session: AsyncSession, case_id: str, suggestion_id: str, *, accept: bool, actor: str = "operator"
 ) -> MergeSuggestion:
-    """Accept (merge the two, keeping the older) or reject (keep them apart) an open suggestion."""
-    suggestion = await session.get(MergeSuggestion, suggestion_id)
-    if suggestion is None or suggestion.case_id != case_id:
+    """Accept (merge the two, keeping the older) or reject (keep them apart) an open suggestion.
+    Accepting a pair that is already one (merged some other way) just closes the suggestion."""
+    found = await session.get(MergeSuggestion, suggestion_id)
+    if found is None or found.case_id != case_id:
         raise GraphError("suggestion not found", status=404)
     await lock_case(session, case_id)
+    suggestion = await session.get(
+        MergeSuggestion, suggestion_id, with_for_update=True, populate_existing=True
+    )
+    assert suggestion is not None
     if suggestion.status != "open":
         raise GraphError(f"this suggestion was already {suggestion.status}", status=409)
-    if accept:
+    roots = await roots_of(session, [suggestion.entity_a, suggestion.entity_b])
+    if not accept and roots[suggestion.entity_a] == roots[suggestion.entity_b]:
+        raise GraphError("these entities were merged already; undo that merge to keep them apart", status=409)
+    if accept and roots[suggestion.entity_a] != roots[suggestion.entity_b]:
         a, b = await _entity(session, suggestion.entity_a), await _entity(session, suggestion.entity_b)
         kept, gone = sorted((a, b), key=lambda e: (e.created_at, e.id))
         await merge(

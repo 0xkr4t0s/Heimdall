@@ -7,7 +7,7 @@ created, and two merges can't deadlock over each other's rows.
 
 Merged entities (GRAPH-003/004) keep their own statements and point at the entity they were merged
 into. The root of that chain carries the caption and edges of the whole cluster, and references to
-any member resolve to the root; writes aimed at a member land on the root.
+any member resolve to the root. Writes aimed at a member stay on the member and show on the root.
 """
 
 from __future__ import annotations
@@ -181,8 +181,8 @@ async def write_entity(
     """Normalise `props`, find or create the entity (03 §3 ID) and add one statement per value with
     `source` as provenance. A value already stated by the same origin, adapter and evidence only
     moves its `last_seen` (and keeps the higher confidence). Pass `entity_id` to add statements to an
-    existing entity, e.g. one without a strong identifier. An entity that was merged away passes
-    its statements on to the entity it was merged into.
+    existing entity, e.g. one without a strong identifier. Statements for an entity that was merged
+    away stay on it, so undo gives them back to it; the entity it was merged into shows them.
 
     Then entity resolution runs (GRAPH-003, `resolution.resolve_entity`): a strong-identifier match
     merges, weaker matches become suggestions. AI proposals don't resolve until accepted (AI-001)."""
@@ -204,11 +204,6 @@ async def write_entity(
                 raise GraphError("entity not found", status=404)
     except (InvalidProps, NormalizationError) as exc:
         raise GraphError(str(exc), status=422) from exc
-    if existing is not None and existing.merged_into is not None:
-        # The entity was merged away: its root carries the statements now.
-        existing = await session.get(Entity, await root_of(session, existing.id))
-        assert existing is not None
-        entity_id = existing.id
     if existing is not None and not model[existing.schema].is_a(schema):
         raise GraphError(f"entity {entity_id} is a {existing.schema}, not a {schema}", status=422)
     if not values:

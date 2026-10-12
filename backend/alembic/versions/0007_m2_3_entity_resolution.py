@@ -133,7 +133,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
+    """Downgrade schema. Merges are dissolved first: before 0007 a merged-away entity is hidden
+    everywhere and a root shows only its own statements, so every entity goes back to its own
+    schema and stands alone. Captions and edges still reflect the merges until something rebuilds
+    them (any write to the entity does)."""
+    op.execute("UPDATE graph.entity SET schema = base_schema, merged_into = NULL")
     op.drop_index("uq_graph_merge_log_merged_id", table_name="merge_log", schema="graph")
     op.drop_index(op.f("ix_graph_merge_log_kept_id"), table_name="merge_log", schema="graph")
     op.drop_index(op.f("ix_graph_merge_log_case_id"), table_name="merge_log", schema="graph")

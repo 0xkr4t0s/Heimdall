@@ -147,16 +147,17 @@ async def test_graph004_merge_then_undo_restores_the_exact_previous_state(db: Da
         [(jane, acme, own), (acct, jane, None)]
     )
 
-    # A write aimed at the merged entity lands on the kept one.
+    # A write aimed at the merged entity stays on it and shows on the kept one.
     async with db.session() as s, s.begin():
         written = await write_entity(
             s, case_id=case_id, schema="Person", props={"alias": "JD"}, source=OP, entity_id=jd
         )
     assert written.entity.id == jane
-    async with db.session() as s, s.begin():
+    async with db.session() as s:
         alias = await s.scalar(select(Statement).where(Statement.prop == "alias"))
-        assert alias is not None and alias.entity_id == jane
-        alias.retracted_at = alias.first_seen  # out of the comparison below
+        assert alias is not None and alias.entity_id == jd
+        assert alias.id in {st.id for st in await queries.statements_of(s, jane)}
+    before["statements"][jd] += 1
 
     async with db.session() as s, s.begin():
         await resolution.undo_merge(s, log_id)
@@ -284,3 +285,37 @@ async def test_graph004_chained_merges_and_undo_in_any_order(db: Database) -> No
     async with db.session() as s, s.begin():
         await resolution.undo_merge(s, first)  # the older one first
     assert (await get(db, a)).schema == "Organization" and (await get(db, c)).merged_into is None
+
+
+async def test_graph004_split_off_strong_identifier_takes_its_fingerprint(db: Database) -> None:
+    case_id = await make_case(db)
+    lei = "5493001KJTIIGC8Y1R12"
+    acme = await write(db, case_id, "LegalEntity", {"name": "Acme", "leiCode": lei})
+    fingerprint = (await get(db, acme)).fingerprint
+    async with db.session() as s, s.begin():
+        st = await s.scalar(select(Statement).where(Statement.prop == "leiCode"))
+        assert st is not None
+        new = await resolution.split(s, acme, [st.id])
+    assert (await get(db, new.id)).fingerprint == fingerprint
+    assert (await get(db, acme)).fingerprint is None
+    # The source states it again: it hashes to the original entity's ID and lands there, kept apart.
+    again = await write(db, case_id, "LegalEntity", {"leiCode": lei}, adapter("gleif"))
+    assert again == acme and (await get(db, acme)).fingerprint == fingerprint
+    assert (await get(db, new.id)).merged_into is None
+
+
+async def test_graph003_accepting_a_pair_merged_meanwhile_closes_the_suggestion(db: Database) -> None:
+    case_id = await make_case(db)
+    a = await write(db, case_id, "Person", {"name": "Jane Doe", "birthDate": "1980-02-03"})
+    b = await write(db, case_id, "Person", {"name": "Jane Doe", "birthDate": "1980-02-03"})
+    async with db.session() as s, s.begin():
+        (view,) = await resolution.list_suggestions(s, case_id)
+        await resolution.merge(s, a, b)
+    async with db.session() as s, s.begin():
+        with pytest.raises(GraphError, match="merged already"):
+            await resolution.decide_suggestion(s, case_id, view.suggestion.id, accept=False)
+    async with db.session() as s, s.begin():
+        done = await resolution.decide_suggestion(s, case_id, view.suggestion.id, accept=True)
+    assert done.status == "accepted"
+    async with db.session() as s:
+        assert len((await s.scalars(select(MergeLog))).all()) == 1
