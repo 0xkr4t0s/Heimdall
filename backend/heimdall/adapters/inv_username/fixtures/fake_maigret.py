@@ -6,6 +6,8 @@
     offline       → every site check fails through the proxy, no hits
     crash         → exit 2 with the proxy URL in stderr
     noreport      → exit 0 without a report
+    garbled       → site lines in a format the adapter doesn't know, no hits
+    bob_example   → one hit naming crash, noreport, a+b and a_b (a_b has a hit of its own)
     hang          → one line, then sleeps
     anything else → no hits
 
@@ -49,7 +51,9 @@ def main(argv: list[str]) -> int:
     fixture = FIXTURES / f"2026-10-12_maigret_{value}.json"
     report = json.loads(fixture.read_text()) if fixture.exists() else {}
     for site in SITES:
-        if site in report:
+        if value == "garbled":
+            print(f"{site} -> checked")
+        elif site in report:
             print(f"\x1b[1K\r[+] {site}: {report[site]['url_user']}")
             print(" ├─fullname: Alice Example")
         elif value == "offline":

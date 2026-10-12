@@ -31,7 +31,7 @@ _NOT_FIELDS = frozenset({"_extractor", "username"})
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
 _SITE_LINE = re.compile(r"^\[(?P<mark>\+\+|\+|-|\?)\] (?P<site>[^:\[\]]+?)(?: \[[^\]]*\])?: (?P<text>.*)$")
 _TOTAL = re.compile(r"Starting a search on top (\d+) sites")
-_BAD = re.compile(r"[\s#{}/\\]")
+_BAD = re.compile(r"[\s\x00-\x1f\x7f#{}/\\]")
 
 PLATFORM_ALIASES: dict[str, str] = json.loads(
     (Path(__file__).with_name("platforms.json")).read_text(encoding="utf-8")
@@ -79,7 +79,8 @@ class SiteLines:
 
 def check_username(value: str) -> str:
     """The username as the tools get it: trimmed, a leading `@` dropped, and refused when it holds
-    characters that the tools treat specially (`#`, `{}`, path separators) or whitespace."""
+    characters that the tools treat specially (`#`, `{}`, path separators), whitespace or control
+    characters."""
     name = value.strip().removeprefix("@").strip()
     if not name or len(name) > 100 or _BAD.search(name):
         raise ValueError("a username has 1 to 100 characters, without spaces, #, {, }, / or \\")

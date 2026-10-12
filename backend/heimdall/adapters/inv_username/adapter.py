@@ -70,6 +70,7 @@ class _Search(BaseModel):
     value: str
     id_type: str
     depth: int
+    index: int  # 0 for the operator's username, then in the order searches are queued
 
 
 class InvUsername(Adapter):
@@ -92,7 +93,7 @@ class InvUsername(Adapter):
         tool_versions = ", ".join(versions)
 
         limit = max(1, int(cfg.get("max_identifiers", 15)))
-        queue: deque[_Search] = deque([_Search(value=inp.username, id_type="username", depth=0)])
+        queue: deque[_Search] = deque([_Search(value=inp.username, id_type="username", depth=0, index=0)])
         searched = {("username", inp.username.lower())}
         accounts: set[tuple[str, str]] = set()
         failed: list[str] = []
@@ -110,12 +111,12 @@ class InvUsername(Adapter):
             if found is None:
                 return _cancelled(results, evidence, tool_versions)
             hits, maigret_ref = found
-            evidence += 1
             if maigret_ref is None:  # the search didn't work (route down, every site failing)
                 failed.append(label)
                 done += 1
                 continue
 
+            evidence += 1
             refs: dict[str, EvidenceRef] = {"maigret": maigret_ref}
             if use_sherlock and search.id_type == "username":
                 await ctx.progress(base + 50 / total, f"Sherlock: searching {label}")
@@ -145,7 +146,11 @@ class InvUsername(Adapter):
                         if mark in searched or not _searchable(value):
                             continue
                         searched.add(mark)
-                        queue.append(_Search(value=value, id_type=id_type, depth=search.depth + 1))
+                        queue.append(
+                            _Search(
+                                value=value, id_type=id_type, depth=search.depth + 1, index=len(searched) - 1
+                            )
+                        )
             done += 1
 
         await ctx.progress(100, f"{results} accounts")
@@ -161,8 +166,20 @@ class InvUsername(Adapter):
     async def _maigret(
         self, ctx: RunContext, env: dict[str, str], search: _Search, base: float, span: float
     ) -> tuple[list[AccountHit], EvidenceRef | None] | None:
-        """Hits and the kept report, `(hits, None)` when the search didn't work (logged), or None when
-        cancelled. The operator's own username failing raises instead."""
+        """Hits and the kept report, `([], None)` when the search didn't work, or None when cancelled.
+        The operator's own username failing raises; a recursion hop failing is logged and skipped,
+        so it never throws away (and retries) the accounts found before it."""
+        try:
+            return await self._maigret_search(ctx, env, search, base, span)
+        except (SourceUnavailable, ParseError) as exc:
+            if search.depth == 0:
+                raise
+            ctx.log.warning("inv_username.search_failed", identifier=search.value, detail=str(exc))
+            return [], None
+
+    async def _maigret_search(
+        self, ctx: RunContext, env: dict[str, str], search: _Search, base: float, span: float
+    ) -> tuple[list[AccountHit], EvidenceRef] | None:
         cfg = ctx.config
         workdir = await _workdir(ctx, "maigret", search)
         await asyncio.to_thread(
@@ -211,10 +228,10 @@ class InvUsername(Adapter):
         if run.cancelled:
             return None
         _raise_for_exit("Maigret", run, ctx.egress.proxy)
-        reports = sorted((workdir / "reports").glob("report_*_simple.json"))
-        if not reports:
+        report_path = workdir / "reports" / f"report_{search.value}_simple.json"  # Maigret's own name
+        if not await asyncio.to_thread(report_path.is_file):
             raise ParseError("Maigret wrote no JSON report")
-        raw = await asyncio.to_thread(reports[0].read_bytes)
+        raw = await asyncio.to_thread(report_path.read_bytes)
         if len(raw) > MAX_REPORT:
             raise ParseError("Maigret's report is larger than 32 MB")
         try:
@@ -223,21 +240,21 @@ class InvUsername(Adapter):
             raise ParseError(f"Maigret's report is not JSON: {exc}") from exc
         if not isinstance(report, dict):
             raise ParseError("Maigret's report is not a JSON object")
+        hits = maigret_hits(report, searched=search.value, id_type=search.id_type, depth=search.depth)
+        if not hits and lines.total and not lines.checked:
+            # No site line parsed (the output format changed?): "no accounts" can't be trusted.
+            raise SourceUnavailable(f"Maigret: none of its output named a site checked ({lines.total} sites)")
+        if not hits and lines.error_ratio > float(ctx.config.get("max_error_ratio", 0.8)):
+            detail = f"{lines.errors} of {lines.checked} site checks failed, e.g. " + "; ".join(
+                _redact(s, ctx.egress.proxy) for s in lines.error_samples[:3]
+            )
+            raise SourceUnavailable(f"Maigret: {detail}")
         ref = await ctx.capture(
             raw,
             mime="application/json",
             origin="api",
             original_name=f"maigret_{_safe(search.value)}.json",
         )
-        hits = maigret_hits(report, searched=search.value, id_type=search.id_type, depth=search.depth)
-        if not hits and lines.error_ratio > float(ctx.config.get("max_error_ratio", 0.8)):
-            detail = f"{lines.errors} of {lines.checked} site checks failed, e.g. " + "; ".join(
-                _redact(s, ctx.egress.proxy) for s in lines.error_samples[:3]
-            )
-            if search.depth == 0:
-                raise SourceUnavailable(f"Maigret: {detail}")
-            ctx.log.warning("inv_username.search_failed", identifier=search.value, detail=detail)
-            return [], None
         return hits, ref
 
     # ---- Sherlock --------------------------------------------------------------------------
@@ -397,7 +414,8 @@ def _flag(value: Any) -> bool:
 
 
 async def _workdir(ctx: RunContext, tool: str, search: _Search) -> Path:
-    """A fresh directory per tool invocation, so each report is read from where it was written."""
-    path = ctx.scratch_dir / f"{tool}-{search.depth}-{search.id_type}-{_safe(search.value)}"
-    await asyncio.to_thread(path.mkdir, parents=True, exist_ok=True)
+    """A new directory per tool invocation (numbered by the search's place in the run), so a report
+    is only ever read from the run that wrote it."""
+    path = ctx.scratch_dir / f"{tool}-{search.index:02d}"
+    await asyncio.to_thread(path.mkdir, parents=True)
     return path

@@ -140,7 +140,9 @@ def test_check_username_accepts(raw: str, clean: str) -> None:
     assert check_username(raw) == clean
 
 
-@pytest.mark.parametrize("raw", ["", "@", "a b", "#tag", "a{?}", "a/b", "a\\b", "x" * 101])
+@pytest.mark.parametrize(
+    "raw", ["", "@", "a b", "#tag", "a{?}", "a/b", "a\\b", "a\x00b", "a\x1bb", "x" * 101]
+)
 def test_check_username_refuses(raw: str) -> None:
     with pytest.raises(ValueError, match="username"):
         check_username(raw)
@@ -364,3 +366,31 @@ async def test_sherlock_missing_runs_maigret_alone(tmp_path: Path, bins: dict[st
     ctx = make_ctx(tmp_path, {**bins, "sherlock_bin": str(tmp_path / "not-installed")})
     summary = await ADAPTER.run(ctx, UsernameInput(username="alice_example", depth=0))
     assert summary.tool_version == "maigret 0.6.6" and summary.results == 4
+
+
+async def test_inv002_a_failing_hop_is_skipped_and_reports_never_mix(
+    tmp_path: Path, bins: dict[str, str]
+) -> None:
+    ctx = make_ctx(tmp_path, bins)
+    summary = await ADAPTER.run(ctx, UsernameInput(username="bob_example", depth=1, sherlock=False))
+
+    searched = [(Path(c["cwd"]) / "ids.txt").read_text().strip() for c in calls(ctx, "maigret")]
+    assert searched == [
+        "username:bob_example",
+        "username:crash",
+        "username:noreport",
+        "username:a+b",
+        "username:a_b",
+    ]
+    assert len({c["cwd"] for c in calls(ctx, "maigret")}) == 5  # one directory per search
+    found = {(h.searched, h.username) for h in ctx.results if isinstance(h, AccountHit)}
+    assert found == {("bob_example", "bob_example"), ("a_b", "a_b")}  # a_b's own report, not a+b's
+    assert "searches that failed: crash, noreport" in summary.message
+    assert sum(1 for line in ctx.log.lines if line[1] == "inv_username.search_failed") == 2
+    assert summary.evidence == 3  # the reports of the searches that worked
+
+
+async def test_output_without_site_lines_fails_closed(tmp_path: Path, bins: dict[str, str]) -> None:
+    ctx = make_ctx(tmp_path, bins)
+    with pytest.raises(SourceUnavailable, match="none of its output named a site"):
+        await ADAPTER.run(ctx, UsernameInput(username="garbled", depth=0))
