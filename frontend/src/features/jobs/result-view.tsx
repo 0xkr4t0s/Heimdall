@@ -1,9 +1,11 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-016 / AI-001: metadata, OCR and extraction results get a readable view; other kinds
-// show their JSON.
+// MV-007 / MV-016 / AI-001 / INV-001: metadata, OCR, extraction and username results get a
+// readable view; other kinds show their JSON.
 export function ResultView({ result }: { result: ResultOut }) {
+  if (result.kind === "AccountHit")
+    return <AccountView data={result.payload as unknown as AccountHit} />
   if (result.kind === "ExtractionResult")
     return <ExtractionView data={result.payload as unknown as Extraction} />
   if (result.kind === "MediaMetadata")
@@ -47,6 +49,25 @@ type MediaMetadata = {
   codecs: string[]
   warnings: string[]
   tags: Record<string, unknown>
+}
+
+type AccountHit = {
+  platform: string
+  username: string
+  id_type: string
+  profile_url: string
+  found_by: string[]
+  searched: string
+  depth: number
+  tags: string[]
+  fields: Record<string, string>
+  name: string | null
+  bio: string | null
+  location: string | null
+  avatar_url: string | null
+  created_at: string | null
+  links: string[]
+  discovered: Record<string, string>
 }
 
 type OcrText = {
@@ -178,6 +199,56 @@ function MetadataView({ data }: { data: MediaMetadata }) {
           ))}
         </dl>
       </details>
+    </div>
+  )
+}
+
+// The avatar is only named, never loaded: the browser makes no request to a third party (06 §5).
+function AccountView({ data }: { data: AccountHit }) {
+  const via =
+    data.depth > 0 ? ` · found via ${data.searched} (hop ${data.depth})` : ""
+  const discovered = Object.entries(data.discovered).filter(
+    ([value]) => value.toLowerCase() !== data.username.toLowerCase()
+  )
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="font-medium">{data.platform}</span>
+        <a
+          href={data.profile_url}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="break-all text-accent-foreground hover:underline"
+        >
+          {data.profile_url}
+        </a>
+      </div>
+      <div className="text-muted-foreground">
+        {data.found_by.join(" + ")}
+        {via}
+        {data.tags.length ? ` · ${data.tags.join(", ")}` : ""}
+      </div>
+      {data.name || data.bio || data.location || data.created_at ? (
+        <dl className="flex flex-col gap-1">
+          {data.name && <Row label="Name">{data.name}</Row>}
+          {data.bio && <Row label="Bio">{data.bio}</Row>}
+          {data.location && <Row label="Location">{data.location}</Row>}
+          {data.created_at && <Row label="Joined">{data.created_at}</Row>}
+          {data.avatar_url && <Row label="Avatar">{data.avatar_url}</Row>}
+          {data.links.length > 0 && (
+            <Row label="Links">{data.links.join(" · ")}</Row>
+          )}
+          {discovered.length > 0 && (
+            <Row label="Also named">
+              {discovered
+                .map(([value, type]) =>
+                  type === "username" ? value : `${type} ${value}`
+                )
+                .join(" · ")}
+            </Row>
+          )}
+        </dl>
+      ) : null}
     </div>
   )
 }

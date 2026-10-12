@@ -119,6 +119,40 @@ describe("result views", () => {
     expect(screen.getByText(/mean confidence 96.5/)).toBeInTheDocument()
   })
 
+  it("shows a username hit with its parsed profile (INV-001)", () => {
+    render(
+      <ResultView
+        result={result("AccountHit", {
+          platform: "GitHub",
+          username: "alice_example",
+          id_type: "username",
+          profile_url: "https://github.com/alice_example",
+          found_by: ["maigret", "sherlock"],
+          searched: "alice-dev",
+          depth: 1,
+          tags: ["coding"],
+          fields: {},
+          name: "Alice Example",
+          bio: null,
+          location: "Berlin, Germany",
+          avatar_url: "https://avatars.example/u/1",
+          created_at: null,
+          links: ["https://alice.example.org/"],
+          discovered: { alice_example: "username", "12345678": "vk_id" },
+        })}
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: "https://github.com/alice_example" })
+    ).toHaveAttribute("rel", "noreferrer noopener")
+    expect(
+      screen.getByText(/maigret \+ sherlock · found via alice-dev \(hop 1\)/)
+    ).toBeInTheDocument()
+    expect(screen.getByText("Berlin, Germany")).toBeInTheDocument()
+    expect(screen.getByText("vk_id 12345678")).toBeInTheDocument()
+    expect(document.querySelector("img")).toBeNull()
+  })
+
   it("falls back to JSON for other kinds", () => {
     render(<ResultView result={result("Echo", { step: 2 })} />)
     expect(screen.getByText('{"step":2}')).toBeInTheDocument()

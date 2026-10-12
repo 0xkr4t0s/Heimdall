@@ -132,6 +132,7 @@ modules = [
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",
+    "heimdall.adapters.inv_username",
     "heimdall.adapters.media_ingest",
     "heimdall.adapters.media_keyframes",
     "heimdall.adapters.media_crop",

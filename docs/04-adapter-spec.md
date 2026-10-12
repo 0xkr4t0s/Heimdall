@@ -214,7 +214,7 @@ Changing a default weight changes the golden set (`tests/unit/fusion_golden.json
 - Strip the proxy URL from any tool output you put in an error message (it may carry credentials).
 - Prefer machine-readable output (`maigret --json`, `exiftool -j -G -n`, `ffprobe -print_format json`).
 - Pin tool versions in the image, and record `tool_version` per run.
-- Maigret and Sherlock both run under `inv_username`; a thin orchestrator adapter merges their output by platform. Maigret's parsed profile fields take precedence.
+- Maigret and Sherlock both run under `inv_username` ([ADR-0025](adr/0025-username-tools-in-their-own-venvs-recursion-in-the-adapter.md)); a thin orchestrator adapter merges their output by platform. Maigret's parsed profile fields take precedence. Each runs offline-first (`maigret --no-autoupdate`, `sherlock --local`: the site lists bundled with the pinned versions), once per identifier, with one rate token each. Recursion (INV-002) is the adapter's, not Maigret's (`--no-recursion`): each hop searches the usernames and IDs the previous hop's profiles named. A search with no hits whose site checks mostly failed (`max_error_ratio`) is `SourceUnavailable` for the operator's username, so a dead route fails closed instead of reporting "no accounts". Sherlock's site names are mapped to Maigret's by `platforms.json` (regenerate with `scripts/username_platforms.py` after a bump).
 
 ## 7. Collector adapters
 - Implement `async def stream(self, ctx, spec) -> AsyncIterator[Point]`. The collector process owns persistence and reconnects with exponential backoff (1 s → 60 s max) plus jitter.
