@@ -24,13 +24,12 @@ from heimdall.evidence.blobstore import FilesystemBlobStore, link_or_copy_into_t
 from heimdall.evidence.models import EvidenceItem
 from heimdall.evidence.service import Provenance, capture_bytes, capture_file, record_archive
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
-from heimdall.graph.service import GraphError, Source, write_entity
+from heimdall.graph.service import GraphError, Source, default_confidence, write_entity
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
 from heimdall.jobs.models import AdapterRun, RunResult
 
 # 03 §6: scraped from a page 0.8, AI-extracted 0.7, structured API or tool output 1.0.
-_DEFAULT_CONFIDENCE = {"browser": 0.8, "ai": 0.7}
 _DEFAULT_ORIGIN = {"browser": "capture", "api": "api", "tool": "download", "ai": "api", "collector": "api"}
 
 
@@ -207,7 +206,7 @@ class WorkerRunContext:
             adapter=meta.name,
             run_id=self.run_id,
             evidence_sha256=evidence.sha256 if evidence is not None else None,
-            confidence=_DEFAULT_CONFIDENCE.get(meta.kind, 1.0) if confidence is None else confidence,
+            confidence=default_confidence(meta.kind) if confidence is None else confidence,
             ai_status="proposed" if ai else None,  # AI-001: the operator accepts or rejects
         )
         async with self._db.session() as s, s.begin():

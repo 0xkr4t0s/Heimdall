@@ -14,6 +14,7 @@ from sqlalchemy import (
     REAL,
     BigInteger,
     CheckConstraint,
+    Computed,
     ForeignKey,
     ForeignKeyConstraint,
     Identity,
@@ -23,12 +24,16 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
+from heimdall.core import fts
 from heimdall.core.db import Base, created_at_col
 
 ORIGINS = ("adapter", "operator", "ai")
 AI_STATUSES = ("proposed", "accepted", "rejected")
+# CORE-007: every value but entity references (IDs) is searchable; search counts live statements only.
+STATEMENT_SEARCH_TSV = f"CASE WHEN prop_type = 'entity' THEN NULL ELSE {fts.tsvector('value')} END"
 SUGGESTION_STATUSES = ("open", "accepted", "rejected")
 
 
@@ -80,6 +85,7 @@ class Statement(Base):
             postgresql_ops={"value_norm": "gin_trgm_ops"},
             postgresql_where=text("value_norm IS NOT NULL"),
         ),
+        Index("ix_graph_statement_search_tsv", "search_tsv", postgresql_using="gin"),
         {"schema": "graph"},
     )
 
@@ -102,6 +108,9 @@ class Statement(Base):
     last_seen: Mapped[datetime]
     ai_status: Mapped[str | None] = mapped_column(String(20))
     retracted_at: Mapped[datetime | None]
+    search_tsv: Mapped[str | None] = mapped_column(
+        TSVECTOR, Computed(STATEMENT_SEARCH_TSV, persisted=True), deferred=True
+    )
 
 
 class Edge(Base):

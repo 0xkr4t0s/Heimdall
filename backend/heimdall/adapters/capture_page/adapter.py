@@ -5,6 +5,10 @@ operator once) → let lazy content load → screenshot (full page) and rendered
 (MHTML through CDP if that fails) and headers.json → capture.json, the manifest that lists the
 others' hashes and identifies the bundle. Then, when asked and the case allows noisy actions,
 submit the URL to Save Page Now and archive.today; a failure there never fails the capture.
+
+The capture lands in the graph (GRAPH-001, M2.13) as a `HyperText` for the captured document and the
+`HdWebResult` of the requested URL, whose `proof` is that document; both cite the manifest. A page
+captured from a reverse-search result therefore joins that result's entity (same canonical URL).
 """
 
 from __future__ import annotations
@@ -47,6 +51,8 @@ from heimdall.core.errors import (
 )
 from heimdall.core.timeutil import utcnow
 from heimdall.evidence.types import EvidenceRef
+from heimdall.fusion.fuse import domain_of
+from heimdall.graph.normalize import canonical_url
 
 SEL = load_selectors(__file__)
 MANIFEST_FORMAT = "heimdall.page_capture/1"
@@ -193,6 +199,7 @@ class CapturePage(Adapter):
                 archive_format=manifest["archive_format"],
             )
         )
+        await _emit(ctx, url, final_url, title or None, captured_at, dom, manifest_ref)
         evidence = len(files) + 1
         message = f"Captured {final_url} ({evidence} files)"
         if not inp.archive:
@@ -243,6 +250,40 @@ class CapturePage(Adapter):
         message += f"; archived by {archived} of 2 services"
         await ctx.progress(100, message)
         return RunSummary(message=message, results=3, evidence=evidence)
+
+
+async def _emit(
+    ctx: RunContext,
+    requested_url: str,
+    final_url: str,
+    title: str | None,
+    captured_at: datetime,
+    dom: EvidenceRef,
+    manifest: EvidenceRef,
+) -> None:
+    """The captured document and the web result it documents (GRAPH-001, M2.13)."""
+    page_id = await ctx.emit_entity(
+        "HyperText",
+        {
+            "title": title or [],
+            "sourceUrl": final_url,
+            "retrievedAt": captured_at.isoformat(),
+            "mimeType": "text/html",
+            "contentHash": dom.sha256,
+        },
+        evidence=manifest,
+    )
+    await ctx.emit_entity(
+        "HdWebResult",
+        {
+            "canonicalUrl": canonical_url(requested_url),
+            "url": list(dict.fromkeys([requested_url, final_url])),
+            "title": title or [],
+            "domain": domain_of(requested_url) or [],  # the key's domain, as promotion does
+            "proof": page_id,
+        },
+        evidence=manifest,
+    )
 
 
 def _check_cancelled(ctx: RunContext) -> None:

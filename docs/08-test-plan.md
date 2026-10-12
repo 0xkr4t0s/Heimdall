@@ -49,6 +49,8 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GRAPH-002: an adapter's emits carry adapter, run, evidence, time and confidence; a repeat emit moves `last_seen` instead of adding a row; retraction removes the derived edge but keeps the statement; bad values raise instead of being dropped.
 
 ### Search
+- CORE-007: entities are found by their live statements, with the matching values as the snippet; retracted values, AI proposals, merged entities and entity references are not found. (`tests/integration/test_search.py`)
+- MV-009 / GRAPH-001 (M2.13): "Add to graph" writes one `HdWebResult` per page of a fused group, each hit citing its engine run and results page, the thumbnail pHash citing the `media_thumbs` copy; fusion then marks the group as in the graph, and repeating it adds no statements. `capture_page` emits the `HyperText` and the `HdWebResult` it documents, citing the manifest. (`tests/integration/test_fusion.py`, `capture_page/test_adapter.py`, `frontend/src/features/search/search.test.tsx`)
 - CORE-007: one query finds a note, OCR text (Cyrillic and Arabic as written), a WebVTT transcript (English stemmed, timings left out) and a job result, each with its case and a highlighted snippet; OCR results are found once, as evidence; the case and kind filters, pages and the cursor work; tombstoned evidence is never found; `heimdall search reindex` makes older text evidence searchable. (`tests/integration/test_search.py`, `tests/integration/test_api.py`, `tests/unit/test_search_text.py`; the Search screen in `frontend/src/features/global-search/`)
 
 ### Media / fusion

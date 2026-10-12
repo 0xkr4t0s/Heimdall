@@ -31,6 +31,7 @@ class Thumb(BaseModel):
 
     sha256: str
     phash: str | None = None
+    run_id: str | None = None  # the media_thumbs run that fetched it (provenance in the graph)
 
 
 class ScoreBreakdown(BaseModel):
@@ -74,6 +75,7 @@ class FusedGroup(BaseModel):
     urls: list[str]  # every canonical page URL in the group, best first
     hits: list[GroupHit]
     hints: dict[str, list[str]] = Field(default_factory=dict)  # engine → its labels (04 §5.4)
+    entity_ids: list[str] = Field(default_factory=list)  # its pages' HdWebResults in the graph (M2.13)
 
 
 _HINT_KEYS = ("description", "entity", "entities", "labels", "text")
@@ -162,7 +164,7 @@ def _group(members: list[RevImgHit], thumbs: Mapping[str, Thumb], w: FusionSetti
         page_url=str(best.page_url),
         page_title=next((h.page_title for h in members if h.page_title), None),
         site_name=next((h.site_name for h in members if h.site_name), None),
-        domain=_domain(str(best.page_url)),
+        domain=domain_of(str(best.page_url)),
         thumb_url=str(thumb_hit.thumb_url) if thumb_hit else None,
         thumb_sha256=thumb.sha256 if thumb else None,
         thumb_phash=thumb.phash if thumb else None,
@@ -191,7 +193,7 @@ def _group(members: list[RevImgHit], thumbs: Mapping[str, Thumb], w: FusionSetti
     )
 
 
-def _domain(url: str) -> str | None:
+def domain_of(url: str) -> str | None:
     host = urlsplit(url).hostname
     if not host:
         return None

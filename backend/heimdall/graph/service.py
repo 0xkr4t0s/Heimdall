@@ -62,6 +62,14 @@ class WriteResult:
     new_statements: int
 
 
+_DEFAULT_CONFIDENCE = {"browser": 0.8, "ai": 0.7}  # 03 §6; any other adapter kind states 1.0
+
+
+def default_confidence(adapter_kind: str) -> float:
+    """The confidence of an adapter's statements when it passes none (03 §6)."""
+    return _DEFAULT_CONFIDENCE.get(adapter_kind, 1.0)
+
+
 # In an upsert's RETURNING: true when the row was inserted, false when an existing row was updated.
 _INSERTED = literal_column("xmax = 0", Boolean)
 

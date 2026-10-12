@@ -27,14 +27,31 @@ export type SearchParams = { q?: string; case?: string; kind?: HitKind }
 
 const KINDS: { value: HitKind | "all"; label: string }[] = [
   { value: "all", label: "Everything" },
+  { value: "entity", label: "Entities" },
   { value: "note", label: "Notes" },
   { value: "evidence", label: "Evidence text" },
   { value: "result", label: "Job results" },
 ]
 const ALL_CASES = "all"
 
+// Entity schemata in the operator's words; any other schema is "Entity".
+const SCHEMA_LABEL: Record<string, string> = {
+  HdWebResult: "Web result",
+  HyperText: "Web page",
+  HdDomain: "Domain",
+  HdIpAddress: "IP address",
+  UserAccount: "Account",
+  Person: "Person",
+  Company: "Company",
+  Organization: "Organisation",
+  Vessel: "Vessel",
+  HdAirplane: "Aircraft",
+}
+
 /** What the hit is, in the operator's words (12 §9). */
 export function hitLabel(hit: SearchHit): string {
+  if (hit.kind === "entity")
+    return SCHEMA_LABEL[hit.entity_schema ?? ""] ?? "Entity"
   if (hit.kind === "note") return "Note"
   if (hit.kind === "result") return "Job result"
   if (hit.op === "ocr") return "OCR text"
@@ -44,7 +61,7 @@ export function hitLabel(hit: SearchHit): string {
   return "Text file"
 }
 
-// CORE-007: one search over notes, OCR text, transcripts, page text and job results.
+// CORE-007: one search over entities, notes, OCR text, transcripts, page text and job results.
 // Snippets arrive as plain and matched runs; nothing found here is ever rendered as HTML.
 export function GlobalSearchPage({
   params,
@@ -73,7 +90,7 @@ export function GlobalSearchPage({
     <>
       <PageHeader
         title="Search"
-        description="Notes, OCR text, transcripts, captured pages and job results, across every case."
+        description="Entities, notes, OCR text, transcripts, captured pages and job results, across every case."
       />
       <div className="flex w-full max-w-[1100px] flex-col gap-5 px-6 py-7 md:px-10">
         <form
@@ -201,6 +218,12 @@ function HitCard({ hit }: { hit: SearchHit }) {
 function HitLink({ hit }: { hit: SearchHit }) {
   const className = "font-semibold text-foreground hover:underline"
   const params = { caseId: hit.case_id }
+  if (hit.kind === "entity")
+    return (
+      <Link to="/cases/$caseId/graph" params={params} className={className}>
+        {hit.title}
+      </Link>
+    )
   if (hit.kind === "note")
     return (
       <Link to="/cases/$caseId/notes" params={params} className={className}>

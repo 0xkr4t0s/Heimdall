@@ -48,6 +48,12 @@ const HITS: SearchHit[] = [
     job_id: "01K6JOB0000000000000000001",
     run_id: "01K6RUN0000000000000000001",
   }),
+  hit({
+    kind: "entity",
+    id: "hd-0123",
+    title: "Grain Runner",
+    entity_schema: "Vessel",
+  }),
 ]
 
 function recordSearches(pages: Record<string, SearchHit[]> = {}) {
@@ -90,6 +96,9 @@ describe("global search (CORE-007)", () => {
         name: "RevImgHit from revimg_yandex",
       })
     ).toHaveAttribute("href", `/cases/${CASE}/jobs/01K6JOB0000000000000000001`)
+    expect(
+      within(results).getByRole("link", { name: "Grain Runner" })
+    ).toHaveAttribute("href", `/cases/${CASE}/graph`)
   })
 
   it("sends the words, the case and the kind", async () => {
@@ -147,6 +156,13 @@ describe("global search (CORE-007)", () => {
       "Text file"
     )
     expect(hitLabel(HITS[2])).toBe("Job result")
+    expect(hitLabel(HITS[3])).toBe("Vessel")
+    expect(
+      hitLabel(hit({ kind: "entity", entity_schema: "HdWebResult" }))
+    ).toBe("Web result")
+    expect(hitLabel(hit({ kind: "entity", entity_schema: "Ownership" }))).toBe(
+      "Entity"
+    )
   })
 
   it("opens the evidence a hit links to, even on a later page", async () => {

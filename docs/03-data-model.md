@@ -118,7 +118,7 @@ merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status ['open'|
 merge_log(id, case_id, kept_id, merged_id, actor ['operator'|'system'], reason, suggestion_id null,
           ts, undone_at null)                                                   -- M2.3
 ```
-Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
+Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Migration `0008` (M2.13) adds `statement.search_tsv`, a generated tsvector over `value` (entity references left out) with a GIN index, so global search finds entities by their live statements (CORE-007, [ADR-0019](adr/0019-global-search-with-postgres-fts.md)). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
 - `prop_type` is the FtM property type (`email`, `entity`, `date`, ...). `value` is the value as FtM's type cleaned it; `run_id` references `jobs.adapter_run`, and `(evidence_sha256, case_id)` references `evidence.item`.
 - `key` is the SHA-1 of (entity, prop, value, origin, adapter, evidence). It's unique among live (not retracted) statements, so the same adapter stating the same value from the same evidence again only moves `last_seen` and keeps the higher `confidence`. A different adapter, origin or evidence item adds its own statement, so every source stays on record.
 - Retraction sets `retracted_at`; the row stays, with its provenance.
@@ -158,6 +158,9 @@ Adapters never write tables directly. They emit through `ctx.emit_entity(schema,
 `ai`-kind adapters write `origin='ai'` statements with `ai_status='proposed'` (AI-001). The operator's own statements (`POST /api/cases/{id}/entities`, `PATCH /api/entities/{id}`) go through the same path (`heimdall.graph.service.write_entity`) with `origin='operator'`.
 
 Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. Only what's worth keeping is promoted to the graph, either automatically (configured per adapter) or by the operator ("add to graph").
+
+- `capture_page` emits automatically: a `HyperText` (`title`, `sourceUrl` = final URL, `retrievedAt`, `mimeType`, `contentHash` = `page.html`'s sha256) and the `HdWebResult` of the requested URL (`canonicalUrl`, `url` requested and final, `title`, `domain` of the requested URL, `proof` → the `HyperText`), both citing the bundle manifest.
+- Reverse-search hits are promoted by the operator, per fused group (MV-009, `heimdall.jobs.promote`, [ADR-0023](adr/0023-fused-results-enter-the-graph-with-engine-provenance.md)): one `HdWebResult` per page of the group, keyed by canonical URL. Each hit is written as the engine's own statement (`origin='adapter'`, the engine run, the results-page capture named by the hit's `evidence_sha256` as evidence, the engine kind's confidence), and the thumbnail's `thumbnailPhash` cites the `media_thumbs` copy and run. The operator is the audit actor. A page that is both a result and a capture is one entity.
 
 ## 6. Confidence
 
