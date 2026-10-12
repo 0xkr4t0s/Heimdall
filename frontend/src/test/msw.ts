@@ -164,6 +164,12 @@ export const handlers = [
   http.get(api("/cases/:id/merge-suggestions"), () =>
     HttpResponse.json({ items: [] })
   ),
+  http.get(api("/cases/:id/cross-case-matches"), () =>
+    HttpResponse.json({ items: [] })
+  ),
+  http.get(api("/entities/:id/cross-case-matches"), () =>
+    HttpResponse.json({ items: [] })
+  ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })
   ),

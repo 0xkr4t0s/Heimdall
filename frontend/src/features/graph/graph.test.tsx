@@ -260,6 +260,40 @@ describe("graph view (GRAPH-005)", () => {
     ).toBeInTheDocument()
   })
 
+  it("links an entity to the same thing in other cases (GRAPH-006)", async () => {
+    mockGraph(() => ({ nodes: [jane], edges: [], truncated: false }))
+    const OTHER = "01K6CASE000000000000000002"
+    server.use(
+      http.get(api(`/entities/${jane.id}`), () =>
+        HttpResponse.json({ ...jane, properties: {}, statements: [] })
+      ),
+      http.get(api(`/entities/${jane.id}/pivots`), () => HttpResponse.json([])),
+      http.get(api(`/entities/${jane.id}/cross-case-matches`), () =>
+        HttpResponse.json({
+          items: [
+            {
+              entity: { id: "hd-other", schema: "Person", caption: "J. Doe" },
+              case_id: OTHER,
+              case_title: "Harbour fire",
+              reason: "same email",
+            },
+          ],
+        })
+      )
+    )
+    await renderApp(`/cases/${CASE}/graph?root=${jane.id}`)
+    const panel = await screen.findByRole("complementary", {
+      name: "Selected entity",
+    })
+    const section = await within(panel).findByRole("region", {
+      name: "In other cases",
+    })
+    expect(
+      within(section).getByRole("link", { name: "Harbour fire" })
+    ).toHaveAttribute("href", `/cases/${OTHER}/graph?root=hd-other`)
+    expect(within(section).getByText("same email")).toBeInTheDocument()
+  })
+
   it("doesn't offer pivots for an entity of another case", async () => {
     let asked = false
     mockGraph(() => ({ nodes: [], edges: [], truncated: false }))

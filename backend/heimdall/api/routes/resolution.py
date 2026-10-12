@@ -1,4 +1,5 @@
-"""Entity resolution (07 §2, GRAPH-003/004): merge suggestions, manual merge, split and undo."""
+"""Entity resolution (07 §2, GRAPH-003/004): merge suggestions, manual merge, split and undo; and
+cross-case matches (GRAPH-006)."""
 
 from __future__ import annotations
 
@@ -7,12 +8,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 
 from heimdall.api.deps import DbSession, RequireOperator
 from heimdall.api.problems import Problem
 from heimdall.api.routes.graph import EntityDetail, EntityOut, entity_detail
 from heimdall.cases.models import Case
-from heimdall.graph import queries, resolution
+from heimdall.graph import crosscase, queries, resolution
 from heimdall.graph.models import Entity, MergeLog
 from heimdall.graph.service import GraphError
 
@@ -63,6 +65,26 @@ class MergeList(BaseModel):
 class MergeIn(BaseModel):
     keep: str = Field(max_length=80, description="The entity that stays")
     merge: list[Annotated[str, Field(max_length=80)]] = Field(min_length=1, max_length=50)
+
+
+class CrossCaseLink(BaseModel):
+    entity: EntityRef = Field(description="The matching entity in the other case")
+    case_id: str
+    case_title: str
+    reason: str = Field(description="same strong identifier, or same email (people and organisations)")
+
+
+class CrossCaseLinks(BaseModel):
+    items: list[CrossCaseLink]
+
+
+class CrossCaseEntity(BaseModel):
+    entity: EntityRef
+    matches: list[CrossCaseLink]
+
+
+class CrossCaseList(BaseModel):
+    items: list[CrossCaseEntity]
 
 
 class SplitIn(BaseModel):
@@ -185,3 +207,50 @@ async def undo_merge(merge_id: str, s: DbSession) -> MergeOut:
     except GraphError as exc:
         raise Problem(exc.status, exc.detail) from exc
     return _merge_out(log, merged)
+
+
+async def _links(s: DbSession, matches: list[crosscase.CrossCaseMatch]) -> list[tuple[str, CrossCaseLink]]:
+    """Each match as (the entity asked about, the link), with the other case's title."""
+    cases = {m.other.case_id for m in matches}
+    titles = dict((await s.execute(select(Case.id, Case.title).where(Case.id.in_(cases)))).all())
+    return [
+        (
+            m.entity.id,
+            CrossCaseLink(
+                entity=_ref(m.other),
+                case_id=m.other.case_id,
+                case_title=titles[m.other.case_id],
+                reason=m.reason,
+            ),
+        )
+        for m in matches
+    ]
+
+
+@router.get("/cases/{case_id}/cross-case-matches", response_model=CrossCaseList, response_model_by_alias=True)
+async def list_cross_case_matches(case_id: str, s: DbSession) -> CrossCaseList:
+    """Entities of the case that are also in other cases (GRAPH-006), by caption, each with the
+    matching entities and their cases. Computed on each call."""
+    if await s.get(Case, case_id) is None:
+        raise Problem(404, "case not found")
+    grouped: dict[str, CrossCaseEntity] = {}
+    matches = await crosscase.cross_case_matches(s, case_id)
+    entities = {m.entity.id: m.entity for m in matches}
+    for entity_id, link in await _links(s, matches):
+        item = grouped.setdefault(entity_id, CrossCaseEntity(entity=_ref(entities[entity_id]), matches=[]))
+        item.matches.append(link)
+    return CrossCaseList(items=list(grouped.values()))
+
+
+@router.get(
+    "/entities/{entity_id}/cross-case-matches", response_model=CrossCaseLinks, response_model_by_alias=True
+)
+async def list_entity_cross_case_matches(entity_id: str, s: DbSession) -> CrossCaseLinks:
+    """Entities of other cases that are the same thing as this one (or the entity it was merged
+    into), with their cases (GRAPH-006)."""
+    try:
+        entity = await queries.get_entity(s, entity_id)
+    except GraphError as exc:
+        raise Problem(exc.status, exc.detail) from exc
+    matches = await crosscase.cross_case_matches(s, entity.case_id, entity_id=entity.id)
+    return CrossCaseLinks(items=[link for _, link in await _links(s, matches)])
