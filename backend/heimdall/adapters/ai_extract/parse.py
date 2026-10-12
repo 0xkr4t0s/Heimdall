@@ -1,5 +1,6 @@
-"""The pure parts of ai_extract: the model's output schema, chunking, finding each cited passage in
-the text, and ordering entities so links point at entities already emitted. No I/O.
+"""The pure parts of ai_extract: the model's output schema, the source description, chunking, finding
+each cited passage in the text, and ordering entities so links point at entities already emitted.
+No I/O.
 """
 
 from __future__ import annotations
@@ -66,6 +67,24 @@ class ExtractedEntity(BaseModel):
 
 class Extraction(BaseModel):
     entities: list[ExtractedEntity]
+
+
+# ---- the prompt's {{source}} ----
+
+_SOURCES = {
+    "text/html": "the visible text of a captured web page",
+    "application/xhtml+xml": "the visible text of a captured web page",
+    "text/vtt": "a transcript of speech in a video or audio file",
+}
+
+
+def describe_source(mime: str, origin: str, source_url: str | None, original_name: str | None) -> str:
+    """What the evidence text is, for the prompt: its kind, then where it came from."""
+    what = _SOURCES.get(mime) or (
+        "text read from an image (OCR)" if origin == "derived" else "a text document"
+    )
+    where = f" from {source_url}" if source_url else (f" named {original_name}" if original_name else "")
+    return what + where
 
 
 # ---- chunks ----

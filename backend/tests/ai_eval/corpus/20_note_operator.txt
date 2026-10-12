@@ -1,0 +1,7 @@
+Operator note, case Silverfin.
+
+The seller using the handle "kraken_rx" on Telegram also posts on the Dread forum as "kraken_rx_eu". Same PGP key on both.
+
+Payment wallet traced to an exchange account in the name of Alexei Morozov. Morozov appears in an older forum thread with "slava_88", who vouched for him as a "long-time partner".
+
+Next step: check the domain krx-pharmacy.example, mentioned in his Telegram bio.

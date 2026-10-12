@@ -100,7 +100,8 @@ heimdall/
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005): hits.py the shared RevImgHit, fuse.py grouping and score
 │   │   ├── search/            # global search over notes, evidence text, job results (CORE-007, ADR-0019)
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
-│   │   ├── ai/                # LLM providers, prompts (versioned), extraction, eval
+│   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
+│   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── monitors/          # scheduled monitors + alerts
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
@@ -134,7 +135,7 @@ heimdall/
 └── scripts/                   # dev helpers (seed, fixtures refresh, canary run)
 ```
 
-**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. This rule is enforced with an import-linter contract in CI.
+**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. `ai_eval` sits beside `jobs`: it drives the `ai_extract` parse code with a provider, the way the job runner would. This rule is enforced with an import-linter contract in CI.
 
 ## 6. Key runtime flows
 

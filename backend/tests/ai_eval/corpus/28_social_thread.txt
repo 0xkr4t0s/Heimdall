@@ -1,0 +1,10 @@
+@marlowe_osint · 2h
+Found the second account. @baysidebargains on Instagram uses the same product photos as the eBay seller "bayside_deals_uk". Both list the same pickup postcode.
+
+@jules_verified · 1h
+Replying to @marlowe_osint
+The Instagram bio links to baysidebargains.example, registered last month.
+
+@marlowe_osint · 58m
+Replying to @jules_verified
+Good catch. The domain's contact page names a "Lee Tranter" as the owner.
