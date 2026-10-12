@@ -1,0 +1,8 @@
+id 0
+opcode QUERY
+rcode NOERROR
+flags QR RD RA
+;QUESTION
+www.example.com. IN MX
+;ANSWER
+www.example.com. 300 IN CNAME edge.example-cdn.net.
