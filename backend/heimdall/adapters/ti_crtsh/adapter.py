@@ -5,6 +5,11 @@ Flow: two JSON queries to crt.sh, one for the domain itself and one for every na
 `HdDomain`s citing the answer that listed them (newest first, up to `max_subdomains`) → the newest
 `max_certificates` certificates are downloaded as PEM, captured, and become `HdCertificate`s keyed by
 the SHA-256 of their DER bytes, each joined to the in-scope names it covers by `HdUsesCertificate`.
+The fingerprint cites the PEM; everything else about a certificate (issuer, names, validity, the links)
+comes from crt.sh's JSON and cites that answer. A precertificate (CT poison extension) is captured and
+listed but not added to the graph: its fingerprint is not that of the certificate served over TLS.
+Downloads stop at `download_budget_s` after the run started, so a large `max_certificates` ends the
+run with what it has instead of hitting the run timeout.
 
 crt.sh's JSON carries no fingerprint, which is why certificates are downloaded one by one. It is slow
 and often answers 502/503 or an HTML error page under load: those are `SourceUnavailable`, which the
@@ -13,6 +18,8 @@ when every download failed for a reason worth retrying.
 """
 
 from __future__ import annotations
+
+import time
 
 import httpx
 from pydantic import BaseModel, Field, field_validator
@@ -25,6 +32,7 @@ from heimdall.adapters.ti_crtsh.parse import (
     fingerprint,
     ftm_time,
     host_name,
+    is_precertificate,
     newest,
     parse_entries,
     scoped_names,
@@ -38,7 +46,7 @@ from heimdall.graph.normalize import NormalizationError, registrable_domain
 class CrtShInput(BaseModel):
     domain: str = Field(min_length=1, max_length=253, title="Domain")
     include_expired: bool = True
-    max_certificates: int = Field(default=20, ge=0, le=200, title="Certificates to download")
+    max_certificates: int = Field(default=20, ge=0, le=100, title="Certificates to download")
     max_subdomains: int = Field(default=1000, ge=0, le=10000, title="Subdomains to add to the graph")
 
     @field_validator("domain")
@@ -68,6 +76,7 @@ class CrtSh(Adapter):
     Result = CtCertificate
 
     async def run(self, ctx: RunContext, inp: CrtShInput) -> RunSummary:
+        started = time.monotonic()
         root = inp.domain
         entries: dict[int, CtEntry] = {}
         cited: dict[int, EvidenceRef] = {}  # crt.sh ID → the answer that listed it first
@@ -109,18 +118,28 @@ class CrtSh(Adapter):
             await emit_domain(sub.name, first_cite[sub.name])
             await ctx.result(sub)
 
-        certs = 0
-        retryable = 0
+        certs = precerts = retryable = tried = 0
+        out_of_time = False
         picked = newest(listed, inp.max_certificates)
         for i, entry in enumerate(picked):
             if ctx.cancelled.is_set():
                 break
+            if time.monotonic() - started > float(ctx.config["download_budget_s"]):
+                out_of_time = True
+                break
+            tried += 1
             try:
                 cert, pem = await self._certificate(ctx, entry)
             except _Skip as exc:
                 retryable += exc.retryable
                 ctx.log.info("crtsh.cert_skipped", crtsh_id=entry.id, reason=str(exc))
                 continue
+            await ctx.result(cert)
+            if cert.precertificate:
+                precerts += 1
+                continue
+            listing = cited[entry.id]
+            cert_id = await ctx.emit_entity("HdCertificate", {"sha256": cert.sha256}, evidence=pem)
             props = {
                 "sha256": cert.sha256,
                 "serial": cert.serial,
@@ -131,23 +150,27 @@ class CrtSh(Adapter):
                 "notAfter": ftm_time(cert.not_after),
                 "ctLogIds": f"crt.sh:{cert.crtsh_id}",
             }
-            cert_props = {k: v for k, v in props.items() if v}  # crt.sh leaves some fields null
-            cert_id = await ctx.emit_entity("HdCertificate", cert_props, evidence=pem)
+            listed_props = {k: v for k, v in props.items() if v}  # crt.sh leaves some fields null
+            await ctx.emit_entity("HdCertificate", listed_props, evidence=listing)
             for name in scoped_names(entry, root):
-                dom_id = await emit_domain(name, cited[entry.id])
+                dom_id = await emit_domain(name, listing)
                 await ctx.emit_entity(
-                    "HdUsesCertificate", {"domain": dom_id, "certificate": cert_id}, evidence=pem
+                    "HdUsesCertificate", {"domain": dom_id, "certificate": cert_id}, evidence=listing
                 )
-            await ctx.result(cert)
             certs += 1
             await ctx.progress(10 + 90 * (i + 1) / len(picked), f"{certs} of {len(picked)} certificates")
-        if picked and certs == 0 and retryable == len(picked):
-            raise SourceUnavailable(f"none of {len(picked)} certificates could be downloaded from crt.sh")
+        if tried and certs + precerts == 0 and retryable == tried:
+            raise SourceUnavailable(f"none of {tried} certificates could be downloaded from crt.sh")
 
         shown = min(len(subs), inp.max_subdomains)
         more = f" (newest {shown} added)" if shown < len(subs) else ""
-        message = f"{len(entries)} CT entries, {len(subs)} names{more}, {certs} certificates downloaded"
-        return RunSummary(message=message, results=shown + certs, evidence=len(answers) + certs)
+        message = f"{len(entries)} CT entries, {len(subs)} names{more}, {certs} certificates added"
+        if precerts:
+            message += f", {precerts} precertificates listed only"
+        if out_of_time:
+            message += f" (time budget reached after {tried} of {len(picked)} downloads)"
+        downloaded = certs + precerts
+        return RunSummary(message=message, results=shown + downloaded, evidence=len(answers) + downloaded)
 
     async def _certificate(self, ctx: RunContext, entry: CtEntry) -> tuple[CtCertificate, EvidenceRef]:
         try:
@@ -173,14 +196,14 @@ class CrtSh(Adapter):
             not_before=entry.not_before,
             not_after=entry.not_after,
             entry_timestamp=entry.entry_timestamp,
+            precertificate=is_precertificate(der),
             evidence_sha256=ref.sha256,
         )
         return cert, ref
 
     async def _get(self, ctx: RunContext, params: dict[str, str], *, timeout_s: float) -> tuple[bytes, str]:
-        """One GET to crt.sh with a rate-limit token; (body, URL). Typed errors for everything else."""
+        """One GET to crt.sh (ctx.http takes the rate-limit token); (body, URL). Typed errors otherwise."""
         max_bytes = int(ctx.config["max_json_mb"]) * 1024 * 1024
-        await ctx.rate.acquire()
         try:
             async with ctx.http.stream(
                 "GET", str(ctx.config["base_url"]) + "/", params=params, timeout=timeout_s

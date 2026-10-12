@@ -22,6 +22,9 @@ from pydantic import BaseModel, ValidationError, field_validator
 from heimdall.core.errors import ParseError
 from heimdall.graph.normalize import NormalizationError, domain
 
+# The CT poison extension (RFC 6962 §3.1, OID 1.3.6.1.4.1.11129.2.4.3), DER-encoded: only a
+# precertificate carries it, and its SHA-256 never matches the certificate served over TLS.
+CT_POISON = bytes.fromhex("060a2b06010401d679020403")
 PEM = re.compile(rb"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", re.S)
 
 
@@ -74,6 +77,7 @@ class CtCertificate(BaseModel):
     not_before: datetime | None
     not_after: datetime | None
     entry_timestamp: datetime | None
+    precertificate: bool  # a precertificate's fingerprint is not the certificate's; kept out of the graph
     evidence_sha256: str  # the PEM as downloaded
 
 
@@ -176,6 +180,10 @@ def der_of(raw: bytes) -> bytes:
     if der[:1] != b"\x30":
         raise ParseError("bad PEM from crt.sh: not a DER certificate")
     return der
+
+
+def is_precertificate(der: bytes) -> bool:
+    return CT_POISON in der
 
 
 def fingerprint(der: bytes) -> str:

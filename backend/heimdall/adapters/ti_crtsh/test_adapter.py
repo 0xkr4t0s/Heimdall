@@ -22,6 +22,7 @@ from heimdall.adapters.ti_crtsh.parse import (
     der_of,
     fingerprint,
     host_name,
+    is_precertificate,
     parse_entries,
     subdomains,
 )
@@ -31,6 +32,7 @@ FIXTURES = Path(__file__).with_name("fixtures")
 APEX = (FIXTURES / "2026-10-12_q_example.com.json").read_bytes()
 WILDCARD = (FIXTURES / "2026-10-12_q_wildcard.example.com.json").read_bytes()
 PEM = (FIXTURES / "2026-10-12_cert_9001.pem").read_bytes()
+PRECERT = (FIXTURES / "2026-10-12_precert_9002.pem").read_bytes()  # carries the CT poison extension
 PEM_SHA256 = (
     "6e060eb8504f062fdadc1a3c6adc730eba2b8b6b1c01d4ebbe57fc4e1aef145b"  # openssl x509 -fingerprint -sha256
 )
@@ -77,6 +79,7 @@ def test_ti001_parse_empty_and_error_pages() -> None:
 def test_ti001_certificate_fingerprint_is_sha256_of_der() -> None:
     der = der_of(PEM)
     assert fingerprint(der) == PEM_SHA256
+    assert not is_precertificate(der) and is_precertificate(der_of(PRECERT))
     assert der_of(der) == der  # already DER
     with pytest.raises(ParseError):
         der_of(b"<html>not found</html>")
@@ -139,7 +142,11 @@ def ctx_with(transport: httpx.MockTransport) -> FakeContext:
 
 async def test_ti001_contract_domains_certificates_and_links() -> None:
     seen: list[httpx.Request] = []
-    missing = {"9002": httpx.Response(404), "9003": httpx.Response(503), "8001": httpx.Response(404)}
+    missing = {
+        "9002": httpx.Response(200, content=PRECERT),
+        "9003": httpx.Response(503),
+        "8001": httpx.Response(404),
+    }
     transport = crtsh(certs=missing, seen=seen)
     ctx = ctx_with(transport)
     summary = await ADAPTER.run(ctx, CrtShInput(domain="example.com"))
@@ -153,15 +160,16 @@ async def test_ti001_contract_domains_certificates_and_links() -> None:
         "9003",
         "8001",
     ]  # newest first
-    assert ctx.tokens == len(seen) == 6
+    assert ctx.tokens == 0  # ctx.http takes the rate-limit token for each request, not the adapter
 
-    # evidence: both JSON answers and the one certificate that came back
+    # evidence: both JSON answers and the two certificates that came back
     assert [c["source_url"] for c in ctx.captures] == [
         "https://crt.sh/?q=example.com&output=json&deduplicate=Y",
         "https://crt.sh/?q=%25.example.com&output=json&deduplicate=Y",
         "https://crt.sh/?d=9001",
+        "https://crt.sh/?d=9002",
     ]
-    apex_json, wildcard_json, pem = (c["sha256"] for c in ctx.captures)
+    apex_json, wildcard_json, pem, precert_pem = (c["sha256"] for c in ctx.captures)
 
     subs = [r for r in ctx.results if isinstance(r, CtSubdomain)]
     certs = [r for r in ctx.results if isinstance(r, CtCertificate)]
@@ -172,7 +180,9 @@ async def test_ti001_contract_domains_certificates_and_links() -> None:
         "dev.example.com",
         "cdn.example.com",
     }
-    assert len(certs) == 1 and certs[0].sha256 == PEM_SHA256 and certs[0].evidence_sha256 == pem
+    assert [(c.crtsh_id, c.precertificate) for c in certs] == [(9001, False), (9002, True)]
+    assert certs[0].sha256 == PEM_SHA256 and certs[0].evidence_sha256 == pem
+    assert certs[1].evidence_sha256 == precert_pem
 
     by_schema: dict[str, list[dict[str, object]]] = {}
     for emit in ctx.emits:
@@ -183,21 +193,28 @@ async def test_ti001_contract_domains_certificates_and_links() -> None:
     assert domains["mail.example.com"]["evidence"].sha256 == wildcard_json  # type: ignore[union-attr]
     assert domains["example.com"]["evidence"].sha256 == apex_json  # type: ignore[union-attr]
 
-    [cert] = by_schema["HdCertificate"]
+    # only the certificate makes the graph (a precertificate's fingerprint isn't the served cert's);
+    # its fingerprint cites the PEM, everything crt.sh's JSON told us cites that answer
+    fingerprinted, listed = by_schema["HdCertificate"]
+    assert fingerprinted["props"] == {"sha256": PEM_SHA256}
+    assert fingerprinted["evidence"].sha256 == pem  # type: ignore[union-attr]
+    assert listed["id"] == fingerprinted["id"]
+    assert listed["evidence"].sha256 == apex_json  # type: ignore[union-attr]
+    cert = fingerprinted
     cert_entity = ctx.entities[str(cert["id"])]
     assert cert_entity.props["sha256"] == [PEM_SHA256]
     assert cert_entity.props["ctLogIds"] == ["crt.sh:9001"]
     assert cert_entity.props["issuer"] == ["C=US, O=Let's Encrypt, CN=R11"]
     assert sorted(cert_entity.props["sans"]) == ["example.com", "www.example.com"]
     assert cert_entity.props["notAfter"] == ["2026-12-19T07:32:50"]
-    assert cert["evidence"].sha256 == pem  # type: ignore[union-attr]
 
     links = {ctx.entities[str(e["id"])].props["domain"][0] for e in by_schema["HdUsesCertificate"]}
     assert links == {domains["example.com"]["id"], domains["www.example.com"]["id"]}
     assert all(e["props"]["certificate"] == cert["id"] for e in by_schema["HdUsesCertificate"])  # type: ignore[index]
+    assert all(e["evidence"].sha256 == apex_json for e in by_schema["HdUsesCertificate"])  # type: ignore[union-attr]
 
-    assert summary.results == 6 and summary.evidence == 3
-    assert summary.message == "4 CT entries, 5 names, 1 certificates downloaded"
+    assert summary.results == 7 and summary.evidence == 4
+    assert summary.message == "4 CT entries, 5 names, 1 certificates added, 1 precertificates listed only"
 
     # a second run lands on the same entities, edges included
     before = set(ctx.entities)
@@ -214,7 +231,7 @@ async def test_ti001_limits_and_expired_filter() -> None:
     assert all(r.url.params["exclude"] == "expired" for r in seen)
     assert not [r for r in seen if "d" in r.url.params]
     assert [r.name for r in ctx.results] == ["dev.example.com", "mail.example.com"]  # type: ignore[attr-defined]
-    assert summary.message == "4 CT entries, 5 names (newest 2 added), 0 certificates downloaded"
+    assert summary.message == "4 CT entries, 5 names (newest 2 added), 0 certificates added"
 
 
 async def test_ti001_null_fields_are_left_out() -> None:
@@ -223,8 +240,18 @@ async def test_ti001_null_fields_are_left_out() -> None:
     answer = httpx.Response(200, content=sparse)
     ctx = ctx_with(crtsh(answers={"example.com": answer, "%.example.com": answer}))
     await ADAPTER.run(ctx, CrtShInput(domain="example.com"))
-    [cert] = [e for e in ctx.emits if e["schema"] == "HdCertificate"]
-    assert set(cert["props"]) == {"sha256", "sans", "ctLogIds"}  # type: ignore[arg-type]
+    _, listed = [e for e in ctx.emits if e["schema"] == "HdCertificate"]
+    assert set(listed["props"]) == {"sha256", "sans", "ctLogIds"}  # type: ignore[arg-type]
+
+
+async def test_ti001_downloads_stop_at_the_time_budget() -> None:
+    seen: list[httpx.Request] = []
+    config = {**ADAPTER.meta.config, "download_budget_s": 0}
+    ctx = FakeContext(ADAPTER, config=config, http=httpx.AsyncClient(transport=crtsh(seen=seen)))
+    summary = await ADAPTER.run(ctx, CrtShInput(domain="example.com"))
+    assert not [r for r in seen if "d" in r.url.params]
+    assert summary.message.endswith("0 certificates added (time budget reached after 0 of 4 downloads)")
+    assert len([e for e in ctx.emits if e["schema"] == "HdDomain"]) == 5  # the run still succeeds
 
 
 async def test_ti001_no_entries_still_records_the_domain() -> None:
