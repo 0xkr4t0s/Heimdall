@@ -1,4 +1,4 @@
-# 0022 — Fused results enter the graph with their engines' provenance
+# 0023 — Fused results enter the graph with their engines' provenance
 
 - **Status:** Proposed
 - **Date:** 2026-10-11

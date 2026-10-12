@@ -3,8 +3,8 @@
 A generated tsvector over each statement's value (entity references left out) with a GIN index.
 Search ranks an entity by its best matching live statement.
 
-Revision ID: 0007
-Revises: 0006
+Revision ID: 0008
+Revises: 0007
 Create Date: 2026-10-11 10:30:00
 
 """
@@ -19,8 +19,8 @@ from sqlalchemy.dialects import postgresql
 STATEMENT_TSV = "CASE WHEN prop_type = 'entity' THEN NULL ELSE to_tsvector('english'::regconfig, left(value, 200000)) || to_tsvector('simple'::regconfig, left(value, 200000)) END"
 
 # revision identifiers, used by Alembic.
-revision: str = "0007"
-down_revision: Union[str, Sequence[str], None] = "0006"
+revision: str = "0008"
+down_revision: Union[str, Sequence[str], None] = "0007"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

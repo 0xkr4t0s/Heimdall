@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addToGraph, cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getJob, getThumb, health, jobResults, listAdapters, listCases, listEntities, listEvidence, listJobs, listNearDuplicates, listNotes, login, logout, me, type Options, resumeRun, search, startHandoff, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { acceptMergeSuggestion, addToGraph, cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getJob, getThumb, health, jobResults, listAdapters, listCases, listEntities, listEvidence, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, login, logout, me, mergeEntities, type Options, rejectMergeSuggestion, resumeRun, search, splitEntity, startHandoff, undoMerge, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -279,7 +279,8 @@ export const listEntitiesOptions = (options: Options<ListEntitiesData>) => query
  * Create Entity
  *
  * Operator-entered statements (confidence 1.0). An entity with a strong identifier that already
- * exists in the case gets the statements added rather than a duplicate.
+ * exists in the case gets the statements added rather than a duplicate, and entity resolution
+ * runs (GRAPH-003): the answer is the entity carrying the statements, which may be an older one.
  */
 export const createEntityMutation = (options?: Partial<Options<CreateEntityData>>): UseMutationOptions<CreateEntityResponse, CreateEntityError, Options<CreateEntityData>> => {
     const mutationOptions: UseMutationOptions<CreateEntityResponse, CreateEntityError, Options<CreateEntityData>> = {
@@ -479,6 +480,64 @@ export const createJobMutation = (options?: Partial<Options<CreateJobData>>): Us
     return mutationOptions;
 };
 
+export const listMergeSuggestionsQueryKey = (options: Options<ListMergeSuggestionsData>) => createQueryKey('listMergeSuggestions', options);
+
+/**
+ * List Merge Suggestions
+ *
+ * Open suggestions of entities that may be one thing, best first (GRAPH-003).
+ */
+export const listMergeSuggestionsOptions = (options: Options<ListMergeSuggestionsData>) => queryOptions<ListMergeSuggestionsResponse, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ReturnType<typeof listMergeSuggestionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMergeSuggestions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMergeSuggestionsQueryKey(options)
+});
+
+/**
+ * Accept Merge Suggestion
+ *
+ * Merge the two entities; the older one is kept.
+ */
+export const acceptMergeSuggestionMutation = (options?: Partial<Options<AcceptMergeSuggestionData>>): UseMutationOptions<AcceptMergeSuggestionResponse, AcceptMergeSuggestionError, Options<AcceptMergeSuggestionData>> => {
+    const mutationOptions: UseMutationOptions<AcceptMergeSuggestionResponse, AcceptMergeSuggestionError, Options<AcceptMergeSuggestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await acceptMergeSuggestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reject Merge Suggestion
+ *
+ * Keep the two apart: neither suggestions nor auto-merge pair them again.
+ */
+export const rejectMergeSuggestionMutation = (options?: Partial<Options<RejectMergeSuggestionData>>): UseMutationOptions<RejectMergeSuggestionResponse, RejectMergeSuggestionError, Options<RejectMergeSuggestionData>> => {
+    const mutationOptions: UseMutationOptions<RejectMergeSuggestionResponse, RejectMergeSuggestionError, Options<RejectMergeSuggestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await rejectMergeSuggestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listNearDuplicatesQueryKey = (options: Options<ListNearDuplicatesData>) => createQueryKey('listNearDuplicates', options);
 
 /**
@@ -536,6 +595,26 @@ export const createNoteMutation = (options?: Partial<Options<CreateNoteData>>): 
     return mutationOptions;
 };
 
+/**
+ * Merge Entities
+ *
+ * Merge entities into `keep` (GRAPH-004). All statements stay; each merge is logged and can be
+ * undone. The schemata must be compatible (a Company can join a LegalEntity, not a Person).
+ */
+export const mergeEntitiesMutation = (options?: Partial<Options<MergeEntitiesData>>): UseMutationOptions<MergeEntitiesResponse, MergeEntitiesError, Options<MergeEntitiesData>> => {
+    const mutationOptions: UseMutationOptions<MergeEntitiesResponse, MergeEntitiesError, Options<MergeEntitiesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await mergeEntities({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getEntityQueryKey = (options: Options<GetEntityData>) => createQueryKey('getEntity', options);
 
 /**
@@ -557,13 +636,53 @@ export const getEntityOptions = (options: Options<GetEntityData>) => queryOption
 /**
  * Update Entity
  *
- * Add operator statements and retract statements (any origin). Retracted statements stay on
- * record with their provenance.
+ * Add operator statements and retract statements (any origin, including statements of entities
+ * merged into this one). Retracted statements stay on record with their provenance. On a merged
+ * entity, added statements go to the entity it was merged into.
  */
 export const updateEntityMutation = (options?: Partial<Options<UpdateEntityData>>): UseMutationOptions<UpdateEntityResponse, UpdateEntityError, Options<UpdateEntityData>> => {
     const mutationOptions: UseMutationOptions<UpdateEntityResponse, UpdateEntityError, Options<UpdateEntityData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateEntity({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listMergesQueryKey = (options: Options<ListMergesData>) => createQueryKey('listMerges', options);
+
+/**
+ * List Merges
+ *
+ * The merge log of the entity and everything merged into it, newest first, undone ones included.
+ */
+export const listMergesOptions = (options: Options<ListMergesData>) => queryOptions<ListMergesResponse, ListMergesError, ListMergesResponse, ReturnType<typeof listMergesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMerges({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMergesQueryKey(options)
+});
+
+/**
+ * Split Entity
+ *
+ * Move the chosen statements to a new entity. The originals are retracted and stay on record.
+ */
+export const splitEntityMutation = (options?: Partial<Options<SplitEntityData>>): UseMutationOptions<SplitEntityResponse, SplitEntityError, Options<SplitEntityData>> => {
+    const mutationOptions: UseMutationOptions<SplitEntityResponse, SplitEntityError, Options<SplitEntityData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await splitEntity({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -762,6 +881,26 @@ export const jobResultsOptions = (options: Options<JobResultsData>) => queryOpti
     },
     queryKey: jobResultsQueryKey(options)
 });
+
+/**
+ * Undo Merge
+ *
+ * Undo a merge: the merged entity stands on its own again, exactly as before, and the two are
+ * kept apart from then on.
+ */
+export const undoMergeMutation = (options?: Partial<Options<UndoMergeData>>): UseMutationOptions<UndoMergeResponse, UndoMergeError, Options<UndoMergeData>> => {
+    const mutationOptions: UseMutationOptions<UndoMergeResponse, UndoMergeError, Options<UndoMergeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await undoMerge({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Delete Note

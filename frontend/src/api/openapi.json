@@ -624,6 +624,7 @@
         "type": "object"
       },
       "EntityDetail": {
+        "description": "A merged-away entity shows only its own statements and names its root in `merged_into`;\nthe root shows the statements of everything merged into it.",
         "properties": {
           "caption": {
             "title": "Caption",
@@ -652,6 +653,18 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "merged_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity this one was merged into (GRAPH-004)",
+            "title": "Merged Into"
           },
           "properties": {
             "additionalProperties": {
@@ -687,6 +700,7 @@
           "schema",
           "caption",
           "fingerprint",
+          "merged_into",
           "created_at",
           "updated_at",
           "properties",
@@ -751,6 +765,18 @@
             "title": "Id",
             "type": "string"
           },
+          "merged_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity this one was merged into (GRAPH-004)",
+            "title": "Merged Into"
+          },
           "schema": {
             "title": "Schema",
             "type": "string"
@@ -767,6 +793,7 @@
           "schema",
           "caption",
           "fingerprint",
+          "merged_into",
           "created_at",
           "updated_at"
         ],
@@ -825,6 +852,29 @@
           }
         },
         "title": "EntityPatch",
+        "type": "object"
+      },
+      "EntityRef": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption"
+        ],
+        "title": "EntityRef",
         "type": "object"
       },
       "EvidenceOut": {
@@ -1363,6 +1413,18 @@
             "title": "Id",
             "type": "string"
           },
+          "merged_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity this one was merged into (GRAPH-004)",
+            "title": "Merged Into"
+          },
           "schema": {
             "title": "Schema",
             "type": "string"
@@ -1379,6 +1441,7 @@
           "schema",
           "caption",
           "fingerprint",
+          "merged_into",
           "created_at",
           "updated_at",
           "depth"
@@ -1823,6 +1886,105 @@
           "csrf_token"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "MergeIn": {
+        "properties": {
+          "keep": {
+            "description": "The entity that stays",
+            "maxLength": 80,
+            "title": "Keep",
+            "type": "string"
+          },
+          "merge": {
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Merge",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keep",
+          "merge"
+        ],
+        "title": "MergeIn",
+        "type": "object"
+      },
+      "MergeList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MergeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MergeList",
+        "type": "object"
+      },
+      "MergeOut": {
+        "properties": {
+          "actor": {
+            "description": "operator, or system for a strong-identifier auto-merge",
+            "title": "Actor",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kept_id": {
+            "title": "Kept Id",
+            "type": "string"
+          },
+          "merged": {
+            "$ref": "#/components/schemas/EntityRef"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "kept_id",
+          "merged",
+          "actor",
+          "reason",
+          "ts",
+          "undone_at"
+        ],
+        "title": "MergeOut",
         "type": "object"
       },
       "NearDuplicateMatch": {
@@ -2426,6 +2588,24 @@
         "title": "SnippetPart",
         "type": "object"
       },
+      "SplitIn": {
+        "properties": {
+          "statement_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Statement Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "statement_ids"
+        ],
+        "title": "SplitIn",
+        "type": "object"
+      },
       "StatementOut": {
         "properties": {
           "adapter": {
@@ -2454,6 +2634,11 @@
           "confidence": {
             "title": "Confidence",
             "type": "number"
+          },
+          "entity_id": {
+            "description": "The entity holding it: this one, or one merged into it",
+            "title": "Entity Id",
+            "type": "string"
           },
           "evidence_sha256": {
             "anyOf": [
@@ -2527,6 +2712,7 @@
         },
         "required": [
           "id",
+          "entity_id",
           "prop",
           "prop_type",
           "value",
@@ -2542,6 +2728,69 @@
           "retracted_at"
         ],
         "title": "StatementOut",
+        "type": "object"
+      },
+      "SuggestionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SuggestionList",
+        "type": "object"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_a": {
+            "$ref": "#/components/schemas/EntityRef"
+          },
+          "entity_b": {
+            "$ref": "#/components/schemas/EntityRef"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "reason",
+          "score",
+          "status",
+          "entity_a",
+          "entity_b",
+          "created_at"
+        ],
+        "title": "SuggestionOut",
         "type": "object"
       },
       "ValidationError": {
@@ -3195,7 +3444,7 @@
         ]
       },
       "post": {
-        "description": "Operator-entered statements (confidence 1.0). An entity with a strong identifier that already\nexists in the case gets the statements added rather than a duplicate.",
+        "description": "Operator-entered statements (confidence 1.0). An entity with a strong identifier that already\nexists in the case gets the statements added rather than a duplicate, and entity resolution\nruns (GRAPH-003): the answer is the entity carrying the statements, which may be an older one.",
         "operationId": "create_entity",
         "parameters": [
           {
@@ -3586,6 +3835,151 @@
         ]
       }
     },
+    "/api/cases/{case_id}/merge-suggestions": {
+      "get": {
+        "description": "Open suggestions of entities that may be one thing, best first (GRAPH-003).",
+        "operationId": "list_merge_suggestions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Merge Suggestions",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/merge-suggestions/{suggestion_id}/accept": {
+      "post": {
+        "description": "Merge the two entities; the older one is kept.",
+        "operationId": "accept_merge_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Merge Suggestion",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/merge-suggestions/{suggestion_id}/reject": {
+      "post": {
+        "description": "Keep the two apart: neither suggestions nor auto-merge pair them again.",
+        "operationId": "reject_merge_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Merge Suggestion",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/cases/{case_id}/near-duplicates": {
       "get": {
         "description": "Images and frames in the case that are near-duplicates of other evidence in any case (MV-014).",
@@ -3754,6 +4148,48 @@
         ]
       }
     },
+    "/api/entities/merge": {
+      "post": {
+        "description": "Merge entities into `keep` (GRAPH-004). All statements stay; each merge is logged and can be\nundone. The schemata must be compatible (a Company can join a LegalEntity, not a Person).",
+        "operationId": "merge_entities",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Merge Entities",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/entities/{entity_id}": {
       "get": {
         "operationId": "get_entity",
@@ -3796,7 +4232,7 @@
         ]
       },
       "patch": {
-        "description": "Add operator statements and retract statements (any origin). Retracted statements stay on\nrecord with their provenance.",
+        "description": "Add operator statements and retract statements (any origin, including statements of entities\nmerged into this one). Retracted statements stay on record with their provenance. On a merged\nentity, added statements go to the entity it was merged into.",
         "operationId": "update_entity",
         "parameters": [
           {
@@ -3842,6 +4278,102 @@
           }
         },
         "summary": "Update Entity",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/merges": {
+      "get": {
+        "description": "The merge log of the entity and everything merged into it, newest first, undone ones included.",
+        "operationId": "list_merges",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Merges",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/split": {
+      "post": {
+        "description": "Move the chosen statements to a new entity. The originals are retracted and stay on record.",
+        "operationId": "split_entity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Split Entity",
         "tags": [
           "graph"
         ]
@@ -4381,6 +4913,49 @@
         "summary": "Job Results",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/merges/{merge_id}/undo": {
+      "post": {
+        "description": "Undo a merge: the merged entity stands on its own again, exactly as before, and the two are\nkept apart from then on.",
+        "operationId": "undo_merge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "merge_id",
+            "required": true,
+            "schema": {
+              "title": "Merge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Merge",
+        "tags": [
+          "graph"
         ]
       }
     },

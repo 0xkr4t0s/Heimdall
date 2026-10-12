@@ -1,26 +1,35 @@
 """Statement writes (03 §5, GRAPH-002): the one write path for entities, used by `ctx.emit_entity`
 and by the operator's API. Every write is audited in the same transaction (05 §3).
 
-A write upserts the entity row first, which takes its row lock, so concurrent writers to one entity
-queue up and each sees the other's statements when it rebuilds the caption and edges.
+Every graph change in a case (writes, merges, undo, split) first takes the case's graph lock, so
+they run one at a time per case: entity resolution then always sees the entities an earlier write
+created, and two merges can't deadlock over each other's rows.
+
+Merged entities (GRAPH-003/004) keep their own statements and point at the entity they were merged
+into. The root of that chain carries the caption and edges of the whole cluster, and references to
+any member resolve to the root. Writes aimed at a member stay on the member and show on the root.
 """
 
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import Boolean, delete, func, insert, literal_column, select, text, update
+from followthemoney.exc import InvalidData
+from sqlalchemy import Boolean, bindparam, delete, func, insert, literal_column, select, text, update
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.types import String
 
 from heimdall.audit.service import append as audit
 from heimdall.core.canonical import canonical_json
 from heimdall.core.timeutil import utcnow
 from heimdall.graph import identity
 from heimdall.graph.edges import edges_for
+from heimdall.graph.model import model
 from heimdall.graph.models import ORIGINS, Edge, Entity, Statement
 from heimdall.graph.normalize import NormalizationError
 from heimdall.graph.props import CleanValue, InvalidProps, caption, clean_props
@@ -48,7 +57,7 @@ class Source:
 
 @dataclass(frozen=True)
 class WriteResult:
-    entity: Entity
+    entity: Entity  # the entity now showing the statements: the root, if resolution merged it
     created: bool
     new_statements: int
 
@@ -65,19 +74,79 @@ def default_confidence(adapter_kind: str) -> float:
 _INSERTED = literal_column("xmax = 0", Boolean)
 
 
-def statement_key(entity_id: str, value: CleanValue, source: Source) -> str:
-    parts = [
-        entity_id,
-        value.prop,
-        value.value,
-        source.origin,
-        source.adapter or "",
-        source.evidence_sha256 or "",
-    ]
+def key_of(
+    entity_id: str, prop: str, value: str, origin: str, adapter: str | None, evidence_sha256: str | None
+) -> str:
+    parts = [entity_id, prop, value, origin, adapter or "", evidence_sha256 or ""]
     return hashlib.sha1(canonical_json(parts).encode(), usedforsecurity=False).hexdigest()
 
 
-def _live() -> Any:
+def statement_key(entity_id: str, value: CleanValue, source: Source) -> str:
+    return key_of(entity_id, value.prop, value.value, source.origin, source.adapter, source.evidence_sha256)
+
+
+_GRAPH_LOCK = 0x47524150  # "GRAP"; the second key is the case
+
+
+async def lock_case(session: AsyncSession, case_id: str) -> None:
+    """Serialise graph changes within one case until the transaction ends (re-entrant)."""
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(:ns, hashtext(:case))"), {"ns": _GRAPH_LOCK, "case": case_id}
+    )
+
+
+_ROOTS = text(
+    """
+    WITH RECURSIVE up(start, id, merged_into) AS (
+        SELECT e.id, e.id, e.merged_into FROM graph.entity e WHERE e.id = ANY(:ids)
+      UNION ALL
+        SELECT up.start, e.id, e.merged_into FROM up JOIN graph.entity e ON e.id = up.merged_into
+    )
+    SELECT start, id FROM up WHERE merged_into IS NULL
+    """
+).bindparams(bindparam("ids", type_=ARRAY(String)))
+
+_CLUSTER = text(
+    """
+    WITH RECURSIVE down(id) AS (
+        SELECT CAST(:root AS varchar)
+      UNION
+        SELECT e.id FROM graph.entity e JOIN down ON e.merged_into = down.id
+    )
+    SELECT id FROM down
+    """
+).bindparams(bindparam("root", type_=String))
+
+
+async def roots_of(session: AsyncSession, ids: Iterable[str]) -> dict[str, str]:
+    """Each id mapped to the entity it was (transitively) merged into, or to itself. Unknown ids
+    map to themselves."""
+    wanted = sorted(set(ids))
+    if not wanted:
+        return {}
+    found = {start: root for start, root in (await session.execute(_ROOTS, {"ids": wanted})).all()}
+    return {i: found.get(i, i) for i in wanted}
+
+
+async def root_of(session: AsyncSession, entity_id: str) -> str:
+    return (await roots_of(session, [entity_id]))[entity_id]
+
+
+async def cluster_of(session: AsyncSession, entity_id: str) -> list[str]:
+    """The entity and everything merged into it, transitively (not what it was merged into)."""
+    return list((await session.scalars(_CLUSTER, {"root": entity_id})).all())
+
+
+def compatible(a: str, b: str) -> str | None:
+    """The schema two merged entities show (the more specific one), or `None` when neither is a
+    kind of the other (a Person can't be merged with a Company)."""
+    try:
+        return model.common_schema(a, b).name
+    except InvalidData:
+        return None
+
+
+def is_live() -> Any:
     """Statements that count for captions and edges: not retracted, and not AI output still waiting
     for the operator or turned down (AI-001)."""
     return (Statement.retracted_at.is_(None)) & (
@@ -115,29 +184,36 @@ async def write_entity(
     props: Mapping[str, Any],
     source: Source,
     entity_id: str | None = None,
+    resolve: bool = True,
 ) -> WriteResult:
     """Normalise `props`, find or create the entity (03 §3 ID) and add one statement per value with
     `source` as provenance. A value already stated by the same origin, adapter and evidence only
     moves its `last_seen` (and keeps the higher confidence). Pass `entity_id` to add statements to an
-    existing entity, e.g. one without a strong identifier."""
+    existing entity, e.g. one without a strong identifier. Statements for an entity that was merged
+    away stay on it, so undo gives them back to it; the entity it was merged into shows them.
+
+    Then entity resolution runs (GRAPH-003, `resolution.resolve_entity`): a strong-identifier match
+    merges, weaker matches become suggestions. AI proposals don't resolve until accepted (AI-001)."""
     if source.origin not in ORIGINS:
         raise ValueError(f"origin must be one of {ORIGINS}")
     if not 0.0 <= source.confidence <= 1.0:
         raise GraphError("confidence must be between 0 and 1", status=422)
+    await lock_case(session, case_id)
+    fingerprint: str | None = None
     try:
         values = clean_props(schema, props)
         if entity_id is None:
             entity_id = identity.entity_id(case_id, schema, props)
             fingerprint = identity.fingerprint(schema, props)
+            existing = await session.get(Entity, entity_id)
         else:
             existing = await session.get(Entity, entity_id)
             if existing is None or existing.case_id != case_id:
                 raise GraphError("entity not found", status=404)
-            if existing.schema != schema:
-                raise GraphError(f"entity {entity_id} is a {existing.schema}, not a {schema}", status=422)
-            fingerprint = existing.fingerprint
     except (InvalidProps, NormalizationError) as exc:
         raise GraphError(str(exc), status=422) from exc
+    if existing is not None and not model[existing.schema].is_a(schema):
+        raise GraphError(f"entity {entity_id} is a {existing.schema}, not a {schema}", status=422)
     if not values:
         raise GraphError("no property values to state", status=422)
     await _check_refs(session, case_id, values)
@@ -151,6 +227,7 @@ async def write_entity(
                 id=entity_id,
                 case_id=case_id,
                 schema=schema,
+                base_schema=schema,
                 caption="",
                 fingerprint=fingerprint,
                 created_at=now,
@@ -208,26 +285,36 @@ async def write_entity(
                 "evidence_sha256": source.evidence_sha256,
             },
         )
+    if resolve and source.ai_status != "proposed":
+        from heimdall.graph.resolution import resolve_entity  # resolution builds on this module
+
+        entity = await resolve_entity(session, entity_id)
     return WriteResult(entity=entity, created=created, new_statements=new)
 
 
 async def refresh_entity(session: AsyncSession, entity_id: str) -> Entity:
-    """Recompute the caption and rebuild the edges from the entity's live statements. Call after
-    any change to its statements, in the same transaction."""
-    entity = await session.get(Entity, entity_id, populate_existing=True)
+    """Recompute the caption and rebuild the edges of the entity's root from the live statements of
+    its whole cluster, with references to merged entities resolved to their roots. Call after any
+    change to its statements, in the same transaction. Returns the root."""
+    root_id = await root_of(session, entity_id)
+    entity = await session.get(Entity, root_id, populate_existing=True)
     if entity is None:
         raise GraphError("entity not found", status=404)
+    members = await cluster_of(session, root_id)
     rows = (
         await session.execute(
-            select(Statement.prop, Statement.value)
-            .where(Statement.entity_id == entity_id, _live())
+            select(Statement.prop, Statement.prop_type, Statement.value)
+            .where(Statement.entity_id.in_(members), is_live())
             .order_by(Statement.id)
         )
     ).all()
-    values = [(prop, value) for prop, value in rows]
+    roots = await roots_of(session, (value for _, prop_type, value in rows if prop_type == "entity"))
+    values = [
+        (prop, roots.get(value, value) if prop_type == "entity" else value) for prop, prop_type, value in rows
+    ]
     entity.caption = caption(entity.schema, entity.id, values)
     entity.updated_at = utcnow()
-    await session.execute(delete(Edge).where(Edge.entity_id == entity_id))
+    await session.execute(delete(Edge).where(Edge.entity_id.in_(members)))
     specs = edges_for(entity.schema, entity.id, values)
     if specs:
         await session.execute(
@@ -254,10 +341,13 @@ async def retract_statement(
     session: AsyncSession, statement_id: int, *, actor: str = "operator", entity_id: str | None = None
 ) -> Statement:
     """Mark a statement retracted. It stays on record with its provenance; captions and edges stop
-    counting it. With `entity_id`, the statement must belong to that entity."""
+    counting it. With `entity_id`, the statement must belong to that entity or one merged into it."""
     statement = await session.get(Statement, statement_id)
-    if statement is None or (entity_id is not None and statement.entity_id != entity_id):
+    if statement is None or (
+        entity_id is not None and statement.entity_id not in await cluster_of(session, entity_id)
+    ):
         raise GraphError("statement not found", status=404)
+    await lock_case(session, statement.case_id)
     if statement.retracted_at is not None:
         return statement
     await session.execute(update(Statement).where(Statement.id == statement_id).values(retracted_at=utcnow()))

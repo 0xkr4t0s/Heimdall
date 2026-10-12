@@ -1,6 +1,6 @@
 """Global search over entities, notes, evidence text and job results (CORE-007, M2.9, M2.13).
 
-One ranked list across the generated tsvector columns of migrations 0005 and 0007 (core.fts).
+One ranked list across the generated tsvector columns of migrations 0005 and 0008 (core.fts).
 Snippets come from `ts_headline`, computed for the returned page only. An entity is found by its
 live statements (not retracted, not an AI proposal waiting or turned down) and ranked by the best
 of them; entities merged into another are left out. Matching is per statement: every word of the
