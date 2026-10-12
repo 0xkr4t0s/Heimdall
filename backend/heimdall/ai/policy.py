@@ -40,6 +40,7 @@ class Providers:
     hosted: LlmProvider | None = None
     local: LlmProvider | None = None
     hosted_problem: str | None = None  # why there is no hosted provider, when it isn't just a missing key
+    hosted_key_source: Literal["settings", "environment"] | None = None
 
     def for_policy(self, policy: str) -> LlmProvider:
         if policy == "hosted":
@@ -86,10 +87,13 @@ def build_providers(
     """
     ai = settings.ai
     secrets = secret_values(settings, environ)
+    source: Literal["settings", "environment"] | None = None
     if anthropic_api_key:
         secrets |= {anthropic_api_key}
+        source = "settings"
     elif ai.anthropic_api_key is not None and not hosted_problem:
         anthropic_api_key = ai.anthropic_api_key.get_secret_value()
+        source = "environment" if anthropic_api_key else None
     hosted: LlmProvider | None = None
     if anthropic_api_key:
         hosted = ClaudeProvider(
@@ -113,7 +117,12 @@ def build_providers(
             num_ctx=ai.ollama_num_ctx,
             timeout_s=ai.ollama_timeout_s,
         )
-    return Providers(hosted=hosted, local=local, hosted_problem=hosted_problem)
+    return Providers(
+        hosted=hosted,
+        local=local,
+        hosted_problem=hosted_problem,
+        hosted_key_source=source if hosted is not None else None,
+    )
 
 
 async def load_providers(

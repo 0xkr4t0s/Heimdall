@@ -12,8 +12,10 @@ import base64
 import binascii
 import hashlib
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -34,7 +36,7 @@ class VaultError(Exception):
 @dataclass(frozen=True)
 class StoredInfo:
     hint: str  # the last few characters, for recognising the key
-    updated_at: datetime
+    updated_at: datetime | None
     readable: bool  # False when it was sealed under a different HEIMDALL_SECRETS_KEY
 
 
@@ -106,20 +108,28 @@ async def clear(session: AsyncSession, name: str) -> bool:
     return True
 
 
+def _open_row(master: SecretStr | None, name: str, value: Mapping[str, Any]) -> str:
+    sealed = value.get("sealed")
+    if not isinstance(sealed, str):
+        raise VaultError(f"the stored {name} is damaged; enter it again")
+    return Vault(master).open(name, sealed)
+
+
 async def info(session: AsyncSession, master: SecretStr | None, name: str) -> StoredInfo | None:
-    """What Settings may show about a stored key: never the value."""
+    """What Settings may show about a stored key: never the value. Readable means it decrypts now."""
     row = await session.get(Setting, setting_key(name))
     if row is None:
         return None
     try:
-        readable = Vault(master).key_id == row.value.get("key_id")
+        _open_row(master, name, row.value)
+        readable = True
     except VaultError:
         readable = False
-    return StoredInfo(
-        hint=str(row.value.get("hint", "")),
-        updated_at=datetime.fromisoformat(row.value["updated_at"]),
-        readable=readable,
-    )
+    try:
+        updated_at = datetime.fromisoformat(str(row.value.get("updated_at")))
+    except ValueError:
+        updated_at = None
+    return StoredInfo(hint=str(row.value.get("hint", "")), updated_at=updated_at, readable=readable)
 
 
 async def get(session: AsyncSession, master: SecretStr | None, name: str) -> str | None:
@@ -127,4 +137,4 @@ async def get(session: AsyncSession, master: SecretStr | None, name: str) -> str
     row = await session.get(Setting, setting_key(name))
     if row is None:
         return None
-    return Vault(master).open(name, str(row.value["sealed"]))
+    return _open_row(master, name, row.value)

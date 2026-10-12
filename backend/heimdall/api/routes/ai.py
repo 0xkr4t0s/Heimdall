@@ -79,8 +79,8 @@ async def get_ai_status(state: State, s: DbSession) -> AiStatus:
     problem: str | None = None
     if stored is not None and not stored.readable:
         problem = (
-            "the key entered here was encrypted with a different HEIMDALL_SECRETS_KEY, or none is set; "
-            "enter it again"
+            "the key entered here can't be decrypted: HEIMDALL_SECRETS_KEY is missing or changed, or the "
+            "stored value is damaged; enter it again"
         )
     source: Literal["settings", "environment"] | None = (
         "settings" if stored is not None else "environment" if env_set else None

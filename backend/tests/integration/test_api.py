@@ -458,8 +458,12 @@ async def test_nfr008_anthropic_key_entered_in_settings_is_write_only_and_encryp
     assert hosted["key_storage_ready"] is False and hosted["api_key_source"] == "environment"
     assert (await api.put("/api/ai/anthropic-key", json={"api_key": key})).status_code == 409
 
-    settings.secrets_key = SecretStr(new_master_key())
+    master = SecretStr(new_master_key())
+    settings.secrets_key = master
     assert (await api.put("/api/ai/anthropic-key", json={"api_key": "too short"})).status_code == 422
+    near_miss = "sk-ant-api03-" + "z" * 30 + " tail"  # a real key with a typo is still a secret
+    r = await api.put("/api/ai/anthropic-key", json={"api_key": near_miss})
+    assert r.status_code == 422 and "zzzz" not in r.text
     r = await api.put("/api/ai/anthropic-key", json={"api_key": f"  {key}\n"})
     assert r.status_code == 200 and key not in r.text
     hosted = r.json()["hosted"]
@@ -481,12 +485,27 @@ async def test_nfr008_anthropic_key_entered_in_settings_is_write_only_and_encryp
     assert providers.hosted._client.api_key == key  # pyright: ignore[reportPrivateUsage]
     await providers.aclose()
 
-    # Another HEIMDALL_SECRETS_KEY can't read it: no AI on the hosted provider, and no quiet fallback.
-    settings.secrets_key = SecretStr(new_master_key())
+    # Another HEIMDALL_SECRETS_KEY, or none, can't read it: no hosted provider and no quiet fallback,
+    # in the workers and in `heimdall ai-check` alike.
+    for other in (SecretStr(new_master_key()), None):
+        settings.secrets_key = other
+        hosted = (await api.client.get("/api/ai/status")).json()["hosted"]
+        assert hosted["configured"] is False and hosted["api_key_problem"]
+        providers = await load_providers(db, settings, {})
+        assert providers.hosted is None and providers.hosted_problem and key not in providers.hosted_problem
+    checked = await asyncio.to_thread(CliRunner().invoke, cli, ["ai-check"])
+    assert checked.exit_code == 1 and "HEIMDALL_SECRETS_KEY" in checked.output
+    assert "from HEIMDALL_AI__ANTHROPIC_API_KEY" not in checked.output
+
+    # A damaged row reads as unusable rather than failing the status or a run.
+    settings.secrets_key = master
+    async with db.session() as s, s.begin():
+        row = await s.get(Setting, "secret:anthropic_api_key")
+        assert row is not None
+        row.value = {"key_id": row.value["key_id"], "hint": "Q7rT"}
     hosted = (await api.client.get("/api/ai/status")).json()["hosted"]
     assert hosted["configured"] is False and hosted["api_key_problem"]
-    providers = await load_providers(db, settings, {})
-    assert providers.hosted is None and providers.hosted_problem and key not in providers.hosted_problem
+    assert (await load_providers(db, settings, {})).hosted is None
 
     assert (await api.delete("/api/ai/anthropic-key")).status_code == 204
     hosted = (await api.client.get("/api/ai/status")).json()["hosted"]

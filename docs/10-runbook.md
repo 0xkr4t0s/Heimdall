@@ -105,7 +105,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `ai-eval`, `search reindex`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `search reindex`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -116,7 +116,8 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall migrate` | Apply DB migrations |
 | `heimdall create-operator` / `reset-totp` | Account management |
 | `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
-| `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider |
+| `heimdall secrets-key` | Print a new `HEIMDALL_SECRETS_KEY`, which encrypts keys entered in Settings (ADR-0028) |
+| `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider, with the key the workers would use, and say where it comes from |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6); `scripts/ai_eval.py` runs it from the repo root |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall egress check` | Test each egress route; show the exit country |

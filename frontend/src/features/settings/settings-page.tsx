@@ -213,6 +213,7 @@ function AnthropicKeyField({ hosted }: { hosted: HostedProviderStatus }) {
   const done = (next?: AiStatus) => {
     setValue("")
     setEditing(false)
+    save.reset() // drop the key from the mutation cache
     if (next) queryClient.setQueryData(getAiStatusQueryKey(), next)
     else void queryClient.invalidateQueries({ queryKey: getAiStatusQueryKey() })
   }
@@ -268,7 +269,7 @@ function AnthropicKeyField({ hosted }: { hosted: HostedProviderStatus }) {
               <Input
                 id="anthropic-key"
                 type="password"
-                autoComplete="off"
+                autoComplete="new-password"
                 spellCheck={false}
                 placeholder="sk-ant-…"
                 value={value}

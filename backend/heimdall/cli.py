@@ -158,9 +158,10 @@ def secrets_key() -> None:
     typer.echo(new_master_key())
 
 
-async def _providers() -> Providers:
-    """The LLM providers as the workers see them: the key stored in Settings when this shell has
-    HEIMDALL_SECRETS_KEY and reaches the database, else the environment's."""
+async def _providers(policy: str) -> Providers:
+    """The LLM providers as the workers see them: a key stored in Settings wins, and one this shell
+    can't decrypt (no or another HEIMDALL_SECRETS_KEY) fails closed. Only when the database can't
+    be reached, as from a checkout, is the environment's key used, and the output says so."""
     from sqlalchemy.exc import SQLAlchemyError
 
     from heimdall.ai.policy import build_providers, load_providers
@@ -168,18 +169,21 @@ async def _providers() -> Providers:
     from heimdall.core.db import Database
 
     settings = get_settings()
-    if settings.secrets_key is None:
-        return build_providers(settings)
     db = Database(settings.db.url.get_secret_value())
     try:
-        return await load_providers(db, settings)
+        providers = await load_providers(db, settings)
     except (OSError, SQLAlchemyError) as exc:
         typer.echo(
-            f"note: couldn't read the key stored in Settings ({type(exc).__name__}); using the environment"
+            f"note: the database can't be reached ({type(exc).__name__}), so a key entered in Settings "
+            "isn't checked"
         )
-        return build_providers(settings)
+        providers = build_providers(settings)
     finally:
         await db.dispose()
+    if policy == "hosted" and providers.hosted_key_source:
+        where = "Settings" if providers.hosted_key_source == "settings" else "HEIMDALL_AI__ANTHROPIC_API_KEY"
+        typer.echo(f"Anthropic key: from {where}")
+    return providers
 
 
 @app.command("ai-check")
@@ -195,7 +199,7 @@ def ai_check(
         from heimdall.ai import prompts
         from heimdall.core.errors import AdapterError
 
-        providers = await _providers()
+        providers = await _providers(policy)
         try:
             provider = providers.for_policy(policy)
             started = time.monotonic()
@@ -283,7 +287,7 @@ def ai_eval(
         same_corpus = stored is not None and stored[1].get("corpus") == fingerprint
         before = stored[0] if stored and same_corpus else None
 
-        providers = await _providers()
+        providers = await _providers(policy)
         try:
             provider = providers.for_policy(policy)
             config = RunConfig(prompt_version=prompt_version)
