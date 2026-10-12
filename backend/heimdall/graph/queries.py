@@ -17,7 +17,7 @@ from sqlalchemy.types import Boolean, DateTime, Integer, String
 from heimdall.graph.model import model
 from heimdall.graph.models import Edge, Entity, Statement
 from heimdall.graph.props import pivot_forms
-from heimdall.graph.service import GraphError, cluster_of, roots_of
+from heimdall.graph.service import GraphError, cluster_of, is_live, roots_of
 
 MAX_DEPTH = 3
 MAX_NODES = 2000
@@ -31,8 +31,10 @@ async def list_entities(
     q: str | None = None,
     limit: int = 200,
 ) -> list[Entity]:
-    """A case's entities, newest change first. `q` matches the caption, case-insensitively."""
-    stmt = select(Entity).where(Entity.case_id == case_id, Entity.merged_into.is_(None))
+    """A case's entities, newest change first. `q` matches the caption, case-insensitively. Entities
+    known only from AI proposals (none accepted yet) aren't listed; the proposals queue shows them."""
+    live = select(Statement.id).where(Statement.entity_id == Entity.id, is_live()).exists()
+    stmt = select(Entity).where(Entity.case_id == case_id, Entity.merged_into.is_(None), live)
     if schemata:
         stmt = stmt.where(Entity.schema.in_(schemata))
     if q:
@@ -80,8 +82,7 @@ async def find_by_value(
         select(Statement.entity_id, Statement.prop, Statement.value)
         .where(
             Statement.value_norm.in_(forms),
-            Statement.retracted_at.is_(None),
-            Statement.ai_status.is_(None) | (Statement.ai_status == "accepted"),
+            is_live(),
         )
         .distinct()
         .limit(limit)

@@ -61,6 +61,11 @@ services:
     <<: *backend
     command: ["heimdall", "worker", "--queue", "media"]
 
+  # AI adapters (M2.7 ai_extract): calls to the case's LLM, which can take minutes each (ADR-0010).
+  ai-worker:
+    <<: *backend
+    command: ["heimdall", "worker", "--queue", "ai"]
+
   # Browser adapters (04 §5): Playwright's Chromium, headed in Xvfb, on persistent profiles.
   # Its display is served over VNC on the internal network for challenge hand-off; the API relays it
   # to the signed-in operator (UI-003, ADR-0013). No port is published.

@@ -5,6 +5,26 @@ export type ClientOptions = {
 };
 
 /**
+ * AcceptIn
+ */
+export type AcceptIn = {
+    /**
+     * Edits
+     *
+     * Statement ID → the operator's value, stated instead
+     */
+    edits?: {
+        [key: string]: string;
+    };
+    /**
+     * Statement Ids
+     *
+     * The statements to accept; all when left out
+     */
+    statement_ids?: Array<number> | null;
+};
+
+/**
  * AdapterMetrics
  *
  * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
@@ -122,6 +142,28 @@ export type AdapterPatch = {
      * Enabled
      */
     enabled?: boolean | null;
+};
+
+/**
+ * AddToGraphIn
+ */
+export type AddToGraphIn = {
+    /**
+     * Key
+     *
+     * The fused group's `key`
+     */
+    key: string;
+};
+
+/**
+ * AddToGraphOut
+ */
+export type AddToGraphOut = {
+    /**
+     * Entities
+     */
+    entities: Array<WebResultOut>;
 };
 
 /**
@@ -568,6 +610,36 @@ export type EvidencePage = {
 };
 
 /**
+ * ExtractAccepted
+ */
+export type ExtractAccepted = {
+    /**
+     * Evidence Sha256
+     *
+     * The text the model reads; for a note, its snapshot
+     */
+    evidence_sha256: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+};
+
+/**
+ * ExtractIn
+ */
+export type ExtractIn = {
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256?: string | null;
+    /**
+     * Note Id
+     */
+    note_id?: string | null;
+};
+
+/**
  * FusedGroup
  */
 export type FusedGroup = {
@@ -591,6 +663,10 @@ export type FusedGroup = {
      * Engines
      */
     engines: Array<string>;
+    /**
+     * Entity Ids
+     */
+    entity_ids?: Array<string>;
     /**
      * Frames
      */
@@ -1351,6 +1427,128 @@ export type PivotOut = {
 };
 
 /**
+ * ProposalOut
+ */
+export type ProposalOut = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Caption
+     *
+     * The entity's caption with this proposal accepted
+     */
+    caption: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Entity Live
+     *
+     * The entity is already in the graph; this adds to it
+     */
+    entity_live: boolean;
+    /**
+     * Entity Schema
+     */
+    entity_schema: string;
+    /**
+     * Id
+     *
+     * <run_id>.<entity_id>
+     */
+    id: string;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Statements
+     */
+    statements: Array<ProposedStatement>;
+    /**
+     * Targets
+     *
+     * Linked entity ID → caption, for entity-typed values
+     */
+    targets: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * ProposalPage
+ */
+export type ProposalPage = {
+    /**
+     * Items
+     */
+    items: Array<ProposalOut>;
+};
+
+/**
+ * ProposedStatement
+ */
+export type ProposedStatement = {
+    /**
+     * Ai Meta
+     *
+     * provider, model and prompt version, and the cited passage: quote, start, end (character offsets in the evidence item's text)
+     */
+    ai_meta: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Prop
+     */
+    prop: string;
+    /**
+     * Prop Type
+     */
+    prop_type: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * RejectOut
+ */
+export type RejectOut = {
+    /**
+     * Rejected
+     */
+    rejected: number;
+};
+
+/**
  * ResultOut
  */
 export type ResultOut = {
@@ -1493,9 +1691,15 @@ export type SearchHit = {
      */
     derived_from_sha256?: string | null;
     /**
+     * Entity Schema
+     *
+     * FtM schema: Person, HdWebResult, ...
+     */
+    entity_schema?: string | null;
+    /**
      * Id
      *
-     * Note ID, evidence sha256 or job result ID
+     * Entity ID, note ID, evidence sha256 or job result ID
      */
     id: string;
     /**
@@ -1505,7 +1709,7 @@ export type SearchHit = {
     /**
      * Kind
      */
-    kind: 'note' | 'evidence' | 'result';
+    kind: 'entity' | 'note' | 'evidence' | 'result';
     /**
      * Mime
      */
@@ -1539,7 +1743,7 @@ export type SearchHit = {
     /**
      * Ts
      *
-     * Note updated, evidence captured or result recorded
+     * Entity or note updated, evidence captured or result recorded
      */
     ts: string;
 };
@@ -1592,6 +1796,14 @@ export type StatementOut = {
      * Adapter
      */
     adapter: string | null;
+    /**
+     * Ai Meta
+     *
+     * AI output (AI-002): provider, model, prompt version and the cited passage (quote, start, end in the evidence item's text)
+     */
+    ai_meta?: {
+        [key: string]: unknown;
+    } | null;
     /**
      * Ai Status
      *
@@ -1746,6 +1958,26 @@ export type VerifyOut = {
     sha256: string;
 };
 
+/**
+ * WebResultOut
+ */
+export type WebResultOut = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Created
+     *
+     * The entity is new; otherwise statements were added or seen again
+     */
+    created: boolean;
+    /**
+     * Id
+     */
+    id: string;
+};
+
 export type ListAdaptersData = {
     body?: never;
     path?: never;
@@ -1793,6 +2025,66 @@ export type UpdateAdapterResponses = {
 };
 
 export type UpdateAdapterResponse = UpdateAdapterResponses[keyof UpdateAdapterResponses];
+
+export type AcceptProposalData = {
+    body: AcceptIn;
+    path: {
+        /**
+         * Proposal Id
+         */
+        proposal_id: string;
+    };
+    query?: never;
+    url: '/api/ai/proposals/{proposal_id}/accept';
+};
+
+export type AcceptProposalErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AcceptProposalError = AcceptProposalErrors[keyof AcceptProposalErrors];
+
+export type AcceptProposalResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityDetail;
+};
+
+export type AcceptProposalResponse = AcceptProposalResponses[keyof AcceptProposalResponses];
+
+export type RejectProposalData = {
+    body?: never;
+    path: {
+        /**
+         * Proposal Id
+         */
+        proposal_id: string;
+    };
+    query?: never;
+    url: '/api/ai/proposals/{proposal_id}/reject';
+};
+
+export type RejectProposalErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RejectProposalError = RejectProposalErrors[keyof RejectProposalErrors];
+
+export type RejectProposalResponses = {
+    /**
+     * Successful Response
+     */
+    200: RejectOut;
+};
+
+export type RejectProposalResponse = RejectProposalResponses[keyof RejectProposalResponses];
 
 export type GetAiStatusData = {
     body?: never;
@@ -2011,6 +2303,71 @@ export type UpdateCaseResponses = {
 };
 
 export type UpdateCaseResponse = UpdateCaseResponses[keyof UpdateCaseResponses];
+
+export type ExtractEntitiesData = {
+    body: ExtractIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/extract';
+};
+
+export type ExtractEntitiesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExtractEntitiesError = ExtractEntitiesErrors[keyof ExtractEntitiesErrors];
+
+export type ExtractEntitiesResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExtractAccepted;
+};
+
+export type ExtractEntitiesResponse = ExtractEntitiesResponses[keyof ExtractEntitiesResponses];
+
+export type ListProposalsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/cases/{case_id}/ai/proposals';
+};
+
+export type ListProposalsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListProposalsError = ListProposalsErrors[keyof ListProposalsErrors];
+
+export type ListProposalsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProposalPage;
+};
+
+export type ListProposalsResponse = ListProposalsResponses[keyof ListProposalsResponses];
 
 export type CreateCaptureData = {
     body: CaptureIn;
@@ -2895,6 +3252,36 @@ export type GetFusionResponses = {
 
 export type GetFusionResponse = GetFusionResponses[keyof GetFusionResponses];
 
+export type AddToGraphData = {
+    body: AddToGraphIn;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/fusion/{job_id}/graph';
+};
+
+export type AddToGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddToGraphError = AddToGraphErrors[keyof AddToGraphErrors];
+
+export type AddToGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: AddToGraphOut;
+};
+
+export type AddToGraphResponse = AddToGraphResponses[keyof AddToGraphResponses];
+
 export type HealthData = {
     body?: never;
     path?: never;
@@ -3181,7 +3568,7 @@ export type SearchData = {
          *
          * Only these kinds (default: all)
          */
-        kind?: Array<'note' | 'evidence' | 'result'> | null;
+        kind?: Array<'entity' | 'note' | 'evidence' | 'result'> | null;
         /**
          * Limit
          */

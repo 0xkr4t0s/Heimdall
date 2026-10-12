@@ -1,10 +1,10 @@
 # Web page capture bundle (EVD-003) with optional archive submission (EVD-004); 05 §2.5-2.6.
 name = "capture_page"
-version = "1.0.0"
+version = "1.1.0"
 kind = "browser"
 title = "Page capture"
 inputs = ["Url"]
-outputs = ["Page"]
+outputs = ["HyperText", "HdWebResult"]
 source_key = "capture"
 enabled_by_default = true
 requires = []

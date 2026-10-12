@@ -9,11 +9,13 @@ transaction as the write (ADR-0020), so the graph view never lags the statements
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     REAL,
     BigInteger,
     CheckConstraint,
+    Computed,
     ForeignKey,
     ForeignKeyConstraint,
     Identity,
@@ -23,12 +25,16 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
+from heimdall.core import fts
 from heimdall.core.db import Base, created_at_col
 
 ORIGINS = ("adapter", "operator", "ai")
 AI_STATUSES = ("proposed", "accepted", "rejected")
+# CORE-007: every value but entity references (IDs) is searchable; search counts live statements only.
+STATEMENT_SEARCH_TSV = f"CASE WHEN prop_type = 'entity' THEN NULL ELSE {fts.tsvector('value')} END"
 SUGGESTION_STATUSES = ("open", "accepted", "rejected")
 
 
@@ -72,6 +78,12 @@ class Statement(Base):
         # One live statement per (entity, prop, value, origin, adapter, evidence): seeing it again
         # moves last_seen instead of adding a row.
         Index("uq_graph_statement_key", "key", unique=True, postgresql_where=text("retracted_at IS NULL")),
+        Index(
+            "ix_graph_statement_case_id_proposed",
+            "case_id",
+            "run_id",
+            postgresql_where=text("ai_status = 'proposed' AND retracted_at IS NULL"),
+        ),
         Index("ix_graph_statement_value_norm", "value_norm", postgresql_where=text("value_norm IS NOT NULL")),
         Index(
             "ix_graph_statement_value_norm_trgm",
@@ -80,6 +92,7 @@ class Statement(Base):
             postgresql_ops={"value_norm": "gin_trgm_ops"},
             postgresql_where=text("value_norm IS NOT NULL"),
         ),
+        Index("ix_graph_statement_search_tsv", "search_tsv", postgresql_using="gin"),
         {"schema": "graph"},
     )
 
@@ -101,7 +114,13 @@ class Statement(Base):
     first_seen: Mapped[datetime]
     last_seen: Mapped[datetime]
     ai_status: Mapped[str | None] = mapped_column(String(20))
+    # AI output (AI-002): provider, model, prompt version and the cited passage of the evidence
+    # text, {"provider", "model", "prompt", "quote", "start", "end"}. Null for everything else.
+    ai_meta: Mapped[dict[str, Any] | None]
     retracted_at: Mapped[datetime | None]
+    search_tsv: Mapped[str | None] = mapped_column(
+        TSVECTOR, Computed(STATEMENT_SEARCH_TSV, persisted=True), deferred=True
+    )
 
 
 class Edge(Base):

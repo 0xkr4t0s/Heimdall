@@ -227,6 +227,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Reverse search: video workspace (keyframes job) and results (search job) | `/cases/:id/jobs/:jobId?crops=` | MV-001…009 | M1 |
 | CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
 | Graph: entity list, Cytoscape canvas (double-click expands), type, source and time filters, entity panel with values, statements and provenance, pivots with Run, and `EntityResolution` (merge history with Undo, merge with another entity, split chosen statements off); `?root=` opens one entity's network | `/cases/:id/graph?root=` | GRAPH-002…007 | M2 |
+| AI proposals: one card per extracted entity with the AI draft badge, model and prompt version, and each value with its quoted passage; tick, edit, accept or reject. Extract entities sits on text evidence and on notes | `/cases/:id/proposals` | AI-001/002 | M2 |
 | Search: one query over notes, OCR text, transcripts, page text and job results; case and kind filters; hits link to the note, evidence item (`/cases/:id/evidence?sha=`) or job | `/search?q=&case=&kind=` | CORE-007 | M2 |
 | Map, Notes, Monitors, command palette, empty and error states | — | GEO-003, CORE-010, CORE-008, UI-004 | Not designed yet |
 

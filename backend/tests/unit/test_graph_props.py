@@ -68,6 +68,17 @@ def test_graph002_bad_props_raise_instead_of_being_dropped(
         clean_props(schema, props)
 
 
+def test_ai001_on_invalid_skips_bad_values_and_reports_them() -> None:
+    seen: list[str] = []
+    props = {"name": " Ann Lee ", "email": ["not an email", "ann@example.com"], "colour": "red"}
+    values = clean_props("Person", props, on_invalid=seen.append)
+    assert [(v.prop, v.value, v.raw) for v in values] == [
+        ("name", "Ann Lee", "Ann Lee"),
+        ("email", "ann@example.com", "ann@example.com"),
+    ]
+    assert len(seen) == 2 and "not a valid email" in seen[0] and "no property 'colour'" in seen[1]
+
+
 def test_graph_pivot_forms_cover_each_rule_that_accepts_the_value() -> None:
     assert "foo@example.com" in pivot_forms(" Foo@Example.COM ")
     assert "johndoe" in pivot_forms("@JohnDoe")

@@ -310,7 +310,7 @@ async def split(
     for st in chosen:
         session.add(
             Statement(
-                key=key_of(new.id, st.prop, st.value, st.origin, st.adapter, st.evidence_sha256),
+                key=key_of(new.id, st.prop, st.value, st.origin, st.adapter, st.evidence_sha256, st.run_id),
                 entity_id=new.id,
                 case_id=st.case_id,
                 prop=st.prop,

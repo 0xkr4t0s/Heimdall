@@ -92,6 +92,20 @@ def test_shipped_prompts_load() -> None:
         assert prompts.load(name, int(version)).user
 
 
+def test_ai001_extract_prompt_offers_what_ai_extract_keeps() -> None:
+    from heimdall.adapters.ai_extract.parse import SCHEMATA
+    from heimdall.graph.model import model
+
+    prompt = prompts.load("extract_entities", 1)
+    assert prompt.variables == {"source", "text"}
+    for name, links in SCHEMATA.items():
+        schema = model.get(name)
+        assert schema is not None and name in prompt.system
+        for link in links:
+            prop = schema.get(link)
+            assert prop is not None and prop.type.name == "entity", (name, link)
+
+
 # ---------- secret guard (06 §7) ----------
 
 
