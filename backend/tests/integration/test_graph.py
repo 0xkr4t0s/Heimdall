@@ -177,7 +177,9 @@ async def test_graph002_edges_follow_statements_and_retraction(db: Database) -> 
     async with db.session() as s:
         assert await s.scalar(select(func.count()).select_from(Edge).where(Edge.case_id == case_id)) == 0
         assert len(await queries.statements_of(s, own, include_retracted=True)) == 3
-        actions = (await s.scalars(select(AuditLog.action).where(AuditLog.subject_id == own))).all()
+        actions = (
+            await s.scalars(select(AuditLog.action).where(AuditLog.subject_id == own).order_by(AuditLog.id))
+        ).all()
     assert actions == ["statement.create", "statement.retract"]
 
 
