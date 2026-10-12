@@ -1,0 +1,15 @@
+nadiakowal
+Nadia Kowalczyk
+
+Backend engineer. Rust, Postgres, too many side projects.
+
+Works at Fernhill Analytics
+Kraków, Poland
+https://nadiak.example
+nadia@nadiak.example
+
+Pinned repositories
+- pg-tidewatch: watch Postgres replication lag from the terminal
+- kestrel-cli: a tiny HTTP load generator
+
+GitHub profile of nadiakowal. 214 followers · 38 following

@@ -1,0 +1,7 @@
+Tracking a parcel-delivery phishing kit
+
+Last week a reader forwarded an SMS claiming a parcel was held at customs. The link led to parcel-hold-fee.example, which redirected to pay.parcel-hold-fee.example.
+
+Both names resolve to 192.0.2.61. The same address also hosted customs-release.example in August, and the kit's admin panel was reachable at 192.0.2.62.
+
+The kit's source code contains the Telegram handle @ph_kitdev, which advertises the kit for sale. I could not link the handle to a real person.

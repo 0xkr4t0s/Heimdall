@@ -185,6 +185,139 @@ def ai_check(
     raise typer.Exit(code=asyncio.run(go()))
 
 
+@app.command("ai-eval")
+def ai_eval(
+    policy: Annotated[str, typer.Option(help="hosted | local_only: which provider to evaluate")] = "hosted",
+    prompt_version: Annotated[
+        int | None, typer.Option(help="extract_entities version (default: the latest)")
+    ] = None,
+    corpus: Annotated[
+        Path | None, typer.Option(help="Corpus directory (default: tests/ai_eval/corpus)")
+    ] = None,
+    baseline: Annotated[
+        Path | None, typer.Option(help="Baseline file (default: baseline.json next to the corpus)")
+    ] = None,
+    doc: Annotated[list[str] | None, typer.Option(help="Only these documents (repeatable)")] = None,
+    out: Annotated[Path | None, typer.Option(help="Write the full report, per document, as JSON")] = None,
+    interval: Annotated[
+        float | None, typer.Option(help="Seconds between model calls (default: ai_extract's rate limit)")
+    ] = None,
+    update_baseline: Annotated[
+        bool, typer.Option("--update-baseline", help="Store this run as the baseline (whole corpus only)")
+    ] = False,
+    accept_regression: Annotated[
+        bool,
+        typer.Option("--accept-regression", help="With --update-baseline: store a run that fails the gate"),
+    ] = False,
+) -> None:
+    """Measure entity extraction on the eval corpus and check the merge gate (08 §6, AI-007).
+
+    Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run."""
+
+    async def go() -> int:
+        from dataclasses import replace
+
+        from heimdall.ai.policy import build_providers
+        from heimdall.ai_eval import corpus as eval_corpus
+        from heimdall.ai_eval.run import RunConfig, evaluate, read_baseline, write_baseline
+        from heimdall.ai_eval.score import OVERALL, THRESHOLDS, gate
+        from heimdall.core.config import get_settings
+        from heimdall.core.errors import AdapterError
+
+        directory = corpus or eval_corpus.CORPUS_DIR
+        baseline_path = baseline or directory.parent / "baseline.json"
+        try:
+            docs = eval_corpus.load(directory)
+        except eval_corpus.CorpusError as exc:
+            typer.echo(f"FAIL corpus: {exc}")
+            return 2
+        if doc:
+            unknown = sorted(set(doc) - {d.name for d in docs})
+            if unknown:
+                typer.echo(f"FAIL unknown documents: {', '.join(unknown)}")
+                return 2
+            docs = [d for d in docs if d.name in doc]
+        if update_baseline and doc:
+            typer.echo("FAIL --update-baseline needs the whole corpus")
+            return 2
+
+        fingerprint = eval_corpus.fingerprint(directory)
+        try:
+            stored = None if doc else read_baseline(baseline_path)  # a subset isn't comparable
+        except (OSError, ValueError) as exc:
+            typer.echo(f"FAIL baseline: {exc}")
+            return 2
+        same_corpus = stored is not None and stored[1].get("corpus") == fingerprint
+        before = stored[0] if stored and same_corpus else None
+
+        providers = build_providers(get_settings())
+        try:
+            provider = providers.for_policy(policy)
+            config = RunConfig(prompt_version=prompt_version)
+            if interval is not None:
+                config = replace(config, interval_s=interval)
+            report = await evaluate(provider, docs, config, progress=typer.echo)
+        except AdapterError as exc:
+            typer.echo(f"FAIL {exc.error_class}: {exc.message}")
+            return 2
+        finally:
+            await providers.aclose()
+        report.corpus = fingerprint
+
+        typer.echo(f"\n{report.prompt} on {report.provider} {report.model}, {report.documents} documents")
+        if stored and before:
+            about = stored[1]
+            typer.echo(
+                f"baseline: {about['prompt']} on {about['provider']} {about['model']} ({about['ran_at']})"
+            )
+        elif stored:
+            typer.echo("the baseline is for a different corpus: checking thresholds only")
+        else:
+            typer.echo(f"no baseline compared ({baseline_path}): checking thresholds only")
+        for name in sorted(report.metrics, key=lambda k: (k not in OVERALL, k)):
+            value, n = report.metrics[name], report.support[name]
+            line = f"  {name:34} {value:6.3f}  n={n:<4}"
+            if before and name in before.metrics:
+                line += f" baseline {before.metrics[name]:.3f} ({value - before.metrics[name]:+.3f})"
+            if name in THRESHOLDS:
+                line += f"  min {THRESHOLDS[name]:.2f}"
+            typer.echo(line)
+        if out:
+            try:
+                out.write_text(report.to_json(), encoding="utf-8")
+            except OSError as exc:
+                typer.echo(f"FAIL report: {exc}")
+                return 2
+            typer.echo(f"report: {out}")
+        failures = gate(report.totals, before, errors=report.errors)
+        other_corpus = "the baseline is for a different corpus; store a new one with --update-baseline"
+        if stored and not before:
+            failures.append(other_corpus)
+        if update_baseline:
+            # A run that fails against a baseline on the same corpus would lower the bar: only on purpose.
+            regressed = before is not None and bool(failures)
+            if report.errors:
+                typer.echo("not stored as the baseline: some documents could not be scored")
+            elif regressed and not accept_regression:
+                typer.echo(
+                    "not stored as the baseline: it fails the gate (--accept-regression to store anyway)"
+                )
+            else:
+                try:
+                    write_baseline(report, baseline_path)
+                except OSError as exc:
+                    typer.echo(f"FAIL baseline: {exc}")
+                    return 2
+                typer.echo(f"stored as the baseline: {baseline_path}")
+                failures = [f for f in failures if f != other_corpus]
+        for failure in failures:
+            typer.echo(f"FAIL {failure}")
+        typer.echo("gate: " + ("FAIL" if failures else "pass"))
+        return 1 if failures else 0
+
+    raise typer.Exit(code=asyncio.run(go()))
+
+
 @app.command()
 def openapi() -> None:
     """Print the OpenAPI document (input for the frontend's `npm run gen:api`)."""

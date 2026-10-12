@@ -17,16 +17,10 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from heimdall.adapters.ai_extract.parse import Extraction, chunks, plan
+from heimdall.adapters.ai_extract.parse import Extraction, chunks, describe_source, plan
 from heimdall.adapters.base import Adapter, Citation, RunContext, RunSummary, load_meta
 from heimdall.core.errors import InvalidInput, ParseError
 from heimdall.evidence.text import searchable_text
-
-_SOURCES = {
-    "text/html": "the visible text of a captured web page",
-    "application/xhtml+xml": "the visible text of a captured web page",
-    "text/vtt": "a transcript of speech in a video or audio file",
-}
 
 
 class ExtractInput(BaseModel):
@@ -78,7 +72,7 @@ class AiExtract(Adapter):
         hosted = await ctx.llm.hosted()  # fails here when the case's policy allows no model
         pieces = chunks(text, size, limit)
         read = sum(len(p) for _, p in pieces)
-        source = _describe(item.ref.mime, item.origin, item.source_url, item.original_name)
+        source = describe_source(item.ref.mime, item.origin, item.source_url, item.original_name)
         ctx.log.info("extract.start", chunks=len(pieces), chars=read, hosted=hosted)
 
         extractions: list[tuple[int, str, Extraction]] = []
@@ -152,11 +146,3 @@ class AiExtract(Adapter):
         )
         n = len(items)
         return RunSummary(message=f"{n} {'entity' if n == 1 else 'entities'} proposed for review", results=1)
-
-
-def _describe(mime: str, origin: str, source_url: str | None, original_name: str | None) -> str:
-    what = _SOURCES.get(mime) or (
-        "text read from an image (OCR)" if origin == "derived" else "a text document"
-    )
-    where = f" from {source_url}" if source_url else (f" named {original_name}" if original_name else "")
-    return what + where

@@ -1,0 +1,7 @@
+Clinic chain exposed patient records on open server
+
+A database holding appointment records for about 80,000 patients of the Brightwater Clinics group was left open to the internet for at least six weeks, a security researcher has found.
+
+The researcher, who publishes under the name "tidepool", found the server at 203.0.113.47 while scanning for misconfigured search clusters. It answered to the domain records.brightwater-clinics.example and required no password.
+
+Brightwater Clinics said in a statement that the server was run by a contractor, Northgate Data Solutions, and had been taken offline. The group's data protection officer, Dr. Samuel Okafor, apologised to patients.
