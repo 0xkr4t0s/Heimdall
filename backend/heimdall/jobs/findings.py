@@ -9,7 +9,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Integer, String, bindparam, func, select, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.adapters.base import (
@@ -22,11 +23,12 @@ from heimdall.adapters.base import (
 from heimdall.adapters.registry import Registry
 from heimdall.cases.models import Case, Note
 from heimdall.core.errors import InvalidInput
-from heimdall.graph.models import Entity
-from heimdall.graph.queries import count_entities, list_entities, statements_of
+from heimdall.graph.models import Entity, Statement
+from heimdall.graph.queries import count_entities, list_entities
 from heimdall.graph.service import roots_of
+from heimdall.jobs.adapter_state import AdapterState
 from heimdall.jobs.models import AdapterRun, Job
-from heimdall.jobs.pivots import pivots_for
+from heimdall.jobs.pivots import PIVOT_TYPES, pivots_for
 
 MAX_VALUE = 500  # characters of one value; longer values are cut
 
@@ -51,10 +53,9 @@ async def read_case(
         total = await count_entities(session, case_id)
     found: list[FindingEntity] = []
     targets: set[str] = set()
+    kept_by_root = await cluster_statements(session, [e.id for e in entities], limit=max_statements)
     for entity in entities:
-        live = [st for st in await statements_of(session, entity.id) if st.ai_status in (None, "accepted")]
-        live.sort(key=lambda st: (st.prop_type == "entity", st.prop, -st.last_seen.timestamp(), st.id))
-        kept = live[:max_statements]
+        kept, total_live = kept_by_root.get(entity.id, ([], 0))
         targets.update(st.value for st in kept if st.prop_type == "entity")
         found.append(
             FindingEntity(
@@ -75,7 +76,7 @@ async def read_case(
                     )
                     for st in kept
                 ],
-                statements_total=len(live),
+                statements_total=total_live,
             )
         )
     captions = await _captions(session, targets)
@@ -121,6 +122,62 @@ async def read_case(
     )
 
 
+# Each root's cluster (the entity and everything merged into it, GRAPH-004) and its live statements
+# (AI-001), ranked: links first, since they connect the case, then the newest values.
+_RANKED = text(
+    """
+    WITH RECURSIVE down(root, id) AS (
+        SELECT r, r FROM unnest(CAST(:roots AS varchar[])) AS r
+      UNION
+        SELECT down.root, e.id FROM graph.entity e JOIN down ON e.merged_into = down.id
+    ),
+    ranked AS (
+        SELECT s.id, down.root,
+               row_number() OVER (
+                   PARTITION BY down.root
+                   ORDER BY (s.prop_type <> 'entity'), s.last_seen DESC, s.prop, s.id
+               ) AS rn,
+               count(*) OVER (PARTITION BY down.root) AS total,
+               s.prop_type
+        FROM graph.statement s JOIN down ON s.entity_id = down.id
+        WHERE s.retracted_at IS NULL AND (s.ai_status IS NULL OR s.ai_status = 'accepted')
+    )
+    SELECT id, root, total FROM ranked
+    WHERE rn <= :limit OR prop_type = ANY(CAST(:types AS varchar[]))
+    """
+).bindparams(
+    bindparam("roots", type_=ARRAY(String)),
+    bindparam("types", type_=ARRAY(String)),
+    bindparam("limit", type_=Integer),
+)
+
+
+async def cluster_statements(
+    session: AsyncSession, roots: list[str], *, limit: int, types: tuple[str, ...] = ()
+) -> dict[str, tuple[list[Statement], int]]:
+    """Root → (its top `limit` live statements, links first and then newest, plus every live one
+    of `types`; how many live statements it has). One query for all roots."""
+    if not roots:
+        return {}
+    rows = (await session.execute(_RANKED, {"roots": roots, "limit": limit, "types": list(types)})).all()
+    if not rows:
+        return {}
+    by_id = {
+        st.id: st
+        for st in (
+            await session.scalars(select(Statement).where(Statement.id.in_([r.id for r in rows])))
+        ).all()
+    }
+    out: dict[str, tuple[list[Statement], int]] = {}
+    for r in rows:
+        stmts, _ = out.get(r.root, ([], 0))
+        stmts.append(by_id[r.id])
+        out[r.root] = (stmts, int(r.total))
+    for stmts, _ in out.values():
+        stmts.sort(key=lambda st: (st.prop_type != "entity", -st.last_seen.timestamp(), st.prop, st.id))
+    return out
+
+
 async def _captions(session: AsyncSession, ids: set[str]) -> dict[str, str]:
     """Entity ID → the caption of the entity it resolves to (a merged one shows its root)."""
     if not ids:
@@ -137,8 +194,12 @@ async def _options(
     """Every enabled pivot from the entities that hasn't run in the case yet. A run that failed
     doesn't count as run; one queued, running or finished does."""
     options: dict[tuple[str, str], PivotOption] = {}
+    # Only URLs and evidence hashes become pivot values besides the caption (jobs.pivots).
+    found = await cluster_statements(session, [e.id for e in entities], limit=0, types=PIVOT_TYPES)
+    states: dict[str, AdapterState] = {}
     for entity in entities:
-        for p in await pivots_for(session, registry, entity):
+        statements = found.get(entity.id, ([], 0))[0]
+        for p in await pivots_for(session, registry, entity, statements=statements, states=states):
             if not p.enabled or (p.noisy and not case.noisy_actions):
                 continue
             key = (p.adapter, _canonical(p.input))

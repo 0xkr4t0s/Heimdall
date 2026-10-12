@@ -51,6 +51,12 @@
   {
    "text": "Where is the vessel now?",
    "facts": []
+  },
+  {
+   "text": "Was the sale reported to the registry?",
+   "facts": [
+    "F77"
+   ]
   }
  ]
 }

@@ -21,6 +21,7 @@ import type {
   NextStepOut,
   SummaryPoint,
 } from "@/api/gen/types.gen"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { StatusBadge, type Status } from "@/components/status-badge"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
@@ -129,7 +130,14 @@ export function NextStepsCard({ kase }: { kase: CaseOut }) {
   const path = { case_id: caseId }
   const latest = useQuery({
     ...latestSuggestionsOptions({ path }),
-    refetchInterval: (q) => (q.state.data?.pending_job_id ? POLL_MS : false),
+    // Also while a run started from a suggestion is still going, so its status moves on.
+    refetchInterval: (q) =>
+      q.state.data?.pending_job_id ||
+      q.state.data?.latest?.suggestions.some(
+        (s) => s.started_status === "queued" || s.started_status === "running"
+      )
+        ? POLL_MS
+        : false,
   })
   const refresh = () => {
     void queryClient.invalidateQueries({
@@ -257,11 +265,20 @@ function SuggestionRow({
       ? "needs noisy actions on for this case"
       : null
   const value = /^[0-9a-f]{64}$/.test(s.value) ? shortHash(s.value) : s.value
+  const [confirming, setConfirming] = React.useState(false)
   return (
     <li className="flex flex-col gap-2 rounded-lg border px-3 py-2.5">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-medium">{s.title}</span>
+          <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            {s.title}
+            {s.noisy ? (
+              // Fixed text, never the model's words: whether a run is noisy comes from the adapter.
+              <span className="rounded-md bg-warning-muted px-1.5 py-0.5 text-[12px] font-medium text-warning">
+                Noisy: visible to third parties
+              </span>
+            ) : null}
+          </span>
           <span
             className="truncate font-mono text-[12px] text-muted-foreground"
             title={s.value}
@@ -285,7 +302,7 @@ function SuggestionRow({
             variant="outline"
             aria-label={`Run ${s.title} on ${s.value}`}
             disabled={blocked !== null || busy}
-            onClick={onRun}
+            onClick={() => (s.noisy ? setConfirming(true) : onRun())}
           >
             {running ? <Spinner /> : <PlayIcon />}
             Run
@@ -301,6 +318,17 @@ function SuggestionRow({
           Off: {blocked}
         </span>
       ) : null}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Run ${s.title}?`}
+        description={`This run is visible to third parties beyond the source itself (${value}).`}
+        confirmLabel="Run anyway"
+        onConfirm={() => {
+          setConfirming(false)
+          onRun()
+        }}
+      />
     </li>
   )
 }

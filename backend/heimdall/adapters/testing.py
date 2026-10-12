@@ -80,10 +80,14 @@ class FakeLlm:
     model: str = "fake-model"
     provider: str = "anthropic"
     is_hosted: bool = True
+    max_input_chars: int | None = None
     calls: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
     async def hosted(self) -> bool:
         return self.is_hosted
+
+    async def input_chars(self) -> int | None:
+        return self.max_input_chars
 
     async def structured[T: BaseModel](
         self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str

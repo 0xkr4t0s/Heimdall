@@ -14,7 +14,17 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from heimdall.adapters.base import Adapter, RunContext, RunSummary, load_meta
-from heimdall.adapters.case_kit import Briefing, CaseCitation, CaseInput, briefing, cite, context
+from heimdall.adapters.case_kit import (
+    MAX_REF,
+    Briefing,
+    CaseCitation,
+    CaseInput,
+    briefing,
+    cite,
+    context,
+    room,
+    short,
+)
 
 # ---- the model's output (structured output, ADR-0010) ----
 
@@ -61,6 +71,7 @@ class PivotSuggestions(BaseModel):
 
 
 MAX_WHY = 1000
+MAX_DROPPED = 50
 
 
 class AiSuggest(Adapter):
@@ -80,7 +91,9 @@ class AiSuggest(Adapter):
             note_chars=int(cfg["note_chars"]),
             pivots=True,
         )
-        b = briefing(findings, max_chars=int(cfg["max_chars"]), with_options=True)
+        # Fails here when the case's policy allows no model; a local model may take less (ADR-0025).
+        size = room(int(cfg["max_chars"]), await ctx.llm.input_chars(), findings, inp.focus)
+        b = briefing(findings, max_chars=size, with_options=True)
         base: dict[str, Any] = {
             "focus": inp.focus.strip(),
             "options": len(b.options),
@@ -95,7 +108,7 @@ class AiSuggest(Adapter):
                 PivotSuggestions(provider=None, model=None, prompt=None, suggestions=[], dropped=[], **base)
             )
             return RunSummary(message="Nothing left to suggest: every pivot has run or is off", results=1)
-        hosted = await ctx.llm.hosted()  # fails here when the case's policy allows no model
+        hosted = await ctx.llm.hosted()
         ctx.log.info("suggest.start", options=len(b.options), entities=b.entities, hosted=hosted)
         await ctx.progress(20, f"Weighing {len(b.options)} possible runs")
         reply = await ctx.llm.structured(
@@ -135,7 +148,7 @@ def choose(draft: SuggestionDraft, b: Briefing, limit: int) -> tuple[list[Sugges
         ref = s.option.strip().strip("[]").upper()
         option = b.options.get(ref)
         if option is None:
-            dropped.append(f"{s.option}: not a run on offer")
+            dropped.append(f"{short(s.option, MAX_REF)}: not a run on offer")
             continue
         if ref in taken:
             continue
@@ -160,4 +173,4 @@ def choose(draft: SuggestionDraft, b: Briefing, limit: int) -> tuple[list[Sugges
                 citations=citations,
             )
         )
-    return out, dropped
+    return out, dropped[:MAX_DROPPED]

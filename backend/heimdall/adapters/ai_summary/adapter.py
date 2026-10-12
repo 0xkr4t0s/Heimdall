@@ -13,7 +13,16 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from heimdall.adapters.base import Adapter, RunContext, RunSummary, load_meta
-from heimdall.adapters.case_kit import Briefing, CaseCitation, CaseInput, briefing, cite, context
+from heimdall.adapters.case_kit import (
+    Briefing,
+    CaseCitation,
+    CaseInput,
+    briefing,
+    cite,
+    context,
+    room,
+    short,
+)
 from heimdall.core.errors import InvalidInput
 
 # ---- the model's output (structured output, ADR-0010) ----
@@ -63,6 +72,7 @@ class CaseSummary(BaseModel):
 
 
 MAX_TEXT = 2000
+MAX_DROPPED = 50
 
 
 class AiSummary(Adapter):
@@ -80,10 +90,12 @@ class AiSummary(Adapter):
             max_notes=int(cfg["max_notes"]),
             note_chars=int(cfg["note_chars"]),
         )
-        b = briefing(findings, max_chars=int(cfg["max_chars"]))
+        # Fails here when the case's policy allows no model; a local model may take less (ADR-0025).
+        size = room(int(cfg["max_chars"]), await ctx.llm.input_chars(), findings, inp.focus)
+        b = briefing(findings, max_chars=size)
         if b.empty():
             raise InvalidInput("the case has nothing in its graph or notes to summarise yet")
-        hosted = await ctx.llm.hosted()  # fails here when the case's policy allows no model
+        hosted = await ctx.llm.hosted()
         ctx.log.info("summary.start", entities=b.entities, notes=b.notes, chars=len(b.text), hosted=hosted)
         await ctx.progress(20, f"Summarising {b.entities} entities and {b.notes} notes")
         reply = await ctx.llm.structured(
@@ -122,9 +134,10 @@ def build(
             return None
         citations, unknown = cite(b, point.facts)
         if unknown:
-            dropped.append(f"{_short(text)}: unknown references {', '.join(unknown)} left out")
-        if need_citation and not citations:
-            dropped.append(f"{_short(text)}: no fact of the case backs it")
+            dropped.append(f"{short(text)}: unknown references {', '.join(unknown)} left out")
+        if not citations and (need_citation or unknown):
+            # Only made-up references: a sign the point is made up too, question or not.
+            dropped.append(f"{short(text)}: no fact of the case backs it")
             return None
         return SummaryPoint(text=text, citations=citations)
 
@@ -133,7 +146,7 @@ def build(
         points = [p for p in (keep(pt, need_citation=True) for pt in sec.points) if p]
         if points:
             sections.append(SummarySection(title=sec.title.strip()[:200] or "Findings", points=points))
-    # An open question may point at a gap no fact covers, so it needs no citation.
+    # An open question may point at a gap no fact covers, so it may cite nothing (but nothing made up).
     questions = [p for p in (keep(q, need_citation=False) for q in draft.open_questions) if p]
     return CaseSummary(
         provider=provenance.get("provider"),
@@ -147,9 +160,5 @@ def build(
         truncated=b.truncated,
         sections=sections,
         open_questions=questions,
-        dropped=dropped,
+        dropped=dropped[:MAX_DROPPED],
     )
-
-
-def _short(text: str) -> str:
-    return f'"{text[:60]}…"' if len(text) > 60 else f'"{text}"'

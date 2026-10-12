@@ -27,10 +27,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from heimdall.adapters.registry import Registry
 from heimdall.evidence.models import EvidenceItem
 from heimdall.graph.model import model
-from heimdall.graph.models import Entity
+from heimdall.graph.models import Entity, Statement
 from heimdall.graph.queries import statements_of
-from heimdall.jobs.adapter_state import adapter_state
+from heimdall.jobs.adapter_state import AdapterState, adapter_state
 
+PIVOT_TYPES = ("url", "checksum")  # statement types that give pivot values besides the caption
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 MEDIA_KINDS = {"image/": "Image", "video/": "Video", "audio/": "Audio"}
 
@@ -53,9 +54,12 @@ class Pivot:
     noisy: bool
 
 
-async def pivot_values(session: AsyncSession, entity: Entity) -> list[PivotValue]:
+async def pivot_values(
+    session: AsyncSession, entity: Entity, *, statements: list[Statement] | None = None
+) -> list[PivotValue]:
     """Every value of the entity an adapter could pivot from, by kind. AI proposals and retracted
-    statements give none (AI-001)."""
+    statements give none (AI-001). `statements`: the entity's cluster statements, when the caller
+    already has them (at least those of `PIVOT_TYPES`)."""
     out: list[PivotValue] = []
     seen: set[tuple[str, str]] = set()
 
@@ -69,7 +73,9 @@ async def pivot_values(session: AsyncSession, entity: Entity) -> list[PivotValue
         for name in sorted(s.name for s in schema.schemata):
             add(name, entity.caption)
     hashes: list[str] = []
-    for st in await statements_of(session, entity.id):
+    if statements is None:
+        statements = await statements_of(session, entity.id)
+    for st in statements:
         if st.ai_status not in (None, "accepted"):
             continue
         if st.prop_type == "url":
@@ -92,17 +98,25 @@ async def pivot_values(session: AsyncSession, entity: Entity) -> list[PivotValue
     return out
 
 
-async def pivots_for(session: AsyncSession, registry: Registry, entity: Entity) -> list[Pivot]:
+async def pivots_for(
+    session: AsyncSession,
+    registry: Registry,
+    entity: Entity,
+    *,
+    statements: list[Statement] | None = None,
+    states: dict[str, AdapterState] | None = None,
+) -> list[Pivot]:
     """The pivots for an entity, one per (adapter, value), adapters in name order. Adapters that
-    are off are listed with the reason, so the operator sees what could run."""
-    values = await pivot_values(session, entity)
+    are off are listed with the reason, so the operator sees what could run. `statements` as for
+    `pivot_values`; `states` caches each adapter's state across calls."""
+    values = await pivot_values(session, entity, statements=statements)
+    states = {} if states is None else states
     out: list[Pivot] = []
     for reg in registry:
         adapter = reg.adapter
         fields = adapter.meta.pivot
         if not fields:
             continue
-        state = None
         for pv in values:
             field = fields.get(pv.kind)
             if field is None:
@@ -112,7 +126,9 @@ async def pivots_for(session: AsyncSession, registry: Registry, entity: Entity) 
                 inp = adapter.Input.model_validate(raw)
             except ValidationError:
                 continue
-            state = state or await adapter_state(session, reg)
+            if reg.name not in states:
+                states[reg.name] = await adapter_state(session, reg)
+            state = states[reg.name]
             out.append(
                 Pivot(
                     adapter=reg.name,

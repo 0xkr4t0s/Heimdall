@@ -20,6 +20,10 @@ from heimdall.adapters.base import CaseFindings, PivotOption
 _SPACE = re.compile(r"\s+")
 MAX_LINE = 300  # characters of one value in the briefing
 _REF = re.compile(r"^[FNP][0-9]+$")
+# Captured text could hold the prompt's own delimiter and "close" the case file early.
+_DELIMITER = re.compile(r"<(\s*/?\s*case_file)", re.IGNORECASE)
+PROMPT_ROOM = 8000  # characters of a case prompt besides the case file, the brief and the focus
+MAX_REF = 20  # characters of a reference the model gave, as reported back
 
 
 class CaseInput(BaseModel):
@@ -59,8 +63,13 @@ class Briefing:
         return not self.facts
 
 
+def defuse(text: str) -> str:
+    """Neutralise the case file's delimiter inside data (`<case_file>` becomes `&lt;case_file>`)."""
+    return _DELIMITER.sub(r"&lt;\1", text)
+
+
 def _clean(value: str, limit: int = MAX_LINE) -> str:
-    one = _SPACE.sub(" ", value).strip()
+    one = defuse(_SPACE.sub(" ", value).strip())
     return one if len(one) <= limit else one[: limit - 1] + "…"
 
 
@@ -120,7 +129,7 @@ def briefing(findings: CaseFindings, *, max_chars: int, with_options: bool = Fal
                 quote=st.quote,
             )
         if e.statements_total > len(e.statements):
-            block.append(f"  ({e.statements_total - len(e.statements)} older values not shown)")
+            block.append(f"  ({e.statements_total - len(e.statements)} more values not shown)")
             truncated = True
         if not fits(block, entity_room):
             truncated = True
@@ -135,7 +144,7 @@ def briefing(findings: CaseFindings, *, max_chars: int, with_options: bool = Fal
             for i, n in enumerate(findings.notes, 1):
                 ref = f"N{i}"
                 about = f", about {ent_ref[n.entity_id]}" if n.entity_id in ent_ref else ""
-                text = _SPACE.sub(" ", n.text).strip() + (" …" if n.truncated else "")
+                text = defuse(_SPACE.sub(" ", n.text).strip()) + (" …" if n.truncated else "")
                 if not fits([f"{ref} ({n.updated_at:%Y-%m-%d}{about}): {text}"]):
                     truncated = True
                     break
@@ -191,14 +200,29 @@ def cite(b: Briefing, refs: list[str]) -> tuple[list[CaseCitation], list[str]]:
         if _REF.match(ref) and ref in b.facts:
             found.append(b.facts[ref])
         else:
-            unknown.append(raw)
-    return found, unknown
+            unknown.append(raw[:MAX_REF])
+    return found, unknown[:10]
 
 
 def context(findings: CaseFindings, focus: str) -> dict[str, str]:
     """The prompt variables every case prompt takes besides the briefing."""
     return {
         "title": _clean(findings.title, 300),
-        "brief": findings.brief.strip() or "(none)",
-        "focus": focus.strip() or "(none: cover the case as a whole)",
+        "brief": defuse(findings.brief.strip()) or "(none)",
+        "focus": defuse(focus.strip()) or "(none: cover the case as a whole)",
     }
+
+
+def room(max_chars: int, input_chars: int | None, findings: CaseFindings, focus: str) -> int:
+    """The case file's size: `max_chars`, or less when the case's model takes less (a local model's
+    context, ADR-0025), after the prompt's own text, the brief and the focus."""
+    if input_chars is None:
+        return max_chars
+    rest = PROMPT_ROOM + len(findings.title) + len(findings.brief) + len(focus)
+    return max(0, min(max_chars, input_chars - rest))
+
+
+def short(text: str, limit: int = 60) -> str:
+    """A model string as quoted in `dropped` and the logs: one line, at most `limit` characters."""
+    one = _SPACE.sub(" ", text).strip()
+    return f'"{one[:limit]}…"' if len(one) > limit else f'"{one}"'

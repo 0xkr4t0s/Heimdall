@@ -139,6 +139,11 @@ class LlmSession(Protocol):
     """`ctx.llm` for `ai` adapters (ADR-0024): the case's LLM under its `llm_policy` (ADR-0010).
     The runner picks the provider; adapters never import `heimdall.ai` or build a client."""
 
+    async def input_chars(self) -> int | None:
+        """Roughly how many characters of prompt the case's model takes, or None when that is far
+        beyond any case file (the hosted model). Like `hosted`, fails when the policy allows none."""
+        ...
+
     async def hosted(self) -> bool:
         """True when prompts leave the operator's hardware (the Claude API); raises when the case's
         policy allows no model."""

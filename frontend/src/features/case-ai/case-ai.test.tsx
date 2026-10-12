@@ -258,6 +258,67 @@ describe("next-step suggestions (AI-004)", () => {
     ).toBeDisabled()
   })
 
+  it("marks a noisy suggestion and asks before running it", async () => {
+    let body: unknown
+    server.use(
+      http.get(api("/cases/:id"), () =>
+        HttpResponse.json(makeCase({ noisy_actions: true }))
+      ),
+      http.get(api("/cases/:id/ai/suggestions"), () =>
+        HttpResponse.json({
+          latest: suggestions([suggestion({ noisy: true })]),
+          pending_job_id: null,
+        })
+      ),
+      http.post(api("/cases/:id/jobs"), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ job_id: "j3" }, { status: 202 })
+      })
+    )
+    await renderApp(`/cases/${CASE}`)
+    expect(
+      await screen.findByText("Noisy: visible to third parties")
+    ).toBeInTheDocument()
+    const user = userEvent.setup()
+    await user.click(
+      screen.getByRole("button", {
+        name: "Run Page capture on https://northwind.example/",
+      })
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    expect(body).toBeUndefined()
+    await user.click(within(dialog).getByRole("button", { name: "Run anyway" }))
+    await waitFor(() =>
+      expect(body).toEqual({
+        adapters: ["capture_page"],
+        input: { url: "https://northwind.example/" },
+      })
+    )
+  })
+
+  it("follows a started run until it finishes", async () => {
+    let calls = 0
+    server.use(
+      http.get(api("/cases/:id/ai/suggestions"), () => {
+        calls += 1
+        return HttpResponse.json({
+          latest: suggestions([
+            suggestion({
+              started_job_id: "01K6JOB0000000000000000011",
+              started_status: calls === 1 ? "running" : "succeeded",
+            }),
+          ]),
+          pending_job_id: null,
+        })
+      })
+    )
+    await renderApp(`/cases/${CASE}`)
+    expect(await screen.findByText("Running")).toBeInTheDocument()
+    expect(
+      await screen.findByText("Succeeded", undefined, { timeout: 5000 })
+    ).toBeInTheDocument()
+  })
+
   it("says when nothing is left to suggest", async () => {
     server.use(
       http.get(api("/cases/:id/ai/suggestions"), () =>

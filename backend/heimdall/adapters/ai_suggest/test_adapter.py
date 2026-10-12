@@ -54,7 +54,7 @@ async def test_suggestions_name_runs_on_offer_with_their_input() -> None:
     assert [c.ref for c in first.citations] == ["F5", "N1"]
     assert (second.adapter, second.input) == ("revimg_yandex", {"image_sha256": "b" * 64})
     assert [c.ref for c in second.citations] == ["F1"]
-    assert "P7: not a run on offer" in result.dropped
+    assert '"P7": not a run on offer' in result.dropped
     assert "P2: unknown references F42 left out" in result.dropped
     assert summary.message == "2 next steps suggested"
 
