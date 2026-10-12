@@ -201,6 +201,47 @@ async def test_an_answer_for_another_domain_is_refused() -> None:
     assert len(ctx.captures) == 1 and not ctx.entities  # stored, but nothing stated from it
 
 
+async def test_private_suffixes_ask_about_the_icann_registered_domain() -> None:
+    seen: list[str] = []
+    ctx = ctx_with({BOOTSTRAP: ok("bootstrap.json")}, seen)
+    summary = await ADAPTER.run(ctx, RdapInput(domain="myapp.herokuapp.com"))
+    assert seen[-1] == "https://rdap.verisign.com/com/v1/domain/herokuapp.com"
+    assert summary.message == "herokuapp.com is not registered (the registry answered 404)"
+    summary = await ADAPTER.run(ctx, RdapInput(domain="user.github.io"))  # a domain, not a suffix
+    assert summary.message == "no RDAP service for .io"
+
+
+async def test_the_registrant_is_emitted_once_per_run() -> None:
+    registry = json.loads(fixture("registry_example.com.json"))
+    registry["entities"].append(
+        {
+            "objectClassName": "entity",
+            "roles": ["registrant"],
+            "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["org", {}, "text", "Old Holdings"]]],
+        }
+    )
+    routes = default_routes()
+    routes[REGISTRY] = httpx.Response(200, content=json.dumps(registry).encode())
+    ctx = ctx_with(routes)
+    await ADAPTER.run(ctx, RdapInput(domain="example.com"))
+    holders = [e for e in ctx.entities.values() if e.schema == "Organization"]
+    assert [h.props["name"] for h in holders] == [["Example Holdings Ltd"]]  # the registrar's, once
+    [link] = [e for e in ctx.emits if e["schema"] == "UnknownLink"]
+    assert link["evidence"].sha256 == ctx.captures[1]["sha256"]
+
+
+async def test_oversized_answers_and_redirects_off_https_are_refused() -> None:
+    routes = default_routes()
+    routes[REGISTRAR] = httpx.Response(302, headers={"Location": "http://rdap.registrar.example/domain/x"})
+    seen: list[str] = []
+    summary = await ADAPTER.run(ctx_with(routes, seen), RdapInput(domain="example.com"))
+    assert summary.results == 1 and not any(u.startswith("http://") for u in seen)
+
+    config = {**ADAPTER.meta.config, "max_bytes": "1000"}
+    with pytest.raises(ParseError, match="bigger than 1000 bytes"):
+        await ADAPTER.run(ctx_with(default_routes(), config=config), RdapInput(domain="example.com"))
+
+
 async def test_errors_are_typed() -> None:
     def failing(response: httpx.Response) -> FakeContext:
         return ctx_with({BOOTSTRAP: ok("bootstrap.json"), REGISTRY: response})

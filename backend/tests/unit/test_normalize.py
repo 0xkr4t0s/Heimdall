@@ -213,3 +213,17 @@ def test_graph_company_and_vessel_need_an_identifier() -> None:
         n.company("GB", None, None)
     with pytest.raises(NormalizationError):
         n.vessel(None, None)
+
+
+@pytest.mark.parametrize(
+    ("raw", "registered"),
+    [
+        ("myapp.herokuapp.com", "herokuapp.com"),
+        ("user.github.io", "github.io"),
+        ("github.io", "github.io"),
+        ("www.example.co.uk", "example.co.uk"),
+        ("co.uk", None),
+    ],
+)
+def test_icann_registered_domain_ignores_private_suffixes(raw: str, registered: str | None) -> None:
+    assert n.icann_registered_domain(raw) == registered

@@ -36,3 +36,4 @@ HdDomain = "domain"
 bootstrap_url = "https://data.iana.org/rdap/dns.json"
 bootstrap_ttl_s = 86400   # the bootstrap file changes rarely; one copy per worker process
 follow_registrar = true   # also ask the registrar's RDAP service the registry links to
+max_bytes = 2000000       # an RDAP answer; anything bigger is refused (06 §8)

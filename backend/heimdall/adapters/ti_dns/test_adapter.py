@@ -160,12 +160,34 @@ async def test_ti001_records_reach_the_graph_with_the_answers_as_evidence() -> N
 async def test_ti001_a_cname_chain_resolves_both_names() -> None:
     ctx = ctx_with(resolver())
     await ADAPTER.run(ctx, DnsInput(domain="www.example.com", rrtypes=["A"]))
+    await ADAPTER.run(ctx, DnsInput(domain="www.example.com", rrtypes=["A"]))  # a rerun adds no links
     domains = {e.props["name"][0]: e.id for e in ctx.entities.values() if e.schema == "HdDomain"}
     assert set(domains) == {"www.example.com", "edge.example-cdn.net"}
     [ip] = [e for e in ctx.entities.values() if e.schema == "HdIpAddress"]
     resolves = {e.props["domain"][0] for e in ctx.entities.values() if e.schema == "HdResolvesTo"}
     assert resolves == set(domains.values())
     assert all(e.props["ipAddress"] == [ip.id] for e in ctx.entities.values() if e.schema == "HdResolvesTo")
+
+
+async def test_a_cname_returned_for_every_type_is_one_record() -> None:
+    ctx = ctx_with(resolver())
+    summary = await ADAPTER.run(ctx, DnsInput(domain="www.example.com", rrtypes=["A", "MX"]))
+    assert summary.results == 2  # the CNAME once, the A record of its target
+    assert len([e for e in ctx.entities.values() if e.schema == "HdDnsRecord"]) == 2
+
+
+async def test_a_dangling_cname_is_kept_not_called_nonexistent() -> None:
+    seen: list[httpx.Request] = []
+    ctx = ctx_with(resolver(seen))
+    summary = await ADAPTER.run(ctx, DnsInput(domain="old.example.com"))
+    assert len(seen) == 1  # NXDOMAIN at the end of the chain; other types would say the same
+    assert summary.results == 1
+    assert (
+        summary.message
+        == "1 records for old.example.com; dangling CNAME, gone-app.example-cloud.net does not exist"
+    )
+    [record] = [e for e in ctx.entities.values() if e.schema == "HdDnsRecord"]
+    assert record.props["rrtype"] == ["CNAME"] and record.props["value"] == ["gone-app.example-cloud.net"]
 
 
 async def test_a_null_mx_is_a_result_but_not_a_record() -> None:
@@ -201,6 +223,38 @@ async def test_one_failed_type_keeps_the_others() -> None:
     summary = await ADAPTER.run(ctx, DnsInput(domain="example.com", rrtypes=["A", "MX", "TXT"]))
     assert summary.results == 2
     assert summary.message == "2 records for example.com; no answer for MX, TXT"
+
+
+async def test_a_429_mid_run_stops_asking() -> None:
+    inner = resolver()
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        rrtype = dns.rdatatype.to_text(dns.message.from_wire(request.content).question[0].rdtype)
+        seen.append(rrtype)
+        if rrtype == "MX":
+            return httpx.Response(429, headers={"Retry-After": "10"})
+        return inner.handle_request(request)
+
+    ctx = ctx_with(httpx.MockTransport(handler))
+    summary = await ADAPTER.run(ctx, DnsInput(domain="example.com", rrtypes=["A", "MX", "NS", "TXT"]))
+    assert seen == ["A", "MX"]
+    assert summary.results == 2
+    assert summary.message == "2 records for example.com; rate limited, not asked: MX, NS, TXT"
+
+
+async def test_a_redirecting_resolver_is_not_followed() -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(307, headers={"Location": "http://redis:6379/"})
+
+    with pytest.raises(NotConfigured, match="redirects"):
+        await ADAPTER.run(
+            ctx_with(httpx.MockTransport(handler)), DnsInput(domain="example.com", rrtypes=["A"])
+        )
+    assert seen == [RESOLVER]
 
 
 async def test_resolver_errors_are_typed() -> None:
