@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 from collections import deque
 from pathlib import Path
 from typing import Any, ClassVar
@@ -171,7 +172,7 @@ class InvUsername(Adapter):
         so it never throws away (and retries) the accounts found before it."""
         try:
             return await self._maigret_search(ctx, env, search, base, span)
-        except (SourceUnavailable, ParseError) as exc:
+        except (SourceUnavailable, ParseError, Timeout) as exc:
             if search.depth == 0:
                 raise
             ctx.log.warning("inv_username.search_failed", identifier=search.value, detail=str(exc))
@@ -415,7 +416,14 @@ def _flag(value: Any) -> bool:
 
 async def _workdir(ctx: RunContext, tool: str, search: _Search) -> Path:
     """A new directory per tool invocation (numbered by the search's place in the run), so a report
-    is only ever read from the run that wrote it."""
+    is only ever read from the run that wrote it. A leftover from an earlier attempt of the same run
+    is cleared first."""
     path = ctx.scratch_dir / f"{tool}-{search.index:02d}"
-    await asyncio.to_thread(path.mkdir, parents=True)
+
+    def fresh() -> None:
+        if path.exists():
+            shutil.rmtree(path)
+        path.mkdir(parents=True)
+
+    await asyncio.to_thread(fresh)
     return path

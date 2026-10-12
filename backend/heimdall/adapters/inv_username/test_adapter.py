@@ -14,7 +14,7 @@ import pytest
 from pydantic import ValidationError
 
 from heimdall.adapters.inv_username import ADAPTER
-from heimdall.adapters.inv_username.adapter import UsernameInput
+from heimdall.adapters.inv_username.adapter import UsernameInput, _Search, _workdir
 from heimdall.adapters.inv_username.parse import (
     PLATFORM_ALIASES,
     AccountHit,
@@ -394,3 +394,16 @@ async def test_output_without_site_lines_fails_closed(tmp_path: Path, bins: dict
     ctx = make_ctx(tmp_path, bins)
     with pytest.raises(SourceUnavailable, match="none of its output named a site"):
         await ADAPTER.run(ctx, UsernameInput(username="garbled", depth=0))
+
+
+async def test_a_leftover_workdir_from_an_earlier_attempt_is_cleared(
+    tmp_path: Path, bins: dict[str, str]
+) -> None:
+    ctx = make_ctx(tmp_path, bins)
+    search = _Search(value="bob_example", id_type="username", depth=0, index=0)
+    stale = ctx.scratch_dir / "maigret-00" / "reports" / "report_bob_example_simple.json"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}")
+    path = await _workdir(ctx, "maigret", search)
+    assert path == ctx.scratch_dir / "maigret-00"
+    assert list(path.iterdir()) == []
