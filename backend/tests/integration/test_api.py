@@ -593,7 +593,32 @@ async def test_graph005_graph_view_filters_and_graph007_pivots(api: Api) -> None
     yandex = next(p for p in pivots if p["adapter"] == "revimg_yandex")
     assert yandex["input"] == {"image_sha256": sha} and yandex["noisy"] is False
     assert (await api.client.get(f"/api/entities/{person['id']}/pivots")).json() == []
+    domain = (
+        await api.post(
+            f"/api/cases/{cid}/entities", json={"schema": "HdDomain", "properties": {"name": ["example.com"]}}
+        )
+    ).json()
+    crtsh = [
+        p
+        for p in (await api.client.get(f"/api/entities/{domain['id']}/pivots")).json()
+        if p["adapter"] == "ti_crtsh"
+    ]
+    assert [(p["kind"], p["input"]) for p in crtsh] == [("HdDomain", {"domain": "example.com"})]  # TI-001
     assert (await api.client.get("/api/entities/nope/pivots")).status_code == 404
+    domain = (
+        await api.post(
+            f"/api/cases/{cid}/entities",
+            json={"schema": "HdDomain", "properties": {"name": ["www.example.com"]}},
+        )
+    ).json()
+    domain_pivots = (await api.client.get(f"/api/entities/{domain['id']}/pivots")).json()
+    assert {(p["adapter"], p["kind"]) for p in domain_pivots} >= {
+        ("ti_dns", "HdDomain"),
+        ("ti_rdap", "HdDomain"),
+    }
+    assert all(
+        p["input"] == {"domain": "www.example.com"} for p in domain_pivots if p["adapter"].startswith("ti_")
+    )
 
     # One click: the pivot's input is a job input as it stands.
     job = await api.post(f"/api/cases/{cid}/jobs", json={"adapters": ["media_ocr"], "input": yandex["input"]})
