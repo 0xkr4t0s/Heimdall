@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { ExtractButton, hasText } from "@/features/proposals/extract-button"
 import { ReverseSearchButton } from "@/features/search/reverse-search-button"
 import { formatBytes, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -337,6 +338,9 @@ function EvidenceDetail({
       ) : null}
       <div className="flex flex-wrap gap-2">
         <ReverseSearchButton item={item} />
+        {hasText(item.mime) ? (
+          <ExtractButton caseId={item.case_id} evidenceSha256={item.sha256} />
+        ) : null}
         <Button
           variant="outline"
           size="sm"

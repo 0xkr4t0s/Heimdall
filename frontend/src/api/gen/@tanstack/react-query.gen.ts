@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, addToGraph, cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getJob, getThumb, health, jobResults, listAdapters, listCases, listEntities, listEvidence, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, login, logout, me, mergeEntities, type Options, rejectMergeSuggestion, resumeRun, search, splitEntity, startHandoff, undoMerge, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addToGraph, cancelJob, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getJob, getThumb, health, jobResults, listAdapters, listCases, listEntities, listEvidence, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listProposals, login, logout, me, mergeEntities, type Options, rejectMergeSuggestion, rejectProposal, resumeRun, search, splitEntity, startHandoff, undoMerge, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -66,6 +66,45 @@ export const updateAdapterMutation = (options?: Partial<Options<UpdateAdapterDat
     const mutationOptions: UseMutationOptions<UpdateAdapterResponse, UpdateAdapterError, Options<UpdateAdapterData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateAdapter({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Accept Proposal
+ *
+ * Accept a proposal, or the chosen statements of it with edits; the rest is rejected. An
+ * edited value becomes the operator's statement, citing the same evidence.
+ */
+export const acceptProposalMutation = (options?: Partial<Options<AcceptProposalData>>): UseMutationOptions<AcceptProposalResponse, AcceptProposalError, Options<AcceptProposalData>> => {
+    const mutationOptions: UseMutationOptions<AcceptProposalResponse, AcceptProposalError, Options<AcceptProposalData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await acceptProposal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reject Proposal
+ *
+ * Turn a proposal down. Its statements stay on record as rejected.
+ */
+export const rejectProposalMutation = (options?: Partial<Options<RejectProposalData>>): UseMutationOptions<RejectProposalResponse, RejectProposalError, Options<RejectProposalData>> => {
+    const mutationOptions: UseMutationOptions<RejectProposalResponse, RejectProposalError, Options<RejectProposalData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await rejectProposal({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -236,6 +275,48 @@ export const updateCaseMutation = (options?: Partial<Options<UpdateCaseData>>): 
     };
     return mutationOptions;
 };
+
+/**
+ * Extract Entities
+ *
+ * Extract entities from a text evidence item or a note → job (one `ai_extract` run). A note is
+ * first saved as text evidence, so every proposal cites the exact text the model read (AI-002).
+ * The results are proposals (`GET /cases/{case_id}/ai/proposals`).
+ */
+export const extractEntitiesMutation = (options?: Partial<Options<ExtractEntitiesData>>): UseMutationOptions<ExtractEntitiesResponse, ExtractEntitiesError, Options<ExtractEntitiesData>> => {
+    const mutationOptions: UseMutationOptions<ExtractEntitiesResponse, ExtractEntitiesError, Options<ExtractEntitiesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await extractEntities({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listProposalsQueryKey = (options: Options<ListProposalsData>) => createQueryKey('listProposals', options);
+
+/**
+ * List Proposals
+ *
+ * Open AI proposals, newest first: one per entity per extraction run, each statement with the
+ * passage it cites.
+ */
+export const listProposalsOptions = (options: Options<ListProposalsData>) => queryOptions<ListProposalsResponse, ListProposalsError, ListProposalsResponse, ReturnType<typeof listProposalsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listProposals({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listProposalsQueryKey(options)
+});
 
 /**
  * Create Capture

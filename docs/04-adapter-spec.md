@@ -46,6 +46,7 @@ class RunContext:
     http: httpx.AsyncClient              # pre-built with egress route, UA, timeouts
     browser: BrowserSession | None       # browser adapters only (Playwright context + page)
     rate: RateLimiter                    # await ctx.rate.acquire()  (also auto-acquired by ctx.http)
+    llm: LlmSession                      # ai adapters only: the case's LLM per its llm_policy (ADR-0024)
     egress: ResolvedRoute                # the run's route; tool adapters hand it to core.egress.tool_env
     scratch_dir: Path                    # private, on the evidence filesystem, removed after the run
     cancelled: asyncio.Event
@@ -56,9 +57,14 @@ class RunContext:
     async def read_evidence(self, sha256) -> EvidenceFile | None    # an item of this case: ref + read-only path
     async def record_archive(self, sha256, service, entry) -> None  # third-party archive copy → item.archive_urls (EVD-004)
     async def emit_entity(self, schema: str, props: dict, *, evidence: EvidenceRef | None = None,
-                          confidence: float | None = None) -> str   # entity ID; 03 §5
+                          confidence: float | None = None,
+                          ai: dict | None = None,          # ai adapters: LlmReply.provenance (AI-002)
+                          citations: dict | None = None,   # prop → value → Citation(quote, start, end)
+                          on_invalid=None) -> str          # entity ID; 03 §5
     async def needs_human(self, reason: str, timeout_s: int = 600) -> None  # browser handoff (UI-003)
 ```
+
+`ai` adapters call `await ctx.llm.structured("<prompt name>", Schema, **values)`, which renders `heimdall/ai/prompts/<name>.vN.md`, sends it to the provider the case's `llm_policy` allows, re-read before every call (failing closed), takes a rate-limit token and returns `LlmReply(data, provenance)`. They never import `heimdall.ai` ([ADR-0024](adr/0024-ai-adapters-reach-the-llm-through-the-run-context.md)). `ai_extract` (M2.7) is the reference: it reads an evidence item's text, drops every value whose quote isn't in it or doesn't state it, and emits the rest as proposals with their citations.
 
 An adapter whose input makes the run visible to third parties beyond the source itself (06 §4, e.g. `capture_page` with `archive: true`) overrides `noisy(inp)` to return True; job creation then refuses it (409) unless the case's `noisy_actions` is on. `ctx.browser.browser_version` (e.g. "chromium 140.0.7339.16") is there for capture manifests.
 
@@ -212,7 +218,7 @@ Changing a default weight changes the golden set (`tests/unit/fusion_golden.json
 
 ## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
 - `parse.py` unit tests on at least 2 fixtures (one normal, one edge or empty result).
-- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`). Browser adapters serve saved pages with `serve_fixtures(dir)` and pass `browser=` from `fixture_browser()` (headless Chromium); `on_handoff=` stands in for the operator solving a challenge. `FakeContext.emit_entity` cleans props as the real store does and returns the same entity IDs; `ctx.entities` holds what was emitted.
+- A contract test that runs `adapter.run` with mocked `ctx.http` / a fixture-served page and checks the result shape and evidence capture. Use `heimdall.adapters.testing.FakeContext`; tool adapters point their binary at a scripted fake (see `media_ingest/fixtures/fake_ytdlp.py`). Browser adapters serve saved pages with `serve_fixtures(dir)` and pass `browser=` from `fixture_browser()` (headless Chromium); `on_handoff=` stands in for the operator solving a challenge. `FakeContext.emit_entity` cleans props as the real store does and returns the same entity IDs; `ctx.entities` holds what was emitted. `ai` adapters pass `llm=FakeLlm(replies=[...])` with the model's answers as JSON.
 - A live canary test (`@pytest.mark.live`) with a known input and a loose assertion (e.g. "≥1 result whose domain is in an expected set"). It never runs in CI, only nightly or on demand (`uv run pytest heimdall/adapters/<name> -m live --force-enable-socket`). Browser canaries use `heimdall.adapters.testing.live_browser()` and keep the captured page (or a screenshot of where the run stopped) on failure.
 - Fixtures recorded from real pages go through `scripts/sanitize_fixture.py` (drops scripts, styles, embedded app state, session and request IDs, and any elements you name, e.g. a location footer, then reports what still looks like a token, IP address or place). In browser contract tests, `fixture_browser()` aborts every request that isn't to localhost, and the saved pages answer the engine's own URLs through `page.route(...)`.
 - Browser adapters must tell "the page hasn't finished loading" from "no results": wait for items, or for the page's loading placeholders to clear, and raise `SourceUnavailable` (retried) if they don't, rather than report zero hits.

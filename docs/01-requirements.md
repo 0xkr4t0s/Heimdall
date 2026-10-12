@@ -120,8 +120,8 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | planned |
-| AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | planned |
+| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | done |
+| AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | in-progress |
 | AI-003 | S | M2 | Case summary: the system shall generate a summary of a case's current findings, with citations, on demand. | planned |
 | AI-004 | S | M2 | Pivot suggestions: given the graph, the system shall suggest next investigative steps as adapter runs the operator can launch with one click. | planned |
 | AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | done (transcription with timestamps in M2.8, `media_transcribe`; searchable since M2.9) |

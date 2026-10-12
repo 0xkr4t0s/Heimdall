@@ -9,6 +9,7 @@ transaction as the write (ADR-0020), so the graph view never lags the statements
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     REAL,
@@ -77,6 +78,12 @@ class Statement(Base):
         # One live statement per (entity, prop, value, origin, adapter, evidence): seeing it again
         # moves last_seen instead of adding a row.
         Index("uq_graph_statement_key", "key", unique=True, postgresql_where=text("retracted_at IS NULL")),
+        Index(
+            "ix_graph_statement_case_id_proposed",
+            "case_id",
+            "run_id",
+            postgresql_where=text("ai_status = 'proposed' AND retracted_at IS NULL"),
+        ),
         Index("ix_graph_statement_value_norm", "value_norm", postgresql_where=text("value_norm IS NOT NULL")),
         Index(
             "ix_graph_statement_value_norm_trgm",
@@ -107,6 +114,9 @@ class Statement(Base):
     first_seen: Mapped[datetime]
     last_seen: Mapped[datetime]
     ai_status: Mapped[str | None] = mapped_column(String(20))
+    # AI output (AI-002): provider, model, prompt version and the cited passage of the evidence
+    # text, {"provider", "model", "prompt", "quote", "start", "end"}. Null for everything else.
+    ai_meta: Mapped[dict[str, Any] | None]
     retracted_at: Mapped[datetime | None]
     search_tsv: Mapped[str | None] = mapped_column(
         TSVECTOR, Computed(STATEMENT_SEARCH_TSV, persisted=True), deferred=True

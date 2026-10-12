@@ -56,6 +56,11 @@ class StatementOut(BaseModel):
     first_seen: datetime
     last_seen: datetime
     ai_status: str | None = Field(description="proposed/accepted/rejected for AI output (AI-001)")
+    ai_meta: dict[str, Any] | None = Field(
+        default=None,
+        description="AI output (AI-002): provider, model, prompt version and the cited passage "
+        "(quote, start, end in the evidence item's text)",
+    )
     retracted_at: datetime | None
 
 

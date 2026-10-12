@@ -16,6 +16,7 @@ import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { ExtractButton } from "@/features/proposals/extract-button"
 
 // CORE-010. Notes are shown as plain text: nothing written or pasted here is ever rendered as HTML.
 export function NotesPage({ caseId }: { caseId: string }) {
@@ -71,7 +72,12 @@ export function NotesPage({ caseId }: { caseId: string }) {
         <Skeleton className="h-24" />
       ) : notes.data?.items.length ? (
         notes.data.items.map((note) => (
-          <NoteCard key={note.id} note={note} refresh={refresh} />
+          <NoteCard
+            key={note.id}
+            caseId={caseId}
+            note={note}
+            refresh={refresh}
+          />
         ))
       ) : (
         <p className="text-muted-foreground">
@@ -83,9 +89,11 @@ export function NotesPage({ caseId }: { caseId: string }) {
 }
 
 function NoteCard({
+  caseId,
   note,
   refresh,
 }: {
+  caseId: string
   note: NoteOut
   refresh: () => Promise<unknown>
 }) {
@@ -116,6 +124,7 @@ function NoteCard({
         </span>
         {editing ? null : (
           <div className="flex gap-1">
+            <ExtractButton caseId={caseId} noteId={note.id} variant="ghost" />
             <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
               Edit
             </Button>

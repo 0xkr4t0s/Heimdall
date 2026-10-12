@@ -13,7 +13,7 @@ any member resolve to the root. Writes aimed at a member stay on the member and 
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -53,6 +53,12 @@ class Source:
     evidence_sha256: str | None = None
     confidence: float = 1.0
     ai_status: str | None = None  # 'proposed' for AI output until the operator accepts it (AI-001)
+    ai_meta: Mapping[str, str] | None = None  # AI output: provider, model, prompt version (AI-002)
+
+
+# Per property, per value as given: where in the evidence text an AI statement comes from (AI-002),
+# {"quote", "start", "end"}.
+Citations = Mapping[str, Mapping[str, Mapping[str, Any]]]
 
 
 @dataclass(frozen=True)
@@ -75,14 +81,32 @@ _INSERTED = literal_column("xmax = 0", Boolean)
 
 
 def key_of(
-    entity_id: str, prop: str, value: str, origin: str, adapter: str | None, evidence_sha256: str | None
+    entity_id: str,
+    prop: str,
+    value: str,
+    origin: str,
+    adapter: str | None,
+    evidence_sha256: str | None,
+    run_id: str | None = None,
 ) -> str:
     parts = [entity_id, prop, value, origin, adapter or "", evidence_sha256 or ""]
+    if origin == "ai":
+        # Each extraction run's proposals are its own rows (ADR-0024): a rerun, perhaps with a new
+        # prompt or model, never inherits an earlier run's status, group or provenance.
+        parts.append(run_id or "")
     return hashlib.sha1(canonical_json(parts).encode(), usedforsecurity=False).hexdigest()
 
 
 def statement_key(entity_id: str, value: CleanValue, source: Source) -> str:
-    return key_of(entity_id, value.prop, value.value, source.origin, source.adapter, source.evidence_sha256)
+    return key_of(
+        entity_id,
+        value.prop,
+        value.value,
+        source.origin,
+        source.adapter,
+        source.evidence_sha256,
+        source.run_id,
+    )
 
 
 _GRAPH_LOCK = 0x47524150  # "GRAP"; the second key is the case
@@ -176,6 +200,32 @@ async def _check_evidence(session: AsyncSession, case_id: str, sha256: str | Non
         raise GraphError(f"no such evidence in this case: {sha256}", status=422)
 
 
+async def _not_yet_live(
+    session: AsyncSession,
+    entity_id: str,
+    values: list[CleanValue],
+    on_invalid: Callable[[str], None] | None,
+) -> list[CleanValue]:
+    """AI proposals leave out values the entity (with what it was merged into) already holds live,
+    from any source: there is nothing to decide about them. Reported through `on_invalid` when given."""
+    rows = await session.execute(
+        select(Statement.prop, Statement.value).where(
+            Statement.entity_id.in_(await cluster_of(session, await root_of(session, entity_id))),
+            is_live(),
+            Statement.prop.in_({v.prop for v in values}),
+        )
+    )
+    live = {(prop, value) for prop, value in rows.all()}
+    kept: list[CleanValue] = []
+    for v in values:
+        if (v.prop, v.value) in live:
+            if on_invalid is not None:
+                on_invalid(f"{v.prop}: {v.value[:80]!r} is already in the graph")
+            continue
+        kept.append(v)
+    return kept
+
+
 async def write_entity(
     session: AsyncSession,
     *,
@@ -184,6 +234,8 @@ async def write_entity(
     props: Mapping[str, Any],
     source: Source,
     entity_id: str | None = None,
+    citations: Citations | None = None,
+    on_invalid: Callable[[str], None] | None = None,
     resolve: bool = True,
 ) -> WriteResult:
     """Normalise `props`, find or create the entity (03 §3 ID) and add one statement per value with
@@ -193,7 +245,10 @@ async def write_entity(
     away stay on it, so undo gives them back to it; the entity it was merged into shows them.
 
     Then entity resolution runs (GRAPH-003, `resolution.resolve_entity`): a strong-identifier match
-    merges, weaker matches become suggestions. AI proposals don't resolve until accepted (AI-001)."""
+    merges, weaker matches become suggestions. AI proposals don't resolve until accepted (AI-001).
+
+    `citations` adds each AI statement's cited passage to its `ai_meta`. With `on_invalid`, values
+    that can't be stored are reported to it and skipped instead of failing the write."""
     if source.origin not in ORIGINS:
         raise ValueError(f"origin must be one of {ORIGINS}")
     if not 0.0 <= source.confidence <= 1.0:
@@ -201,7 +256,12 @@ async def write_entity(
     await lock_case(session, case_id)
     fingerprint: str | None = None
     try:
-        values = clean_props(schema, props)
+        values = clean_props(schema, props, on_invalid=on_invalid)
+        if on_invalid is not None:
+            # The identity comes from what survived cleaning, so a dropped value can't key it.
+            props = {}
+            for v in values:
+                props.setdefault(v.prop, []).append(v.value)
         if entity_id is None:
             entity_id = identity.entity_id(case_id, schema, props)
             fingerprint = identity.fingerprint(schema, props)
@@ -216,6 +276,10 @@ async def write_entity(
         raise GraphError(f"entity {entity_id} is a {existing.schema}, not a {schema}", status=422)
     if not values:
         raise GraphError("no property values to state", status=422)
+    if source.origin == "ai":
+        values = await _not_yet_live(session, entity_id, values, on_invalid)
+        if not values:
+            raise GraphError("everything stated is already in the graph", status=409)
     await _check_refs(session, case_id, values)
     await _check_evidence(session, case_id, source.evidence_sha256)
 
@@ -256,6 +320,7 @@ async def write_entity(
             first_seen=now,
             last_seen=now,
             ai_status=source.ai_status,
+            ai_meta=_ai_meta(source, value, citations),
         )
         stmt = stmt.on_conflict_do_update(
             index_elements=[Statement.key],
@@ -290,6 +355,13 @@ async def write_entity(
 
         entity = await resolve_entity(session, entity_id)
     return WriteResult(entity=entity, created=created, new_statements=new)
+
+
+def _ai_meta(source: Source, value: CleanValue, citations: Citations | None) -> dict[str, Any] | None:
+    if source.ai_meta is None:
+        return None
+    cited = (citations or {}).get(value.prop, {}).get(value.raw)
+    return {**source.ai_meta, **(dict(cited) if cited else {})}
 
 
 async def refresh_entity(session: AsyncSession, entity_id: str) -> Entity:

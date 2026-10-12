@@ -11,7 +11,7 @@ and get no `value_norm`, which keeps the pivot indexes small.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from followthemoney.property import Property
@@ -35,6 +35,7 @@ class CleanValue:
     prop_type: str
     value: str
     value_norm: str | None
+    raw: str = field(default="", compare=False)  # the value as given, before cleaning
 
 
 def _folded(value: str) -> str:
@@ -102,11 +103,26 @@ def _values(raw: Any) -> list[str]:
     return out
 
 
-def clean_props(schema_name: str, props: Mapping[str, Any]) -> list[CleanValue]:
+def clean_props(
+    schema_name: str,
+    props: Mapping[str, Any],
+    *,
+    on_invalid: Callable[[str], None] | None = None,
+) -> list[CleanValue]:
     """Clean every value of `props` for `schema_name`. Values are a string or a list of strings;
     blanks are skipped. Entity-typed values (e.g. `Ownership.owner`) are entity IDs and are kept as
-    given; the store checks they exist in the case. Duplicates collapse to one value."""
+    given; the store checks they exist in the case. Duplicates collapse to one value.
+
+    An unknown property or a value its type can't hold raises `InvalidProps`, unless `on_invalid` is
+    given: then it gets the message and the value is skipped (AI output, where a stray value
+    shouldn't sink the rest)."""
     schema = get_schema(schema_name)
+
+    def invalid(message: str) -> None:
+        if on_invalid is None:
+            raise InvalidProps(message)
+        on_invalid(message)
+
     proxy: EntityProxy = model.make_entity(schema)
     # Countries first: FtM reads them off the entity to clean national phone numbers.
     ordered = sorted(props.items(), key=lambda kv: kv[0] != "country")
@@ -114,9 +130,11 @@ def clean_props(schema_name: str, props: Mapping[str, Any]) -> list[CleanValue]:
     for name, raw in ordered:
         prop = schema.get(name)
         if prop is None:
-            raise InvalidProps(f"{schema.name} has no property {name!r}")
+            invalid(f"{schema.name} has no property {name!r}")
+            continue
         if prop.stub:
-            raise InvalidProps(f"{schema.name}.{name} is a reverse property; emit it from the other side")
+            invalid(f"{schema.name}.{name} is a reverse property; emit it from the other side")
+            continue
         for text in _values(raw):
             cleaned = text if prop.type.name == "entity" else prop.type.clean(text, proxy=proxy)
             if cleaned is None and prop.type.name == "phone":
@@ -126,10 +144,12 @@ def clean_props(schema_name: str, props: Mapping[str, Any]) -> list[CleanValue]:
                 except n.NormalizationError:
                     cleaned = None
             if cleaned is None:
-                raise InvalidProps(f"{schema.name}.{name}: not a valid {prop.type.name}: {text[:200]!r}")
+                invalid(f"{schema.name}.{name}: not a valid {prop.type.name}: {text[:200]!r}")
+                continue
             proxy.add(prop, cleaned, cleaned=True)
             out.setdefault(
-                (name, cleaned), CleanValue(name, prop.type.name, cleaned, value_norm(schema, prop, cleaned))
+                (name, cleaned),
+                CleanValue(name, prop.type.name, cleaned, value_norm(schema, prop, cleaned), raw=text),
             )
     return list(out.values())
 

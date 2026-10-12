@@ -13,7 +13,7 @@ import functools
 import hashlib
 import http.server
 import threading
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -23,11 +23,13 @@ import magic
 from playwright.async_api import Page, Route, async_playwright
 from pydantic import BaseModel
 
-from heimdall.adapters.base import Adapter, BrowserSession
+from heimdall.adapters.base import Adapter, BrowserSession, Citation, LlmReply, LlmSession
 from heimdall.core.egress import ResolvedRoute
+from heimdall.core.errors import ParseError
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.graph.identity import entity_id as graph_entity_id
+from heimdall.graph.normalize import NormalizationError
 from heimdall.graph.props import clean_props
 
 
@@ -62,6 +64,29 @@ class EmittedEntity:
     props: dict[str, list[str]] = field(default_factory=dict)
 
 
+@dataclass
+class FakeLlm:
+    """`ctx.llm` for `ai` adapter tests: replies are scripted JSON strings, validated against the
+    schema the adapter asks for, as the real providers do. Records every call."""
+
+    replies: list[str] = field(default_factory=list[str])
+    model: str = "fake-model"
+    provider: str = "anthropic"
+    is_hosted: bool = True
+    calls: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
+
+    async def hosted(self) -> bool:
+        return self.is_hosted
+
+    async def structured[T: BaseModel](
+        self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str
+    ) -> LlmReply[T]:
+        self.calls.append({"prompt": prompt, "version": version, "schema": schema, **values})
+        data = schema.model_validate_json(self.replies.pop(0))
+        provenance = {"provider": self.provider, "model": self.model, "prompt": f"{prompt}.v{version or 1}"}
+        return LlmReply(data=data, provenance=provenance)
+
+
 class FakeContext:
     """Records everything an adapter sends through the context.
 
@@ -81,6 +106,7 @@ class FakeContext:
         route: ResolvedRoute | None = None,
         browser: BrowserSession | None = None,
         on_handoff: Callable[[str], Awaitable[None]] | None = None,
+        llm: FakeLlm | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
         self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
@@ -101,6 +127,7 @@ class FakeContext:
         self._route = route or ResolvedRoute(label="direct", proxy=None)
         self._browser = browser
         self._on_handoff = on_handoff
+        self._llm = llm
 
     @property
     def tokens(self) -> int:
@@ -117,6 +144,12 @@ class FakeContext:
         if self._browser is None:
             raise AssertionError("pass browser= (e.g. heimdall.adapters.testing.fixture_browser) to use it")
         return self._browser
+
+    @property
+    def llm(self) -> LlmSession:
+        if self._llm is None:
+            raise AssertionError("pass llm=FakeLlm(replies=[...]) to use the LLM")
+        return self._llm
 
     @property
     def egress(self) -> ResolvedRoute:
@@ -178,10 +211,19 @@ class FakeContext:
         *,
         evidence: EvidenceRef | None = None,
         confidence: float | None = None,
+        ai: Mapping[str, str] | None = None,
+        citations: Mapping[str, Mapping[str, Citation]] | None = None,
+        on_invalid: Callable[[str], None] | None = None,
     ) -> str:
         """Cleans the props as the real store does, so a bad value fails the adapter's own test,
         and returns the same entity ID. Entity references must name an entity emitted earlier."""
-        values = clean_props(schema, props)
+        values = clean_props(schema, props, on_invalid=on_invalid)
+        if on_invalid is not None:
+            props = {}
+            for v in values:
+                props.setdefault(v.prop, []).append(v.value)
+            if not values:
+                raise ParseError(f"emit_entity({schema}): no property values to state")
         for value in values:
             if value.prop_type == "entity" and value.value not in self.entities:
                 raise AssertionError(f"{schema}.{value.prop} names {value.value}, which was not emitted")
@@ -191,7 +233,12 @@ class FakeContext:
             and evidence.sha256 not in self.evidence_items
         ):
             raise AssertionError(f"emit_entity cites {evidence.sha256}, which is not evidence of this run")
-        entity_id = graph_entity_id(self.case_id, schema, props)
+        try:
+            entity_id = graph_entity_id(self.case_id, schema, props)
+        except NormalizationError as exc:
+            if on_invalid is None:
+                raise
+            raise ParseError(f"emit_entity({schema}): {exc}") from exc  # as the real store reports it
         entity = self.entities.setdefault(entity_id, EmittedEntity(entity_id, schema))
         for value in values:
             if value.value not in entity.props.setdefault(value.prop, []):
@@ -203,6 +250,8 @@ class FakeContext:
                 "props": props,
                 "evidence": evidence,
                 "confidence": confidence,
+                "ai": ai,
+                "citations": citations,
             }
         )
         return entity_id
