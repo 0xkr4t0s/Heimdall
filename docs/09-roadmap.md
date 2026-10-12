@@ -99,6 +99,8 @@ Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed 
 `ti_dns` · `ti_rdap` · `ti_crtsh` · passive-DNS adapters (key-gated; see [11](11-data-sources.md)) · `ti_ip_enrich` (ASN/geo) · `ti_shodan`/`ti_censys` (key-gated) · `ti_hibp` (key-gated) · `ti_ahmia` over Tor + Tor page capture · `ti_urlscan` (search; private submit).
 Reqs: TI-001…005, TI-007. **Exit:** the `domain_pivot` recipe produces a domain → certs → subdomains → IPs → ASN graph from free sources alone.
 
+**Status (2026-10-12), `ti_crtsh`:** done, pending its first live canary run. Two crt.sh JSON queries per domain (the domain, then `%.<domain>`), both captured; every name at or under the domain becomes an `HdDomain` (newest validity first, up to `max_subdomains`, default 1000) and a `CtSubdomain` result. The newest `max_certificates` (default 20, at most 100; downloads stop at `download_budget_s` = 480 s into the run so the run never times out) are downloaded as PEM, captured and emitted as `HdCertificate` keyed by the SHA-256 of the DER (precertificates are listed but kept out of the graph), linked to their in-scope names by `HdUsesCertificate`, which now has a strong ID (domain, certificate). Pivots from any `HdDomain` in the graph view. Not cached between runs: crt.sh failures are retried by the runner (4 attempts, backoff).
+
 ## M5 — Geospatial
 
 Collector process · `geo_adsblol` / `geo_airplaneslive` / `geo_adsbfi` with fallback · `geo_aisstream` · OpenSky history · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.

@@ -46,7 +46,7 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 
 | Source | Adapter | Access / limits | Conf. |
 |--------|---------|-----------------|-------|
-| crt.sh | `ti_crtsh` | Free JSON endpoint (`?output=json`); slow and flaky, so cache aggressively and retry with backoff | ◐ |
+| crt.sh | `ti_crtsh` | Free JSON endpoint (`?q=<domain>&output=json`, `%.<domain>` for names under it); no fingerprint in the JSON, so each kept certificate is a further request (`?d=<id>`, PEM). Slow and flaky (502/503, or an HTML error page with status 200 when its query times out), so retry with backoff (the runner does). No published rate limit; Heimdall takes 1 request per 2 s (burst 3), one run at a time (unverified). Not cached between runs: re-runs land on the same entities and identical answers on the same evidence blobs, so a cache would only save requests; revisit if crt.sh starts refusing. A `?d=` download may be a precertificate (CT poison extension), whose fingerprint differs from the served certificate's. | ◐ |
 | RDAP (via IANA bootstrap) | `ti_rdap` | Free | ✅ |
 | DNS | `ti_dns` | dnspython through the egress route | ✅ |
 | Passive DNS (SecurityTrails, DNSDB, Mnemonic, CIRCL) | `ti_pdns_*` | Key-gated; free tiers vary. CIRCL needs a request. Re-check before building. | ❓ |
