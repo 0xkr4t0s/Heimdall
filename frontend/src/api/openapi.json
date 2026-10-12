@@ -3480,9 +3480,10 @@
               "anyOf": [
                 {
                   "items": {
+                    "maxLength": 80,
                     "type": "string"
                   },
-                  "maxItems": 80,
+                  "maxItems": 50,
                   "type": "array"
                 },
                 {
