@@ -1,0 +1,8 @@
+id 0
+opcode QUERY
+rcode NOERROR
+flags QR RD RA
+;QUESTION
+example.com. IN CAA
+;ANSWER
+example.com. 3600 IN CAA 0 issue "letsencrypt.org"

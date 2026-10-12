@@ -1,0 +1,8 @@
+id 0
+opcode QUERY
+rcode NOERROR
+flags QR RD RA
+;QUESTION
+nomail.example.org. IN MX
+;ANSWER
+nomail.example.org. 3600 IN MX 0 .

@@ -1,0 +1,38 @@
+# M4 (TI-001): a domain's registration data from its registry's RDAP service (RFC 9082/9083), found
+# through the IANA bootstrap file (RFC 9224), plus the registrar's own RDAP record when the registry
+# links to it.
+name = "ti_rdap"
+version = "1.0.0"
+kind = "api"
+title = "RDAP registration"
+inputs = ["HdDomain"]
+outputs = ["HdDomain", "LegalEntity", "Organization", "UnknownLink"]
+source_key = "rdap"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: registries publish no limits for anonymous RDAP; Verisign and others answer 429
+# when pushed. One token per request (bootstrap, registry, registrar), shared by all registries.
+rate = 1
+per_seconds = 1
+burst = 3
+concurrency = 2
+
+[timeouts]
+run_s = 120
+
+[egress]
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]
+HdDomain = "domain"
+
+[config]
+bootstrap_url = "https://data.iana.org/rdap/dns.json"
+bootstrap_ttl_s = 86400   # the bootstrap file changes rarely; one copy per worker process
+follow_registrar = true   # also ask the registrar's RDAP service the registry links to

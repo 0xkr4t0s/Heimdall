@@ -34,6 +34,7 @@ dependencies = [
     "faster-whisper==1.2.1",  # pinned; the model is baked into the image (ADR-0018)
     "warcio>=1.7.5",
     "yt-dlp[default,curl-cffi,deno]==2026.8.19",  # pinned; bump with scripts/update_tools.sh and run the canaries (06 §9)
+    "dnspython>=2.7",
 ]
 
 [project.scripts]
@@ -141,6 +142,8 @@ modules = [
     "heimdall.adapters.media_transcribe",
     "heimdall.adapters.revimg_google_lens",
     "heimdall.adapters.revimg_yandex",
+    "heimdall.adapters.ti_dns",
+    "heimdall.adapters.ti_rdap",
     "heimdall.adapters.registry",
 ]
 

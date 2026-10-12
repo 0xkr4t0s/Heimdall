@@ -80,7 +80,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| TI-001 | M | M4 | **Infrastructure pivot.** Given a domain, the system shall gather: DNS records, RDAP/WHOIS, certificate-transparency entries (crt.sh), subdomains from CT, passive-DNS history (configured providers), resolved IPs, and IP enrichment (ASN, geolocation, hosting provider). The results are merged into the graph. | planned |
+| TI-001 | M | M4 | **Infrastructure pivot.** Given a domain, the system shall gather: DNS records, RDAP/WHOIS, certificate-transparency entries (crt.sh), subdomains from CT, passive-DNS history (configured providers), resolved IPs, and IP enrichment (ASN, geolocation, hosting provider). The results are merged into the graph. | in-progress (DNS records with resolved IPs: `ti_dns`; RDAP: `ti_rdap`. Open: crt.sh and CT subdomains, passive DNS, IP enrichment) |
 | TI-002 | M | M4 | Given an IP address, the system shall gather reverse DNS, ASN/owner, passive-DNS domains (if a provider is configured), and optional Shodan/Censys host data (only if an API key is configured). | planned |
 | TI-003 | M | M4 | Given an email address, the system shall query configured breach sources (Have I Been Pwned if a key is configured) and list breaches as entities linked to the email. | planned |
 | TI-004 | S | M4 | Dark web search: the system shall query Ahmia (and other configured onion search engines) over Tor and return results with onion URLs. It shall optionally capture pages through the Tor browser profile (EVD-003). | planned |

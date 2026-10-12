@@ -99,6 +99,8 @@ Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed 
 `ti_dns` · `ti_rdap` · `ti_crtsh` · passive-DNS adapters (key-gated; see [11](11-data-sources.md)) · `ti_ip_enrich` (ASN/geo) · `ti_shodan`/`ti_censys` (key-gated) · `ti_hibp` (key-gated) · `ti_ahmia` over Tor + Tor page capture · `ti_urlscan` (search; private submit).
 Reqs: TI-001…005, TI-007. **Exit:** the `domain_pivot` recipe produces a domain → certs → subdomains → IPs → ASN graph from free sources alone.
 
+**Status (2026-10-12), `ti_dns` and `ti_rdap`:** done (TI-001 part). `ti_dns` asks the A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records over DNS-over-HTTPS through `ctx.http`, so lookups leave by the run's route ([ADR-0025](adr/0025-dns-lookups-over-doh-through-the-egress-route.md)), captures the questions and answers as one JSON item and emits the domain, its records and the IPs it resolves to. `ti_rdap` finds the TLD's RDAP service in the IANA bootstrap file, asks the registry and then the registrar it links to, captures both answers and emits registrar, dates, name servers and an unredacted registrant. Both pivot from `HdDomain` in the graph view. Fixtures are hand-written (no route from the build sandbox); the live canaries haven't run yet.
+
 ## M5 — Geospatial
 
 Collector process · `geo_adsblol` / `geo_airplaneslive` / `geo_adsbfi` with fallback · `geo_aisstream` · OpenSky history · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.
