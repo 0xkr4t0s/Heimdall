@@ -86,7 +86,7 @@ class OllamaProvider:
         check_prompt(prompt, self._secrets)
         size = len(prompt.system) + len(prompt.user)
         if size > self.input_chars:
-            # Ollama would cut the prompt silently to fit; refuse instead (ADR-0025).
+            # Ollama would cut the prompt silently to fit; refuse instead (ADR-0026).
             raise InvalidInput(
                 f"{prompt.id}: the prompt ({size} characters) is longer than the local model's "
                 f"context leaves room for ({self.input_chars}); raise HEIMDALL_AI__OLLAMA_NUM_CTX"

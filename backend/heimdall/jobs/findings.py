@@ -1,4 +1,4 @@
-"""`ctx.read_case` for `ai` adapters (AI-003, AI-004; ADR-0025): a case's current findings, read
+"""`ctx.read_case` for `ai` adapters (AI-003, AI-004; ADR-0026): a case's current findings, read
 the way the graph view reads them, so a summary or a suggestion only ever sees what the operator
 sees. AI proposals and retracted values are left out (AI-001); merged entities show on the entity
 they were merged into (GRAPH-004).

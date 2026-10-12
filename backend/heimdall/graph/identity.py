@@ -5,8 +5,9 @@ same thing emitted twice in a case lands on the same ID. One without gets `hd-u-
 fingerprint drops the case and uses the schema *family* (`Company`, `Organization` and `PublicBody`
 are all `LegalEntity`), so GRAPH-006 can find the same thing across cases.
 
-Identifiers that reference another entity (an `HdDnsRecord`'s domain, an `HdMediaFrame`'s video) use
-that entity's ID, which is case-scoped, so their fingerprints only match within a case.
+Identifiers that reference another entity (an `HdDnsRecord`'s domain, an `HdMediaFrame`'s video, an
+`HdUsesCertificate`'s domain and certificate, the two ends of an `HdResolvesTo` or a role-bearing
+`UnknownLink`) use that entity's ID, which is case-scoped, so their fingerprints only match within a case.
 """
 
 from __future__ import annotations
@@ -75,6 +76,15 @@ def _pair(
     return key
 
 
+def _role_link(props: Props) -> Key | None:
+    """An `UnknownLink` with a role (e.g. a domain's "registrant") is one link per (subject, object,
+    role), so stating it again adds statements, not another link. One without a role has no key."""
+    subject, obj, role = (_first(props, p) for p in ("subject", "object", "role"))
+    if subject is None or obj is None or role is None:
+        return None
+    return (subject, obj, _folded(role))
+
+
 def _web_result(props: Props) -> Key | None:
     url = _first(props, "canonicalUrl") or _first(props, "url")
     return (n.canonical_url(url),) if url is not None else None
@@ -122,15 +132,18 @@ STRONG_IDS: dict[str, StrongId] = {
     "HdIpAddress": StrongId("HdIpAddress", _one("ipAddress", n.ip)),
     "HdCertificate": StrongId("HdCertificate", _one("sha256", n.sha256_hex)),
     "HdDnsRecord": StrongId("HdDnsRecord", _dns_record),
+    "HdResolvesTo": StrongId("HdResolvesTo", _pair("domain", _plain, "ipAddress", _plain)),
     "HdBreach": StrongId("HdBreach", _pair("source", n.platform, "name", _folded)),
     "HdWebResult": StrongId("HdWebResult", _web_result),
     "HdMediaFrame": StrongId("HdMediaFrame", _media_frame),
     "HdOnionService": StrongId("HdOnionService", _one("onionAddress", n.onion)),
     "HdConflictEvent": StrongId("HdConflictEvent", _pair("source", n.platform, "sourceEventId", _plain)),
     "HdAirplane": StrongId("HdAirplane", _one("icao24", n.icao24)),
+    "HdUsesCertificate": StrongId("HdUsesCertificate", _pair("domain", _plain, "certificate", _plain)),
     # FtM core
     "UserAccount": StrongId("UserAccount", _pair("service", n.platform, "username", n.username_canonical)),
     "Vessel": StrongId("Vessel", _vessel),
+    "UnknownLink": StrongId("UnknownLink", _role_link),
     "LegalEntity": _LEGAL_ENTITY,
     "Company": _LEGAL_ENTITY,
     "Organization": _LEGAL_ENTITY,

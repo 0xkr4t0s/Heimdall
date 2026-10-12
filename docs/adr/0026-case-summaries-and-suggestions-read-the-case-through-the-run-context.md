@@ -1,4 +1,4 @@
-# 0025 — Case summaries and next-step suggestions read the case through the run context and cite numbered facts
+# 0026 — Case summaries and next-step suggestions read the case through the run context and cite numbered facts
 
 - **Status:** Accepted
 - **Date:** 2026-10-12

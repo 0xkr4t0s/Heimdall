@@ -177,8 +177,39 @@ async def test_graph002_edges_follow_statements_and_retraction(db: Database) -> 
     async with db.session() as s:
         assert await s.scalar(select(func.count()).select_from(Edge).where(Edge.case_id == case_id)) == 0
         assert len(await queries.statements_of(s, own, include_retracted=True)) == 3
-        actions = (await s.scalars(select(AuditLog.action).where(AuditLog.subject_id == own))).all()
+        actions = (
+            await s.scalars(select(AuditLog.action).where(AuditLog.subject_id == own).order_by(AuditLog.id))
+        ).all()
     assert actions == ["statement.create", "statement.retract"]
+
+
+async def test_ti001_certificate_use_is_one_edge_however_often_it_is_emitted(db: Database) -> None:
+    """ti_crtsh writes `HdUsesCertificate` on every run; keyed by (domain, certificate) it stays one."""
+    case_id = await make_case(db)
+    www = await write(
+        db, case_id, "HdDomain", {"name": "www.example.com", "registrableDomain": "example.com"}
+    )
+    cert = await write(
+        db,
+        case_id,
+        "HdCertificate",
+        {
+            "sha256": "6e060eb8504f062fdadc1a3c6adc730eba2b8b6b1c01d4ebbe57fc4e1aef145b",
+            "serial": "0466bd9284a50e7ab43f5e4c87f1c80d2a1b",
+            "issuer": "C=US, O=Let's Encrypt, CN=R11",
+            "subject": "www.example.com",
+            "sans": ["www.example.com", "*.example.com"],
+            "notBefore": "2026-09-20T07:32:51",
+            "notAfter": "2026-12-19T07:32:50",
+            "ctLogIds": "crt.sh:9001",
+        },
+    )
+    first = await write(db, case_id, "HdUsesCertificate", {"domain": www, "certificate": cert})
+    again = await write(db, case_id, "HdUsesCertificate", {"domain": www, "certificate": cert})
+    async with db.session() as s:
+        edges = (await s.scalars(select(Edge).where(Edge.case_id == case_id))).all()
+    assert first == again
+    assert [(e.source_id, e.target_id, e.schema) for e in edges] == [(www, cert, "HdUsesCertificate")]
 
 
 async def test_graph002_references_must_name_an_entity_of_the_case(db: Database) -> None:

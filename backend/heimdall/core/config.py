@@ -80,7 +80,7 @@ class AiSettings(BaseModel):
     ollama_embed_model: str = "nomic-embed-text"
     ollama_timeout_s: float = 600.0
     # Context window asked of Ollama, prompt and output together. Ollama's own default is a few
-    # thousand tokens and it silently cuts longer prompts, so it is always sent (ADR-0025).
+    # thousand tokens and it silently cuts longer prompts, so it is always sent (ADR-0026).
     ollama_num_ctx: int = 32768
 
 

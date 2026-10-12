@@ -428,6 +428,73 @@ export type CasePatch = {
 };
 
 /**
+ * CrossCaseEntity
+ */
+export type CrossCaseEntity = {
+    entity: EntityRef;
+    /**
+     * Matches
+     */
+    matches: Array<CrossCaseLink>;
+};
+
+/**
+ * CrossCaseLink
+ */
+export type CrossCaseLink = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * The matching entity in the other case
+     */
+    entity: EntityRef;
+    /**
+     * Reason
+     *
+     * same strong identifier, or same email (people and organisations)
+     */
+    reason: string;
+};
+
+/**
+ * CrossCaseLinks
+ */
+export type CrossCaseLinks = {
+    /**
+     * Items
+     */
+    items: Array<CrossCaseLink>;
+    /**
+     * Truncated
+     *
+     * More matches than the answer holds
+     */
+    truncated: boolean;
+};
+
+/**
+ * CrossCaseList
+ */
+export type CrossCaseList = {
+    /**
+     * Items
+     */
+    items: Array<CrossCaseEntity>;
+    /**
+     * Truncated
+     *
+     * More matches than the answer holds
+     */
+    truncated: boolean;
+};
+
+/**
  * EntityDetail
  *
  * A merged-away entity shows only its own statements and names its root in `merged_into`;
@@ -2862,6 +2929,36 @@ export type CreateCaptureResponses = {
 
 export type CreateCaptureResponse = CreateCaptureResponses[keyof CreateCaptureResponses];
 
+export type ListCrossCaseMatchesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/cross-case-matches';
+};
+
+export type ListCrossCaseMatchesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCrossCaseMatchesError = ListCrossCaseMatchesErrors[keyof ListCrossCaseMatchesErrors];
+
+export type ListCrossCaseMatchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CrossCaseList;
+};
+
+export type ListCrossCaseMatchesResponse = ListCrossCaseMatchesResponses[keyof ListCrossCaseMatchesResponses];
+
 export type ListEntitiesData = {
     body?: never;
     path: {
@@ -3455,6 +3552,36 @@ export type UpdateEntityResponses = {
 };
 
 export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
+
+export type ListEntityCrossCaseMatchesData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}/cross-case-matches';
+};
+
+export type ListEntityCrossCaseMatchesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEntityCrossCaseMatchesError = ListEntityCrossCaseMatchesErrors[keyof ListEntityCrossCaseMatchesErrors];
+
+export type ListEntityCrossCaseMatchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CrossCaseLinks;
+};
+
+export type ListEntityCrossCaseMatchesResponse = ListEntityCrossCaseMatchesResponses[keyof ListEntityCrossCaseMatchesResponses];
 
 export type ListMergesData = {
     body?: never;

@@ -90,7 +90,7 @@ class AiSummary(Adapter):
             max_notes=int(cfg["max_notes"]),
             note_chars=int(cfg["note_chars"]),
         )
-        # Fails here when the case's policy allows no model; a local model may take less (ADR-0025).
+        # Fails here when the case's policy allows no model; a local model may take less (ADR-0026).
         size = room(int(cfg["max_chars"]), await ctx.llm.input_chars(), findings, inp.focus)
         b = briefing(findings, max_chars=size)
         if b.empty():

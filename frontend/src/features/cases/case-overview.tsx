@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 
 import { CaseSummaryCard, NextStepsCard } from "@/features/case-ai/case-ai"
+import { CrossCaseMatches } from "@/features/entities/cross-case-matches"
 import { MergeSuggestions } from "@/features/entities/merge-suggestions"
 
 import { LlmPolicyField } from "./llm-policy"
@@ -65,6 +66,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
   return (
     <div className="flex flex-wrap items-start gap-7">
       <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-6">
+        <CrossCaseMatches caseId={caseId} />
         <MergeSuggestions caseId={caseId} />
         {kase.data ? (
           <Brief caseId={caseId} description={kase.data.description} />

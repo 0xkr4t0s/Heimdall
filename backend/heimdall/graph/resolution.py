@@ -41,6 +41,8 @@ from heimdall.graph.service import (
     is_live,
     key_of,
     lock_case,
+    own_props,
+    recompute_fingerprint,
     refresh_entity,
     root_of,
     roots_of,
@@ -333,7 +335,7 @@ async def split(
     await session.flush()
     await _fill_fingerprint(session, new)
     for donor in sorted({st.entity_id for st in chosen}):
-        await _recompute_fingerprint(session, await _entity(session, donor))
+        await recompute_fingerprint(session, await _entity(session, donor))
     await refresh_entity(session, root.id)
     new = await refresh_entity(session, new.id)
     await _keep_apart(session, root.case_id, root.id, new.id, "split by the operator")
@@ -349,41 +351,16 @@ async def split(
     return new
 
 
-async def _own_props(session: AsyncSession, entity_id: str) -> dict[str, list[str]]:
-    props: dict[str, list[str]] = defaultdict(list)
-    rows = await session.execute(
-        select(Statement.prop, Statement.value)
-        .where(Statement.entity_id == entity_id, is_live())
-        .order_by(Statement.id)
-    )
-    for prop, value in rows.all():
-        props[prop].append(value)
-    return props
-
-
 async def _fill_fingerprint(session: AsyncSession, entity: Entity) -> None:
     """An entity created without its strong identifier (added later, or split off) gets its
     fingerprint once its statements carry one."""
     if entity.fingerprint is not None:
         return
     try:
-        fp = identity.fingerprint(entity.base_schema, await _own_props(session, entity.id))
+        fp = identity.fingerprint(entity.base_schema, await own_props(session, entity.id))
     except (NormalizationError, KeyError):
         return
     if fp is not None:
-        entity.fingerprint = fp
-        await session.flush()
-
-
-async def _recompute_fingerprint(session: AsyncSession, entity: Entity) -> None:
-    """After a split, an entity whose strong identifier moved off keeps no fingerprint for it, so
-    cross-case matching doesn't flag it. A re-emit of that identifier still hashes to its ID and
-    puts it back (ADR-0022)."""
-    try:
-        fp = identity.fingerprint(entity.base_schema, await _own_props(session, entity.id))
-    except (NormalizationError, KeyError):
-        return
-    if fp != entity.fingerprint:
         entity.fingerprint = fp
         await session.flush()
 

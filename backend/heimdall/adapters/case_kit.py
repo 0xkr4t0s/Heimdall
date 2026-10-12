@@ -1,5 +1,5 @@
 """Shared by the adapters that read a whole case (`ai_summary`, `ai_suggest`; AI-003, AI-004,
-ADR-0025). Not an adapter itself.
+ADR-0026). Not an adapter itself.
 
 The case's findings (`ctx.read_case`) become a briefing: plain text where every statement and note
 has a short reference (`F12`, `N3`), and, for suggestions, every runnable pivot one too (`P4`).
@@ -215,7 +215,7 @@ def context(findings: CaseFindings, focus: str) -> dict[str, str]:
 
 def room(max_chars: int, input_chars: int | None, findings: CaseFindings, focus: str) -> int:
     """The case file's size: `max_chars`, or less when the case's model takes less (a local model's
-    context, ADR-0025), after the prompt's own text, the brief and the focus."""
+    context, ADR-0026), after the prompt's own text, the brief and the focus."""
     if input_chars is None:
         return max_chars
     rest = PROMPT_ROOM + len(findings.title) + len(findings.brief) + len(focus)
