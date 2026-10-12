@@ -156,6 +156,7 @@ describe("cross-case matches (GRAPH-006)", () => {
               ],
             },
           ],
+          truncated: true,
         })
       )
     )
@@ -169,6 +170,9 @@ describe("cross-case matches (GRAPH-006)", () => {
     expect(
       within(notice).getByRole("link", { name: "Harbour fire" })
     ).toHaveAttribute("href", `/cases/${OTHER}/graph?root=hd-jane-2`)
+    expect(
+      within(notice).getByText("Only the first matches are listed.")
+    ).toBeInTheDocument()
   })
 
   it("shows no notice when nothing matches", async () => {

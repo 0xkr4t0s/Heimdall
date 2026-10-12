@@ -76,6 +76,7 @@ class CrossCaseLink(BaseModel):
 
 class CrossCaseLinks(BaseModel):
     items: list[CrossCaseLink]
+    truncated: bool = Field(description="More matches than the answer holds")
 
 
 class CrossCaseEntity(BaseModel):
@@ -85,6 +86,7 @@ class CrossCaseEntity(BaseModel):
 
 class CrossCaseList(BaseModel):
     items: list[CrossCaseEntity]
+    truncated: bool = Field(description="More matches than the answer holds")
 
 
 class SplitIn(BaseModel):
@@ -234,12 +236,12 @@ async def list_cross_case_matches(case_id: str, s: DbSession) -> CrossCaseList:
     if await s.get(Case, case_id) is None:
         raise Problem(404, "case not found")
     grouped: dict[str, CrossCaseEntity] = {}
-    matches = await crosscase.cross_case_matches(s, case_id)
-    entities = {m.entity.id: m.entity for m in matches}
-    for entity_id, link in await _links(s, matches):
+    found = await crosscase.cross_case_matches(s, case_id)
+    entities = {m.entity.id: m.entity for m in found.items}
+    for entity_id, link in await _links(s, found.items):
         item = grouped.setdefault(entity_id, CrossCaseEntity(entity=_ref(entities[entity_id]), matches=[]))
         item.matches.append(link)
-    return CrossCaseList(items=list(grouped.values()))
+    return CrossCaseList(items=list(grouped.values()), truncated=found.truncated)
 
 
 @router.get(
@@ -252,5 +254,5 @@ async def list_entity_cross_case_matches(entity_id: str, s: DbSession) -> CrossC
         entity = await queries.get_entity(s, entity_id)
     except GraphError as exc:
         raise Problem(exc.status, exc.detail) from exc
-    matches = await crosscase.cross_case_matches(s, entity.case_id, entity_id=entity.id)
-    return CrossCaseLinks(items=[link for _, link in await _links(s, matches)])
+    found = await crosscase.cross_case_matches(s, entity.case_id, entity_id=entity.id)
+    return CrossCaseLinks(items=[link for _, link in await _links(s, found.items)], truncated=found.truncated)

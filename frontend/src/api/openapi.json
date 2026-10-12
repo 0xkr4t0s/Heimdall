@@ -710,10 +710,16 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "truncated": {
+            "description": "More matches than the answer holds",
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
-          "items"
+          "items",
+          "truncated"
         ],
         "title": "CrossCaseLinks",
         "type": "object"
@@ -726,10 +732,16 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "truncated": {
+            "description": "More matches than the answer holds",
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
-          "items"
+          "items",
+          "truncated"
         ],
         "title": "CrossCaseList",
         "type": "object"

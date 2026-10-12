@@ -142,6 +142,18 @@ _CLUSTER = text(
 ).bindparams(bindparam("root", type_=String))
 
 
+_CLUSTERS = text(
+    """
+    WITH RECURSIVE down(root, id) AS (
+        SELECT e.id, e.id FROM graph.entity e WHERE e.id = ANY(:roots)
+      UNION
+        SELECT down.root, e.id FROM graph.entity e JOIN down ON e.merged_into = down.id
+    )
+    SELECT root, id FROM down
+    """
+).bindparams(bindparam("roots", type_=ARRAY(String)))
+
+
 async def roots_of(session: AsyncSession, ids: Iterable[str]) -> dict[str, str]:
     """Each id mapped to the entity it was (transitively) merged into, or to itself. Unknown ids
     map to themselves."""
@@ -161,6 +173,17 @@ async def cluster_of(session: AsyncSession, entity_id: str) -> list[str]:
     return list((await session.scalars(_CLUSTER, {"root": entity_id})).all())
 
 
+async def clusters_of(session: AsyncSession, roots: Iterable[str]) -> dict[str, list[str]]:
+    """`cluster_of` for several entities in one query: each mapped to itself and everything merged
+    into it. Unknown ids map to themselves."""
+    wanted = sorted(set(roots))
+    out: dict[str, list[str]] = {root: [] for root in wanted}
+    if wanted:
+        for root, member in (await session.execute(_CLUSTERS, {"roots": wanted})).all():
+            out[root].append(member)
+    return {root: members or [root] for root, members in out.items()}
+
+
 def compatible(a: str, b: str) -> str | None:
     """The schema two merged entities show (the more specific one), or `None` when neither is a
     kind of the other (a Person can't be merged with a Company)."""
@@ -176,6 +199,32 @@ def is_live() -> Any:
     return (Statement.retracted_at.is_(None)) & (
         Statement.ai_status.is_(None) | (Statement.ai_status == "accepted")
     )
+
+
+async def own_props(session: AsyncSession, entity_id: str) -> dict[str, list[str]]:
+    """The entity's own live values by property (not those of entities merged into it)."""
+    props: dict[str, list[str]] = {}
+    rows = await session.execute(
+        select(Statement.prop, Statement.value)
+        .where(Statement.entity_id == entity_id, is_live())
+        .order_by(Statement.id)
+    )
+    for prop, value in rows.all():
+        props.setdefault(prop, []).append(value)
+    return props
+
+
+async def recompute_fingerprint(session: AsyncSession, entity: Entity) -> None:
+    """Set the 03 §3 fingerprint from the entity's own live values, so a strong identifier that was
+    retracted or split off, or is only an AI proposal, matches nothing (GRAPH-003, GRAPH-006). A
+    re-emit of that identifier still hashes to the entity's ID and puts it back (ADR-0022)."""
+    try:
+        fp = identity.fingerprint(entity.base_schema, await own_props(session, entity.id))
+    except (NormalizationError, KeyError):
+        return
+    if fp != entity.fingerprint:
+        entity.fingerprint = fp
+        await session.flush()
 
 
 async def _check_refs(session: AsyncSession, case_id: str, values: list[CleanValue]) -> None:
@@ -264,7 +313,9 @@ async def write_entity(
                 props.setdefault(v.prop, []).append(v.value)
         if entity_id is None:
             entity_id = identity.entity_id(case_id, schema, props)
-            fingerprint = identity.fingerprint(schema, props)
+            # An identifier that is only an AI proposal gets its fingerprint once accepted (AI-001).
+            if source.ai_status != "proposed":
+                fingerprint = identity.fingerprint(schema, props)
             existing = await session.get(Entity, entity_id)
         else:
             existing = await session.get(Entity, entity_id)
@@ -423,6 +474,9 @@ async def retract_statement(
     if statement.retracted_at is not None:
         return statement
     await session.execute(update(Statement).where(Statement.id == statement_id).values(retracted_at=utcnow()))
+    owner = await session.get(Entity, statement.entity_id, populate_existing=True)
+    assert owner is not None
+    await recompute_fingerprint(session, owner)
     await refresh_entity(session, statement.entity_id)
     await audit(
         session,

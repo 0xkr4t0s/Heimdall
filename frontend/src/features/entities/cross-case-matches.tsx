@@ -40,6 +40,9 @@ export function CrossCaseMatches({ caseId }: { caseId: string }) {
             </li>
           ))}
         </ul>
+        {matches.data?.truncated ? (
+          <p>Only the first matches are listed.</p>
+        ) : null}
       </AlertDescription>
     </Alert>
   )
@@ -65,6 +68,11 @@ export function EntityCrossCaseLinks({ entityId }: { entityId: string }) {
           </li>
         ))}
       </ul>
+      {matches.data?.truncated ? (
+        <p className="text-[12px] text-muted-foreground">
+          Only the first matches are listed.
+        </p>
+      ) : null}
     </section>
   )
 }

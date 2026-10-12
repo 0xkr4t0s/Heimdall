@@ -165,10 +165,10 @@ export const handlers = [
     HttpResponse.json({ items: [] })
   ),
   http.get(api("/cases/:id/cross-case-matches"), () =>
-    HttpResponse.json({ items: [] })
+    HttpResponse.json({ items: [], truncated: false })
   ),
   http.get(api("/entities/:id/cross-case-matches"), () =>
-    HttpResponse.json({ items: [] })
+    HttpResponse.json({ items: [], truncated: false })
   ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })

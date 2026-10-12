@@ -278,6 +278,7 @@ describe("graph view (GRAPH-005)", () => {
               reason: "same email",
             },
           ],
+          truncated: false,
         })
       )
     )

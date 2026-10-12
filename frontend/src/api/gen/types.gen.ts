@@ -405,6 +405,12 @@ export type CrossCaseLinks = {
      * Items
      */
     items: Array<CrossCaseLink>;
+    /**
+     * Truncated
+     *
+     * More matches than the answer holds
+     */
+    truncated: boolean;
 };
 
 /**
@@ -415,6 +421,12 @@ export type CrossCaseList = {
      * Items
      */
     items: Array<CrossCaseEntity>;
+    /**
+     * Truncated
+     *
+     * More matches than the answer holds
+     */
+    truncated: boolean;
 };
 
 /**
