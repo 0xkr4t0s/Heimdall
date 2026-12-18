@@ -8,10 +8,10 @@
 //! body passed, the typed value is read with `heimdall-geoint-types`, whose readers give the values
 //! the reference's models hold (normalised country codes, floats, defaults).
 
+use crate::pyval::{PyVal, float_repr};
 use axum::body::Bytes;
 use axum::extract::{FromRequest, Request};
 use heimdall_adapter_sdk::pystr;
-use heimdall_core::canonical::py_float_repr;
 use heimdall_geoint_types::{CLUE_TYPES, PyDateTime, lax};
 use heimdall_graph::routes::input::Tree;
 use heimdall_http::body::{NOT_AN_OBJECT, RawBody};
@@ -256,14 +256,15 @@ const fn ge_lt(ge: i64, lt: i64) -> Bounds {
 #[allow(clippy::cast_precision_loss)] // the bounds are small whole numbers
 #[allow(clippy::neg_cmp_op_on_partial_ord)] // NaN fails every bound, as it does in pydantic
 fn bounded(v: &mut Validator, loc: &[LocPart], x: f64, b: Bounds) -> bool {
-    let fail = if let Some(n) = b.gt.filter(|n| !(x > *n as f64)) {
-        Some(format!("Input should be greater than {n}"))
-    } else if let Some(n) = b.ge.filter(|n| !(x >= *n as f64)) {
-        Some(format!("Input should be greater than or equal to {n}"))
+    // pydantic-core checks le, lt, ge, gt in that order; only NaN can fail two of them.
+    let fail = if let Some(n) = b.le.filter(|n| !(x <= *n as f64)) {
+        Some(format!("Input should be less than or equal to {n}"))
     } else if let Some(n) = b.lt.filter(|n| !(x < *n as f64)) {
         Some(format!("Input should be less than {n}"))
+    } else if let Some(n) = b.ge.filter(|n| !(x >= *n as f64)) {
+        Some(format!("Input should be greater than or equal to {n}"))
     } else {
-        b.le.filter(|n| !(x <= *n as f64)).map(|n| format!("Input should be less than or equal to {n}"))
+        b.gt.filter(|n| !(x > *n as f64)).map(|n| format!("Input should be greater than {n}"))
     };
     match fail {
         Some(msg) => {
@@ -367,9 +368,9 @@ fn floats(value: &Tree) -> Vec<f64> {
     }
 }
 
-/// A Python list of floats as `repr` writes it: `[181.0, 0.0]`.
+/// A Python list of floats as `repr` writes it: `[181.0, 0.0]` (`inf`, `nan` as Python writes them).
 fn float_list_repr(values: &[f64]) -> String {
-    let items: Vec<String> = values.iter().map(|x| py_float_repr(*x)).collect();
+    let items: Vec<String> = values.iter().map(|x| float_repr(*x)).collect();
     format!("[{}]", items.join(", "))
 }
 
@@ -500,6 +501,21 @@ fn multipolygon(v: &mut Validator, loc: &[LocPart], value: &Tree) {
     );
 }
 
+/// A JSON value as the Python value `json.loads` gives.
+fn py_value(value: &Tree) -> PyVal {
+    match value {
+        Tree::Null => PyVal::None,
+        Tree::Bool(b) => PyVal::Bool(*b),
+        Tree::Number(n) if n.is_f64() => PyVal::Float(n.as_f64().unwrap_or(f64::NAN)),
+        Tree::Number(n) => PyVal::Int(n.to_string()),
+        Tree::String(s) => PyVal::Str(s.clone()),
+        Tree::Array(items) => PyVal::List(items.iter().map(py_value).collect()),
+        Tree::Object(pairs) => {
+            PyVal::Dict(pairs.iter().map(|(k, v)| (PyVal::Str(k.clone()), py_value(v))).collect())
+        }
+    }
+}
+
 /// A tagged union: the tag picks the model, whose errors sit under the tag's value.
 fn tagged(v: &mut Validator, loc: &[LocPart], value: &Tree, tag: &str, members: &[(&str, Check)]) {
     let Tree::Object(pairs) = value else {
@@ -508,14 +524,12 @@ fn tagged(v: &mut Validator, loc: &[LocPart], value: &Tree, tag: &str, members: 
     };
     let found = pairs.iter().find(|(k, _)| k == tag).map(|(_, t)| t);
     let name = match found {
-        None | Some(Tree::Null) => {
+        None => {
             v.error(loc.to_vec(), format!("Unable to extract tag using discriminator '{tag}'"));
             return;
         }
-        Some(Tree::String(s)) => s.clone(),
-        Some(Tree::Bool(b)) => if *b { "True" } else { "False" }.to_owned(),
-        Some(Tree::Number(n)) => n.to_string(),
-        Some(other) => to_value(other).to_string(),
+        // pydantic prints the tag with `str()`: the text of a string, `repr()` of anything else.
+        Some(other) => py_value(other).str(),
     };
     match members.iter().find(|(m, _)| *m == name) {
         Some((m, check)) => check(v, &at(loc, *m), value),
@@ -1017,7 +1031,20 @@ pub fn solver_facts_error(value: &Value) -> Option<String> {
             list(v, l, t, (0, Some(50)), &feature_hits);
         })],
     );
-    v.errors().first().map(|e| e.msg.clone())
+    // `add_step` calls `SolverFacts.model_validate` without `from_attributes`, so a value that
+    // is not an object names the model it should have been (a tagged union just wants a dict).
+    v.errors().first().map(|e| match (e.msg.as_str(), e.loc.as_slice()) {
+        (NOT_AN_OBJECT, []) => "Input should be a valid dictionary or instance of SolverFacts".to_owned(),
+        (NOT_AN_OBJECT, [_, _]) => "Input should be a valid dictionary or instance of FeatureHits".to_owned(),
+        (NOT_AN_OBJECT, [_, _, LocPart::Key(k)]) if k == "value" => {
+            "Input should be a valid dictionary or instance of NearFeatureValue".to_owned()
+        }
+        (NOT_AN_OBJECT, [_, _, LocPart::Key(k)]) if k == "searched" => DICT.to_owned(),
+        (NOT_AN_OBJECT, [_, _, _, _, _]) => {
+            "Input should be a valid dictionary or instance of FeatureFilter".to_owned()
+        }
+        _ => e.msg.clone(),
+    })
 }
 
 /// A clue's stored fields with edits on top, checked as `ClueIn` (`decide_clue`'s merge). `Err`
@@ -1087,5 +1114,49 @@ mod tests {
         assert_eq!(solver_facts_error(&serde_json::json!({"near_feature": []})), None);
         let merged = serde_json::json!({"type": "text", "bbox": [0.5, 0.5, 0.2, 0.9]});
         assert!(!clue_merge_passes(merged.as_object().unwrap()));
+    }
+
+    /// Found by the review's fuzz against pydantic.
+    #[test]
+    fn tags_nan_bounds_and_solver_models_print_as_pydantic_does() {
+        let got = errors(
+            clue_in,
+            r#"{"type": "text", "constraints": [{"kind": ["sun"]}, {"kind": null}, {"kind": 1e300}]}"#,
+        );
+        let tag = |t: &str| {
+            format!(
+                "Input tag '{t}' found using 'kind' does not match any of the expected tags: 'country_in', 'country_not_in', 'within', 'not_within', 'lat_band', 'biome', 'near_feature', 'sun', 'driving_side', 'time_range', 'viewpoint'"
+            )
+        };
+        assert_eq!(
+            got.iter().map(|(_, m)| m.clone()).collect::<Vec<_>>(),
+            [tag("['sun']"), tag("None"), tag("1e+300")]
+        );
+        let got = errors(clue_in, r#"{"type": "text", "bbox": ["nan", 0, 1, 1], "confidence": "nan"}"#);
+        assert_eq!(got[0].1, "Input should be less than or equal to 1");
+        assert_eq!(got[1].1, "Input should be less than or equal to 1");
+        let got = errors(candidate_in, r#"{"geom": {"type": "Point", "coordinates": [1, "-inf"]}}"#);
+        assert_eq!(got[0].1, "Value error, position out of range (lon, lat): [1.0, -inf]");
+        let first = |v: serde_json::Value| solver_facts_error(&v).unwrap();
+        assert_eq!(
+            first(serde_json::json!(5)),
+            "Input should be a valid dictionary or instance of SolverFacts"
+        );
+        assert_eq!(
+            first(serde_json::json!({"near_feature": [5]})),
+            "Input should be a valid dictionary or instance of FeatureHits"
+        );
+        assert_eq!(
+            first(serde_json::json!({"near_feature": [{"value": 5}]})),
+            "Input should be a valid dictionary or instance of NearFeatureValue"
+        );
+        assert_eq!(
+            first(serde_json::json!({"near_feature": [{"value": {"tags": {"a": null}, "co_occurs": [1]}}]})),
+            "Input should be a valid dictionary or instance of FeatureFilter"
+        );
+        assert_eq!(
+            first(serde_json::json!({"near_feature": [{"value": {"tags": {"a": null}}, "searched": 1}]})),
+            "Input should be a valid dictionary"
+        );
     }
 }
