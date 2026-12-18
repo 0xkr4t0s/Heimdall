@@ -192,7 +192,7 @@ heimdall/
 | 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
 | 1 | `heimdall-ftm` | FollowTheMoney schema loaded from its YAML, the `Hd*` extension, property cleaning, entity ids, captions | the `followthemoney` library, `graph/model.py`, `props.py`, `normalize.py` |
 | 1 | `heimdall-imaging` | Perceptual hash, crops, re-encode without metadata, thumbnails, tile maths, sun position | `core/imaging.py`, `solar.py`, `tilemath.py`, `ai/images.py` |
-| 1 | `heimdall-http` | Problem responses, pagination, session and CSRF extractors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py` |
+| 1 | `heimdall-http` | Problem responses, request parameters checked with FastAPI's and pydantic's errors, session and CSRF guard (the session store is a trait `heimdall-auth` implements), security headers and fallbacks, pagination and cursors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py`, the middleware and catch-all of `api/app.py` |
 | 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
 | 1 | `heimdall-contract` | Test harness that replays the recorded API exchanges against any base URL | new |
 | 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, routes | `evidence/` |

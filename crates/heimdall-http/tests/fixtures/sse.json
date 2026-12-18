@@ -1,0 +1,36 @@
+[
+ {
+  "data": {
+   "id": 1,
+   "type": "progress",
+   "payload": {
+    "pct": 50
+   }
+  },
+  "wire": "id: 1\nevent: run_event\ndata: {\"id\":1,\"type\":\"progress\",\"payload\":{\"pct\":50}}\n\n"
+ },
+ {
+  "data": {
+   "id": 2,
+   "type": "log",
+   "payload": {
+    "msg": "ünï “x” 😀  \u0001 \\ \" /  "
+   }
+  },
+  "wire": "id: 2\nevent: run_event\ndata: {\"id\":2,\"type\":\"log\",\"payload\":{\"msg\":\"\\u00fcn\\u00ef \\u201cx\\u201d \\ud83d\\ude00 \\u007f \\u0001 \\\\ \\\" / \\u2028\"}}\n\n"
+ },
+ {
+  "data": {
+   "id": 3,
+   "type": "result",
+   "payload": {
+    "big": 1e+16,
+    "n": null,
+    "ok": true,
+    "score": 0.1,
+    "small": 1e-05
+   }
+  },
+  "wire": "id: 3\nevent: run_event\ndata: {\"id\":3,\"type\":\"result\",\"payload\":{\"big\":1e+16,\"n\":null,\"ok\":true,\"score\":0.1,\"small\":1e-05}}\n\n"
+ }
+]

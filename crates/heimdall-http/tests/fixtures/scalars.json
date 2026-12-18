@@ -1,0 +1,1448 @@
+[
+ {
+  "kind": "int",
+  "input": "5",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": " 5 ",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "+5",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "-5",
+  "ok": true,
+  "value": "-5"
+ },
+ {
+  "kind": "int",
+  "input": "05",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "1_000",
+  "ok": true,
+  "value": "1000"
+ },
+ {
+  "kind": "int",
+  "input": "1__0",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "_1",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1_",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "5.0",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "5.00",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "5.5",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1e3",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "0x10",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": " ",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "٣",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "5.0e0",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1.",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": ".0",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "-0",
+  "ok": true,
+  "value": "0"
+ },
+ {
+  "kind": "int",
+  "input": "999999999999999999999999999999",
+  "ok": true,
+  "value": "999999999999999999999999999999"
+ },
+ {
+  "kind": "int",
+  "input": "-999999999999999999999999999999",
+  "ok": true,
+  "value": "-999999999999999999999999999999"
+ },
+ {
+  "kind": "int",
+  "input": "5\n",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "\t5",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "+-5",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1 0",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "5.",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "-5.0",
+  "ok": true,
+  "value": "-5"
+ },
+ {
+  "kind": "int",
+  "input": "00",
+  "ok": true,
+  "value": "0"
+ },
+ {
+  "kind": "int",
+  "input": "inf",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "-inf",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "infinity",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "Infinity",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "nan",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "NaN",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": " 5",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "5 ",
+  "ok": true,
+  "value": "5"
+ },
+ {
+  "kind": "int",
+  "input": "\u001c5",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1_0.0",
+  "ok": true,
+  "value": "10"
+ },
+ {
+  "kind": "int",
+  "input": "1.0_0",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "0.000",
+  "ok": true,
+  "value": "0"
+ },
+ {
+  "kind": "int",
+  "input": "-0.0",
+  "ok": true,
+  "value": "0"
+ },
+ {
+  "kind": "int",
+  "input": "+.5",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1e",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1e+2",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1E-2",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1_000.5",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "١",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "true",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "True",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "TRUE",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "1",
+  "ok": true,
+  "value": "1"
+ },
+ {
+  "kind": "int",
+  "input": "yes",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "on",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "t",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "y",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "false",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "0",
+  "ok": true,
+  "value": "0"
+ },
+ {
+  "kind": "int",
+  "input": "no",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "off",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "f",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "n",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": " true",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "2",
+  "ok": true,
+  "value": "2"
+ },
+ {
+  "kind": "int",
+  "input": "tRuE",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "OFF",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "Y",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "On",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "int",
+  "input": "9223372036854775807",
+  "ok": true,
+  "value": "9223372036854775807"
+ },
+ {
+  "kind": "int",
+  "input": "9223372036854775808",
+  "ok": true,
+  "value": "9223372036854775808"
+ },
+ {
+  "kind": "int",
+  "input": "-9223372036854775809",
+  "ok": true,
+  "value": "-9223372036854775809"
+ },
+ {
+  "kind": "int",
+  "input": "１",
+  "ok": false,
+  "type": "int_parsing",
+  "msg": "Input should be a valid integer, unable to parse string as an integer"
+ },
+ {
+  "kind": "float",
+  "input": "5",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": " 5 ",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "+5",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "-5",
+  "ok": true,
+  "value": "-5.0"
+ },
+ {
+  "kind": "float",
+  "input": "05",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "1_000",
+  "ok": true,
+  "value": "1000.0"
+ },
+ {
+  "kind": "float",
+  "input": "1__0",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "_1",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "1_",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "5.0",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "5.00",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "5.5",
+  "ok": true,
+  "value": "5.5"
+ },
+ {
+  "kind": "float",
+  "input": "1e3",
+  "ok": true,
+  "value": "1000.0"
+ },
+ {
+  "kind": "float",
+  "input": "0x10",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": " ",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "٣",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "5.0e0",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "1.",
+  "ok": true,
+  "value": "1.0"
+ },
+ {
+  "kind": "float",
+  "input": ".0",
+  "ok": true,
+  "value": "0.0"
+ },
+ {
+  "kind": "float",
+  "input": "-0",
+  "ok": true,
+  "value": "-0.0"
+ },
+ {
+  "kind": "float",
+  "input": "999999999999999999999999999999",
+  "ok": true,
+  "value": "1e+30"
+ },
+ {
+  "kind": "float",
+  "input": "-999999999999999999999999999999",
+  "ok": true,
+  "value": "-1e+30"
+ },
+ {
+  "kind": "float",
+  "input": "5\n",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "\t5",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "+-5",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "1 0",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "5.",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "-5.0",
+  "ok": true,
+  "value": "-5.0"
+ },
+ {
+  "kind": "float",
+  "input": "00",
+  "ok": true,
+  "value": "0.0"
+ },
+ {
+  "kind": "float",
+  "input": "inf",
+  "ok": true,
+  "value": "inf"
+ },
+ {
+  "kind": "float",
+  "input": "-inf",
+  "ok": true,
+  "value": "-inf"
+ },
+ {
+  "kind": "float",
+  "input": "infinity",
+  "ok": true,
+  "value": "inf"
+ },
+ {
+  "kind": "float",
+  "input": "Infinity",
+  "ok": true,
+  "value": "inf"
+ },
+ {
+  "kind": "float",
+  "input": "nan",
+  "ok": true,
+  "value": "nan"
+ },
+ {
+  "kind": "float",
+  "input": "NaN",
+  "ok": true,
+  "value": "nan"
+ },
+ {
+  "kind": "float",
+  "input": " 5",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "5 ",
+  "ok": true,
+  "value": "5.0"
+ },
+ {
+  "kind": "float",
+  "input": "\u001c5",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "1_0.0",
+  "ok": true,
+  "value": "10.0"
+ },
+ {
+  "kind": "float",
+  "input": "1.0_0",
+  "ok": true,
+  "value": "1.0"
+ },
+ {
+  "kind": "float",
+  "input": "0.000",
+  "ok": true,
+  "value": "0.0"
+ },
+ {
+  "kind": "float",
+  "input": "-0.0",
+  "ok": true,
+  "value": "-0.0"
+ },
+ {
+  "kind": "float",
+  "input": "+.5",
+  "ok": true,
+  "value": "0.5"
+ },
+ {
+  "kind": "float",
+  "input": "1e",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "1e+2",
+  "ok": true,
+  "value": "100.0"
+ },
+ {
+  "kind": "float",
+  "input": "1E-2",
+  "ok": true,
+  "value": "0.01"
+ },
+ {
+  "kind": "float",
+  "input": "1_000.5",
+  "ok": true,
+  "value": "1000.5"
+ },
+ {
+  "kind": "float",
+  "input": "١",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "true",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "True",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "TRUE",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "1",
+  "ok": true,
+  "value": "1.0"
+ },
+ {
+  "kind": "float",
+  "input": "yes",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "on",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "t",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "y",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "false",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "0",
+  "ok": true,
+  "value": "0.0"
+ },
+ {
+  "kind": "float",
+  "input": "no",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "off",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "f",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "n",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": " true",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "2",
+  "ok": true,
+  "value": "2.0"
+ },
+ {
+  "kind": "float",
+  "input": "tRuE",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "OFF",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "Y",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "On",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "float",
+  "input": "9223372036854775807",
+  "ok": true,
+  "value": "9.223372036854776e+18"
+ },
+ {
+  "kind": "float",
+  "input": "9223372036854775808",
+  "ok": true,
+  "value": "9.223372036854776e+18"
+ },
+ {
+  "kind": "float",
+  "input": "-9223372036854775809",
+  "ok": true,
+  "value": "-9.223372036854776e+18"
+ },
+ {
+  "kind": "float",
+  "input": "１",
+  "ok": false,
+  "type": "float_parsing",
+  "msg": "Input should be a valid number, unable to parse string as a number"
+ },
+ {
+  "kind": "bool",
+  "input": "5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": " 5 ",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "+5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "05",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1_000",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1__0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "_1",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1_",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5.0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5.00",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5.5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1e3",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "0x10",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": " ",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "٣",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5.0e0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1.",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": ".0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "999999999999999999999999999999",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-999999999999999999999999999999",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5\n",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "\t5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "+-5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1 0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5.",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-5.0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "00",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "inf",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-inf",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "infinity",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "Infinity",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "nan",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "NaN",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": " 5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "5 ",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "\u001c5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1_0.0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1.0_0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "0.000",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-0.0",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "+.5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1e",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1e+2",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1E-2",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "1_000.5",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "١",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "true",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "True",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "TRUE",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "1",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "yes",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "on",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "t",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "y",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "false",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": "0",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": "no",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": "off",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": "f",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": "n",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": " true",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "2",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "tRuE",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "OFF",
+  "ok": true,
+  "value": false
+ },
+ {
+  "kind": "bool",
+  "input": "Y",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "On",
+  "ok": true,
+  "value": true
+ },
+ {
+  "kind": "bool",
+  "input": "9223372036854775807",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "9223372036854775808",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "-9223372036854775809",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ },
+ {
+  "kind": "bool",
+  "input": "１",
+  "ok": false,
+  "type": "bool_parsing",
+  "msg": "Input should be a valid boolean, unable to interpret input"
+ }
+]

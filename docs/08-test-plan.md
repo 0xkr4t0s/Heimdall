@@ -168,3 +168,14 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 - Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
 - `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.
+
+### Critical test cases, `heimdall-http` (card R5)
+
+Fixtures from `http_fixtures.py`, run on Python 3.12 as the backend image is. Most come from a small FastAPI app built from the reference's own problem handlers, `current_operator` and security headers; `tests/exchanges.rs` builds the same app from this crate and replays its 87 requests (status, headers, body).
+
+- Problem details (07 §1): bodies equal `problem_response` byte for byte for 13 statuses with and without `errors` and with non-ASCII detail; unknown `/api/` paths are `no API route …` (decoded path), other methods there 405, HEAD 405 everywhere, other paths `Not Found`.
+- NFR-002, 06 §5: no cookie, an empty cookie or an ended session is 401 with the Python wording; a change without the right `X-CSRF-Token` is 403; reads need no header; cookies parse as Starlette parses them on 20 headers (quoting, octal escapes, Python's whitespace, last one wins).
+- Validation (07 §1): query, path, header and body errors carry FastAPI's `loc` and pydantic's `msg`, every error of a request in one 422 (missing, bounds, string lengths, literals, lists, booleans, a body that isn't JSON, isn't an object or doesn't parse); integers, floats and booleans read from text as pydantic 2.13 reads them on 73 strings each; query strings parse as Starlette parses them on 26 strings.
+- Cursors: written as `json.dumps` plus URL-safe base64 on 8 values and read back on 53 strings, including lenient base64 (junk, stray and early padding) and JSON in UTF-16 or UTF-32.
+- SSE: event lines equal the job events route's, ASCII-escaped; `Last-Event-ID` and `?after=` resume as there.
+- OpenAPI: `finish_document` turns the frozen `openapi.json`, stripped of summaries, parameter titles, the 422 responses and the validation schemas, back into the frozen document.
