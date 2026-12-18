@@ -1,0 +1,929 @@
+{
+  "adapters": [
+    {
+      "kind": "ai",
+      "manifest": "# M2.7 (AI-001, AI-002): entities and relationships in an evidence item's text, as AI proposals.\nname = \"ai_extract\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Entity extraction (AI)\"\ninputs = [\"Evidence\"]\noutputs = [\"Extraction\"]\nsource_key = \"llm\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# One token per model call, shared by every ai adapter run (source_key \"llm\").\nrate = 1\nper_seconds = 2\nburst = 2\nconcurrency = 2\n\n[timeouts]\n# Several chunks, each up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).\nrun_s = 1800\n\n[egress]\n# The run's own route is unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is\n# on the internal network (ADR-0010).\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nchunk_chars = 24000      # text per model call, split at paragraph breaks\nmax_chunks = 8           # longer texts: only the first max_chunks * chunk_chars characters are read\nprompt_version = 0       # 0: the latest extract_entities.vN.md\n",
+      "name": "ai_extract",
+      "package": "heimdall.adapters.ai_extract",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ai",
+      "manifest": "# M2.10 (AI-004, AI-002): the next adapter runs worth starting, chosen from the case's pivots.\nname = \"ai_suggest\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Next-step suggestions (AI)\"\ninputs = [\"Case\"]\noutputs = [\"PivotSuggestions\"]\nsource_key = \"llm\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# One token per model call, shared by every ai adapter run (source_key \"llm\").\nrate = 1\nper_seconds = 2\nburst = 2\nconcurrency = 2\n\n[timeouts]\nrun_s = 600\n\n[egress]\n# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nmax_entities = 150       # newest change first\nmax_statements = 40      # per entity\nmax_notes = 40           # newest first\nnote_chars = 2000        # per note\nmax_chars = 60000        # of the case file the model reads; what doesn't fit is left out\nmax_suggestions = 8\nprompt_version = 0       # 0: the latest suggest_pivots.vN.md\n",
+      "name": "ai_suggest",
+      "package": "heimdall.adapters.ai_suggest",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ai",
+      "manifest": "# M2.10 (AI-003, AI-002): a summary of the case's current findings, every point citing its facts.\nname = \"ai_summary\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Case summary (AI)\"\ninputs = [\"Case\"]\noutputs = [\"CaseSummary\"]\nsource_key = \"llm\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# One token per model call, shared by every ai adapter run (source_key \"llm\").\nrate = 1\nper_seconds = 2\nburst = 2\nconcurrency = 2\n\n[timeouts]\n# One call, up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).\nrun_s = 600\n\n[egress]\n# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nmax_entities = 150       # newest change first\nmax_statements = 40      # per entity\nmax_notes = 40           # newest first\nnote_chars = 2000        # per note\nmax_chars = 60000        # of the case file the model reads; what doesn't fit is left out\nprompt_version = 0       # 0: the latest case_summary.vN.md\n",
+      "name": "ai_summary",
+      "package": "heimdall.adapters.ai_summary",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "browser",
+      "manifest": "# Opens another browser adapter's profile for the operator to warm up by hand (10-runbook §2, UI-003).\nname = \"browser_warmup\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Browser profile warm-up\"\ninputs = []\noutputs = []\nsource_key = \"browser_warmup\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# No automated requests: the operator browses by hand. The engine's own limits don't apply.\nrate = 1\nper_seconds = 1\nburst = 1\nconcurrency = 4\n\n[timeouts]\nrun_s = 120  # active time; the hand-off wait (up to 30 min) doesn't count\n\n[egress]\n# Not used: a warm-up run takes the route of the adapter it warms up.\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 1\non = []\n",
+      "name": "browser_warmup",
+      "package": "heimdall.adapters.browser_warmup",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "browser",
+      "manifest": "# Web page capture bundle (EVD-003) with optional archive submission (EVD-004); 05 §2.5-2.6.\nname = \"capture_page\"\nversion = \"1.1.0\"\nkind = \"browser\"\ntitle = \"Page capture\"\ninputs = [\"Url\"]\noutputs = [\"HyperText\", \"HdWebResult\"]\nsource_key = \"capture\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: one page load per token. Archive submissions (at most one per service per run)\n# and Save Page Now status polls take tokens from the same bucket.\nrate = 1\nper_seconds = 5\nburst = 2\nconcurrency = 1\n\n[timeouts]\nrun_s = 600  # page load and capture ≤ 2 min; each archive service ≤ archive_timeout_s\n\n[egress]\ndefault_route = \"vpn\"  # 06 §2: captures touch target-owned infrastructure\n\n[retry]\nmax_attempts = 2\non = [\"SourceUnavailable\", \"Timeout\"]\n\n[config]\nload_timeout_s = 45     # navigation until the load event\nsettle_s = 8            # then wait this long at most for the network to go quiet\nmax_scrolls = 20        # scroll steps to trigger lazy-loaded content before the screenshot\nwarc_max_mb = 200       # response bodies beyond this are left out of the WARC (counted in the manifest)\nspn_url = \"https://web.archive.org\"\narchive_today_url = \"https://archive.ph\"\narchive_timeout_s = 180 # per archive service\n\n[pivot]                            # input kind → input field (GRAPH-007)\nUrl = \"url\"\n",
+      "name": "capture_page",
+      "package": "heimdall.adapters.capture_page",
+      "requires": [],
+      "version": "1.1.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# Reference adapter (M0.10). Copy this directory to start a new adapter.\nname = \"demo_echo\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Demo echo\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"demo\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\n# Makes no network calls; direct is the honest route label.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"echo\"\n",
+      "name": "demo_echo",
+      "package": "heimdall.adapters.demo_echo",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ai",
+      "manifest": "# A scripted geolocation agent (MG.7a, 13 §4): plays rounds from a script, with no model, so the\n# agent runtime, its tests and the workspace can be driven end to end. Point the runtime at it with\n# HEIMDALL_GEOINT__AGENT_ADAPTER=demo_geolocate.\nname = \"demo_geolocate\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Scripted geolocation agent (demo)\"\ninputs = []\noutputs = [\"DemoRound\"]\nsource_key = \"demo_geolocate\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 4\n\n[timeouts]\nrun_s = 120\n\n[egress]\n# Makes no network calls and calls no model; direct is the honest route label.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\n# JSON list of rounds (script.py: note, clues, candidates, tools, done, input_tokens, fail, wait_s).\n# Empty: the built-in two-round script.\nscript = \"\"\n",
+      "name": "demo_geolocate",
+      "package": "heimdall.adapters.demo_geolocate",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# MG.5a (GEO-015, 13 §6): a place name to locations (forward) or a point to an address (reverse),\n# from a Nominatim instance. Places are run results only; nothing goes to the graph.\nname = \"geo_nominatim\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Geocode a place (Nominatim)\"\ninputs = [\"Address\"]\noutputs = [\"NominatimPlace\"]\nsource_key = \"nominatim\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: the OSMF instance allows an absolute maximum of 1 request per second, from one\n# machine and one thread, and blocks clients that repeat the same query (hence the answer cache).\nrate = 1\nper_seconds = 1\nburst = 1\nconcurrency = 1\n\n[timeouts]\nrun_s = 60\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[pivot]\nAddress = \"query\"\n\n[config]\nendpoint = \"https://nominatim.openstreetmap.org\"\n# The instance's policy asks for a User-Agent naming the application (a browser's or an HTTP\n# library's default is refused). It names the software, not the operator; override it with\n# HEIMDALL_ADAPTER__GEO_NOMINATIM__CLIENT_NAME.\nclient_name = \"Heimdall-geolocation/1.0\"\ncache_ttl_s = 86400  # the same request is answered from this worker's memory for a day\nmax_bytes = 2000000\n",
+      "name": "geo_nominatim",
+      "package": "heimdall.adapters.geo_nominatim",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# MG.5a (GEO-015, 13 §5.4/§6): OSM features matching a near_feature constraint, over a box or a\n# polygon, from an Overpass API instance. Hits are run results only; nothing goes to the graph.\nname = \"geo_overpass\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"OSM feature search (Overpass)\"\ninputs = []\noutputs = [\"OverpassHit\"]\nsource_key = \"overpass\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: overpass-api.de asks for at most ~10,000 queries and ~1 GB a day per user and\n# gives each IP a few slots (HTTP 429 when they're busy). One query at a time, one every 5 s.\nrate = 1\nper_seconds = 5\nburst = 2\nconcurrency = 1\n\n[timeouts]\nrun_s = 240\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nendpoint = \"https://overpass-api.de/api/interpreter\"\nmax_area_km2 = 2500       # widest search area; bigger ones are refused before any request\nmax_results = 500         # hits returned; the query asks for one more to tell when it was cut\nquery_timeout_s = 90      # Overpass [timeout:]; the HTTP wait is this plus a margin\nmaxsize_bytes = 268435456 # Overpass [maxsize:] (256 MiB of server memory)\nmax_bytes = 20000000      # an answer bigger than this is refused (06 §8)\n",
+      "name": "geo_overpass",
+      "package": "heimdall.adapters.geo_overpass",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "browser",
+      "manifest": "# Street view in web viewers through the browser runtime (GEO-022, 13 §6, 11-data-sources).\nname = \"geo_streetview\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Street view\"\ninputs = []\noutputs = []\nsource_key = \"streetview\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: one token per page the viewer loads. 1 view per 4 s, two in a row at most.\nrate = 1\nper_seconds = 4\nburst = 2\nconcurrency = 1\n\n[timeouts]\nrun_s = 900  # a full walk is up to `max_loads` paced page loads\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nmax_steps = 12   # the most steps one walk may take, whatever the input asks for\nmax_loads = 40   # the most viewer pages one run may load (views, sweeps and retried steps together)\n",
+      "name": "geo_streetview",
+      "package": "heimdall.adapters.geo_streetview",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# MG.5b (GEO-016, 13 §6): sun position and shadow checks, computed locally. Absorbs MV-012.\nname = \"geo_suncalc\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Sun position\"\ninputs = []\noutputs = [\"SunResult\"]\nsource_key = \"suncalc\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# Local computation only; the limit just bounds CPU use.\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 4\n\n[timeouts]\nrun_s = 60\n\n[egress]\n# Opens nothing: no network, no files.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\nmax_days = 366     # longest `times` window, scanned minute by minute\nmax_windows = 50   # `times` keeps the best-fitting windows, in time order\nline_km = 5        # length of the sun-azimuth line drawn on the map\n",
+      "name": "geo_suncalc",
+      "package": "heimdall.adapters.geo_suncalc",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# MG.12b (GEO-028, 13 §6.3): the skyline from a viewpoint, rendered from elevation tiles, to test a\n# mountain or skyline clue and `viewpoint` constraints.\nname = \"geo_terrain\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Terrain skyline\"\ninputs = []\noutputs = [\"Skyline\"]\nsource_key = \"terrain\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# Bounds runs only; each tile takes a token of the elevation source's own limit in the tile service\n# (HEIMDALL_MAP__IMAGERY__<NAME>__RATE).\nrate = 1\nper_seconds = 2\nburst = 2\nconcurrency = 2\n\n[timeouts]\nrun_s = 300\n\n[egress]\n# Unused: tiles come through the tile service, under the elevation source's own route.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nsource = \"terrain\"      # the elevation source's name in HEIMDALL_MAP__IMAGERY\nmax_zoom = 14           # deepest zoom to ask the source for (keep within the source's max_zoom)\nmin_zoom = 7\nmax_tiles = 64          # per viewpoint; the zoom drops until the view fits\nmax_viewpoints = 8\nmax_distance_km = 200\n",
+      "name": "geo_terrain",
+      "package": "heimdall.adapters.geo_terrain",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# MG.4 (GEO-003 part, 13 §6): imagery around a point as evidence, through the worker's tile service.\nname = \"geo_tiles\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Imagery at a point\"\ninputs = []\noutputs = [\"TileMosaic\"]\nsource_key = \"tiles\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# Bounds runs only; each tile takes a token of its imagery source's own limit in the tile service\n# (HEIMDALL_MAP__IMAGERY__<NAME>__RATE), shared with the map in the UI.\nrate = 2\nper_seconds = 1\nburst = 4\nconcurrency = 2\n\n[timeouts]\nrun_s = 120\n\n[egress]\n# Unused: tiles come through the tile service, under the imagery source's own route.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nmax_span = 5  # widest mosaic, in tiles per side\n",
+      "name": "geo_tiles",
+      "package": "heimdall.adapters.geo_tiles",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M3 (INV-001, INV-002): username enumeration. Maigret (primary, parses profiles) and Sherlock\n# (secondary), merged by platform into UserAccount entities; recursion follows identifiers found on\n# profiles, a configurable number of hops.\nname = \"inv_username\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Username search (Maigret + Sherlock)\"\ninputs = [\"UserAccount\"]\noutputs = [\"UserAccount\", \"HdWebResult\", \"HdProfileLink\"]\nsource_key = \"username\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# One token per tool invocation; each one checks hundreds of sites, one request each (11 §Investigations).\nrate = 1\nper_seconds = 10\nburst = 4\nconcurrency = 1\n\n[timeouts]\nrun_s = 3600  # depth 3 can mean 15 identifiers × 2 tools × a few minutes each\n\n[egress]\n# Every check reaches the platform where the target may have an account (06 §2).\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nmaigret_bin = \"maigret\"        # pinned in the image (deploy/images/tools/maigret.txt)\nsherlock_bin = \"sherlock\"      # pinned in the image (deploy/images/tools/sherlock.txt)\ntop_sites = 500                # Maigret checks the N most popular sites it knows; 0 = all (~3,000 enabled)\nrequest_timeout_s = 20         # per site check, both tools\nretries = 1                    # Maigret retries of a failed check\nmax_connections = 50           # Maigret's parallel connections\nnsfw = false                   # Sherlock's adult sites\nmax_identifiers = 15           # identifiers searched per run, the operator's included (INV-002)\nmax_error_ratio = 0.8          # a search with no hits whose checks failed more than this didn't work\n\n[pivot]                            # input kind → input field (GRAPH-007)\nUserAccount = \"username\"\n",
+      "name": "inv_username",
+      "package": "heimdall.adapters.inv_username",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M1.11 (MV-001): crop part of an image in the case, e.g. a keyframe, as derived evidence for reverse search.\nname = \"media_crop\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Image crop\"\ninputs = [\"Evidence\"]\noutputs = [\"Crop\"]\nsource_key = \"pillow\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# Local work only; the limit just bounds CPU use.\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 4\n\n[timeouts]\nrun_s = 60\n\n[egress]\n# Reads a local file and opens nothing else.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\nmin_side = 16           # a smaller crop is too little for an engine to match\nmax_pixels = 100000000  # refuse to decode anything bigger (decompression bombs)\n",
+      "name": "media_crop",
+      "package": "heimdall.adapters.media_crop",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M1.1 (MV-008): video/image ingest. URL → yt-dlp download with platform metadata; upload → checked.\nname = \"media_ingest\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Media ingest (upload or URL via yt-dlp)\"\ninputs = [\"Url\", \"Evidence\"]\noutputs = [\"MediaItem\"]\nsource_key = \"ytdlp\"\nenabled_by_default = true\nrequires = []\nqueue = \"media\"  # long downloads stay off the default queue\n\n[rate_limit]\n# One token per download (yt-dlp makes its own requests). Conservative: platforms differ.\nrate = 1\nper_seconds = 10\nburst = 3\nconcurrency = 2\n\n[timeouts]\nrun_s = 3600  # a multi-GB download over a VPN takes a while\n\n[egress]\n# Downloads touch the platform hosting the target's media (06 §2).\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nformat = \"bv*+ba/b\"        # yt-dlp format selector; single-file \"b\" when ffmpeg is missing\nmax_filesize_mb = 4096     # matches the 4 GB video upload limit (06 §8)\nmax_image_mb = 100         # direct image links (06 §8)\nsocket_timeout_s = 30\nretries = 3\nytdlp_bin = \"\"             # empty: the pinned yt-dlp in this environment\n\n[pivot]                            # input kind → input field (GRAPH-007)\nUrl = \"url\"\n",
+      "name": "media_ingest",
+      "package": "heimdall.adapters.media_ingest",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M1.2 (MV-002, EVD-008): keyframes from a video in the case, as derived evidence.\nname = \"media_keyframes\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Video keyframes\"\ninputs = [\"Evidence\"]\noutputs = [\"Keyframe\"]\nsource_key = \"ffmpeg\"\nenabled_by_default = true\nrequires = []\nqueue = \"media\"\n\n[rate_limit]\n# Local work only; the limit just bounds CPU use.\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 2\n\n[timeouts]\nrun_s = 1800  # NFR-004: 5 min of 1080p in ≤ 60 s; an hour-long video takes minutes\n\n[egress]\n# ffmpeg reads a local file and may not open anything else (-protocol_whitelist file).\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\ninterval_s = 2.0        # MV-002: fixed-interval fallback\nscene_threshold = 0.3   # ffmpeg scene score (0-1) that counts as a cut\nmax_distance = 6        # MV-002: drop frames within this pHash Hamming distance of a kept one\nmax_frames = 300        # keep at most this many after de-duplication\njpeg_quality = 2        # ffmpeg -q:v (2 = high quality)\nffmpeg_bin = \"ffmpeg\"\nffprobe_bin = \"ffprobe\"\n\n[pivot]                            # input kind → input field (GRAPH-007)\nVideo = \"video_sha256\"\n",
+      "name": "media_keyframes",
+      "package": "heimdall.adapters.media_keyframes",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M1.3 (MV-007, EVD-008): all metadata of an image or video in the case (ExifTool, plus ffprobe for video).\nname = \"media_metadata\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Media metadata (ExifTool, ffprobe)\"\ninputs = [\"Evidence\"]\noutputs = [\"MediaMetadata\"]\nsource_key = \"exiftool\"\nenabled_by_default = true\nrequires = []\nqueue = \"media\"\n\n[rate_limit]\n# Local work only; the limit just bounds CPU use.\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 4\n\n[timeouts]\nrun_s = 300  # ExifTool scans a multi-GB video in seconds; this is a backstop\n\n[egress]\n# Both tools read a local file and nothing else (ffprobe: -protocol_whitelist file,pipe).\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\nexiftool_bin = \"exiftool\"\nffprobe_bin = \"ffprobe\"\n\n[pivot]                            # input kind → input field (GRAPH-007)\nImage = \"media_sha256\"\nVideo = \"media_sha256\"\n",
+      "name": "media_metadata",
+      "package": "heimdall.adapters.media_metadata",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M1.3 (MV-016, EVD-008): text in an image or keyframe of the case (Tesseract), as derived evidence.\nname = \"media_ocr\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Text in images (OCR, Tesseract)\"\ninputs = [\"Evidence\"]\noutputs = [\"OcrText\"]\nsource_key = \"tesseract\"\nenabled_by_default = true\nrequires = []\nqueue = \"media\"\n\n[rate_limit]\n# Local work only; the limit just bounds CPU use (each run is single-threaded, OMP_THREAD_LIMIT=1).\nrate = 10\nper_seconds = 1\nburst = 10\nconcurrency = 4\n\n[timeouts]\nrun_s = 300\n\n[egress]\n# Tesseract reads a local file and nothing else.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\nlanguages = \"eng+rus+ara\"  # MV-016: Latin, Cyrillic and Arabic; any installed traineddata works\npsm = 3                    # Tesseract page segmentation: 3 = automatic\nmin_confidence = 40        # drop lines whose mean word confidence is below this (0-100)\nmin_side = 480             # enlarge images whose shorter side is below this many pixels...\nmax_scale = 4              # ...by up to this factor\ntesseract_bin = \"tesseract\"\n\n[pivot]                            # input kind → input field (GRAPH-007)\nImage = \"image_sha256\"\n",
+      "name": "media_ocr",
+      "package": "heimdall.adapters.media_ocr",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# M1.9 (MV-004, 06 §5): fetch reverse-search result thumbnails into the case, for fusion's pHash and the\n# thumbnail proxy. The job runner adds one run to a search job for each engine run that found thumbnails.\nname = \"media_thumbs\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Result thumbnails\"\ninputs = [\"Url\"]\noutputs = [\"Thumbnail\"]\nsource_key = \"thumbs\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# Engine image CDNs (e.g. avatars.mds.yandex.net), 11-data-sources: no published limit.\nrate = 4\nper_seconds = 1\nburst = 8\nconcurrency = 2\n\n[timeouts]\nrun_s = 300\n\n[egress]\n# The engines' own exit: the CDNs see the same route as the search that listed the thumbnails.\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nmax_bytes = 2000000      # a thumbnail; anything bigger is skipped\nmax_pixels = 25000000    # refuse to decode anything bigger (decompression bombs)\nmax_redirects = 3\n",
+      "name": "media_thumbs",
+      "package": "heimdall.adapters.media_thumbs",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "tool",
+      "manifest": "# M2.8 (AI-005, EVD-008): speech in audio or video of the case as a timed transcript (local Whisper).\nname = \"media_transcribe\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Speech to text (Whisper, local)\"\ninputs = [\"Evidence\"]\noutputs = [\"Transcript\"]\nsource_key = \"whisper\"\nenabled_by_default = true\nrequires = []\nqueue = \"media\"\n\n[rate_limit]\n# Local work only; one transcription at a time per worker keeps the CPU for the rest of the queue.\nrate = 1\nper_seconds = 1\nburst = 1\nconcurrency = 1\n\n[timeouts]\nrun_s = 7200  # the small model on 4 CPU threads runs at a few times real time; allow long recordings\n\n[egress]\n# ffmpeg reads a local file; the engine loads a local model and is never given a way to fetch one.\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 1\non = []\n\n[config]\nmodels_dir = \"/models/whisper\"  # baked into the image (deploy/images/backend.Dockerfile)\nmodel = \"small\"                 # a CTranslate2 Whisper model directory under models_dir\ncompute_type = \"int8\"           # CPU quantisation; float32 is slower and barely better\nthreads = 4\nbeam_size = 5\nvad = true                      # skip silence (Silero VAD) so music and quiet don't turn into words\nffmpeg_bin = \"ffmpeg\"\nffprobe_bin = \"ffprobe\"\n\n[pivot]                            # input kind → input field (GRAPH-007)\nAudio = \"media_sha256\"\nVideo = \"media_sha256\"\n",
+      "name": "media_transcribe",
+      "package": "heimdall.adapters.media_transcribe",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "browser",
+      "manifest": "# Google Lens reverse search through the web UI, \"Exact matches\" (MV-003, ADR-0002, 11-data-sources).\nname = \"revimg_google_lens\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Google Lens reverse image search\"\ninputs = [\"Image\"]\noutputs = [\"HdWebResult\"]\nsource_key = \"google\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: strict bot detection, 1 search per 20-30 s per profile.\nrate = 1\nper_seconds = 30\nburst = 1\nconcurrency = 1\n\n[timeouts]\nrun_s = 300\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nstart_url = \"https://images.google.com/\"\n\n[pivot]                            # input kind → input field (GRAPH-007)\nImage = \"image_sha256\"\n",
+      "name": "revimg_google_lens",
+      "package": "heimdall.adapters.revimg_google_lens",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "browser",
+      "manifest": "# Yandex Images reverse search through the web UI (MV-003, ADR-0002, 11-data-sources).\nname = \"revimg_yandex\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Yandex reverse image search\"\ninputs = [\"Image\"]\noutputs = [\"HdWebResult\"]\nsource_key = \"yandex\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: strict CAPTCHA, 1 search per 20-30 s per profile.\nrate = 1\nper_seconds = 25\nburst = 1\nconcurrency = 1\n\n[timeouts]\nrun_s = 300\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nstart_url = \"https://yandex.com/images/\"\n\n[pivot]                            # input kind → input field (GRAPH-007)\nImage = \"image_sha256\"\n",
+      "name": "revimg_yandex",
+      "package": "heimdall.adapters.revimg_yandex",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# Certificate transparency through crt.sh (TI-001): CT entries for a domain and the subdomains they name.\nname = \"ti_crtsh\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"crt.sh (certificate transparency)\"\ninputs = [\"HdDomain\"]\noutputs = [\"HdDomain\", \"HdCertificate\", \"HdUsesCertificate\"]\nsource_key = \"crtsh\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: free, slow and flaky. ctx.http takes one token per request (each JSON query and\n# each certificate download).\nrate = 1\nper_seconds = 2\nburst = 3\nconcurrency = 1\n\n[timeouts]\nrun_s = 600  # two JSON queries ≤ query_timeout_s each, then downloads until download_budget_s\n\n[egress]\ndefault_route = \"vpn\"  # the query names the domain under investigation\n\n[retry]\n# The runner backs off 2 s, 4 s, ... between attempts; crt.sh often answers 502/503 under load.\nmax_attempts = 4\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nbase_url = \"https://crt.sh\"\nquery_timeout_s = 120  # crt.sh builds large JSON answers slowly\ncert_timeout_s = 30\nmax_json_mb = 64\ndownload_budget_s = 480  # no new certificate download starts later than this into the run (< run_s)\n\n[pivot]                            # input kind → input field (GRAPH-007)\nHdDomain = \"domain\"\n",
+      "name": "ti_crtsh",
+      "package": "heimdall.adapters.ti_crtsh",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# M4 (TI-001): a domain's DNS records, asked over DNS-over-HTTPS (RFC 8484) through ctx.http, so the\n# lookup leaves through the run's egress route like any other request (ADR-0025).\nname = \"ti_dns\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"DNS records\"\ninputs = [\"HdDomain\"]\noutputs = [\"HdDomain\", \"HdDnsRecord\", \"HdIpAddress\", \"HdResolvesTo\"]\nsource_key = \"dns\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: the DoH resolver publishes no limit; one token per query (one per record type).\nrate = 5\nper_seconds = 1\nburst = 10\nconcurrency = 2\n\n[timeouts]\nrun_s = 120\n\n[egress]\n# The resolver asks the domain's own name servers, so this is target-related infrastructure (06 §2).\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[pivot]\nHdDomain = \"domain\"\n\n[config]\nresolver_url = \"https://cloudflare-dns.com/dns-query\"   # any RFC 8484 resolver that takes POST\n",
+      "name": "ti_dns",
+      "package": "heimdall.adapters.ti_dns",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "api",
+      "manifest": "# M4 (TI-001): a domain's registration data from its registry's RDAP service (RFC 9082/9083), found\n# through the IANA bootstrap file (RFC 9224), plus the registrar's own RDAP record when the registry\n# links to it.\nname = \"ti_rdap\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"RDAP registration\"\ninputs = [\"HdDomain\"]\noutputs = [\"HdDomain\", \"LegalEntity\", \"Organization\", \"UnknownLink\"]\nsource_key = \"rdap\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: registries publish no limits for anonymous RDAP; Verisign and others answer 429\n# when pushed. One token per request (bootstrap, registry, registrar), shared by all registries.\nrate = 1\nper_seconds = 1\nburst = 3\nconcurrency = 2\n\n[timeouts]\nrun_s = 120\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[pivot]\nHdDomain = \"domain\"\n\n[config]\nbootstrap_url = \"https://data.iana.org/rdap/dns.json\"\nbootstrap_ttl_s = 86400   # the bootstrap file changes rarely; one copy per worker process\nfollow_registrar = true   # also ask the registrar's RDAP service the registry links to\nmax_bytes = 2000000       # an RDAP answer; anything bigger is refused (06 §8)\n",
+      "name": "ti_rdap",
+      "package": "heimdall.adapters.ti_rdap",
+      "requires": [],
+      "version": "1.0.0"
+    },
+    {
+      "kind": "browser",
+      "manifest": "# Open-web search through DuckDuckGo's HTML results page (GEO-023, MG.5e, 11-data-sources).\nname = \"web_search\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Web search\"\ninputs = []\noutputs = [\"HdWebResult\", \"HyperText\"]   # only for pages read in read mode\nsource_key = \"duckduckgo\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: no published limit; 1 search per 20 s per profile, like the reverse image engines.\nrate = 1\nper_seconds = 20\nburst = 1\nconcurrency = 1\n\n[timeouts]\nrun_s = 300\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nsearch_url = \"https://html.duckduckgo.com/html/\"\nread_timeout_s = 30        # per result page in read mode\nread_max_chars = 200000    # visible text kept per page; longer pages are cut and marked\n",
+      "name": "web_search",
+      "package": "heimdall.adapters.web_search",
+      "requires": [],
+      "version": "1.0.0"
+    }
+  ],
+  "environments": [
+    {
+      "adapters": {
+        "ai_extract": {
+          "config": {
+            "chunk_chars": 24000,
+            "max_chunks": 8,
+            "prompt_version": 0
+          },
+          "config_hash": "bddb0881e78093e2d1d2eeb32f9d406a1fe362d08ce7a42216363bd5f2ea9833",
+          "missing_requirements": []
+        },
+        "ai_suggest": {
+          "config": {
+            "max_chars": 60000,
+            "max_entities": 150,
+            "max_notes": 40,
+            "max_statements": 40,
+            "max_suggestions": 8,
+            "note_chars": 2000,
+            "prompt_version": 0
+          },
+          "config_hash": "97e4049cbf2e1a56a25a57c14ca9287ec5b58e6a7daf9b60b49ee5c3292ef1db",
+          "missing_requirements": []
+        },
+        "ai_summary": {
+          "config": {
+            "max_chars": 60000,
+            "max_entities": 150,
+            "max_notes": 40,
+            "max_statements": 40,
+            "note_chars": 2000,
+            "prompt_version": 0
+          },
+          "config_hash": "8772a3ef705c9197c93ec1d2959da0cb79f0ce4ad9bd4cc6e22d007cef464bef",
+          "missing_requirements": []
+        },
+        "browser_warmup": {
+          "config": {},
+          "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "missing_requirements": []
+        },
+        "capture_page": {
+          "config": {
+            "archive_timeout_s": 180,
+            "archive_today_url": "https://archive.ph",
+            "load_timeout_s": 45,
+            "max_scrolls": 20,
+            "settle_s": 8,
+            "spn_url": "https://web.archive.org",
+            "warc_max_mb": 200
+          },
+          "config_hash": "5016a5a41a630c091fe46377c4d0692c7af1c21d88df379f471aa38e499dd61d",
+          "missing_requirements": []
+        },
+        "demo_echo": {
+          "config": {
+            "prefix": "echo"
+          },
+          "config_hash": "a9d595d687309a85ef7c3a7dc55bd9401bb30624f30c11529f211423c65f4207",
+          "missing_requirements": []
+        },
+        "demo_geolocate": {
+          "config": {
+            "script": ""
+          },
+          "config_hash": "1c888c77f433cc22c56c48973050fb585b3e2bbac96f46ae96c3c6acc3656196",
+          "missing_requirements": []
+        },
+        "geo_nominatim": {
+          "config": {
+            "cache_ttl_s": 86400,
+            "client_name": "Heimdall-geolocation/1.0",
+            "endpoint": "https://nominatim.openstreetmap.org",
+            "max_bytes": 2000000
+          },
+          "config_hash": "d5e3135a30c72395f1ad2c8ac8746cc9f6af6f477085846c87eadd8db2fb6053",
+          "missing_requirements": []
+        },
+        "geo_overpass": {
+          "config": {
+            "endpoint": "https://overpass-api.de/api/interpreter",
+            "max_area_km2": 2500,
+            "max_bytes": 20000000,
+            "max_results": 500,
+            "maxsize_bytes": 268435456,
+            "query_timeout_s": 90
+          },
+          "config_hash": "741a87bbd13da28ae718a7a2fe182cbe64bfde95e1dd02a72d4caee13cc2faaa",
+          "missing_requirements": []
+        },
+        "geo_streetview": {
+          "config": {
+            "max_loads": 40,
+            "max_steps": 12
+          },
+          "config_hash": "5d655f00b9c4a4b831aeef835f6902e6108bc06604505ee470fe578bd7e7496f",
+          "missing_requirements": []
+        },
+        "geo_suncalc": {
+          "config": {
+            "line_km": 5,
+            "max_days": 366,
+            "max_windows": 50
+          },
+          "config_hash": "6ebdb257ea8b0f5dcc99453fb7c850fcca800110cd2957888391681ce2e76535",
+          "missing_requirements": []
+        },
+        "geo_terrain": {
+          "config": {
+            "max_distance_km": 200,
+            "max_tiles": 64,
+            "max_viewpoints": 8,
+            "max_zoom": 14,
+            "min_zoom": 7,
+            "source": "terrain"
+          },
+          "config_hash": "1715dde56e28749420936fdd59c31f5caebaaadbd17ccb72be934d3da4f81fff",
+          "missing_requirements": []
+        },
+        "geo_tiles": {
+          "config": {
+            "max_span": 5
+          },
+          "config_hash": "19a937c033aeb7cfdff9ef82d36e1e838739c6a5199f755cb4e2e9c9d845de13",
+          "missing_requirements": []
+        },
+        "inv_username": {
+          "config": {
+            "maigret_bin": "maigret",
+            "max_connections": 50,
+            "max_error_ratio": 0.8,
+            "max_identifiers": 15,
+            "nsfw": false,
+            "request_timeout_s": 20,
+            "retries": 1,
+            "sherlock_bin": "sherlock",
+            "top_sites": 500
+          },
+          "config_hash": "b7ccce74c1018623319337bc274ecd64e87e978c6de4ad569b42871369d21f36",
+          "missing_requirements": []
+        },
+        "media_crop": {
+          "config": {
+            "max_pixels": 100000000,
+            "min_side": 16
+          },
+          "config_hash": "04b8ea945bf63d4a064e0c084e2073adeef5d643d33cb62a92552d067b86c960",
+          "missing_requirements": []
+        },
+        "media_ingest": {
+          "config": {
+            "format": "bv*+ba/b",
+            "max_filesize_mb": 4096,
+            "max_image_mb": 100,
+            "retries": 3,
+            "socket_timeout_s": 30,
+            "ytdlp_bin": ""
+          },
+          "config_hash": "39c78218fa668b6727738bedb386f5e09e570ecce34f3ce593a47ab3772afecf",
+          "missing_requirements": []
+        },
+        "media_keyframes": {
+          "config": {
+            "ffmpeg_bin": "ffmpeg",
+            "ffprobe_bin": "ffprobe",
+            "interval_s": 2.0,
+            "jpeg_quality": 2,
+            "max_distance": 6,
+            "max_frames": 300,
+            "scene_threshold": 0.3
+          },
+          "config_hash": "c18316787b5fb8ec43fb92318af20a22f68bc0f83282b4098b63417a77cf2707",
+          "missing_requirements": []
+        },
+        "media_metadata": {
+          "config": {
+            "exiftool_bin": "exiftool",
+            "ffprobe_bin": "ffprobe"
+          },
+          "config_hash": "51ced15d4bb2cb46d8bd7fd89dd3be7fd03bdb03d402c4eaeb65dc533c954861",
+          "missing_requirements": []
+        },
+        "media_ocr": {
+          "config": {
+            "languages": "eng+rus+ara",
+            "max_scale": 4,
+            "min_confidence": 40,
+            "min_side": 480,
+            "psm": 3,
+            "tesseract_bin": "tesseract"
+          },
+          "config_hash": "bacf2d2344bdddb92db00cd37a00e39faa02c1118f5b8de92c677fe5d4060590",
+          "missing_requirements": []
+        },
+        "media_thumbs": {
+          "config": {
+            "max_bytes": 2000000,
+            "max_pixels": 25000000,
+            "max_redirects": 3
+          },
+          "config_hash": "1093230a731fecf7776a034e83f5d3439ff6188451366ec18f1d9c8d009ec368",
+          "missing_requirements": []
+        },
+        "media_transcribe": {
+          "config": {
+            "beam_size": 5,
+            "compute_type": "int8",
+            "ffmpeg_bin": "ffmpeg",
+            "ffprobe_bin": "ffprobe",
+            "model": "small",
+            "models_dir": "/models/whisper",
+            "threads": 4,
+            "vad": true
+          },
+          "config_hash": "ce070318d9037859b11803cb356687dcf452c4a95bc622dbde8c81551da7bf3c",
+          "missing_requirements": []
+        },
+        "revimg_google_lens": {
+          "config": {
+            "start_url": "https://images.google.com/"
+          },
+          "config_hash": "cdc3bbc764b5a5ee2ab63cc4df216575402da219faf2c38b057093dbbfa65f07",
+          "missing_requirements": []
+        },
+        "revimg_yandex": {
+          "config": {
+            "start_url": "https://yandex.com/images/"
+          },
+          "config_hash": "7c714bfec38ec4b61aeda0ea18ae2c8fa564648b293b16f80268b5c6df6a0a53",
+          "missing_requirements": []
+        },
+        "ti_crtsh": {
+          "config": {
+            "base_url": "https://crt.sh",
+            "cert_timeout_s": 30,
+            "download_budget_s": 480,
+            "max_json_mb": 64,
+            "query_timeout_s": 120
+          },
+          "config_hash": "c8a5a2b265c828431321112edec34644234eec08e738d926344c8929566513d1",
+          "missing_requirements": []
+        },
+        "ti_dns": {
+          "config": {
+            "resolver_url": "https://cloudflare-dns.com/dns-query"
+          },
+          "config_hash": "0a64644ca2bf709039eb40e6c8c3ba6daec6ddc6df15eb7e788524609b9c119a",
+          "missing_requirements": []
+        },
+        "ti_rdap": {
+          "config": {
+            "bootstrap_ttl_s": 86400,
+            "bootstrap_url": "https://data.iana.org/rdap/dns.json",
+            "follow_registrar": true,
+            "max_bytes": 2000000
+          },
+          "config_hash": "b0b7123b11389f9c7e63f1c5d6ed5528ce14ee9013abc6753291ab93643a3a07",
+          "missing_requirements": []
+        },
+        "web_search": {
+          "config": {
+            "read_max_chars": 200000,
+            "read_timeout_s": 30,
+            "search_url": "https://html.duckduckgo.com/html/"
+          },
+          "config_hash": "c0f894d7ede5d0fe23df0576213628cfc0ad2c8582c4e2060a5a91c226263de9",
+          "missing_requirements": []
+        }
+      },
+      "environ": {},
+      "label": "empty"
+    },
+    {
+      "adapters": {
+        "ai_extract": {
+          "config": {
+            "api_key": "ai_extract-made-up-key",
+            "chunk_chars": "ai_extract-chunk_chars-override",
+            "max_chunks": "ai_extract-max_chunks-override",
+            "prompt_version": "ai_extract-prompt_version-override"
+          },
+          "config_hash": "e50a2bfdf18a3c242e4d1cbb145b6ccfb1eb2f4ffca1587ed2e1937313234364",
+          "missing_requirements": []
+        },
+        "ai_suggest": {
+          "config": {
+            "api_key": "ai_suggest-made-up-key",
+            "max_chars": "ai_suggest-max_chars-override",
+            "max_entities": "ai_suggest-max_entities-override",
+            "max_notes": "ai_suggest-max_notes-override",
+            "max_statements": "ai_suggest-max_statements-override",
+            "max_suggestions": "ai_suggest-max_suggestions-override",
+            "note_chars": "ai_suggest-note_chars-override",
+            "prompt_version": "ai_suggest-prompt_version-override"
+          },
+          "config_hash": "9a73af1b983607cccb6defd8c4f69c3e99d97f1e5c0f02c2cf7818ec0c8b5451",
+          "missing_requirements": []
+        },
+        "ai_summary": {
+          "config": {
+            "api_key": "ai_summary-made-up-key",
+            "max_chars": "ai_summary-max_chars-override",
+            "max_entities": "ai_summary-max_entities-override",
+            "max_notes": "ai_summary-max_notes-override",
+            "max_statements": "ai_summary-max_statements-override",
+            "note_chars": "ai_summary-note_chars-override",
+            "prompt_version": "ai_summary-prompt_version-override"
+          },
+          "config_hash": "79ba493be54fef6f33781240bfa4367a62fb22d6911e23bafce2da5485d316e5",
+          "missing_requirements": []
+        },
+        "browser_warmup": {
+          "config": {
+            "api_key": "browser_warmup-made-up-key"
+          },
+          "config_hash": "bc4a60037eb8c2d36e24887ec46e5a8780663ab8289bbd1d96d82168b2ac2e04",
+          "missing_requirements": []
+        },
+        "capture_page": {
+          "config": {
+            "api_key": "capture_page-made-up-key",
+            "archive_timeout_s": "capture_page-archive_timeout_s-override",
+            "archive_today_url": "capture_page-archive_today_url-override",
+            "load_timeout_s": "capture_page-load_timeout_s-override",
+            "max_scrolls": "capture_page-max_scrolls-override",
+            "settle_s": "capture_page-settle_s-override",
+            "spn_url": "capture_page-spn_url-override",
+            "warc_max_mb": "capture_page-warc_max_mb-override"
+          },
+          "config_hash": "11a949c800181093565a27aee48b43e61d1189ffec179903783ce9a92a396c5b",
+          "missing_requirements": []
+        },
+        "demo_echo": {
+          "config": {
+            "api_key": "demo_echo-made-up-key",
+            "prefix": "demo_echo-prefix-override"
+          },
+          "config_hash": "6736d6e02180599f44bbb31c9a86d0fd42f0c585fc1f2227e68309024b072f62",
+          "missing_requirements": []
+        },
+        "demo_geolocate": {
+          "config": {
+            "api_key": "demo_geolocate-made-up-key",
+            "script": "demo_geolocate-script-override"
+          },
+          "config_hash": "a047820e6480403c39d9ba20a509822fcb5c828fc09b80bdd52c60bac68cd0dd",
+          "missing_requirements": []
+        },
+        "geo_nominatim": {
+          "config": {
+            "api_key": "geo_nominatim-made-up-key",
+            "cache_ttl_s": "geo_nominatim-cache_ttl_s-override",
+            "client_name": "geo_nominatim-client_name-override",
+            "endpoint": "geo_nominatim-endpoint-override",
+            "max_bytes": "geo_nominatim-max_bytes-override"
+          },
+          "config_hash": "4b594a8a959f08959475b3e97f88e9a5ba9665d198fa3592dba914b53e161ee4",
+          "missing_requirements": []
+        },
+        "geo_overpass": {
+          "config": {
+            "api_key": "geo_overpass-made-up-key",
+            "endpoint": "geo_overpass-endpoint-override",
+            "max_area_km2": "geo_overpass-max_area_km2-override",
+            "max_bytes": "geo_overpass-max_bytes-override",
+            "max_results": "geo_overpass-max_results-override",
+            "maxsize_bytes": "geo_overpass-maxsize_bytes-override",
+            "query_timeout_s": "geo_overpass-query_timeout_s-override"
+          },
+          "config_hash": "544dbb3c5b8230af973c980f61ea832ac9617c33d797dd78244cabfd02b6b554",
+          "missing_requirements": []
+        },
+        "geo_streetview": {
+          "config": {
+            "api_key": "geo_streetview-made-up-key",
+            "max_loads": "geo_streetview-max_loads-override",
+            "max_steps": "geo_streetview-max_steps-override"
+          },
+          "config_hash": "99f62c82cb6d5f62a9c8d8494287aaa69953789f51c75e8bec3ec53c842d5f0a",
+          "missing_requirements": []
+        },
+        "geo_suncalc": {
+          "config": {
+            "api_key": "geo_suncalc-made-up-key",
+            "line_km": "geo_suncalc-line_km-override",
+            "max_days": "geo_suncalc-max_days-override",
+            "max_windows": "geo_suncalc-max_windows-override"
+          },
+          "config_hash": "7194a548d3e7ba1a130224c656c57ee5b2104c13834b1bc2868c5c6d072252b8",
+          "missing_requirements": []
+        },
+        "geo_terrain": {
+          "config": {
+            "api_key": "geo_terrain-made-up-key",
+            "max_distance_km": "geo_terrain-max_distance_km-override",
+            "max_tiles": "geo_terrain-max_tiles-override",
+            "max_viewpoints": "geo_terrain-max_viewpoints-override",
+            "max_zoom": "geo_terrain-max_zoom-override",
+            "min_zoom": "geo_terrain-min_zoom-override",
+            "source": "geo_terrain-source-override"
+          },
+          "config_hash": "b0343ce715f39694b9bcf66eb19fe7166830ed049ad53f61100e50a76493e7d4",
+          "missing_requirements": []
+        },
+        "geo_tiles": {
+          "config": {
+            "api_key": "geo_tiles-made-up-key",
+            "max_span": "geo_tiles-max_span-override"
+          },
+          "config_hash": "7376ab7e43a0b930bf650f3b3d065d3718d5eb445899ecf2ede1cff79ceb5097",
+          "missing_requirements": []
+        },
+        "inv_username": {
+          "config": {
+            "api_key": "inv_username-made-up-key",
+            "maigret_bin": "inv_username-maigret_bin-override",
+            "max_connections": "inv_username-max_connections-override",
+            "max_error_ratio": "inv_username-max_error_ratio-override",
+            "max_identifiers": "inv_username-max_identifiers-override",
+            "nsfw": "inv_username-nsfw-override",
+            "request_timeout_s": "inv_username-request_timeout_s-override",
+            "retries": "inv_username-retries-override",
+            "sherlock_bin": "inv_username-sherlock_bin-override",
+            "top_sites": "inv_username-top_sites-override"
+          },
+          "config_hash": "7179276bba59f74430b5fd26f912a0255c160979e6f4a2d7877d19dcb6b18310",
+          "missing_requirements": []
+        },
+        "media_crop": {
+          "config": {
+            "api_key": "media_crop-made-up-key",
+            "max_pixels": "media_crop-max_pixels-override",
+            "min_side": "media_crop-min_side-override"
+          },
+          "config_hash": "75c9bfcd24abed2451d389feff64a7dd36230e4cd957bec1b30851ea57febff3",
+          "missing_requirements": []
+        },
+        "media_ingest": {
+          "config": {
+            "api_key": "media_ingest-made-up-key",
+            "format": "media_ingest-format-override",
+            "max_filesize_mb": "media_ingest-max_filesize_mb-override",
+            "max_image_mb": "media_ingest-max_image_mb-override",
+            "retries": "media_ingest-retries-override",
+            "socket_timeout_s": "media_ingest-socket_timeout_s-override",
+            "ytdlp_bin": "media_ingest-ytdlp_bin-override"
+          },
+          "config_hash": "26e6421baee6ef9bf1e63854a39ceda89eca4af694b8317dcad44d8a2c9b0c1c",
+          "missing_requirements": []
+        },
+        "media_keyframes": {
+          "config": {
+            "api_key": "media_keyframes-made-up-key",
+            "ffmpeg_bin": "media_keyframes-ffmpeg_bin-override",
+            "ffprobe_bin": "media_keyframes-ffprobe_bin-override",
+            "interval_s": "media_keyframes-interval_s-override",
+            "jpeg_quality": "media_keyframes-jpeg_quality-override",
+            "max_distance": "media_keyframes-max_distance-override",
+            "max_frames": "media_keyframes-max_frames-override",
+            "scene_threshold": "media_keyframes-scene_threshold-override"
+          },
+          "config_hash": "940075773a495b1e936678a1f5dc329504ce5a08f9993a03cf7a3b544fb2bd55",
+          "missing_requirements": []
+        },
+        "media_metadata": {
+          "config": {
+            "api_key": "media_metadata-made-up-key",
+            "exiftool_bin": "media_metadata-exiftool_bin-override",
+            "ffprobe_bin": "media_metadata-ffprobe_bin-override"
+          },
+          "config_hash": "a60bff1930b59e8bfb17616b3a5aa5d4a5e1fa3007ce7252cdda6ed945603faa",
+          "missing_requirements": []
+        },
+        "media_ocr": {
+          "config": {
+            "api_key": "media_ocr-made-up-key",
+            "languages": "media_ocr-languages-override",
+            "max_scale": "media_ocr-max_scale-override",
+            "min_confidence": "media_ocr-min_confidence-override",
+            "min_side": "media_ocr-min_side-override",
+            "psm": "media_ocr-psm-override",
+            "tesseract_bin": "media_ocr-tesseract_bin-override"
+          },
+          "config_hash": "7dba8c1bb2ea123b245eaab80fc80a034ef932e4ab9e500fddbccd08ec8916f3",
+          "missing_requirements": []
+        },
+        "media_thumbs": {
+          "config": {
+            "api_key": "media_thumbs-made-up-key",
+            "max_bytes": "media_thumbs-max_bytes-override",
+            "max_pixels": "media_thumbs-max_pixels-override",
+            "max_redirects": "media_thumbs-max_redirects-override"
+          },
+          "config_hash": "ba5ebf65c354da4deaa9d72f2f6d70d62bde019f69c393fb0f4d4621ba58c1d2",
+          "missing_requirements": []
+        },
+        "media_transcribe": {
+          "config": {
+            "api_key": "media_transcribe-made-up-key",
+            "beam_size": "media_transcribe-beam_size-override",
+            "compute_type": "media_transcribe-compute_type-override",
+            "ffmpeg_bin": "media_transcribe-ffmpeg_bin-override",
+            "ffprobe_bin": "media_transcribe-ffprobe_bin-override",
+            "model": "media_transcribe-model-override",
+            "models_dir": "media_transcribe-models_dir-override",
+            "threads": "media_transcribe-threads-override",
+            "vad": "media_transcribe-vad-override"
+          },
+          "config_hash": "08b33fe74013edc884a38a47e20a60c8ecf209346c0efb55af6c662e745e71ba",
+          "missing_requirements": []
+        },
+        "revimg_google_lens": {
+          "config": {
+            "api_key": "revimg_google_lens-made-up-key",
+            "start_url": "revimg_google_lens-start_url-override"
+          },
+          "config_hash": "7e53b4c83724928b02a03276eb1d3703838b8a35dd663d2079071c06cb403d4d",
+          "missing_requirements": []
+        },
+        "revimg_yandex": {
+          "config": {
+            "api_key": "revimg_yandex-made-up-key",
+            "start_url": "revimg_yandex-start_url-override"
+          },
+          "config_hash": "cc7624535e70c6a2c2e4081e32d7e0bd37d53f50aceb1836f24c5a7c6777807e",
+          "missing_requirements": []
+        },
+        "ti_crtsh": {
+          "config": {
+            "api_key": "ti_crtsh-made-up-key",
+            "base_url": "ti_crtsh-base_url-override",
+            "cert_timeout_s": "ti_crtsh-cert_timeout_s-override",
+            "download_budget_s": "ti_crtsh-download_budget_s-override",
+            "max_json_mb": "ti_crtsh-max_json_mb-override",
+            "query_timeout_s": "ti_crtsh-query_timeout_s-override"
+          },
+          "config_hash": "4d20c3ccc891f87bb35662c51b14010bb81a0adc572fd8de878836bf922ba51f",
+          "missing_requirements": []
+        },
+        "ti_dns": {
+          "config": {
+            "api_key": "ti_dns-made-up-key",
+            "resolver_url": "ti_dns-resolver_url-override"
+          },
+          "config_hash": "fbb898daef2402468f2177e5efe86a7deb546dc2d19ef6cae982c8aca7f00318",
+          "missing_requirements": []
+        },
+        "ti_rdap": {
+          "config": {
+            "api_key": "ti_rdap-made-up-key",
+            "bootstrap_ttl_s": "ti_rdap-bootstrap_ttl_s-override",
+            "bootstrap_url": "ti_rdap-bootstrap_url-override",
+            "follow_registrar": "ti_rdap-follow_registrar-override",
+            "max_bytes": "ti_rdap-max_bytes-override"
+          },
+          "config_hash": "9f151bbff63c3ad35533942bda6ed604f556bdd57ae4fe6012835cef2dadfc7d",
+          "missing_requirements": []
+        },
+        "web_search": {
+          "config": {
+            "api_key": "web_search-made-up-key",
+            "read_max_chars": "web_search-read_max_chars-override",
+            "read_timeout_s": "web_search-read_timeout_s-override",
+            "search_url": "web_search-search_url-override"
+          },
+          "config_hash": "ccbe1d97c7606ed732c1975a64992e4073806401b403b6dd89b7f7c7b109fe47",
+          "missing_requirements": []
+        }
+      },
+      "environ": {
+        "HEIMDALL_ADAPTER__AI_EXTRACT__API_KEY": "ai_extract-made-up-key",
+        "HEIMDALL_ADAPTER__AI_EXTRACT__CHUNK_CHARS": "ai_extract-chunk_chars-override",
+        "HEIMDALL_ADAPTER__AI_EXTRACT__MAX_CHUNKS": "ai_extract-max_chunks-override",
+        "HEIMDALL_ADAPTER__AI_EXTRACT__PROMPT_VERSION": "ai_extract-prompt_version-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__API_KEY": "ai_suggest-made-up-key",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__MAX_CHARS": "ai_suggest-max_chars-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__MAX_ENTITIES": "ai_suggest-max_entities-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__MAX_NOTES": "ai_suggest-max_notes-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__MAX_STATEMENTS": "ai_suggest-max_statements-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__MAX_SUGGESTIONS": "ai_suggest-max_suggestions-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__NOTE_CHARS": "ai_suggest-note_chars-override",
+        "HEIMDALL_ADAPTER__AI_SUGGEST__PROMPT_VERSION": "ai_suggest-prompt_version-override",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__API_KEY": "ai_summary-made-up-key",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__MAX_CHARS": "ai_summary-max_chars-override",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__MAX_ENTITIES": "ai_summary-max_entities-override",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__MAX_NOTES": "ai_summary-max_notes-override",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__MAX_STATEMENTS": "ai_summary-max_statements-override",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__NOTE_CHARS": "ai_summary-note_chars-override",
+        "HEIMDALL_ADAPTER__AI_SUMMARY__PROMPT_VERSION": "ai_summary-prompt_version-override",
+        "HEIMDALL_ADAPTER__BROWSER_WARMUP__API_KEY": "browser_warmup-made-up-key",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__API_KEY": "capture_page-made-up-key",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__ARCHIVE_TIMEOUT_S": "capture_page-archive_timeout_s-override",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__ARCHIVE_TODAY_URL": "capture_page-archive_today_url-override",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__LOAD_TIMEOUT_S": "capture_page-load_timeout_s-override",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__MAX_SCROLLS": "capture_page-max_scrolls-override",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__SETTLE_S": "capture_page-settle_s-override",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__SPN_URL": "capture_page-spn_url-override",
+        "HEIMDALL_ADAPTER__CAPTURE_PAGE__WARC_MAX_MB": "capture_page-warc_max_mb-override",
+        "HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY": "demo_echo-made-up-key",
+        "HEIMDALL_ADAPTER__DEMO_ECHO__PREFIX": "demo_echo-prefix-override",
+        "HEIMDALL_ADAPTER__DEMO_GEOLOCATE__API_KEY": "demo_geolocate-made-up-key",
+        "HEIMDALL_ADAPTER__DEMO_GEOLOCATE__SCRIPT": "demo_geolocate-script-override",
+        "HEIMDALL_ADAPTER__GEO_NOMINATIM__API_KEY": "geo_nominatim-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_NOMINATIM__CACHE_TTL_S": "geo_nominatim-cache_ttl_s-override",
+        "HEIMDALL_ADAPTER__GEO_NOMINATIM__CLIENT_NAME": "geo_nominatim-client_name-override",
+        "HEIMDALL_ADAPTER__GEO_NOMINATIM__ENDPOINT": "geo_nominatim-endpoint-override",
+        "HEIMDALL_ADAPTER__GEO_NOMINATIM__MAX_BYTES": "geo_nominatim-max_bytes-override",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__API_KEY": "geo_overpass-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__ENDPOINT": "geo_overpass-endpoint-override",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__MAXSIZE_BYTES": "geo_overpass-maxsize_bytes-override",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__MAX_AREA_KM2": "geo_overpass-max_area_km2-override",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__MAX_BYTES": "geo_overpass-max_bytes-override",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__MAX_RESULTS": "geo_overpass-max_results-override",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__QUERY_TIMEOUT_S": "geo_overpass-query_timeout_s-override",
+        "HEIMDALL_ADAPTER__GEO_STREETVIEW__API_KEY": "geo_streetview-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_STREETVIEW__MAX_LOADS": "geo_streetview-max_loads-override",
+        "HEIMDALL_ADAPTER__GEO_STREETVIEW__MAX_STEPS": "geo_streetview-max_steps-override",
+        "HEIMDALL_ADAPTER__GEO_SUNCALC__API_KEY": "geo_suncalc-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_SUNCALC__LINE_KM": "geo_suncalc-line_km-override",
+        "HEIMDALL_ADAPTER__GEO_SUNCALC__MAX_DAYS": "geo_suncalc-max_days-override",
+        "HEIMDALL_ADAPTER__GEO_SUNCALC__MAX_WINDOWS": "geo_suncalc-max_windows-override",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__API_KEY": "geo_terrain-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__MAX_DISTANCE_KM": "geo_terrain-max_distance_km-override",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__MAX_TILES": "geo_terrain-max_tiles-override",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__MAX_VIEWPOINTS": "geo_terrain-max_viewpoints-override",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__MAX_ZOOM": "geo_terrain-max_zoom-override",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__MIN_ZOOM": "geo_terrain-min_zoom-override",
+        "HEIMDALL_ADAPTER__GEO_TERRAIN__SOURCE": "geo_terrain-source-override",
+        "HEIMDALL_ADAPTER__GEO_TILES__API_KEY": "geo_tiles-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_TILES__MAX_SPAN": "geo_tiles-max_span-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__API_KEY": "inv_username-made-up-key",
+        "HEIMDALL_ADAPTER__INV_USERNAME__MAIGRET_BIN": "inv_username-maigret_bin-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__MAX_CONNECTIONS": "inv_username-max_connections-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__MAX_ERROR_RATIO": "inv_username-max_error_ratio-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__MAX_IDENTIFIERS": "inv_username-max_identifiers-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__NSFW": "inv_username-nsfw-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__REQUEST_TIMEOUT_S": "inv_username-request_timeout_s-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__RETRIES": "inv_username-retries-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__SHERLOCK_BIN": "inv_username-sherlock_bin-override",
+        "HEIMDALL_ADAPTER__INV_USERNAME__TOP_SITES": "inv_username-top_sites-override",
+        "HEIMDALL_ADAPTER__MEDIA_CROP__API_KEY": "media_crop-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_CROP__MAX_PIXELS": "media_crop-max_pixels-override",
+        "HEIMDALL_ADAPTER__MEDIA_CROP__MIN_SIDE": "media_crop-min_side-override",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__API_KEY": "media_ingest-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__FORMAT": "media_ingest-format-override",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__MAX_FILESIZE_MB": "media_ingest-max_filesize_mb-override",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__MAX_IMAGE_MB": "media_ingest-max_image_mb-override",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__RETRIES": "media_ingest-retries-override",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__SOCKET_TIMEOUT_S": "media_ingest-socket_timeout_s-override",
+        "HEIMDALL_ADAPTER__MEDIA_INGEST__YTDLP_BIN": "media_ingest-ytdlp_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__API_KEY": "media_keyframes-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__FFMPEG_BIN": "media_keyframes-ffmpeg_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__FFPROBE_BIN": "media_keyframes-ffprobe_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__INTERVAL_S": "media_keyframes-interval_s-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__JPEG_QUALITY": "media_keyframes-jpeg_quality-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__MAX_DISTANCE": "media_keyframes-max_distance-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__MAX_FRAMES": "media_keyframes-max_frames-override",
+        "HEIMDALL_ADAPTER__MEDIA_KEYFRAMES__SCENE_THRESHOLD": "media_keyframes-scene_threshold-override",
+        "HEIMDALL_ADAPTER__MEDIA_METADATA__API_KEY": "media_metadata-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_METADATA__EXIFTOOL_BIN": "media_metadata-exiftool_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_METADATA__FFPROBE_BIN": "media_metadata-ffprobe_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__API_KEY": "media_ocr-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__LANGUAGES": "media_ocr-languages-override",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__MAX_SCALE": "media_ocr-max_scale-override",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__MIN_CONFIDENCE": "media_ocr-min_confidence-override",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__MIN_SIDE": "media_ocr-min_side-override",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__PSM": "media_ocr-psm-override",
+        "HEIMDALL_ADAPTER__MEDIA_OCR__TESSERACT_BIN": "media_ocr-tesseract_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_THUMBS__API_KEY": "media_thumbs-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_THUMBS__MAX_BYTES": "media_thumbs-max_bytes-override",
+        "HEIMDALL_ADAPTER__MEDIA_THUMBS__MAX_PIXELS": "media_thumbs-max_pixels-override",
+        "HEIMDALL_ADAPTER__MEDIA_THUMBS__MAX_REDIRECTS": "media_thumbs-max_redirects-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__API_KEY": "media_transcribe-made-up-key",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__BEAM_SIZE": "media_transcribe-beam_size-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__COMPUTE_TYPE": "media_transcribe-compute_type-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__FFMPEG_BIN": "media_transcribe-ffmpeg_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__FFPROBE_BIN": "media_transcribe-ffprobe_bin-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL": "media_transcribe-model-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODELS_DIR": "media_transcribe-models_dir-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__THREADS": "media_transcribe-threads-override",
+        "HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__VAD": "media_transcribe-vad-override",
+        "HEIMDALL_ADAPTER__NOT_AN_ADAPTER__X": "ignored",
+        "HEIMDALL_ADAPTER__REVIMG_GOOGLE_LENS__API_KEY": "revimg_google_lens-made-up-key",
+        "HEIMDALL_ADAPTER__REVIMG_GOOGLE_LENS__START_URL": "revimg_google_lens-start_url-override",
+        "HEIMDALL_ADAPTER__REVIMG_YANDEX__API_KEY": "revimg_yandex-made-up-key",
+        "HEIMDALL_ADAPTER__REVIMG_YANDEX__START_URL": "revimg_yandex-start_url-override",
+        "HEIMDALL_ADAPTER__TI_CRTSH__API_KEY": "ti_crtsh-made-up-key",
+        "HEIMDALL_ADAPTER__TI_CRTSH__BASE_URL": "ti_crtsh-base_url-override",
+        "HEIMDALL_ADAPTER__TI_CRTSH__CERT_TIMEOUT_S": "ti_crtsh-cert_timeout_s-override",
+        "HEIMDALL_ADAPTER__TI_CRTSH__DOWNLOAD_BUDGET_S": "ti_crtsh-download_budget_s-override",
+        "HEIMDALL_ADAPTER__TI_CRTSH__MAX_JSON_MB": "ti_crtsh-max_json_mb-override",
+        "HEIMDALL_ADAPTER__TI_CRTSH__QUERY_TIMEOUT_S": "ti_crtsh-query_timeout_s-override",
+        "HEIMDALL_ADAPTER__TI_DNS__API_KEY": "ti_dns-made-up-key",
+        "HEIMDALL_ADAPTER__TI_DNS__RESOLVER_URL": "ti_dns-resolver_url-override",
+        "HEIMDALL_ADAPTER__TI_RDAP__API_KEY": "ti_rdap-made-up-key",
+        "HEIMDALL_ADAPTER__TI_RDAP__BOOTSTRAP_TTL_S": "ti_rdap-bootstrap_ttl_s-override",
+        "HEIMDALL_ADAPTER__TI_RDAP__BOOTSTRAP_URL": "ti_rdap-bootstrap_url-override",
+        "HEIMDALL_ADAPTER__TI_RDAP__FOLLOW_REGISTRAR": "ti_rdap-follow_registrar-override",
+        "HEIMDALL_ADAPTER__TI_RDAP__MAX_BYTES": "ti_rdap-max_bytes-override",
+        "HEIMDALL_ADAPTER__WEB_SEARCH__API_KEY": "web_search-made-up-key",
+        "HEIMDALL_ADAPTER__WEB_SEARCH__READ_MAX_CHARS": "web_search-read_max_chars-override",
+        "HEIMDALL_ADAPTER__WEB_SEARCH__READ_TIMEOUT_S": "web_search-read_timeout_s-override",
+        "HEIMDALL_ADAPTER__WEB_SEARCH__SEARCH_URL": "web_search-search_url-override",
+        "HEIMDALL_LOG_LEVEL": "debug"
+      },
+      "label": "overridden"
+    }
+  ]
+}

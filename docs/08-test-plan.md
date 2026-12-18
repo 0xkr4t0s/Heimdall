@@ -158,7 +158,7 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 5. **A changed query or migration refreshes `.sqlx/`.** With a database of the test Postgres that the owner role owns and that has PostGIS installed: `export DATABASE_URL=postgres://heimdall:test-owner@127.0.0.1:55432/<database>`, `cargo sqlx migrate run`, `cargo sqlx prepare --workspace` (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`). Tests and the test kit use the unchecked `sqlx::query`, so `.sqlx/` holds library queries only.
 6. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
 
-**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check` and `evidence_fixtures.py --check`, so the store's and the evidence crate's fixtures can't drift from the Python reference.
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check`, `evidence_fixtures.py --check` and `adapters_fixtures.py --check`, so the store's, the evidence crate's and the catalogue's fixtures can't drift from the Python reference.
 
 ### Critical test cases, `heimdall-core` (card R0)
 
@@ -281,4 +281,12 @@ Parity fixtures come from `scripts/rust_parity/adapter_sdk_fixtures.py`, which i
 - Browser kit (from `test_browser.py`, on a scripted page): results ready and page captured; consent dismissed; UI-003 hand-off then resume, the hand-off limit, a challenge that clears after resume is not handed off again, time-out, CORE-005 cancellation; the lock flow (no lock, change without bump refused, bump accepted, comments and dates free) and the lock file's exact text.
 - OSM kit: 429 with `Retry-After`, 403, 418, 504 and 5xx map to typed errors; parameters and form bodies are sent; an answer past the size cap is `ParseError`; internal URLs and cancelled runs send nothing.
 - Registry: env overrides, missing requirements, a duplicate name refused; inputs validated through `DynAdapter`; event names round-trip; `FakeContext.emit_entity` merges by entity id.
+
+### Critical test cases, `heimdall-adapters` (card R27)
+
+Fixtures from `scripts/rust_parity/adapters_fixtures.py`, which runs `Registry.discover()` over an empty environment and over one that overrides every `[config]` key of every adapter (`backend.yml` reruns it with `--check`).
+
+- CORE-012: the catalogue builds a registry without duplicate names; each adapter is re-exported under its own `adapter.toml` name, lines in name order; the `catalogue!` list, over two stand-in adapter crates, re-exports, names and registers each, and two adapters with one name are refused with Python's message.
+- CORE-012: the 27 adapters `discover()` finds are exactly the 27 of cards A1–A27; every adapter in the catalogue is one of them, with the version, kind and `requires` Python reads.
+- CORE-012, NFR-012: the registry over the 27 reference manifests (each `adapter.toml` as the fixture holds it) and over the compiled-in adapters gives each adapter the config, `config_hash` and missing requirements `discover()` gives it, in both environments, iterated by name.
 
