@@ -66,11 +66,82 @@ The agent's knowledge of *how to read clues* comes from **geolocation skills**: 
 - **One round is one adapter run.** `ai_geolocate` (kind `ai`, queue `ai`) reads the investigation through the run context (`ctx.read_geoint`, the way M2.10 added `ctx.read_case`), calls the model through `ctx.llm` with images (AI-008), and writes its proposals through `ctx.geoint` (the way `ctx.emit_entity` writes the graph). Rounds get SSE progress, retries, timeouts, audit and cancellation from the job runner for free.
 - **Round 1 is triage.** The model sees the whole picture (or a contact sheet of keyframes) and returns scene tags (`urban`, `rural road`, `coast`, `interior`, `signage visible`, …), a first coarse guess, and which skills to load. Skill descriptions are always in the prompt; a skill's body and reference tables load only when triage or a later round picks it (progressive disclosure, as in Agent Skills).
 - **Later rounds** get the current state: accepted and proposed clues, operator feedback, the solver's current candidate space, tool results since the last round (as text summaries plus any images the tool returned), and the loaded skills. They return a structured reply (schema in `heimdall/geoint/schema.py`): new clues with constraints, revised candidates, tool calls with a reason each, and a `done` flag with why.
-- **The solver is code** (`heimdall/geoint/solver.py`). It intersects country sets and geometries from accepted constraints (and, with a lower weight, proposed ones), marks candidates outside as `eliminated` with the constraint that ruled them out, and ranks the rest by a documented score (supporting minus contradicting clue confidence, plus the model's own confidence; the learned prior has a slot at weight 0 while GEO-018 is deferred, and triage's own first guesses, entered as low-confidence candidates, stand in for it). The score breakdown is shown, as for fusion (MV-005).
+- **The solver is code** (`heimdall/geoint/solver.py`, §4.1). It intersects country sets and geometries from accepted constraints (and, with a lower weight, proposed ones), marks candidates outside as `eliminated` with the constraint that ruled them out, and ranks the rest by a documented score (supporting minus contradicting clue weight, plus the model's own confidence; the learned prior has a slot at weight 0 while GEO-018 is deferred, and triage's own first guesses, entered as low-confidence candidates, stand in for it). The score breakdown is shown, as for fusion (MV-005).
 - **Modes.** *Autopilot* (default; owner decision 2026-12-18: "run on its own to a shortlist then verify"): the next round starts when the round's tool jobs finish, until the budget runs out or the agent says it has a shortlist or nothing left to try. The investigation then waits with a ranked shortlist, and the operator's work is verifying: confirming or rejecting candidates, and correcting clues. Until the operator allows outside tools for the investigation (§6), the agent works with local tools only. *Step*: after each round the investigation waits for the operator, for close steering. The operator can switch modes, pause and resume at any time, and feedback sent during autopilot reaches the next round.
 - **Open-web leads** (GEO-023, MG.7c). Once outside tools are allowed, the agent runs reverse image search on the subject or its crops and `web_search` on readable text. Place names on fused result pages and in web results are geocoded through `geo_nominatim` and added as candidates marked as leads, with the page as evidence. Studies of strong geolocation systems find that these open-web leads, not image matching, carry most of the accuracy gain, so they are a must in MG and visual matching (GEO-020) is a should built after the agent works.
 - **Challenge pass** (GEO-024, MG.7c). Before the shortlist is shown, one extra model call (`geolocate_challenge.v1`) gets the top candidate and the accepted clues and must list what contradicts it. Its reply is a trail step, adjusts the score (and can demote the candidate), and is kept for the verification bundle. It uses the case's provider and counts against the budget; a second hosted provider is not used for now. Leads and the challenge pass each have an off switch so the eval can measure them.
 - **Budget** (per investigation, defaults in `HEIMDALL_GEOINT__*`): max rounds (8), max tool calls (30), max model input tokens (e.g. 400k on the hosted model). The budget used shows in the header. Spend caps per case and per day across all AI work (AI-011, MG.13) sit above it, so a long autopilot run cannot overspend.
+
+### 4.1 The solver (GEO-012, MG.6)
+
+`solver.solve(clues, candidates, facts=…)` is a pure function: no database, no network, no clock. The same input gives the same output, byte for byte. `geoint/service.py` runs it (`resolve`) inside the transaction of every change that can alter the outcome: clues added, a clue accepted, rejected or corrected, candidates added, a candidate rejected, and a `tool_result` step that carries solver input. It writes each candidate's `rank`, `score`, `score_parts`, `eliminated_by` and `status`, and adds a `solver` step when the outcome differs from the last one.
+
+**How a constraint counts.**
+
+| Role | When | Effect |
+|------|------|--------|
+| `enforced` | The clue is accepted, or proposed with confidence ≥ 0.7 | Shapes the candidate space and eliminates candidates |
+| `soft` | The clue is proposed with confidence < 0.7 | Never eliminates; a candidate that breaks it loses the clue's weight from its score |
+| `set_aside` | A proposed constraint that conflicts with what stands before it | None, and the conflict is reported |
+| `unresolved` | `near_feature` with no finished feature search; `sun` with no time window | None until the tool output or a `time_range` arrives |
+| `invalid` | The stored constraint does not parse | None |
+
+Constraints of rejected clues are ignored. A clue's weight is 1 when accepted and 0.5 × its confidence when proposed, so a proposed clue always weighs less than an accepted one.
+
+**Order and conflicts.** Enforced constraints are applied accepted first, then by confidence (highest first), then by clue id and position. One that would leave nowhere is a conflict, reported as a pair `{a, b, what, pairwise}`: `b` is the constraint that could not be applied and `a` the one it clashes with (the first earlier constraint it excludes on its own, `pairwise: true`; otherwise the one at which the combination ran out, `pairwise: false`). A proposed `b` is set aside and the space stays as it was. An accepted `b` empties the space (`space.empty`), which the operator resolves by rejecting or correcting one of the two clues. `time_range` constraints conflict the same way (`what: "time"`).
+
+**What each kind means for a candidate.** A candidate's footprint is its point with `radius_m` (a geodesic circle) or its area. A constraint eliminates only a candidate that breaks it for certain, so the tests lean towards keeping:
+
+| Kind | A candidate breaks it when |
+|------|----------------------------|
+| `country_in` | No country in the set lies within 5 km of the footprint |
+| `country_not_in` | Every country within 5 km of the footprint is in the set (open sea breaks nothing) |
+| `driving_side` | As `country_in` (left) or `country_not_in` (right) over the left-driving list |
+| `within` | The footprint does not touch the geometry |
+| `not_within` | The footprint lies wholly inside the geometry |
+| `lat_band` | The footprint lies wholly outside the band |
+| `biome` | None of the biomes lies within 25 km of the footprint |
+| `near_feature` | The footprint lies wholly inside the searched area and no hit is within the constraint's distance of it. A search that reached its result cap rules nothing out |
+| `sun` | At no moment of the time window does the sun stand at the azimuth (± tolerance, and at the elevation when one is given, otherwise above the horizon) as seen from the candidate |
+| `time_range` | Never: it narrows the window of `sun` constraints, and is reported as `time` |
+| `viewpoint` | The footprint is more than 1 km from the viewpoint's point. Heading and field of view are for the tools that test a view (`geo_terrain`, `geo_match`) |
+
+A `sun` constraint's window is its own `time_from`/`time_to` cut to the enforced `time_range`s. Sun positions come from `heimdall/core/solar.py` (local arithmetic, good to about 0.05°, no refraction), sampled every 5 minutes (15 over more than two days, a year at most). The tolerances and weights are `solver.Options`; the defaults are the values above.
+
+**Countries and biomes.** `geoint/data/` holds the layers (source and build in [11](11-data-sources.md#geolocation-solver-layers-bundled)). A country unit is a polygon with one or more ISO codes, and units may overlap: a place counts for every code of every unit it lies in, so a territory filed under another country answers to both codes (French Guiana is `GF` and `FR`) and so does an area where more than one country's signs or plates are plausible. Each layer comes at two levels. Candidates are tested against the full one, one constraint at a time. The space is drawn from a generalised one, and an empty result is checked against the full one before it is called a conflict. Longitudes are −180…180; shapes that cross the antimeridian are split there, and a circle that holds a pole becomes a cap. The solver refuses to run on layer files whose hashes differ from `layers.json`.
+
+**Elimination.** A candidate is eliminated by the first enforced constraint, in the order above, that it breaks. `eliminated_by` is `<clue id>#<position>:<kind>`, for example `01JF…#0:country_in`: one constraint of one clue. When that clue is rejected or corrected, the next pass brings the candidate back. Candidates the operator confirmed or rejected are the operator's: the solver never eliminates or restores them, they keep the score they had, and they leave the ranking.
+
+**Score.** `score` is the sum of `score_parts`:
+
+| Part | Value |
+|------|-------|
+| `support` | + the weights of the clues in the candidate's `supports` |
+| `contradict` | − the weights of the clues in its `contradicts` |
+| `soft_constraints` | − the weights of the clues that have a soft constraint the candidate breaks (once per clue, and not again when the clue is already in `contradicts`) |
+| `confidence` | + the proposer's own confidence |
+| `prior` | + 0 × the learned prior's value: the slot GEO-018 fills |
+
+Candidates still in play are ranked by score, then confidence, then id, so a tie always falls the same way.
+
+**The candidate space** is what is left of the world after the enforced country, area, latitude, biome, feature and viewpoint constraints (`sun` and `time_range` test candidates only). `GET /api/geoint/investigations/{id}/space` returns it as a GeoJSON MultiPolygon, generalised to at most 20,000 vertices, with the pass summary. The summary alone is the payload of the `solver` step and `solver` in the investigation state:
+
+```
+{digest, text, constraints: [{ref, clue_id, index, kind, role, weight, note}], conflicts: [{a, b, what, pairwise}],
+ space: {constrained, empty, bbox, area_km2, country_count, countries}, time: {earliest, latest, empty} | null,
+ candidates, ranked: [{id, rank, score}], eliminated: [{id, by, clue_id, kind}], newly_eliminated, restored}
+```
+
+`ref` is `<clue id>#<position>`. `bbox` is west, south, east, north and takes the short way round, so west > east means it crosses the antimeridian. `countries` lists the ISO codes the space still touches when there are at most 100 (`country_count` always says how many). `text` is the trail's line, for example `eliminated 9 of 12 candidates: 3 by near_feature from clue 01JF…; 1 by country_in from clue 01JG…; 1 conflict between constraints`.
+
+**Input from tools.** A tool hands the solver facts by putting a `solver` object in its `tool_result` step's payload (`types.SolverFacts`), which the service validates and then re-solves on:
+
+```
+{"solver": {"near_feature": [{"value": <the near_feature value searched>, "searched": <GeoJSON Polygon or MultiPolygon>,
+                              "points": [[lon, lat], …], "truncated": false}]}}
+```
+
+Hits belong to every `near_feature` constraint with the same value, and several searches for one value add up (their areas and their hits). Nothing is known outside `searched`.
 
 ## 5. Skills
 
@@ -137,7 +208,7 @@ What a clue may imply. The solver understands exactly these:
 | `time_range` | earliest / latest datetime | a banner for a dated event, a building under construction, imagery history; narrows `sun` and imagery searches |
 | `viewpoint` | point + heading ± tolerance, optional field of view | a skyline or terrain match, a camera heading derived from the sun |
 
-Country sets and biomes resolve to geometries from bundled open datasets (Natural Earth admin-0, an ecoregions layer), so the solver runs offline.
+Country sets and biomes resolve to geometries from bundled open datasets (Natural Earth admin-0, RESOLVE Ecoregions 2017), so the solver runs offline. `biome` codes are the 14 biome numbers of that layer. What each kind means for a candidate is in §4.1.
 
 ## 6. Tools the agent can call
 
@@ -189,6 +260,7 @@ Why tables and not graph statements: clues and candidates are workflow state wit
 
 - **On confirm** the API (as the operator, origin `operator`) writes an `HdGeolocation` entity (`subject` → the media entity, `latitude`, `longitude`, `accuracyM`, `method` = "agent-assisted", or "manual" when no AI clue or candidate was involved, `investigation`, `confirmedAt`) citing the verification bundle (the subject itself until MG.8b builds bundles). The media entity is the case's entity whose `contentHash` is the subject's SHA-256, created as the operator's `Image`/`Video` when there is none. The coordinates live on the `HdGeolocation`, linked from the media entity (`geolocations`); FtM's media schemata have no coordinates of their own. A point candidate gives its point and radius; an area gives its centroid and the distance to its farthest point. Its strong identifier is (subject, investigation). It shows on the case Map tab (GEO-003) and in the graph.
 - **Implementation (MG.2):** `heimdall/geoint/` holds the models, the vocabulary (`types.py`: clue types, constraint kinds and their value shapes, GeoJSON checks) and the service. The API routes are in 07 §2. `ai` adapters read an investigation with `ctx.read_geoint(id)` and write with `ctx.geoint` (`add_clues`, `add_candidates`, `score_candidates`, `add_step`, `update`), each call streaming a `geoint` run event (04 §3).
+- **Implementation (MG.6):** `heimdall/geoint/solver.py` and `geoint/data/` (§4.1), with `service.resolve` called from the writes above. The solver's pass replaces what `ctx.geoint.score_candidates` wrote, so the agent proposes candidates with `supports`, `contradicts` and its own confidence and leaves scoring to the solver.
 
 ## 8. Map
 

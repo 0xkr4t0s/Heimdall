@@ -3122,6 +3122,16 @@
           "investigation": {
             "$ref": "#/components/schemas/InvestigationView"
           },
+          "solver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolverSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "steps": {
             "items": {
               "$ref": "#/components/schemas/StepView"
@@ -5443,6 +5453,356 @@
           "match"
         ],
         "title": "SnippetPart",
+        "type": "object"
+      },
+      "SolverConflict": {
+        "description": "Two constraints that leave nowhere (or no time) when combined.",
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "pairwise": {
+            "title": "Pairwise",
+            "type": "boolean"
+          },
+          "what": {
+            "enum": [
+              "space",
+              "time"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "what",
+          "pairwise"
+        ],
+        "title": "SolverConflict",
+        "type": "object"
+      },
+      "SolverConstraint": {
+        "description": "How the solver used one constraint of one clue.",
+        "properties": {
+          "clue_id": {
+            "title": "Clue Id",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "enforced",
+              "soft",
+              "set_aside",
+              "unresolved",
+              "invalid"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ref",
+          "clue_id",
+          "index",
+          "kind",
+          "role",
+          "weight"
+        ],
+        "title": "SolverConstraint",
+        "type": "object"
+      },
+      "SolverElimination": {
+        "properties": {
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "clue_id": {
+            "title": "Clue Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "by",
+          "clue_id",
+          "kind"
+        ],
+        "title": "SolverElimination",
+        "type": "object"
+      },
+      "SolverRanked": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "score"
+        ],
+        "title": "SolverRanked",
+        "type": "object"
+      },
+      "SolverSpace": {
+        "properties": {
+          "area_km2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Km2"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "constrained": {
+            "title": "Constrained",
+            "type": "boolean"
+          },
+          "countries": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countries"
+          },
+          "country_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Count"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "constrained",
+          "empty"
+        ],
+        "title": "SolverSpace",
+        "type": "object"
+      },
+      "SolverSummary": {
+        "description": "One solver pass (13 \u00a74.1): the payload of a `solver` step and `GeointState.solver`.",
+        "properties": {
+          "candidates": {
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/SolverConflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/SolverConstraint"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "eliminated": {
+            "items": {
+              "$ref": "#/components/schemas/SolverElimination"
+            },
+            "title": "Eliminated",
+            "type": "array"
+          },
+          "newly_eliminated": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Newly Eliminated",
+            "type": "array"
+          },
+          "ranked": {
+            "items": {
+              "$ref": "#/components/schemas/SolverRanked"
+            },
+            "title": "Ranked",
+            "type": "array"
+          },
+          "restored": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Restored",
+            "type": "array"
+          },
+          "space": {
+            "$ref": "#/components/schemas/SolverSpace"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolverTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "digest",
+          "text",
+          "constraints",
+          "conflicts",
+          "space",
+          "candidates",
+          "ranked",
+          "eliminated"
+        ],
+        "title": "SolverSummary",
+        "type": "object"
+      },
+      "SolverTime": {
+        "properties": {
+          "earliest": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest"
+          },
+          "empty": {
+            "default": false,
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          }
+        },
+        "title": "SolverTime",
+        "type": "object"
+      },
+      "SpaceOut": {
+        "properties": {
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The candidate space as a GeoJSON MultiPolygon (no polygons when nothing is left); null while no constraint narrows it",
+            "title": "Geometry"
+          },
+          "solver": {
+            "$ref": "#/components/schemas/SolverSummary"
+          }
+        },
+        "required": [
+          "solver",
+          "geometry"
+        ],
+        "title": "SpaceOut",
         "type": "object"
       },
       "SpendLimits": {
@@ -9390,6 +9750,49 @@
           }
         },
         "summary": "Add Feedback",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/space": {
+      "get": {
+        "description": "The solver's current pass with the candidate space drawn (13 \u00a74.1, GEO-012): what is left of\nthe world once every enforced constraint is applied, generalised for the map.",
+        "operationId": "get_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Space",
         "tags": [
           "geoint"
         ]
