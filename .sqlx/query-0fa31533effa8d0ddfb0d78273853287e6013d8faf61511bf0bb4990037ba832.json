@@ -1,0 +1,216 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha256, case_id, size, mime, original_name, captured_at, source_url, origin, adapter, adapter_version, run_id, derived_from_sha256, transform, phash::text AS phash_bits, archive_urls, deleted_at, tombstone_reason FROM evidence.item WHERE sha256 = $1 AND deleted_at IS NULL AND ($2::varchar IS NULL OR case_id = $2) LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "size",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "size"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "mime",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "mime"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "original_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "captured_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "captured_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "origin",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "adapter_version",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "adapter_version"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "derived_from_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "derived_from_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "transform",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "transform"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "phash_bits",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "archive_urls",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "archive_urls"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "tombstone_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "tombstone_reason"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "0fa31533effa8d0ddfb0d78273853287e6013d8faf61511bf0bb4990037ba832"
+}

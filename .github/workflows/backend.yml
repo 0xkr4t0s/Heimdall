@@ -12,6 +12,9 @@ on:
       - "scripts/rust_parity/store_fixtures.py"
       - "crates/heimdall-store/tests/describe_schema.sql"
       - "crates/heimdall-store/tests/fixtures/**"
+      - "scripts/rust_parity/evidence_fixtures.py"
+      - "crates/heimdall-evidence/data/html5_entities.json"
+      - "crates/heimdall-evidence/tests/fixtures/**"
       # The Rust graph's parity fixtures are written by the Python graph code (card R9).
       - "scripts/rust_parity/graph_fixtures.py"
       - "crates/heimdall-graph/tests/fixtures/**"
@@ -77,6 +80,10 @@ jobs:
       # to what Alembic builds and the Python audit log writes, in a scratch database (ADR-0045).
       - name: Rust store fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/store_fixtures.py --check
+      # The same for the Rust evidence crate. Its text fixtures depend on the Python patch release
+      # and are checked only on the backend image's 3.12.15; the rest is checked on any.
+      - name: Rust evidence fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/evidence_fixtures.py --check
       - name: Rust graph fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/graph_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
