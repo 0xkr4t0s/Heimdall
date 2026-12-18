@@ -1,0 +1,86 @@
+{
+ "summaries": [
+  {
+   "operation_id": "list_jobs",
+   "summary": "List Jobs"
+  },
+  {
+   "operation_id": "job_events",
+   "summary": "Job Events"
+  },
+  {
+   "operation_id": "get_ai_status",
+   "summary": "Get Ai Status"
+  },
+  {
+   "operation_id": "geo_2d_view",
+   "summary": "Geo 2D View"
+  },
+  {
+   "operation_id": "put_anthropic_key",
+   "summary": "Put Anthropic Key"
+  },
+  {
+   "operation_id": "map_fonts_pbf",
+   "summary": "Map Fonts Pbf"
+  },
+  {
+   "operation_id": "x",
+   "summary": "X"
+  },
+  {
+   "operation_id": "already_Title_CASE",
+   "summary": "Already Title Case"
+  },
+  {
+   "operation_id": "a__b",
+   "summary": "A  B"
+  },
+  {
+   "operation_id": "_private",
+   "summary": " Private"
+  },
+  {
+   "operation_id": "über_straße",
+   "summary": "Über Straße"
+  },
+  {
+   "operation_id": "ﬁle_name",
+   "summary": "File Name"
+  }
+ ],
+ "titles": [
+  {
+   "name": "case_id",
+   "title": "Case Id"
+  },
+  {
+   "name": "Last-Event-ID",
+   "title": "Last-Event-Id"
+  },
+  {
+   "name": "limit",
+   "title": "Limit"
+  },
+  {
+   "name": "subject_sha256",
+   "title": "Subject Sha256"
+  },
+  {
+   "name": "max_distance",
+   "title": "Max Distance"
+  },
+  {
+   "name": "z",
+   "title": "Z"
+  },
+  {
+   "name": "x-csrf-token",
+   "title": "X-Csrf-Token"
+  },
+  {
+   "name": "ID",
+   "title": "Id"
+  }
+ ]
+}

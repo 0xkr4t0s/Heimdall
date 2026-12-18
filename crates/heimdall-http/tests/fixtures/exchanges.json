@@ -1,0 +1,1443 @@
+[
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/400"
+  },
+  "status": 400,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/bad-request\",\"title\":\"Bad request\",\"status\":400,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/401"
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/403"
+  },
+  "status": 403,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/404"
+  },
+  "status": 404,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/409"
+  },
+  "status": 409,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/413"
+  },
+  "status": 413,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/too-large\",\"title\":\"Too large\",\"status\":413,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/418"
+  },
+  "status": 418,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":418,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/422"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/429"
+  },
+  "status": 429,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/too-many-requests\",\"title\":\"Too many requests\",\"status\":429,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/500"
+  },
+  "status": 500,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/server-error\",\"title\":\"Server error\",\"status\":500,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/503"
+  },
+  "status": 503,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/unavailable\",\"title\":\"Unavailable\",\"status\":503,\"detail\":\"déjà vu — “quoted” ✓\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/problem/409?errors=true"
+  },
+  "status": 409,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"déjà vu — “quoted” ✓\",\"errors\":[{\"loc\":[\"egress_route\"],\"msg\":\"not configured\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/open"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"ok\":true}"
+ },
+ {
+  "request": {
+   "method": "HEAD",
+   "path": "/api/open"
+  },
+  "status": 405,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": ""
+ },
+ {
+  "request": {
+   "method": "DELETE",
+   "path": "/api/open"
+  },
+  "status": 404,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"no API route /api/open\"}"
+ },
+ {
+  "request": {
+   "method": "OPTIONS",
+   "path": "/api/open"
+  },
+  "status": 405,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":405,\"detail\":\"Method Not Allowed\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/nothing/here"
+  },
+  "status": 404,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"no API route /api/nothing/here\"}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/nothing/h%C3%A9re%20x"
+  },
+  "status": 404,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"no API route /api/nothing/hére x\"}"
+ },
+ {
+  "request": {
+   "method": "HEAD",
+   "path": "/api/nothing"
+  },
+  "status": 405,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": ""
+ },
+ {
+  "request": {
+   "method": "OPTIONS",
+   "path": "/api/nothing"
+  },
+  "status": 405,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":405,\"detail\":\"Method Not Allowed\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/"
+  },
+  "status": 404,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"no API route /api/\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/elsewhere"
+  },
+  "status": 404,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"Not Found\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private"
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"sign in to continue\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session="
+   }
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"sign in to continue\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "other=1"
+   }
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"sign in to continue\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-stale"
+   }
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"your session has ended; sign in again\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"ok\":true}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "a=1; heimdall_session=\"tok-good-0123456789\"; b"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"ok\":true}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=x; heimdall_session=tok-good-0123456789"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"ok\":true}"
+ },
+ {
+  "request": {
+   "method": "HEAD",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789"
+   }
+  },
+  "status": 405,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": ""
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/private"
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"sign in to continue\"}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789"
+   }
+  },
+  "status": 403,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"missing or wrong X-CSRF-Token header\"}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789",
+    "x-csrf-token": "wrong"
+   }
+  },
+  "status": 403,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"missing or wrong X-CSRF-Token header\"}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789",
+    "x-csrf-token": "csrf-abcdef012345678"
+   }
+  },
+  "status": 403,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"missing or wrong X-CSRF-Token header\"}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789",
+    "x-csrf-token": "csrf-abcdef0123456789"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"username\":\"operator\"}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-stale",
+    "x-csrf-token": "csrf-abcdef0123456789"
+   }
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"your session has ended; sign in again\"}"
+ },
+ {
+  "request": {
+   "method": "DELETE",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789",
+    "x-csrf-token": "csrf-abcdef0123456789"
+   }
+  },
+  "status": 204,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": ""
+ },
+ {
+  "request": {
+   "method": "DELETE",
+   "path": "/api/private",
+   "headers": {
+    "cookie": "heimdall_session=tok-good-0123456789"
+   }
+  },
+  "status": 403,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"missing or wrong X-CSRF-Token header\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":50,\"cursor\":null}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=7&cursor=abc"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":7,\"cursor\":\"abc\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=0"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=201"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 200\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=%2010%20"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":10,\"cursor\":null}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=1_0"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":10,\"cursor\":null}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=10.0"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":10,\"cursor\":null}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=10.5"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=ten"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=99999999999999999999999"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 200\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=-99999999999999999999999"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit=3&limit=4"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":4,\"cursor\":null}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?limit="
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?cursor="
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":50,\"cursor\":\"\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/page?cursor=a+b%2Bc"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"limit\":50,\"cursor\":\"a b+c\"}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search?q=volna"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"q\":\"volna\",\"kind\":null,\"exact\":false,\"limit\":20}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"q\"],\"msg\":\"Field required\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search?q="
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"q\"],\"msg\":\"String should have at least 1 character\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search?q=elevenchars"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"q\"],\"msg\":\"String should have at most 10 characters\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search?q=x&kind=note&kind=entity&exact=yes"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"q\":\"x\",\"kind\":[\"note\",\"entity\"],\"exact\":true,\"limit\":20}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search?q=x&kind=note&kind=person&exact=maybe&limit=0"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"kind\",1],\"msg\":\"Input should be 'entity', 'note' or 'evidence'\"},{\"loc\":[\"query\",\"exact\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\"},{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/search?kind=nope&limit=x"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"q\"],\"msg\":\"Field required\"},{\"loc\":[\"query\",\"kind\",0],\"msg\":\"Input should be 'entity', 'note' or 'evidence'\"},{\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/tiles/3/4/5"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"z\":3,\"x\":4,\"y\":5}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/tiles/3/x/5.5"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"path\",\"x\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"},{\"loc\":[\"path\",\"y\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"Harbour\", \"count\": 2}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 201,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"title\":\"Harbour\",\"count\":2}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"Harbour\"}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 201,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"title\":\"Harbour\",\"count\":0}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"\"}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\",\"title\"],\"msg\":\"String should have at least 1 character\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"xxxxxxxxxxxxxxxxxxxxx\"}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\",\"title\"],\"msg\":\"String should have at most 20 characters\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\",\"title\"],\"msg\":\"Field required\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Field required\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": ""
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Field required\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"x\"}",
+   "headers": {
+    "content-type": "text/plain"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"x\"}"
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"x\"}",
+   "headers": {
+    "content-type": "application/vnd.x+json; charset=utf-8"
+   }
+  },
+  "status": 201,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"title\":\"x\",\"count\":0}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": ",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\",10],\"msg\":\"JSON decode error\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"x\",}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\",14],\"msg\":\"JSON decode error\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "[1, 2]",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "\"x\"",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "null",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\"],\"msg\":\"Field required\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": 5}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"body\",\"title\"],\"msg\":\"Input should be a valid string\"}]}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"x\", \"count\": \"7\"}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 201,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"title\":\"x\",\"count\":7}"
+ },
+ {
+  "request": {
+   "method": "POST",
+   "path": "/api/items",
+   "body": "{\"title\": \"x\", \"extra\": 1}",
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  "status": 201,
+  "headers": {
+   "content-type": "application/json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"title\":\"x\",\"count\":0}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream; charset=utf-8",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY",
+   "cache-control": "no-store",
+   "x-accel-buffering": "no"
+  },
+  "body": "id: 1\nevent: run_event\ndata: {\"id\":1,\"text\":\"\\u00e9\"}\n\n: keep-alive\n\n"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events",
+   "headers": {
+    "last-event-id": "41"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream; charset=utf-8",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY",
+   "cache-control": "no-store",
+   "x-accel-buffering": "no"
+  },
+  "body": "id: 42\nevent: run_event\ndata: {\"id\":42,\"text\":\"\\u00e9\"}\n\n: keep-alive\n\n"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events?after=7",
+   "headers": {
+    "last-event-id": "41"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream; charset=utf-8",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY",
+   "cache-control": "no-store",
+   "x-accel-buffering": "no"
+  },
+  "body": "id: 8\nevent: run_event\ndata: {\"id\":8,\"text\":\"\\u00e9\"}\n\n: keep-alive\n\n"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events",
+   "headers": {
+    "last-event-id": "x"
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"header\",\"Last-Event-ID\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events?after=",
+   "headers": {
+    "last-event-id": " 5 "
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"after\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events?after=x&after=2"
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream; charset=utf-8",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY",
+   "cache-control": "no-store",
+   "x-accel-buffering": "no"
+  },
+  "body": "id: 3\nevent: run_event\ndata: {\"id\":3,\"text\":\"\\u00e9\"}\n\n: keep-alive\n\n"
+ },
+ {
+  "request": {
+   "method": "GET",
+   "path": "/api/events?after=2&after=x",
+   "headers": {
+    "last-event-id": ""
+   }
+  },
+  "status": 422,
+  "headers": {
+   "content-type": "application/problem+json",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "x-frame-options": "DENY"
+  },
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"request does not match the schema\",\"errors\":[{\"loc\":[\"query\",\"after\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"},{\"loc\":[\"header\",\"Last-Event-ID\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}"
+ }
+]
