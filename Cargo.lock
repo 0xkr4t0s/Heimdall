@@ -1181,6 +1181,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-cases"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "heimdall-contract",
+ "heimdall-core",
+ "heimdall-http",
+ "heimdall-store",
+ "regex",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "url",
+]
+
+[[package]]
 name = "heimdall-contract"
 version = "0.1.0"
 dependencies = [
