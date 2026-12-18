@@ -70,8 +70,8 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-009 | S | M1 | Each result group shall offer "capture page" (EVD-003) and "add to graph" actions. | done (M1.11/M1.9: "Capture page" on each fused group and each engine's result, shown once `capture_page` (M1.10) is installed; M2.13: "Add to graph" on each fused group, "In graph" once its pages are entities) |
 | MV-010 | S | M6 | Fact-check lookup: the system shall search claim text and image context against the Google Fact Check Tools API (claim search) and show matching published fact checks. | planned |
 | MV-011 | S | M6 | Forensic checks for images: Error Level Analysis, noise analysis, clone detection, JPEG quantisation and ghost analysis, shown as overlay images. The result is advisory only. | planned |
-| MV-012 | S | M6 | Chronolocation helper: given a location (lat/lon), a date range, and a measured shadow direction or object-to-shadow ratio, the system shall compute candidate times from the sun's position (e.g. a SunCalc-equivalent algorithm) and plot the sun's azimuth on a map. | planned |
-| MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | planned |
+| MV-012 | S | M6 | Chronolocation helper: given a location (lat/lon), a date range, and a measured shadow direction or object-to-shadow ratio, the system shall compute candidate times from the sun's position (e.g. a SunCalc-equivalent algorithm) and plot the sun's azimuth on a map. | dropped (moved to GEO-016, milestone MG, 2026-12-18) |
+| MV-013 | S | M6 | Geolocation helper: the system shall turn operator-described features (e.g. "church + river + railway within 500 m") into OpenStreetMap Overpass queries over a chosen area, and show candidate locations on the map with Street View / Mapillary links. | dropped (moved to GEO-015, milestone MG, 2026-12-18) |
 | MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | done |
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
 | MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | done (extraction in M1.3; searchable since M2.9) |
@@ -115,6 +115,18 @@ Details are in [03-data-model.md](03-data-model.md).
 | GEO-007 | S | M6 | AOI alerts: alert when a watched aircraft or vessel enters or leaves an AOI, when AIS goes dark for longer than a threshold, or when an untracked aircraft loiters in an AOI. | planned |
 | GEO-008 | S | M5 | Historical flight lookups through OpenSky (registered account; 30-day track window) when the system's own collected data has no coverage. | planned |
 | GEO-009 | C | M6+ | Commercial high-resolution imagery ordering (e.g. SkyFi), as a manual, operator-confirmed action only. | planned |
+| GEO-010 | M | MG | **Geolocation investigation.** For an image, keyframe or video in a case, the operator shall be able to open a geolocation investigation that keeps clues (marked on the picture), candidate locations (on a map), and a trail of every step, tool call and decision ([13](13-geolocation.md), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)). | planned |
+| GEO-011 | M | MG | **Agent in the loop.** A vision-capable model shall propose clues (type, value, image region, skill, confidence), the constraints they imply, candidate locations and tool calls, in rounds. Step mode waits for the operator after each round; autopilot continues within a per-investigation budget (rounds, tool calls, tokens). The operator can accept, reject or add clues and send feedback to the next round at any time. | planned |
+| GEO-012 | M | MG | **Candidates and confirmation.** Constraints shall be combined by deterministic code that eliminates candidates (recording which constraint did) and ranks the rest with a shown score breakdown. The operator confirms or rejects candidates; a confirmed location enters the graph as an `HdGeolocation` with a hashed verification bundle (subject crop, reference image, side-by-side, trail). | planned |
+| GEO-013 | M | MG | **Geolocation skills.** How to read each family of clues shall live in versioned skill packages (Agent Skills `SKILL.md` layout plus `skill.toml` and reference tables), selected by triage and loaded on demand; every clue records the skill and version it came from; skills are linted. | planned |
+| GEO-014 | M | MG | Agent tool calls shall be jobs of adapters through the egress route. Tools that send case media to a third party need the operator's approval per call; the auto-run set is configurable. | planned |
+| GEO-015 | S | MG | OSM feature search: operator-described or agent-proposed features (e.g. "church + river + railway within 500 m") become Overpass queries over the candidate space, with hits on the map; place names are geocoded (Nominatim). Replaces MV-013. | planned |
+| GEO-016 | S | MG | Sun position: from a location and time window, or a measured shadow bearing, compute sun azimuth and elevation and candidate times or places; drawn on the map; usable by the agent. Replaces MV-012. | planned |
+| GEO-017 | S | MG | Street-level imagery near a candidate (Mapillary, key-gated) for side-by-side comparison, captured as evidence. | planned |
+| GEO-018 | S | MG | A local learned location prior (GeoCLIP-family model) shown as a heatmap and used by the solver with a low weight. | planned |
+| GEO-019 | S | MG | Video geolocation: one investigation over a video's keyframes, with clues per frame and audio clues from the transcript. | planned |
+| GEO-020 | C | MG | Visual matching of the subject against street-level or satellite references with a local feature matcher, as a supporting clue. | planned |
+| GEO-021 | S | MG | Geolocation eval: images with known locations; share within 1/25/200/750/2,500 km and country accuracy, as a gate for prompt, skill and model changes. | planned |
 
 ## AI — LLM assistance
 
@@ -127,6 +139,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | done (transcription with timestamps in M2.8, `media_transcribe`; searchable since M2.9) |
 | AI-006 | M | M2 | LLM provider abstraction: the default is the Anthropic Claude API, with an option for a local model (Ollama), selectable per case for sensitive material ([ADR-0010](adr/0010-llm-provider-abstraction.md)). | done |
 | AI-007 | S | M2 | AI evaluation set: a fixed set of documents with expected entities, used to measure extraction precision and recall when prompts or models change (see [08-test-plan.md](08-test-plan.md)). | done (corpus, scoring and gate in M2.11, `heimdall ai-eval`; the first baseline is stored by the first run against the real model) |
+| AI-008 | M | MG | Vision input: the LLM provider layer shall accept images (Claude image blocks; a configured Ollama vision model under `local_only`), re-encoded from pixels so no metadata is sent, under the case's LLM policy. | done (MG.1: `heimdall.ai.images`, image parts on `RenderedPrompt`, Claude image blocks, `HEIMDALL_AI__OLLAMA_VISION_MODEL`, `ctx.llm.structured(prompt, schema, images)`) |
 
 ## UI — User interface
 
@@ -137,6 +150,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | done |
 | UI-004 | S | M2 | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
 | UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | done |
+| UI-006 | M | MG | Geolocate workspace: media pane with clue boxes, map pane with candidates and the candidate space, trail pane with rounds, tool-call approvals and feedback; mode switch and budget ([13 §11](13-geolocation.md#11-ui-the-geolocate-workspace-ui-006)). | planned |
 
 ## NFR — Non-functional
 

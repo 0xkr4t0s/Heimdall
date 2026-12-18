@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04  # tesseract 5.3, as in the backend image; 26.04 ships 5.5
+    runs-on: ubuntu-24.04  # pinned: tesseract 5.3 like the image; 26.04 ships 5.5, which misses the Arabic line in the MV-016 test
     defaults:
       run:
         working-directory: backend

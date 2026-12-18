@@ -28,6 +28,11 @@ class LlmProvider(Protocol):
         anything a task sends (the hosted model)."""
         ...
 
+    @property
+    def vision(self) -> bool:
+        """True when the provider takes images in prompts (AI-008)."""
+        ...
+
     async def complete(self, prompt: RenderedPrompt, *, max_tokens: int | None = None) -> Completion: ...
 
     async def structured[T: BaseModel](

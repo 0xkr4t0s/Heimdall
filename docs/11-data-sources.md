@@ -98,6 +98,17 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | SkyFi | `geo_skyfi` (M6+, manual) | Pay per image, no minimums: optical from ~$15, SAR from ~$450. API existence unconfirmed. | ◐ |
 | Planet, UP42, Maxar/Vantor | — | Expensive or sales-only. Not planned. | ◐ |
 
+### Geolocation tools (MG, 13)
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| OpenStreetMap Overpass API (public instances) | `geo_overpass` | Free, no key; public instances ask for modest use (timeouts and per-IP slot limits); a self-hosted instance is an option for heavy use (limits unverified) | ❓ |
+| Nominatim (OSM) | `geo_nominatim` | Free, no key; public instance policy asks for at most 1 request/s and a descriptive client name; no bulk geocoding (unverified, check before MG.5a) | ◐ |
+| Mapillary API v4 | `geo_streetlevel` | Free account and client token; image search by bbox/point; rate limits unverified | ❓ |
+| Protomaps basemap (`.pmtiles`) | `heimdall map fetch-basemap` | Open basemap builds downloadable as one file; served locally by the API | ◐ |
+| GeoCLIP (`geoclip` on PyPI) | `geo_prior` | Open-source image geolocalisation model (NeurIPS 2023); licence and model size unverified | ❓ |
+| Natural Earth admin-0, an ecoregions layer | solver data | Public-domain / open datasets bundled into the AI worker image | ◐ |
+
 ### Conflict events
 
 | Source | Adapter | Access / limits | Conf. |

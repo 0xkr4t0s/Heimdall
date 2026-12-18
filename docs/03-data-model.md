@@ -38,6 +38,7 @@ Defined in `backend/heimdall/graph/schema/heimdall.yml` and loaded with FtM's ow
 | `HdOnionService` | `Thing` | `onionAddress` (v3 onion), `title` | `onionAddress` |
 | `HdAreaOfInterest` | `Thing` | `name`, `geometry` (GeoJSON) | ULID |
 | `HdConflictEvent` | `Event` | `source` (gdelt/acled), `sourceEventId`, `eventType`, `fatalities`, `location` | (source, sourceEventId) |
+| `HdGeolocation` | `Thing` | `subject` → the media entity (`Image`/`Video`/`HdMediaFrame`), `latitude`, `longitude`, `accuracyM`, `method`, `investigation` (ULID), `confirmedAt` | (subject, investigation) |
 | `HdAirplane` | `Airplane` | `icao24` (FtM's `icaoCode` is the type designator, e.g. A320), plus `Airplane`'s `registrationNumber`, `type` | `icao24` |
 
 Relationship extensions (interval schemata extending `Interest`, each with an FtM `edge`): `HdResolvesTo` (`domain` HdDomain → `ipAddress` HdIpAddress; strong identifier (domain, ipAddress), so a repeated lookup adds statements to the same link), `HdUsesCertificate` (`domain` HdDomain → `certificate` HdCertificate; keyed by that pair, so re-runs don't duplicate it), `HdSameAvatar` (`subject` UserAccount ↔ `object` UserAccount, undirected, with `phashDistance`; from INV-003), `HdProfileLink` (`account` UserAccount → `page` HdWebResult, a link shown on a profile; strong identifier (account, page), so a re-run doesn't repeat it; from INV-001), `HdAppearsIn` (`subject` any `Thing` → `document` Image/Video/HyperText, i.e. "seen in this evidence", with an optional `offsetMs`).
@@ -143,6 +144,26 @@ conflict_event(source, source_event_id, ts, geom, event_type, payload jsonb)
 imagery_scene(id, provider, collection, scene_id, datetime, cloud_cover, footprint geometry, assets jsonb)
 ```
 Positions aren't entities. A track becomes evidence (a GeoJSON export, hashed) only when the operator saves it to a case, and the `Airplane`/`Vessel` entity links to that evidence.
+
+### `geoint` (geolocation workbench)
+Migration `0010` (MG.2, [13 §7](13-geolocation.md#7-data-model), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)).
+```
+investigation(id ulid pk, case_id, subject_sha256, subject_kind ['image'|'frame'|'video'], title,
+              status ['open'|'running'|'waiting'|'confirmed'|'closed'], mode ['step'|'autopilot'],
+              budget jsonb, used jsonb, skills jsonb, created_at, updated_at)
+clue(id ulid pk, investigation_id, frame_sha256 null, type, value jsonb, bbox real[4] null,
+     origin ['ai'|'operator'], status ['proposed'|'accepted'|'rejected'], confidence real,
+     constraints jsonb, skill text null, run_id null, evidence_sha256 null, ai_meta jsonb null,
+     created_at, decided_at null)
+candidate(id ulid pk, investigation_id, geom geometry(Geometry,4326), radius_m null, label, rank, score,
+          score_parts jsonb, status ['proposed'|'confirmed'|'rejected'|'eliminated'], eliminated_by null,
+          supports text[], contradicts text[], origin ['ai'|'operator'|'solver'|'tool'], run_id null,
+          ai_meta jsonb null, created_at, decided_at null)
+step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'tool_result'|'operator'|'solver'],
+     payload jsonb, run_id null, job_id null, ts)
+```
+- `bbox` is `[x0, y0, x1, y1]` normalised to the subject's width and height. `skill` is `id@version`. `constraints` is a list in the vocabulary of 13 §5.4.
+- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the verification bundle (13 §7).
 
 ### `monitors`
 ```

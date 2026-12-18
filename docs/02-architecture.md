@@ -103,7 +103,7 @@ heimdall/
 │   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
-│   │   ├── geoint/skills/     # geolocation agent skills, one package per clue family (GEO-013, ADR-0029, docs/14)
+│   │   ├── geoint/            # geolocation workbench: investigations, solver, skills/ (13, ADR-0030; skill packages: ADR-0029, docs/14)
 │   │   ├── monitors/          # scheduled monitors + alerts
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
 │   │   │   ├── base.py        # Adapter contract
@@ -122,7 +122,7 @@ heimdall/
 │       ├── index.css          # Tailwind + theme tokens (12-ui-design §3)
 │       ├── routes/            # file-based routes (TanStack Router); thin, import from features/
 │       ├── api/               # generated OpenAPI client (gen/) + setup, errors, infinite queries
-│       ├── features/          # cases, graph, map, evidence, jobs, media, ...
+│       ├── features/          # cases, graph, map, geolocate, evidence, jobs, media, ...
 │       ├── components/
 │       │   ├── ui/            # shadcn/ui generated components (owned code)
 │       │   └── ...            # Heimdall components: StatusBadge, DataTable, AppShell

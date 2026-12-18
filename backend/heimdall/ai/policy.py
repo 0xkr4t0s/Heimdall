@@ -88,6 +88,7 @@ def build_providers(settings: Settings, environ: Mapping[str, str] | None = None
             url=ai.ollama_url,
             model=ai.ollama_model,
             embed_model=ai.ollama_embed_model,
+            vision_model=ai.ollama_vision_model,
             secrets=secrets,
             max_tokens=ai.max_tokens,
             num_ctx=ai.ollama_num_ctx,
