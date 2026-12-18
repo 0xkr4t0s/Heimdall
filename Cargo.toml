@@ -128,6 +128,9 @@ flate2 = "1.1.11"
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["registry", "std"] }
 
+# File types from their bytes, through the system's libmagic, as python-magic does (heimdall-evidence).
+magic = "0.17.0"
+
 # Crypto
 aes-gcm = "0.11.1"
 sha2 = "0.11.3"
@@ -135,6 +138,8 @@ sha2 = "0.11.3"
 # HMAC-SHA1): the contract harness signs in with one, and auth checks them.
 sha1 = "0.11.0"
 hmac = "0.13.0"
+# Only for the ETag Starlette's FileResponse writes (heimdall-evidence); never for integrity.
+md-5 = "0.11.0"
 rand = "0.10.5"
 base64 = "0.23.1"
 hex = "0.4.3"
