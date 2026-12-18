@@ -208,21 +208,25 @@ heimdall/
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
-| 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget | `jobs/agent.py`, `geoint/agent.py` |
-| 5 | `heimdall-worker` | Worker process: queues, the list of compiled-in adapters | `workers/` |
-| 5 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
-| 5 | `heimdall-ai-eval` | Extraction eval and, later, the geolocation eval | `ai_eval/` |
-| 6 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval | `cli.py` |
+| 4 | `heimdall-adapters` | The adapter catalogue: the one list of compiled-in adapters (`registry()`), and each adapter crate re-exported under its adapter name (`heimdall_adapters::ai_extract`) | `Registry.discover()` |
+| 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
+| 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
+| 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
+| 6 | `heimdall-ai-eval` | Extraction eval and, later, the geolocation eval | `ai_eval/` |
+| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval | `cli.py` |
 
-**Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. `heimdall-worker` is the only crate that depends on adapter crates.
+**Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests, as the Python API does), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
+
+**Why the processes sit above the agent.** The API mounts the agent's control routes (run, next round, pause, resume, cancel, allow) and the worker registers the agent's post-run hook ([ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md): the worker that ends a job starts the next round), so both depend on `heimdall-agent`. The eval will drive agent rounds for the geolocation eval. None of the three depends on another.
 
 **Rules the workspace enforces:**
 1. **Layers.** `cargo xtask check-layers` (in CI and pre-commit) reads `cargo metadata` and fails when a crate depends upward or sideways, an adapter depends on anything outside its set, a crate is missing from the table above, or a crate doesn't take the workspace lints. The table lives twice, here and in `xtask/src/layers.rs`; a new crate is added to both in the same change.
 2. **Only `heimdall-egress` builds an HTTP client, and only the adapter SDK's tool kit starts a process.** `clippy.toml` disallows the constructors everywhere else, so the build fails. The one crate that owns each rule allows the lint on the line that does it.
-3. **Routes live with their domain.** Each domain crate exports a `router()` and its OpenAPI paths; `heimdall-api` only mounts them. That keeps one card inside one crate.
-4. **Adapters never see the database.** They hold a run context, as today. A platform crate that does writes its own SQL with `sqlx::query!` for its own tables and takes a `&mut PgConnection`, so the caller owns the transaction ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)); a change to a query or a migration refreshes `.sqlx/` in the same commit.
-5. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
-6. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 25 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
+3. **Routes live with their domain.** Each domain crate exports a `router()` and its OpenAPI paths; `heimdall-api` mounts them. That keeps one card inside one crate. The exception is the routes that need both jobs and an adapter's result types, which no domain crate can reach: the AI summary and suggestion routes live in `heimdall-api`.
+4. **Three wiring lists are shared.** A card adds exactly its own line to one of them, and that line is the only edit it makes outside its crate: an adapter card adds its crate to `heimdall-adapters`; a domain card adds its router to `heimdall-api`; the agent card adds its hook to `heimdall-worker`. If the list's crate isn't on `main` yet, the card leaves the line to that crate's card, which wires everything `main` holds. Two cards that add lines at once keep both.
+5. **Adapters never see the database.** They hold a run context, as today. A platform crate that does writes its own SQL with `sqlx::query!` for its own tables and takes a `&mut PgConnection`, so the caller owns the transaction ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)); a change to a query or a migration refreshes `.sqlx/` in the same commit.
+6. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
+7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 26 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
 
 ## 6. Key runtime flows
 
