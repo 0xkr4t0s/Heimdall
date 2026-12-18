@@ -1,0 +1,2392 @@
+{
+  "browser": [
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "direct"
+      }
+    },
+    {
+      "browser": {
+        "headless": true,
+        "sandbox": false,
+        "viewport_height": 600,
+        "viewport_width": 800
+      },
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": false,
+          "headless": true,
+          "locale": "en-US",
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 600,
+            "width": 800
+          }
+        }
+      },
+      "route": {
+        "label": "direct"
+      }
+    },
+    {
+      "browser": {
+        "locale": "fr-FR",
+        "timezone": "Europe/Paris"
+      },
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "fr-FR",
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "Europe/Paris",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "direct",
+        "locale": "",
+        "timezone": ""
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "de-DE",
+          "proxy": {
+            "bypass": "",
+            "password": "pw",
+            "server": "http://gluetun:8888",
+            "username": "user"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "Europe/Berlin",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "vpn",
+        "locale": "de-DE",
+        "proxy": "http://user:pw@gluetun:8888",
+        "timezone": "Europe/Berlin"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "server": "socks5://tor:9050"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "tor",
+        "proxy": "socks5h://tor:9050"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "server": "socks5://proxy.example:1080"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "s5",
+        "proxy": "socks5://Proxy.Example:1080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "password": "",
+            "server": "https://proxy.example:443",
+            "username": "user"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "tls",
+        "proxy": "https://user@proxy.example:443/ignored"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "password": "",
+            "server": "https://proxy.example:443",
+            "username": "user"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "tls",
+        "proxy": "https://user:@proxy.example:443"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "server": "https://proxy.example:443"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "tls",
+        "proxy": "https://:pw@proxy.example:443"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "password": "p%40ss:word",
+            "server": "http://proxy.example:8080",
+            "username": "us%20er"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "enc",
+        "proxy": "http://us%20er:p%40ss:word@proxy.example:8080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "server": "http://2001:db8::1:3128"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "v6",
+        "proxy": "http://[2001:db8::1]:3128"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "server": "http://gluetun:8888"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "caps",
+        "proxy": "HTTP://GlueTun:08888"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: browsers can't use SOCKS proxy credentials"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "socks5://u:p@host:1080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: browsers can't use SOCKS proxy credentials"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "socks5h://u@host:1080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "ok": {
+          "accept_downloads": false,
+          "args": [
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--metrics-recording-only"
+          ],
+          "chromium_sandbox": true,
+          "headless": false,
+          "locale": "en-US",
+          "proxy": {
+            "bypass": "",
+            "server": "socks5://host:1080"
+          },
+          "service_workers": "block",
+          "timeout": 30000,
+          "timezone_id": "UTC",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "socks5://:p@host:1080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "ftp://host:21"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "socks4://host:1080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "http://hostonly"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "http://host:0"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "http://:8080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "host:8080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": ""
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "value_error": true
+      },
+      "route": {
+        "label": "x",
+        "proxy": "http://host:port"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "value_error": true
+      },
+      "route": {
+        "label": "x",
+        "proxy": "http://host:70000"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "value_error": true
+      },
+      "route": {
+        "label": "x",
+        "proxy": "http://[::1:8080"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route x: unsupported proxy for browsers"
+        }
+      },
+      "route": {
+        "label": "x",
+        "proxy": "ftp://host:port"
+      }
+    },
+    {
+      "browser": {},
+      "options": {
+        "value_error": true
+      },
+      "route": {
+        "label": "x",
+        "proxy": "ftp://[::1:21"
+      }
+    }
+  ],
+  "browser_args": [
+    "--disable-blink-features=AutomationControlled",
+    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+    "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+    "--disable-background-networking",
+    "--disable-component-update",
+    "--disable-domain-reliability",
+    "--disable-sync",
+    "--no-default-browser-check",
+    "--no-first-run",
+    "--metrics-recording-only"
+  ],
+  "default_user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+  "public_url": [
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://example.com/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://Example.COM./path"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://sub.example.co.uk:8443/x?y=1"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'redis'"
+        }
+      },
+      "url": "http://redis:6379/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'postgres'"
+        }
+      },
+      "url": "http://postgres/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'api'"
+        }
+      },
+      "url": "http://api"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'localhost'"
+        }
+      },
+      "url": "http://localhost/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'localhost'"
+        }
+      },
+      "url": "http://LOCALHOST./"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'foo.localhost'"
+        }
+      },
+      "url": "http://foo.localhost/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'printer.local'"
+        }
+      },
+      "url": "http://printer.local/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'db.internal'"
+        }
+      },
+      "url": "http://db.internal/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'db.internal'"
+        }
+      },
+      "url": "http://db.internal./"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://internal.example.com/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'local'"
+        }
+      },
+      "url": "http://local/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://example.localhost.com/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host \"it's\""
+        }
+      },
+      "url": "http://it's/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'say\"hi\"'"
+        }
+      },
+      "url": "http://say\"hi\"/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'it\\'s\"both\"'"
+        }
+      },
+      "url": "http://it's\"both\"/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'back\\\\slash'"
+        }
+      },
+      "url": "http://back\\slash/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'münchen'"
+        }
+      },
+      "url": "http://münchen/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://MÜNCHEN.example/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://8.8.8.8/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://8.8.8.8./"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://1.1.1.1:53/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 127.0.0.1"
+        }
+      },
+      "url": "http://127.0.0.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 127.0.0.1"
+        }
+      },
+      "url": "http://127.0.0.1:8000/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 10.0.0.5"
+        }
+      },
+      "url": "http://10.0.0.5/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 172.16.0.1"
+        }
+      },
+      "url": "http://172.16.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://172.15.255.255/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://172.32.0.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 192.168.1.1"
+        }
+      },
+      "url": "http://192.168.1.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 169.254.169.254"
+        }
+      },
+      "url": "http://169.254.169.254/latest/meta-data/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 100.64.0.1"
+        }
+      },
+      "url": "http://100.64.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://100.63.255.255/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://100.128.0.0/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 0.0.0.0"
+        }
+      },
+      "url": "http://0.0.0.0/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 0.1.2.3"
+        }
+      },
+      "url": "http://0.1.2.3/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 192.0.0.1"
+        }
+      },
+      "url": "http://192.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://192.0.0.9/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://192.0.0.10/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 192.0.0.170"
+        }
+      },
+      "url": "http://192.0.0.170/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 192.0.0.171"
+        }
+      },
+      "url": "http://192.0.0.171/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://192.0.1.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 192.0.2.1"
+        }
+      },
+      "url": "http://192.0.2.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 198.18.0.1"
+        }
+      },
+      "url": "http://198.18.0.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 198.19.255.255"
+        }
+      },
+      "url": "http://198.19.255.255/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://198.20.0.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 198.51.100.7"
+        }
+      },
+      "url": "http://198.51.100.7/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 203.0.113.7"
+        }
+      },
+      "url": "http://203.0.113.7/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://224.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://239.255.255.250/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 240.0.0.1"
+        }
+      },
+      "url": "http://240.0.0.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 255.255.255.255"
+        }
+      },
+      "url": "http://255.255.255.255/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://010.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://10.0.0.01/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://127.1/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host '2130706433'"
+        }
+      },
+      "url": "http://2130706433/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://0x7f.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://1.2.3.4.5/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://1.2.3/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://256.1.1.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://١.١.١.١/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address ::1"
+        }
+      },
+      "url": "http://[::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address ::"
+        }
+      },
+      "url": "http://[::]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2606:4700:4700::1111]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2606:4700:4700::1111]:443/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address fe80::1"
+        }
+      },
+      "url": "http://[fe80::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address fe80::1%eth0"
+        }
+      },
+      "url": "http://[fe80::1%eth0]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address fe80::1%eth0"
+        }
+      },
+      "url": "http://[FE80::1%Eth0]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address fc00::1"
+        }
+      },
+      "url": "http://[fc00::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address fd12:3456::1"
+        }
+      },
+      "url": "http://[fd12:3456::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 2001:db8::1"
+        }
+      },
+      "url": "http://[2001:db8::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 2001::1"
+        }
+      },
+      "url": "http://[2001::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:1::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:1::2]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 2001:1::3"
+        }
+      },
+      "url": "http://[2001:1::3]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:3::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:4:112::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:20::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:30::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 2001:40::1"
+        }
+      },
+      "url": "http://[2001:40::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2001:200::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 2002::1"
+        }
+      },
+      "url": "http://[2002::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 3fff::1"
+        }
+      },
+      "url": "http://[3fff::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[3fff:1000::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[64:ff9b::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 64:ff9b:1::1"
+        }
+      },
+      "url": "http://[64:ff9b:1::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 100::1"
+        }
+      },
+      "url": "http://[100::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[100:0:0:1::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[ff02::1]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[2a00:1450:4001:81b::200e]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[::1.2.3.4]/"
+    },
+    {
+      "result": {
+        "value_error": true
+      },
+      "url": "http://[1::2::3]/"
+    },
+    {
+      "result": {
+        "value_error": true
+      },
+      "url": "http://[::1%]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[v1.x]/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://[V1.x]/"
+    },
+    {
+      "result": {
+        "value_error": true
+      },
+      "url": "http://[::1/"
+    },
+    {
+      "result": {
+        "value_error": true
+      },
+      "url": "http://::1]/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "http://::1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://user:pw@example.com/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'redis'"
+        }
+      },
+      "url": "http://user:pw@redis/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 127.0.0.1"
+        }
+      },
+      "url": "http://example.com@127.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://127.0.0.1@example.com/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://example.com:80:90/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "http://example.com:notaport/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "example.com/path"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "//example.com/path"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'redis'"
+        }
+      },
+      "url": "//redis/path"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "https:/example.com"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "https:example.com"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": ""
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "   "
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "https://"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "https:///path"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "https://./"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "https://.../"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://.example.com./"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "  https://example.com/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://exa\tmple.com/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'example'"
+        }
+      },
+      "url": "https://exam\nple/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "file:///etc/passwd"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "URL has no host"
+        }
+      },
+      "url": "mailto:someone@example.com"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "HTTPS://EXAMPLE.COM"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing non-public address 127.0.0.1"
+        }
+      },
+      "url": "https://example.com\\@127.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://example.com#@127.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://example.com?@127.0.0.1/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://a.b%2ecom/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://exa mple.com/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://xn--mnchen-3ya.de/"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://example.com./.internal"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'foo.internal'"
+        }
+      },
+      "url": "https://foo.INTERNAL/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'internal'"
+        }
+      },
+      "url": "https://internal/"
+    },
+    {
+      "result": {
+        "error": {
+          "class": "InvalidInput",
+          "message": "refusing internal host 'a.localhost'"
+        }
+      },
+      "url": "https://a.localhost./"
+    },
+    {
+      "result": {
+        "ok": null
+      },
+      "url": "https://localhost.example/"
+    }
+  ],
+  "ratelimit": {
+    "lease_script": "\nlocal t = redis.call('TIME')\nlocal now = tonumber(t[1]) + tonumber(t[2]) / 1000000\nredis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now)\nif redis.call('ZSCORE', KEYS[1], ARGV[1]) then\n  redis.call('ZADD', KEYS[1], now + tonumber(ARGV[3]), ARGV[1])\n  return 1\nend\nif redis.call('ZCARD', KEYS[1]) < tonumber(ARGV[2]) then\n  redis.call('ZADD', KEYS[1], now + tonumber(ARGV[3]), ARGV[1])\n  redis.call('EXPIRE', KEYS[1], math.ceil(tonumber(ARGV[3])) + 60)\n  return 1\nend\nreturn 0\n",
+    "limits": [
+      {
+        "burst": 1,
+        "capacity": 1,
+        "key": "ratelimit:src.example",
+        "per_seconds": 1,
+        "rate": 2,
+        "tokens_per_second": 2.0,
+        "ttl": 60
+      },
+      {
+        "burst": 1,
+        "capacity": 1,
+        "key": "ratelimit:src.example",
+        "per_seconds": 60,
+        "rate": 1,
+        "tokens_per_second": 0.016666666666666666,
+        "ttl": 240
+      },
+      {
+        "burst": 5,
+        "capacity": 5,
+        "key": "ratelimit:src.example",
+        "per_seconds": 60,
+        "rate": 10,
+        "tokens_per_second": 0.16666666666666666,
+        "ttl": 240
+      },
+      {
+        "burst": 2,
+        "capacity": 2,
+        "key": "ratelimit:src.example",
+        "per_seconds": 3,
+        "rate": 1,
+        "tokens_per_second": 0.3333333333333333,
+        "ttl": 60
+      },
+      {
+        "burst": 10,
+        "capacity": 10,
+        "key": "ratelimit:src.example",
+        "per_seconds": 86400,
+        "rate": 100,
+        "tokens_per_second": 0.0011574074074074073,
+        "ttl": 345600
+      },
+      {
+        "burst": 1,
+        "capacity": 1,
+        "key": "ratelimit:src.example",
+        "per_seconds": 15.4,
+        "rate": 1,
+        "tokens_per_second": 0.06493506493506493,
+        "ttl": 61
+      },
+      {
+        "burst": 3,
+        "capacity": 3,
+        "key": "ratelimit:src.example",
+        "per_seconds": 0.1,
+        "rate": 0.5,
+        "tokens_per_second": 5.0,
+        "ttl": 60
+      }
+    ],
+    "take_script": "\nlocal capacity = tonumber(ARGV[1])\nlocal rate = tonumber(ARGV[2])\nlocal ttl = tonumber(ARGV[3])\nlocal t = redis.call('TIME')\nlocal now = tonumber(t[1]) + tonumber(t[2]) / 1000000\nlocal state = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal tokens = tonumber(state[1])\nlocal ts = tonumber(state[2])\nif tokens == nil then tokens = capacity; ts = now end\ntokens = math.min(capacity, tokens + (now - ts) * rate)\nlocal wait = 0\nif tokens >= 1 then\n  tokens = tokens - 1\nelse\n  wait = (1 - tokens) / rate\nend\nredis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)\nredis.call('EXPIRE', KEYS[1], ttl)\nreturn tostring(wait)\n",
+    "timeouts": {
+      "concurrency": {
+        "max_wait_s": 0.0,
+        "message": "Timeout: waited 0.0s for a free concurrency:src.example slot"
+      },
+      "rate": {
+        "max_wait_s": 2.5,
+        "message": "Timeout: rate limit wait for ratelimit:src.example exceeded 2.5s"
+      }
+    }
+  },
+  "route_for": [
+    {
+      "env": {},
+      "results": {
+        "": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route '' is not configured"
+          }
+        },
+        "direct": {
+          "ok": {
+            "label": "direct",
+            "locale": null,
+            "proxy": null,
+            "timezone": null
+          }
+        },
+        "it's": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route \"it's\" is not configured"
+          }
+        },
+        "say \"hi\"": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route 'say \"hi\"' is not configured"
+          }
+        },
+        "tab\there": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route 'tab\\there' is not configured"
+          }
+        },
+        "vpn": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route 'vpn' is not configured"
+          }
+        }
+      }
+    },
+    {
+      "env": {
+        "HEIMDALL_EGRESS__ROUTES": "{\"direct\": {}, \"tor\": {\"proxy\": \"socks5h://tor:9050\"}, \"vpn\": {\"proxy\": \"http://gluetun:8888\", \"locale\": \"de-DE\", \"timezone\": \"Europe/Berlin\"}}"
+      },
+      "results": {
+        "VPN": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route 'VPN' is not configured"
+          }
+        },
+        "direct": {
+          "ok": {
+            "label": "direct",
+            "locale": null,
+            "proxy": null,
+            "timezone": null
+          }
+        },
+        "onion": {
+          "error": {
+            "class": "NotConfigured",
+            "message": "egress route 'onion' is not configured"
+          }
+        },
+        "tor": {
+          "ok": {
+            "label": "tor",
+            "locale": null,
+            "proxy": "socks5h://tor:9050",
+            "timezone": null
+          }
+        },
+        "vpn": {
+          "ok": {
+            "label": "vpn",
+            "locale": "de-DE",
+            "proxy": "http://gluetun:8888",
+            "timezone": "Europe/Berlin"
+          }
+        }
+      }
+    }
+  ],
+  "route_up": [
+    {
+      "connects_to": {
+        "ok": null
+      },
+      "proxy": null
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "tor",
+          "port": 9050
+        }
+      },
+      "proxy": "socks5h://tor:9050"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "127.0.0.1",
+          "port": 9
+        }
+      },
+      "proxy": "socks5://127.0.0.1:9"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "gluetun",
+          "port": 8888
+        }
+      },
+      "proxy": "http://gluetun:8888"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "gluetun",
+          "port": 8888
+        }
+      },
+      "proxy": "http://user:pw@gluetun:8888"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "gluetun",
+          "port": 8888
+        }
+      },
+      "proxy": "http://user:p%40ss@gluetun:8888/"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "gluetun",
+          "port": 8888
+        }
+      },
+      "proxy": "http://us@er:pw@gluetun:8888"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "gluetun",
+          "port": 8888
+        }
+      },
+      "proxy": "HTTP://GlueTun:8888"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "proxy.example",
+          "port": 443
+        }
+      },
+      "proxy": "https://proxy.example:443/path?x=1#frag"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "::1",
+          "port": 8080
+        }
+      },
+      "proxy": "http://[::1]:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "fe80::1%Eth0",
+          "port": 8080
+        }
+      },
+      "proxy": "http://[FE80::1%Eth0]:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "2001:db8::1",
+          "port": 3128
+        }
+      },
+      "proxy": "http://user@[2001:db8::1]:3128"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "http://hostonly"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "http://host:"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "http://host:0"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "http://host:00"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 80
+        }
+      },
+      "proxy": "http://host:080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 65535
+        }
+      },
+      "proxy": "http://host:65535"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://host:65536"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://host:99999999999999999999"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://host:80a"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://host:-1"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://host: 80"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://host:٨٠"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "http://:8080"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "http://@:8080"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "host:8080"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "tor:9050"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 8080
+        }
+      },
+      "proxy": "//host:8080"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "socks5h:tor:9050"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": ""
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 8080
+        }
+      },
+      "proxy": "   http://host:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 8080
+        }
+      },
+      "proxy": "http://ho\tst:80\n80"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[::1:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://::1]:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[::1]8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://x[::1]:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[1.2.3.4]:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "v1.fe80",
+          "port": 8080
+        }
+      },
+      "proxy": "http://[v1.fe80]:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[vz.x]:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "v1f.future",
+          "port": 8080
+        }
+      },
+      "proxy": "http://[V1F.Future]:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[not-an-ip]:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[::1%]:8080"
+    },
+    {
+      "connects_to": {
+        "value_error": true
+      },
+      "proxy": "http://[u]ser@host:8080"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "1http://host:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 8080
+        }
+      },
+      "proxy": "ht+tp-x.1://host:8080"
+    },
+    {
+      "connects_to": {
+        "error": {
+          "class": "NotConfigured",
+          "message": "egress route vpn: proxy URL needs host and port"
+        }
+      },
+      "proxy": "ht_tp://host:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "other",
+          "port": 9090
+        }
+      },
+      "proxy": "http://host:8080@other:9090"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 8080
+        }
+      },
+      "proxy": "http://a:b:c@host:8080"
+    },
+    {
+      "connects_to": {
+        "ok": {
+          "host": "host",
+          "port": 21
+        }
+      },
+      "proxy": "ftp://host:21"
+    }
+  ],
+  "tool_env": [
+    {
+      "env": {
+        "HOME": "/scratch/run-1",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "NO_COLOR": "1",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "PYTHONUNBUFFERED": "1"
+      },
+      "extra": null,
+      "home": "/scratch/run-1",
+      "process_env": {},
+      "route": {
+        "label": "direct"
+      }
+    },
+    {
+      "env": {
+        "HOME": "/scratch/run-2",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "NO_COLOR": "1",
+        "PATH": "/opt/tools/bin:/usr/bin",
+        "PYTHONUNBUFFERED": "1"
+      },
+      "extra": null,
+      "home": "/scratch/run-2",
+      "process_env": {
+        "HEIMDALL_SECRETS_KEY": "made-up",
+        "HOME": "/root",
+        "PATH": "/opt/tools/bin:/usr/bin"
+      },
+      "route": {
+        "label": "direct"
+      }
+    },
+    {
+      "env": {
+        "ALL_PROXY": "http://user:pw@gluetun:8888",
+        "HOME": "/scratch/run-3",
+        "HTTPS_PROXY": "http://user:pw@gluetun:8888",
+        "HTTP_PROXY": "http://user:pw@gluetun:8888",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "NO_COLOR": "1",
+        "PATH": "/usr/bin",
+        "PYTHONUNBUFFERED": "1",
+        "REQUESTS_CA_BUNDLE": "/etc/ssl/certs/bundle.pem",
+        "SSL_CERT_DIR": "/etc/ssl/certs",
+        "SSL_CERT_FILE": "/etc/ssl/certs/ca.pem",
+        "all_proxy": "http://user:pw@gluetun:8888",
+        "http_proxy": "http://user:pw@gluetun:8888",
+        "https_proxy": "http://user:pw@gluetun:8888"
+      },
+      "extra": null,
+      "home": "/scratch/run-3",
+      "process_env": {
+        "HTTP_PROXY": "http://ambient:3128",
+        "PATH": "/usr/bin",
+        "REQUESTS_CA_BUNDLE": "/etc/ssl/certs/bundle.pem",
+        "SSL_CERT_DIR": "/etc/ssl/certs",
+        "SSL_CERT_FILE": "/etc/ssl/certs/ca.pem",
+        "https_proxy": "http://ambient:3128"
+      },
+      "route": {
+        "label": "vpn",
+        "proxy": "http://user:pw@gluetun:8888"
+      }
+    },
+    {
+      "env": {
+        "ALL_PROXY": "socks5://other:1",
+        "HOME": "/elsewhere",
+        "HTTPS_PROXY": "socks5h://tor:9050",
+        "HTTP_PROXY": "socks5h://tor:9050",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "NO_COLOR": "1",
+        "PATH": "/usr/bin",
+        "PYTHONUNBUFFERED": "1",
+        "XDG_CACHE_HOME": "/scratch/run-4/.cache",
+        "all_proxy": "socks5h://tor:9050",
+        "http_proxy": "socks5h://tor:9050",
+        "https_proxy": "socks5h://tor:9050"
+      },
+      "extra": {
+        "ALL_PROXY": "socks5://other:1",
+        "HOME": "/elsewhere",
+        "XDG_CACHE_HOME": "/scratch/run-4/.cache"
+      },
+      "home": "/scratch/run-4",
+      "process_env": {
+        "PATH": "/usr/bin"
+      },
+      "route": {
+        "label": "tor",
+        "proxy": "socks5h://tor:9050"
+      }
+    },
+    {
+      "env": {
+        "HOME": "",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "NO_COLOR": "1",
+        "PATH": "",
+        "PYTHONUNBUFFERED": "1"
+      },
+      "extra": {},
+      "home": "",
+      "process_env": {
+        "PATH": ""
+      },
+      "route": {
+        "label": "direct"
+      }
+    }
+  ]
+}
