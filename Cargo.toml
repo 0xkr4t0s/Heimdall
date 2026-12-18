@@ -119,7 +119,6 @@ tracing-subscriber = { version = "0.3.24", default-features = false, features = 
 
 # Crypto
 aes-gcm = "0.11.1"
-sha1 = "0.11.0"
 sha2 = "0.11.3"
 # SHA-1: FollowTheMoney entity ids and fingerprints (heimdall-ftm), and TOTP codes (RFC 6238 is
 # HMAC-SHA1): the contract harness signs in with one, and auth checks them.
