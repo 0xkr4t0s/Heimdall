@@ -103,6 +103,8 @@ class Investigation(Base):
     budget: Mapped[dict[str, Any]]  # 13 §4: max_rounds, max_tool_calls, max_input_tokens
     used: Mapped[dict[str, Any]] = mapped_column(default=dict, server_default="{}")
     skills: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default="{}")
+    # The agent runtime's state (13 §4, `geoint.types.AgentState`); written only by heimdall.jobs.agent.
+    agent: Mapped[dict[str, Any]] = mapped_column(default=dict, server_default="{}")
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

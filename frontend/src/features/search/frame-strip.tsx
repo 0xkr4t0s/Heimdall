@@ -1,6 +1,7 @@
 import { CheckIcon, CropIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { GeolocateButton } from "@/features/geolocate/geolocate-button"
 import { cn } from "@/lib/utils"
 import { evidenceUrl, frameLabel, type Frame } from "./model"
 
@@ -14,6 +15,7 @@ export function FrameStrip({
   onRemove,
   removable = () => true,
   onSeek,
+  geolocate = false,
   busy,
 }: {
   caseId: string
@@ -25,6 +27,8 @@ export function FrameStrip({
   /** Which frames get a Remove button; all of them by default. */
   removable?: (frame: Frame) => boolean
   onSeek?: (seconds: number) => void
+  /** Offer "Geolocate" on each frame (UI-006): opens a geolocation investigation on it. */
+  geolocate?: boolean
   busy?: boolean
 }) {
   return (
@@ -72,6 +76,14 @@ export function FrameStrip({
               >
                 {label}
               </span>
+              {geolocate ? (
+                <GeolocateButton
+                  caseId={caseId}
+                  sha256={frame.sha256}
+                  iconOnly
+                  label={`Geolocate ${label}`}
+                />
+              ) : null}
               {onCrop ? (
                 <Button
                   variant="ghost"

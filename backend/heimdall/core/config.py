@@ -59,6 +59,13 @@ class BrowserSettings(BaseModel):
     live_view_host: str | None = None  # how the API reaches this worker; default: the container's IP
 
 
+class ModelPrice(BaseModel):
+    """USD per million tokens, for showing cost and for dollar caps (AI-011)."""
+
+    input: float = Field(ge=0)
+    output: float = Field(ge=0)
+
+
 class AiSettings(BaseModel):
     """LLM providers (ADR-0010, AI-006). A case's `llm_policy` picks between them.
 
@@ -86,6 +93,16 @@ class AiSettings(BaseModel):
     # thousand tokens and it silently cuts longer prompts, so it is always sent (ADR-0026).
     ollama_num_ctx: int = 32768
 
+    # Spend caps (AI-011), used until limits are saved in Settings, which then win whole. Unset = no
+    # cap. They count hosted calls only: per case over its lifetime, and per UTC day over all cases,
+    # in tokens (input + output) or US dollars. Dollar caps need the model's price in `prices`
+    # (HEIMDALL_AI__PRICES='{"claude-opus-5-5": {"input": 5, "output": 25}}', USD per million tokens).
+    cap_case_tokens: int | None = Field(default=None, ge=0)
+    cap_day_tokens: int | None = Field(default=None, ge=0)
+    cap_case_usd: float | None = Field(default=None, ge=0)
+    cap_day_usd: float | None = Field(default=None, ge=0)
+    prices: dict[str, ModelPrice] = Field(default_factory=dict)
+
 
 class FusionSettings(BaseModel):
     """Reverse-search fusion (MV-004/005, 04 §5.5): the score is
@@ -98,16 +115,31 @@ class FusionSettings(BaseModel):
     phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
 
 
+# 13 §6: the tools that send nothing about the case to a third party. A trailing `*` matches a prefix.
+DEFAULT_AUTO_TOOLS = (
+    "media_crop", "media_ocr", "media_metadata", "media_keyframes", "media_transcribe", "geo_overpass",
+    "geo_nominatim", "geo_suncalc", "geo_streetlevel", "geo_streetview", "geo_tiles", "geo_terrain",
+    "geo_satellite_history", "geo_match",
+)  # fmt: skip
+
+
 class GeointSettings(BaseModel):
     """Geolocation workbench (docs/13-geolocation.md). Each new investigation's default budget (13 §4);
     the operator can change it per investigation. Heimdall ships no skills: the operator's skill pack is
     mounted into the AI worker at `extra_skills_dir` (ADR-0029), and can change without a release.
-    A package that fails the lint is skipped and logged."""
+    A package that fails the lint is skipped and logged.
+
+    `auto_tools` are the tools the agent runs without asking (13 §6); every other tool on offer is an
+    outside tool and needs the operator's one approval per investigation. Set it as a JSON list, e.g.
+    `HEIMDALL_GEOINT__AUTO_TOOLS='["media_crop", "geo_*"]'`. `agent_adapter` is the `ai` adapter that
+    runs a round."""
 
     max_rounds: int = 8
     max_tool_calls: int = 30
     max_input_tokens: int = 400_000
     extra_skills_dir: Path | None = None
+    auto_tools: list[str] = Field(default_factory=lambda: list(DEFAULT_AUTO_TOOLS))
+    agent_adapter: str = "ai_geolocate"
 
 
 class ImagerySource(BaseModel):

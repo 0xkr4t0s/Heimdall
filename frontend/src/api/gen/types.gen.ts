@@ -167,6 +167,56 @@ export type AddToGraphOut = {
 };
 
 /**
+ * AgentState
+ *
+ * `investigation.agent`: where the agent runtime is (13 §4). Only the runtime writes it, with the
+ * investigation row locked; clients read it to show what is running and why it stopped.
+ */
+export type AgentState = {
+    /**
+     * Budget Stop
+     */
+    budget_stop?: boolean;
+    /**
+     * Calls
+     */
+    calls?: Array<ToolCall>;
+    /**
+     * Done
+     */
+    done?: string | null;
+    /**
+     * Once
+     */
+    once?: boolean;
+    /**
+     * Outside Tools
+     */
+    outside_tools?: 'ask' | 'allowed' | 'declined';
+    /**
+     * Outside Tools Allowed At
+     */
+    outside_tools_allowed_at?: string | null;
+    /**
+     * Paused
+     */
+    paused?: boolean;
+    /**
+     * Phase
+     */
+    phase?: 'idle' | 'round' | 'tools';
+    /**
+     * Round
+     */
+    round?: number;
+    /**
+     * Round Job Id
+     */
+    round_job_id?: string | null;
+    wait?: Wait | null;
+};
+
+/**
  * AiStatus
  */
 export type AiStatus = {
@@ -180,6 +230,43 @@ export type AiStatus = {
      * Policies
      */
     policies: Array<string>;
+};
+
+/**
+ * AiUsageOut
+ */
+export type AiUsageOut = {
+    /**
+     * Blocked
+     *
+     * Why the next Claude API call would be refused, if it would be
+     */
+    blocked: string | null;
+    /**
+     * All cases since day_started_at
+     */
+    day: UsageTotals;
+    /**
+     * Day Started At
+     *
+     * Midnight UTC: when the day caps last reset
+     */
+    day_started_at: string;
+    /**
+     * Hosted Model
+     */
+    hosted_model: string;
+    /**
+     * Hosted Model Priced
+     */
+    hosted_model_priced: boolean;
+    limits: SpendLimits;
+    /**
+     * Limits Source
+     *
+     * Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults
+     */
+    limits_source: 'settings' | 'environment';
 };
 
 /**
@@ -506,6 +593,47 @@ export type CaptureIn = {
      * Url
      */
     url: string;
+};
+
+/**
+ * CaseAiUsageOut
+ */
+export type CaseAiUsageOut = {
+    /**
+     * Blocked
+     *
+     * Why the next Claude API call would be refused, if it would be
+     */
+    blocked: string | null;
+    /**
+     * This case, all time
+     */
+    case: UsageTotals;
+    /**
+     * All cases since day_started_at
+     */
+    day: UsageTotals;
+    /**
+     * Day Started At
+     *
+     * Midnight UTC: when the day caps last reset
+     */
+    day_started_at: string;
+    /**
+     * Hosted Model
+     */
+    hosted_model: string;
+    /**
+     * Hosted Model Priced
+     */
+    hosted_model_priced: boolean;
+    limits: SpendLimits;
+    /**
+     * Limits Source
+     *
+     * Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults
+     */
+    limits_source: 'settings' | 'environment';
 };
 
 /**
@@ -1585,6 +1713,7 @@ export type GeointState = {
      */
     clues: Array<ClueView>;
     investigation: InvestigationView;
+    solver?: SolverSummary | null;
     /**
      * Steps
      */
@@ -1964,6 +2093,7 @@ export type InvestigationPatch = {
  * InvestigationView
  */
 export type InvestigationView = {
+    agent?: AgentState;
     /**
      * Budget
      */
@@ -2080,6 +2210,10 @@ export type JobOut = {
     input: {
         [key: string]: unknown;
     };
+    /**
+     * Investigation Id
+     */
+    investigation_id: string | null;
     /**
      * Recipe
      */
@@ -2985,6 +3119,245 @@ export type SnippetPart = {
 };
 
 /**
+ * SolverConflict
+ *
+ * Two constraints that leave nowhere (or no time) when combined.
+ */
+export type SolverConflict = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Pairwise
+     */
+    pairwise: boolean;
+    /**
+     * What
+     */
+    what: 'space' | 'time';
+};
+
+/**
+ * SolverConstraint
+ *
+ * How the solver used one constraint of one clue.
+ */
+export type SolverConstraint = {
+    /**
+     * Clue Id
+     */
+    clue_id: string;
+    /**
+     * Index
+     */
+    index: number;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Role
+     */
+    role: 'enforced' | 'soft' | 'set_aside' | 'unresolved' | 'invalid';
+    /**
+     * Weight
+     */
+    weight: number;
+};
+
+/**
+ * SolverElimination
+ */
+export type SolverElimination = {
+    /**
+     * By
+     */
+    by: string;
+    /**
+     * Clue Id
+     */
+    clue_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: string;
+};
+
+/**
+ * SolverRanked
+ */
+export type SolverRanked = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Rank
+     */
+    rank: number;
+    /**
+     * Score
+     */
+    score: number;
+};
+
+/**
+ * SolverSpace
+ */
+export type SolverSpace = {
+    /**
+     * Area Km2
+     */
+    area_km2?: number | null;
+    /**
+     * Bbox
+     */
+    bbox?: Array<number> | null;
+    /**
+     * Constrained
+     */
+    constrained: boolean;
+    /**
+     * Countries
+     */
+    countries?: Array<string> | null;
+    /**
+     * Country Count
+     */
+    country_count?: number | null;
+    /**
+     * Empty
+     */
+    empty: boolean;
+};
+
+/**
+ * SolverSummary
+ *
+ * One solver pass (13 §4.1): the payload of a `solver` step and `GeointState.solver`.
+ */
+export type SolverSummary = {
+    /**
+     * Candidates
+     */
+    candidates: number;
+    /**
+     * Conflicts
+     */
+    conflicts: Array<SolverConflict>;
+    /**
+     * Constraints
+     */
+    constraints: Array<SolverConstraint>;
+    /**
+     * Digest
+     */
+    digest: string;
+    /**
+     * Eliminated
+     */
+    eliminated: Array<SolverElimination>;
+    /**
+     * Newly Eliminated
+     */
+    newly_eliminated?: Array<string>;
+    /**
+     * Ranked
+     */
+    ranked: Array<SolverRanked>;
+    /**
+     * Restored
+     */
+    restored?: Array<string>;
+    space: SolverSpace;
+    /**
+     * Text
+     */
+    text: string;
+    time?: SolverTime | null;
+};
+
+/**
+ * SolverTime
+ */
+export type SolverTime = {
+    /**
+     * Earliest
+     */
+    earliest?: string | null;
+    /**
+     * Empty
+     */
+    empty?: boolean;
+    /**
+     * Latest
+     */
+    latest?: string | null;
+};
+
+/**
+ * SpaceOut
+ */
+export type SpaceOut = {
+    /**
+     * Geometry
+     *
+     * The candidate space as a GeoJSON MultiPolygon (no polygons when nothing is left); null while no constraint narrows it
+     */
+    geometry: {
+        [key: string]: unknown;
+    } | null;
+    solver: SolverSummary;
+};
+
+/**
+ * SpendLimits
+ *
+ * The caps and the price table. None = no cap.
+ */
+export type SpendLimits = {
+    /**
+     * Case Tokens
+     */
+    case_tokens?: number | null;
+    /**
+     * Case Usd
+     */
+    case_usd?: number | null;
+    /**
+     * Day Tokens
+     */
+    day_tokens?: number | null;
+    /**
+     * Day Usd
+     */
+    day_usd?: number | null;
+    /**
+     * Prices
+     */
+    prices?: {
+        [key: string]: TokenPrice;
+    };
+};
+
+/**
  * SplitIn
  */
 export type SplitIn = {
@@ -3255,6 +3628,188 @@ export type TimeRangeValue = {
 };
 
 /**
+ * TokenPrice
+ *
+ * USD per million tokens.
+ */
+export type TokenPrice = {
+    /**
+     * Input
+     */
+    input: number;
+    /**
+     * Output
+     */
+    output: number;
+};
+
+/**
+ * ToolBox
+ *
+ * What `ctx.geoint.tools` returns: the tools on offer and what is left of the budget.
+ */
+export type ToolBox = {
+    /**
+     * Input Tokens Left
+     */
+    input_tokens_left: number;
+    /**
+     * Mode
+     */
+    mode: string;
+    /**
+     * Outside Tools
+     */
+    outside_tools: 'ask' | 'allowed' | 'declined';
+    /**
+     * Round
+     */
+    round: number;
+    /**
+     * Rounds Left
+     */
+    rounds_left: number;
+    /**
+     * Tool Calls Left
+     */
+    tool_calls_left: number;
+    /**
+     * Tools
+     */
+    tools: Array<ToolOffer>;
+};
+
+/**
+ * ToolCall
+ *
+ * A call of the current round that isn't finished yet (finished ones are `tool_result` steps).
+ */
+export type ToolCall = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Job Id
+     */
+    job_id?: string | null;
+    /**
+     * Outside
+     */
+    outside?: boolean;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Requested By
+     */
+    requested_by?: string | null;
+    /**
+     * Round
+     */
+    round: number;
+    /**
+     * State
+     */
+    state?: 'requested' | 'held' | 'running';
+    /**
+     * Tool
+     */
+    tool: string;
+};
+
+/**
+ * ToolOffer
+ *
+ * A tool the agent may ask for now: an installed adapter that is on and in the tool list (13 §6).
+ */
+export type ToolOffer = {
+    /**
+     * Approval
+     */
+    approval: 'auto' | 'allowed' | 'needed';
+    /**
+     * Input Schema
+     */
+    input_schema: {
+        [key: string]: unknown;
+    };
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tool
+     */
+    tool: string;
+};
+
+/**
+ * UsageTotals
+ */
+export type UsageTotals = {
+    /**
+     * Calls
+     */
+    calls: number;
+    /**
+     * Cost Usd
+     *
+     * By the price table at the time of each call; 0 without prices
+     */
+    cost_usd: number;
+    /**
+     * Hosted Tokens
+     *
+     * Input plus output of Claude API calls: what the token caps count
+     */
+    hosted_tokens: number;
+    /**
+     * Image Tokens
+     *
+     * Our estimate of the pictures' share of the input tokens
+     */
+    image_tokens: number;
+    /**
+     * Images
+     */
+    images: number;
+    /**
+     * Input Tokens
+     */
+    input_tokens: number;
+    /**
+     * Local Tokens
+     *
+     * Input plus output of local-model calls: recorded, never capped
+     */
+    local_tokens: number;
+    /**
+     * Output Tokens
+     */
+    output_tokens: number;
+    /**
+     * Pending Calls
+     *
+     * In flight or cut off: counted at the estimate of their prompt
+     */
+    pending_calls: number;
+    /**
+     * Unpriced Calls
+     *
+     * Claude API calls with no price known, missing from cost_usd
+     */
+    unpriced_calls: number;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -3335,6 +3890,28 @@ export type ViewpointValue = {
      * Tolerance Deg
      */
     tolerance_deg?: number;
+};
+
+/**
+ * Wait
+ */
+export type Wait = {
+    /**
+     * Detail
+     */
+    detail?: string;
+    /**
+     * Reason
+     */
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'round_failed';
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Tools
+     */
+    tools?: Array<string>;
 };
 
 /**
@@ -3524,6 +4101,47 @@ export type RejectProposalResponses = {
 
 export type RejectProposalResponse = RejectProposalResponses[keyof RejectProposalResponses];
 
+export type ClearSpendLimitsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/spend-limits';
+};
+
+export type ClearSpendLimitsResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ClearSpendLimitsResponse = ClearSpendLimitsResponses[keyof ClearSpendLimitsResponses];
+
+export type SetSpendLimitsData = {
+    body: SpendLimits;
+    path?: never;
+    query?: never;
+    url: '/api/ai/spend-limits';
+};
+
+export type SetSpendLimitsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetSpendLimitsError = SetSpendLimitsErrors[keyof SetSpendLimitsErrors];
+
+export type SetSpendLimitsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiUsageOut;
+};
+
+export type SetSpendLimitsResponse = SetSpendLimitsResponses[keyof SetSpendLimitsResponses];
+
 export type GetAiStatusData = {
     body?: never;
     path?: never;
@@ -3539,6 +4157,22 @@ export type GetAiStatusResponses = {
 };
 
 export type GetAiStatusResponse = GetAiStatusResponses[keyof GetAiStatusResponses];
+
+export type GetAiUsageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/usage';
+};
+
+export type GetAiUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiUsageOut;
+};
+
+export type GetAiUsageResponse = GetAiUsageResponses[keyof GetAiUsageResponses];
 
 export type LoginData = {
     body: LoginIn;
@@ -3932,6 +4566,36 @@ export type SummariseCaseResponses = {
 };
 
 export type SummariseCaseResponse = SummariseCaseResponses[keyof SummariseCaseResponses];
+
+export type GetCaseAiUsageData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/usage';
+};
+
+export type GetCaseAiUsageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetCaseAiUsageError = GetCaseAiUsageErrors[keyof GetCaseAiUsageErrors];
+
+export type GetCaseAiUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseAiUsageOut;
+};
+
+export type GetCaseAiUsageResponse = GetCaseAiUsageResponses[keyof GetCaseAiUsageResponses];
 
 export type CreateCaptureData = {
     body: CaptureIn;
@@ -5126,6 +5790,36 @@ export type UpdateInvestigationResponses = {
 
 export type UpdateInvestigationResponse = UpdateInvestigationResponses[keyof UpdateInvestigationResponses];
 
+export type CancelAgentData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/cancel';
+};
+
+export type CancelAgentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CancelAgentError = CancelAgentErrors[keyof CancelAgentErrors];
+
+export type CancelAgentResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type CancelAgentResponse = CancelAgentResponses[keyof CancelAgentResponses];
+
 export type AddCandidateData = {
     body: CandidateIn;
     path: {
@@ -5216,6 +5910,216 @@ export type AddFeedbackResponses = {
 
 export type AddFeedbackResponse = AddFeedbackResponses[keyof AddFeedbackResponses];
 
+export type NextRoundData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/next';
+};
+
+export type NextRoundErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NextRoundError = NextRoundErrors[keyof NextRoundErrors];
+
+export type NextRoundResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type NextRoundResponse = NextRoundResponses[keyof NextRoundResponses];
+
+export type AllowOutsideToolsData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/outside-tools/allow';
+};
+
+export type AllowOutsideToolsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AllowOutsideToolsError = AllowOutsideToolsErrors[keyof AllowOutsideToolsErrors];
+
+export type AllowOutsideToolsResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type AllowOutsideToolsResponse = AllowOutsideToolsResponses[keyof AllowOutsideToolsResponses];
+
+export type WithdrawOutsideToolsData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/outside-tools/withdraw';
+};
+
+export type WithdrawOutsideToolsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type WithdrawOutsideToolsError = WithdrawOutsideToolsErrors[keyof WithdrawOutsideToolsErrors];
+
+export type WithdrawOutsideToolsResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type WithdrawOutsideToolsResponse = WithdrawOutsideToolsResponses[keyof WithdrawOutsideToolsResponses];
+
+export type PauseAgentData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/pause';
+};
+
+export type PauseAgentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PauseAgentError = PauseAgentErrors[keyof PauseAgentErrors];
+
+export type PauseAgentResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type PauseAgentResponse = PauseAgentResponses[keyof PauseAgentResponses];
+
+export type ResumeAgentData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/resume';
+};
+
+export type ResumeAgentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResumeAgentError = ResumeAgentErrors[keyof ResumeAgentErrors];
+
+export type ResumeAgentResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type ResumeAgentResponse = ResumeAgentResponses[keyof ResumeAgentResponses];
+
+export type RunAgentData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/run';
+};
+
+export type RunAgentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RunAgentError = RunAgentErrors[keyof RunAgentErrors];
+
+export type RunAgentResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type RunAgentResponse = RunAgentResponses[keyof RunAgentResponses];
+
+export type GetSpaceData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/space';
+};
+
+export type GetSpaceErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSpaceError = GetSpaceErrors[keyof GetSpaceErrors];
+
+export type GetSpaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: SpaceOut;
+};
+
+export type GetSpaceResponse = GetSpaceResponses[keyof GetSpaceResponses];
+
 export type ListStepsData = {
     body?: never;
     path: {
@@ -5254,6 +6158,36 @@ export type ListStepsResponses = {
 };
 
 export type ListStepsResponse = ListStepsResponses[keyof ListStepsResponses];
+
+export type AgentToolsData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/tools';
+};
+
+export type AgentToolsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AgentToolsError = AgentToolsErrors[keyof AgentToolsErrors];
+
+export type AgentToolsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ToolBox;
+};
+
+export type AgentToolsResponse = AgentToolsResponses[keyof AgentToolsResponses];
 
 export type HealthData = {
     body?: never;

@@ -39,6 +39,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 These actions are visible to third parties and are **off by default**. They're switched on per case (`noisy_actions`, `PATCH /api/cases/{id}`, audited) and shown with a 📣 icon in the UI. An adapter marks such inputs with `noisy(inp)` (04 §3), and job creation refuses them with 409 while the case's toggle is off:
 - Internet Archive / archive.today submission (EVD-004)
 - urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default.
+- Web search (`web_search`, GEO-023): every run sends the operator's search terms to a search engine, and read mode opens result pages, which may be target-owned.
 - Any adapter that sends requests directly to target-owned infrastructure (e.g. page capture of a target's site) shows an indicator, and runs through `vpn`.
 
 ## 5. Platform access (NFR-002)
@@ -71,7 +72,7 @@ These actions are visible to third parties and are **off by default**. They're s
 - Captured HTML is never rendered in the Heimdall UI origin. It's displayed as a screenshot, or in a sandboxed iframe (`sandbox=""`) served from a separate origin/port with CSP `default-src 'none'`.
 - Uploaded file size limits are configurable (default 4 GB for video, 100 MB otherwise). The same limits apply to downloads (`media_ingest`: yt-dlp `--max-filesize`, direct images capped while streaming).
 - Tool subprocesses get a scrubbed environment (`core.egress.tool_env`) with no `HEIMDALL_*` settings, and run in their own process group so they die with the run.
-- URL inputs that name internal hosts (private/loopback IP literals, dot-less Docker service names) are refused before any request, so a pasted URL can't reach Postgres, Redis or the API.
+- URL inputs that name internal hosts (private/loopback IP literals, dot-less Docker service names) are refused before any request, so a pasted URL can't reach Postgres, Redis or the API. `web_search` opens addresses that come from a search engine, not the operator, so in read mode it also fails every request a result page makes to such a host before it is sent: the page's own address, each hop of a redirect, a script's navigation and sub-resources.
 
 ## 9. Supply chain
 
