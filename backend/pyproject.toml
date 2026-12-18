@@ -149,6 +149,7 @@ modules = [
     "heimdall.adapters.geo_nominatim",
     "heimdall.adapters.geo_overpass",
     "heimdall.adapters.geo_suncalc",
+    "heimdall.adapters.geo_terrain",
     "heimdall.adapters.geo_tiles",
     "heimdall.adapters.inv_username",
     "heimdall.adapters.media_ingest",

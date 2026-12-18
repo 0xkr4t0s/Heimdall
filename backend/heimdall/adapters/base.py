@@ -270,6 +270,7 @@ class MapTile(BaseModel):
     y: int
     data: bytes
     mime: str  # image/png | image/jpeg | image/webp
+    encoding: str = "image"  # the source's: image | terrarium | mapbox (elevation, 13 §6.3)
     url: str  # the source URL it came from
     fetched_at: datetime  # when the tile service fetched it (it may come from its cache)
 
@@ -438,10 +439,10 @@ class RunContext(Protocol):
         original_name: str | None = None,
     ) -> EvidenceRef: ...
     async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
-        """An XYZ tile of a configured imagery source (None: the first configured), through the
-        worker's tile service: cached on disk, fetched through `core.egress` under the source's own
-        route and rate limit. None when the source has no tile there; `NotConfigured` when no such
-        source is configured."""
+        """An XYZ tile of a configured imagery source (None: the first configured picture source;
+        elevation sources are asked for by name), through the worker's tile service: cached on disk,
+        fetched through `core.egress` under the source's own route and rate limit. None when the
+        source has no tile there; `NotConfigured` when no such source is configured."""
         ...
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
