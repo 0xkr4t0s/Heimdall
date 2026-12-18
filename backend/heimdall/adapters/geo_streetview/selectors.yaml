@@ -1,0 +1,52 @@
+# Web street-view viewers (04 §5.2, 13 §6). One section per source; a new viewer is a new section
+# plus a URL reader in parse.py.
+#
+# google: Google Maps Street View, opened through the documented Maps URLs form
+# (`/maps/@?api=1&map_action=pano`). The address templates and the address format the viewer settles
+# on are documented and stable. The page selectors (hide, capture_date, consent, challenge) were
+# written from saved knowledge of the page, not yet checked live from the operator's exit: run the
+# canary once after set-up (10-runbook §2) and fix them here if it fails.
+version: 1
+verified_at: 2026-12-18
+sources:
+  google:
+    # {lat} {lon} {heading} {pitch} {fov} are numbers the adapter fills in; nothing else is sent.
+    url: 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={lat},{lon}&heading={heading}&pitch={pitch}&fov={fov}&hl=en'
+    # The same panorama again at another heading (a sweep): pinned by the id the viewer showed.
+    pano_url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano={pano_id}&viewpoint={lat},{lon}&heading={heading}&pitch={pitch}&fov={fov}&hl=en'
+    # The panorama is drawn on a canvas; the address in the bar says which one (parse.py).
+    ready: 'canvas'
+    # Text that says there is no imagery here (the viewer otherwise falls back to the plain map).
+    no_panorama:
+      - 'text=/no street view (imagery )?available/i'
+    # Where the capture date is shown ("Image capture: May 2019"). The whole page is the fallback.
+    capture_date:
+      - '#titlecard'
+      - '.scene-footer-container'
+      - '[role="contentinfo"]'
+    # Interface drawn over the picture, hidden before the screenshot.
+    hide:
+      - '#omnibox-container'
+      - '#titlecard'
+      - '#minimap'
+      - '#image-header'
+      - '#watermark'
+      - '#vasquette'
+      - '#runway-expand-button'
+      - '.scene-footer-container'
+      - '.app-viewcard-strip'
+      - '.app-horizontal-widget-holder'
+      - '.app-vertical-widget-holder'
+      - '[role="contentinfo"]'
+      - '[role="navigation"]'
+      - '[role="dialog"]'
+    challenge:
+      # "Our systems have detected unusual traffic" (/sorry/ with reCAPTCHA), and sign-in walls.
+      - 'text=/detected unusual traffic/i'
+      - '#captcha-form'
+      - 'iframe[title="reCAPTCHA"]'
+      - 'input#identifierId'
+    consent:
+      # Google's consent page (EU exits). Reject is enough to continue.
+      - 'button:has-text("Reject all")'
+      - 'button:has-text("Accept all")'

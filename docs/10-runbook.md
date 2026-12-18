@@ -25,6 +25,8 @@ Map ([13 §8](13-geolocation.md#8-map)): fetch the basemap once, through the egr
 
 Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex`; optionally the engine's start URL). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
+Street view ([13 §6.1](13-geolocation.md#61-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary once (`python scripts/run_canaries.py geo_streetview`): it keeps its screenshots in the test's temporary directory, so check that a view shows the picture without the search box, the address card and the mini map. If the canary fails or interface is left in the picture, fix the `sources.google` section of `backend/heimdall/adapters/geo_streetview/selectors.yaml` as in §5 (bump `version`, `heimdall selectors-lock geo_streetview`). The page selectors in that section were written without access to the live page and are unverified until this first canary passes. If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
+
 ## 3. Daily operation
 
 - The **Adapter health** page shows canary results and recent failure rates. Red means follow §5.

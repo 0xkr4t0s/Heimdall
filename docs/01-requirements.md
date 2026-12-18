@@ -127,7 +127,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | GEO-019 | S | MG | Video geolocation: one investigation over a video's keyframes, with clues per frame and audio clues from the transcript. | planned |
 | GEO-020 | C | MG | Visual matching of the subject against street-level or satellite references with a local feature matcher, as a supporting clue. | planned |
 | GEO-021 | S | MG | Geolocation eval: images with known locations; share within 1/25/200/750/2,500 km and country accuracy, as a gate for prompt, skill and model changes. | planned |
-| GEO-022 | S | MG | Street view browsing: the agent and the operator view street-level panoramas at a chosen position, heading and pitch (and walk along a road near a candidate) in the warm browser sessions, from Google Maps Street View and other web viewers; each view is captured as evidence with source, panorama id and capture date. | planned |
+| GEO-022 | S | MG | Street view browsing: the agent and the operator view street-level panoramas at a chosen position, heading and pitch (and walk along a road near a candidate) in the warm browser sessions, from Google Maps Street View and other web viewers; each view is captured as evidence with source, panorama id and capture date. (MG.5d: `geo_streetview` with Google Maps Street View; other viewers are added as sections of its selector file.) | done |
 
 ## AI — LLM assistance
 
