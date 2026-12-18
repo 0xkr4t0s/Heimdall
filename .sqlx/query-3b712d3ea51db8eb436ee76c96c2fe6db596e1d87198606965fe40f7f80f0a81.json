@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM graph.edge WHERE entity_id = ANY($1::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3b712d3ea51db8eb436ee76c96c2fe6db596e1d87198606965fe40f7f80f0a81"
+}

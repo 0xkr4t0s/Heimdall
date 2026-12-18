@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT run_id AS \"run_id!\", entity_id, max(first_seen) AS newest FROM graph.statement\n           WHERE case_id = $1 AND origin = 'ai' AND ai_status = 'proposed' AND retracted_at IS NULL\n             AND run_id IS NOT NULL\n           GROUP BY run_id, entity_id ORDER BY newest DESC, entity_id LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "run_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "newest",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "b242b19f97bf3b00ec928afe2a9e83f940898d848a9a5a4e65b2111385e44318"
+}

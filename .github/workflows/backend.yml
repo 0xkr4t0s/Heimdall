@@ -15,6 +15,10 @@ on:
       - "scripts/rust_parity/evidence_fixtures.py"
       - "crates/heimdall-evidence/data/html5_entities.json"
       - "crates/heimdall-evidence/tests/fixtures/**"
+      # The Rust graph's parity fixtures are written by the Python graph code (card R9).
+      - "scripts/rust_parity/graph_fixtures.py"
+      - "crates/heimdall-graph/tests/fixtures/**"
+      # And the Rust auth crate's (card R11).
       - "scripts/rust_parity/auth_fixtures.py"
       - "crates/heimdall-auth/src/pydigit.rs"
       - "crates/heimdall-auth/tests/fixtures/**"
@@ -84,6 +88,8 @@ jobs:
       # and are checked only on the backend image's 3.12.15; the rest is checked on any.
       - name: Rust evidence fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/evidence_fixtures.py --check
+      - name: Rust graph fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/graph_fixtures.py --check
       # And the Rust auth crate (Argon2 hashes, TOTP codes, cookies, login body errors).
       - name: Rust auth fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/auth_fixtures.py --check

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM graph.entity e\n           WHERE e.case_id = $1 AND e.merged_into IS NULL\n             AND EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL\n                         AND (st.ai_status IS NULL OR st.ai_status = 'accepted'))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fb38452001e61b42addf5bcb8c65a7b0cd03d02ca23145bac9761a968fc0f01d"
+}

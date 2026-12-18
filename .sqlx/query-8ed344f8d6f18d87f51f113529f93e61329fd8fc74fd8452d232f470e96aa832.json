@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fingerprint AS \"fingerprint!\" FROM graph.entity WHERE id = ANY($1::varchar[]) AND fingerprint IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fingerprint!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "fingerprint"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "8ed344f8d6f18d87f51f113529f93e61329fd8fc74fd8452d232f470e96aa832"
+}
