@@ -1,0 +1,2246 @@
+{
+ "person_schema": {
+  "properties": {
+   "name": {
+    "title": "Name",
+    "type": "string"
+   },
+   "age": {
+    "title": "Age",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "name",
+   "age"
+  ],
+  "title": "Person",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "name": "complete",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"hello\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "hello": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "hello",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-no-system",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "",
+    "user": "U"
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "U"
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-call-max-tokens",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {
+    "max_tokens": 9
+   },
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 9,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-call-max-tokens-zero",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {
+    "max_tokens": 0
+   },
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "config",
+   "config": {
+    "url": "http://ollama:11434///",
+    "max_tokens": 1000,
+    "num_ctx": 4096,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 9288,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 1000,
+       "num_ctx": 4096
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "other-model",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.2\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.2",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "empty-model",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "number-model",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": 123, \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "123",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "no-counts",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"message\": {\"content\": \"x\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "name": "length",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"{}\"}, \"done\": true, \"done_reason\": \"length\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "{}": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "the output hit max_tokens before it was complete"
+    }
+   }
+  },
+  {
+   "name": "no-message",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"m\"}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned no message"
+    }
+   }
+  },
+  {
+   "name": "message-not-object",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"message\": \"hi\"}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned no message"
+    }
+   }
+  },
+  {
+   "name": "content-not-string",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": [\"x\"]}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned no message"
+    }
+   }
+  },
+  {
+   "name": "structured",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "structured",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      },
+      "format": {
+       "properties": {
+        "name": {
+         "title": "Name",
+         "type": "string"
+        },
+        "age": {
+         "title": "Age",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "name",
+        "age"
+       ],
+       "title": "Person",
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "ok": {
+     "data": {
+      "name": "Ada",
+      "age": 36
+     },
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-invalid",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "structured",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"name\\\": 1}\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      },
+      "format": {
+       "properties": {
+        "name": {
+         "title": "Name",
+         "type": "string"
+        },
+        "age": {
+         "title": "Age",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "name",
+        "age"
+       ],
+       "title": "Person",
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": 1}": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-not-json",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "structured",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"nope\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      },
+      "format": {
+       "properties": {
+        "name": {
+         "title": "Name",
+         "type": "string"
+        },
+        "age": {
+         "title": "Age",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "name",
+        "age"
+       ],
+       "title": "Person",
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "nope": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-length",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "structured",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}, \"done\": true, \"done_reason\": \"length\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      },
+      "format": {
+       "properties": {
+        "name": {
+         "title": "Name",
+         "type": "string"
+        },
+        "age": {
+         "title": "Age",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "name",
+        "age"
+       ],
+       "title": "Person",
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "the output hit max_tokens before it was complete"
+    }
+   }
+  },
+  {
+   "name": "embed",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "embed",
+   "call": {},
+   "texts": [
+    "a",
+    "b"
+   ],
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"embeddings\": [[0.1, 0.2], [0.3, 0.4]]}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/embed",
+     "json": {
+      "model": "nomic-embed-text",
+      "input": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "ok": {
+     "embeddings": [
+      [
+       0.1,
+       0.2
+      ],
+      [
+       0.3,
+       0.4
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "embed-empty",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "embed",
+   "call": {},
+   "texts": [],
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [],
+   "requests": [],
+   "verdicts": {},
+   "outcome": {
+    "ok": {
+     "embeddings": []
+    }
+   }
+  },
+  {
+   "name": "embed-wrong-count",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "embed",
+   "call": {},
+   "texts": [
+    "a",
+    "b"
+   ],
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"embeddings\": [[0.1]]}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/embed",
+     "json": {
+      "model": "nomic-embed-text",
+      "input": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned the wrong number of embeddings"
+    }
+   }
+  },
+  {
+   "name": "embed-missing",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "embed",
+   "call": {},
+   "texts": [
+    "a"
+   ],
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/embed",
+     "json": {
+      "model": "nomic-embed-text",
+      "input": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned the wrong number of embeddings"
+    }
+   }
+  },
+  {
+   "name": "embed-null",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "embed",
+   "call": {},
+   "texts": [
+    "a"
+   ],
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"embeddings\": null}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/embed",
+     "json": {
+      "model": "nomic-embed-text",
+      "input": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned the wrong number of embeddings"
+    }
+   }
+  },
+  {
+   "name": "embed-404",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "embed",
+   "call": {},
+   "texts": [
+    "a"
+   ],
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 404,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/embed",
+     "json": {
+      "model": "nomic-embed-text",
+      "input": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "NotConfigured",
+     "message": "Ollama has no model 'nomic-embed-text'; pull it first (10-runbook)"
+    }
+   }
+  },
+  {
+   "name": "error-404",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 404,
+     "headers": {},
+     "body": "{\"error\": \"model not found\"}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "NotConfigured",
+     "message": "Ollama has no model 'llama3.1:8b'; pull it first (10-runbook)"
+    }
+   }
+  },
+  {
+   "name": "error-400",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 400,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "SourceUnavailable",
+     "message": "Ollama error 400"
+    }
+   }
+  },
+  {
+   "name": "error-500",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 500,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "SourceUnavailable",
+     "message": "Ollama error 500"
+    }
+   }
+  },
+  {
+   "name": "error-302",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 302,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned no message"
+    }
+   }
+  },
+  {
+   "name": "not-json",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "oops"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned invalid JSON"
+    }
+   }
+  },
+  {
+   "name": "json-list",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "[1]"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "Ollama returned an unexpected body"
+    }
+   }
+  },
+  {
+   "name": "json-utf8-bom",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "﻿{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"bom\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "bom": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "bom",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "secret-in-system",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [
+    "hunter2-secret"
+   ],
+   "prompt": {
+    "system": "hunter2-secret",
+    "user": "x"
+   },
+   "images": [],
+   "input_chars": 50304,
+   "responses": [],
+   "requests": [],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "test.v1: the prompt contains a configured secret; it was not sent"
+    }
+   }
+  },
+  {
+   "name": "too-long",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 100,
+    "num_ctx": 105,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "input_chars": 15,
+   "responses": [],
+   "requests": [],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "test.v1: the prompt (16 characters) is longer than the local model's context leaves room for (15); raise HEIMDALL_AI__OLLAMA_NUM_CTX"
+    }
+   }
+  },
+  {
+   "name": "just-fits",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 100,
+    "num_ctx": 106,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "",
+    "user": "xxxxxxxxxxxxxxxxxx"
+   },
+   "images": [],
+   "input_chars": 18,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "xxxxxxxxxxxxxxxxxx"
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 100,
+       "num_ctx": 106
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "context-smaller-than-output",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 100,
+    "num_ctx": 50,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "",
+    "user": ""
+   },
+   "images": [],
+   "input_chars": 0,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"x\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llama3.1:8b",
+      "messages": [
+       {
+        "role": "user",
+        "content": ""
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 100,
+       "num_ctx": 50
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "images-no-vision",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": null
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [
+    [
+     "subject",
+     false
+    ]
+   ],
+   "input_chars": 50304,
+   "responses": [],
+   "requests": [],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "NotConfigured",
+     "message": "this prompt has images and no local vision model is set; set HEIMDALL_AI__OLLAMA_VISION_MODEL (10-runbook)"
+    }
+   }
+  },
+  {
+   "name": "images",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": "llava"
+   },
+   "method": "complete",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [
+    [
+     "subject",
+     false
+    ],
+    [
+     "crop",
+     true
+    ]
+   ],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llava\", \"message\": {\"role\": \"assistant\", \"content\": \"seen\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llava",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Be brief."
+       },
+       {
+        "role": "user",
+        "content": "Image 1: subject\nImage 2: crop\n\nSay hi.",
+        "images": [
+         "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAeACgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAj/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCQBOSJwAAAAAAAAAH/2Q==",
+         "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAYAAABe3VzdAAAANUlEQVR42u3OMQEAIAgAMOQ0hFmNRyxiwLEl2Ln1fiyWsZygoKCgoKCgoKCgoKCgoKCg4JwGZcEBrHNKVsEAAAAASUVORK5CYII="
+        ]
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "seen": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "seen",
+     "provenance": {
+      "provider": "ollama",
+      "model": "llava",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "images-structured",
+   "config": {
+    "url": "http://ollama:11434/",
+    "max_tokens": 16000,
+    "num_ctx": 32768,
+    "vision_model": "llava"
+   },
+   "method": "structured",
+   "call": {},
+   "texts": null,
+   "secrets": [],
+   "prompt": {
+    "system": "",
+    "user": "U"
+   },
+   "images": [
+    [
+     "one",
+     false
+    ]
+   ],
+   "input_chars": 50304,
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"model\": \"llama3.1:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 20, \"eval_count\": 4}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "http://ollama:11434/api/chat",
+     "json": {
+      "model": "llava",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Image 1: one\n\nU",
+        "images": [
+         "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAeACgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAj/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCQBOSJwAAAAAAAAAH/2Q=="
+        ]
+       }
+      ],
+      "stream": false,
+      "options": {
+       "num_predict": 16000,
+       "num_ctx": 32768
+      },
+      "format": {
+       "properties": {
+        "name": {
+         "title": "Name",
+         "type": "string"
+        },
+        "age": {
+         "title": "Age",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "name",
+        "age"
+       ],
+       "title": "Person",
+       "type": "object"
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "ok": {
+     "data": {
+      "name": "Ada",
+      "age": 36
+     },
+     "provenance": {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      20,
+      4
+     ]
+    }
+   }
+  }
+ ]
+}

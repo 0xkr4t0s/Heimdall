@@ -1,0 +1,728 @@
+[
+ {
+  "schema": {
+   "properties": {
+    "age": {
+     "title": "Age",
+     "type": "integer"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "age"
+   ],
+   "title": "Person",
+   "type": "object"
+  },
+  "transformed": {
+   "type": "object",
+   "title": "Person",
+   "properties": {
+    "age": {
+     "type": "integer",
+     "title": "Age"
+    },
+    "name": {
+     "type": "string",
+     "title": "Name"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "age"
+   ]
+  }
+ },
+ {
+  "schema": {
+   "properties": {
+    "hex": {
+     "description": "Hex code",
+     "pattern": "^#[0-9a-f]{6}$",
+     "title": "Hex",
+     "type": "string"
+    },
+    "name": {
+     "enum": [
+      "red",
+      "green"
+     ],
+     "title": "Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "hex"
+   ],
+   "title": "Color",
+   "type": "object"
+  },
+  "transformed": {
+   "type": "object",
+   "title": "Color",
+   "properties": {
+    "hex": {
+     "type": "string",
+     "description": "Hex code\n\n{pattern: ^#[0-9a-f]{6}$}",
+     "title": "Hex"
+    },
+    "name": {
+     "type": "string",
+     "enum": [
+      "red",
+      "green"
+     ],
+     "title": "Name"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "hex"
+   ]
+  }
+ },
+ {
+  "schema": {
+   "$defs": {
+    "Color": {
+     "properties": {
+      "hex": {
+       "description": "Hex code",
+       "pattern": "^#[0-9a-f]{6}$",
+       "title": "Hex",
+       "type": "string"
+      },
+      "name": {
+       "enum": [
+        "red",
+        "green"
+       ],
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "hex"
+     ],
+     "title": "Color",
+     "type": "object"
+    }
+   },
+   "description": "A thing with every kind of field.",
+   "properties": {
+    "best": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Color"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "colors": {
+     "items": {
+      "$ref": "#/$defs/Color"
+     },
+     "title": "Colors",
+     "type": "array"
+    },
+    "count": {
+     "default": 3,
+     "maximum": 10,
+     "minimum": 0,
+     "title": "Count",
+     "type": "integer"
+    },
+    "examples": {
+     "default": "x",
+     "examples": [
+      "a",
+      "b\"c",
+      "it's"
+     ],
+     "title": "Examples",
+     "type": "string"
+    },
+    "extra": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Extra",
+     "type": "object"
+    },
+    "flag": {
+     "default": false,
+     "title": "Flag",
+     "type": "boolean"
+    },
+    "mixed": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "string"
+      }
+     ],
+     "default": 0,
+     "title": "Mixed"
+    },
+    "nothing": {
+     "default": null,
+     "title": "Nothing",
+     "type": "null"
+    },
+    "odd": {
+     "format": "binary",
+     "title": "Odd",
+     "type": "string"
+    },
+    "one": {
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 1,
+     "title": "One",
+     "type": "array"
+    },
+    "ratio": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ratio"
+    },
+    "tags": {
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 5,
+     "title": "Tags",
+     "type": "array"
+    },
+    "title": {
+     "maxLength": 80,
+     "minLength": 1,
+     "title": "Title",
+     "type": "string"
+    },
+    "two": {
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "title": "Two",
+     "type": "array"
+    },
+    "when": {
+     "format": "date-time",
+     "title": "When",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "one",
+    "two",
+    "when",
+    "odd",
+    "colors"
+   ],
+   "title": "Thing",
+   "type": "object"
+  },
+  "transformed": {
+   "$defs": {
+    "Color": {
+     "type": "object",
+     "title": "Color",
+     "properties": {
+      "hex": {
+       "type": "string",
+       "description": "Hex code\n\n{pattern: ^#[0-9a-f]{6}$}",
+       "title": "Hex"
+      },
+      "name": {
+       "type": "string",
+       "enum": [
+        "red",
+        "green"
+       ],
+       "title": "Name"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "hex"
+     ]
+    }
+   },
+   "type": "object",
+   "description": "A thing with every kind of field.",
+   "title": "Thing",
+   "properties": {
+    "best": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Color"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "{default: None}"
+    },
+    "colors": {
+     "type": "array",
+     "title": "Colors",
+     "items": {
+      "$ref": "#/$defs/Color"
+     }
+    },
+    "count": {
+     "type": "integer",
+     "title": "Count",
+     "description": "{default: 3, maximum: 10, minimum: 0}"
+    },
+    "examples": {
+     "type": "string",
+     "title": "Examples",
+     "description": "{default: x, examples: ['a', 'b\"c', \"it's\"]}"
+    },
+    "extra": {
+     "type": "object",
+     "title": "Extra",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "flag": {
+     "type": "boolean",
+     "title": "Flag",
+     "description": "{default: False}"
+    },
+    "mixed": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "string"
+      }
+     ],
+     "title": "Mixed",
+     "description": "{default: 0}"
+    },
+    "nothing": {
+     "type": "null",
+     "title": "Nothing",
+     "description": "{default: None}"
+    },
+    "odd": {
+     "type": "string",
+     "title": "Odd",
+     "description": "{format: binary}"
+    },
+    "one": {
+     "type": "array",
+     "title": "One",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 1
+    },
+    "ratio": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Ratio",
+     "description": "{default: None}"
+    },
+    "tags": {
+     "type": "array",
+     "title": "Tags",
+     "items": {
+      "type": "string"
+     },
+     "description": "{maxItems: 5}"
+    },
+    "title": {
+     "type": "string",
+     "title": "Title",
+     "description": "{maxLength: 80, minLength: 1}"
+    },
+    "two": {
+     "type": "array",
+     "title": "Two",
+     "items": {
+      "type": "integer"
+     },
+     "description": "{minItems: 2}"
+    },
+    "when": {
+     "type": "string",
+     "title": "When",
+     "format": "date-time"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "one",
+    "two",
+    "when",
+    "odd",
+    "colors"
+   ]
+  }
+ },
+ {
+  "schema": {
+   "$defs": {
+    "Tree": {
+     "properties": {
+      "children": {
+       "default": [],
+       "items": {
+        "$ref": "#/$defs/Tree"
+       },
+       "title": "Children",
+       "type": "array"
+      },
+      "label": {
+       "title": "Label",
+       "type": "string"
+      }
+     },
+     "required": [
+      "label"
+     ],
+     "title": "Tree",
+     "type": "object"
+    }
+   },
+   "$ref": "#/$defs/Tree"
+  },
+  "transformed": {
+   "$defs": {
+    "Tree": {
+     "type": "object",
+     "title": "Tree",
+     "properties": {
+      "children": {
+       "type": "array",
+       "title": "Children",
+       "items": {
+        "$ref": "#/$defs/Tree"
+       },
+       "description": "{default: []}"
+      },
+      "label": {
+       "type": "string",
+       "title": "Label"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "label"
+     ]
+    }
+   },
+   "$ref": "#/$defs/Tree"
+  }
+ },
+ {
+  "schema": {
+   "description": "A number",
+   "maximum": 10,
+   "minimum": 1,
+   "type": "integer"
+  },
+  "transformed": {
+   "type": "integer",
+   "description": "A number\n\n{maximum: 10, minimum: 1}"
+  }
+ },
+ {
+  "schema": {
+   "type": "string"
+  },
+  "transformed": {
+   "type": "string"
+  }
+ },
+ {
+  "schema": {
+   "format": "email",
+   "maxLength": 9,
+   "type": "string"
+  },
+  "transformed": {
+   "type": "string",
+   "format": "email",
+   "description": "{maxLength: 9}"
+  }
+ },
+ {
+  "schema": {
+   "format": "weird",
+   "type": "string"
+  },
+  "transformed": {
+   "type": "string",
+   "description": "{format: weird}"
+  }
+ },
+ {
+  "schema": {
+   "items": {
+    "type": "number"
+   },
+   "minItems": 0,
+   "type": "array"
+  },
+  "transformed": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 0
+  }
+ },
+ {
+  "schema": {
+   "items": {
+    "type": "number"
+   },
+   "maxItems": 4,
+   "minItems": 3,
+   "type": "array",
+   "uniqueItems": true
+  },
+  "transformed": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "description": "{maxItems: 4, uniqueItems: True, minItems: 3}"
+  }
+ },
+ {
+  "schema": {
+   "minItems": 1,
+   "type": "array"
+  },
+  "transformed": {
+   "type": "array",
+   "minItems": 1
+  }
+ },
+ {
+  "schema": {
+   "type": "object"
+  },
+  "transformed": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "schema": {
+   "additionalProperties": {
+    "type": "integer"
+   },
+   "required": [],
+   "type": "object"
+  },
+  "transformed": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false,
+   "required": []
+  }
+ },
+ {
+  "schema": {
+   "default": null,
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "transformed": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "{default: None}"
+  }
+ },
+ {
+  "schema": {
+   "$defs": {
+    "A": {
+     "const": true,
+     "type": "boolean"
+    }
+   },
+   "allOf": [
+    {
+     "$ref": "#/$defs/A"
+    }
+   ]
+  },
+  "transformed": {
+   "$defs": {
+    "A": {
+     "type": "boolean",
+     "description": "{const: True}"
+    }
+   },
+   "allOf": [
+    {
+     "$ref": "#/$defs/A"
+    }
+   ]
+  }
+ },
+ {
+  "schema": {
+   "$defs": {
+    "A": {
+     "type": "null"
+    }
+   },
+   "$ref": "#/$defs/A",
+   "title": "dropped"
+  },
+  "transformed": {
+   "$defs": {
+    "A": {
+     "type": "null"
+    }
+   },
+   "$ref": "#/$defs/A"
+  }
+ },
+ {
+  "schema": {
+   "anyOf": [],
+   "description": "empty"
+  },
+  "transformed": {
+   "anyOf": [],
+   "description": "empty"
+  }
+ },
+ {
+  "schema": {
+   "enum": [
+    1.5,
+    2
+   ],
+   "type": "number",
+   "x-nested": {
+    "a": [
+     1,
+     null,
+     false,
+     "q'"
+    ],
+    "b": {
+     "c": 1e-07
+    }
+   }
+  },
+  "transformed": {
+   "type": "number",
+   "enum": [
+    1.5,
+    2
+   ],
+   "description": "{x-nested: {'a': [1, None, False, \"q'\"], 'b': {'c': 1e-07}}}"
+  }
+ },
+ {
+  "schema": {
+   "default": 1e+16,
+   "description": "D",
+   "examples": [
+    0.1,
+    -0.0,
+    1e+300
+   ],
+   "title": "T",
+   "type": "number"
+  },
+  "transformed": {
+   "type": "number",
+   "description": "D\n\n{default: 1e+16, examples: [0.1, -0.0, 1e+300]}",
+   "title": "T"
+  }
+ },
+ {
+  "schema": {
+   "description": "no type"
+  },
+  "error": "Schema must have a 'type', 'anyOf', 'oneOf', or 'allOf' field."
+ },
+ {
+  "schema": {
+   "default": "tab\there\nnew \\ 'q' \"d\" é \u0007 ​ 🙂",
+   "type": "string"
+  },
+  "transformed": {
+   "type": "string",
+   "description": "{default: tab\there\nnew \\ 'q' \"d\" é \u0007 ​ 🙂}"
+  }
+ },
+ {
+  "schema": {
+   "default": "only\"double",
+   "type": "integer"
+  },
+  "transformed": {
+   "type": "integer",
+   "description": "{default: only\"double}"
+  }
+ },
+ {
+  "schema": {
+   "default": "both'and\"",
+   "type": "integer"
+  },
+  "transformed": {
+   "type": "integer",
+   "description": "{default: both'and\"}"
+  }
+ }
+]
