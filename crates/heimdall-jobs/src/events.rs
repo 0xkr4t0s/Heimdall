@@ -16,7 +16,33 @@ pub fn wire_ts(ts: time::OffsetDateTime) -> String {
     py_isoformat(ts).replace("+00:00", "Z")
 }
 
-/// The event as published and as the stream sends it.
+/// The event as published and as the stream sends it, its fields in the reference's order (a
+/// payload's keys come out sorted: a JSON reader doesn't care).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Wire {
+    pub id: i64,
+    pub job_id: String,
+    pub run_id: Option<String>,
+    pub adapter: Option<String>,
+    #[serde(rename = "type")]
+    pub event_type: String,
+    pub ts: String,
+    pub payload: Value,
+}
+
+pub fn wire(event: &RunEvent, adapter: Option<&str>) -> Wire {
+    Wire {
+        id: event.id,
+        job_id: event.job_id.clone(),
+        run_id: event.run_id.clone(),
+        adapter: adapter.map(str::to_owned),
+        event_type: event.event_type.clone(),
+        ts: wire_ts(event.ts),
+        payload: event.payload.clone(),
+    }
+}
+
+/// [`wire`] as a JSON value.
 pub fn to_wire(event: &RunEvent, adapter: Option<&str>) -> Value {
     let mut out = Map::new();
     out.insert("id".into(), event.id.into());
@@ -72,7 +98,7 @@ pub async fn add_event(
 
 /// `json.dumps(to_wire(event))` on the job's channel.
 pub async fn publish(redis: &ConnectionManager, event: &RunEvent, adapter: Option<&str>) -> Result<()> {
-    let text = pyjson::dumps(&to_wire(event, adapter), Separators::Default)
+    let text = pyjson::dumps(&wire(event, adapter), Separators::Default)
         .map_err(|e| JobError::Internal(e.to_string()))?;
     let mut conn = redis.clone();
     redis::cmd("PUBLISH").arg(channel(&event.job_id)).arg(text).query_async::<i64>(&mut conn).await?;

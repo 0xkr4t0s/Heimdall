@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, case_id, body_md FROM core.note WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.note",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.note",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "body_md",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.note",
+            "name": "body_md"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "99aa501671c85d5178e00f1faf49068404b5b88e779e03ca5d1f37c8675a31e8"
+}

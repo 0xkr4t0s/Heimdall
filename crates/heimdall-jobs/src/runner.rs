@@ -10,7 +10,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use heimdall_adapter_sdk::{AdapterKind, BrowserSession, DynAdapter, RegisteredAdapter, Registry, RunSummary};
+use heimdall_adapter_sdk::{
+    AdapterKind, BrowserSession, DynAdapter, RegisteredAdapter, Registry, RunSummary,
+};
 use heimdall_core::config::Settings;
 use heimdall_core::{AdapterError, ErrorClass};
 use heimdall_egress::ratelimit::LimitError;
@@ -97,9 +99,7 @@ impl Deps {
             let (db, settings) = (db.clone(), settings.clone());
             Box::pin(async move {
                 let environ: Vec<(String, String)> = std::env::vars().collect();
-                heimdall_ai::policy::load_providers(&db, &settings, environ)
-                    .await
-                    .map_err(|e| e.to_string())
+                heimdall_ai::policy::load_providers(&db, &settings, environ).await.map_err(|e| e.to_string())
             })
         })
     }
@@ -120,7 +120,14 @@ pub struct Outcome {
 
 impl Outcome {
     fn new(status: &'static str) -> Self {
-        Self { status, error_class: None, error_message: None, summary: None, retry_in_s: 0.0, tool_version: None }
+        Self {
+            status,
+            error_class: None,
+            error_message: None,
+            summary: None,
+            retry_in_s: 0.0,
+            tool_version: None,
+        }
     }
 
     fn failed(class: impl Into<String>, message: impl Into<String>) -> Self {
@@ -168,7 +175,11 @@ async fn attempt(
     };
     let failure = Arc::new(Failure::default());
     let meta = reg.adapter.meta();
-    let route_name = run.egress_route.clone().filter(|r| !r.is_empty()).unwrap_or_else(|| meta.egress.default_route.clone());
+    let route_name = run
+        .egress_route
+        .clone()
+        .filter(|r| !r.is_empty())
+        .unwrap_or_else(|| meta.egress.default_route.clone());
     let route = match route_for(&deps.settings, &route_name) {
         Ok(route) => route,
         Err(e) => return classify(&e, None, Some(reg), run.attempts),
@@ -185,7 +196,11 @@ async fn attempt(
         Duration::from_secs_f64(lease_s.max(0.0)),
     );
     match slot
-        .acquire(&run.id, ConcurrencyLimiter::<ConnectionManager>::DEFAULT_POLL, ConcurrencyLimiter::<ConnectionManager>::DEFAULT_MAX_WAIT)
+        .acquire(
+            &run.id,
+            ConcurrencyLimiter::<ConnectionManager>::DEFAULT_POLL,
+            ConcurrencyLimiter::<ConnectionManager>::DEFAULT_MAX_WAIT,
+        )
         .await
     {
         Ok(()) => {}
@@ -282,8 +297,12 @@ fn context(
     failure: Arc<Failure>,
 ) -> WorkerRunContext {
     let meta = reg.adapter.meta().clone();
-    let rate: Arc<dyn heimdall_adapter_sdk::RateGate> =
-        Arc::new(WorkerRate::new(deps.redis.clone(), &meta.source_key, meta.rate_limit.limit(), failure.clone()));
+    let rate: Arc<dyn heimdall_adapter_sdk::RateGate> = Arc::new(WorkerRate::new(
+        deps.redis.clone(),
+        &meta.source_key,
+        meta.rate_limit.limit(),
+        failure.clone(),
+    ));
     let llm = (meta.kind == AdapterKind::Ai).then(|| {
         WorkerLlm::new(
             deps.db.clone(),
@@ -343,7 +362,9 @@ enum Supervised {
 fn panic_message(payload: Box<dyn Any + Send>) -> String {
     match payload.downcast::<String>() {
         Ok(s) => *s,
-        Err(payload) => payload.downcast::<&'static str>().map(|s| (*s).to_owned()).unwrap_or_else(|_| "panic".to_owned()),
+        Err(payload) => {
+            payload.downcast::<&'static str>().map(|s| (*s).to_owned()).unwrap_or_else(|_| "panic".to_owned())
+        }
     }
 }
 
@@ -393,7 +414,10 @@ async fn supervise(
         let active = (now - t0).saturating_sub(ctx.human_wait());
         if active.as_secs_f64() > run_s {
             task.abort();
-            return Supervised::TimedOut(AdapterError::timeout(format!("run exceeded its {}s timeout", seconds_g(run_s))));
+            return Supervised::TimedOut(AdapterError::timeout(format!(
+                "run exceeded its {}s timeout",
+                seconds_g(run_s)
+            )));
         }
     }
 }
@@ -401,7 +425,12 @@ async fn supervise(
 /// The outcome of an adapter error: a retry when the adapter retries its class and attempts are
 /// left (after `retry_after`, or `min(60, 2^attempts)` seconds), else a failure. `failure` names
 /// the AI class an error stood for.
-pub fn classify(err: &AdapterError, failure: Option<&Failure>, reg: Option<&RegisteredAdapter>, attempts: i32) -> Outcome {
+pub fn classify(
+    err: &AdapterError,
+    failure: Option<&Failure>,
+    reg: Option<&RegisteredAdapter>,
+    attempts: i32,
+) -> Outcome {
     let class = failure.map_or_else(|| err.error_class().to_owned(), |f| f.class_of(err));
     if let Some(message) = failure.and_then(Failure::internal_message) {
         return Outcome::failed("InternalError", message);
@@ -453,7 +482,12 @@ async fn advance_investigation(deps: &Deps, investigation_id: Option<String>) {
     }
 }
 
-async fn status_event(conn: &mut PgConnection, run: &AdapterRun, status: &str, extra: &[(&str, Value)]) -> Result<RunEvent> {
+async fn status_event(
+    conn: &mut PgConnection,
+    run: &AdapterRun,
+    status: &str,
+    extra: &[(&str, Value)],
+) -> Result<RunEvent> {
     let mut payload = Map::new();
     payload.insert("status".into(), json!(status));
     for (k, v) in extra {
@@ -496,10 +530,16 @@ async fn start(deps: &Deps, run_id: &str) -> Result<Option<(AdapterRun, String, 
         details.insert("attempt".into(), json!(run.attempts));
         audit::append(
             &mut tx,
-            Entry::new("system", "adapter_run.start").case(&job.case_id).subject("run", &run.id).details(details),
+            Entry::new("system", "adapter_run.start")
+                .case(&job.case_id)
+                .subject("run", &run.id)
+                .details(details),
         )
         .await?;
-        events.push((status_event(&mut tx, &run, "running", &[("attempt", json!(run.attempts))]).await?, Some(run.adapter.clone())));
+        events.push((
+            status_event(&mut tx, &run, "running", &[("attempt", json!(run.attempts))]).await?,
+            Some(run.adapter.clone()),
+        ));
         events.extend(finalize_job(&mut tx, &mut job).await?);
         started = Some((run, job.id.clone(), job.case_id.clone()));
         settled = None;
@@ -519,7 +559,9 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
         .ok_or_else(|| crate::JobError::Internal(format!("run {run_id} vanished while it ran")))?;
     run.error_class.clone_from(&outcome.error_class);
     run.error_message.clone_from(&outcome.error_message);
-    if let Some(version) = outcome.summary.as_ref().and_then(|s| s.tool_version.clone()).filter(|v| !v.is_empty()) {
+    if let Some(version) =
+        outcome.summary.as_ref().and_then(|s| s.tool_version.clone()).filter(|v| !v.is_empty())
+    {
         run.tool_version = Some(version);
     } else if let Some(version) = outcome.tool_version.clone().filter(|v| !v.is_empty()) {
         run.tool_version = Some(version);
@@ -542,11 +584,16 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
         details.insert("attempts".into(), json!(run.attempts));
         audit::append(
             &mut tx,
-            Entry::new("system", "adapter_run.finish").case(&job.case_id).subject("run", &run.id).details(details),
+            Entry::new("system", "adapter_run.finish")
+                .case(&job.case_id)
+                .subject("run", &run.id)
+                .details(details),
         )
         .await?;
-        let mut extra =
-            vec![("error_class", json!(outcome.error_class)), ("error_message", json!(outcome.error_message))];
+        let mut extra = vec![
+            ("error_class", json!(outcome.error_class)),
+            ("error_message", json!(outcome.error_message)),
+        ];
         if let Some(summary) = &outcome.summary {
             extra.push(("summary", json!(summary.message)));
         }
@@ -599,7 +646,8 @@ pub async fn recover_orphans(deps: &Deps, queues: &[String], grace_s: f64) -> Re
         let at = now();
         for row in rows {
             if row.status == "running" {
-                let run_s = deps.registry.get(&row.adapter).map_or(300.0, |r| r.adapter.meta().timeouts.run_s);
+                let run_s =
+                    deps.registry.get(&row.adapter).map_or(300.0, |r| r.adapter.meta().timeouts.run_s);
                 let limit = run_s + grace_s;
                 let fresh = row.started_at.is_none_or(|s| (at - s).as_seconds_f64() < limit);
                 if fresh {
@@ -620,7 +668,13 @@ pub async fn recover_orphans(deps: &Deps, queues: &[String], grace_s: f64) -> Re
 }
 
 /// Runs the outcome of an error through [`classify`] for a stored class name (the parity tests).
-pub fn classify_class(class: &str, message: &str, retry_after: Option<f64>, reg: Option<&RegisteredAdapter>, attempts: i32) -> Outcome {
+pub fn classify_class(
+    class: &str,
+    message: &str,
+    retry_after: Option<f64>,
+    reg: Option<&RegisteredAdapter>,
+    attempts: i32,
+) -> Outcome {
     let class = ErrorClass::ALL.iter().copied().find(|c| c.as_str() == class).unwrap_or(ErrorClass::Blocked);
     let mut err = AdapterError::new(class, message);
     err.retry_after = retry_after.map(Duration::from_secs_f64);

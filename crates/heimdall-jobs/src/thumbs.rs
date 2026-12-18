@@ -54,7 +54,8 @@ pub async fn add_thumbs_run(
         return Ok(None);
     }
     let set: HashSet<String> = wanted.iter().cloned().collect();
-    let mut have: HashSet<String> = case_thumbnails(&mut *conn, &job.case_id, &set).await?.into_keys().collect();
+    let mut have: HashSet<String> =
+        case_thumbnails(&mut *conn, &job.case_id, &set).await?.into_keys().collect();
     let asked: Vec<Value> = sqlx::query_scalar!(
         "SELECT input FROM jobs.adapter_run WHERE job_id = $1 AND adapter = $2",
         job.id,
@@ -77,7 +78,10 @@ pub async fn add_thumbs_run(
     }
     let raw = json!({"urls": urls});
     let validated = reg.adapter.validate_input(&raw).map_err(|errors| {
-        JobError::Internal(format!("media_thumbs refused its input: {}", errors.first().map(ToString::to_string).unwrap_or_default()))
+        JobError::Internal(format!(
+            "media_thumbs refused its input: {}",
+            errors.first().map(ToString::to_string).unwrap_or_default()
+        ))
     })?;
     let input = reg.adapter.dump_input(&validated).unwrap_or(raw);
     let meta = reg.adapter.meta();

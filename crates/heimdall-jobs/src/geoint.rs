@@ -78,7 +78,9 @@ impl WorkerGeoint {
             actor: format!("adapter:{}", self.adapter),
             run_id: Some(self.run_id.clone()),
             job_id: Some(self.job_id.clone()),
-            ai_meta: ai.filter(|a| !a.is_empty()).map(|a| a.iter().map(|(k, v)| (k.clone(), json!(v))).collect()),
+            ai_meta: ai
+                .filter(|a| !a.is_empty())
+                .map(|a| a.iter().map(|(k, v)| (k.clone(), json!(v))).collect()),
         }
     }
 
@@ -88,7 +90,9 @@ impl WorkerGeoint {
 
     fn geoint_error(&self, what: &str, err: GeointError) -> AdapterError {
         match err {
-            GeointError::Refused { detail, .. } => AdapterError::parse_error(format!("geoint {what}: {detail}")),
+            GeointError::Refused { detail, .. } => {
+                AdapterError::parse_error(format!("geoint {what}: {detail}"))
+            }
             other => self.failure.internal("GeointError", other),
         }
     }
@@ -111,14 +115,21 @@ impl WorkerGeoint {
 
     async fn in_ledger(&self) -> Result<bool, AdapterError> {
         let mut conn = self.db.acquire().await.map_err(|e| self.db_error(e))?;
-        let totals = heimdall_ai::ledger::totals(&mut conn, None, None, Some(std::slice::from_ref(&self.job_id)))
-            .await
-            .map_err(|e| self.db_error(e))?;
+        let totals =
+            heimdall_ai::ledger::totals(&mut conn, None, None, Some(std::slice::from_ref(&self.job_id)))
+                .await
+                .map_err(|e| self.db_error(e))?;
         Ok(totals.calls > 0)
     }
 
     /// One write in its own transaction, then its `geoint` event.
-    async fn write<T, F>(&self, investigation_id: &str, what: &str, write: F, ids: fn(&T) -> Changed) -> Result<T, AdapterError>
+    async fn write<T, F>(
+        &self,
+        investigation_id: &str,
+        what: &str,
+        write: F,
+        ids: fn(&T) -> Changed,
+    ) -> Result<T, AdapterError>
     where
         F: for<'c> FnOnce(&'c mut PgConnection) -> futures::future::BoxFuture<'c, Result<T, GeointError>>,
     {
@@ -140,7 +151,9 @@ impl WorkerGeoint {
             .await
             .map_err(|e| self.db_error(e))?;
         tx.commit().await.map_err(|e| self.db_error(e))?;
-        publish(&self.redis, &event, Some(&self.adapter)).await.map_err(|e| self.failure.internal("RedisError", e))?;
+        publish(&self.redis, &event, Some(&self.adapter))
+            .await
+            .map_err(|e| self.failure.internal("RedisError", e))?;
         Ok(out)
     }
 }
@@ -162,7 +175,9 @@ impl GeointSession for WorkerGeoint {
             .write(
                 investigation_id,
                 "clues",
-                move |c| Box::pin(async move { service::add_clues(c, &inv, &clues, &w, Some(&case_id)).await }),
+                move |c| {
+                    Box::pin(async move { service::add_clues(c, &inv, &clues, &w, Some(&case_id)).await })
+                },
                 |rows| Changed::Ids(rows.iter().map(|r| r.id.clone()).collect()),
             )
             .await?;
@@ -185,9 +200,9 @@ impl GeointSession for WorkerGeoint {
                 investigation_id,
                 "candidates",
                 move |c| {
-                    Box::pin(
-                        async move { service::add_candidates(c, &inv, &candidates, &w, Some(&case_id), None).await },
-                    )
+                    Box::pin(async move {
+                        service::add_candidates(c, &inv, &candidates, &w, Some(&case_id), None).await
+                    })
                 },
                 |rows| Changed::Ids(rows.iter().map(|r| r.id.clone()).collect()),
             )
@@ -195,7 +210,11 @@ impl GeointSession for WorkerGeoint {
         Ok(rows.into_iter().map(|r| r.id).collect())
     }
 
-    async fn score_candidates(&self, investigation_id: &str, scores: Vec<CandidateScore>) -> Result<(), AdapterError> {
+    async fn score_candidates(
+        &self,
+        investigation_id: &str,
+        scores: Vec<CandidateScore>,
+    ) -> Result<(), AdapterError> {
         let w = self.writer(None);
         let (inv, case_id) = (investigation_id.to_owned(), self.case_id.clone());
         self.write(
@@ -208,14 +227,23 @@ impl GeointSession for WorkerGeoint {
         Ok(())
     }
 
-    async fn add_step(&self, investigation_id: &str, kind: StepKind, payload: Map<String, Value>) -> Result<i64, AdapterError> {
+    async fn add_step(
+        &self,
+        investigation_id: &str,
+        kind: StepKind,
+        payload: Map<String, Value>,
+    ) -> Result<i64, AdapterError> {
         let w = self.writer(None);
         let (inv, case_id) = (investigation_id.to_owned(), self.case_id.clone());
         let step = self
             .write(
                 investigation_id,
                 "step",
-                move |c| Box::pin(async move { service::run_step(c, &inv, &w, &case_id, kind.as_str(), payload).await }),
+                move |c| {
+                    Box::pin(
+                        async move { service::run_step(c, &inv, &w, &case_id, kind.as_str(), payload).await },
+                    )
+                },
                 |st| Changed::Seq(st.seq),
             )
             .await?;
@@ -296,6 +324,8 @@ impl GeointSession for WorkerGeoint {
         .await
         .map_err(|e| self.db_error(e))?;
         tx.commit().await.map_err(|e| self.db_error(e))?;
-        publish(&self.redis, &event, Some(&self.adapter)).await.map_err(|e| self.failure.internal("RedisError", e))
+        publish(&self.redis, &event, Some(&self.adapter))
+            .await
+            .map_err(|e| self.failure.internal("RedisError", e))
     }
 }

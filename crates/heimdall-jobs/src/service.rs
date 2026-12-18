@@ -97,7 +97,7 @@ pub async fn stage_job(conn: &mut PgConnection, registry: &Registry, req: &JobRe
         job_input.insert("each".into(), Value::Array(items.iter().cloned().map(Value::Object).collect()));
     }
     let job_input = Value::Object(job_input);
-    let job = Job {
+    let mut job = Job {
         id: new_id(),
         case_id: req.case_id.clone(),
         investigation_id: req.investigation_id.clone(),
@@ -109,18 +109,18 @@ pub async fn stage_job(conn: &mut PgConnection, registry: &Registry, req: &JobRe
         started_at: None,
         finished_at: None,
     };
-    sqlx::query!(
+    // The database's clock, as the reference's server default: the first event's `ts` is the same.
+    job.created_at = sqlx::query_scalar!(
         "INSERT INTO jobs.job (id, case_id, recipe, input, status, cancel_requested, created_at, investigation_id) \
-         VALUES ($1, $2, $3, $4, $5, false, $6, $7)",
+         VALUES ($1, $2, $3, $4, $5, false, now(), $6) RETURNING created_at",
         job.id,
         job.case_id,
         job.recipe,
         job.input,
         job.status,
-        job.created_at,
         job.investigation_id,
     )
-    .execute(&mut *conn)
+    .fetch_one(&mut *conn)
     .await?;
 
     let mut runs = Vec::new();
@@ -153,7 +153,10 @@ pub async fn stage_job(conn: &mut PgConnection, registry: &Registry, req: &JobRe
                 JobError::with_errors(
                     422,
                     format!("input rejected by {name}"),
-                    errors.iter().map(|e| FieldError { loc: input_loc(&e.loc, item, j), msg: e.msg.clone() }).collect(),
+                    errors
+                        .iter()
+                        .map(|e| FieldError { loc: input_loc(&e.loc, item, j), msg: e.msg.clone() })
+                        .collect(),
                 )
             })?;
             if reg.adapter.noisy(&validated) && !case.noisy_actions {
@@ -166,7 +169,8 @@ pub async fn stage_job(conn: &mut PgConnection, registry: &Registry, req: &JobRe
             }
             let mut route = state.egress_route.clone();
             if let Some(borrowed) = reg.adapter.browser_of(&validated) {
-                let target = registry.get(&borrowed).filter(|t| t.adapter.meta().kind == AdapterKind::Browser);
+                let target =
+                    registry.get(&borrowed).filter(|t| t.adapter.meta().kind == AdapterKind::Browser);
                 let Some(target) = target else {
                     return Err(refused_at(
                         422,
@@ -247,7 +251,11 @@ pub fn input_errors(errors: &[InputError]) -> Vec<FieldError> {
 }
 
 /// After the staging transaction has committed: announce the job and make its runs claimable.
-pub async fn launch_job(redis: &ConnectionManager, enqueuer: &dyn Enqueuer, staged: &StagedJob) -> Result<()> {
+pub async fn launch_job(
+    redis: &ConnectionManager,
+    enqueuer: &dyn Enqueuer,
+    staged: &StagedJob,
+) -> Result<()> {
     publish(redis, &staged.event, None).await?;
     for run in &staged.runs {
         enqueuer.enqueue(&run.id, &run.queue, 1, 0.0).await?;
@@ -291,7 +299,10 @@ pub async fn finalize_job(conn: &mut PgConnection, job: &mut Job) -> Result<Stag
     if is_terminal_job(status) {
         audit::append(
             &mut *conn,
-            Entry::new("system", "job.finish").case(&job.case_id).subject("job", &job.id).detail("status", status),
+            Entry::new("system", "job.finish")
+                .case(&job.case_id)
+                .subject("job", &job.id)
+                .detail("status", status),
         )
         .await?;
     }
@@ -319,13 +330,17 @@ pub async fn stage_cancel(
             run.finished_at = Some(at);
             models::save_run(&mut *conn, run).await?;
             let ev =
-                add_event(&mut *conn, &job.id, Some(&run.id), "run_status", json!({"status": "cancelled"})).await?;
+                add_event(&mut *conn, &job.id, Some(&run.id), "run_status", json!({"status": "cancelled"}))
+                    .await?;
             events.push((ev, Some(run.adapter.clone())));
         }
     }
     audit::append(
         &mut *conn,
-        Entry::new(actor, "job.cancel").case(&job.case_id).subject("job", &job.id).details(details.unwrap_or_default()),
+        Entry::new(actor, "job.cancel")
+            .case(&job.case_id)
+            .subject("job", &job.id)
+            .details(details.unwrap_or_default()),
     )
     .await?;
     events.extend(finalize_job(&mut *conn, job).await?);
@@ -336,7 +351,8 @@ pub async fn cancel_job(db: &Database, redis: &ConnectionManager, job_id: &str) 
     let mut tx = db.begin().await?;
     // Lock order: the job, then its runs, then (in stage_cancel) the audit log. The runner takes
     // them the same way, so a cancel can't deadlock with a run that is ending.
-    let mut job = models::lock_job(&mut tx, job_id).await?.ok_or_else(|| JobError::refused(404, "job not found"))?;
+    let mut job =
+        models::lock_job(&mut tx, job_id).await?.ok_or_else(|| JobError::refused(404, "job not found"))?;
     if is_terminal_job(&job.status) {
         return Err(JobError::refused(409, format!("job already {}", job.status)));
     }
@@ -350,14 +366,16 @@ pub async fn cancel_job(db: &Database, redis: &ConnectionManager, job_id: &str) 
 
 pub async fn resume_run(db: &Database, redis: &ConnectionManager, run_id: &str) -> Result<AdapterRun> {
     let mut tx = db.begin().await?;
-    let run = models::get_run(&mut tx, run_id).await?.ok_or_else(|| JobError::refused(404, "run not found"))?;
+    let run =
+        models::get_run(&mut tx, run_id).await?.ok_or_else(|| JobError::refused(404, "run not found"))?;
     if run.status != "needs_human" {
         return Err(JobError::refused(409, format!("run is {}, not waiting for you", run.status)));
     }
     let job = models::get_job(&mut tx, &run.job_id)
         .await?
         .ok_or_else(|| JobError::Internal(format!("run {run_id} has no job")))?;
-    audit::append(&mut tx, Entry::new("operator", "run.resume").case(&job.case_id).subject("run", run_id)).await?;
+    audit::append(&mut tx, Entry::new("operator", "run.resume").case(&job.case_id).subject("run", run_id))
+        .await?;
     tx.commit().await?;
     signals::request_resume(redis, run_id).await?;
     Ok(run)

@@ -769,6 +769,13 @@ STATE_SQL = {
     "audit_after": "SELECT coalesce(jsonb_agg(jsonb_build_object('actor', a.actor, 'action', a.action, 'case_id', a.case_id, 'subject_type', a.subject_type, 'subject_id', a.subject_id, 'details', a.details) ORDER BY a.id), '[]') AS rows FROM core.audit_log a WHERE a.id > $1",
     "max_event": "SELECT coalesce(max(id), 0) AS n FROM jobs.run_event",
     "max_audit": "SELECT coalesce(max(id), 0) AS n FROM core.audit_log",
+    # Run durations are wall-clock; before the metrics are read, every finished run is given a
+    # made-up one (7 ms times its place in id order) so both sides read the same percentiles.
+    "set_durations": (
+        "UPDATE jobs.adapter_run r SET finished_at = r.started_at + n.k * interval '7 milliseconds' "
+        "FROM (SELECT id, row_number() OVER (ORDER BY id) AS k FROM jobs.adapter_run "
+        "WHERE started_at IS NOT NULL AND finished_at IS NOT NULL) AS n WHERE r.id = n.id"
+    ),
 }
 
 
@@ -1163,6 +1170,7 @@ def steps() -> list[dict[str, Any]]:
     http(
         "jobs/events-bad-after", "GET", "/api/jobs/01JF000000000000000000JOB1/events", query=[("after", "x")]
     )
+    run("run/set-durations", "set_durations")
     http("adapters/list-after", "GET", "/api/adapters")
     return s
 
@@ -1220,6 +1228,10 @@ async def run_op(deps: runner.Deps, step: dict[str, Any]) -> Any:
                 ),
                 {"st": a["status"], "t": started, "r": a["run"]},
             )
+        return None
+    if op == "set_durations":
+        async with db.session() as s, s.begin():
+            await s.execute(text(STATE_SQL["set_durations"]))
         return None
     if op == "read_case":
         async with db.session() as s:

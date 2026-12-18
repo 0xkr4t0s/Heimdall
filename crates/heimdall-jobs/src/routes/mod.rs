@@ -26,7 +26,6 @@ use crate::agent::AgentHook;
 use crate::error::{JobError, internal_error};
 use crate::queue::Enqueuer;
 
-
 /// What the routes need.
 #[derive(Clone)]
 pub struct JobsState {

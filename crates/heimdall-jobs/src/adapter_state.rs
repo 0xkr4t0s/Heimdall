@@ -47,7 +47,10 @@ pub async fn read_override(conn: &mut PgConnection, name: &str) -> Result<Option
         .await
 }
 
-pub async fn adapter_state(conn: &mut PgConnection, reg: &RegisteredAdapter) -> Result<AdapterState, sqlx::Error> {
+pub async fn adapter_state(
+    conn: &mut PgConnection,
+    reg: &RegisteredAdapter,
+) -> Result<AdapterState, sqlx::Error> {
     let row = read_override(conn, reg.name()).await?;
     Ok(state_from(reg, row.as_ref()))
 }

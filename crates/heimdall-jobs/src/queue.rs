@@ -36,7 +36,8 @@ pub struct Enqueued {
 /// Makes a run claimable: now, or after `defer_s` (a retry's delay).
 #[async_trait]
 pub trait Enqueuer: Send + Sync {
-    async fn enqueue(&self, run_id: &str, queue: &str, attempt: i32, defer_s: f64) -> Result<(), sqlx::Error>;
+    async fn enqueue(&self, run_id: &str, queue: &str, attempt: i32, defer_s: f64)
+    -> Result<(), sqlx::Error>;
 }
 
 /// The production enqueuer: the run's row says when it may be claimed.
@@ -53,7 +54,13 @@ impl PgEnqueuer {
 
 #[async_trait]
 impl Enqueuer for PgEnqueuer {
-    async fn enqueue(&self, run_id: &str, queue: &str, attempt: i32, defer_s: f64) -> Result<(), sqlx::Error> {
+    async fn enqueue(
+        &self,
+        run_id: &str,
+        queue: &str,
+        attempt: i32,
+        defer_s: f64,
+    ) -> Result<(), sqlx::Error> {
         let mut tx = self.db.begin().await?;
         make_claimable(&mut tx, run_id, attempt, defer_s).await?;
         notify(&mut tx, queue).await?;
@@ -142,7 +149,13 @@ impl RecordingEnqueuer {
 
 #[async_trait]
 impl Enqueuer for RecordingEnqueuer {
-    async fn enqueue(&self, run_id: &str, queue: &str, attempt: i32, defer_s: f64) -> Result<(), sqlx::Error> {
+    async fn enqueue(
+        &self,
+        run_id: &str,
+        queue: &str,
+        attempt: i32,
+        defer_s: f64,
+    ) -> Result<(), sqlx::Error> {
         self.calls.lock().unwrap_or_else(PoisonError::into_inner).push(Enqueued {
             run_id: run_id.to_owned(),
             queue: queue.to_owned(),

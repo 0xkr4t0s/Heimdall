@@ -14,8 +14,8 @@ use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::{
-    AdapterKind, AdapterMeta, BoundLog, BrowserSession, CaptureData, CaptureOptions, CaseFindings, Emitted,
-    EmitOptions, GeointSession, Http, LlmSession, MapTile, RateGate, ReadCase, Registry, RunContext,
+    AdapterKind, AdapterMeta, BoundLog, BrowserSession, CaptureData, CaptureOptions, CaseFindings,
+    EmitOptions, Emitted, GeointSession, Http, LlmSession, MapTile, RateGate, ReadCase, Registry, RunContext,
     SkillSession, cancel::Cancelled, context::LogLevel,
 };
 use heimdall_core::AdapterError;
@@ -24,9 +24,9 @@ use heimdall_egress::{
     HttpClientOptions, RateLimit, RateLimiter, ResolvedRoute, build_http_client, build_sdk_http_client,
     ratelimit::LimitError,
 };
-use heimdall_evidence::service::{self as evidence, Provenance};
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::blobstore::link_or_copy_into_temp;
+use heimdall_evidence::service::{self as evidence, Provenance};
 use heimdall_ftm::Props;
 use heimdall_geoint::service::{GeointError, read_state};
 use heimdall_geoint_types::GeointState;
@@ -79,14 +79,17 @@ impl Failure {
 
     /// Keeps the real class of an AI error the adapter saw as `Blocked`.
     pub fn ai_class(&self, class: &str, message: &str) {
-        *self.ai.lock().unwrap_or_else(PoisonError::into_inner) = Some((class.to_owned(), message.to_owned()));
+        *self.ai.lock().unwrap_or_else(PoisonError::into_inner) =
+            Some((class.to_owned(), message.to_owned()));
     }
 
     /// The stored class name of `err`: the AI class it stood for, or its own.
     pub fn class_of(&self, err: &AdapterError) -> String {
         let ai = self.ai.lock().unwrap_or_else(PoisonError::into_inner);
         match ai.as_ref() {
-            Some((class, message)) if *message == err.message && err.class == heimdall_core::ErrorClass::Blocked => {
+            Some((class, message))
+                if *message == err.message && err.class == heimdall_core::ErrorClass::Blocked =>
+            {
                 class.clone()
             }
             _ => err.error_class().to_owned(),
@@ -103,7 +106,8 @@ pub struct RunLog {
 
 impl BoundLog for RunLog {
     fn log(&self, level: LogLevel, event: &str, fields: &[(&str, Value)]) {
-        let fields = Value::Object(fields.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect()).to_string();
+        let fields =
+            Value::Object(fields.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect()).to_string();
         let (job_id, run_id, adapter) = (&self.job_id, &self.run_id, &self.adapter);
         match level {
             LogLevel::Info => tracing::info!(job_id, run_id, adapter, fields, "{event}"),
@@ -142,7 +146,13 @@ impl RateGate for WorkerRate {
 /// The imagery tile service (13 §8) behind `ctx.map_tile`; the worker passes it (R17, R19).
 #[async_trait]
 pub trait Tiles: Send + Sync {
-    async fn tile(&self, source: Option<&str>, z: i64, x: i64, y: i64) -> Result<Option<MapTile>, AdapterError>;
+    async fn tile(
+        &self,
+        source: Option<&str>,
+        z: i64,
+        x: i64,
+        y: i64,
+    ) -> Result<Option<MapTile>, AdapterError>;
 }
 
 /// Everything a context is made from.
@@ -194,7 +204,11 @@ pub struct WorkerRunContext {
 
 impl WorkerRunContext {
     pub fn new(parts: ContextParts) -> Self {
-        let log = RunLog { job_id: parts.job_id.clone(), run_id: parts.run_id.clone(), adapter: parts.meta.name.clone() };
+        let log = RunLog {
+            job_id: parts.job_id.clone(),
+            run_id: parts.run_id.clone(),
+            adapter: parts.meta.name.clone(),
+        };
         Self {
             db: parts.db,
             redis: parts.redis,
@@ -245,14 +259,17 @@ impl WorkerRunContext {
     }
 
     async fn publish(&self, event: &crate::models::RunEvent) -> Result<(), AdapterError> {
-        publish(&self.redis, event, Some(self.name())).await.map_err(|e| self.failure.internal("RedisError", e))
+        publish(&self.redis, event, Some(self.name()))
+            .await
+            .map_err(|e| self.failure.internal("RedisError", e))
     }
 
     /// Persist-then-publish in its own short transaction (`EventEmitter.emit`).
     async fn emit(&self, event_type: &str, payload: Value) -> Result<(), AdapterError> {
         let mut tx = self.db.begin().await.map_err(|e| self.db_error(e))?;
-        let event =
-            add_event(&mut tx, &self.job_id, Some(&self.run_id), event_type, payload).await.map_err(|e| self.db_error(e))?;
+        let event = add_event(&mut tx, &self.job_id, Some(&self.run_id), event_type, payload)
+            .await
+            .map_err(|e| self.db_error(e))?;
         tx.commit().await.map_err(|e| self.db_error(e))?;
         self.publish(&event).await
     }
@@ -266,9 +283,10 @@ impl WorkerRunContext {
         let mut payload = Map::new();
         payload.insert("status".into(), json!(status));
         payload.extend(extra);
-        let event = add_event(&mut tx, &self.job_id, Some(&self.run_id), "run_status", Value::Object(payload))
-            .await
-            .map_err(|e| self.db_error(e))?;
+        let event =
+            add_event(&mut tx, &self.job_id, Some(&self.run_id), "run_status", Value::Object(payload))
+                .await
+                .map_err(|e| self.db_error(e))?;
         tx.commit().await.map_err(|e| self.db_error(e))?;
         self.publish(&event).await
     }
@@ -331,7 +349,9 @@ impl RunContext for WorkerRunContext {
 
     fn browser(&self) -> Result<&dyn BrowserSession, AdapterError> {
         self.browser.get().map(|b| b.as_ref() as &dyn BrowserSession).ok_or_else(|| {
-            AdapterError::not_configured("only browser adapters get a browser, and only in the browser worker")
+            AdapterError::not_configured(
+                "only browser adapters get a browser, and only in the browser worker",
+            )
         })
     }
 
@@ -397,8 +417,9 @@ impl RunContext for WorkerRunContext {
         .execute(&mut *tx)
         .await
         .map_err(|e| self.db_error(e))?;
-        let event =
-            add_event(&mut tx, &self.job_id, Some(&self.run_id), "result", result).await.map_err(|e| self.db_error(e))?;
+        let event = add_event(&mut tx, &self.job_id, Some(&self.run_id), "result", result)
+            .await
+            .map_err(|e| self.db_error(e))?;
         tx.commit().await.map_err(|e| self.db_error(e))?;
         self.publish(&event).await?;
         self.results.fetch_add(1, Ordering::SeqCst);
@@ -407,7 +428,11 @@ impl RunContext for WorkerRunContext {
 
     async fn capture(&self, data: CaptureData, options: CaptureOptions) -> Result<EvidenceRef, AdapterError> {
         let origin = options.origin.clone().unwrap_or_else(|| {
-            if options.derived_from.is_some() { "derived".to_owned() } else { default_origin(self.meta.kind).to_owned() }
+            if options.derived_from.is_some() {
+                "derived".to_owned()
+            } else {
+                default_origin(self.meta.kind).to_owned()
+            }
         });
         let provenance = Provenance {
             origin,
@@ -436,16 +461,24 @@ impl RunContext for WorkerRunContext {
             }
         }
         .map_err(|e| self.failure.internal("EvidenceError", e))?;
-        let payload = serde_json::to_value(&reference).map_err(|e| self.failure.internal("EvidenceError", e))?;
-        let event =
-            add_event(&mut tx, &self.job_id, Some(&self.run_id), "evidence", payload).await.map_err(|e| self.db_error(e))?;
+        let payload =
+            serde_json::to_value(&reference).map_err(|e| self.failure.internal("EvidenceError", e))?;
+        let event = add_event(&mut tx, &self.job_id, Some(&self.run_id), "evidence", payload)
+            .await
+            .map_err(|e| self.db_error(e))?;
         tx.commit().await.map_err(|e| self.db_error(e))?;
         self.publish(&event).await?;
         self.evidence.fetch_add(1, Ordering::SeqCst);
         Ok(reference)
     }
 
-    async fn map_tile(&self, source: Option<&str>, z: i64, x: i64, y: i64) -> Result<Option<MapTile>, AdapterError> {
+    async fn map_tile(
+        &self,
+        source: Option<&str>,
+        z: i64,
+        x: i64,
+        y: i64,
+    ) -> Result<Option<MapTile>, AdapterError> {
         match &self.tiles {
             Some(tiles) => tiles.tile(source, z, x, y).await,
             None => Err(AdapterError::not_configured("the imagery tile service runs only in the worker")),
@@ -498,7 +531,12 @@ impl RunContext for WorkerRunContext {
         }
     }
 
-    async fn record_archive(&self, sha256: &str, service: &str, entry: Map<String, Value>) -> Result<(), AdapterError> {
+    async fn record_archive(
+        &self,
+        sha256: &str,
+        service: &str,
+        entry: Map<String, Value>,
+    ) -> Result<(), AdapterError> {
         let mut tx = self.db.begin().await.map_err(|e| self.db_error(e))?;
         evidence::record_archive(
             &mut tx,
@@ -516,7 +554,12 @@ impl RunContext for WorkerRunContext {
 
     /// Writes the entity's statements with this run as provenance (03 §5) and streams an
     /// `entity` event.
-    async fn emit_entity(&self, schema: &str, props: &Props, options: EmitOptions) -> Result<Emitted, AdapterError> {
+    async fn emit_entity(
+        &self,
+        schema: &str,
+        props: &Props,
+        options: EmitOptions,
+    ) -> Result<Emitted, AdapterError> {
         if let Some(ev) = &options.evidence
             && ev.case_id != self.case_id
         {
@@ -615,7 +658,9 @@ impl RunContext for WorkerRunContext {
                 break Ok(false);
             }
             if started.elapsed() > limit {
-                break Err(AdapterError::challenge_required(format!("not solved within {timeout_s}s: {reason}")));
+                break Err(AdapterError::challenge_required(format!(
+                    "not solved within {timeout_s}s: {reason}"
+                )));
             }
             tokio::time::sleep(Duration::from_millis(500)).await;
         };

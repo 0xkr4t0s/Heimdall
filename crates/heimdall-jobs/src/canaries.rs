@@ -135,7 +135,10 @@ pub async fn canary_state(conn: &mut PgConnection, name: &str) -> Result<Option<
     row.map(|v| CanaryState::from_value(&v).map_err(CanaryError::Invalid)).transpose()
 }
 
-pub async fn record_canary(conn: &mut PgConnection, outcome: &CanaryOutcome) -> Result<CanaryState, CanaryError> {
+pub async fn record_canary(
+    conn: &mut PgConnection,
+    outcome: &CanaryOutcome,
+) -> Result<CanaryState, CanaryError> {
     let previous = canary_state(&mut *conn, &outcome.adapter).await?;
     let state = next_state(previous.as_ref(), outcome);
     sqlx::query!(

@@ -109,7 +109,8 @@ impl WorkerLlm {
             .await
             .map_err(|e| self.failure.internal("ProvidersError", e))?;
         // Fails closed (ADR-0010).
-        let provider = providers.for_policy(policy.as_deref().unwrap_or("disabled")).map_err(|e| self.ai_error(e))?;
+        let provider =
+            providers.for_policy(policy.as_deref().unwrap_or("disabled")).map_err(|e| self.ai_error(e))?;
         let mut current = self.provider.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(previous) = current.as_ref()
             && !Arc::ptr_eq(previous, &provider)
@@ -128,7 +129,10 @@ impl WorkerLlm {
     async fn after_error(&self, row_id: i64, err: &AiError) -> Result<(), AdapterError> {
         let mut tx = self.db.begin().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
         let paid = err.usage.is_some()
-            || matches!(err.class, AiErrorClass::Adapter(ErrorClass::ParseError) | AiErrorClass::ModelRefused);
+            || matches!(
+                err.class,
+                AiErrorClass::Adapter(ErrorClass::ParseError) | AiErrorClass::ModelRefused
+            );
         if paid {
             ledger::settle(&mut tx, &self.ai, row_id, None, err.usage.as_ref())
                 .await
@@ -204,7 +208,8 @@ impl LlmSession for WorkerLlm {
             row
         };
         let accepts = |_: &Value| true; // the SDK reads the output into the adapter's type
-        let schema = OutputSchema { name: &request.schema_name, json_schema: &request.schema, accepts: &accepts };
+        let schema =
+            OutputSchema { name: &request.schema_name, json_schema: &request.schema, accepts: &accepts };
         let out = match provider.structured(&rendered, &schema, None).await {
             Ok(out) => out,
             Err(err) => {

@@ -41,7 +41,8 @@ pub fn round1(x: f64) -> f64 {
 
 /// `json.dumps(value, sort_keys=True, separators=(",", ":"))`, as a key for de-duplicating inputs.
 pub fn canonical(value: &Value) -> String {
-    heimdall_http::pyjson::dumps(&sorted(value), heimdall_http::pyjson::Separators::Compact).unwrap_or_default()
+    heimdall_http::pyjson::dumps(&sorted(value), heimdall_http::pyjson::Separators::Compact)
+        .unwrap_or_default()
 }
 
 fn sorted(value: &Value) -> Value {

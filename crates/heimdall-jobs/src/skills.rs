@@ -90,7 +90,11 @@ impl SkillSession for WorkerSkills {
         Ok(registry
             .select(&tags, &wanted, countries.as_deref())
             .into_iter()
-            .map(|p| SkillChoice { skill: skill_info(p.skill), reason: reason(p.reason), downweighted: p.downweighted })
+            .map(|p| SkillChoice {
+                skill: skill_info(p.skill),
+                reason: reason(p.reason),
+                downweighted: p.downweighted,
+            })
             .collect())
     }
 

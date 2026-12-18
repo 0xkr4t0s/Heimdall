@@ -43,7 +43,8 @@ pub(super) async fn list_pivots(State(state): State<JobsState>, path: PathParams
     let mut tx = state.db.begin().await?;
     let entity = get_entity(&mut tx, &entity_id).await.map_err(graph_fail)?;
     let mut states = HashMap::new();
-    let pivots = pivots_for(&mut tx, &state.registry, &entity, None, &mut states).await.map_err(graph_fail)?;
+    let pivots =
+        pivots_for(&mut tx, &state.registry, &entity, None, &mut states).await.map_err(graph_fail)?;
     tx.commit().await?;
     let out: Vec<Value> = pivots
         .into_iter()
@@ -72,7 +73,12 @@ fn read_extract_in(raw: &RawBody) -> Result<(Option<String>, Option<String>), Pr
             return Err(Problem::invalid(vec![FieldError::new([body()], "Field required")]));
         }
         RawBody::Json(Value::Object(o)) => o.clone(),
-        _ => return Err(Problem::invalid(vec![FieldError::new([body()], heimdall_http::body::NOT_AN_OBJECT)])),
+        _ => {
+            return Err(Problem::invalid(vec![FieldError::new(
+                [body()],
+                heimdall_http::body::NOT_AN_OBJECT,
+            )]));
+        }
     };
     let mut errors = Vec::new();
     let sha = match object.get("evidence_sha256") {
@@ -86,7 +92,8 @@ fn read_extract_in(raw: &RawBody) -> Result<(Option<String>, Option<String>), Pr
             None
         }
         Some(_) => {
-            errors.push(FieldError::new([body(), "evidence_sha256".into()], "Input should be a valid string"));
+            errors
+                .push(FieldError::new([body(), "evidence_sha256".into()], "Input should be a valid string"));
             None
         }
     };
@@ -94,7 +101,10 @@ fn read_extract_in(raw: &RawBody) -> Result<(Option<String>, Option<String>), Pr
         None | Some(Value::Null) => None,
         Some(Value::String(s)) if pystr::len(s) <= 26 => Some(s.clone()),
         Some(Value::String(_)) => {
-            errors.push(FieldError::new([body(), "note_id".into()], "String should have at most 26 characters"));
+            errors.push(FieldError::new(
+                [body(), "note_id".into()],
+                "String should have at most 26 characters",
+            ));
             None
         }
         Some(_) => {
@@ -119,7 +129,11 @@ fn read_extract_in(raw: &RawBody) -> Result<(Option<String>, Option<String>), Pr
 /// Extracts entities from a text evidence item or a note: a job of one `ai_extract` run. A note
 /// is first saved as text evidence, so every proposal cites the exact text the model read
 /// (AI-002). The results are proposals.
-pub(super) async fn extract_entities(State(state): State<JobsState>, path: PathParams, raw: RawBody) -> Answer {
+pub(super) async fn extract_entities(
+    State(state): State<JobsState>,
+    path: PathParams,
+    raw: RawBody,
+) -> Answer {
     let case_id = path.get("case_id").unwrap_or_default().to_owned();
     let (sha, note_id) = read_extract_in(&raw)?;
     let mut tx = state.db.begin().await?;
@@ -157,7 +171,8 @@ pub(super) async fn extract_entities(State(state): State<JobsState>, path: PathP
         reference.sha256.as_str().to_owned()
     } else {
         let sha = sha.unwrap_or_default();
-        let item = evidence::get_item(&mut tx, &sha, &case_id).await.map_err(|e| Fail::Internal(e.to_string()))?;
+        let item =
+            evidence::get_item(&mut tx, &sha, &case_id).await.map_err(|e| Fail::Internal(e.to_string()))?;
         if item.is_none_or(|i| i.deleted_at.is_some()) {
             return Err(Problem::new(404, "evidence not found in this case").into());
         }
@@ -173,6 +188,7 @@ pub(super) async fn extract_entities(State(state): State<JobsState>, path: PathP
         recipe: Some("entity_extraction".to_owned()),
         ..JobRequest::default()
     };
-    let job = service::create_job(&state.db, &state.redis, state.enqueuer.as_ref(), &state.registry, &req).await?;
+    let job =
+        service::create_job(&state.db, &state.redis, state.enqueuer.as_ref(), &state.registry, &req).await?;
     Ok(output::json(StatusCode::ACCEPTED, &json!({"job_id": job.id, "evidence_sha256": sha256})))
 }

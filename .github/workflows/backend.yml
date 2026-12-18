@@ -32,6 +32,9 @@ on:
       # And the Rust geoint crate's: skills registry packs and a route scenario (card R14).
       - "scripts/rust_parity/geoint_fixtures.py"
       - "crates/heimdall-geoint/tests/fixtures/**"
+      # And the Rust jobs crate's: test adapters, pure runner functions and a route + runner scenario (R18).
+      - "scripts/rust_parity/jobs_fixtures.py"
+      - "crates/heimdall-jobs/tests/fixtures/**"
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
@@ -120,6 +123,9 @@ jobs:
       # The geoint route scenario runs the Python routes and service twice, each in a scratch database.
       - name: Rust geoint fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geoint_fixtures.py --check
+      # The jobs scenario runs the Python routes and runner twice, each in a scratch database.
+      - name: Rust jobs fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/jobs_fixtures.py --check
       - name: Rust demo_echo fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.

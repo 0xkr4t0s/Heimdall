@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 
 use super::{Answer, Fail, JobsState};
-use crate::events::to_wire;
+use crate::events::{Wire, wire};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job};
 use crate::service::{self, JobRequest};
 
@@ -85,7 +85,10 @@ fn read_job_in(raw: &RawBody) -> Result<JobIn, Problem> {
         }
         RawBody::Json(Value::Object(o)) => o,
         _ => {
-            return Err(Problem::invalid(vec![FieldError::new([body()], heimdall_http::body::NOT_AN_OBJECT)]));
+            return Err(Problem::invalid(vec![FieldError::new(
+                [body()],
+                heimdall_http::body::NOT_AN_OBJECT,
+            )]));
         }
     };
     let mut adapters = Vec::new();
@@ -160,7 +163,8 @@ fn read_job_in(raw: &RawBody) -> Result<JobIn, Problem> {
 }
 
 async fn start_job(state: &JobsState, req: JobRequest) -> Answer {
-    let job = service::create_job(&state.db, &state.redis, state.enqueuer.as_ref(), &state.registry, &req).await?;
+    let job =
+        service::create_job(&state.db, &state.redis, state.enqueuer.as_ref(), &state.registry, &req).await?;
     Ok(output::json(StatusCode::ACCEPTED, &json!({"job_id": job.id})))
 }
 
@@ -181,7 +185,13 @@ pub(super) async fn create_capture(State(state): State<JobsState>, path: PathPar
             return Err(Problem::invalid(vec![FieldError::new([body()], "Field required")]).into());
         }
         RawBody::Json(Value::Object(o)) => o.clone(),
-        _ => return Err(Problem::invalid(vec![FieldError::new([body()], heimdall_http::body::NOT_AN_OBJECT)]).into()),
+        _ => {
+            return Err(Problem::invalid(vec![FieldError::new(
+                [body()],
+                heimdall_http::body::NOT_AN_OBJECT,
+            )])
+            .into());
+        }
     };
     let mut errors = Vec::new();
     let url = match object.get("url") {
@@ -223,7 +233,11 @@ pub(super) async fn create_capture(State(state): State<JobsState>, path: PathPar
     start_job(&state, req).await
 }
 
-pub(super) async fn list_jobs(State(state): State<JobsState>, path: PathParams, query: QueryParams) -> Answer {
+pub(super) async fn list_jobs(
+    State(state): State<JobsState>,
+    path: PathParams,
+    query: QueryParams,
+) -> Answer {
     let case_id = path_value(&path, "case_id");
     let mut v = Validator::new();
     let limit = v.int(query.param("limit"), IntRule::with_default(50).ge(1).le(200));
@@ -285,7 +299,11 @@ pub(super) async fn resume_run(State(state): State<JobsState>, path: PathParams)
     Ok(output::json(StatusCode::ACCEPTED, &json!({"run_id": run_id, "status": "resuming"})))
 }
 
-pub(super) async fn job_results(State(state): State<JobsState>, path: PathParams, query: QueryParams) -> Answer {
+pub(super) async fn job_results(
+    State(state): State<JobsState>,
+    path: PathParams,
+    query: QueryParams,
+) -> Answer {
     let job_id = path_value(&path, "job_id");
     let mut v = Validator::new();
     let kind = v.opt_string(query.param("kind"), StrRule::any()).filter(|k| !k.is_empty());
@@ -373,8 +391,8 @@ pub(super) async fn job_events(
             }
         };
         for ev in &rows {
-            let wire = to_wire(ev, adapter_of(ev.run_id.as_deref()).as_deref());
-            if tx.send(sse::event(ev.id, "run_event", &wire)).await.is_err() {
+            let data = wire(ev, adapter_of(ev.run_id.as_deref()).as_deref());
+            if tx.send(sse::event(ev.id, "run_event", &data)).await.is_err() {
                 return;
             }
             last = ev.id;
@@ -394,8 +412,8 @@ pub(super) async fn job_events(
                 Ok(Some(msg)) => msg,
             };
             let Ok(text) = msg.get_payload::<String>() else { continue };
-            let Ok(data) = serde_json::from_str::<Value>(&text) else { continue };
-            let Some(id) = data.get("id").and_then(Value::as_i64) else { continue };
+            let Ok(data) = serde_json::from_str::<Wire>(&text) else { continue };
+            let id = data.id;
             if id <= last {
                 continue;
             }
@@ -403,8 +421,8 @@ pub(super) async fn job_events(
             if tx.send(sse::event(id, "run_event", &data)).await.is_err() {
                 return;
             }
-            finished = data.get("type").and_then(Value::as_str) == Some("job_status")
-                && data.pointer("/payload/status").and_then(Value::as_str).is_some_and(is_terminal_job);
+            finished = data.event_type == "job_status"
+                && data.payload.pointer("/status").and_then(Value::as_str).is_some_and(is_terminal_job);
         }
     });
     Ok(sse::response(rx))

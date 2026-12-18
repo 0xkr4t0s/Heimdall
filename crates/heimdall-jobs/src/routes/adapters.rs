@@ -149,9 +149,12 @@ pub(super) async fn update_adapter(State(state): State<JobsState>, path: PathPar
     }
     let mut tx = state.db.begin().await?;
     let value = set_adapter_override(&mut tx, &name, body.enabled, body.egress_route.as_deref()).await?;
-    audit::append(&mut tx, Entry::new("operator", "settings.adapter").subject("adapter", &name).details(value))
-        .await
-        .map_err(|e| Fail::Internal(e.to_string()))?;
+    audit::append(
+        &mut tx,
+        Entry::new("operator", "settings.adapter").subject("adapter", &name).details(value),
+    )
+    .await
+    .map_err(|e| Fail::Internal(e.to_string()))?;
     let out = describe(&mut tx, &state, &name).await?;
     tx.commit().await?;
     Ok(output::json(StatusCode::OK, &out))

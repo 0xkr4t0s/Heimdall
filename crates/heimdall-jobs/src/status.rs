@@ -9,7 +9,11 @@ pub fn job_status<S: AsRef<str>>(run_statuses: &[S], cancel_requested: bool) -> 
         return if cancel_requested { "cancelled" } else { "queued" };
     }
     if statuses.iter().any(|s| !is_terminal_run(s)) {
-        return if statuses.iter().any(|s| matches!(*s, "running" | "needs_human")) { "running" } else { "queued" };
+        return if statuses.iter().any(|s| matches!(*s, "running" | "needs_human")) {
+            "running"
+        } else {
+            "queued"
+        };
     }
     let succeeded = statuses.iter().filter(|s| **s == "succeeded").count();
     let failed = statuses.iter().filter(|s| **s == "failed").count();

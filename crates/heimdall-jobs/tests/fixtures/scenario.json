@@ -53,7 +53,8 @@
   "events_after": "SELECT coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'job_id', e.job_id, 'run_id', e.run_id, 'type', e.type, 'payload', e.payload) ORDER BY e.id), '[]') AS rows FROM jobs.run_event e WHERE e.id > $1",
   "audit_after": "SELECT coalesce(jsonb_agg(jsonb_build_object('actor', a.actor, 'action', a.action, 'case_id', a.case_id, 'subject_type', a.subject_type, 'subject_id', a.subject_id, 'details', a.details) ORDER BY a.id), '[]') AS rows FROM core.audit_log a WHERE a.id > $1",
   "max_event": "SELECT coalesce(max(id), 0) AS n FROM jobs.run_event",
-  "max_audit": "SELECT coalesce(max(id), 0) AS n FROM core.audit_log"
+  "max_audit": "SELECT coalesce(max(id), 0) AS n FROM core.audit_log",
+  "set_durations": "UPDATE jobs.adapter_run r SET finished_at = r.started_at + n.k * interval '7 milliseconds' FROM (SELECT id, row_number() OVER (ORDER BY id) AS k FROM jobs.adapter_run WHERE started_at IS NOT NULL AND finished_at IS NOT NULL) AS n WHERE r.id = n.id"
  },
  "exchanges": [
   {
@@ -15075,6 +15076,41 @@
    }
   },
   {
+   "name": "run/set-durations",
+   "request": {
+    "method": "RUN",
+    "path": "/set_durations",
+    "headers": [
+     [
+      "content-type",
+      "application/json"
+     ]
+    ],
+    "body": {
+     "kind": "json",
+     "json": {}
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "content-type",
+      "application/json"
+     ]
+    ],
+    "body": {
+     "kind": "json",
+     "json": {
+      "out": null,
+      "events": [],
+      "audit": [],
+      "enqueued": []
+     }
+    }
+   }
+  },
+  {
    "name": "adapters/list-after",
    "request": {
     "method": "GET",
@@ -15200,7 +15236,7 @@
        "off_reason": null,
        "egress_route": "direct",
        "default_route": "direct",
-       "last_success_at": "{{timez:165}}",
+       "last_success_at": "{{timez:210}}",
        "last_failure_at": null,
        "last_failure_class": null,
        "metrics": {
@@ -15209,8 +15245,8 @@
         "succeeded": 1,
         "failed": 0,
         "success_rate": 1.0,
-        "latency_p50_ms": "{{any-int}}",
-        "latency_p95_ms": "{{any-int}}"
+        "latency_p50_ms": 154,
+        "latency_p95_ms": 154
        },
        "canary": null,
        "input_schema": {
@@ -15247,7 +15283,7 @@
        "egress_route": "tor",
        "default_route": "direct",
        "last_success_at": null,
-       "last_failure_at": "{{timez:181}}",
+       "last_failure_at": "{{timez:211}}",
        "last_failure_class": "NotConfigured",
        "metrics": {
         "window_days": 7,
@@ -15356,8 +15392,8 @@
        "off_reason": null,
        "egress_route": "direct",
        "default_route": "direct",
-       "last_success_at": "{{timez:161}}",
-       "last_failure_at": "{{timez:197}}",
+       "last_success_at": "{{timez:212}}",
+       "last_failure_at": "{{timez:213}}",
        "last_failure_class": "Timeout",
        "metrics": {
         "window_days": 7,
@@ -15365,8 +15401,8 @@
         "succeeded": 3,
         "failed": 5,
         "success_rate": 0.375,
-        "latency_p50_ms": "{{any-int}}",
-        "latency_p95_ms": "{{any-int}}"
+        "latency_p50_ms": 119,
+        "latency_p95_ms": 138
        },
        "canary": null,
        "input_schema": {
@@ -15424,7 +15460,7 @@
        "off_reason": null,
        "egress_route": "direct",
        "default_route": "direct",
-       "last_success_at": "2026-01-05T10:46:00.500000Z",
+       "last_success_at": "2026-01-05T10:46:00.028000Z",
        "last_failure_at": null,
        "last_failure_class": null,
        "metrics": {
@@ -15646,8 +15682,8 @@
        "off_reason": null,
        "egress_route": "direct",
        "default_route": "direct",
-       "last_success_at": "{{timez:163}}",
-       "last_failure_at": "{{timez:207}}",
+       "last_success_at": "{{timez:214}}",
+       "last_failure_at": "{{timez:215}}",
        "last_failure_class": "Timeout",
        "metrics": {
         "window_days": 7,
@@ -15655,8 +15691,8 @@
         "succeeded": 1,
         "failed": 5,
         "success_rate": 0.16666666666666666,
-        "latency_p50_ms": 40,
-        "latency_p95_ms": 40
+        "latency_p50_ms": 147,
+        "latency_p95_ms": 147
        },
        "canary": null,
        "input_schema": {
@@ -15715,7 +15751,7 @@
        "egress_route": "direct",
        "default_route": "direct",
        "last_success_at": null,
-       "last_failure_at": "2026-01-05T10:45:00.500000Z",
+       "last_failure_at": "2026-01-05T10:45:00.021000Z",
        "last_failure_class": "ParseError",
        "metrics": {
         "window_days": 7,

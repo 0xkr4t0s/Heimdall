@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"runs!\",\n                  count(*) FILTER (WHERE status = 'succeeded') AS \"succeeded!\",\n                  count(*) FILTER (WHERE status = 'failed') AS \"failed!\",\n                  percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM finished_at - started_at) * 1000)\n                      FILTER (WHERE status = 'succeeded') AS p50,\n                  percentile_cont(0.95) WITHIN GROUP (ORDER BY extract(epoch FROM finished_at - started_at) * 1000)\n                      FILTER (WHERE status = 'succeeded') AS p95\n           FROM jobs.adapter_run\n           WHERE adapter = $1 AND status IN ('succeeded', 'failed', 'cancelled')\n             AND finished_at >= now() - make_interval(days => $2::int)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "runs!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "succeeded!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "failed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "p50",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "p95",
+        "type_info": "Float8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "5da0390a0aa12f192498aaa80c931e29266245ea8e170193a6a864bc0eb61e84"
+}

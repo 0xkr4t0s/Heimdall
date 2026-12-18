@@ -5,8 +5,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use heimdall_adapter_sdk::pystr;
 use heimdall_adapter_sdk::context::{FindingEntity, FindingNote, FindingStatement, PivotOption};
+use heimdall_adapter_sdk::pystr;
 use heimdall_adapter_sdk::{CaseFindings, ReadCase, Registry};
 use heimdall_core::AdapterError;
 use heimdall_graph::models::{Entity, Statement};
@@ -86,7 +86,11 @@ pub async fn read_case(
                     adapter: st.adapter.clone(),
                     evidence_sha256: st.evidence_sha256.clone(),
                     quote: if st.origin == "ai" {
-                        st.ai_meta.as_ref().and_then(|m| m.get("quote")).and_then(Value::as_str).map(str::to_owned)
+                        st.ai_meta
+                            .as_ref()
+                            .and_then(|m| m.get("quote"))
+                            .and_then(Value::as_str)
+                            .map(str::to_owned)
                     } else {
                         None
                     },
@@ -223,7 +227,10 @@ pub async fn cluster_statements(
 }
 
 /// Entity ID → the caption of the entity it resolves to (a merged one shows its root).
-async fn captions(conn: &mut PgConnection, ids: &[String]) -> Result<BTreeMap<String, String>, FindingsError> {
+async fn captions(
+    conn: &mut PgConnection,
+    ids: &[String],
+) -> Result<BTreeMap<String, String>, FindingsError> {
     if ids.is_empty() {
         return Ok(BTreeMap::new());
     }
