@@ -1,5 +1,7 @@
 """MG.13: core.ai_usage, the AI spend ledger behind the caps per case and per day (AI-011).
 
+Applied after 0012 (MG.7a), which merged first on top of 0010; the numbers are the reserved ones.
+
 Revision ID: 0011
 Revises: 0012
 Create Date: 2026-12-18 14:40:00

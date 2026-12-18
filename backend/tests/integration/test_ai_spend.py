@@ -5,11 +5,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+from typing import Any
 
 import pytest
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 
+from heimdall.adapters.base import RunContext, RunSummary
+from heimdall.adapters.demo_geolocate.adapter import DemoGeolocate, RoundInput
+from heimdall.adapters.demo_geolocate.script import RoundScript
 from heimdall.ai import ledger
 from heimdall.ai.ledger import AiUsage, Call, SpendCapReached, SpendLimits, TokenPrice
 from heimdall.ai.prompts import RenderedPrompt
@@ -24,6 +28,7 @@ from heimdall.jobs.models import AdapterRun
 from tests.integration.helpers import make_case
 from tests.integration.test_ai_summary import api, model, routes, run_job, seed  # noqa: F401  (fixtures)
 from tests.integration.test_api import Api
+from tests.integration.test_geoint_agent import World, make_world  # noqa: F401  (fixture)
 from tests.integration.test_jobs import wait_for
 
 SUMMARY = json.dumps({"sections": [], "open_questions": []})
@@ -291,3 +296,36 @@ def test_limits_and_prices() -> None:
     assert TokenPrice(input=5, output=25).micros(1_000_000, 100_000) == 7_500_000
     with pytest.raises(ValidationError):
         SpendLimits(case_tokens=-1)
+
+
+class ThinkingAgent(DemoGeolocate):
+    """The scripted agent, but each round asks the model once first, as `ai_geolocate` will."""
+
+    async def run(self, ctx: RunContext, inp: RoundInput) -> RunSummary:
+        await ctx.llm.structured("any", Out)
+        return await super().run(ctx, inp)
+
+
+async def test_ai011_the_investigation_budget_reads_the_ledger(
+    make_world: Any,  # noqa: F811
+    one_prompt: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The runtime counts an investigation's tokens from the ledger rows of its jobs, and a round's
+    own report of the same calls isn't added on top."""
+    monkeypatch.setattr("tests.integration.test_geoint_agent.DemoGeolocate", ThinkingAgent)
+    script = [RoundScript(input_tokens=999), RoundScript(input_tokens=999), RoundScript()]
+    w: World = await make_world(script)
+    thinker = FakeProvider(replies=['{"ok": true}'] * 3, usage=Usage(input_tokens=1500, output_tokens=100))
+    w.deps.providers = fixed_providers(hosted=thinker)
+    _cid, _sha, inv = await w.open(max_input_tokens=2500)
+    await w.act(inv, "run")
+    state = await w.settle(inv, "budget.input_tokens")
+    assert await w.rounds(inv) == [1, 2]  # the second started under the limit, the third did not
+    assert len(thinker.prompts) == 2
+    used = state["investigation"]["used"]
+    assert (used["input_tokens"], used["output_tokens"]) == (3000, 200)
+    box = (await w.api.client.get(f"/api/geoint/investigations/{inv}/tools")).json()
+    assert box["input_tokens_left"] == 0
+    recorded = await rows(db=w.db)
+    assert {r.job_id for r in recorded} == {j.id for j in await w.jobs(inv) if j.recipe == "geolocate_round"}

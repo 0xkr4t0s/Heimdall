@@ -311,7 +311,9 @@ class GeointSession(Protocol):
     ) -> None:
         """Report progress: status, skills loaded (`id@version`, added to the list), budget used
         (added to what was used before). In a round the agent runtime started, the runtime owns the
-        status and counts rounds and tool calls itself: report `input_tokens` and `output_tokens`."""
+        status and counts rounds and tool calls itself, and takes the tokens of `ctx.llm` calls from the
+        AI spend ledger (AI-011): there is nothing to report. Only a round that calls no model reports
+        `input_tokens` and `output_tokens`; they are ignored when the round's calls are in the ledger."""
         ...
 
     async def tools(self, investigation_id: str) -> ToolBox:

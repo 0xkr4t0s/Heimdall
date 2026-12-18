@@ -186,6 +186,14 @@ export type AgentState = {
      */
     done?: string | null;
     /**
+     * Ledger Input Tokens
+     */
+    ledger_input_tokens?: number;
+    /**
+     * Ledger Output Tokens
+     */
+    ledger_output_tokens?: number;
+    /**
      * Once
      */
     once?: boolean;
