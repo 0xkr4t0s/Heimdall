@@ -7,6 +7,7 @@ import asyncio
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+import heimdall.ai.ledger
 import heimdall.audit.models
 import heimdall.auth.models
 import heimdall.cases.models

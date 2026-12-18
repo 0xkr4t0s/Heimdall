@@ -79,10 +79,17 @@ setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabl
                                                --      canary:<name> → last canary outcome and failure streak (08 §5)
                                                --      secret:<name> → {sealed, key_id, hint, updated_at}: a key entered
                                                --        in Settings, AES-GCM under HEIMDALL_SECRETS_KEY (ADR-0028)
+                                               --      ai.spend → {case_tokens, day_tokens, case_usd, day_usd, prices}:
+                                               --        the AI spend caps and price table saved in Settings (AI-011)
+ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, adapter, provider, model, prompt,
+         hosted bool, images, image_tokens, input_tokens, output_tokens, cost_micros null, pending bool)
+                                               -- the AI spend ledger (AI-011): one row per ctx.llm call
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 ```
 `noisy_actions` (migration `0003`, M1.10) is the per-case switch for actions visible to third parties (06 §4), off by default.
+`ai_usage` (migration `0011`, MG.13) is written by `ctx.llm` before each provider call with an estimate of the prompt (`pending`), and settled with the provider's own token counts after; the caps per case and per UTC day are sums over it, so they hold across worker restarts, and a call cut off by a dying worker stays counted at its estimate. `model` is the model that answered. `image_tokens` is our estimate of the pictures' share of `input_tokens` (the provider counts them together). `cost_micros` is US dollars × 10⁶ by the price table at the time of the call, null when the model had no price; local-model rows have `hosted` false and no cost. Its foreign keys are `SET NULL`: what was spent stays on record when a case or job is gone.
+
 A case can be hard-deleted only while it has no jobs or evidence (the foreign keys `RESTRICT`); after that it's archived instead, because evidence stays on record (EVD-007).
 
 ### `jobs`

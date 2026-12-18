@@ -16,6 +16,13 @@ class ModelRefused(AdapterError):
     """The model declined the request (Claude's `refusal` stop reason). Not retried."""
 
 
+def with_usage[E: AdapterError](exc: E, usage: Usage) -> E:
+    """Mark an error raised after the model answered with what the answer cost, so the spend ledger
+    (AI-011) counts a refused or cut-off reply too."""
+    setattr(exc, "usage", usage)  # noqa: B010  (AdapterError has no such field; the ledger reads it)
+    return exc
+
+
 @dataclass(frozen=True)
 class Provenance:
     """Stored with every AI output so the UI can say which model and prompt produced it."""

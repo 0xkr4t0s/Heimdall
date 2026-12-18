@@ -162,6 +162,7 @@ def _context(
         providers=deps.providers or (lambda: load_providers(deps.db, deps.settings)),
         registry=deps.registry,
         tiles=deps.tiles,
+        ai_settings=deps.settings.ai,
     )
 
 

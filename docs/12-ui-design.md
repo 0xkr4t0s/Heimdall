@@ -218,11 +218,11 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 |---|---|---|---|
 | Sign in | `/login` | NFR-002 | M0 |
 | Case list | `/cases` | CORE-001 | M0 |
-| Case overview (an `alert` listing entities also in other cases, each linking to both networks, GRAPH-006; open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003; a Summary card and a Suggested next steps card, each with an optional focus, the AI draft badge, model and prompt version, and every point or suggestion with its cited facts linking to the entity in the graph or the notes; each suggestion has Run, or the status of the job started from it, M2.10) | `/cases/:id` | CORE-010, AI-002/003/004, GRAPH-003/006 | M0 (AI parts M2) |
+| Case overview (an `alert` listing entities also in other cases, each linking to both networks, GRAPH-006; open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003; a Summary card and a Suggested next steps card, each with an optional focus, the AI draft badge, model and prompt version, and every point or suggestion with its cited facts linking to the entity in the graph or the notes; each suggestion has Run, or the status of the job started from it, M2.10; the Summary card also shows the case's AI use against its caps, with a `progress` bar when a cap is set and an alert when runs are stopped, AI-011) | `/cases/:id` | CORE-010, AI-002/003/004/011, GRAPH-003/006 | M0 (AI parts M2) |
 | Evidence (near-duplicate badge and match list, M2) | `/cases/:id/evidence` | EVD-001/002/005/007/008, MV-014 | M0 |
 | Jobs | `/cases/:id/jobs` | CORE-003/004/005, UI-002 | M0 |
 | Adapter health | `/adapters` | CORE-012 | M0 |
-| Settings | `/settings` | UI-005, AI-006, NFR-008/009 | M0 |
+| Settings | `/settings` | UI-005, AI-006, AI-011, NFR-008/009 | M0 |
 | Reverse search: start (pick, upload, paste or link an image or video) | `/cases/:id/reverse-search?images=` | MV-001, MV-006 | M1 |
 | Reverse search: video workspace (keyframes job) and results (search job) | `/cases/:id/jobs/:jobId?crops=` | MV-001…009 | M1 |
 | CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
@@ -233,7 +233,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Case map: confirmed geolocations and evidence GPS first (MG.8), tracks and layers later | `/cases/:id/map` | GEO-003 | MG / M5 |
 | Notes, Monitors, command palette, empty and error states | — | CORE-010, CORE-008, UI-004 | Not designed yet |
 
-Settings shows only whether each API key is set; values never reach the UI (NFR-008). The Anthropic key can be entered there in a password field: after saving, Settings shows only its last 4 characters, with Replace and Remove ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)).
+Settings shows only whether each API key is set; values never reach the UI (NFR-008). The Anthropic key can be entered there in a password field: after saving, Settings shows only its last 4 characters, with Replace and Remove ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). Under it, Spend caps (AI-011) shows today's AI use and takes the caps per case and per day, in tokens or US dollars, and the hosted model's price per million tokens; an empty field means no cap.
 
 ## 9. Writing
 

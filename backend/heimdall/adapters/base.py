@@ -145,6 +145,10 @@ class LlmReply[T: BaseModel]:
 
     data: T
     provenance: dict[str, str]  # {"provider", "model", "prompt"}: pass it to emit_entity(ai=...)
+    # What the provider counted for this call (AI-011), None when it gave no number. The spend
+    # ledger already has them; an agent reports them to its investigation's budget.
+    input_tokens: int | None = None
+    output_tokens: int | None = None
 
 
 class LlmSession(Protocol):
