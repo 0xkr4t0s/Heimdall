@@ -1,0 +1,39 @@
+[package]
+name = "heimdall-solver"
+description = "Layer 2: the geolocation constraint solver and its bundled layers (countries, biomes, driving side), pure and offline."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-core.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-imaging.workspace = true
+flate2.workspace = true
+geos.workspace = true
+# Not used directly: they hold GEOS at 3.14.1 (see the root Cargo.toml).
+geos-sys.workspace = true
+geos-src.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+heimdall-geoint-types.workspace = true
+pretty_assertions.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+heimdall-imaging.workspace = true
+regex.workspace = true
+heimdall-core.workspace = true
+hex.workspace = true
+sha2.workspace = true
+time.workspace = true
+
+[lints]
+workspace = true
