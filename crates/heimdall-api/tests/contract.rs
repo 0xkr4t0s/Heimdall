@@ -33,19 +33,6 @@ use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 /// The recording's exchanges that can't be answered as recorded until another card lands, by name,
 /// with why. Exchanges that only differ because an earlier listed one did are listed with it.
 const STILL_TO_COME: &[(&str, &str)] = &[
-    // demo_echo (A1) stores its input as sent: Python stores the validated input with its defaults
-    // (`AdapterInput::dump`, which the adapter doesn't implement yet). The exchanges after it that
-    // poll a waiting job run past the run's 30 s timeout while they wait for the recorded answer.
-    ("jobs/get-finished", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-each-finished", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-failed", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-waiting", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-resumed", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/cancel", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-cancelled", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/list", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/list-page-1", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/list-page-2", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
     // Entity extraction runs ai_extract (A19); the job list after it shows that job.
     ("ai/extract-start", "A19 ai_extract: not in the catalogue"),
     ("ai/extract-job", "A19 ai_extract: not in the catalogue"),

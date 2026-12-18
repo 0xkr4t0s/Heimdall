@@ -39,12 +39,11 @@ axum routes on the raw path and lets a parameter be empty; uvicorn decodes the p
 
 `tests/openapi.rs` holds the merged document to the frozen `frontend/src/api/openapi.json` without the not-yet-mounted paths (and the schemas only they use), and checks that every listed operation but sign-in and health needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
 
-`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 294 of the 348 exchanges are answered as recorded. The other 54 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
+`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 304 of the 348 exchanges are answered as recorded. The other 44 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
 
 - R20 (agent control routes) and R25 (browser hand-off): their routes aren't on `main`.
 - R21 again after A20 and A21: the AI summary and suggestion routes read those adapters' results.
 - A19 (`ai_extract`), A23 (`capture_page`) and the other adapter cards: the adapter list, pivots, extraction and capture input checks depend on the catalogue.
-- A1 follow-up: `demo_echo` doesn't implement `AdapterInput::dump` (added to the SDK by R18 after A1), so its runs store the input as sent instead of with its defaults, as Python does; 10 job exchanges differ only by that.
 
 ## Ported as Python does it, although it looks wrong
 
