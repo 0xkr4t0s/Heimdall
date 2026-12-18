@@ -71,6 +71,8 @@ class RunContext:
 
 Adapters that need imagery call `await ctx.map_tile(source, z, x, y)` (`source=None` takes the first configured one). It goes through the worker's tile service (13 §8): the shared disk cache, the source's own egress route and its rate limit, which the map in the UI uses too. It returns `MapTile(source, z, x, y, data, mime, url, fetched_at)` or `None` where the source has no tile, and raises `NotConfigured` for a source that isn't configured. `geo_tiles` (MG.4) is the reference. Tests pass `FakeContext(tiles=lambda source, z, x, y: MapTile(...))`.
 
+The OpenStreetMap service adapters, `geo_overpass` and `geo_nominatim` (MG.5a), share `heimdall.adapters.osm_kit.request`: one request through `ctx.http` with the answer read up to a size cap, 429/403/5xx mapped to typed errors, no redirects followed, and the wait broken off as soon as the run is cancelled (an Overpass query can take minutes). Both return run results only; the geolocation agent turns hits into candidates through `ctx.geoint` in its own run.
+
 An adapter whose input makes the run visible to third parties beyond the source itself (06 §4, e.g. `capture_page` with `archive: true`) overrides `noisy(inp)` to return True; job creation then refuses it (409) unless the case's `noisy_actions` is on. `ctx.browser.browser_version` (e.g. "chromium 140.0.7339.16") is there for capture manifests.
 
 Rules:
@@ -201,7 +203,7 @@ class RevImgHit(BaseModel):
 
 ### 5.4a Street view (`geo_streetview`, GEO-022)
 
-A browser adapter that isn't a search engine: it looks at a web street-view viewer at a position and direction ([13 §6.1](13-geolocation.md#61-street-view-geo_streetview)). What differs from the flow in §5.3:
+A browser adapter that isn't a search engine: it looks at a web street-view viewer at a position and direction ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)). What differs from the flow in §5.3:
 - Nothing is uploaded or typed. The adapter builds the viewer address from numbers (`parse.view_url`) and opens it; `selectors.yaml` holds one section per viewer under `sources.<name>` (address templates, the picture selector, what shows that the panorama is loaded, where the capture date is shown, consent and challenge selectors), and `parse.py` has one address reader per viewer (`STATE_READERS`). Adding a viewer is a new section, a reader and fixtures.
 - "Ready" is read from the address bar (the viewer rewrites it to name the panorama) plus the picture and `loaded` selectors. An address that stays without a panorama (Google: street view without an id), or a page that says there is no imagery, means "no panorama here": a result, not an error.
 - Each view is one screenshot of the viewport (JPEG, taken once two screenshots in a row are the same). The interface is hidden without naming it: the picture is the largest match of the picture selector, and every element that isn't it, around it or inside it is hidden, so a renamed button can't end up in the evidence. No HTML is stored: the picture is on a canvas.

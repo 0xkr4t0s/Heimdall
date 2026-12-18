@@ -241,6 +241,7 @@ export function NewSearchPage({
                 frames={frames}
                 selected={new Set(images)}
                 onCrop={setCropping}
+                geolocate
                 onRemove={(f) =>
                   onImagesChange(images.filter((s) => s !== f.sha256))
                 }
