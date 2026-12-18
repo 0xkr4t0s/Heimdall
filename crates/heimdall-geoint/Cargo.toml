@@ -1,0 +1,42 @@
+[package]
+name = "heimdall-geoint"
+description = "Layer 3: geolocation investigations, clues, candidates and the trail, the solver passes they trigger, confirming into the graph, the skills registry and its lint, and their routes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-solver.workspace = true
+heimdall-store.workspace = true
+hex.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+tempfile.workspace = true
+tower.workspace = true
+url.workspace = true
+base64.workspace = true
+
+[lints]
+workspace = true

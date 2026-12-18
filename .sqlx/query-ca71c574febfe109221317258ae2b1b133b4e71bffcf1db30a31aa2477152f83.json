@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geoint.clue (id, investigation_id, frame_sha256, type, value, summary, bbox, origin, status,\n                                      confidence, constraints, skill, run_id, evidence_sha256, ai_meta, decided_at)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Jsonb",
+        "Text",
+        "Float4Array",
+        "Varchar",
+        "Varchar",
+        "Float4",
+        "Jsonb",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Jsonb",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ca71c574febfe109221317258ae2b1b133b4e71bffcf1db30a31aa2477152f83"
+}

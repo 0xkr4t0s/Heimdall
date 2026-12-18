@@ -207,13 +207,22 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequest<S> for Json<T> {
 pub mod lax {
     use super::*;
 
+    /// Whether pydantic reads the float `f` as an integer: whole and strictly inside i64's range
+    /// (-2^63 itself is refused).
+    fn whole_in_i64(f: f64) -> bool {
+        f.fract() == 0.0 && f > -9_223_372_036_854_775_808.0 && f < 9_223_372_036_854_775_808.0
+    }
+
     fn int_from(value: &Value) -> Result<i64, &'static str> {
         match value {
             Value::Bool(b) => Ok(i64::from(*b)),
             Value::Number(n) => match (n.as_i64(), n.as_f64()) {
                 (Some(i), _) => Ok(i),
-                (None, Some(f)) if f.fract() == 0.0 && f.is_finite() && f.abs() < 9.2e18 => Ok(f as i64),
+                (None, Some(f)) if n.is_f64() && whole_in_i64(f) => Ok(f as i64),
                 (None, Some(f)) if f.fract() != 0.0 => Err(INT_FRACTION),
+                (None, Some(_)) if n.is_f64() => {
+                    Err("Unable to parse input string as an integer, exceeded maximum size")
+                }
                 _ => Err("Input should be a valid integer"),
             },
             Value::String(s) => match parse_int(s) {
@@ -236,10 +245,14 @@ pub mod lax {
     fn bool_from(value: &Value) -> Result<bool, &'static str> {
         match value {
             Value::Bool(b) => Ok(*b),
-            Value::Number(n) => match n.as_f64() {
-                Some(0.0) => Ok(false),
-                Some(1.0) => Ok(true),
-                _ => Err("Input should be a valid boolean, unable to interpret input"),
+            // A number is read as an integer first (see `whole_in_i64`).
+            Value::Number(n) => match (n.as_i64(), n.as_f64()) {
+                (Some(0), _) => Ok(false),
+                (Some(1), _) => Ok(true),
+                (Some(_), _) => Err(BOOL_PARSING),
+                (None, Some(f)) if n.is_f64() && (f == 0.0 || f == 1.0) => Ok(f == 1.0),
+                (None, Some(f)) if n.is_f64() && whole_in_i64(f) => Err(BOOL_PARSING),
+                _ => Err("Input should be a valid boolean"),
             },
             Value::String(s) => parse_bool(s).ok_or(BOOL_PARSING),
             _ => Err("Input should be a valid boolean"),
@@ -280,4 +293,34 @@ pub mod lax {
     }
 
     use serde::Deserialize;
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::lax;
+
+    fn int(text: &str) -> Result<i64, String> {
+        lax::int(&mut serde_json::Deserializer::from_str(text)).map_err(|e| e.to_string())
+    }
+
+    fn boolean(text: &str) -> Result<bool, String> {
+        lax::bool(&mut serde_json::Deserializer::from_str(text)).map_err(|e| e.to_string())
+    }
+
+    /// pydantic reads a number as an integer first; messages checked against pydantic 2.13.
+    #[test]
+    fn numbers_read_as_pydantic_reads_them() {
+        assert_eq!(int("9.21e18"), Ok(9_210_000_000_000_000_000));
+        assert_eq!(int("-9223372036854774784.0"), Ok(-9_223_372_036_854_774_784));
+        let too_big = "Unable to parse input string as an integer, exceeded maximum size";
+        assert_eq!(int("-9223372036854775808.0").unwrap_err(), too_big);
+        assert_eq!(int("1e30").unwrap_err(), too_big);
+        let parsing = "Input should be a valid boolean, unable to interpret input";
+        assert_eq!(boolean("-0.0"), Ok(false));
+        assert_eq!(boolean("2.0").unwrap_err(), parsing);
+        assert_eq!(boolean("9.2e18").unwrap_err(), parsing);
+        assert_eq!(boolean("1.5").unwrap_err(), "Input should be a valid boolean");
+        assert_eq!(boolean("9223372036854775808").unwrap_err(), "Input should be a valid boolean");
+    }
 }

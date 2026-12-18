@@ -126,7 +126,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R11 | `heimdall-auth` | R1, R5 | Fable 5.2 medium | Reads today's password hashes, TOTP secrets and sessions. **Done**: Argon2 hashes read as libargon2 reads them (RustCrypto computes), pyotp's codes, sessions, the failed sign-in counter and the three auth routes, proven on Python-written fixtures and the recorded auth exchanges; parity fixtures from `auth_fixtures.py` |
 | R12 | `heimdall-solver` | R6 | Fable 5.2 medium | The solver golden file is the gate; GEOS pinned to the 3.14.1 that shapely bundles, built statically (needs cmake and a C++ compiler); parity fixtures from `solver_fixtures.py`. **Done** |
 | R13 | `heimdall-adapter-sdk` | R2, R3, R4, R6 | Fable 5.2 high | Rewrites doc 04 for the Rust trait. **Done**: the trait, run context, registry, kits (tool, browser, OSM, reverse-image, case) and test kit; `selectors.yaml` read as PyYAML reads it and saved pages parsed as selectolax parses them, proven on Python-written fixtures; the Playwright page driver and `fixture_browser` are R25's |
-| R14 | `heimdall-geoint` | R8, R9, R12 | Fable 5.2 medium | |
+| R14 | `heimdall-geoint` | R8, R9, R12 | Fable 5.2 medium | **Done**: investigations, clues, candidates, the trail, solver passes, confirming into the graph, the skills registry and lint, and the operator routes (10 paths); a 206-exchange route and run-context scenario recorded from Python, 240 skill packs and the 51 geoint exchanges of the API recording match. The agent routes call R20 through `AgentHook` and are added by R20 |
 | R15 | `heimdall-cases` | R1, R5 | Opus 5.5 medium | Cases, notes, global search and their routes; parity fixtures from `cases_fixtures.py` (a route scenario recorded twice from the Python routes and masked like the API recording). **Done** |
 | R16 | `heimdall-fusion` | R4, R9 | Opus 5.5 medium | The fusion golden file is the gate. **Done**: hit reading, fusion, add to graph, the thumbnail lookup and the 3 routes; the golden set, 85 more fusion cases, 1,058 stored hits and 43 database scenarios match Python, and the 7 recorded fusion exchanges replay. Queuing thumbnail runs (`add_thumbs_run`) stays with R18 |
 | R17 | `heimdall-maps` | R2, R5 | Fable 5.2 medium | |
@@ -147,7 +147,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 
 | WP | Adapter | Model | Notes |
 |----|---------|-------|-------|
-| A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies |
+| A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies. **Done**: in the catalogue; inputs, runs and the JSON schema match Python on fixtures from `demo_echo_fixtures.py` |
 | A2–A4 | `ti_dns`, `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
 | A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
