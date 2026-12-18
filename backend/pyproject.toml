@@ -101,7 +101,7 @@ layers = [
     "heimdall.jobs | heimdall.ai_eval",
     "heimdall.browser",
     "heimdall.adapters",
-    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search | heimdall.geoint",
     "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",
@@ -113,6 +113,7 @@ type = "forbidden"
 source_modules = ["heimdall.adapters"]
 forbidden_modules = [
     "heimdall.ai",
+    "heimdall.geoint",  # adapters reach investigations and skills through the run context (13 §4)
     "heimdall.api",
     "heimdall.workers",
     "heimdall.cli",

@@ -103,7 +103,10 @@ heimdall/
 │   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
-│   │   ├── geoint/            # geolocation workbench: investigations, solver, skills/ (13, ADR-0030; skill packages: ADR-0029, docs/14)
+│   │   ├── geoint/            # geolocation workbench: investigations, solver, skills/ (13, ADR-0030)
+│   │   │   ├── vocab.py       # closed lists: clue types, constraint kinds, tools, scene tags, ISO alpha-2
+│   │   │   ├── registry.py    # skills loader, triage selection, progressive loading, lint, version lock (GEO-013)
+│   │   │   └── skills/        # skill packages, one per clue family, plus skills.lock.json (ADR-0029, docs/14)
 │   │   ├── monitors/          # scheduled monitors + alerts
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
 │   │   │   ├── base.py        # Adapter contract
