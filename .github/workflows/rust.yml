@@ -33,6 +33,14 @@ env:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    # The services of deploy/docker-compose.test.yml that the crates' tests use (docs/08 §8), on
+    # the same ports. They are reached over loopback, which stays open while the tests run offline.
+    services:
+      redis:
+        image: redis:7.4.11-alpine
+        ports: ["56379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 15
     steps:
       - uses: actions/checkout@v4
       # Installs the toolchain rust-toolchain.toml pins, with clippy and rustfmt.

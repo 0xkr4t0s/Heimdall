@@ -30,6 +30,7 @@ heimdall-ai = { path = "crates/heimdall-ai" }
 heimdall-auth = { path = "crates/heimdall-auth" }
 heimdall-solver = { path = "crates/heimdall-solver" }
 heimdall-adapter-sdk = { path = "crates/heimdall-adapter-sdk" }
+heimdall-adapters = { path = "crates/heimdall-adapters" }
 heimdall-geoint = { path = "crates/heimdall-geoint" }
 heimdall-cases = { path = "crates/heimdall-cases" }
 heimdall-fusion = { path = "crates/heimdall-fusion" }
@@ -58,6 +59,7 @@ utoipa-axum = "0.3.0"
 reqwest = { version = "0.13.5", default-features = false, features = [
     "brotli",
     "charset",
+    "cookies",
     "gzip",
     "http2",
     "json",
