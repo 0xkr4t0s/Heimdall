@@ -479,6 +479,78 @@ def geoint_skills_show(skill_id: str) -> None:
         raise typer.BadParameter(str(exc)) from exc
 
 
+map_app = typer.Typer(help="The map (13 §8): local basemap and imagery tile cache.")
+app.add_typer(map_app, name="map")
+
+
+@map_app.command("fetch-basemap")
+def map_fetch_basemap(
+    bbox: Annotated[
+        str | None,
+        typer.Option(help="Area to fetch to street level: west,south,east,north in degrees"),
+    ] = None,
+    url: Annotated[
+        str | None, typer.Option(help="PMTiles archive to cut from (default: the newest Protomaps build)")
+    ] = None,
+    world_zoom: Annotated[int | None, typer.Option(help="Whole world down to this zoom (default 6)")] = None,
+    max_zoom: Annotated[
+        int | None, typer.Option(help="Inside --bbox, down to this zoom (default 15)")
+    ] = None,
+    assets: Annotated[bool, typer.Option(help="Also fetch label fonts and sprites")] = True,
+) -> None:
+    """Fetch the basemap once through the egress route (`map.route`). Re-run to change area or update."""
+    from heimdall.core.config import get_settings
+    from heimdall.core.errors import AdapterError
+    from heimdall.core.tilemath import BBox
+    from heimdall.maps.basemap import fetch_basemap
+    from heimdall.maps.extract import ExtractError
+
+    try:
+        box = BBox.parse(bbox) if bbox else None
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--bbox") from None
+    try:
+        manifest = asyncio.run(
+            fetch_basemap(
+                get_settings(),
+                url=url,
+                bbox=box,
+                world_zoom=world_zoom,
+                max_zoom=max_zoom,
+                assets=assets,
+                progress=typer.echo,
+            )
+        )
+    except (AdapterError, ExtractError) as exc:
+        typer.echo(f"failed: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(
+        f"basemap {manifest['build']}: {manifest['tiles']:,} tiles, {manifest['bytes'] / 1e6:,.1f} MB, "
+        f"z{manifest['min_zoom']}-{manifest['max_zoom']}, sha256 {manifest['sha256'][:16]}…"
+    )
+
+
+@map_app.command("info")
+def map_info() -> None:
+    """Show the basemap that is installed and the imagery sources that are configured."""
+    from heimdall.core.config import get_settings
+    from heimdall.maps.basemap import MapPaths, basemap_info
+
+    settings = get_settings()
+    info = basemap_info(MapPaths.of(settings))
+    if info is None:
+        typer.echo(f"no basemap in {settings.map_dir}: run `heimdall map fetch-basemap`")
+    else:
+        typer.echo(
+            f"basemap {info.build or '?'} fetched {info.fetched_at or '?'}: "
+            f"z{info.min_zoom}-{info.max_zoom}, "
+            f"detail {info.detail_bbox or 'none'}, fonts {'yes' if info.fonts else 'no'}, "
+            f"sprites {', '.join(info.sprites) or 'none'}"
+        )
+    for name, source in settings.map.imagery.items():
+        typer.echo(f"imagery {name}: z{source.min_zoom}-{source.max_zoom} via route {source.route}")
+
+
 profiles_app = typer.Typer(help="Browser profiles (10-runbook §6). Run in the browser-worker container.")
 app.add_typer(profiles_app, name="profiles")
 

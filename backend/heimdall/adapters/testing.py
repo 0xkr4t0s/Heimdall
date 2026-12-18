@@ -32,6 +32,7 @@ from heimdall.adapters.base import (
     LlmImage,
     LlmReply,
     LlmSession,
+    MapTile,
 )
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.errors import NotConfigured, ParseError
@@ -189,6 +190,7 @@ class FakeContext:
         on_handoff: Callable[[str], Awaitable[None]] | None = None,
         llm: FakeLlm | None = None,
         findings: CaseFindings | None = None,
+        tiles: Callable[[str | None, int, int, int], MapTile | None] | None = None,
         geoint_state: GeointState | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
@@ -213,6 +215,8 @@ class FakeContext:
         self._llm = llm
         self.findings = findings
         self.case_reads: list[dict[str, Any]] = []
+        self._tiles = tiles
+        self.tile_requests: list[tuple[str | None, int, int, int]] = []
         self.geoint_state = geoint_state
         self.fake_geoint = FakeGeoint()
 
@@ -280,6 +284,13 @@ class FakeContext:
             mime=mime,
             phash=phash_or_none(raw) if mime.startswith("image/") else None,  # as the real store does
         )
+
+    async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
+        """From `tiles` (a function of source, z, x, y), recording each request."""
+        if self._tiles is None:
+            raise AssertionError("pass tiles=... to use the tile service")
+        self.tile_requests.append((source, z, x, y))
+        return self._tiles(source, z, x, y)
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         return self.evidence_items.get(sha256)

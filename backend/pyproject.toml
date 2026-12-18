@@ -36,6 +36,7 @@ dependencies = [
     "warcio>=1.7.5",
     "yt-dlp[default,curl-cffi,deno]==2026.8.19",  # pinned; bump with scripts/update_tools.sh and run the canaries (06 §9)
     "dnspython>=2.7",
+    "pmtiles>=3.8",
 ]
 
 [project.scripts]
@@ -102,7 +103,7 @@ layers = [
     "heimdall.browser",
     "heimdall.adapters",
     "heimdall.geoint",
-    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search | heimdall.maps",
     "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",
@@ -125,6 +126,7 @@ forbidden_modules = [
     "heimdall.evidence.service",
     "heimdall.evidence.blobstore",
     "heimdall.evidence.models",
+    "heimdall.maps",
     "heimdall.geoint.service",
     "heimdall.geoint.models",
     "heimdall.geoint.registry",  # adapters reach skills through the run context (13 §4)
@@ -140,6 +142,7 @@ modules = [
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",
+    "heimdall.adapters.geo_tiles",
     "heimdall.adapters.inv_username",
     "heimdall.adapters.media_ingest",
     "heimdall.adapters.media_keyframes",

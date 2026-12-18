@@ -1,6 +1,7 @@
 """arq worker processes, one per queue (ADR-0006): default, media, ai, browser.
 
-The default-queue worker also runs the weekly integrity cron (EVD-005, 05 §3).
+The default-queue worker also runs the weekly integrity cron (EVD-005, 05 §3) and the imagery tile
+service the API calls on a cache miss (13 §8).
 """
 
 from __future__ import annotations
@@ -19,8 +20,9 @@ from heimdall.core.db import Database
 from heimdall.core.logging import configure_logging, get_logger
 from heimdall.evidence.blobstore import FilesystemBlobStore
 from heimdall.evidence.service import verify_all
-from heimdall.jobs.queue import TASK, ArqEnqueuer, arq_queue
+from heimdall.jobs.queue import TASK, TILE_TASK, ArqEnqueuer, arq_queue
 from heimdall.jobs.runner import Deps, execute_run, recover_orphans
+from heimdall.maps.tiles import TileService
 
 QUEUES = ("default", "media", "ai", "browser")
 log = get_logger(module="worker")
@@ -28,6 +30,13 @@ log = get_logger(module="worker")
 
 async def execute_run_task(ctx: dict[str, Any], run_id: str) -> str:
     return await execute_run(ctx["deps"], run_id)
+
+
+async def fetch_tile_task(ctx: dict[str, Any], source: str, z: int, x: int, y: int) -> bool:
+    """Fetch and cache one imagery tile for the API. True when cached, False when the source has none."""
+    deps: Deps = ctx["deps"]
+    assert deps.tiles is not None
+    return await deps.tiles.get(source, z, x, y) is not None
 
 
 async def verify_integrity_task(ctx: dict[str, Any]) -> dict[str, Any]:
@@ -58,6 +67,7 @@ def worker_settings(queue: str) -> type:
             settings=settings,
             enqueuer=ArqEnqueuer(ctx["redis"]),
             browsers=BrowserRuntime(settings, redis) if queue == "browser" else None,
+            tiles=TileService(settings, redis),
         )
         ctx["deps"] = deps
         recovered = await recover_orphans(deps, [queue])
@@ -66,13 +76,18 @@ def worker_settings(queue: str) -> type:
     async def shutdown(ctx: dict[str, Any]) -> None:
         deps: Deps | None = ctx.get("deps")
         if deps is not None:
+            if deps.tiles is not None:
+                await deps.tiles.aclose()
             await deps.redis.aclose()
             await deps.db.dispose()
 
     from arq.worker import func
 
     attrs: dict[str, Any] = {
-        "functions": [func(execute_run_task, name=TASK)],
+        "functions": [func(execute_run_task, name=TASK)]
+        + (
+            [func(fetch_tile_task, name=TILE_TASK, keep_result=10, max_tries=1)] if queue == "default" else []
+        ),
         "queue_name": arq_queue(queue),
         "redis_settings": RedisSettings.from_dsn(settings.redis_url.get_secret_value()),
         "on_startup": startup,

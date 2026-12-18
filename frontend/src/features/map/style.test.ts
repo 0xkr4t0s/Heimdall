@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest"
+
+import type { MapConfig } from "@/api/gen/types.gen"
+import {
+  BASEMAP_SOURCE,
+  buildStyle,
+  initialView,
+  type MapTokens,
+} from "./style"
+
+const tokens: MapTokens = {
+  dark: true,
+  canvas: "rgb(10, 12, 14)",
+  foreground: "rgb(230, 230, 230)",
+  mutedForeground: "rgb(150, 150, 150)",
+  border: "rgb(60, 60, 60)",
+  muted: "rgb(30, 30, 30)",
+  accent: "rgb(61, 102, 214)",
+  selection: "rgb(61, 102, 214)",
+}
+const ORIGIN = "https://heimdall.example.ts.net"
+
+const basemap: NonNullable<MapConfig["basemap"]> = {
+  url: "/api/map/basemap.pmtiles",
+  min_zoom: 0,
+  max_zoom: 15,
+  bounds: [-180, -85, 180, 85],
+  center: [13.4, 52.5, 10],
+  detail_bbox: [13.3, 52.45, 13.5, 52.55],
+  build: "20261217.pmtiles",
+  fetched_at: "2026-12-18T09:00:00+00:00",
+  glyphs: "/api/map/fonts/{fontstack}/{range}.pbf",
+  sprite: "/api/map/sprites/",
+  sprites: ["dark", "light"],
+}
+const sat = {
+  name: "sat",
+  title: "Satellite",
+  attribution: "Example imagery",
+  min_zoom: 0,
+  max_zoom: 19,
+  tiles: "/api/map/tiles/sat/{z}/{x}/{y}",
+}
+const config: MapConfig = {
+  basemap,
+  imagery: [sat],
+  attribution: "© OpenStreetMap contributors · Protomaps",
+}
+
+describe("buildStyle", () => {
+  it("points every resource at the API, never a third party (12 §10)", () => {
+    const style = buildStyle(config, tokens, { imagery: "sat", origin: ORIGIN })
+    const urls = [
+      style.glyphs,
+      style.sprite,
+      ...Object.values(style.sources).flatMap((s) =>
+        "url" in s && s.url ? [s.url] : "tiles" in s && s.tiles ? s.tiles : []
+      ),
+    ].map(String)
+    expect(urls).toEqual([
+      `${ORIGIN}/api/map/fonts/{fontstack}/{range}.pbf`,
+      `${ORIGIN}/api/map/sprites/dark`,
+      `pmtiles://${ORIGIN}/api/map/basemap.pmtiles`,
+      `${ORIGIN}/api/map/tiles/sat/{z}/{x}/{y}`,
+    ])
+  })
+
+  it("takes surface and label colours from the theme", () => {
+    const style = buildStyle(config, tokens, { imagery: null, origin: ORIGIN })
+    const bg = style.layers.find((l) => l.id === "background")
+    expect(bg?.type === "background" && bg.paint?.["background-color"]).toBe(
+      tokens.canvas
+    )
+    expect(
+      style.layers.some((l) => "source" in l && l.source === BASEMAP_SOURCE)
+    ).toBe(true)
+    expect(style.sources["imagery-sat"]).toBeUndefined()
+    const light = buildStyle(
+      config,
+      { ...tokens, dark: false },
+      { imagery: null, origin: ORIGIN }
+    )
+    expect(light.sprite).toBe(`${ORIGIN}/api/map/sprites/light`)
+  })
+
+  it("puts imagery above the basemap and below its labels", () => {
+    const style = buildStyle(config, tokens, { imagery: "sat", origin: ORIGIN })
+    const ids = style.layers.map((l) => l.id)
+    const raster = ids.indexOf("imagery-sat")
+    const firstLabel = style.layers.findIndex((l) => l.type === "symbol")
+    expect(raster).toBeGreaterThan(0)
+    expect(raster).toBeLessThan(firstLabel)
+  })
+
+  it("drops labels without fonts and works with imagery alone", () => {
+    const noFonts = buildStyle(
+      {
+        ...config,
+        basemap: { ...basemap, glyphs: null, sprite: null, sprites: [] },
+      },
+      tokens,
+      { imagery: null, origin: ORIGIN }
+    )
+    expect(noFonts.layers.some((l) => l.type === "symbol")).toBe(false)
+    expect(noFonts.glyphs).toBeUndefined()
+
+    const imageryOnly = buildStyle(
+      { ...config, basemap: null, attribution: "" },
+      tokens,
+      {
+        imagery: "sat",
+        origin: ORIGIN,
+      }
+    )
+    expect(imageryOnly.sources[BASEMAP_SOURCE]).toBeUndefined()
+    expect(imageryOnly.layers.map((l) => l.id)).toEqual([
+      "background",
+      "imagery-sat",
+      "overlay-points",
+      "overlay-areas",
+    ])
+  })
+})
+
+describe("initialView", () => {
+  it("opens on the detail area, else the archive centre, else the world", () => {
+    expect(initialView(config)).toEqual({ center: [13.4, 52.5], zoom: 10 })
+    expect(
+      initialView({
+        ...config,
+        basemap: { ...basemap, detail_bbox: null, center: [0, 0, 2] },
+      })
+    ).toEqual({
+      center: [0, 0],
+      zoom: 2,
+    })
+    expect(
+      initialView({ basemap: null, imagery: [], attribution: "" }).zoom
+    ).toBe(1.5)
+  })
+})

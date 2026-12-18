@@ -5,6 +5,7 @@ import {
   ActivityIcon,
   FolderIcon,
   LogOutIcon,
+  MapIcon,
   SearchIcon,
   SettingsIcon,
 } from "lucide-react"
@@ -28,6 +29,7 @@ import {
 const NAV = [
   { to: "/cases", label: "Cases", icon: FolderIcon },
   { to: "/search", label: "Search", icon: SearchIcon },
+  { to: "/map", label: "Map", icon: MapIcon },
   { to: "/adapters", label: "Adapter health", icon: ActivityIcon },
 ] as const
 

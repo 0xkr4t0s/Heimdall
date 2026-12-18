@@ -319,6 +319,116 @@
         "title": "AiStatus",
         "type": "object"
       },
+      "BasemapOut": {
+        "properties": {
+          "bounds": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bounds",
+            "type": "array"
+          },
+          "build": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build"
+          },
+          "center": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Center",
+            "type": "array"
+          },
+          "detail_bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail Bbox"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "glyphs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glyphs"
+          },
+          "max_zoom": {
+            "title": "Max Zoom",
+            "type": "integer"
+          },
+          "min_zoom": {
+            "title": "Min Zoom",
+            "type": "integer"
+          },
+          "sprite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sprite"
+          },
+          "sprites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sprites",
+            "type": "array"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "min_zoom",
+          "max_zoom",
+          "bounds",
+          "center",
+          "detail_bbox",
+          "build",
+          "fetched_at",
+          "glyphs",
+          "sprite",
+          "sprites"
+        ],
+        "title": "BasemapOut",
+        "type": "object"
+      },
       "Biome": {
         "additionalProperties": false,
         "properties": {
@@ -3262,6 +3372,44 @@
         "title": "HostedProviderStatus",
         "type": "object"
       },
+      "ImageryOut": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "max_zoom": {
+            "title": "Max Zoom",
+            "type": "integer"
+          },
+          "min_zoom": {
+            "title": "Min Zoom",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tiles": {
+            "title": "Tiles",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "attribution",
+          "min_zoom",
+          "max_zoom",
+          "tiles"
+        ],
+        "title": "ImageryOut",
+        "type": "object"
+      },
       "InvestigationIn": {
         "additionalProperties": false,
         "properties": {
@@ -3793,6 +3941,38 @@
           "totp"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MapConfig": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "basemap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasemapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imagery": {
+            "items": {
+              "$ref": "#/components/schemas/ImageryOut"
+            },
+            "title": "Imagery",
+            "type": "array"
+          }
+        },
+        "required": [
+          "basemap",
+          "imagery",
+          "attribution"
+        ],
+        "title": "MapConfig",
         "type": "object"
       },
       "Me": {
@@ -8984,6 +9164,199 @@
         "summary": "Job Results",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/map/basemap.pmtiles": {
+      "get": {
+        "operationId": "get_basemap",
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "Partial content"
+          }
+        },
+        "summary": "Get Basemap",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/config": {
+      "get": {
+        "operationId": "get_map_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Map Config",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/fonts/{fontstack}/{glyph_range}.pbf": {
+      "get": {
+        "operationId": "get_glyphs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fontstack",
+            "required": true,
+            "schema": {
+              "title": "Fontstack",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "glyph_range",
+            "required": true,
+            "schema": {
+              "title": "Glyph Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Glyphs",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/sprites/{name}": {
+      "get": {
+        "operationId": "get_sprite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sprite",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/tiles/{source}/{z}/{x}/{y}": {
+      "get": {
+        "operationId": "get_tile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "z",
+            "required": true,
+            "schema": {
+              "maximum": 24,
+              "minimum": 0,
+              "title": "Z",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "x",
+            "required": true,
+            "schema": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "title": "X",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "y",
+            "required": true,
+            "schema": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "title": "Y",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {},
+              "image/png": {},
+              "image/webp": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Tile",
+        "tags": [
+          "map"
         ]
       }
     },
