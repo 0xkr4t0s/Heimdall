@@ -1,0 +1,295 @@
+import { screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { http, HttpResponse } from "msw"
+import { describe, expect, it, vi } from "vitest"
+
+import type { EntityDetail, MapConfig, ResultOut } from "@/api/gen/types.gen"
+import { api, makeCase, makeJob, server } from "@/test/msw"
+import { renderApp } from "@/test/render-app"
+import {
+  boundsOfPoints,
+  caseOverlay,
+  confirmedLocation,
+  evidenceGps,
+  metadataJobIds,
+} from "./case-map"
+import type { MapViewProps } from "./map-view"
+
+// MapLibre needs WebGL, which jsdom doesn't have; the stand-in lists what the tab puts on the map.
+vi.mock("./map-view", () => ({
+  MapView: ({ overlay, onMapClick }: MapViewProps) => (
+    <div data-testid="map">
+      <output data-testid="overlay">
+        {JSON.stringify(overlay?.features.map((f) => f.properties))}
+      </output>
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({ lng: 0, lat: 0, features: [{ key: `gps:${SHA}` }] })
+        }
+      >
+        click gps point
+      </button>
+    </div>
+  ),
+}))
+
+const CASE = makeCase().id
+const SHA = "ab".repeat(32)
+const mapConfig: MapConfig = { basemap: null, imagery: [], attribution: "" }
+
+function geolocation(over: Partial<EntityDetail> = {}): EntityDetail {
+  return {
+    id: "geo-1",
+    case_id: CASE,
+    schema: "HdGeolocation",
+    caption: "Harbour gate",
+    fingerprint: null,
+    merged_into: null,
+    created_at: "2026-12-18T10:00:00Z",
+    updated_at: "2026-12-18T10:00:00Z",
+    properties: {
+      name: ["Harbour gate"],
+      latitude: ["48.8584"],
+      longitude: ["2.2945"],
+      accuracyM: ["250"],
+      method: ["manual"],
+      investigation: ["01K6NV00000000000000000001"],
+      subject: ["media-1"],
+    },
+    statements: [],
+    ...over,
+  }
+}
+
+function metadata(over: Record<string, unknown> = {}): ResultOut {
+  return {
+    id: "R1",
+    run_id: "RUN1",
+    kind: "MediaMetadata",
+    created_at: "2026-12-18T10:00:00Z",
+    payload: {
+      media_sha256: SHA,
+      gps: {
+        latitude: 51.5007,
+        longitude: -0.1246,
+        altitude_m: null,
+        source: "Composite:GPSLatitude",
+      },
+      ...over,
+    },
+  }
+}
+
+const metadataJob = makeJob({
+  id: "JOBMETA",
+  status: "succeeded",
+  runs: [
+    { ...makeJob().runs[0], adapter: "media_metadata", status: "succeeded" },
+  ],
+})
+
+describe("case map helpers (GEO-003)", () => {
+  it("reads a confirmed location from its HdGeolocation entity", () => {
+    expect(confirmedLocation(geolocation())).toEqual({
+      entityId: "geo-1",
+      name: "Harbour gate",
+      latitude: 48.8584,
+      longitude: 2.2945,
+      accuracyM: 250,
+      method: "manual",
+      investigationId: "01K6NV00000000000000000001",
+    })
+  })
+
+  it("leaves out entities that aren't a usable geolocation", () => {
+    expect(confirmedLocation(geolocation({ schema: "Person" }))).toBeNull()
+    expect(confirmedLocation(geolocation({ merged_into: "geo-2" }))).toBeNull()
+    expect(
+      confirmedLocation(
+        geolocation({ properties: { latitude: ["95"], longitude: ["2"] } })
+      )
+    ).toBeNull()
+    expect(
+      confirmedLocation(geolocation({ properties: { latitude: ["48.8"] } }))
+    ).toBeNull()
+  })
+
+  it("takes GPS from metadata results, once per file, skipping files without it", () => {
+    const gps = evidenceGps([
+      metadata(),
+      metadata({ gps: { latitude: 1, longitude: 1, source: "older" } }),
+      metadata({ media_sha256: "cd".repeat(32), gps: null }),
+      { ...metadata(), kind: "Crop" },
+    ])
+    expect(gps).toEqual([
+      {
+        sha256: SHA,
+        latitude: 51.5007,
+        longitude: -0.1246,
+        source: "Composite:GPSLatitude",
+      },
+    ])
+  })
+
+  it("asks only finished metadata jobs for results", () => {
+    expect(
+      metadataJobIds([
+        metadataJob,
+        makeJob({ id: "ECHO" }),
+        makeJob({
+          id: "FAILED",
+          runs: [
+            {
+              ...makeJob().runs[0],
+              adapter: "media_metadata",
+              status: "failed",
+            },
+          ],
+        }),
+      ])
+    ).toEqual(["JOBMETA"])
+  })
+
+  it("draws confirmed locations above GPS points, ringing the selected one", () => {
+    const [location] = [confirmedLocation(geolocation())!]
+    const [gps] = evidenceGps([metadata()])
+    const overlay = caseOverlay([location], [gps], "loc:geo-1", {
+      confirmed: "green",
+      gps: "blue",
+      ring: "white",
+    })
+    expect(overlay.features.map((f) => f.properties)).toEqual([
+      { key: `gps:${SHA}`, color: "blue", radius: 5 },
+      {
+        key: "loc:geo-1",
+        color: "green",
+        radius: 9,
+        strokeColor: "white",
+        strokeWidth: 3,
+      },
+    ])
+    expect(boundsOfPoints([location, gps])).toEqual([
+      -0.1246, 48.8584, 2.2945, 51.5007,
+    ])
+    expect(boundsOfPoints([])).toBeNull()
+  })
+})
+
+describe("Case Map tab (GEO-003 part)", () => {
+  function serve({
+    entities = [] as EntityDetail[],
+    results = [] as ResultOut[],
+    investigations = [] as unknown[],
+  }) {
+    server.use(
+      http.get(api("/map/config"), () => HttpResponse.json(mapConfig)),
+      http.get(api("/cases/:id/entities"), ({ request }) => {
+        expect(new URL(request.url).searchParams.getAll("schema")).toEqual([
+          "HdGeolocation",
+        ])
+        return HttpResponse.json({ items: entities, next_cursor: null })
+      }),
+      http.get(api("/entities/:id"), ({ params }) =>
+        HttpResponse.json(entities.find((e) => e.id === params.id))
+      ),
+      http.get(api("/cases/:id/jobs"), () =>
+        HttpResponse.json({
+          items: results.length ? [metadataJob] : [],
+          next_cursor: null,
+        })
+      ),
+      http.get(api("/jobs/:id/results"), () => HttpResponse.json(results)),
+      http.get(api("/cases/:id/geoint/investigations"), () =>
+        HttpResponse.json({ items: investigations })
+      )
+    )
+  }
+
+  it("invites the first geolocation when there is nothing to map", async () => {
+    serve({})
+    await renderApp(`/cases/${CASE}/map`)
+    expect(await screen.findByText("Nothing to map yet")).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Go to Evidence" })
+    ).toHaveAttribute("href", `/cases/${CASE}/evidence`)
+    expect(screen.queryByTestId("map")).not.toBeInTheDocument()
+  })
+
+  it("shows confirmed geolocations and evidence GPS, on the map and in words", async () => {
+    serve({
+      entities: [geolocation()],
+      results: [metadata()],
+      investigations: [
+        {
+          id: "01K6NV00000000000000000001",
+          title: "street.png",
+          status: "confirmed",
+          subject_sha256: SHA,
+        },
+      ],
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    const panel = await screen.findByRole("complementary", {
+      name: "On this map",
+    })
+    const confirmed = within(panel).getByRole("region", {
+      name: "Confirmed locations",
+    })
+    expect(
+      await within(confirmed).findByText("Harbour gate")
+    ).toBeInTheDocument()
+    expect(
+      within(confirmed).getByText("48.85840, 2.29450, good to 250 m")
+    ).toBeInTheDocument()
+    expect(
+      within(confirmed).getByRole("link", { name: "Investigation" })
+    ).toHaveAttribute(
+      "href",
+      `/cases/${CASE}/geolocate/01K6NV00000000000000000001`
+    )
+    expect(
+      within(confirmed).getByRole("link", { name: "Graph" })
+    ).toHaveAttribute("href", `/cases/${CASE}/graph?root=geo-1`)
+
+    const gps = within(panel).getByRole("region", {
+      name: "GPS in file metadata",
+    })
+    expect(within(gps).getByText("51.50070, -0.12460")).toBeInTheDocument()
+    expect(
+      within(gps).getByText(/not a confirmed location/)
+    ).toBeInTheDocument()
+    expect(within(gps).getByRole("link", { name: "Evidence" })).toHaveAttribute(
+      "href",
+      `/cases/${CASE}/evidence?sha=${SHA}`
+    )
+    expect(
+      within(panel).getByRole("link", { name: "street.png" })
+    ).toBeInTheDocument()
+
+    const keys = () =>
+      (
+        JSON.parse(screen.getByTestId("overlay").textContent ?? "[]") as {
+          key: string
+          strokeWidth?: number
+        }[]
+      ).map((p) => [p.key, p.strokeWidth ?? 0])
+    expect(keys()).toEqual([
+      [`gps:${SHA}`, 0],
+      ["loc:geo-1", 0],
+    ])
+    // A click on a point selects its entry in the list, and the other way round.
+    await user.click(screen.getByRole("button", { name: "click gps point" }))
+    expect(
+      within(gps).getByRole("button", { pressed: true })
+    ).toHaveTextContent("51.50070, -0.12460")
+    await user.click(
+      within(confirmed).getByRole("button", { name: /Harbour gate/ })
+    )
+    expect(keys()).toEqual([
+      [`gps:${SHA}`, 0],
+      ["loc:geo-1", 3],
+    ])
+  })
+})
