@@ -1,0 +1,196 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, job_id, adapter, adapter_version, tool_version, config_hash, input, status, error_class, error_message, egress_route, queue, started_at, finished_at, attempts FROM jobs.adapter_run WHERE job_id = $1 ORDER BY id FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "job_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "adapter_version",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "adapter_version"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "tool_version",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "tool_version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "config_hash",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "config_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "input"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "error_class",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "error_class"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "error_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "error_message"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "egress_route",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "egress_route"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "queue",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "queue"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "attempts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "22c060cd6f6375013110f008b10db2ffe98ea244c9f281ef7f23f2b235b1bd26"
+}

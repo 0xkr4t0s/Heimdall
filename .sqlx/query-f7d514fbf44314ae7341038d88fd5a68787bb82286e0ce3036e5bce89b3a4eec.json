@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs.adapter_run SET tool_version = $2, status = $3, error_class = $4, error_message = $5, started_at = $6, finished_at = $7, attempts = $8 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f7d514fbf44314ae7341038d88fd5a68787bb82286e0ce3036e5bce89b3a4eec"
+}

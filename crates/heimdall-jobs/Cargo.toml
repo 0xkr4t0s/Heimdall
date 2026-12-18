@@ -1,0 +1,49 @@
+[package]
+name = "heimdall-jobs"
+description = "Layer 4: jobs and adapter runs, runs claimed from Postgres, retries, timeouts, cancel, run events, the run context the worker hands adapters, thumbnail runs, pivots, case findings and the job, adapter, pivot and extraction routes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+futures.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-ai.workspace = true
+heimdall-core.workspace = true
+heimdall-egress.workspace = true
+heimdall-evidence.workspace = true
+heimdall-ftm.workspace = true
+heimdall-fusion.workspace = true
+heimdall-geoint.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-imaging.workspace = true
+heimdall-maps.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+pretty_assertions.workspace = true
+tempfile.workspace = true
+toml.workspace = true
+tower.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

@@ -1,6 +1,6 @@
 # 0006 — arq (Redis) for background jobs
 
-- **Status:** Proposed
+- **Status:** Superseded by [ADR-0044](0044-runs-claimed-from-postgres.md) (runs claimed from Postgres in the Rust backend, card R18). The Python reference keeps arq until the switch.
 - **Date:** 2026-10-03
 - **Related requirements:** CORE-003/005, NFR-003/005
 

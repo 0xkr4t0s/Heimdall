@@ -543,6 +543,13 @@ pub trait RunContext: Send + Sync {
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError>;
     /// One normalised result, as the JSON of the adapter's result type.
     async fn result_value(&self, result: Value) -> Result<(), AdapterError>;
+    /// A result with its kind: the reference stores the result model's class name (`RevImgHit`)
+    /// beside the payload, and the UI and fusion read results by it. [`emit_result`] passes the
+    /// Rust type's name. A context that keeps no kinds stores it as [`Self::result_value`] does.
+    async fn result_of(&self, kind: &str, result: Value) -> Result<(), AdapterError> {
+        let _ = kind;
+        self.result_value(result).await
+    }
     /// Stores evidence, hashed before it is kept (EVD-001).
     async fn capture(&self, data: CaptureData, options: CaptureOptions) -> Result<EvidenceRef, AdapterError>;
     /// An XYZ tile of a configured imagery source (None: the first configured picture source),
@@ -582,9 +589,17 @@ pub trait RunContext: Send + Sync {
     async fn needs_human(&self, reason: &str, timeout_s: i64) -> Result<(), AdapterError>;
 }
 
-/// `await ctx.result(r)` for a typed result.
+/// `await ctx.result(r)` for a typed result: its kind is the type's name, as the reference's is the
+/// model's class name, so a result type keeps the reference model's name.
 pub async fn emit_result<R: Serialize + Sync>(ctx: &dyn RunContext, result: &R) -> Result<(), AdapterError> {
     let value = serde_json::to_value(result)
         .map_err(|e| AdapterError::parse_error(format!("result could not be written: {e}")))?;
-    ctx.result_value(value).await
+    ctx.result_of(result_kind::<R>(), value).await
+}
+
+/// The last path segment of a type's name, without generics: `heimdall_x::TextLine` → `TextLine`.
+pub fn result_kind<R: ?Sized>() -> &'static str {
+    let name = std::any::type_name::<R>();
+    let name = name.split('<').next().unwrap_or(name);
+    name.rsplit("::").next().unwrap_or(name)
 }

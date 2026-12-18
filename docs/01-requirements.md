@@ -14,16 +14,16 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 |----|-----|----|-------------|--------|
 | CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | done (R15, 2026-12-18: ported to Rust as `heimdall-cases`, matching the Python routes) |
 | CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | done (entities from M2.2; AI outputs carry the case from M2.7) |
-| CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | done |
-| CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done |
-| CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done |
+| CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | done (R18, 2026-12-18: jobs, runs, events and the run claim ported to Rust as `heimdall-jobs`, matching the Python answers) |
+| CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done (R18, 2026-12-18: ported as `heimdall-jobs`) |
+| CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done (R18, 2026-12-18: ported as `heimdall-jobs`) |
 | CORE-006 | M | M0 | The system shall keep an append-only audit log of every operator action and every adapter run (who/what, when, inputs, outputs referenced by ID, tool version). See [05-evidence-spec.md](05-evidence-spec.md). | done |
 | CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | done (notes, evidence text and job results in M2.9; entities by their live statements in M2.13; R15, 2026-12-18: ported to Rust as `heimdall-cases`) |
 | CORE-008 | S | W3 | The system shall support **monitors**: saved queries re-run on a schedule (e.g. new certificates for a domain keyword, an aircraft entering an area). New results raise alerts. | planned |
 | CORE-009 | S | W3 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
 | CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | done (notes on entities: M2.2, `GET /api/cases/{id}/notes?entity_id=`; R15, 2026-12-18: ported to Rust as `heimdall-cases`) |
 | CORE-011 | S | W1 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
-| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | done (canary results: M1.12, `scripts/run_canaries.py`) |
+| CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | done (canary results: M1.12, `scripts/run_canaries.py`. R18, 2026-12-18: adapter list, overrides and canary results ported as `heimdall-jobs`) |
 | CORE-013 | S | W2 | **Server-side recipes.** Named, server-defined chains of adapter runs with post-steps and the `waiting_for_input` state (07 §3) shall start from one click, and the investigation agent (AI-009) shall be able to use them as plan steps. First recipes: `username_sweep`, `domain_pivot`, `new_video`. | planned |
 | CORE-014 | C | W2 | **MCP server.** The API may expose case reads and adapter or recipe runs as MCP tools, behind a token scoped to MCP and off by default. Every call is audited and every run is an ordinary job through the egress route. | planned |
 | CORE-015 | S | W3 | **Channel archiving.** A monitor (CORE-008) shall capture new posts of a followed public channel as evidence, preferring access that needs no account, and queue their new media for reverse search and geolocation (the `new_video` recipe). A rerun adds nothing already captured. | planned |
@@ -55,7 +55,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | GRAPH-004 | M | M2 | The operator shall be able to manually merge and split entities. Merges keep all statements, can be undone, and are logged. | done (M2.3: merge, split, undo, `graph.merge_log`) |
 | GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | done (M2.4: Graph tab on Cytoscape, `GET /api/cases/{id}/graph` with `source`/`since`, `.../graph/facets`) |
 | GRAPH-006 | S | M2 | The system shall flag when an entity in one case matches an entity in another case, and show the link. | done (M2.5: strong-match rules across cases, computed on read) |
-| GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | done (M2.4: `[pivot]` in adapter.toml, `GET /api/entities/{id}/pivots`, Run in the entity panel) |
+| GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | done (M2.4: `[pivot]` in adapter.toml, `GET /api/entities/{id}/pivots`, Run in the entity panel. R18, 2026-12-18: the pivots route ported as `heimdall-jobs`) |
 | GRAPH-008 | S | any | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | planned |
 
 ## MV — Media verification
@@ -146,7 +146,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | done |
+| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | done (R18, 2026-12-18: the extraction route ported as `heimdall-jobs`) |
 | AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | done (extraction in M2.7; summaries and suggestions cite the statements and notes they rest on in M2.10, [ADR-0026](adr/0026-case-summaries-and-suggestions-read-the-case-through-the-run-context.md)) |
 | AI-003 | S | M2 | Case summary: the system shall generate a summary of a case's current findings, with citations, on demand. | done (M2.10, `ai_summary`) |
 | AI-004 | S | M2 | Pivot suggestions: given the graph, the system shall suggest next investigative steps as adapter runs the operator can launch with one click. | done (M2.10, `ai_suggest`) |
@@ -175,7 +175,7 @@ Details are in [03-data-model.md](03-data-model.md).
 |----|-----|-------------|--------|
 | NFR-001 | M | **Deployment:** the whole system runs with `docker compose up` on one machine (Linux or macOS host, ≥16 GB RAM recommended). | done |
 | NFR-002 | M | **Single operator:** one local user account with password + TOTP. No multi-tenancy. All services bind to localhost or a private overlay network (e.g. Tailscale) only. | done |
-| NFR-003 | M | **Isolation of failures:** a crash or hang in one adapter run shall not affect other runs. Each run has a timeout (default 120 s for API adapters, 300 s for browser adapters). | done |
+| NFR-003 | M | **Isolation of failures:** a crash or hang in one adapter run shall not affect other runs. Each run has a timeout (default 120 s for API adapters, 300 s for browser adapters). | done (R18, 2026-12-18: run supervision and timeouts ported as `heimdall-jobs`) |
 | NFR-004 | M | **Performance:** a reverse image search of one image across the M1 engines (3 since Bing was dropped) shall return first results in ≤ 30 s and finish in ≤ 3 min under normal conditions. Keyframe extraction for a 5-minute 1080p video shall finish in ≤ 60 s. | in-progress (keyframes: 16 s for 5 min 1080p in the image, 2026-10-04; reverse search timing not measured yet: needs a live run over the engines' route) |
 | NFR-005 | M | **Rate-limit compliance:** every adapter shall enforce its source's documented rate limit centrally (token bucket). It shall never exceed it, even when several jobs run in parallel. | done |
 | NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done |

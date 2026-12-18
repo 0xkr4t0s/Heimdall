@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO jobs.adapter_run (id, job_id, adapter, adapter_version, config_hash, input, status, egress_route, queue, attempts) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Jsonb",
+        "Varchar",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e5bde8e9e09fd491154280c4ef0326dbe7622b5309624fc7e2ec474efd9640e1"
+}

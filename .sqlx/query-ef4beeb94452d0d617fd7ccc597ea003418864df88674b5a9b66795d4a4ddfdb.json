@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs.adapter_run SET status = 'queued' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ef4beeb94452d0d617fd7ccc597ea003418864df88674b5a9b66795d4a4ddfdb"
+}

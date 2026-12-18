@@ -74,6 +74,11 @@ pub trait AdapterInput: Sized + Send + Sync + 'static {
     fn validate(raw: &Value) -> Result<Self, Vec<InputError>>;
     /// `Input.model_json_schema()`: what the API serves for the input form and the agent offers.
     fn json_schema() -> Value;
+    /// `input.model_dump(mode="json")`: what the job runner stores as the run's input. None when the
+    /// input type can't write itself; the runner then stores the request's fields as given.
+    fn dump(&self) -> Option<Value> {
+        None
+    }
 }
 
 /// Reads an input with serde, for inputs whose fields need no pydantic message of their own. Anything
@@ -158,6 +163,8 @@ pub trait DynAdapter: Send + Sync {
     /// False for an input another adapter validated.
     fn noisy(&self, input: &ValidInput) -> bool;
     fn browser_of(&self, input: &ValidInput) -> Option<String>;
+    /// [`AdapterInput::dump`]; None for an input another adapter validated.
+    fn dump_input(&self, input: &ValidInput) -> Option<Value>;
     /// An input another adapter validated is `InvalidInput`.
     async fn run(&self, ctx: &dyn RunContext, input: ValidInput) -> Result<RunSummary, AdapterError>;
     async fn healthcheck(&self, ctx: &dyn RunContext) -> Health;
@@ -191,6 +198,10 @@ impl<A: Adapter> DynAdapter for A {
 
     fn browser_of(&self, input: &ValidInput) -> Option<String> {
         own(self, input).and_then(|i| Adapter::browser_of(self, i))
+    }
+
+    fn dump_input(&self, input: &ValidInput) -> Option<Value> {
+        own(self, input).and_then(AdapterInput::dump)
     }
 
     async fn run(&self, ctx: &dyn RunContext, input: ValidInput) -> Result<RunSummary, AdapterError> {

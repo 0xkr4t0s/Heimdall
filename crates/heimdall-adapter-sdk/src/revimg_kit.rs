@@ -86,6 +86,10 @@ impl AdapterInput for RevImgInput {
         }
     }
 
+    fn dump(&self) -> Option<Value> {
+        serde_json::to_value(self).ok()
+    }
+
     fn json_schema() -> Value {
         json!({
             "properties": {

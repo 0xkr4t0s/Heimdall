@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE down(root, id) AS (\n               SELECT r, r FROM unnest(CAST($1 AS varchar[])) AS r\n             UNION\n               SELECT down.root, e.id FROM graph.entity e JOIN down ON e.merged_into = down.id\n           ),\n           ranked AS (\n               SELECT s.id, down.root,\n                      row_number() OVER (\n                          PARTITION BY down.root\n                          ORDER BY (s.prop_type <> 'entity'), s.last_seen DESC, s.prop, s.id\n                      ) AS rn,\n                      count(*) OVER (PARTITION BY down.root) AS total,\n                      s.prop_type\n               FROM graph.statement s JOIN down ON s.entity_id = down.id\n               WHERE s.retracted_at IS NULL AND (s.ai_status IS NULL OR s.ai_status = 'accepted')\n           )\n           SELECT id AS \"id!\", root AS \"root!\", total AS \"total!\" FROM ranked\n           WHERE rn <= $2 OR prop_type = ANY(CAST($3 AS varchar[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "root!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Int8",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "bc07d9530214e11e827841d2f34172bb3cc7a7532e2016d1de5487fbecc66f01"
+}

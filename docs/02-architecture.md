@@ -92,7 +92,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | Language and build | Rust (toolchain pinned in `rust-toolchain.toml`), one cargo workspace, dependency versions declared once in the root `Cargo.toml` | [0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md) |
 | API | axum, with the OpenAPI document generated from the route declarations (utoipa); the frozen `frontend/src/api/openapi.json` is the contract | 0043 |
 | Database access / migrations | sqlx: queries checked against the schema at build time (`.sqlx/` holds the committed check data), SQL migrations under `migrations/` starting from one baseline equal to Alembic's head, no ORM | [0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md) |
-| Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | ADR-0044 (reserved, card R18) |
+| Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | [ADR-0044](adr/0044-runs-claimed-from-postgres.md) (card R18) |
 | HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
 | Browser automation | Decided by a spike on the operator's machine: a Rust Playwright binding, or the browser worker stays Python | ADR-0046 (reserved, card R25) |
 | Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |

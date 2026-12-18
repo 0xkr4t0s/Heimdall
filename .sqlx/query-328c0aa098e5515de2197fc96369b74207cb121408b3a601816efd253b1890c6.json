@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs.adapter_run SET claimed_by = NULL, claimed_at = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "328c0aa098e5515de2197fc96369b74207cb121408b3a601816efd253b1890c6"
+}
