@@ -182,6 +182,14 @@ ENV_CASES: dict[str, dict[str, str]] = {
         ),
         "HEIMDALL_AI": '{"max_tokens": "100", "refusal_fallback": "no", "cap_case_usd": null}',
     },
+    "a_field_under_a_plain_value_is_ignored": {"HEIMDALL_ENV": "prod", "HEIMDALL_ENV__X": "1"},
+    "error_bad_json_section_with_a_field": {"HEIMDALL_AI": "not json", "HEIMDALL_AI__EFFORT": "low"},
+    "error_list_for_a_section_with_a_field": {"HEIMDALL_AI": "[1]", "HEIMDALL_AI__EFFORT": "low"},
+    "error_bad_json_map_with_a_field_inside_it": {
+        "HEIMDALL_AI__PRICES": "not json",
+        "HEIMDALL_AI__PRICES__B__INPUT": "3",
+        "HEIMDALL_AI__PRICES__B__OUTPUT": "4",
+    },
     "error_bad_int": {"HEIMDALL_DB__POOL_SIZE": "ten"},
     "error_fraction_for_int": {"HEIMDALL_DB__POOL_SIZE": "7.5"},
     "error_bad_bool": {"HEIMDALL_LOG_JSON": "maybe"},
@@ -225,6 +233,8 @@ CANONICAL_CASES: list[Any] = [
     [0.001, 0.0001, 0.00001, 1e-5, 1.5e-7, 5e-324, 2.2250738585072014e-308, 0.000123456],
     [-1e16, -1e-5, -123.456, 1e16 + 2, 999999999999999.9, 9999999999999998.0, 0.30000000000000004],
     {"lat": 48.858370, "lon": 2.294481, "radius_m": 250.0, "confidence": 0.75},
+    # Exactly halfway between two shortest candidates: repr() keeps the one with an even last digit.
+    [1059438285926254.25, 1059438285926254.75, 26363981746409.3125, -108868734838530.125, 3874628412432.15625],
 ]
 
 ISO_CASES: list[datetime] = [

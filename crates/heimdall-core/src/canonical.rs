@@ -96,15 +96,13 @@ pub fn py_float_repr(value: f64) -> String {
     if value == 0.0 {
         return format!("{sign}0.0");
     }
-    // `{:e}` gives the shortest round-trip digits, e.g. "1.2345678901234568e17" or "5e-324".
-    let scientific = format!("{:e}", value.abs());
-    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((scientific.as_str(), "0"));
-    let exponent: i32 = exponent.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    let (digits, exponent) = shortest_digits(value.abs());
 
     if !(-4..16).contains(&exponent) {
         let exponent_sign = if exponent < 0 { '-' } else { '+' };
-        return format!("{sign}{mantissa}e{exponent_sign}{:02}", exponent.unsigned_abs());
+        let (first, rest) = digits.split_at(1);
+        let point = if rest.is_empty() { "" } else { "." };
+        return format!("{sign}{first}{point}{rest}e{exponent_sign}{:02}", exponent.unsigned_abs());
     }
     if exponent < 0 {
         let zeros = "0".repeat(exponent.unsigned_abs() as usize - 1);
@@ -117,6 +115,40 @@ pub fn py_float_repr(value: f64) -> String {
     } else {
         format!("{sign}{}.{}", &digits[..whole], &digits[whole..])
     }
+}
+
+/// The shortest digits that read back as `value` (positive, finite, not zero) and its decimal
+/// exponent: `1.2345678901234568e17` is `("12345678901234568", 17)`.
+///
+/// Rust's `{:e}` and Python's `repr` agree except on a tie: when the exact value lies halfway
+/// between the two nearest candidates (1059438285926254.25), Python keeps the one with an even last
+/// digit (`...254.2`) and Rust rounds up (`...254.3`).
+fn shortest_digits(value: f64) -> (String, i32) {
+    let split = |text: &str| -> (String, i32) {
+        let (mantissa, exponent) = text.split_once('e').unwrap_or((text, "0"));
+        (mantissa.chars().filter(char::is_ascii_digit).collect(), exponent.parse().unwrap_or(0))
+    };
+    let (digits, exponent) = split(&format!("{value:e}"));
+    let last_is_odd = digits.bytes().last().is_some_and(|digit| (digit - b'0') % 2 == 1);
+    if !last_is_odd {
+        return (digits, exponent);
+    }
+    // One digit more, correctly rounded: a tie ends in 5 there, and nothing but zeros follows.
+    let count = digits.len();
+    let (longer, longer_exponent) = split(&format!("{value:.count$e}"));
+    if longer_exponent != exponent || !longer.ends_with('5') {
+        return (digits, exponent);
+    }
+    // A double's exact decimal expansion has at most 767 significant digits.
+    let (exact, _) = split(&format!("{value:.800e}"));
+    if !exact.starts_with(&longer) || exact[longer.len()..].bytes().any(|digit| digit != b'0') {
+        return (digits, exponent);
+    }
+    // The candidate below is the exact digits cut short; its last digit is the even one.
+    let below = &longer[..count];
+    let reads_back =
+        format!("{}.{}e{exponent}", &below[..1], &below[1..]).parse::<f64>().is_ok_and(|read| read == value);
+    if below != digits && reads_back { (below.to_owned(), exponent) } else { (digits, exponent) }
 }
 
 #[cfg(test)]
@@ -148,6 +180,12 @@ mod tests {
             (5e-324, "5e-324"),
             (123456789.123, "123456789.123"),
             (-123.456, "-123.456"),
+            // Exactly halfway between two shortest candidates: Python keeps the even digit.
+            (1059438285926254.0 + 0.25, "1059438285926254.2"),
+            (26363981746409.0 + 0.3125, "26363981746409.312"),
+            (1059438285926254.0 + 0.75, "1059438285926254.8"),
+            (1.5e-7, "1.5e-07"),
+            (2e22, "2e+22"),
         ] {
             assert_eq!(py_float_repr(value), text);
         }

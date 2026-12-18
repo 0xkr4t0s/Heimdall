@@ -160,10 +160,10 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 
 ### Critical test cases, `heimdall-core` (card R0)
 
-- Settings: the defaults equal the Python defaults, and 29 sets of environment variables read as Python reads them (scalars, bool and number spellings, JSON for maps, lists and whole sections, one field inside a map, names in any case, ignored variables) or are refused where Python refuses them (`tests/parity.rs`, fixtures from `core_fixtures.py`). An error names the variable and never repeats the value.
+- Settings: the defaults equal the Python defaults, and 33 sets of environment variables read as Python reads them (scalars, bool and number spellings, JSON for maps, lists and whole sections, one field inside a map, names in any case, ignored variables) or are refused where Python refuses them (a section whose JSON can't be read is refused even when one of its fields is also set) (`tests/parity.rs`, fixtures from `core_fixtures.py`). An error names the variable and never repeats the value.
 - NFR-008: a `Secret` prints and serialises as `[redacted]`; settings never print their secrets; a log field whose name looks like a secret is written as `[redacted]` (the name rule matches Python's on 27 names); the vault's `Debug` shows only the key id.
 - NFR-006: a log line is one JSON object with `event`, `level`, `timestamp` (UTC) and the fields of the spans it is in (`job_id`, `run_id`, `adapter`); the level filters; an error is logged with its causes.
-- Canonical JSON and SHA-256 equal Python's on 25 values, including the float forms Python prints (`1e+16`, `1e-05`, `-0.0`) and non-ASCII text; timestamps equal `datetime.isoformat()`.
+- Canonical JSON and SHA-256 equal Python's on 26 values, including the float forms Python prints (`1e+16`, `1e-05`, `-0.0`), floats exactly halfway between two shortest forms (Python keeps the even last digit: `1059438285926254.25` prints as `…254.2`) and non-ASCII text; timestamps equal `datetime.isoformat()`.
 - Vault (ADR-0028): values Python sealed open here, and with Python's nonce this crate seals to the same bytes, so each side opens the other's; a value doesn't open under another name or key; damaged values and bad master keys are refused without naming a value.
 - Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.

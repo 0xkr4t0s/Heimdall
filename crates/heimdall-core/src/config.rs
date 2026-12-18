@@ -599,20 +599,21 @@ where
     entries.sort_by(|a, b| (a.0.len(), &a.1).cmp(&(b.0.len(), &b.1)));
 
     let mut root = Map::new();
-    for (path, _name, value) in entries {
+    'variables: for (path, _name, value) in entries {
         let Some((last, parents)) = path.split_last() else { continue };
         let mut node = &mut root;
         for part in parents {
             let child = node.entry(part.clone()).or_insert_with(|| Value::Object(Map::new()));
-            if !child.is_object() {
-                // A whole section given as JSON: open it, so that this field lands inside it.
-                let opened = match child {
-                    Value::String(text) => serde_json::from_str::<Map<String, Value>>(text).ok(),
-                    _ => None,
-                };
-                *child = Value::Object(opened.unwrap_or_default());
+            if let Value::String(text) = child {
+                // A whole section given as JSON: open it, so that this field lands inside it. Text
+                // that isn't a JSON object stays as it is and this field is dropped: a section is
+                // then refused when it is read, and a plain value keeps its value, as in Python.
+                match serde_json::from_str::<Map<String, Value>>(text) {
+                    Ok(opened) => *child = Value::Object(opened),
+                    Err(_) => continue 'variables,
+                }
             }
-            let Value::Object(map) = child else { unreachable!("made an object just above") };
+            let Value::Object(map) = child else { continue 'variables };
             node = map;
         }
         node.insert(last.clone(), Value::String(value));

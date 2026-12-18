@@ -1,6 +1,6 @@
 # 0043 — A Rust backend, rewritten bottom-up and switched once
 
-- **Status:** Proposed (accepted by merging; the owner chose the strategy on 2026-12-18)
+- **Status:** Accepted (the owner chose the strategy on 2026-12-18)
 - **Date:** 2026-12-18
 - **Related requirements:** all backend requirements keep their IDs and statuses; NFR-006, NFR-008 and EVD-001 are the first ones the Rust tree covers (card R0)
 
