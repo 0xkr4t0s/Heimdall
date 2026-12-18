@@ -1,6 +1,6 @@
 # 13 — Geolocation workbench (agent in the loop)
 
-Version 0.1 · 2026-12-18 · **Proposed, awaiting the owner's sign-off on scope.** Decision record: [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md). Requirements: `GEO-010`…`GEO-021`, `AI-008`, `UI-006` in [01](01-requirements.md). Work packages: milestone **MG** in [09](09-roadmap.md#mg--geolocation-workbench).
+Version 0.1 · 2026-12-18 · **Accepted by the owner on 2026-12-18; MG runs before the rest of M3–M6.** Decision record: [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md). Requirements: `GEO-010`…`GEO-021`, `AI-008`, `UI-006` in [01](01-requirements.md). Work packages: milestone **MG** in [09](09-roadmap.md#mg--geolocation-workbench).
 
 Read this before any work on geolocating media, the geolocation agent, geolocation skills, or the map.
 
@@ -209,7 +209,7 @@ Confirming opens a dialog that builds the verification bundle (picks the referen
 
 ## 12. Open questions for the owner
 
-1. **Order.** Does MG go before the rest of M3–M6? The proposal assumes yes (it's the headline of the overhaul) and pulls the map forward from M5.
+1. ~~**Order.**~~ Decided 2026-12-18: MG goes first.
 2. **Autopilot gating.** Is the default auto-run set in §6 right, in particular sending crops to reverse image search only after approval?
 3. **Street-level source.** Mapillary needs a free account and key (unverified limits). Add KartaView as a fallback, or Mapillary alone first?
 4. **Learned prior.** Running a GeoCLIP-family model locally adds a ~1 GB model to the AI worker image. Worth it at MG, or later?

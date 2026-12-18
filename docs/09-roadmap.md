@@ -97,7 +97,7 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 ## MG — Geolocation workbench
 
-Proposed 2026-12-18, awaiting the owner's sign-off on scope and order ([13-geolocation.md](13-geolocation.md), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)). Proposed to run before the rest of M3–M6; it pulls the map forward from M5 and absorbs M6's chronolocation and Overpass helpers.
+Approved by the owner on 2026-12-18 to run before the rest of M3–M6 ([13-geolocation.md](13-geolocation.md), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)). It pulls the map forward from M5 and absorbs M6's chronolocation and Overpass helpers.
 
 | WP | Work | Reqs | Depends |
 |----|------|------|---------|

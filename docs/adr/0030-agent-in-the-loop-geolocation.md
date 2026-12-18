@@ -1,6 +1,6 @@
 # 0030 — Agent-in-the-loop geolocation: rounds as runs, clues as constraints, skills as data
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-18)
 - **Date:** 2026-12-18
 - **Related requirements:** GEO-010…GEO-021, AI-008, UI-006 (supersede MV-012, MV-013)
 

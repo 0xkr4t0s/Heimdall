@@ -146,7 +146,7 @@ imagery_scene(id, provider, collection, scene_id, datetime, cloud_cover, footpri
 Positions aren't entities. A track becomes evidence (a GeoJSON export, hashed) only when the operator saves it to a case, and the `Airplane`/`Vessel` entity links to that evidence.
 
 ### `geoint` (geolocation workbench)
-Proposed for migration `0010` (MG.2, [13 §7](13-geolocation.md#7-data-model), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)).
+Migration `0010` (MG.2, [13 §7](13-geolocation.md#7-data-model), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)).
 ```
 investigation(id ulid pk, case_id, subject_sha256, subject_kind ['image'|'frame'|'video'], title,
               status ['open'|'running'|'waiting'|'confirmed'|'closed'], mode ['step'|'autopilot'],
