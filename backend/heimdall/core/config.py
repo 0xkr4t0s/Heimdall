@@ -124,6 +124,10 @@ class ImagerySource(BaseModel):
     burst: int = 4
     max_bytes: int = 2_000_000  # a tile bigger than this is refused (06 §8)
     refresh_days: float = 30.0  # cached tiles older than this are fetched again
+    # What the tiles hold. `image`: pictures for the map. `terrarium` or `mapbox` (Terrain-RGB):
+    # heights packed into lossless RGB tiles, an elevation source for `geo_terrain` (13 §6.1); the
+    # map doesn't offer those as a layer.
+    encoding: Literal["image", "terrarium", "mapbox"] = "image"
 
 
 class MapSettings(BaseModel):

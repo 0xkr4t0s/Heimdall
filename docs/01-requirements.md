@@ -128,6 +128,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | GEO-020 | C | MG | Visual matching of the subject against street-level or satellite references with a local feature matcher, as a supporting clue. | planned |
 | GEO-021 | S | MG | Geolocation eval: images with known locations; share within 1/25/200/750/2,500 km and country accuracy, as a gate for prompt, skill and model changes. | planned |
 | GEO-022 | S | MG | Street view browsing: the agent and the operator view street-level panoramas at a chosen position, heading and pitch (and walk along a road near a candidate) in the warm browser sessions, from Google Maps Street View and other web viewers; each view is captured as evidence with source, panorama id and capture date. | planned |
+| GEO-028 | S | MG | **Terrain and skyline.** For a viewpoint (point, heading, field of view) the system shall render the skyline from elevation tiles as an image and a profile, and optionally score a traced skyline against candidate viewpoints, to test `viewpoint` constraints. | done (MG.12b, 2026-12-18: `geo_terrain`) |
 
 ## AI — LLM assistance
 

@@ -159,6 +159,7 @@ class WorkerRunContext:
             y=y,
             data=tile.data,
             mime=tile.mime,
+            encoding=self._tiles.source(name).encoding,
             url=tile.url,
             fetched_at=datetime.fromtimestamp(tile.fetched_at, UTC),
         )

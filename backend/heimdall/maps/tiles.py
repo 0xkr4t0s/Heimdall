@@ -135,9 +135,11 @@ class TileService:
         return source
 
     def default_source(self) -> str:
-        if not self._settings.map.imagery:
-            raise NotConfigured("no imagery source is configured (HEIMDALL_MAP__IMAGERY)")
-        return next(iter(self._settings.map.imagery))
+        """The first source that holds pictures (elevation sources are asked for by name)."""
+        for name, source in self._settings.map.imagery.items():
+            if source.encoding == "image":
+                return name
+        raise NotConfigured("no imagery source is configured (HEIMDALL_MAP__IMAGERY)")
 
     def cached(self, name: str, z: int, x: int, y: int) -> Tile | bool | None:
         source = self.source(name)
