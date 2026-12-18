@@ -12,6 +12,7 @@ publish.workspace = true
 axum.workspace = true
 heimdall-adapter-sdk.workspace = true
 heimdall-adapters.workspace = true
+heimdall-agent.workspace = true
 heimdall-ai.workspace = true
 heimdall-auth.workspace = true
 heimdall-cases.workspace = true

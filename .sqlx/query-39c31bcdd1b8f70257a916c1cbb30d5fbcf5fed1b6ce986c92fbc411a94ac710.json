@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT payload->>'summary' FROM jobs.run_event\n         WHERE run_id = $1 AND type = 'run_status' AND payload->>'status' = 'succeeded'\n         ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "?column?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "39c31bcdd1b8f70257a916c1cbb30d5fbcf5fed1b6ce986c92fbc411a94ac710"
+}

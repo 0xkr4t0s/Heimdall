@@ -99,7 +99,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | LLM | The provider trait of ADR-0010; Claude's Messages API written by hand on `heimdall-egress`'s client, matching what the Python SDK sends (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | card R10 |
 | File types | The system libmagic through the `magic` crate, as python-magic uses it (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
-| Python that remains | Separate programs under `tools/py/`, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper | 0043, card R24 |
+| Python that remains | Separate programs under `tools/py/`, each in its own hash-locked environment, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper (`heimdall-transcribe`). The tools image (`deploy/images/tools.Dockerfile`) holds them with ffmpeg, ExifTool, Tesseract and the Whisper model, and the Rust image is built on it ([`tools/py/README.md`](../tools/py/README.md)) | 0043, card R24 |
 | Lint / types / tests | rustfmt, clippy (warnings are errors), `cargo test`, `cargo deny`, `cargo xtask check-layers` | [08 §8](08-test-plan.md) |
 
 ## 5. Repository layout

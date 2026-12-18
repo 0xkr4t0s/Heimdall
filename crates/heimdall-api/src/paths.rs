@@ -20,7 +20,9 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use heimdall_http::fallback::fallback;
 use heimdall_http::params::unquote;
-use heimdall_http::problem::method_not_allowed;
+use heimdall_http::problem::{Problem, method_not_allowed, not_found};
+
+use crate::starlette::{Routed, route};
 
 /// The paths of FastAPI's own pages, outside the domain routers. They take GET and HEAD (Starlette
 /// adds HEAD to a GET route that isn't a FastAPI route).
@@ -36,7 +38,11 @@ fn keep(b: u8) -> bool {
 /// The path decoded as uvicorn decodes it, escaped again so that axum's segments and parameters
 /// are the ones Starlette saw.
 pub fn canonical_path(raw: &str) -> String {
-    let decoded = unquote(raw);
+    escape(&unquote(raw))
+}
+
+/// A decoded path escaped again with only what a path must escape.
+fn escape(decoded: &str) -> String {
     let mut out = String::with_capacity(decoded.len());
     for b in decoded.bytes() {
         if keep(b) {
@@ -48,24 +54,20 @@ pub fn canonical_path(raw: &str) -> String {
     out
 }
 
-/// A path under `/api/` that only the catch-all route matches in Python: one with an empty segment,
-/// or a glyph request whose `{glyph_range}` in `{glyph_range}.pbf` would be empty (the maps router
-/// takes the file name as one parameter).
-pub fn only_catch_all(path: &str) -> bool {
-    let Some(rest) = path.strip_prefix("/api/") else { return false };
-    let segments: Vec<&str> = rest.split('/').collect();
-    segments.iter().any(|s| s.is_empty())
-        || matches!(segments.as_slice(), ["map", "fonts", _, last] if *last == ".pbf")
-}
-
-/// Middleware, before routing: rewrites the path to [`canonical_path`] and answers the paths only
-/// the catch-all takes.
-pub async fn normalize(mut req: Request, next: Next) -> Response {
+/// Routes the request as Starlette would ([`crate::starlette::route`]) and answers it here unless a
+/// real route takes it; that one gets the canonical path ([`canonical_path`]) so that axum's
+/// segments are Starlette's.
+pub async fn normalize(spa_mounted: bool, mut req: Request, next: Next) -> Response {
     let raw = req.uri().path().to_owned();
-    let canonical = canonical_path(&raw);
-    if only_catch_all(&canonical) {
-        return fallback(req.method().clone(), req.uri().clone()).await.into_response();
-    }
+    let decoded = unquote(&raw);
+    let canonical = match route(&decoded, req.method(), spa_mounted) {
+        Routed::Pass(None) => canonical_path(&raw),
+        Routed::Pass(Some(shorter)) => escape(&shorter),
+        Routed::CatchAll(path) => return Problem::new(404, format!("no API route {path}")).into_response(),
+        Routed::MethodNotAllowed => return method_not_allowed().into_response(),
+        Routed::Redirect(other) => return redirect_to(&other, req.uri().query(), req.headers()),
+        Routed::NotFound => return not_found().into_response(),
+    };
     if canonical != raw {
         let mut parts = req.uri().clone().into_parts();
         let pq = match req.uri().query() {
@@ -77,22 +79,6 @@ pub async fn normalize(mut req: Request, next: Next) -> Response {
             if let Ok(uri) = Uri::from_parts(parts) {
                 *req.uri_mut() = uri;
             }
-        }
-    }
-    next.run(req).await
-}
-
-/// Middleware: HEAD as Starlette answers it. No FastAPI route takes HEAD, so wherever a route
-/// matches the path (anything under `/api/`, and every path once the SPA is mounted) it is a 405
-/// before routing; FastAPI's own pages take it (Starlette adds HEAD to their GET); elsewhere it goes
-/// on to [`last_resort`] like any method no route takes. Replaces `heimdall_http::fallback::refuse_head`
-/// here for these exceptions.
-pub async fn refuse_head(spa_mounted: bool, req: Request, next: Next) -> Response {
-    if req.method() == Method::HEAD {
-        let path = canonical_path(req.uri().path());
-        let own_page = path == OPENAPI_PATH || path == DOCS_PATH || path == OAUTH2_REDIRECT_PATH;
-        if !own_page && (path.starts_with("/api/") || spa_mounted) {
-            return method_not_allowed().into_response();
         }
     }
     next.run(req).await
@@ -124,12 +110,17 @@ pub fn slash_redirect(decoded_path: &str, query: Option<&str>, headers: &HeaderM
     if !(other.starts_with("/api/") || other == OAUTH2_REDIRECT_PATH) {
         return None;
     }
+    Some(redirect_to(&other, query, headers))
+}
+
+/// Starlette's 307 to the other spelling of the path (decoded), with the query kept.
+pub fn redirect_to(other: &str, query: Option<&str>, headers: &HeaderMap) -> Response {
     // `URL(scope=...)`: scheme, the Host header, the decoded path and the raw query; then
     // `RedirectResponse` quotes it with its safe set.
     let host = headers.get(header::HOST).map(|h| String::from_utf8_lossy(h.as_bytes()).into_owned());
     let mut url = match host {
         Some(host) => format!("http://{host}{other}"),
-        None => other,
+        None => other.to_owned(),
     };
     if let Some(q) = query.filter(|q| !q.is_empty()) {
         url.push('?');
@@ -142,7 +133,7 @@ pub fn slash_redirect(decoded_path: &str, query: Option<&str>, headers: &HeaderM
         headers.insert(header::LOCATION, value);
     }
     headers.insert(header::CONTENT_LENGTH, HeaderValue::from_static("0"));
-    Some(response)
+    response
 }
 
 /// `urllib.parse.quote(url, safe=":/%#?=@[]!$&'()*+,;")` on UTF-8.
@@ -173,17 +164,5 @@ mod tests {
         assert_eq!(canonical_path("/api/%C3%A9"), "/api/%C3%A9");
         // A bad UTF-8 escape decodes to U+FFFD, as `unquote` decodes it.
         assert_eq!(canonical_path("/api/%FF"), "/api/%EF%BF%BD");
-    }
-
-    #[test]
-    fn empty_segments_under_api_reach_only_the_catch_all() {
-        assert!(only_catch_all("/api/"));
-        assert!(only_catch_all("/api/cases/"));
-        assert!(only_catch_all("/api//cases"));
-        assert!(!only_catch_all("/api/cases"));
-        assert!(!only_catch_all("/api"));
-        assert!(!only_catch_all("//x"));
-        assert!(only_catch_all("/api/map/fonts/Noto/.pbf"));
-        assert!(!only_catch_all("/api/map/fonts/Noto/0-255.pbf"));
     }
 }

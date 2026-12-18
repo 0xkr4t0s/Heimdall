@@ -76,6 +76,6 @@ These actions are visible to third parties and are **off by default**. They're s
 
 ## 9. Supply chain
 
-- Pin Python deps with `uv.lock` and JS deps with `package-lock.json`. Bundled CLI tools (Maigret, Sherlock, yt-dlp, ExifTool) are pinned to versions in the Dockerfiles; Maigret and Sherlock install from hash-locked requirements files (`deploy/images/tools/`) into their own venvs.
-- Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates: it's a Python dependency pinned exactly in `backend/pyproject.toml` and `uv.lock` (with its deno and curl_cffi extras), `scripts/update_tools.sh` bumps it, and it's verified by running the canaries. ffmpeg comes from Debian, held to one release series in the Dockerfile.
+- Pin Python deps with `uv.lock` and JS deps with `package-lock.json`. Bundled CLI tools (Maigret, Sherlock, yt-dlp, ExifTool) are pinned to versions in the Dockerfiles; Maigret and Sherlock install from hash-locked requirements files (`tools/py/<tool>/requirements.txt`) into their own venvs; in the tools image (card R24) yt-dlp and the transcription CLI do too.
+- Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates: it's a Python dependency pinned exactly in `backend/pyproject.toml` and `uv.lock` (with its deno and curl_cffi extras) and, for the Rust worker, in `tools/py/yt-dlp/requirements.txt` at the same version; `scripts/update_tools.sh` bumps both, and it's verified by running the canaries. ffmpeg comes from Debian, held to one release series in the Dockerfile.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).

@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use axum::extract::FromRef;
 use heimdall_adapter_sdk::Registry;
+use heimdall_agent::{AgentRoutes, AgentRuntime};
 use heimdall_auth::{CurrentOperator, PgSessions};
 use heimdall_core::config::Settings;
 use heimdall_evidence::FilesystemBlobStore;
@@ -48,10 +49,9 @@ pub struct AppState {
     pub tiles: Arc<dyn TileRequester>,
     /// The session store every router's operator check reads (`current_operator` in `api/deps.py`).
     pub sessions: Sessions<CurrentOperator>,
-    /// The geolocation agent runtime as the jobs routes see it (card R20 replaces [`heimdall_jobs::agent::NoAgent`]).
-    pub jobs_agent: Arc<dyn heimdall_jobs::agent::AgentHook>,
-    /// The geolocation agent runtime as the geoint routes see it (card R20 replaces [`heimdall_geoint::NoAgent`]).
-    pub geoint_agent: Arc<dyn heimdall_geoint::AgentHook>,
+    /// The geolocation agent runtime (`heimdall-agent`): its control routes, and the hook the jobs
+    /// and geoint routes call (a cancelled job or a closed investigation stops the agent).
+    pub agent: Arc<AgentRuntime>,
 }
 
 impl AppState {
@@ -74,8 +74,8 @@ impl AppState {
         Ok(Self::new(settings, db, redis, client, store, registry, enqueuer, tiles))
     }
 
-    /// A state from parts (tests, and the CLI when it has its own). The agent hooks start as the
-    /// do-nothing ones; card R20 sets its own.
+    /// A state from parts (tests, and the CLI when it has its own). The agent runtime is built on
+    /// the same parts.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         settings: Settings,
@@ -88,19 +88,16 @@ impl AppState {
         tiles: Arc<dyn TileRequester>,
     ) -> Self {
         let sessions = Sessions::new(PgSessions::new(db.clone(), settings.auth.session_idle_hours));
-        Self {
-            settings: Arc::new(settings),
-            db,
-            redis,
-            pubsub,
-            store,
-            registry: Arc::new(registry),
-            enqueuer,
-            tiles,
-            sessions,
-            jobs_agent: Arc::new(heimdall_jobs::agent::NoAgent),
-            geoint_agent: Arc::new(heimdall_geoint::NoAgent),
-        }
+        let settings = Arc::new(settings);
+        let registry = Arc::new(registry);
+        let agent = Arc::new(AgentRuntime::new(
+            db.clone(),
+            redis.clone(),
+            enqueuer.clone(),
+            registry.clone(),
+            settings.clone(),
+        ));
+        Self { settings, db, redis, pubsub, store, registry, enqueuer, tiles, sessions, agent }
     }
 }
 
@@ -115,8 +112,14 @@ impl FromRef<AppState> for GeointRoutes {
         GeointRoutes {
             db: state.db.clone(),
             default_budget: GeointRoutes::budget_of(&state.settings.geoint),
-            agent: state.geoint_agent.clone(),
+            agent: state.agent.clone(),
         }
+    }
+}
+
+impl FromRef<AppState> for AgentRoutes {
+    fn from_ref(state: &AppState) -> Self {
+        AgentRoutes { runtime: state.agent.clone() }
     }
 }
 

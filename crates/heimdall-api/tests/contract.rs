@@ -33,19 +33,6 @@ use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 /// The recording's exchanges that can't be answered as recorded until another card lands, by name,
 /// with why. Exchanges that only differ because an earlier listed one did are listed with it.
 const STILL_TO_COME: &[(&str, &str)] = &[
-    // demo_echo (A1) stores its input as sent: Python stores the validated input with its defaults
-    // (`AdapterInput::dump`, which the adapter doesn't implement yet). The exchanges after it that
-    // poll a waiting job run past the run's 30 s timeout while they wait for the recorded answer.
-    ("jobs/get-finished", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-each-finished", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-failed", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-waiting", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-resumed", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/cancel", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/get-cancelled", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/list", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/list-page-1", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
-    ("jobs/list-page-2", "A1 follow-up: demo_echo's AdapterInput::dump (input defaults)"),
     // Entity extraction runs ai_extract (A19); the job list after it shows that job.
     ("ai/extract-start", "A19 ai_extract: not in the catalogue"),
     ("ai/extract-job", "A19 ai_extract: not in the catalogue"),
@@ -62,26 +49,13 @@ const STILL_TO_COME: &[(&str, &str)] = &[
     // The browser hand-off and live view (R25).
     ("jobs/handoff-no-browser", "R25 heimdall-browser: POST /api/runs/{id}/handoff"),
     ("liveview/handoff-missing-run", "R25 heimdall-browser: POST /api/runs/{id}/handoff"),
-    // The geolocation agent's control routes (R20).
-    ("geoint/tools", "R20 heimdall-agent: GET .../tools"),
-    ("geoint/tools-missing", "R20 heimdall-agent: GET .../tools"),
-    ("geoint/tools-after", "R20 heimdall-agent: GET .../tools"),
-    ("geoint/agent-run", "R20 heimdall-agent: POST .../run"),
-    ("geoint/agent-run-missing", "R20 heimdall-agent: POST .../run"),
-    ("geoint/agent-run-when-closed", "R20 heimdall-agent: POST .../run"),
-    ("geoint/agent-next", "R20 heimdall-agent: POST .../next"),
-    ("geoint/agent-next-missing", "R20 heimdall-agent: POST .../next"),
-    ("geoint/agent-pause", "R20 heimdall-agent: POST .../pause"),
-    ("geoint/agent-pause-missing", "R20 heimdall-agent: POST .../pause"),
-    ("geoint/agent-resume", "R20 heimdall-agent: POST .../resume"),
-    ("geoint/agent-resume-missing", "R20 heimdall-agent: POST .../resume"),
-    ("geoint/agent-cancel", "R20 heimdall-agent: POST .../cancel"),
-    ("geoint/agent-cancel-missing", "R20 heimdall-agent: POST .../cancel"),
-    ("geoint/agent-outside-tools-allow", "R20 heimdall-agent: POST .../outside-tools/allow"),
-    ("geoint/agent-outside-tools-allow-missing", "R20 heimdall-agent: POST .../outside-tools/allow"),
-    ("geoint/agent-outside-tools-withdraw", "R20 heimdall-agent: POST .../outside-tools/withdraw"),
-    ("geoint/agent-outside-tools-withdraw-missing", "R20 heimdall-agent: POST .../outside-tools/withdraw"),
-    ("geoint/get-confirmed", "R20 heimdall-agent: the trail holds the outside-tool steps"),
+    // The agent's tool box lists the tool adapters compiled in; only demo_echo is, which is no tool.
+    ("geoint/tools", "adapter cards (geo_*, web_search, revimg_*, media_*): the agent's tool box is empty"),
+    (
+        "geoint/tools-after",
+        "adapter cards (geo_*, web_search, revimg_*, media_*): the agent's tool box is empty",
+    ),
+    ("geoint/get-confirmed", "adapter cards: the trail's outside-tool step lists the tools held"),
     // The AI summary and suggestion routes (this crate, once A20 and A21 are in).
     ("ai/summary-none", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
     ("ai/summary-missing-case", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),

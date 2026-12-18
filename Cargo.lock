@@ -1324,6 +1324,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-agent"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-ai",
+ "heimdall-contract",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-geoint",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-jobs",
+ "heimdall-store",
+ "redis",
+ "regex",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "url",
+]
+
+[[package]]
 name = "heimdall-ai"
 version = "0.1.0"
 dependencies = [
@@ -1361,6 +1391,7 @@ dependencies = [
  "axum",
  "heimdall-adapter-sdk",
  "heimdall-adapters",
+ "heimdall-agent",
  "heimdall-ai",
  "heimdall-auth",
  "heimdall-cases",
@@ -1813,6 +1844,7 @@ dependencies = [
  "axum",
  "heimdall-adapter-sdk",
  "heimdall-adapters",
+ "heimdall-agent",
  "heimdall-core",
  "heimdall-evidence",
  "heimdall-geoint",

@@ -201,6 +201,19 @@ impl AdapterInput for EchoInput {
         if errors.is_empty() { Ok(input) } else { Err(errors) }
     }
 
+    /// `model_dump(mode="json")`: every field, defaults filled in, `delay_s` as a float.
+    fn dump(&self) -> Option<Value> {
+        Some(json!({
+            "message": self.message,
+            "steps": self.steps,
+            "delay_s": self.delay_s,
+            "fail_with": self.fail_with.map(ErrorClass::as_str),
+            "fail_after_step": self.fail_after_step,
+            "hang": self.hang,
+            "ask_human": self.ask_human,
+        }))
+    }
+
     fn json_schema() -> Value {
         json!({
             "properties": {

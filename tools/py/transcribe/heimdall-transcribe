@@ -1,0 +1,3 @@
+#!/bin/sh
+# The transcription CLI as the tools image installs it (card R24): its own environment, isolated mode.
+exec /opt/tools/transcribe/bin/python -I /opt/tools/transcribe/heimdall_transcribe.py "$@"

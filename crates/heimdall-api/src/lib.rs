@@ -8,7 +8,7 @@
 //!   behind the operator check (`RequireOperator`), which runs before a route reads its parameters,
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
-//!   `heimdall-geoint`, `heimdall-jobs`, `heimdall-fusion` and `heimdall-maps` are nested under
+//!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion` and `heimdall-maps` are nested under
 //!   `/api` inside this crate's.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
@@ -30,6 +30,7 @@ pub mod mimetypes;
 pub mod openapi;
 pub mod paths;
 pub mod spa;
+pub mod starlette;
 pub mod state;
 
 use std::future::Future;
@@ -65,6 +66,7 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
         .merge(heimdall_geoint::router::<AppState>())
+        .merge(heimdall_agent::router::<AppState>())
         .merge(heimdall_jobs::router::<AppState>(JobsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -73,7 +75,7 @@ pub fn routes(state: AppState) -> Router {
             registry: state.registry.clone(),
             settings: state.settings.clone(),
             store: state.store.clone(),
-            agent: state.jobs_agent.clone(),
+            agent: state.agent.clone(),
         }))
         .merge(heimdall_fusion::router::<AppState>(FusionState {
             db: state.db.clone(),
@@ -132,8 +134,7 @@ pub fn app(state: AppState) -> Router {
 pub fn wrap(inner: Router, spa_mounted: bool) -> Router {
     Router::new()
         .fallback_service(inner)
-        .layer(from_fn(paths::normalize))
-        .layer(from_fn(move |req: Request, next: Next| paths::refuse_head(spa_mounted, req, next)))
+        .layer(from_fn(move |req: Request, next: Next| paths::normalize(spa_mounted, req, next)))
         .layer(from_fn(headers))
         .layer(CatchPanicLayer::custom(|_| plain_500()))
 }
