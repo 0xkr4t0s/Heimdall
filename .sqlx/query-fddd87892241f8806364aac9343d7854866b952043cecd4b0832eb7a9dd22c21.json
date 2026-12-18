@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT token_hash, operator_id, csrf_token, last_seen_at FROM core.session WHERE token_hash = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "token_hash",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.session",
+            "name": "token_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "operator_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.session",
+            "name": "operator_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "csrf_token",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.session",
+            "name": "csrf_token"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.session",
+            "name": "last_seen_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "fddd87892241f8806364aac9343d7854866b952043cecd4b0832eb7a9dd22c21"
+}

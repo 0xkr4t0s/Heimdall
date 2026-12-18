@@ -1,0 +1,8506 @@
+{
+ "cookies": [
+  {
+   "headers": [
+    "heimdall_session=tok-EN_123; HttpOnly; Max-Age=43200; Path=/; SameSite=strict",
+    "heimdall_csrf=csrf-_x; Max-Age=3600; Path=/; SameSite=strict"
+   ],
+   "kind": "login",
+   "secure": false
+  },
+  {
+   "headers": [
+    "heimdall_session=tok-EN_123; HttpOnly; Max-Age=43200; Path=/; SameSite=strict; Secure",
+    "heimdall_csrf=csrf-_x; Max-Age=3600; Path=/; SameSite=strict; Secure"
+   ],
+   "kind": "login",
+   "secure": true
+  },
+  {
+   "headers": [
+    "heimdall_session=\"\"; expires={http-date}; Max-Age=0; Path=/; SameSite=lax",
+    "heimdall_csrf=\"\"; expires={http-date}; Max-Age=0; Path=/; SameSite=lax"
+   ],
+   "kind": "logout",
+   "secure": false
+  }
+ ],
+ "login_bodies": [
+  {
+   "body": {},
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "correct horse battery staple",
+    "totp": "123456",
+    "username": "operator"
+   },
+   "errors": null
+  },
+  {
+   "body": {
+    "extra": 1,
+    "password": "correct horse battery staple",
+    "totp": "123456",
+    "username": "operator"
+   },
+   "errors": null
+  },
+  {
+   "body": {
+    "password": "",
+    "totp": "",
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "totp": "12345678",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": null
+  },
+  {
+   "body": {
+    "password": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "totp": "123456789",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at most 1024 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "totp": "١٢٣٤٥٦",
+    "username": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "errors": null
+  },
+  {
+   "body": {
+    "password": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "totp": "12345",
+    "username": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at most 1024 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": null,
+    "totp": null,
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 1.5,
+    "totp": true,
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {},
+    "totp": 123456,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": "123"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": "1234567",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": 1.0,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "totp": null,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "",
+    "totp": false,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": -1,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": 1.0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": "12345",
+    "totp": "",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": false,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 2.5,
+    "totp": "",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "12345",
+    "totp": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "password": true,
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "123456",
+    "totp": true,
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": {},
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "totp": [
+     "a"
+    ],
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": 1,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456",
+    "totp": {},
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": true,
+    "totp": 0,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": true,
+    "totp": {
+     "a": 1
+    },
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": "12345",
+    "totp": "123456",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": null
+  },
+  {
+   "body": {
+    "other": [],
+    "password": null,
+    "totp": "a",
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": 2.5,
+    "totp": "a",
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [],
+    "totp": {
+     "a": 1
+    },
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": 0,
+    "totp": {},
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "totp": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "totp": false,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456789",
+    "totp": {},
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "totp": "12345",
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": 1,
+    "totp": null,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "totp": -1,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": 1.0,
+    "totp": null,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": false,
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "totp": [],
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": "123456789",
+    "totp": true,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": -1,
+    "totp": 1.0,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": {},
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": [
+     "a"
+    ],
+    "totp": "",
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [
+     "a"
+    ],
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": 0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 1.0,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": false,
+    "totp": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": 0,
+    "totp": 1.0,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "totp": {
+     "a": 1
+    },
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": -1,
+    "totp": "",
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456789",
+    "totp": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {},
+    "totp": "a",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "totp": true,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "totp": true,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": false,
+    "totp": 2.5,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "totp": 0,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": 2.5,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 1,
+    "totp": -1,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": -1,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": 1.0,
+    "totp": false,
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": -1,
+    "totp": "",
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": [
+     "a"
+    ],
+    "totp": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": "12345",
+    "totp": -1,
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "totp": "123456789",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "totp": 1,
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": {},
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": {},
+    "totp": true,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "12345",
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": true,
+    "totp": {
+     "a": 1
+    },
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 0,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": [
+     "a"
+    ],
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": {},
+    "totp": [
+     "a"
+    ],
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": null,
+    "totp": {},
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": 0,
+    "totp": [],
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 1,
+    "totp": [],
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": false,
+    "totp": -1,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": 0,
+    "totp": "123456789",
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 2.5,
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [
+     "a"
+    ],
+    "totp": [
+     "a"
+    ],
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "a",
+    "totp": null,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": null,
+    "totp": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": "123456789",
+    "totp": 1.0,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "totp": "12345",
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "totp": null,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": "12345",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": {
+     "a": 1
+    },
+    "totp": "123456789",
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "totp": -1,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": true,
+    "totp": 0,
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": -1,
+    "totp": "123456",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": 0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": 1.0,
+    "totp": "12345",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": null,
+    "totp": 2.5,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "totp": null,
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": false,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "a",
+    "totp": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "totp": false,
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": 1,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": 1,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "",
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": 1,
+    "totp": null,
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "password": "123456789",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456789",
+    "totp": [
+     "a"
+    ],
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "totp": 1,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": 2.5,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "123456789",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {
+     "a": 1
+    },
+    "totp": true,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": "a",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 1,
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": "a",
+    "totp": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": {
+     "a": 1
+    },
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 0,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "totp": 0,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": {
+     "a": 1
+    },
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "totp": [],
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": "123456",
+    "totp": null,
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": true,
+    "totp": false,
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {},
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": 0,
+    "totp": 1,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": {
+     "a": 1
+    },
+    "totp": {
+     "a": 1
+    },
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "password": "12345",
+    "totp": {},
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": [
+     "a"
+    ],
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "totp": -1,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "totp": "12345",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456789",
+    "totp": [
+     "a"
+    ],
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": -1,
+    "password": false,
+    "totp": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": 1.0,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": [
+     "a"
+    ],
+    "totp": null,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": "",
+    "totp": "a",
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "totp": "",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": "123456",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": 2.5,
+    "totp": "123456",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": [],
+    "totp": -1,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": 0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": {},
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": {},
+    "totp": "123456789",
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": 2.5,
+    "totp": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": -1,
+    "totp": "12345",
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": true,
+    "totp": {},
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": 0,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "123456789",
+    "totp": {
+     "a": 1
+    },
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": "a",
+    "totp": false,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "a",
+    "totp": [
+     "a"
+    ],
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": -1,
+    "totp": -1,
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": [],
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": "a",
+    "totp": "123456",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": true,
+    "totp": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": -1,
+    "totp": {},
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": "a",
+    "totp": "123456789",
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": 1,
+    "totp": 2.5,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": [
+     "a"
+    ],
+    "totp": 1.0,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": null,
+    "totp": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": "",
+    "totp": 2.5,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": [],
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": 1.0,
+    "totp": "a",
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "totp": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": [],
+    "totp": 1.0,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": "12345",
+    "totp": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": -1,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": null,
+    "totp": 1,
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": 2.5,
+    "totp": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456",
+    "totp": null,
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": "123456789",
+    "totp": -1,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "123456789",
+    "totp": 1.0,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": "a",
+    "totp": false,
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": 2.5,
+    "totp": {},
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [],
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": "123456789",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {
+     "a": 1
+    },
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": [
+     "a"
+    ],
+    "totp": {
+     "a": 1
+    },
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": "123456",
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": null,
+    "totp": true,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "password": true,
+    "totp": -1,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": 0,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "totp": [],
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": [
+     "a"
+    ],
+    "totp": false,
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": {},
+    "totp": false,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "totp": [
+     "a"
+    ],
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "12345",
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": 2.5,
+    "totp": {},
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "12345",
+    "totp": 2.5,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": 2.5,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": "123456789",
+    "totp": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": true,
+    "totp": 1,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": "12345",
+    "totp": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": false,
+    "totp": null,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [
+     "a"
+    ],
+    "totp": 1.0,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": 1.0,
+    "totp": -1,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "",
+    "totp": [],
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "12345",
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": "a",
+    "totp": 1.0,
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": 2.5,
+    "totp": "123456",
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": [],
+    "totp": true,
+    "username": []
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": null,
+    "totp": [],
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": 1.0,
+    "totp": 1,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "123456",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": {},
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 1,
+    "totp": "a",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": 1.0,
+    "totp": [],
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": 1,
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "totp": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "123456789",
+    "totp": "a",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": "a",
+    "totp": null,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "a",
+    "totp": "12345",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "totp": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": true,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "123456789",
+    "totp": {},
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "totp": {},
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": "123456",
+    "totp": {},
+    "username": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": "12345",
+    "totp": 1,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": -1,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [],
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "12345",
+    "totp": -1,
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": 2.5,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "totp": 1.0,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": 0,
+    "totp": "123456789",
+    "username": "12345"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": -1,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": "12345",
+    "totp": 1.0,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": [
+     "a"
+    ],
+    "totp": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "a",
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "password": 2.5,
+    "totp": null,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456",
+    "password": "a",
+    "username": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": 1,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": "123456",
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": -1,
+    "totp": "123456",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": [],
+    "totp": "",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 0,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "123456789",
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": {
+     "a": 1
+    },
+    "totp": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": 1.0,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1,
+    "password": "a",
+    "totp": [
+     "a"
+    ],
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": 1.0,
+    "totp": {},
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "password": {},
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": [],
+    "totp": "a",
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": [
+     "a"
+    ],
+    "totp": 0,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "password": {},
+    "totp": "123456",
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": null,
+    "totp": "",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": [],
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": {},
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": -1,
+    "totp": 1,
+    "username": "123456789"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [],
+    "totp": 2.5,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": "123456789",
+    "totp": -1,
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": 1.0,
+    "totp": 2.5,
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": 1.0,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": true,
+    "totp": 0,
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": {},
+    "totp": 0,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": -1,
+    "password": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": "a",
+    "totp": false,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "totp": [],
+    "username": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [],
+    "totp": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": "123456789",
+    "totp": [
+     "a"
+    ],
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": "",
+    "totp": 1,
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": false,
+    "password": 1,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": false,
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": "123456",
+    "totp": {
+     "a": 1
+    },
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "totp": true,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": 1.0,
+    "totp": [
+     "a"
+    ],
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {
+     "a": 1
+    },
+    "password": null,
+    "totp": {},
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": [
+     "a"
+    ],
+    "password": 2.5,
+    "totp": "123456789",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": false,
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "123456789",
+    "password": [],
+    "totp": "",
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": null,
+    "password": {},
+    "totp": "12345",
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 0,
+    "totp": "",
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": [
+     "a"
+    ],
+    "totp": [],
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "totp": null,
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "totp": {
+     "a": 1
+    },
+    "username": {}
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": {},
+    "password": null,
+    "totp": -1,
+    "username": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "a",
+    "password": {
+     "a": 1
+    },
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "12345",
+    "password": 0,
+    "totp": null,
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at most 80 characters"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": false,
+    "username": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": 1,
+    "totp": 1.0,
+    "username": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "",
+    "password": 0,
+    "totp": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": [],
+    "totp": 2.5,
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "password": {
+     "a": 1
+    },
+    "totp": "123456"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 2.5,
+    "password": 1.0,
+    "totp": "",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "password": "12345",
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "password": false,
+    "totp": null,
+    "username": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": 1.0,
+    "totp": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "username": {
+     "a": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "body",
+      "password"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at most 8 characters"
+    }
+   ]
+  },
+  {
+   "body": {
+    "other": -1,
+    "password": "123456",
+    "totp": "a",
+    "username": "a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "body",
+      "totp"
+     ],
+     "msg": "String should have at least 6 characters"
+    }
+   ]
+  }
+ ]
+}
