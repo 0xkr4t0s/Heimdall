@@ -1,0 +1,5231 @@
+{
+ "person_schema": {
+  "properties": {
+   "name": {
+    "title": "Name",
+    "type": "string"
+   },
+   "age": {
+    "title": "Age",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "name",
+   "age"
+  ],
+  "title": "Person",
+  "type": "object"
+ },
+ "png": {
+  "rgb": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAL0lEQVR4nO3NIQEAMAgAsHNJCPpHIRYVcJitwCK73oV/sorFYrFYLBaLxWKxeGUAAZ8BLJvm3xkAAAAASUVORK5CYII=",
+  "rgba": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAYAAABe3VzdAAAAQElEQVR4nO3OMQGAIAAAQWQkhFmNZywiMNygw1+Cu9Z7P+PH5teBk4KqoCqoCqqCqqAqqAqqgqqgKqgKqoKqoNplwQGs9kvjGgAAAABJRU5ErkJggg=="
+ },
+ "cases": [
+  {
+   "name": "complete",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"hi\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "hi": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "hi",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-no-system",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "",
+    "user": "U"
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "U"
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-joined",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"a\"}, {\"type\": \"thinking\", \"thinking\": \"t\", \"signature\": \"s\"}, {\"type\": \"text\", \"text\": \"b\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "a": false,
+    "b": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "ab",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-no-fallback",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": false
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-effort-max-tokens",
+   "config": {
+    "effort": "low",
+    "max_tokens": 500,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 500,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "low"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-call-max-tokens",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {
+    "max_tokens": 77
+   },
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 77,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "complete-call-max-tokens-zero",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {
+    "max_tokens": 0
+   },
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "x",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "fallback-model",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-4-8\", \"content\": [{\"type\": \"text\", \"text\": \"ok\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "ok": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "ok",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-4-8",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "empty-model",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"\", \"content\": [{\"type\": \"text\", \"text\": \"ok\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "ok": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "ok",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "null-model",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": null, \"content\": [{\"type\": \"text\", \"text\": \"ok\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "ok": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "ok",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "cache-usage",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"ok\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 2, \"cache_creation_input_tokens\": 5, \"cache_read_input_tokens\": 7}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "ok": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "ok",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      22,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "cache-usage-null",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"ok\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 10, \"output_tokens\": 2, \"cache_creation_input_tokens\": null, \"cache_read_input_tokens\": null}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "ok": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "ok",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      10,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "refusal",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [], \"stop_reason\": \"refusal\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}, \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\", \"explanation\": \"\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ModelRefused",
+     "message": "the model declined the request (cyber)",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "refusal-no-details",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"no\"}], \"stop_reason\": \"refusal\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "no": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ModelRefused",
+     "message": "the model declined the request (no category)",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "refusal-null-category",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [], \"stop_reason\": \"refusal\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}, \"stop_details\": {\"type\": \"refusal\", \"category\": null}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ModelRefused",
+     "message": "the model declined the request (no category)",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "max-tokens",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"par\"}], \"stop_reason\": \"max_tokens\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "par": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "the output hit max_tokens before it was complete",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "pause-turn",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"p\"}], \"stop_reason\": \"pause_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "p": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "p",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "null-stop",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"p\"}], \"stop_reason\": null, \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "p": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "p",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "ok": {
+     "data": {
+      "name": "Ada",
+      "age": 36
+     },
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-system",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": false
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "",
+    "user": "U"
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "U"
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "ok": {
+     "data": {
+      "name": "Ada",
+      "age": 36
+     },
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-invalid",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\"}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\"}": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-not-json",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"Ada is 36\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "Ada is 36": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-empty-text",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-no-text",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: no structured output in the response",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-second-invalid",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}, {\"type\": \"text\", \"text\": \"{}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true,
+    "{}": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-two-valid",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}, {\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Bo\\\", \\\"age\\\": 2}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true,
+    "{\"name\": \"Bo\", \"age\": 2}": true
+   },
+   "outcome": {
+    "ok": {
+     "data": {
+      "name": "Ada",
+      "age": 36
+     },
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-max-tokens-valid",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}], \"stop_reason\": \"max_tokens\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "the output hit max_tokens before it was complete",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-max-tokens-cut",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"A\"}], \"stop_reason\": \"max_tokens\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"A": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "structured-refusal-empty",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [], \"stop_reason\": \"refusal\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "ModelRefused",
+     "message": "the model declined the request (no category)",
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "structured-refusal-text",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"I can't\"}], \"stop_reason\": \"refusal\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "I can't": false
+   },
+   "outcome": {
+    "error": {
+     "class": "ParseError",
+     "message": "test.v1: output does not match Person"
+    }
+   }
+  },
+  {
+   "name": "error-400",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 400,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (400)"
+    }
+   }
+  },
+  {
+   "name": "error-401",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 401,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "NotConfigured",
+     "message": "the Anthropic API key was rejected"
+    }
+   }
+  },
+  {
+   "name": "error-403",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 403,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "NotConfigured",
+     "message": "the Anthropic API key was rejected"
+    }
+   }
+  },
+  {
+   "name": "error-404",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 404,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (404)"
+    }
+   }
+  },
+  {
+   "name": "error-413",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 413,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (413)"
+    }
+   }
+  },
+  {
+   "name": "error-422",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 422,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (422)"
+    }
+   }
+  },
+  {
+   "name": "error-418",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 418,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (418)"
+    }
+   }
+  },
+  {
+   "name": "error-409-retried",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 409,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 409,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 409,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (409)"
+    }
+   }
+  },
+  {
+   "name": "error-408-retried",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 408,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 408,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 408,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (408)"
+    }
+   }
+  },
+  {
+   "name": "error-429-retried",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "7"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "7"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "7"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit",
+     "retry_after": 7.0
+    }
+   }
+  },
+  {
+   "name": "error-429-float",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1.5"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1.5"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1.5"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit",
+     "retry_after": 1.5
+    }
+   }
+  },
+  {
+   "name": "error-429-junk",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "soon"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "soon"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "soon"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit"
+    }
+   }
+  },
+  {
+   "name": "error-429-ms",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after-ms": "250"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after-ms": "250"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after-ms": "250"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit"
+    }
+   }
+  },
+  {
+   "name": "error-429-none",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit"
+    }
+   }
+  },
+  {
+   "name": "error-429-spaces",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": " 3 "
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": " 3 "
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": " 3 "
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit",
+     "retry_after": 3.0
+    }
+   }
+  },
+  {
+   "name": "error-429-underscore",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1_0"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1_0"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1_0"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "RateLimited",
+     "message": "Claude API rate limit",
+     "retry_after": 10.0
+    }
+   }
+  },
+  {
+   "name": "error-429-then-ok",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "0"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"late\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "late": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "late",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "error-500",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 500,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 500,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 500,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "SourceUnavailable",
+     "message": "Claude API error 500"
+    }
+   }
+  },
+  {
+   "name": "error-529",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 529,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 529,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 529,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "SourceUnavailable",
+     "message": "Claude API error 529"
+    }
+   }
+  },
+  {
+   "name": "error-503-then-ok",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 503,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 503,
+     "headers": {},
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"third\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "third": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "third",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "error-400-should-retry",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 400,
+     "headers": {
+      "x-should-retry": "true"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 400,
+     "headers": {
+      "x-should-retry": "true"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    },
+    {
+     "status": 400,
+     "headers": {
+      "x-should-retry": "true"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "Claude API refused the request (400)"
+    }
+   }
+  },
+  {
+   "name": "error-500-should-not-retry",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 500,
+     "headers": {
+      "x-should-retry": "false"
+     },
+     "body": "{\"type\": \"error\", \"error\": {\"type\": \"x\", \"message\": \"nope\"}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "SourceUnavailable",
+     "message": "Claude API error 500"
+    }
+   }
+  },
+  {
+   "name": "error-500-not-json",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 500,
+     "headers": {},
+     "body": "<html>oops</html>"
+    },
+    {
+     "status": 500,
+     "headers": {},
+     "body": "<html>oops</html>"
+    },
+    {
+     "status": 500,
+     "headers": {},
+     "body": "<html>oops</html>"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    },
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "SourceUnavailable",
+     "message": "Claude API error 500"
+    }
+   }
+  },
+  {
+   "name": "error-201",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 201,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"created\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "created": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "created",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "ok-not-json",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/plain"
+     },
+     "body": "hello"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "exception",
+     "type": "AttributeError"
+    }
+   }
+  },
+  {
+   "name": "ok-json-not-object",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[1, 2]"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "exception",
+     "type": "AttributeError"
+    }
+   }
+  },
+  {
+   "name": "ok-missing-content",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"type\": \"message\", \"model\": \"m\", \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "exception",
+     "type": "TypeError"
+    }
+   }
+  },
+  {
+   "name": "ok-missing-usage",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"type\": \"message\", \"model\": \"m\", \"stop_reason\": \"end_turn\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}]}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": "Say hi."
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "x": false
+   },
+   "outcome": {
+    "error": {
+     "class": "exception",
+     "type": "AttributeError"
+    }
+   }
+  },
+  {
+   "name": "secret-in-prompt",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [
+    "hunter2-secret"
+   ],
+   "prompt": {
+    "system": "",
+    "user": "pw hunter2-secret"
+   },
+   "images": [],
+   "responses": [],
+   "requests": [],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "test.v1: the prompt contains a configured secret; it was not sent"
+    }
+   }
+  },
+  {
+   "name": "secret-in-label",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [
+    "hunter2-secret"
+   ],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [
+    [
+     "photo hunter2-secret",
+     false
+    ]
+   ],
+   "responses": [],
+   "requests": [],
+   "verdicts": {},
+   "outcome": {
+    "error": {
+     "class": "InvalidInput",
+     "message": "test.v1: the prompt contains a configured secret; it was not sent"
+    }
+   }
+  },
+  {
+   "name": "images",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "complete",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [
+    [
+     "the subject",
+     false
+    ],
+    [
+     "a crop",
+     true
+    ]
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"seen\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "Image: the subject"
+         },
+         {
+          "type": "image",
+          "source": {
+           "type": "base64",
+           "media_type": "image/jpeg",
+           "data": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAeACgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAj/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCQBOSJwAAAAAAAAAH/2Q=="
+          }
+         },
+         {
+          "type": "text",
+          "text": "Image: a crop"
+         },
+         {
+          "type": "image",
+          "source": {
+           "type": "base64",
+           "media_type": "image/png",
+           "data": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAYAAABe3VzdAAAANUlEQVR42u3OMQEAIAgAMOQ0hFmNRyxiwLEl2Ln1fiyWsZygoKCgoKCgoKCgoKCgoKCg4JwGZcEBrHNKVsEAAAAASUVORK5CYII="
+          }
+         },
+         {
+          "type": "text",
+          "text": "Say hi."
+         }
+        ]
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high"
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "seen": false
+   },
+   "outcome": {
+    "ok": {
+     "text": "seen",
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "images-structured",
+   "config": {
+    "effort": "high",
+    "max_tokens": 16000,
+    "refusal_fallback": true
+   },
+   "method": "structured",
+   "call": {},
+   "secrets": [],
+   "prompt": {
+    "system": "Be brief.",
+    "user": "Say hi."
+   },
+   "images": [
+    [
+     "only",
+     false
+    ]
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {},
+     "body": "{\"id\": \"msg_1\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"name\\\": \\\"Ada\\\", \\\"age\\\": 36}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 12, \"output_tokens\": 3}}"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.anthropic.com/v1/messages?beta=true",
+     "headers": {
+      "x-api-key": "sk-ant-test",
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "content-type": "application/json",
+      "accept": "application/json"
+     },
+     "json": {
+      "max_tokens": 16000,
+      "messages": [
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "Image: only"
+         },
+         {
+          "type": "image",
+          "source": {
+           "type": "base64",
+           "media_type": "image/jpeg",
+           "data": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAeACgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAj/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCQBOSJwAAAAAAAAAH/2Q=="
+          }
+         },
+         {
+          "type": "text",
+          "text": "Say hi."
+         }
+        ]
+       }
+      ],
+      "model": "claude-opus-5-5",
+      "fallbacks": "default",
+      "output_config": {
+       "effort": "high",
+       "format": {
+        "schema": {
+         "type": "object",
+         "title": "Person",
+         "properties": {
+          "name": {
+           "type": "string",
+           "title": "Name"
+          },
+          "age": {
+           "type": "integer",
+           "title": "Age"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "age"
+         ]
+        },
+        "type": "json_schema"
+       }
+      },
+      "system": "Be brief."
+     }
+    }
+   ],
+   "verdicts": {
+    "{\"name\": \"Ada\", \"age\": 36}": true
+   },
+   "outcome": {
+    "ok": {
+     "data": {
+      "name": "Ada",
+      "age": 36
+     },
+     "provenance": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "prompt": "test.v1"
+     },
+     "usage": [
+      12,
+      3
+     ]
+    }
+   }
+  }
+ ],
+ "retry_after": [
+  {
+   "headers": {},
+   "seconds": null
+  },
+  {
+   "headers": {
+    "retry-after": "7"
+   },
+   "seconds": 7.0
+  },
+  {
+   "headers": {
+    "retry-after": "1.5"
+   },
+   "seconds": 1.5
+  },
+  {
+   "headers": {
+    "retry-after": " 2 "
+   },
+   "seconds": 2.0
+  },
+  {
+   "headers": {
+    "retry-after": "1_5"
+   },
+   "seconds": 15.0
+  },
+  {
+   "headers": {
+    "retry-after": "-3"
+   },
+   "seconds": -3.0
+  },
+  {
+   "headers": {
+    "retry-after": "1e2"
+   },
+   "seconds": 100.0
+  },
+  {
+   "headers": {
+    "retry-after": "soon"
+   },
+   "seconds": null
+  },
+  {
+   "headers": {
+    "retry-after-ms": "250"
+   },
+   "seconds": 0.25
+  },
+  {
+   "headers": {
+    "retry-after-ms": "x",
+    "retry-after": "4"
+   },
+   "seconds": 4.0
+  },
+  {
+   "headers": {
+    "retry-after-ms": "-5",
+    "retry-after": "4"
+   },
+   "seconds": -0.005
+  },
+  {
+   "headers": {
+    "retry-after-ms": "0"
+   },
+   "seconds": 0.0
+  },
+  {
+   "headers": {
+    "retry-after-ms": "1e3"
+   },
+   "seconds": 1.0
+  },
+  {
+   "headers": {
+    "retry-after": "Infinity"
+   },
+   "seconds": "inf"
+  }
+ ]
+}

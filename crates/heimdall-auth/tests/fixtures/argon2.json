@@ -1,0 +1,2866 @@
+[
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAECAwQFBgcICQoLDA0ODw$hTsnKkTbFCHAKWJmmlXrCZTzyrOF7RxMeSU+7hm6tJ4",
+  "label": "service-0",
+  "needs_rehash": false,
+  "password": "correct horse battery staple",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAECAwQFBgcICQoLDA0ODw$hTsnKkTbFCHAKWJmmlXrCZTzyrOF7RxMeSU+7hm6tJ4",
+  "label": "service-0-wrong",
+  "password": "correct horse battery staplex",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AQIDBAUGBwgJCgsMDQ4PEA$a4gyLUm/4pJ2hKBk/+Ym/9sFV74v34zCxJfYKNDJ0cc",
+  "label": "service-1",
+  "needs_rehash": false,
+  "password": "",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AQIDBAUGBwgJCgsMDQ4PEA$a4gyLUm/4pJ2hKBk/+Ym/9sFV74v34zCxJfYKNDJ0cc",
+  "label": "service-1-wrong",
+  "password": "x",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AgMEBQYHCAkKCwwNDg8QEQ$M0k0qIRwpYijaPz+zow2OwpOLqv2MJZ/B1w8zfUk7dg",
+  "label": "service-2",
+  "needs_rehash": false,
+  "password": "Ünïcødé pässwörd ✓",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AgMEBQYHCAkKCwwNDg8QEQ$M0k0qIRwpYijaPz+zow2OwpOLqv2MJZ/B1w8zfUk7dg",
+  "label": "service-2-wrong",
+  "password": "Ünïcødé pässwörd ✓x",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AwQFBgcICQoLDA0ODxAREg$QrCK3Sd8XqTifibbzJG3wl7oigRZCN0Hk9F2d4ZpNYw",
+  "label": "service-3",
+  "needs_rehash": false,
+  "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AwQFBgcICQoLDA0ODxAREg$QrCK3Sd8XqTifibbzJG3wl7oigRZCN0Hk9F2d4ZpNYw",
+  "label": "service-3-wrong",
+  "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$BAUGBwgJCgsMDQ4PEBESEw$XSf77j1n7yCG2NAk9sSRgGzo2sf7Uzp7pL7iJ3JwJs0",
+  "label": "service-4",
+  "needs_rehash": false,
+  "password": "tab\tnul\u0000end",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$BAUGBwgJCgsMDQ4PEBESEw$XSf77j1n7yCG2NAk9sSRgGzo2sf7Uzp7pL7iJ3JwJs0",
+  "label": "service-4-wrong",
+  "password": "tab\tnul\u0000endx",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$BQYHCAkKCwwNDg8QERITFA$5rN2dzsy/68qio3rgQXtsPpLHW3gQ4q1uC1ucKGlynA",
+  "label": "service-5",
+  "needs_rehash": false,
+  "password": "😀🙈 emoji",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$BQYHCAkKCwwNDg8QERITFA$5rN2dzsy/68qio3rgQXtsPpLHW3gQ4q1uC1ucKGlynA",
+  "label": "service-5-wrong",
+  "password": "😀🙈 emojix",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=2,p=1$c2FsdHNhbHRzYWx0c2FsdA$yW6fadwbV0Xrvb26EE9g+jlOp8lSgsnjU41kcc4Rizg",
+  "label": "t2",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=2,p=1$c2FsdHNhbHRzYWx0c2FsdA$yW6fadwbV0Xrvb26EE9g+jlOp8lSgsnjU41kcc4Rizg",
+  "label": "t2-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=2048,t=3,p=4$c2FsdHNhbHRzYWx0c2FsdA$ZxfVtrcsMq6xWqajJOHArESOpXkY4cxHBd+q16+gm94",
+  "label": "m-other",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=2048,t=3,p=4$c2FsdHNhbHRzYWx0c2FsdA$ZxfVtrcsMq6xWqajJOHArESOpXkY4cxHBd+q16+gm94",
+  "label": "m-other-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=3,p=1$c2FsdHNhbHRzYWx0c2FsdA$gF+xvLSKIuZWGRsmUDH5qOplAgGDLa4XEJBixhJwGuY",
+  "label": "p1",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=3,p=1$c2FsdHNhbHRzYWx0c2FsdA$gF+xvLSKIuZWGRsmUDH5qOplAgGDLa4XEJBixhJwGuY",
+  "label": "p1-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=1,p=1$c2FsdHNhbHRzYWx0c2FsdA$kObgIhZiwKrUXZiBKEgJcA",
+  "label": "hash16",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=1,p=1$c2FsdHNhbHRzYWx0c2FsdA$kObgIhZiwKrUXZiBKEgJcA",
+  "label": "hash16-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=1,p=1$c2FsdHNhbHQ$JVp8zto3DWfhkP5i3OWtBn+4VpwrYMllKQuEFPeuftg",
+  "label": "salt8",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=1024,t=1,p=1$c2FsdHNhbHQ$JVp8zto3DWfhkP5i3OWtBn+4VpwrYMllKQuEFPeuftg",
+  "label": "salt8-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=1024,t=1,p=1$c2FsdHNhbHRzYWx0c2FsdA$kk6NRbPxsrT7zioNCaM6e3r3vQbu1lGer1W3ggqtR/w",
+  "label": "argon2i",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2i$v=19$m=1024,t=1,p=1$c2FsdHNhbHRzYWx0c2FsdA$kk6NRbPxsrT7zioNCaM6e3r3vQbu1lGer1W3ggqtR/w",
+  "label": "argon2i-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=1024,t=1,p=1$c2FsdHNhbHRzYWx0c2FsdA$/vuMp/QJBLImuMkWaReD3p3AEBhWVLwDYKgPDyIPFXE",
+  "label": "argon2d",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2d$v=19$m=1024,t=1,p=1$c2FsdHNhbHRzYWx0c2FsdA$/vuMp/QJBLImuMkWaReD3p3AEBhWVLwDYKgPDyIPFXE",
+  "label": "argon2d-wrong",
+  "password": "pW",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAAA$XLawDp4HZCydIUP/wwGFgGXR+YGoCoui9MLmYMqpuZw",
+  "label": "lengths-17-32",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$e8Zgm0y45DbX7A9wDb4XG5WJnl6y54pX7Tu7WUja3XiZ",
+  "label": "lengths-16-33",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAA$8PWvv07iCrBLFyziBUdWtNAY/uMVGkOjklPWaSw4WPg",
+  "label": "lengths-15-32",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$fwP6W2sSsP4g6kulC9W3e6D+hv/WBvQV6znhbrj9fA",
+  "label": "lengths-16-31",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAAAA$gGo2W9fWTcPA/stLwpUKD+usqChusVa+4jO2A3OWF3QaWA",
+  "label": "lengths-18-34",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAAAAAA$lW06ffrvGjrDTGb1zXmyUQKkmUfq7y7sPv4Cv6GXW77x6RM",
+  "label": "lengths-19-35",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=16$m=8,t=1,p=1$c2FsdHNhbHQ$ysJS9BL14YohdV+mBvzrZw",
+  "label": "v16",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$m=8,t=1,p=1$c2FsdHNhbHQ$ysJS9BL14YohdV+mBvzrZw",
+  "label": "v16-no-field",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "v19-no-field",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=20$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "v-other",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "",
+  "label": "broken-0",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "plain",
+  "label": "broken-1",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id",
+  "label": "broken-2",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$",
+  "label": "broken-3",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2x$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-4",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2ID$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-5",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw$",
+  "label": "broken-6",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw=",
+  "label": "broken-7",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw\n",
+  "label": "broken-8",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": " $argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-9",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=08,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-10",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=01,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-11",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$t=1,m=8,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-12",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=+8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-13",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=7,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-14",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=0,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-15",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=0$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-16",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=2$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-17",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=4294967296,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-18",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=4294967296$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-19",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=019$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-20",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "broken-21",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdA$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-22",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFz",
+  "label": "broken-23",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ=$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-24",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHR$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-25",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-26",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$",
+  "label": "broken-27",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2Fs-HNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-28",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2Fs+HNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-29",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1,x=2$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-30",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-31",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-32",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-33",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA",
+  "label": "broken-34",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$Si642KuRtFAFR2wqQpmuaw",
+  "label": "relabel-i-as-id",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$/pcGVt0d5EVdZZXVLXuAaw",
+  "label": "relabel-id-as-d",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$apgon2i$v=19$m=8,t=1,p=1$52Fe818w5JtILhXK51AHIA$C5OfdA",
+  "label": "mutated-0",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$7afZHeW/wI$CHmZgQ",
+  "label": "mutated-1",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$arHgon2i$v=19$m=8,t=1,p=1$KoKhdZMPIzfNN5TFIggAbQ$1T/1+hk",
+  "label": "mutated-2",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$1iVliqwsn6oH0TxEfjMFHg$gGFvfKPwlvgSEji0+xQTDOup8EVQWf2HiCIkCx9fUK0",
+  "label": "mutated-3",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Q9bEO8rXbACK$7czGbQIjuE1lSTEnxlPO/A",
+  "label": "mutated-4",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$MxVKbeKEBKiXxSUmLmp8w$zwqzHeh62WOn9IMrCvAhlw",
+  "label": "mutated-5",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$90XFXU6fdH9h$//kqWk",
+  "label": "mutated-6",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=194$m=8,t=1,p=1$9yjXGDU3E4J6yIPX+5ZZIw$Nv/d120",
+  "label": "mutated-7",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,mt=1,p=1$aAgjidLkfx4X$PsN31Zk",
+  "label": "mutated-8",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$L7lG5qlHEQnz$dD28v/rd0CQtpNOxtO+Q99A",
+  "label": "mutated-9",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$9iKfo0UlJuc$BJFGqOKabHPGFZlddIO7/w",
+  "label": "mutated-10",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argo92i$v=19$m=8,t=1,p=1$K/In1Q//B8PCBg$GoGxZw",
+  "label": "mutated-11",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,pd=1$qcbq4ewqD54s9gt1Of74gg$KA4CXw",
+  "label": "mutated-12",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1IVq/i/3unz4Bl$erWUIEs24IHdB1mo9MRe9NtKLHhNhmrk84IZepdPKbM",
+  "label": "mutated-13",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$a0VE/rMUII1WOQ$95axR5sxIDWDNW6x4lm9VUIfldOy8Xm8yWceJ+urZXvA",
+  "label": "mutated-14",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$/KHnpCYQjhWPtZ4JRc/oYQ$pWL0yNQ",
+  "label": "mutated-15",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v19$m=8,t=1,p=1$O+Q3vCdlZvM$RQyHBmu2qq7wFFeeaWTVgg",
+  "label": "mutated-16",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$Eltzi7FRyXIs0sZC5uhkAw$hu6fqGKOwBMpDA9VAXyY6Bsa3Em1oJD1pMqVH+8Svk",
+  "label": "mutated-17",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$7adoMj9fMcsng$QL1/dtUf+dhbu4zdOCdYtw",
+  "label": "mutated-18",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argtn2id$v=19$m=8,t=1,p=1$KhPhr9eM+Q5vIA$+4sXBBpRbmE51RCW9CPdGZJ8znLXxkY+68pj2/G3S6M",
+  "label": "mutated-19",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t1,p=1$8Ezh/Cxx4JRU$CJDMn8zK1VLhAcWHQA4ltg",
+  "label": "mutated-20",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$m0iL/mbSZgLB$RKh3PA",
+  "label": "mutated-21",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$+y9VbIerTzok$gZ+c0NM",
+  "label": "mutated-22",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$86I3YYPhUILEmNPdAaRpA$/2UtgtlV2x+d0lSbHYHA0w",
+  "label": "mutated-23",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$/z6AZd8LtNM$2Lpb0+0",
+  "label": "mutated-24",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argonpd$v=19$m=8,t=1,p=1$bkV3sVyhoWNv$GeGa2m4",
+  "label": "mutated-25",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argonEid$v=19$m=8,t=1,p=1$hMYx3tdAZs4$NN7G9w",
+  "label": "mutated-26",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$r2Ak9jYME/Y$uwMT90U",
+  "label": "mutated-27",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$UJAwH0TsJzGn$O66ptJDEzBCim4ZAZlWYO6nZErHU+nm/CD/R+2he5qtU",
+  "label": "mutated-28",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$a78GFGZc0Oi4vc9jVDAHpQ$4yWpw",
+  "label": "mutated-29",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$Ya6EjztRz0So7vd1cz2leJA$YOi5wjF3MeVA7Nk/u5qW3Q",
+  "label": "mutated-30",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$GXaLmaxuz10nxw$rXGwGK7/30IRu2uauNpfc4V8nIBrViYwJ6xx+8r1aCs",
+  "label": "mutated-31",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$srgon2i$v=19$m=8,t=1,p=1$Ojd5g+PNGWQ$qtRiYVwQTrz7paxLCkeyRNYCXMAdfviTVK/l6s02Q/o",
+  "label": "mutated-32",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$rtQz4cXxVHF8Q$1HI/q0E",
+  "label": "mutated-33",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$2/3Xkcyf5I$4xGQlpVy4PUNB7K7xeyPzHp/2WvDLiQ4kGFlatgllVA",
+  "label": "mutated-34",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$DQd9FVDRxxuyw$QRgUQQ",
+  "label": "mutated-35",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m8,t=1,p=1$ctv0gHwXMu8$oMpVsD0",
+  "label": "mutated-36",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,pc=1$GdXpPGgatk8$jX1org",
+  "label": "mutated-37",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=1X$m=8,t=1,p=1$6YbWukaUQXr2Op63jIthjg$HhGDc48",
+  "label": "mutated-38",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$FB8EioTZ4DRM0$dvJZpI8",
+  "label": "mutated-39",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argQn2id$v=19$m=8,t=1,p=1$eL/39bVrra/9$OFTvZhg",
+  "label": "mutated-40",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$4mEx028TqaU$tOcV2So",
+  "label": "mutated-41",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argmon2i$v=19$m=8,t=1,p=1$7KUoKt347Zk$VHUk1A",
+  "label": "mutated-42",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$m/2nkElwt6c$P1tOrYDC0nVHUd0dmj5lAQ",
+  "label": "mutated-43",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$juCc6qJxzH8rubsMusrGYw$eKNGfCvjFC+MWnm/6JImQ",
+  "label": "mutated-44",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$Wi3okAtxHVGX$F3gzdMg",
+  "label": "mutated-45",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$K6spjWgKw1JMQ$0pQlf+Ezq9oatabcpqBcj6Gxm4ClGYLdRbYU3eySWF0",
+  "label": "mutated-46",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$revJs6yqRfz5JRfSsgHBLQ$Ds0156ZXqgvKxR8CBc7eWgboMxD3T9DK+G0klawCwM",
+  "label": "mutated-47",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,pm=1$BTjX10p9U8BVpA$eCMEPLE",
+  "label": "mutated-48",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$arg8on2i$v=19$m=8,t=1,p=1$HvGdOptPWx/qCA$FEE9aEH3m4azmQVH8HpYVOYN3VN8Bo9yE2C4fwkRZCc",
+  "label": "mutated-49",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,=1,p=1$t2948XLiXo/O$P+I+BbA",
+  "label": "mutated-50",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$hfjOry/3ccwZb0TFjB15BqQ$sodJE9QlmzJ18wGtQKqxsntTjRtX/cE0qCdqAph4HMY",
+  "label": "mutated-51",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$UNRQpEqE4gbTVsAaExBKg$WfYWqPv4/EYlS3iiVB/pUA",
+  "label": "mutated-52",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$9e/qmwlg1WI$GTYnZg",
+  "label": "mutated-53",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$/VCfoZ/PJpzvIrg=mRzbJ7A$I8Pz7g",
+  "label": "mutated-54",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$ym=8,t=1,p=1$eZY66gVpTZTAmKzILINgZg$0ec+Pg9Zjd2QdqvbkzmI3WCYiGUfsfyl2XoFlbif7+s",
+  "label": "mutated-55",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$aagon2i$v=19$m=8,t=1,p=1$qeTDLzRIMENbXGLNEu0uMw$gT+PwvA",
+  "label": "mutated-56",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=y1$Ja7aR2lLxfep0wfNon0JhQ$402/8HDSa9rEasAYzmqfVw",
+  "label": "mutated-57",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2dUv=19$m=8,t=1,p=1$NsFoqpY0UYGYd7RIZWQNZQ$TcjCAg",
+  "label": "mutated-58",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,=1,p=1$qqguuIjtP+dFeiCHVqtKPg$rZZRmQ",
+  "label": "mutated-59",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$uVRfJ+gQzlxG$zLXyLbZI0tmYXdB7JjpwQ",
+  "label": "mutated-60",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$CFFm0u8QScU8z1idQ4Z8qg$byvUQw",
+  "label": "mutated-61",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argonO2i$v=19$m=8,t=1,p=1$NPCw0tCQ+O3R3jw6qd3XDA$2eTJ9xmkwk8/OeHOh66bqQ",
+  "label": "mutated-62",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$pJwjfT/kfMsa8zV6nMp4Iw$Xzg613ZcISE7txCylKIkgkQ",
+  "label": "mutated-63",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8o,t=1,p=1$PiQyQj/oAJd8mQymWCDh5g$0gTiBX5nd5GicK6EVPUuXg7W5PULzyBdV1VZwIBl0fo",
+  "label": "mutated-64",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2zd$v=19$m=8,t=1,p=1$D+ignab/SfFpZw$3boVe5lwNq33tKYkvRqJRA",
+  "label": "mutated-65",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$am=8,t=1,p=1$CFhneGIZNpygjNdFq+PUKA$9zLap0g",
+  "label": "mutated-66",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$iVx4l4u+O3Wa$Urru5Zc",
+  "label": "mutated-67",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$7CfhJRcDkYA$sGqveS3bojjgfhUhDnbQsM/Gm4BhYfvx2g2gFoLjKt4",
+  "label": "mutated-68",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$fVuODi9NEezE$aQDZqA",
+  "label": "mutated-69",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$pPcVQlVlUOd944Q$cuTeyIhs3y/Cq7UrvEipIw",
+  "label": "mutated-70",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$/4USZxrlXKZNO$Ve93wQ",
+  "label": "mutated-71",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$hg8lOlf5Shuf2RWgh/8tVw$S79JQvQTSGDd/KkwgTBh0e+HC9TcnRtlWbEV8kT88us",
+  "label": "mutated-72",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argoxn2i$v=19$m=8,t=1,p=1$H6HS77puFUH6RErpFAF70Q$03Dlwhk",
+  "label": "mutated-73",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1JxF1l4E8e9bsLHS6nqxvFA$RB0P6mc",
+  "label": "mutated-74",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$qr1rsyW3DwRk$PD0UWtI",
+  "label": "mutated-75",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$9WjMpe+d8eT6$Z4CimmM",
+  "label": "mutated-76",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$JRiNuYwJXYbJb4k0uB1OuA$auMdC8U",
+  "label": "mutated-77",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argoe2id$v=19$m=8,t=1,p=1$xOYqw6aDHJrJeg$3Zj6CApHeJq/s9NJJfJEC3Nx9TDlEakFrGQbCQOeAIo",
+  "label": "mutated-78",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$EGqf0tn1RYWg$wehhmKP3tluqhxWEA/fz6q4NhmFFL6OR/ooqqkOvwow",
+  "label": "mutated-79",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$z0XFtnM0lb2wbkcUDPcFmA$BEXtmE",
+  "label": "mutated-80",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$v3iELBto9yPw$A0rvKg",
+  "label": "mutated-81",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1Fj3FRzmfzVbN6L6/YTfSDnQ$PakizQ",
+  "label": "mutated-82",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$ixvB/ZnwpoElDBIKxpb+Yhg$Qhr8+sU",
+  "label": "mutated-83",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$uQ9uJhjS1CCNIg$Qn0/pb4oUVgMC03IIHeYEaheNYEFkrscmW0gtVVVCg7g",
+  "label": "mutated-84",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m8,t=1,p=1$i579uPIKTGKK$SD1FCYM",
+  "label": "mutated-85",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$largon2id$v=19$m=8,t=1,p=1$AMkBevwoqoex$rwLcJQ",
+  "label": "mutated-86",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$UGJSUa7lr3Ukrv/eX+5pg$q5gKC1Y",
+  "label": "mutated-87",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$IzSeOef2FFM$L5dDBI84GWWIG4kuFrXkW8DjSjzOUZuiUZjQxqmzclQ",
+  "label": "mutated-88",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$yIGvKddqmhC10CJUkBmwA$iR3VvtqgIWLYlTnNL+77ow",
+  "label": "mutated-89",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$araon2id$v=19$m=8,t=1,p=1$8USJitaBy8U$gHFsuFk",
+  "label": "mutated-90",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,vt=1,p=1$krY9z6gN91e/$yKzODg",
+  "label": "mutated-91",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$0EjHbpBL4lk2gPndPU2lCQ$tmX5612D1wzRAiWop3ue+Q",
+  "label": "mutated-92",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argyn2id$v=19$m=8,t=1,p=1$zIykdCn2ZruEGg$LVVBdAk",
+  "label": "mutated-93",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$JAl2s90dn0fc$XPfbKQ",
+  "label": "mutated-94",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$trgon2d$v=19$m=8,t=1,p=1$boGNYJR/4hg$+h2l/vg",
+  "label": "mutated-95",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,m=1$ircMniDuBWs$WH/geQ",
+  "label": "mutated-96",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$/cydM/bN0YoM$3XQDNQ",
+  "label": "mutated-97",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$vY265rWfljiKkMIerbVxsGA$KAZuIJg",
+  "label": "mutated-98",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=A$Nk9JvrNd3AsEzA$z1NoJw",
+  "label": "mutated-99",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$ClmkIjek3PJw$hVUCZEnhHvOKn8MKExDcwPanH/AMRlbu3Wc1ZW5t+Q",
+  "label": "mutated-100",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$I8ekXbYFS8EcbA$2Ps5DBuVpmUWo5Ks3VfWg",
+  "label": "mutated-101",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t1,p=1$Oj7o3+/WxHXAFRDn5JEXGw$zKzJTV0gLTngbr02WFhZTg",
+  "label": "mutated-102",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$g6Bg8M0aQPs4dw$9F2mX2U",
+  "label": "mutated-103",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=u1$hSFeE6+AsuhqBw$qe7pNwaT90MRUaRVCnk1fbUBMBwq+jMzIobH6nzoldY",
+  "label": "mutated-104",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p71$JTbh+3sk/hwh$qeWV+Fc",
+  "label": "mutated-105",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$sXCTPNVdxg8$P8y5NSvNmQ2nX9l54M/iIkTB6PqcWGUcTGhftNopsoI",
+  "label": "mutated-106",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=g9$m=8,t=1,p=1$oWTcwQetoY5q$OHLhwB8",
+  "label": "mutated-107",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argn2d$v=19$m=8,t=1,p=1$FUKOO4Swt51kBCNpuJ7RZg$lQwz2mQ",
+  "label": "mutated-108",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$v9IGO6UQ/MLHVePw8kT+SKA$SUXFOBQQDxd60l1rIXmKgS7TQ7oKcw4dyW5TKeCZ0FQ",
+  "label": "mutated-109",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$cOUgu9aqkOGJlQZ9B9K/Qwu$fLIzyrF7GqHJ4mOcFE02rg",
+  "label": "mutated-110",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$NTLoay26CL8QzX/RA",
+  "label": "mutated-111",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$Oargon2d$v=19$m=8,t=1,p=1$C0/wJblX7aH1Hw$jUp+ckc",
+  "label": "mutated-112",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$HSLsz7W9r/r0$SnV8ZUM",
+  "label": "mutated-113",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p+=1$AVWB8j3d708$372gyQ",
+  "label": "mutated-114",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$0zgwmj8ieUItnQ$brKq6ElvwneOJ4h9O9oEqA",
+  "label": "mutated-115",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$H=19$m=8,t=1,p=1$7htv51c160Y1T0lY0DzTBQ$MLy1mAA",
+  "label": "mutated-116",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m8,t=1,p=1$Ds84/JkXx9WZKA$prPxSqw",
+  "label": "mutated-117",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$qPpoRjHJmYiEcLw9r2/TEtw$GdWrYm8aQhUv3CYibiuWDf1J6sOZiXh+VihKqMGUDtc",
+  "label": "mutated-118",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$H1PDpcxyMr4QoA$YpqbM+WRDgcTw3d4wwWZ6A",
+  "label": "mutated-119",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argonmd$v=19$m=8,t=1,p=1$BL/QNQO2fru8mmscoV7+PA$uUI3j7N9rtNYyBPy62yU+Q",
+  "label": "mutated-120",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argeon2i$v=19$m=8,t=1,p=1$2b/NLZIxK8tzgA$6CWmufeHXhUNWZxdwlMIzQ",
+  "label": "mutated-121",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$kB37GMoqRq4LbA$aQEKrMw",
+  "label": "mutated-122",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$WCrhR8Hl3zw$DDgsuOEQesi8I5omxtaW8oqxUOCPlIbb+tHGM5u23I",
+  "label": "mutated-123",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$tO7Y5PMueOmw$53fPhA",
+  "label": "mutated-124",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$T4zx0BDdwWY$e7ZdDP2v3bcYsYBOwBnpGp4/IKWgF7NA33pgXqL3a8DY",
+  "label": "mutated-125",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=9$m=8,t=1,p=1$NVWlZwexU7PBxufst0v2yg$SslkfB1j83YknpwEZDeXQw",
+  "label": "mutated-126",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$hPSF4MggsF8$AbijHeo",
+  "label": "mutated-127",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$agon2id$v=19$m=8,t=1,p=1$0+nG+Tx2XzSc$Us94PX8",
+  "label": "mutated-128",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19tm=8,t=1,p=1$+qr6TeS2mjJ+$mHFCaTk",
+  "label": "mutated-129",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m,=8,t=1,p=1$PVNhVrymujeUhw$rkLPVA",
+  "label": "mutated-130",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,ft=1,p=1$lpKBQ4b4JosOkQ$IvSLUt+/ZvU8syUD5THIbQ",
+  "label": "mutated-131",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$LVOFnBvauXf2$Gb8zqwgymL3jieOY4+rg3ZFjsf3OZMFx1Yo8UO4mw84A",
+  "label": "mutated-132",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$snYmOCSaATQ9Ydw$GuaHLBbUp+pRJYM42hc7ig",
+  "label": "mutated-133",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$SA/TSSffXiw$kElmWJfsWzC/L85kEBxIb9w",
+  "label": "mutated-134",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,tB=1,p=1$1Uf4Yij5Dy0$Z4OvxuQ",
+  "label": "mutated-135",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2xid$v=19$m=8,t=1,p=1$TU/aCvqhVixQEA$b3oVcQ",
+  "label": "mutated-136",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$EExfKgC+Im7KdtCzq3CxyAslxnQtg",
+  "label": "mutated-137",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$q7ToeNRZZkxsgQ$TEObg56WCrloM/Q1wkxB/fOdfAKsAcjgy6nSosoZhfg",
+  "label": "mutated-138",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$hYILXp92IZqo$VGfqjHo",
+  "label": "mutated-139",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argIn2d$v=19$m=8,t=1,p=1$KH3ibxbURr0$ZUW2262r1e5htdcrQ6Ihog",
+  "label": "mutated-140",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=1W$m=8,t=1,p=1$d61pwpIi8wca/xDCIdlRSQ$VkDB3A",
+  "label": "mutated-141",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$r0ZFSKMVYnlFeQ$iPjFwaMW3WDMH52aCvyEo5BwRGrqkKg0MtICvV30O9xE",
+  "label": "mutated-142",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$JF6xGT+pF0+$rsPqjj6ytbXB6By+GFtbKQ",
+  "label": "mutated-143",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argdn2d$v=19$m=8,t=1,p=1$hi8pcggnnl9SqTWW9+uz+g$Lf6b6dyqA+VDIbdf+GOx0QiodJlRpZRcKo/ufcrxQEk",
+  "label": "mutated-144",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$nrgon2i$v=19$m=8,t=1,p=1$4M0akFMXWM0$k6YdPC0",
+  "label": "mutated-145",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,=1,p=1$IO4MXa8HVZsVrIW98oCiVQ$WPUeh8dTdrDI+rGEuRclJA",
+  "label": "mutated-146",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$2+uDqvt3U++TV64zlCtkQ$B9HbWQ",
+  "label": "mutated-147",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argoWn2id$v=19$m=8,t=1,p=1$9Tn+wgD+zYn+7A$YXbWSw",
+  "label": "mutated-148",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$H0kNj+IZK48ZeMwVgmM02g$omdqirutPLUD10meD3ut4w",
+  "label": "mutated-149",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$9k2U,a9kbuSYQX6MmFo88w$jtGRkq01B5VJqY2Xa+0yUQ",
+  "label": "mutated-150",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$8cwhUTiEk8efg$dQiKPRw",
+  "label": "mutated-151",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Hd/QyQGH/Ptz$peSuaO,/2SJaDZXxOhSR4+jfDXqSUL5tyuFvVs5CRgY",
+  "label": "mutated-152",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$dXY8Ttyh7otfDYg0qagbDQ$SAam+puDDllafFCWwh8Aw",
+  "label": "mutated-153",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$7R2q49v+SESMQ$x+nfKg",
+  "label": "mutated-154",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,mp=1$k2a6e96nyyOt$KNAf+w",
+  "label": "mutated-155",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$btB48ig+293z1iDWBixgXQ$RuQPDg",
+  "label": "mutated-156",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2$v=19$m=8,t=1,p=1$o4kVHekf3TbzYw$13ByJ8ewWsXMsI/qwuO31A",
+  "label": "mutated-157",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$ie3gQdn/fc4$8h1Lr4",
+  "label": "mutated-158",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1LEF9HPLOCMQ$9Xp/UA",
+  "label": "mutated-159",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$an35oTrmws$hw9jo24",
+  "label": "mutated-160",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=T19$m=8,t=1,p=1$YoMRL4nlarvfaOfeoWwL0g$xPKHnjsOOji+H+GHYJziXg",
+  "label": "mutated-161",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$wM0mdJd16N5smHMrrsgI1Q$DbBya68vOT+Qg4QBEaTg8Tw",
+  "label": "mutated-162",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$ccuZZN4e/xpuyCKtuvSAgw$tGflV2geytS1+N+wgOvC+kmE69nptSWRd25MSasURt4",
+  "label": "mutated-163",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argonid$v=19$m=8,t=1,p=1$C4yv/adV/fmU1w$0IAB0bI",
+  "label": "mutated-164",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$7OELlLTdGiYEmVa6bsKMSg$/+0nJ7Dk0cX+CLcy8PhRg",
+  "label": "mutated-165",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$y89Mn39pWw08Kw$msYqFs",
+  "label": "mutated-166",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$HQ6VqWy5pKx8qAO4pC3cg$R0VpghE",
+  "label": "mutated-167",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=U,p=1$ruHcWV1X8rWy$THvqobQ",
+  "label": "mutated-168",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$dfwYIAwwpRY$CPhNR25mwCtleTkc+qlWjkg",
+  "label": "mutated-169",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$NNUnKWosWTqU$fgb7Aw",
+  "label": "mutated-170",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$yargon2d$v=19$m=8,t=1,p=1$tn+4AX+VmYU$KjgHqA",
+  "label": "mutated-171",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$FiVg5UzHwYZ/j$heyxlUk",
+  "label": "mutated-172",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$7+NykQuXmsQFA$l3+DqnfRRhgdYrT6rRzfu6QZ0oNrtcHR+0tkeDRmJj0",
+  "label": "mutated-173",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$7L7oLst0YyY4fg$MCNQlW0FeJewuSOyTXivQ",
+  "label": "mutated-174",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$E5S2JjkGS8c45Q$efAXj7ThCXgd8LSLzlbuNrCaWdAXG0IKUasZ+DheI0",
+  "label": "mutated-175",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "margon2d$v=19$m=8,t=1,p=1$WCPtfP9u5Kw$IVYPAA",
+  "label": "mutated-176",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$vD19$m=8,t=1,p=1$fJ+qWjNehmA$kKwwyKY",
+  "label": "mutated-177",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$Zw9T8qSEXqM6$CHWxCQ",
+  "label": "mutated-178",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=p,t=1,p=1$xl7U/RJ6jopmKg$bzy+Jw",
+  "label": "mutated-179",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon+i$v=19$m=8,t=1,p=1$PcSj/AMe0vvEPg$T0DBzX5UIaIGBACWglWbFw",
+  "label": "mutated-180",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argop2i$v=19$m=8,t=1,p=1$qMdLXGgF/3rlYQ$2i0gzbGTtHgLyHQFuODgruivAoFdB9afFwlnuWDkdPk",
+  "label": "mutated-181",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$YcTvc9/AU7oa$Q9JbpZCWDihxdRFJcISywA",
+  "label": "mutated-182",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Ew57w0osF0eo$BrVkhA",
+  "label": "mutated-183",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$YeY532YlViRW$Qc2s5sKhtqCaUHc4zJJo3SoP79a4Fi80OrR1nG8HiIc",
+  "label": "mutated-184",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$xLynRQOY6s$v8+g+g",
+  "label": "mutated-185",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$kkNSxi43FIeRmA$AG++7h+y4coj6Yt8CE+lNg",
+  "label": "mutated-186",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$rA5PdS5jnf3ikmEzv4uQw$KPrQTQ",
+  "label": "mutated-187",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$aqXHYonlkD4Zfuw$7km5OsM",
+  "label": "mutated-188",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$ADoASaiM8A0h3A$f2ppmJI",
+  "label": "mutated-189",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p/1$iaLLe6DtTWdAUhLX011jtw$AU0WWw",
+  "label": "mutated-190",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$g4LpvjkdDfNMw9SIFKyQQ$WzwH9g",
+  "label": "mutated-191",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$vr7aexunkuM$7uSjmkXU5rm7tfVh+LlpzBw",
+  "label": "mutated-192",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$4fOG9lCIHkM7$YllIj7L29DRHu4MYdj88xA",
+  "label": "mutated-193",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$agon2d$v=19$m=8,t=1,p=1$JenXj8n3y/W2KQ$jjGo9g",
+  "label": "mutated-194",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,tI=1,p=1$TeNM2DJ1S+M$DvGBySu4cE6S7zdxExNFJA",
+  "label": "mutated-195",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$AVb3SENTRo$CQCJVg",
+  "label": "mutated-196",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argonid$v=19$m=8,t=1,p=1$quRdGpAYq0nZ$IjHcqQ",
+  "label": "mutated-197",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$8M1pF1vw/Zqd1Q$DlTPmis",
+  "label": "mutated-198",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$UOpcpB7VFHpHkX9XolaGfA$iqF3ddwJAuN8914U/yypw",
+  "label": "mutated-199",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$7SA8MHZWfNf+$J9QD/RRGVUsCfKjjz/2Tx+qFq8c8Zfy6xP/nomZpR0c",
+  "label": "mutated-200",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$c35BLt3Qeb/S$3rc7GGXny8V0+JLFsB0imw",
+  "label": "mutated-201",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=H19$m=8,t=1,p=1$7rSJTpPFFoDEoQ$LqfYGg",
+  "label": "mutated-202",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1N$SCqC+nMwIrQ$evkuuJXNsPvL7fwRNpaJHCrwOiMWqXS4fpNPyuzCic4",
+  "label": "mutated-203",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$9Q9rpv5iBj3WJw$pcEdww",
+  "label": "mutated-204",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$e+jv+aOjEdc$91cqrpacF+Kbd4QCybAipL9Ae9if1eOrHxbKDa9rM1DE",
+  "label": "mutated-205",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,tw=1,p=1$QK4uWjEvW9I$qAPB6fU",
+  "label": "mutated-206",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$6BLyQ6A9UNM$rcmp6juF/eVfjHozN+M9l+S0Is1jnLGbbzbyJzaENV4",
+  "label": "mutated-207",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$OuBHlaPqTWr1g$RiWfRg",
+  "label": "mutated-208",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$bCOyiF3TqGg$tFnWKfx0fyqbI+rUlrhHernd4Z4301f9N47M1nQMsQ8",
+  "label": "mutated-209",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$Nk$l+gFtwlHz4Vv9aj27VA$POW28rPjpFns0H7woPSAh8MIQJr3GsvRnSmitwgIcBs",
+  "label": "mutated-210",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$tC57kbLf6Q3v$qmbVfcLDo+RXzdAyzfPjwNw",
+  "label": "mutated-211",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argonn2d$v=19$m=8,t=1,p=1$Sk4XxrcQKNlysw$jGXJqg",
+  "label": "mutated-212",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "o$argon2i$v=19$m=8,t=1,p=1$n0Yew6xaXjU$1Pk9KO0PeMY9bUzYC+OY7A",
+  "label": "mutated-213",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$ZmDBofAumxY$8hNhdPP3qzR9BPD3BnqSrwb6OhgoVQzTyN+yWN3b2t10",
+  "label": "mutated-214",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2xi$v=19$m=8,t=1,p=1$hiCYrzBXqGY$XNMMU+Y",
+  "label": "mutated-215",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$o2gs1BEZl5I$z2sRyhgzz+zzIK5lTPj7tzA",
+  "label": "mutated-216",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$a0rgon2id$v=19$m=8,t=1,p=1$JNJ9zq7gdP8gGp3TipXMlA$ZD2085Jz1K7ug5jYkvNDlQ",
+  "label": "mutated-217",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$wS+KGgOXmFA6eQ/2Cg64Aw$QaDvrT+xx5asjl4pb18uKZzT+zGrzKnAK4S3ri9vTg",
+  "label": "mutated-218",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8t=1,p=1$1jPN/DGwxYo$VXhgiZi31QxrPE5g841OwBIF3vCCYuLAzAFAZ+xR9/M",
+  "label": "mutated-219",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$GhnzQ8ADVIpJ+jmd3AOocw$h20QdUI1mttx5EOcWiq+6Yl/sl7q8hGyzvc04FC54n3Q",
+  "label": "mutated-220",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1L,p=1$HycR4vV/rVc1w+w/5ECLOA$01+N43o",
+  "label": "mutated-221",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$3kSfCXR9Zev2spaf7UIuaw$dmXx+w",
+  "label": "mutated-222",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$KYY0447xQbM$EjD2vmG3mPDhtOYjgrdqAg",
+  "label": "mutated-223",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$RUuDbFlzOxPRqw$kH/Sq",
+  "label": "mutated-224",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$aron2id$v=19$m=8,t=1,p=1$yR/5GORmot4$Mecm0AsfNyY9fRERxoDOKw",
+  "label": "mutated-225",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$z+xpTOfiN1ABy31RnHURA$LcrbBg",
+  "label": "mutated-226",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$nVm1Kq0kshsa$ivEgb3tPS3kvlIeDGzcEt9pI41pLu3ccTvkRcw4iP0qo",
+  "label": "mutated-227",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2$v=19$m=8,t=1,p=1$B1e7uh8Cpfv4ZRFr7MsFpg$em2tiSCwsSjmNJo4q4w2AQ",
+  "label": "mutated-228",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1jCExnMo/Lti2Fw$RE+V0SBUzstF1XwdT+sWbg",
+  "label": "mutated-229",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$vc6YHmtWVrfqItw$jKjIUw",
+  "label": "mutated-230",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$n8EcsUJ+MVA3$lPO99c8q+QM482N9uQiyHMLu1JdmTF2pIFSNqTcti/XY",
+  "label": "mutated-231",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$iR7hxSMLhDBvVw$N+3upGS6A8oc3qZ+vY55w",
+  "label": "mutated-232",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$aron2i$v=19$m=8,t=1,p=1$a4G3LSb2MkByAA$NGtqh6U",
+  "label": "mutated-233",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$/Q7liRQC7zuoWtSoQNJNkw$e5WL0gxv31BSUs9AoJKZsA",
+  "label": "mutated-234",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$YQAzLvkf8VMZ$wgIxjIiVK/i0CkQ+xhcMrSw",
+  "label": "mutated-235",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$K3EJSw5R/yNfT$VxfIWTzar/Jf0SOJcfLweQ",
+  "label": "mutated-236",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argonm2id$v=19$m=8,t=1,p=1$NO0Pthl8QHelZ32XT/42bg$P+ssGTWGWo1txEBPHB276a8Y9xWrUPpOOxF1YnoYPuM",
+  "label": "mutated-237",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$lxUBtSq2F2jdr9/CdAw",
+  "label": "mutated-238",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$=8,t=1,p=1$t5gcQOIyhuE$fCDNkQ",
+  "label": "mutated-239",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Ac75Uj4cmU/9g$S3Ysdg1A2eN5iBm01DuyCQ",
+  "label": "mutated-240",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "bargon2id$v=19$m=8,t=1,p=1$1Rk9GuzHeFcg5g$78t6HRI",
+  "label": "mutated-241",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$sfPVOgdGkUQ$cKEGV7g",
+  "label": "mutated-242",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$50nM+w5R+l/8bg$ItE2nheNM2RiJud8yzeAZg",
+  "label": "mutated-243",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$8uBFlIzclWKLmiBKIbvsKQ$D20c34wV6Pdw5qJL3TWwGbBQrUdzWaa4RzTAKyG9wkg",
+  "label": "mutated-244",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$4Rw+0ErqIEY9KNk3RjYnJQ$8wacfOQsw69GOjLbyxD0uSmbWsYJVWYH4l8Dd04+0E",
+  "label": "mutated-245",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=1$m=8,t=1,p=1$GAtmsdwxRSKEUQ$TD4MeA",
+  "label": "mutated-246",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$afBobAjSDi/NTgezr35fZg$pM0k6aOi6phn0WAX3XwDPws",
+  "label": "mutated-247",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argjn2id$v=19$m=8,t=1,p=1$bLFWDYMTnjoUfg$tp84Q0k",
+  "label": "mutated-248",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=$74tgugBYfHal$tjAbeg",
+  "label": "mutated-249",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argn2d$v=19$m=8,t=1,p=1$fshVcw58uzzeRQ$2g0Lnq1HPMefPpgnFl1+cA",
+  "label": "mutated-250",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1p=1$lT/hnzaWCsro$yf2oh9+utyPZWrrNzjwg6ULGECaChBY9SeGJ4dFAr24",
+  "label": "mutated-251",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8t=1,p=1$jmcDYyhbWPXx$E/cFK7o",
+  "label": "mutated-252",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$jTOZiWqTnb7d$+EUqFJDsO9qYLIVjf3n7bzqHZ2joLmxEi66O1Lm6yJI",
+  "label": "mutated-253",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$rVDE4Cw9CKJ13/i5iS4Z2w$KWxqaQTWQcjb0buE44SEg41SBJm7G02lrzazMCwV9Ocg",
+  "label": "mutated-254",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "argon2i$v=19$m=8,t=1,p=1$mFQNTlpdV3GVLQ$zL1R2qWf4KGltJZOdUjzfRe91KwWvIr4JrVuaNQic1w",
+  "label": "mutated-255",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$J+tTvtr3hkjrxAdmlYIquFw$jqXvlFs",
+  "label": "mutated-256",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$4nZq4HbYs4ru$5d8tNEwYof8wWAof++0sdBzcyRo5IW7WcHFQImrtOlp",
+  "label": "mutated-257",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$uILe3/6Dh8PgyQ$o8BTByGQsn8ELhF7udTcdubf+L+SIovJKjHSA08bRs",
+  "label": "mutated-258",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$rgon2id$v=19$m=8,t=1,p=1$d01jL7Y/BxuND1r9NewKVA$IDU72pQL4mkWV7JL4P8NwQ",
+  "label": "mutated-259",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$Vv=19$m=8,t=1,p=1$ofL7ejYRevO+ufU41Nr3cg$5repKAs",
+  "label": "mutated-260",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$HS57HF+pyzR0$FIerq",
+  "label": "mutated-261",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$a5gon2i$v=19$m=8,t=1,p=1$qnv26WRagCs$7BebiA",
+  "label": "mutated-262",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$ZIbkp0vsduM$yly0rmfo",
+  "label": "mutated-263",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$UEqcl6BkQM$z7J8tyhsYLmrfQKMvQ464w",
+  "label": "mutated-264",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$hAX8zIc/z6bQiO2yHC1Aw$6zKv+ugxetNBDW0zo7FAjWmdpdWcso/KZLAQs2cwqbo",
+  "label": "mutated-265",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,=1,p=1$gc4JfqPc2bw1+/uBmNv1KA$R2ei97FrZwT7eerIuYCbfg",
+  "label": "mutated-266",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1vp=1$ynFBDEWavAY$ntFt1u5I/xSZ/S9jXX7vFZEm4ojldpp0umbCuQ2o/KY",
+  "label": "mutated-267",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argvn2i$v=19$m=8,t=1,p=1$5ncKd+4IXl4$dfdN2YY",
+  "label": "mutated-268",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$69X1xuy7Zip+NCOTf03ftA$h844EM1YBH4NKtS4dZC3DfmwYyQtMbVGmyBtzTudELs",
+  "label": "mutated-269",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$RqPvoOUi2wo$3KjYaUiwvwdVHbOCYwVfEXnGye4dVHkb/nfKy+9vtc",
+  "label": "mutated-270",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$oGqJ1Xfbuo8Fjg$hZzag6a7MxW7vUL51yLx79are6P4EjlGOJXxm6K3wC0",
+  "label": "mutated-271",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$CU8jmLFbMMz/Q$5KSvZwRzIf8DiOburchgsw",
+  "label": "mutated-272",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$54Me1vXCI1yVW$b5rl+A",
+  "label": "mutated-273",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$73VpRYiC8HvuFg$tET7rYyyn25rvQTb88wbRQ",
+  "label": "mutated-274",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$xw3ozke/p5I$h6lKHnNfSuV9vP01NfVOA",
+  "label": "mutated-275",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$3c1bxLThPmsW8$F5vI9J52kTVDNo1nnnucKZ1E8b9U+/674YeBsOySMq0",
+  "label": "mutated-276",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argoni$v=19$m=8,t=1,p=1$UlDML5S1h1rb$+O8Q2hg",
+  "label": "mutated-277",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "4$argon2i$v=19$m=8,t=1,p=1$xOfTVuojDrqnzA$0jc/o64abagl42OgRf0k2Q",
+  "label": "mutated-278",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$+BopSm6N4T9M$tfcjO6yonrqN++q/l+s/DD5yQWXj7gSsKR5uaxGNTmk",
+  "label": "mutated-279",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$sqV8Hyio/S8Zig$UyPd1rdJHwRN7NX2SV3pck8vnIWW1eI7mG3qVfwOVco",
+  "label": "mutated-280",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Or4NUTD4KEf7UQ$O0Bl5a8SC8MTp6xNclurQ",
+  "label": "mutated-281",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$v5AOEcdpiNt1PJg$ViBoaT0A5Gkvm6vIoEJlzMplCQAY3lKdX6RSXeMUUg8",
+  "label": "mutated-282",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$S/Q1V+niFQOWOQ$xOZLUU1SLimhZJrm2NSvRsjQQYEOrvVQqF2HYAkHDQ3U",
+  "label": "mutated-283",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$lK3I7wCHhLFmw$+Zzulg",
+  "label": "mutated-284",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$0TGv5mr6+tt3HHxV86nGwg$e2cER3hSICsDlkoyhufPNaMb9ESlCrSDZXHddm2RtOo",
+  "label": "mutated-285",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=Z1$TCrpKBf7kxjSWw$RjsveDNkBg7qcz4LU0yPlw",
+  "label": "mutated-286",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m8,t=1,p=1$XPI3XVjra1TqiPxfVaIVHg$QCzwfJw",
+  "label": "mutated-287",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$=8,t=1,p=1$6Uk97p0jkSscO12YWRFcJg$28NfH6J95XPvCLSldBbTnA",
+  "label": "mutated-288",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$0z51hCn4acf2BVijElLAcg$fGz7ok1n68KeCKkSxmOfql3K4p5NZTuwLADxibGHkk8",
+  "label": "mutated-289",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,=1$gz8r5O8D7NI$3qqnMMYG7+b9Hvsk5zwnKBZ5GZIF+qY7sEyC3Lg1CNE",
+  "label": "mutated-290",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2$v=19$m=8,t=1,p=1$R4vg/bEOmOxwVuBujLmTKg$nAmluw3qsxlQBvL7cZUi9A",
+  "label": "mutated-291",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$j+wMmPRoB7c$6nT13UGpSqjZ0KP5mMLIytKYLfMqRDVit8AkJ2NRwpo",
+  "label": "mutated-292",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,up=1$+uAsm0FyT/c$CrqV7g049b6dJNb1Qrgeog",
+  "label": "mutated-293",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$hL9owJmjtwKItEZBWjDG1+w$+IActKrtZCWOvKy1VRloXw",
+  "label": "mutated-294",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$Tv=19$m=8,t=1,p=1$wqWYBNydwmw$PrUq+gBgLd1QpySgANFWLE5H7v9pKvRCnM5eCHQUKQs",
+  "label": "mutated-295",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$=8,t=1,p=1$DK0wKCgs7la2Lg$q6K0KGd72VCOOTJWLKy9hg",
+  "label": "mutated-296",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=194m=8,t=1,p=1$9FdJKcjdzJMY$XM/r1ZTAon/HsTle1MT4cPQ75QnLj86YjFjLUdW5cbk",
+  "label": "mutated-297",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=R1$13B5bsxLs0e+BvUmK9i0HQ$jBU3914jz4JS3jrMdGtvDCEP8YhjbHUNp7VeKdTCN5s",
+  "label": "mutated-298",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argonQ2id$v=19$m=8,t=1,p=1$tiOhRsts/Z8$6KoFM3IBpr8+oeSWx7Pw1dV0gpmyvVHE6o8cYPRCWgA",
+  "label": "mutated-299",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$zJQSMNxx0iXpU1EvFlbw",
+  "label": "mutated-300",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$SXpAAYnoOQ5psng$Pjjz4TarmcRDhxiqzdg4wg",
+  "label": "mutated-301",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$gh2R7yxKjko$3RHin44iSXGqGmcn0mC84KNsbswQBZLQr0hLktaTd0",
+  "label": "mutated-302",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$aQgon2d$v=19$m=8,t=1,p=1$2MTauFyeInw$qL5wOSsIhqr4nqG8rR7qVFotG1xlZPvy6hR3nx/3Zic",
+  "label": "mutated-303",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,=1,p=1$o3bvZv/otK46tEhBs1jW2g$GP0ZHQ",
+  "label": "mutated-304",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$9P42Pb7xBfPpuw$SG5UvQe38Vaf02ia4TwzhA",
+  "label": "mutated-305",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$=8,t=1,p=1$cbv9AaNqWsr+8A$3kLhyWA7xdDJ6Op8BrR/eA",
+  "label": "mutated-306",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=$L+JSht6F8SRsEw$Slm7Zxs",
+  "label": "mutated-307",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$U3EuIh2VQg35lpycTlkwnA$uHojqDaOC2N2nLA3s172Q",
+  "label": "mutated-308",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$MYiShKW9TB4sxQ$8Vk9GcMhbB2WWjDydyqFJ30Ndg0gtWq8rtXVEKZD2qE",
+  "label": "mutated-309",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$uCpsDK9L+x8qTA$FZC3Is0",
+  "label": "mutated-310",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1p=1$GmYopC4uH6Bd1A$p9ySpVUzujr/oawhutKGlA",
+  "label": "mutated-311",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argo2id$v=19$m=8,t=1,p=1$IkC6YE9GdeA$3Au5v2g",
+  "label": "mutated-312",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$tgPWQDqJdPI$gDYSdQ",
+  "label": "mutated-313",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$zkEnLxyQ5uQ$hbPWXVkZ0RaYgdcHR99uISrrWQJBdHTax4VzxbSQ3mdU",
+  "label": "mutated-314",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$vBVrDmKy1/bg$o4x70YU",
+  "label": "mutated-315",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$gSvoa4E3lA6tDmWwxBRveQ$E9ZxnDSf/fruErXBSEGV6w",
+  "label": "mutated-316",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=N,p=1$YAOgwlsnCBw$bN32Xg",
+  "label": "mutated-317",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$pLNBB2vSox4$94ar/+gI",
+  "label": "mutated-318",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "argon2i$v=19$m=8,t=1,p=1$oXB+MUCitSJ0GM44+Y5bew$XeldKw",
+  "label": "mutated-319",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=$apkLmKH/+S0$X+fdNw",
+  "label": "mutated-320",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$sqQYzQHb9UMf$RJei4GW57Q03RprEghTvvdg",
+  "label": "mutated-321",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$QMGs0OGCKIZYtmRC97b+5A$2/DjKMYSXKrBf3QNyAqJd9kaPVGh14i+VplotaZG8Hjw",
+  "label": "mutated-322",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Ikafb08KLJ6iG$FoLxBstxzy7vPwCK7xbtuw",
+  "label": "mutated-323",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$wu2id/5jR9Aalf9tpcwu0A$vmkYPw",
+  "label": "mutated-324",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$Vt+0oYcdumhqQ$39kZSQ",
+  "label": "mutated-326",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$jhuvfbU0dSqI$MTxjHBI",
+  "label": "mutated-327",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$x4tqdjQzJu8s5zwHBBEiyZ9FK9KwvZEpQ",
+  "label": "mutated-328",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "largon2d$v=19$m=8,t=1,p=1$wyvIsa8uqCB2uA$Fk8BONWRcQXItPfHQdjPVA",
+  "label": "mutated-329",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p1$VL1Q7121S5Y$fh+LPOs",
+  "label": "mutated-330",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$DrgRwIw4/978$TkMFiwU6Dtdj4zh2akC5pZ1+anXKWKdFtZCjxS5TwXQ",
+  "label": "mutated-331",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$LP07/mTPaRQIEA$Bx7xyw",
+  "label": "mutated-332",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$J28nDz4Dc0VnAX0HTOfJg$35lGNw",
+  "label": "mutated-333",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$EdjhEw1y5ZY$WYzpEbCgjz73I7RnUv3QXlnVwVkhvDZEYEcZ6AxyYA10",
+  "label": "mutated-334",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19bm=8,t=1,p=1$4ivdLzMGOaM$MnciCSjHBommLyZXI10CEA",
+  "label": "mutated-335",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$rgon2d$v=19$m=8,t=1,p=1$OpLN1yfzIq4$NJ7CWHs",
+  "label": "mutated-336",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$YV+0VE+/UfRu$JrFN7piLXRwzTCJNmRC1bPc3pBxuVXz1mZ3Wo064TMI",
+  "label": "mutated-337",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$2y7j0nc2oxEdCZQfpMzTIQ$6R7PrXYqwzKAK/RQUZcdWJwim/YEVoFXbhQnpYMn4Qns",
+  "label": "mutated-338",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=$InUOUguwC/HB$6fcV1g",
+  "label": "mutated-339",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$erbQ3CMwz8Njr$rxSwBgI1m/fMkp6aI2UJYw",
+  "label": "mutated-340",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Hsdi4EYHi2bG9Oi8Ucdbag$dENi6NnTemGVM5L1Tw3bzlIQG5MiRh/Zy+hxWaBMQ0",
+  "label": "mutated-341",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2dG$v=19$m=8,t=1,p=1$vQ6D+4XmlnhU$U4y9N6QIkJYKY9V29OwKMg",
+  "label": "mutated-342",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1Zp=1$+swO5vXNrC4$tP/R5bc",
+  "label": "mutated-343",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=t,t=1,p=1$0YAAGGj9gEDts0U56mTC0w$pHH20Q",
+  "label": "mutated-344",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$kO38pUPt4k$cnnko+F5J1aoS6MlSIbQPQ",
+  "label": "mutated-345",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$c68m1w3JlFQm4ggER/2Z+VNCL80AgPiqlfRA",
+  "label": "mutated-346",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$1bFb/riB19PNnA$oAMsBCekmL9RHd2VPgqIQnw",
+  "label": "mutated-347",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$MIVM1WYgUs$cQJ3ONJ8vU3ZbSN0jhrPlA",
+  "label": "mutated-348",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$WcjL2yxpBBU$mWOrQ",
+  "label": "mutated-349",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$4LGVWyiHWvL$niazyWSPwucWBAye5VWQbBO9kia+Iet5GUnZIAEaDqg",
+  "label": "mutated-350",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$+Skl5xoqeJQ$zoDVzzcLD4Ag3i0OWf/VQD/XJPKXNF1UlhNcwVTmtU",
+  "label": "mutated-351",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$=8,t=1,p=1$s4C5Ua/vQ+KK$Yg1lfg",
+  "label": "mutated-352",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$IRx9pnbgD3g$l0wg7+GCr0onsF3dqU/FRDsOp5wHCEoc0w7PhTpYQbWI",
+  "label": "mutated-353",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1p=1$hFu5w2icBvLwGQ$xhy2pVM",
+  "label": "mutated-354",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=1$m=8,t=1,p=1$P+c2bTzDm9XT$abrTzXM",
+  "label": "mutated-355",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$HkIi3GlD9zrqDg$dGBF72yXoXltGaxE8dDzA",
+  "label": "mutated-356",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$mcIix2YQ/Y1N00E5uOQGeA$X+59TU",
+  "label": "mutated-357",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$/5r2TTeao6pZQ$hf1/0FS+dYUsqoeWuFnW9XWL+MysAOAzpGCYeQAJws0",
+  "label": "mutated-358",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$iDyFpZfHAxPz2UTE8EeftA$tpZizw",
+  "label": "mutated-359",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$I7WzUyx1mJ77bA$/ihihg/gXWR47z3SgqFzjqgSI3zmw8=GfI0HisvbVNZY",
+  "label": "mutated-360",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$jJ2CXkQFIUYJbw$YCO6pxtdcYqVUVy6NaY0QQw",
+  "label": "mutated-361",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$rZozmSRQ2gLekT2v922E3A$11aCpvYWLENwc4wSuRP+Q",
+  "label": "mutated-362",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=9$m=8,t=1,p=1$+eoIiuOGJ4a6DQ$eyUanFgqdKuvZ6lAylisejJ2uEChVq43I9mgKnqDkU8",
+  "label": "mutated-363",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=,t=1,p=1$i5WTEJv2FXccXg$bul8JXU",
+  "label": "mutated-364",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$jKdwJIMrcyQ$rp/QeJr/leVC3wWOhxyQD/n6/wmdOH4WyZyHL+5Dzg",
+  "label": "mutated-365",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=8,p=1$z9kkhgrBBFw$o9MTMQ",
+  "label": "mutated-366",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$a9wPbWCm+A7K$ssi6OA",
+  "label": "mutated-367",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$ZTxDO30/wKzRTg$zkBdesVnqUKa4k44fK5rEw",
+  "label": "mutated-368",
+  "needs_rehash": true,
+  "password": "pw",
+  "verify": "ok"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8t=1,p=1$9VvkE+Q+VTqvHg$i8IBxXIgOh+eCxGHcR/4Xg",
+  "label": "mutated-369",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$VfDy7G9nTUTDzQ$8+Hf/7pNMq3eqNEu39UVqtA",
+  "label": "mutated-370",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$KhNt0gjZwhwV5w$7GEuZg",
+  "label": "mutated-371",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Tru2CEIzgerD$KyDULofkvoQ3jfLwPOc4w",
+  "label": "mutated-372",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$gGfZhueQs9RzwlX9Lp3y0A$15GXQ",
+  "label": "mutated-373",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,+t=1,p=1$0GsQpfenPQXRVOw0BqWzuQ$bgMzMh0W/wYvTHzsHfWMUQ",
+  "label": "mutated-374",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$TeNSWkaPCs4$otc0KYg",
+  "label": "mutated-375",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$agon2i$v=19$m=8,t=1,p=1$fYgfDLjlk8BgF1u6wnTPqA$2V4iRVvN7Vdkr8lrM/kqmw",
+  "label": "mutated-376",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$O8ZVthKCPYVc$nfZL0OXpqXBADJGL1L3t6aOMTJtXxyMRc1EYcZJepBA",
+  "label": "mutated-377",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Co0fVHxs6RpAg$YaB1EuM",
+  "label": "mutated-378",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19I$m=8,t=1,p=1$lew7U9uBuWBRkQ$Hw9+wTyolJLIEPqgJ9jG9g",
+  "label": "mutated-379",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$tV1hzzspKqqkmA$7kzuUQ/jP/gK2lrsgHCdpg",
+  "label": "mutated-380",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$u9OrI0xDFb933g$S1R5wD5pE4wn+N4+8dTDV6vE5d2niiiJiUoJzmgCnbOQ",
+  "label": "mutated-381",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$agon2i$v=19$m=8,t=1,p=1$WnR9VBgDvCc$Chd0293b+PMOD07dRqgpFvz5hAJnjaeQEtBPu+mQtMs",
+  "label": "mutated-382",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$SxjYxFrCmUI$mrXwY+T8",
+  "label": "mutated-383",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$HhMiK0hBNVqb$caWIizjLNjNKAuKOV9jBhw",
+  "label": "mutated-384",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$gvUkT1wV+MSagw$/SoXReT5s8t+z7ur+keljmE9ikxPfqNbaOeiclNCJVw",
+  "label": "mutated-385",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8t=1,p=1$Y1VlsS3fCp9E$EMamrUY",
+  "label": "mutated-386",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$vq19$m=8,t=1,p=1$JYiqw6229mpn$lxcEBNQ5qJe1jz6hF8+67w",
+  "label": "mutated-387",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$axgon2d$v=19$m=8,t=1,p=1$TtM6ylm4ZeT4EIbZNu5ODA$fTiIn20",
+  "label": "mutated-388",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2dL$v=19$m=8,t=1,p=1$oY3FQ07Mj4JZMg$NVBYeoxzFzqqz5WabaaeiA",
+  "label": "mutated-389",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2d$v=19$m=8,t=1,p=1$CbG2NW8PWwU$0Jwe7kE",
+  "label": "mutated-390",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$Iw7dCx4gxIA$nivXVljDYGN6QzMxE7h3Q",
+  "label": "mutated-391",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=l$Kweml2tr/2M$niNLIw",
+  "label": "mutated-392",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p1$MTH+LOZYuu1D7Q$z8ROdeI",
+  "label": "mutated-393",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=V1,p=1$A4r96xHMf0IXnV0BiVW11g$wLPgCSibmWOWjEiynvTg97+bKmFMAYSQ9WP3lJszHA0",
+  "label": "mutated-394",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2i$v=19$m=8,t=1,p=1$Nt5YD/FusWicI$NBNuVQ",
+  "label": "mutated-395",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,pO=1$Wox2HX2JgxtB$knnAVQ",
+  "label": "mutated-396",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$aDiKa+uVNV/$D8NMRg",
+  "label": "mutated-397",
+  "password": "pw",
+  "verify": "invalid"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1,p=1$o3alMOCZhahJmdZS4KHh8g$moE4/B0yWV6rQ7EK+IDNfg",
+  "label": "mutated-398",
+  "password": "pw",
+  "verify": "mismatch"
+ },
+ {
+  "hash": "$argon2id$v=19$m=8,t=1mp=1$iogmfiMCCF+TpQ$xXBQDxBnmR2K5qz5K59EKWEaBBHx4KdG8UgIH7cCy4o",
+  "label": "mutated-399",
+  "password": "pw",
+  "verify": "invalid"
+ }
+]

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.operator SET totp_secret = $2, totp_last_counter = 0 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "46c7a5529f40cc5ae9b7cfd8d1307f7078e474fb1df9f21d7ad51f5e0d4948e8"
+}

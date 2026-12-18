@@ -1,0 +1,178 @@
+#![allow(clippy::unwrap_used)]
+//! The policy, the providers a deployment builds and the rules every provider keeps, from the
+//! Python `tests/unit/test_ai.py` and `test_ai_vision.py`. No network: what reaches a server goes
+//! to nothing, or to a port where nothing listens.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use heimdall_ai::claude::{ClaudeConfig, ClaudeProvider};
+use heimdall_ai::guard::{Secrets, check_prompt};
+use heimdall_ai::ollama::OllamaProvider;
+use heimdall_ai::policy::{DEFAULT_POLICY, LLM_POLICIES, Providers, build_providers};
+use heimdall_ai::prompts::RenderedPrompt;
+use heimdall_ai::testing::{FakeProvider, fixed_providers};
+use heimdall_ai::{AiErrorClass, LlmProvider, structured};
+use heimdall_core::config::{Effort, Settings};
+use heimdall_core::errors::ErrorClass;
+use heimdall_core::secret::Secret;
+use heimdall_egress::ResolvedRoute;
+use serde::Deserialize;
+use serde_json::json;
+
+const NO_ENV: [(&str, &str); 0] = [];
+
+fn prompt() -> RenderedPrompt {
+    RenderedPrompt::new("test.v1", "Be brief.", "Say hi.")
+}
+
+fn settings(vars: &[(&str, &str)]) -> Settings {
+    Settings::from_vars(vars.iter().copied()).unwrap()
+}
+
+fn same(a: &Arc<dyn LlmProvider>, b: &Arc<dyn LlmProvider>) -> bool {
+    std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
+}
+
+#[tokio::test]
+async fn ai006_the_policy_is_strict() {
+    assert_eq!(LLM_POLICIES, ["hosted", "local_only", "disabled"]);
+    assert_eq!(DEFAULT_POLICY, "hosted");
+    let hosted: Arc<dyn LlmProvider> = Arc::new(FakeProvider::default());
+    let local: Arc<dyn LlmProvider> = Arc::new(FakeProvider::default().local());
+    let both = fixed_providers(Some(hosted.clone()), Some(local.clone()));
+    assert!(same(&both.for_policy("hosted").unwrap(), &hosted));
+    assert!(same(&both.for_policy("local_only").unwrap(), &local));
+    assert!(same(&both.embedder_for("hosted").unwrap(), &local)); // embeddings always run locally
+    for policy in ["disabled", "default", ""] {
+        assert_eq!(both.for_policy(policy).unwrap_err().class, AiErrorClass::AiDisabled);
+        assert_eq!(both.embedder_for(policy).unwrap_err().class, AiErrorClass::AiDisabled);
+    }
+    let hosted_only = fixed_providers(Some(hosted.clone()), None);
+    let refused = hosted_only.for_policy("local_only").unwrap_err(); // never falls back to the hosted API
+    assert_eq!(refused.class, AiErrorClass::Adapter(ErrorClass::NotConfigured));
+    assert!(refused.message.contains("local-only"));
+    assert_eq!(
+        fixed_providers(None, Some(local.clone())).for_policy("hosted").unwrap_err().error_class(),
+        "NotConfigured"
+    );
+
+    both.aclose().await;
+    for p in [&hosted, &local] {
+        assert!(p.as_any().downcast_ref::<FakeProvider>().unwrap().closed());
+    }
+}
+
+#[tokio::test]
+async fn ai006_providers_come_from_the_settings() {
+    let none = build_providers(&Settings::default(), NO_ENV, None, None).unwrap();
+    assert!(none.hosted.is_none() && none.local.is_none() && none.hosted_key_source.is_none());
+    let s = settings(&[
+        ("HEIMDALL_AI__ANTHROPIC_API_KEY", "sk-ant-x"),
+        ("HEIMDALL_AI__OLLAMA_URL", "http://ollama:11434"),
+    ]);
+    let providers = build_providers(&s, NO_ENV, None, None).unwrap();
+    let hosted = providers.hosted.as_ref().unwrap();
+    assert!(hosted.as_any().is::<ClaudeProvider>() && hosted.model() == "claude-opus-5-5");
+    assert!(providers.local.as_ref().unwrap().as_any().is::<OllamaProvider>());
+    assert_eq!(providers.hosted_key_source.map(|k| k.as_str()), Some("environment"));
+    // An unknown egress route is a config error, not a direct fallback.
+    let s = settings(&[("HEIMDALL_AI__ANTHROPIC_API_KEY", "sk-ant-x"), ("HEIMDALL_AI__ROUTE", "vpn")]);
+    assert_eq!(build_providers(&s, NO_ENV, None, None).unwrap_err().error_class(), "NotConfigured");
+    // The vision model reaches the local provider.
+    let s = settings(&[
+        ("HEIMDALL_AI__OLLAMA_URL", "http://ollama:11434"),
+        ("HEIMDALL_AI__OLLAMA_VISION_MODEL", "qwen2.5vl:7b"),
+    ]);
+    assert!(build_providers(&s, NO_ENV, None, None).unwrap().for_policy("local_only").unwrap().vision());
+}
+
+#[tokio::test]
+async fn nfr008_a_key_from_settings_wins_and_is_guarded() {
+    let s = settings(&[("HEIMDALL_AI__ANTHROPIC_API_KEY", "sk-ant-from-env")]);
+    let stored = Secret::new("sk-ant-from-settings-1234");
+    let providers = build_providers(&s, NO_ENV, Some(&stored), None).unwrap();
+    let claude = providers.hosted.as_ref().unwrap().as_any().downcast_ref::<ClaudeProvider>().unwrap();
+    assert_eq!(claude.api_key().expose(), stored.expose());
+    assert_eq!(providers.hosted_key_source.map(|k| k.as_str()), Some("settings"));
+    // The stored key is one of the secrets no prompt may carry.
+    let leak = RenderedPrompt::new("p.v1", "", format!("note: {}", stored.expose()));
+    assert_eq!(check_prompt(&leak, claude.secrets()).unwrap_err().error_class(), "InvalidInput");
+
+    // A stored key that can't be decrypted fails closed: no fallback to the environment's key.
+    let broken =
+        build_providers(&s, NO_ENV, None, Some("the stored key can't be decrypted".to_owned())).unwrap();
+    assert!(broken.hosted.is_none());
+    let refused = broken.for_policy("hosted").unwrap_err();
+    assert_eq!(
+        (refused.error_class(), refused.message.as_str()),
+        ("NotConfigured", "the stored key can't be decrypted")
+    );
+}
+
+fn claude(route: ResolvedRoute, secrets: &[&str]) -> ClaudeProvider {
+    ClaudeProvider::new(ClaudeConfig {
+        api_key: Secret::new("sk-ant-test"),
+        model: "claude-opus-5-5".to_owned(),
+        route,
+        secrets: secrets.iter().map(|s| (*s).to_owned()).collect::<Secrets>(),
+        effort: Effort::High,
+        max_tokens: 16000,
+        timeout: Duration::from_secs(5),
+        refusal_fallback: true,
+    })
+    .unwrap()
+    // Nothing listens on port 1: a request that got this far would fail as unreachable.
+    .with_base_url("http://127.0.0.1:1")
+}
+
+#[tokio::test]
+async fn nfr008_claude_refuses_prompts_with_secrets_before_sending() {
+    let provider = claude(ResolvedRoute::new("direct", None), &["hunter2-secret"]);
+    let err =
+        provider.complete(&RenderedPrompt::new("t.v1", "", "pw hunter2-secret"), None).await.unwrap_err();
+    assert_eq!(err.error_class(), "InvalidInput");
+}
+
+#[tokio::test]
+async fn claude_fails_closed_when_the_route_is_down() {
+    let provider = claude(ResolvedRoute::new("vpn", Some("http://127.0.0.1:1")), &[]);
+    let err = provider.complete(&prompt(), None).await.unwrap_err();
+    assert_eq!(err.error_class(), "SourceUnavailable");
+    assert!(err.message.contains("vpn"), "{}", err.message);
+    assert_eq!(provider.embed(&["x".to_owned()]).await.unwrap_err().error_class(), "NotConfigured");
+}
+
+#[derive(Debug, Deserialize, PartialEq)]
+struct Person {
+    name: String,
+    age: i64,
+}
+
+#[tokio::test]
+async fn the_fake_provider_answers_from_its_script_and_keeps_the_vision_rule() {
+    let fake = FakeProvider::new([r#"{"name": "Ada", "age": 36}"#, "not json"]);
+    let schema = json!({"type": "object"});
+    let out = structured::<Person>(&fake, &prompt(), "Person", &schema, None).await.unwrap();
+    assert_eq!(out.data, Person { name: "Ada".to_owned(), age: 36 });
+    assert_eq!(out.provenance.prompt, "test.v1");
+    let err = structured::<Person>(&fake, &prompt(), "Person", &schema, None).await.unwrap_err();
+    assert_eq!(
+        (err.error_class(), err.message.as_str()),
+        ("ParseError", "test.v1: output does not match Person")
+    );
+    assert_eq!(fake.prompts().len(), 2);
+
+    let blind = FakeProvider::new(["ok"]).without_vision();
+    let png = heimdall_imaging::prepare_image(&tiny_png(), "subject", 1568).unwrap();
+    let err = blind.complete(&prompt().with_images(vec![png]), None).await.unwrap_err();
+    assert_eq!(err.error_class(), "NotConfigured");
+    assert_eq!(blind.embed(&["abc".to_owned(), "é".to_owned()]).await.unwrap(), [vec![3.0], vec![1.0]]);
+    let _: Providers = fixed_providers(None, None);
+}
+
+fn tiny_png() -> Vec<u8> {
+    use base64::Engine;
+    let data: serde_json::Value = serde_json::from_str(include_str!("fixtures/claude.json")).unwrap();
+    base64::engine::general_purpose::STANDARD.decode(data["png"]["rgb"].as_str().unwrap()).unwrap()
+}

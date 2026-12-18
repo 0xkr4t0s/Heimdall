@@ -1,0 +1,706 @@
+{
+  "paths": {
+    "/api/ai/status": {
+      "get": {
+        "description": "Which LLM providers are configured (ADR-0010). Nothing is contacted, and no key's value is\nreturned: for a key entered in Settings, only its last 4 characters.",
+        "operationId": "get_ai_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Status",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/anthropic-key": {
+      "delete": {
+        "description": "Remove the key entered in Settings. HEIMDALL_AI__ANTHROPIC_API_KEY, if set, is used again.",
+        "operationId": "clear_anthropic_key",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Anthropic Key",
+        "tags": [
+          "ai"
+        ]
+      },
+      "put": {
+        "description": "Enter or replace the Anthropic API key (ADR-0028). It is stored encrypted under\nHEIMDALL_SECRETS_KEY and takes over from HEIMDALL_AI__ANTHROPIC_API_KEY for the next AI run. It\nis never returned; the status shows its last 4 characters. 409 when HEIMDALL_SECRETS_KEY isn't set.",
+        "operationId": "set_anthropic_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnthropicKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Anthropic Key",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/usage": {
+      "get": {
+        "description": "Today's AI use across all cases against the day caps, with the caps and the price table.",
+        "operationId": "get_ai_usage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Usage",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/spend-limits": {
+      "delete": {
+        "description": "Forget the limits saved in Settings; the environment's defaults apply again.",
+        "operationId": "clear_spend_limits",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Spend Limits",
+        "tags": [
+          "ai"
+        ]
+      },
+      "put": {
+        "description": "Save the caps (per case and per UTC day, in tokens or US dollars; null = no cap) and the price\ntable (USD per million tokens by model id). They replace the environment's defaults whole and\napply from the next AI call, running jobs included. 422 for a dollar cap with no price for the\nhosted model, which would refuse every call.",
+        "operationId": "set_spend_limits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendLimits"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Spend Limits",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/ai/usage": {
+      "get": {
+        "description": "The case's AI use against the case caps, and today's against the day caps.",
+        "operationId": "get_case_ai_usage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAiUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Ai Usage",
+        "tags": [
+          "ai"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AiStatus": {
+        "properties": {
+          "default_policy": {
+            "title": "Default Policy",
+            "type": "string"
+          },
+          "hosted": {
+            "$ref": "#/components/schemas/HostedProviderStatus"
+          },
+          "local": {
+            "$ref": "#/components/schemas/LocalProviderStatus"
+          },
+          "policies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Policies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hosted",
+          "local",
+          "policies",
+          "default_policy"
+        ],
+        "title": "AiStatus",
+        "type": "object"
+      },
+      "AiUsageOut": {
+        "properties": {
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the next Claude API call would be refused, if it would be",
+            "title": "Blocked"
+          },
+          "day": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "All cases since day_started_at"
+          },
+          "day_started_at": {
+            "description": "Midnight UTC: when the day caps last reset",
+            "format": "date-time",
+            "title": "Day Started At",
+            "type": "string"
+          },
+          "hosted_model": {
+            "title": "Hosted Model",
+            "type": "string"
+          },
+          "hosted_model_priced": {
+            "title": "Hosted Model Priced",
+            "type": "boolean"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/SpendLimits"
+          },
+          "limits_source": {
+            "description": "Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults",
+            "enum": [
+              "settings",
+              "environment"
+            ],
+            "title": "Limits Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limits",
+          "limits_source",
+          "hosted_model",
+          "hosted_model_priced",
+          "day",
+          "day_started_at",
+          "blocked"
+        ],
+        "title": "AiUsageOut",
+        "type": "object"
+      },
+      "AnthropicKeyIn": {
+        "properties": {
+          "api_key": {
+            "description": "Write-only: never returned or logged",
+            "format": "password",
+            "title": "Api Key",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "AnthropicKeyIn",
+        "type": "object"
+      },
+      "CaseAiUsageOut": {
+        "properties": {
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the next Claude API call would be refused, if it would be",
+            "title": "Blocked"
+          },
+          "case": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "This case, all time"
+          },
+          "day": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "All cases since day_started_at"
+          },
+          "day_started_at": {
+            "description": "Midnight UTC: when the day caps last reset",
+            "format": "date-time",
+            "title": "Day Started At",
+            "type": "string"
+          },
+          "hosted_model": {
+            "title": "Hosted Model",
+            "type": "string"
+          },
+          "hosted_model_priced": {
+            "title": "Hosted Model Priced",
+            "type": "boolean"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/SpendLimits"
+          },
+          "limits_source": {
+            "description": "Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults",
+            "enum": [
+              "settings",
+              "environment"
+            ],
+            "title": "Limits Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limits",
+          "limits_source",
+          "hosted_model",
+          "hosted_model_priced",
+          "day",
+          "day_started_at",
+          "blocked",
+          "case"
+        ],
+        "title": "CaseAiUsageOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HostedProviderStatus": {
+        "properties": {
+          "api_key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last 4 characters of a key entered in Settings",
+            "title": "Api Key Hint"
+          },
+          "api_key_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the key entered in Settings can't be used (HEIMDALL_SECRETS_KEY missing or changed)",
+            "title": "Api Key Problem"
+          },
+          "api_key_set": {
+            "title": "Api Key Set",
+            "type": "boolean"
+          },
+          "api_key_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "settings",
+                  "environment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the key in use comes from: entered in Settings (wins) or the environment",
+            "title": "Api Key Source"
+          },
+          "api_key_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key Updated At"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "effort": {
+            "title": "Effort",
+            "type": "string"
+          },
+          "key_storage_ready": {
+            "description": "HEIMDALL_SECRETS_KEY is set, so a key can be entered here",
+            "title": "Key Storage Ready",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "route_known": {
+            "title": "Route Known",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "api_key_set",
+          "api_key_source",
+          "api_key_hint",
+          "api_key_updated_at",
+          "api_key_problem",
+          "key_storage_ready",
+          "model",
+          "effort",
+          "route",
+          "route_known"
+        ],
+        "title": "HostedProviderStatus",
+        "type": "object"
+      },
+      "LocalProviderStatus": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "embed_model": {
+            "title": "Embed Model",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "url_set": {
+            "title": "Url Set",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "url_set",
+          "model",
+          "embed_model"
+        ],
+        "title": "LocalProviderStatus",
+        "type": "object"
+      },
+      "SpendLimits": {
+        "additionalProperties": false,
+        "description": "The caps and the price table. None = no cap.",
+        "properties": {
+          "case_tokens": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Tokens"
+          },
+          "case_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Usd"
+          },
+          "day_tokens": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Tokens"
+          },
+          "day_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Usd"
+          },
+          "prices": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TokenPrice"
+            },
+            "maxProperties": 50,
+            "title": "Prices",
+            "type": "object"
+          }
+        },
+        "title": "SpendLimits",
+        "type": "object"
+      },
+      "TokenPrice": {
+        "additionalProperties": false,
+        "description": "USD per million tokens.",
+        "properties": {
+          "input": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Input",
+            "type": "number"
+          },
+          "output": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "title": "TokenPrice",
+        "type": "object"
+      },
+      "UsageTotals": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "By the price table at the time of each call; 0 without prices",
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "hosted_tokens": {
+            "description": "Input plus output of Claude API calls: what the token caps count",
+            "title": "Hosted Tokens",
+            "type": "integer"
+          },
+          "image_tokens": {
+            "description": "Our estimate of the pictures' share of the input tokens",
+            "title": "Image Tokens",
+            "type": "integer"
+          },
+          "images": {
+            "title": "Images",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "local_tokens": {
+            "description": "Input plus output of local-model calls: recorded, never capped",
+            "title": "Local Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "pending_calls": {
+            "description": "In flight or cut off: counted at the estimate of their prompt",
+            "title": "Pending Calls",
+            "type": "integer"
+          },
+          "unpriced_calls": {
+            "description": "Claude API calls with no price known, missing from cost_usd",
+            "title": "Unpriced Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "images",
+          "image_tokens",
+          "hosted_tokens",
+          "local_tokens",
+          "cost_usd",
+          "unpriced_calls",
+          "pending_calls"
+        ],
+        "title": "UsageTotals",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  }
+}

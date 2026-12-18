@@ -96,7 +96,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
 | Browser automation | Decided by a spike on the operator's machine: a Rust Playwright binding, or the browser worker stays Python | ADR-0046 (reserved, card R25) |
 | Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |
-| LLM | The provider trait of ADR-0010; Claude through the official `anthropic` crate, pinned to an exact version | card R10 |
+| LLM | The provider trait of ADR-0010; Claude's Messages API written by hand on `heimdall-egress`'s client, matching what the Python SDK sends (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | card R10 |
 | File types | The system libmagic through the `magic` crate, as python-magic uses it (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
 | Python that remains | Separate programs under `tools/py/`, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper | 0043, card R24 |
