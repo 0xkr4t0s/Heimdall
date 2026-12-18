@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-18
-- **Related requirements:** AI-008, MV-012, MV-013; [14-geolocation-study.md](../14-geolocation-study.md), [13-geolocation.md](../13-geolocation.md) §5, ADR-0030
+- **Related requirements:** GEO-013, MV-012, MV-013; [14-geolocation-study.md](../14-geolocation-study.md), [13-geolocation.md](../13-geolocation.md) §5, ADR-0030
 
 ## Context
 The owner wants the agent to geolocate a case's photos and videos the way expert geolocators do, with the operator in the loop. The study in [14](../14-geolocation-study.md) catalogues what they look at: 16 identifier families plus a workflow and a verification step. That know-how has three properties that shape where it goes. It is long and procedural (how to find a bollard, read it, what it gets confused with), far more than a versioned prompt (ADR-0010) should carry. It changes on its own schedule: country designs change, references are re-checked, a family gets a new table, without any change to code. And it has to plug into a geolocation workbench that another work package is building at the same time, whose tools did not exist yet when the skills were written.

@@ -118,8 +118,8 @@ Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vess
 
 ## M6 — Monitoring, forensics, reporting
 
-Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · chronolocation · geolocation (Overpass) helper · geolocation skills (one per clue family, [14](14-geolocation-study.md)) · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
-Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010…013, AI-008, EVD-006, GRAPH-008.
+Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · chronolocation · geolocation (Overpass) helper · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
+Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010…013, EVD-006, GRAPH-008.
 
 ## M6+ — Later / could
 
