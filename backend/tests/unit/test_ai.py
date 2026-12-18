@@ -161,7 +161,9 @@ async def test_policy_is_strict() -> None:
     assert hosted.closed and local.closed
 
 
-async def test_build_providers_from_settings() -> None:
+async def test_build_providers_from_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Cloud sessions set the key in the environment; Settings() would pick it up.
+    monkeypatch.delenv("HEIMDALL_AI__ANTHROPIC_API_KEY", raising=False)
     assert build_providers(Settings(), {}) == Providers()
     providers = build_providers(
         Settings(ai=AiSettings(anthropic_api_key=SecretStr("sk-ant-x"), ollama_url="http://ollama:11434")), {}

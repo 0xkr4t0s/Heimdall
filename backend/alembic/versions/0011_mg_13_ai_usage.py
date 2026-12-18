@@ -13,7 +13,8 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-# revision identifiers, used by Alembic.
+# revision identifiers, used by Alembic. 0012 (MG.7a) merged first, so this one, though numbered
+# lower, comes after it.
 revision: str = "0011"
 down_revision: Union[str, Sequence[str], None] = "0012"
 branch_labels: Union[str, Sequence[str], None] = None
