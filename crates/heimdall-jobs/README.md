@@ -42,6 +42,10 @@ These looked wrong and are kept, as a port card must:
 - `ModelRefused`, `AiDisabled` and `SpendCapReached` have no `heimdall-core` class (R10's open question). The adapter sees them as `Blocked`, as `heimdall-ai` maps them; the run's stored `error_class` keeps the real name, so the UI and audit read what the reference wrote. Whether core gains the three classes is still the owner's call.
 - `ctx.http`'s no-redirect client is the SDK client egress builds (`build_sdk_http_client`): egress has no no-redirect variant of the adapters' client, so requests that read redirects themselves lack the browser-like user agent (the gap R13 recorded).
 
+## Added by card R19
+
+`tile_queue`: the API's imagery tile requests to the default-queue worker, in place of arq's `fetch_tile` task (`RedisTileRequester` for `heimdall-api`, `next_request` and `answer` for `heimdall-worker`). The worker crate's README describes the protocol.
+
 ## Changes to `heimdall-adapter-sdk`
 
 Two small additive changes the runner needed:
