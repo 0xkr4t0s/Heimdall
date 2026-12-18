@@ -90,23 +90,34 @@ fn float_to_int(f: f64) -> Result<i64, String> {
     if f.fract() != 0.0 {
         return Err("Input should be a valid integer, got a number with a fractional part".to_owned());
     }
-    // i64::MAX is not a float; 2^63 is the first float past it.
-    if !(-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&f) {
+    if !whole_in_i64(f) {
         return Err("Unable to parse input string as an integer, exceeded maximum size".to_owned());
     }
     #[allow(clippy::cast_possible_truncation)] // integral and in range, checked above
     Ok(f as i64)
 }
 
-/// A bool field (`bool`).
+/// Whether pydantic reads the float `f` as an integer: whole and strictly inside i64's range
+/// (i64::MAX is not a float, 2^63 is the first float past it, and -2^63 itself is refused too).
+pub fn whole_in_i64(f: f64) -> bool {
+    f.fract() == 0.0 && f > -9_223_372_036_854_775_808.0 && f < 9_223_372_036_854_775_808.0
+}
+
+/// A bool field (`bool`). A number is read as an integer first: 0 and 1 are booleans, another
+/// integer is "unable to interpret input", and a float with a fraction or an integer beyond i64
+/// is not a boolean at all.
 pub fn boolean(value: &Value) -> Result<bool, String> {
     let err = || "Input should be a valid boolean, unable to interpret input".to_owned();
+    let not_bool = || "Input should be a valid boolean".to_owned();
     match value {
         Value::Bool(b) => Ok(*b),
-        Value::Number(n) => match n.as_f64() {
-            Some(0.0) => Ok(false),
-            Some(1.0) => Ok(true),
-            _ => Err(err()),
+        Value::Number(n) => match (n.as_i64(), n.as_f64()) {
+            (Some(0), _) => Ok(false),
+            (Some(1), _) => Ok(true),
+            (Some(_), _) => Err(err()),
+            (None, Some(f)) if n.is_f64() && (f == 0.0 || f == 1.0) => Ok(f == 1.0),
+            (None, Some(f)) if n.is_f64() && whole_in_i64(f) => Err(err()),
+            _ => Err(not_bool()),
         },
         Value::String(s) => match s.to_ascii_lowercase().as_str() {
             "0" | "off" | "f" | "false" | "n" | "no" => Ok(false),
@@ -288,5 +299,25 @@ mod tests {
         assert!(int(&json!(1.5)).is_err());
         assert_eq!(boolean(&json!("YES")), Ok(true));
         assert!(boolean(&json!(2)).is_err());
+    }
+
+    /// pydantic reads a number as an integer first; messages checked against pydantic 2.13.
+    #[test]
+    fn numbers_read_as_pydantic_reads_them() {
+        const PARSING: &str = "Input should be a valid boolean, unable to interpret input";
+        const NOT_BOOL: &str = "Input should be a valid boolean";
+        let msg = |v: Value| boolean(&v).unwrap_err();
+        assert_eq!(boolean(&json!(-0.0)), Ok(false));
+        assert_eq!(msg(json!(2)), PARSING);
+        assert_eq!(msg(json!(2.0)), PARSING);
+        assert_eq!(msg(json!(9.2e18)), PARSING);
+        assert_eq!(msg(json!(1.5)), NOT_BOOL);
+        assert_eq!(msg(json!(9_223_372_036_854_775_808_u64)), NOT_BOOL);
+        assert_eq!(msg(json!(-9_223_372_036_854_775_808.0)), NOT_BOOL);
+        assert_eq!(int(&json!(-9_223_372_036_854_774_784.0)), Ok(-9_223_372_036_854_774_784));
+        assert_eq!(
+            int(&json!(-9_223_372_036_854_775_808.0)).unwrap_err(),
+            "Unable to parse input string as an integer, exceeded maximum size"
+        );
     }
 }
