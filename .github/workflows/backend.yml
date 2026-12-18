@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # tesseract 5.3, as in the backend image; 26.04 ships 5.5 (same pin as PRs #34–#36)
     defaults:
       run:
         working-directory: backend
