@@ -78,6 +78,9 @@ class AiSettings(BaseModel):
     ollama_url: str | None = None  # e.g. http://ollama:11434; unset = no local model
     ollama_model: str = "llama3.1:8b"
     ollama_embed_model: str = "nomic-embed-text"
+    # Local model for prompts with images (AI-008), e.g. "qwen2.5vl:7b"; unset = local cases can't
+    # send images, and vision tasks fail with NotConfigured under `local_only`.
+    ollama_vision_model: str | None = None
     ollama_timeout_s: float = 600.0
     # Context window asked of Ollama, prompt and output together. Ollama's own default is a few
     # thousand tokens and it silently cuts longer prompts, so it is always sent (ADR-0026).

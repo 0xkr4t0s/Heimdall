@@ -9,8 +9,11 @@ AI outputs name the version that produced them (AI-002).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+from heimdall.ai.images import ImagePart
 
 PROMPTS_DIR = Path(__file__).parent
 _FILE = re.compile(r"(?P<name>[a-z0-9_]+)\.v(?P<version>[1-9][0-9]*)\.md")
@@ -43,6 +46,11 @@ class RenderedPrompt:
     id: str
     system: str
     user: str
+    # Pictures sent before the user text, in order (AI-008). Each is re-encoded without metadata.
+    images: tuple[ImagePart, ...] = ()
+
+    def with_images(self, images: Sequence[ImagePart]) -> RenderedPrompt:
+        return replace(self, images=tuple(images))
 
 
 def versions(name: str, directory: Path = PROMPTS_DIR) -> list[int]:

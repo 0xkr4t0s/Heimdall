@@ -139,7 +139,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | AI-005 | S | M2 | Speech-to-text: the system shall transcribe audio and video evidence locally (Whisper-family model) with timestamps, so transcripts are searchable and usable for extraction. | done (transcription with timestamps in M2.8, `media_transcribe`; searchable since M2.9) |
 | AI-006 | M | M2 | LLM provider abstraction: the default is the Anthropic Claude API, with an option for a local model (Ollama), selectable per case for sensitive material ([ADR-0010](adr/0010-llm-provider-abstraction.md)). | done |
 | AI-007 | S | M2 | AI evaluation set: a fixed set of documents with expected entities, used to measure extraction precision and recall when prompts or models change (see [08-test-plan.md](08-test-plan.md)). | done (corpus, scoring and gate in M2.11, `heimdall ai-eval`; the first baseline is stored by the first run against the real model) |
-| AI-008 | M | MG | Vision input: the LLM provider layer shall accept images (Claude image blocks; a configured Ollama vision model under `local_only`), re-encoded from pixels so no metadata is sent, under the case's LLM policy. | planned |
+| AI-008 | M | MG | Vision input: the LLM provider layer shall accept images (Claude image blocks; a configured Ollama vision model under `local_only`), re-encoded from pixels so no metadata is sent, under the case's LLM policy. | done (MG.1: `heimdall.ai.images`, image parts on `RenderedPrompt`, Claude image blocks, `HEIMDALL_AI__OLLAMA_VISION_MODEL`, `ctx.llm.structured(prompt, schema, images)`) |
 
 ## UI — User interface
 
