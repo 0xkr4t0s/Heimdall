@@ -77,6 +77,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
+- GEO-003 (MG.4, `tests/unit/test_maps.py`, `tests/integration/test_map.py`): a PMTiles extract cut from a local archive with leaf directories holds exactly the world tiles to `world_zoom` plus the bbox tiles to `max_zoom`, with the source bytes, in far fewer reads than tiles; an over-limit extract is refused before any tile read; a server that ignores `Range` is refused; `fetch-basemap` fails closed when its route is down and refuses internal URLs. Glyph and sprite names can't leave the map directory. The tile service caches, remembers 404s, refuses non-images and oversized tiles, and takes a token per fetch; two API misses for one tile share one worker fetch; the API answers 204/503/504 for absent, failed and timed-out tiles. `geo_tiles` captures the mosaic with every tile's URL in its transform. Frontend: the style references only API URLs, puts imagery under the labels, follows the theme; MapView sets a same-origin worker URL.
 
 ### Security
 - Unauthenticated access to every non-public route → 401 (generated from the OpenAPI route list).

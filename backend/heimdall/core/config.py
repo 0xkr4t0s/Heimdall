@@ -95,6 +95,46 @@ class FusionSettings(BaseModel):
     phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
 
 
+class ImagerySource(BaseModel):
+    """One XYZ imagery source for the map (13 §8). The worker's tile service fetches its tiles through
+    `route` and caches them; the API serves them from that cache and never calls out itself."""
+
+    url: str  # template with {z}, {x}, {y}, e.g. https://tiles.example.org/{z}/{y}/{x}.jpg
+    title: str = ""
+    attribution: str = ""
+    min_zoom: int = Field(default=0, ge=0, le=24)
+    max_zoom: int = Field(default=19, ge=0, le=24)
+    route: str = "vpn"
+    rate: float = 2.0  # requests per second, shared by every worker (NFR-005)
+    burst: int = 4
+    max_bytes: int = 2_000_000  # a tile bigger than this is refused (06 §8)
+    refresh_days: float = 30.0  # cached tiles older than this are fetched again
+
+
+class MapSettings(BaseModel):
+    """The map (13 §8, MG.4): a local Protomaps basemap and optional imagery sources.
+
+    `dir` defaults to `<evidence_dir>/map`. It holds `basemap.pmtiles`, `basemap.json` (what was
+    fetched), `assets/` (label fonts and sprites) and `tiles/` (the imagery cache); none of it is
+    evidence.
+    """
+
+    dir: Path | None = None
+    route: str = "vpn"  # egress route for `heimdall map fetch-basemap`
+    builds_url: str = "https://build-metadata.protomaps.dev/builds.json"
+    build_base_url: str = "https://build.protomaps.com/"
+    assets_url: str = "https://raw.githubusercontent.com/protomaps/basemaps-assets/main"
+    fontstacks: list[str] = Field(
+        default_factory=lambda: ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"]
+    )
+    sprites: list[str] = Field(default_factory=lambda: ["light", "dark"])
+    world_zoom: int = Field(default=6, ge=0, le=10)  # the whole world down to this zoom
+    max_zoom: int = Field(default=15, ge=0, le=15)  # inside --bbox, down to this zoom
+    max_tiles: int = 400_000  # an extract that would hold more tiles is refused
+    imagery: dict[str, ImagerySource] = Field(default_factory=dict)
+    tile_wait_s: float = 20.0  # how long the API waits for the tile service on a cache miss
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="HEIMDALL_",
@@ -116,6 +156,7 @@ class Settings(BaseSettings):
     browser: BrowserSettings = BrowserSettings()
     ai: AiSettings = AiSettings()
     fusion: FusionSettings = FusionSettings()
+    map: MapSettings = MapSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},
@@ -124,6 +165,10 @@ class Settings(BaseSettings):
 
     upload_max_bytes_video: int = 4 * 1024**3
     upload_max_bytes_other: int = 100 * 1024**2
+
+    @property
+    def map_dir(self) -> Path:
+        return self.map.dir or self.evidence_dir / "map"
 
 
 @lru_cache(maxsize=1)

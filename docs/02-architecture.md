@@ -102,6 +102,7 @@ heimdall/
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
 │   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
+│   │   ├── maps/              # the map (13 §8): basemap fetch and PMTiles extract, imagery tile service + cache
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── geoint/            # geolocation workbench: investigations, solver, skills/ (13, ADR-0030)
 │   │   ├── monitors/          # scheduled monitors + alerts

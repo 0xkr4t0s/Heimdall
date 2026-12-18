@@ -1,0 +1,146 @@
+import * as React from "react"
+import type { FeatureCollection } from "geojson"
+import * as maplibregl from "maplibre-gl"
+import type { GeoJSONSource } from "maplibre-gl"
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"
+import "maplibre-gl/dist/maplibre-gl.css"
+import { Protocol } from "pmtiles"
+
+import type { MapConfig } from "@/api/gen/types.gen"
+import { observeTheme, token } from "@/lib/theme-tokens"
+import { cn } from "@/lib/utils"
+import {
+  buildStyle,
+  initialView,
+  OVERLAY_SOURCE,
+  type MapTokens,
+} from "./style"
+
+// The shared map canvas (docs/13-geolocation.md §8, MG.4). MapLibre GL draws the local Protomaps
+// basemap from the API, optionally with a cached imagery source under the labels, and an overlay of
+// GeoJSON points and areas that features (geolocation candidates, evidence GPS) pass in. The worker
+// script is bundled and served by the API (no blob: workers, so the CSP stays strict).
+
+let setUp = false
+function setUpMapLibre() {
+  if (setUp) return
+  setUp = true
+  maplibregl.setWorkerUrl(workerUrl)
+  maplibregl.addProtocol("pmtiles", new Protocol().tile)
+}
+
+export function readMapTokens(): MapTokens {
+  return {
+    dark: document.documentElement.classList.contains("dark"),
+    canvas: token("--canvas", "#fcfcfc"),
+    foreground: token("--foreground", "#1f2933"),
+    mutedForeground: token("--muted-foreground", "#5f6b7a"),
+    border: token("--border", "#d5dbe1"),
+    muted: token("--muted", "#f4f6f8"),
+    accent: token("--chart-1", "#3d66d6"),
+    selection: token("--selection", "#3d66d6"),
+  }
+}
+
+export type MapViewProps = {
+  config: MapConfig
+  /** Imagery source name to show, or null for the vector basemap alone. */
+  imagery?: string | null
+  /** Points and polygons drawn above the map; a feature's `color` property overrides the default. */
+  overlay?: FeatureCollection
+  onReady?: (map: maplibregl.Map) => void
+  className?: string
+}
+
+const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] }
+
+export function MapView({
+  config,
+  imagery = null,
+  overlay = EMPTY,
+  onReady,
+  className,
+}: MapViewProps) {
+  const container = React.useRef<HTMLDivElement>(null)
+  const map = React.useRef<maplibregl.Map | null>(null)
+  const latest = React.useRef({ config, imagery, overlay, onReady })
+  React.useEffect(() => {
+    latest.current = { config, imagery, overlay, onReady }
+  })
+
+  const applyOverlay = React.useCallback(() => {
+    const source = map.current?.getSource<GeoJSONSource>(OVERLAY_SOURCE)
+    source?.setData(latest.current.overlay)
+  }, [])
+
+  const restyle = React.useCallback(() => {
+    const m = map.current
+    if (!m) return
+    const { config: c, imagery: i } = latest.current
+    m.setStyle(
+      buildStyle(c, readMapTokens(), { imagery: i, origin: location.origin })
+    )
+    m.once("style.load", applyOverlay)
+  }, [applyOverlay])
+
+  React.useEffect(() => {
+    if (!container.current) return
+    setUpMapLibre()
+    const { config: c, imagery: i } = latest.current
+    const view = initialView(c)
+    const instance = new maplibregl.Map({
+      container: container.current,
+      style: buildStyle(c, readMapTokens(), {
+        imagery: i,
+        origin: location.origin,
+      }),
+      center: view.center,
+      zoom: view.zoom,
+      attributionControl: { compact: true },
+      // Fonts the browser already has for CJK, so the glyph files stay small.
+      localIdeographFontFamily: "sans-serif",
+    })
+    instance.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: false }),
+      "top-right"
+    )
+    instance.addControl(
+      new maplibregl.ScaleControl({ unit: "metric" }),
+      "bottom-left"
+    )
+    instance.once("style.load", applyOverlay)
+    instance.once("load", () => latest.current.onReady?.(instance))
+    map.current = instance
+    const unobserve = observeTheme(restyle)
+    const resized = new ResizeObserver(() => instance.resize())
+    resized.observe(container.current)
+    return () => {
+      unobserve()
+      resized.disconnect()
+      instance.remove()
+      map.current = null
+    }
+  }, [applyOverlay, restyle])
+
+  // A new config or imagery choice restyles; the first render already built the style.
+  const styled = React.useRef({ config, imagery })
+  React.useEffect(() => {
+    if (styled.current.config === config && styled.current.imagery === imagery)
+      return
+    styled.current = { config, imagery }
+    restyle()
+  }, [config, imagery, restyle])
+
+  React.useEffect(() => {
+    applyOverlay()
+  }, [overlay, applyOverlay])
+
+  return (
+    <div
+      ref={container}
+      role="region"
+      aria-label="Map"
+      className={cn("relative h-full w-full bg-canvas", className)}
+    />
+  )
+}

@@ -2,6 +2,7 @@ import * as React from "react"
 import cytoscape from "cytoscape"
 
 import type { GraphEdge, GraphNode } from "@/api/gen/types.gen"
+import { token } from "@/lib/theme-tokens"
 import { edgeKey, propLabel, schemaLabel, schemaToken } from "./model"
 
 // The graph canvas (GRAPH-005). Cytoscape draws on a canvas, so its styles read the theme's CSS
@@ -14,35 +15,6 @@ type Props = {
   selected: string | null
   onSelect: (id: string | null) => void
   onExpand: (id: string) => void
-}
-
-let probe: CanvasRenderingContext2D | null | undefined
-
-/** Cytoscape can't parse oklch(); paint the colour on a 1×1 canvas and read back its RGB. */
-function resolveColor(value: string, fallback: string): string {
-  if (probe === undefined) {
-    try {
-      probe = document
-        .createElement("canvas")
-        .getContext("2d", { willReadFrequently: true })
-    } catch {
-      probe = null
-    }
-  }
-  if (!probe || !value) return fallback
-  probe.clearRect(0, 0, 1, 1)
-  probe.fillStyle = fallback
-  probe.fillStyle = value
-  probe.fillRect(0, 0, 1, 1)
-  const [r, g, b] = probe.getImageData(0, 0, 1, 1).data
-  return `rgb(${r}, ${g}, ${b})`
-}
-
-function token(name: string, fallback: string): string {
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue(name)
-    .trim()
-  return resolveColor(raw, fallback)
 }
 
 function stylesheet(): cytoscape.StylesheetJson {

@@ -183,6 +183,56 @@ export type AiStatus = {
 };
 
 /**
+ * BasemapOut
+ */
+export type BasemapOut = {
+    /**
+     * Bounds
+     */
+    bounds: Array<number>;
+    /**
+     * Build
+     */
+    build: string | null;
+    /**
+     * Center
+     */
+    center: Array<number>;
+    /**
+     * Detail Bbox
+     */
+    detail_bbox: Array<number> | null;
+    /**
+     * Fetched At
+     */
+    fetched_at: string | null;
+    /**
+     * Glyphs
+     */
+    glyphs: string | null;
+    /**
+     * Max Zoom
+     */
+    max_zoom: number;
+    /**
+     * Min Zoom
+     */
+    min_zoom: number;
+    /**
+     * Sprite
+     */
+    sprite: string | null;
+    /**
+     * Sprites
+     */
+    sprites: Array<string>;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * Body_upload_evidence
  */
 export type BodyUploadEvidence = {
@@ -1312,6 +1362,36 @@ export type HostedProviderStatus = {
 };
 
 /**
+ * ImageryOut
+ */
+export type ImageryOut = {
+    /**
+     * Attribution
+     */
+    attribution: string;
+    /**
+     * Max Zoom
+     */
+    max_zoom: number;
+    /**
+     * Min Zoom
+     */
+    min_zoom: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tiles
+     */
+    tiles: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * JobAccepted
  */
 export type JobAccepted = {
@@ -1475,6 +1555,21 @@ export type LoginIn = {
      * Username
      */
     username: string;
+};
+
+/**
+ * MapConfig
+ */
+export type MapConfig = {
+    /**
+     * Attribution
+     */
+    attribution: string;
+    basemap: BasemapOut | null;
+    /**
+     * Imagery
+     */
+    imagery: Array<ImageryOut>;
 };
 
 /**
@@ -3984,6 +4079,142 @@ export type JobResultsResponses = {
 };
 
 export type JobResultsResponse = JobResultsResponses[keyof JobResultsResponses];
+
+export type GetBasemapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/map/basemap.pmtiles';
+};
+
+export type GetBasemapResponses = {
+    /**
+     * Successful Response
+     */
+    200: Blob | File;
+    /**
+     * Partial content
+     */
+    206: unknown;
+};
+
+export type GetBasemapResponse = GetBasemapResponses[keyof GetBasemapResponses];
+
+export type GetMapConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/map/config';
+};
+
+export type GetMapConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: MapConfig;
+};
+
+export type GetMapConfigResponse = GetMapConfigResponses[keyof GetMapConfigResponses];
+
+export type GetGlyphsData = {
+    body?: never;
+    path: {
+        /**
+         * Fontstack
+         */
+        fontstack: string;
+        /**
+         * Glyph Range
+         */
+        glyph_range: string;
+    };
+    query?: never;
+    url: '/api/map/fonts/{fontstack}/{glyph_range}.pbf';
+};
+
+export type GetGlyphsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetGlyphsError = GetGlyphsErrors[keyof GetGlyphsErrors];
+
+export type GetGlyphsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type GetSpriteData = {
+    body?: never;
+    path: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/api/map/sprites/{name}';
+};
+
+export type GetSpriteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSpriteError = GetSpriteErrors[keyof GetSpriteErrors];
+
+export type GetSpriteResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type GetTileData = {
+    body?: never;
+    path: {
+        /**
+         * Source
+         */
+        source: string;
+        /**
+         * Z
+         */
+        z: number;
+        /**
+         * X
+         */
+        x: number;
+        /**
+         * Y
+         */
+        y: number;
+    };
+    query?: never;
+    url: '/api/map/tiles/{source}/{z}/{x}/{y}';
+};
+
+export type GetTileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetTileError = GetTileErrors[keyof GetTileErrors];
+
+export type GetTileResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type UndoMergeData = {
     body?: never;

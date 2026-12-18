@@ -6,6 +6,7 @@ import asyncio
 import shutil
 import time
 from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,7 @@ import httpx
 from pydantic import BaseModel
 from redis.asyncio import Redis
 
-from heimdall.adapters.base import BrowserSession, CaseFindings, Citation, LlmSession
+from heimdall.adapters.base import BrowserSession, CaseFindings, Citation, LlmSession, MapTile
 from heimdall.adapters.registry import RegisteredAdapter, Registry
 from heimdall.ai.policy import Providers
 from heimdall.core.db import Database
@@ -32,6 +33,7 @@ from heimdall.jobs.events import EventEmitter, add_event, publish
 from heimdall.jobs.findings import read_case
 from heimdall.jobs.llm import WorkerLlm
 from heimdall.jobs.models import AdapterRun, RunResult
+from heimdall.maps.tiles import TileService
 
 # 03 §6: scraped from a page 0.8, AI-extracted 0.7, structured API or tool output 1.0.
 _DEFAULT_ORIGIN = {"browser": "capture", "api": "api", "tool": "download", "ai": "api", "collector": "api"}
@@ -52,8 +54,10 @@ class WorkerRunContext:
         limiter: RateLimiter,
         providers: Callable[[], Providers] | None = None,
         registry: Registry | None = None,
+        tiles: TileService | None = None,
     ) -> None:
         self._db = db
+        self._tiles = tiles
         self._registry = registry
         self._redis = redis
         self._store = store
@@ -114,6 +118,24 @@ class WorkerRunContext:
             self._scratch = self._store.root / "tmp" / f"run-{self.run_id}"
             self._scratch.mkdir(parents=True, exist_ok=True)
         return self._scratch
+
+    async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
+        if self._tiles is None:
+            raise NotConfigured("the imagery tile service runs only in the worker")
+        name = source or self._tiles.default_source()
+        tile = await self._tiles.get(name, z, x, y)
+        if tile is None:
+            return None
+        return MapTile(
+            source=name,
+            z=z,
+            x=x,
+            y=y,
+            data=tile.data,
+            mime=tile.mime,
+            url=tile.url,
+            fetched_at=datetime.fromtimestamp(tile.fetched_at, UTC),
+        )
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         if len(sha256) != 64:

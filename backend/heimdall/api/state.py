@@ -10,7 +10,7 @@ from heimdall.adapters.registry import Registry
 from heimdall.core.config import Settings
 from heimdall.core.db import Database
 from heimdall.evidence.blobstore import FilesystemBlobStore
-from heimdall.jobs.queue import Enqueuer
+from heimdall.jobs.queue import Enqueuer, TileRequester
 
 
 @dataclass
@@ -21,3 +21,4 @@ class AppState:
     store: FilesystemBlobStore
     registry: Registry
     enqueuer: Enqueuer
+    tiles: TileRequester

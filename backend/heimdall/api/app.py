@@ -29,6 +29,7 @@ from heimdall.api.routes import (
     health,
     jobs,
     liveview,
+    mapping,
     resolution,
     search,
 )
@@ -37,7 +38,7 @@ from heimdall.core.config import Settings, get_settings
 from heimdall.core.db import Database
 from heimdall.core.logging import configure_logging
 from heimdall.evidence.blobstore import FilesystemBlobStore
-from heimdall.jobs.queue import ArqEnqueuer, Enqueuer
+from heimdall.jobs.queue import ArqEnqueuer, ArqTileRequester, Enqueuer, TileRequester
 
 # 06 §5: no inline scripts; images from the API itself, blob: and data: only.
 SPA_CSP = (
@@ -62,6 +63,7 @@ def create_app(
     *,
     registry: Registry | None = None,
     enqueuer: Enqueuer | None = None,
+    tiles: TileRequester | None = None,
 ) -> FastAPI:
     cfg = settings or get_settings()
 
@@ -71,10 +73,11 @@ def create_app(
         db = Database(cfg.db.url.get_secret_value(), pool_size=cfg.db.pool_size)
         redis: Redis = Redis.from_url(cfg.redis_url.get_secret_value())
         pool = None
-        enq = enqueuer
-        if enq is None:
+        enq, tiler = enqueuer, tiles
+        if enq is None or tiler is None:
             pool = await create_pool(RedisSettings.from_dsn(cfg.redis_url.get_secret_value()))
-            enq = ArqEnqueuer(pool)
+            enq = enq or ArqEnqueuer(pool)
+            tiler = tiler or ArqTileRequester(pool)
         app.state.heimdall = AppState(
             settings=cfg,
             db=db,
@@ -82,6 +85,7 @@ def create_app(
             store=FilesystemBlobStore(cfg.evidence_dir),
             registry=registry or Registry.discover(),
             enqueuer=enq,
+            tiles=tiler,
         )
         try:
             yield
@@ -105,7 +109,21 @@ def create_app(
     app.add_exception_handler(Problem, handle_problem)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.add_exception_handler(StarletteHTTPException, handle_http)
-    routers = (health, auth, cases, adapters, jobs, liveview, evidence, graph, resolution, ai, fusion, search)
+    routers = (
+        health,
+        auth,
+        cases,
+        adapters,
+        jobs,
+        liveview,
+        evidence,
+        graph,
+        resolution,
+        ai,
+        fusion,
+        search,
+        mapping,
+    )
     for module in routers:
         app.include_router(module.router, prefix="/api")
 

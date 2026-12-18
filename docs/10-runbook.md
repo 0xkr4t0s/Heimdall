@@ -21,6 +21,8 @@ Then, in the UI under **Settings → Adapters**, check that the adapters you exp
 
 AI (optional, [ADR-0010](adr/0010-llm-provider-abstraction.md)): set `HEIMDALL_AI__ANTHROPIC_API_KEY` for the Claude API. For a local model, run Ollama where the containers can reach it, pull the chat and embedding models (`ollama pull llama3.1:8b`, `ollama pull nomic-embed-text`, or whatever `HEIMDALL_AI__OLLAMA_MODEL` / `HEIMDALL_AI__OLLAMA_EMBED_MODEL` name), and set `HEIMDALL_AI__OLLAMA_URL`. Heimdall asks Ollama for a context of `HEIMDALL_AI__OLLAMA_NUM_CTX` tokens (default 32768, prompt and output together); case summaries and suggestions shrink their case file to fit, and a prompt that still wouldn't fit is refused rather than cut. Raise it if the machine has the memory for a larger context. Then run `heimdall ai-check` (and `--policy local_only --embed`). Settings shows which providers are ready; each case picks its policy on its overview.
 
+Map ([13 §8](13-geolocation.md#8-map)): fetch the basemap once, through the egress route `HEIMDALL_MAP__ROUTE` (default `vpn`): `docker compose -f deploy/docker-compose.yml exec api heimdall map fetch-basemap --bbox 13.0,52.3,13.8,52.7`. It cuts the whole world down to zoom 6 and the `--bbox` area (west,south,east,north) down to zoom 15 out of the newest Protomaps planet build with range requests, and fetches label fonts and sprites, into `/evidence/map/` (not evidence). Without `--bbox` it fetches the world only (a few tens of MB). An extract over `HEIMDALL_MAP__MAX_TILES` (400,000) tiles is refused: pick a smaller area or `--max-zoom`. Re-run it to change the area or update the data; `heimdall map info` shows what is installed. Imagery is optional: set `HEIMDALL_MAP__IMAGERY` to a JSON object of XYZ sources, e.g. `{"sat": {"url": "https://<host>/{z}/{y}/{x}", "title": "Satellite", "attribution": "…", "max_zoom": 19, "rate": 2}}`. The default worker fetches their tiles through each source's `route` (default `vpn`) and caches them under `/evidence/map/tiles/` for `refresh_days` (30).
+
 Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex`; optionally the engine's start URL). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
 ## 3. Daily operation
@@ -105,7 +107,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `ai-eval`, `search reindex`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `ai-eval`, `search reindex`, `map fetch-basemap`, `map info`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -119,6 +121,8 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6); `scripts/ai_eval.py` runs it from the repo root |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
+| `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
+| `heimdall map info` | The installed basemap and the configured imagery sources |
 | `heimdall egress check` | Test each egress route; show the exit country |
 | `heimdall profiles list\|add\|recycle` | Browser profiles |
 | `heimdall datasets refresh opensanctions` | Refresh the sanctions data |

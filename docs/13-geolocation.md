@@ -186,12 +186,22 @@ The workbench needs a map before M5's collectors exist, so the shared map layer 
   - **Imagery** (optional): a configured XYZ imagery source fetched by the **tile service** in the worker through `core.egress`, cached on disk, and served by the API from the cache. The API itself still never calls out ([ADR-0030](adr/0030-agent-in-the-loop-geolocation.md) explains the split). Sentinel-2 imagery from M5 plugs in as another source.
 - Layers in the workbench: candidates (ranked, coloured by status), the solver's candidate space (shaded; eliminated area dimmed), the prior heatmap, Overpass hits, the sun-azimuth line, street-level image points.
 
+### 8.1 How MG.4 built it
+
+- **Map directory** `Settings.map_dir` (`HEIMDALL_MAP__DIR`, default `/evidence/map`, not evidence): `basemap.pmtiles`, `basemap.json` (source URL, build, area, zooms, tile count, SHA-256, when), `assets/fonts/<stack>/<range>.pbf`, `assets/sprites/<flavor>[@2x].json|png`, and the imagery cache `tiles/<source>/<z>/<x>/<y>` (with `<y>.absent` for a 404).
+- **`heimdall map fetch-basemap [--bbox w,s,e,n]`** (`heimdall/maps/basemap.py`, `extract.py`): picks the newest build from the Protomaps build list (or `--url`), reads its header and root directory, fetches only the leaf directories that hold wanted tiles, then the tile data in merged ranges (gaps ≤ 64 KiB, requests ≤ 8 MiB), and writes a new PMTiles v3 archive with the source's tile bytes unchanged: the whole world to `world_zoom` (6) and the bbox to `max_zoom` (15). Over `max_tiles` (400,000) it refuses before downloading anything. Then it fetches label glyphs for `fontstacks` and sprites for `sprites` from the Protomaps assets repository. All through `map.route` (default `vpn`), failing closed when the route is down; internal URLs are refused. The new files replace the old ones only when complete.
+- **API** (`/api/map/*`, 07 §2): `config`, the archive with range requests, glyphs, sprites, and imagery tiles. All need the session.
+- **Tile service** (`heimdall/maps/tiles.py`): `TileService.get(source, z, x, y)` serves from the cache or fetches the tile through the source's route, after a token from the source's Redis bucket (`tiles:<name>`), and caches it. Only PNG, JPEG and WebP up to `max_bytes` are kept; 404 is remembered as "no tile". A cached tile is fetched again after `refresh_days`. The default worker runs it as the arq task `fetch_tile`; on a cache miss the API enqueues that task with the tile as job ID (concurrent misses share one fetch) and waits up to `map.tile_wait_s` (20 s).
+- **`ctx.map_tile`** gives adapters the same service, and **`geo_tiles`** captures a `span`×`span` mosaic around a point as PNG evidence whose `transform` lists each tile's URL and fetch time, the zoom, the extent and the point's pixel position. It emits nothing to the graph.
+- **Frontend** (`frontend/src/features/map/`): `MapView` (MapLibre GL 6 with the `pmtiles` protocol; the worker script is bundled and served same-origin, so the CSP needs no `blob:`), `buildStyle` (Protomaps' light or dark layers with surfaces and labels from the theme tokens; imagery between the basemap's fills and its labels; labels dropped when no fonts were fetched; an `overlay` GeoJSON source for points and areas that MG.8 fills), and a **Map** page in the sidebar with a layer switch. Without a basemap or imagery the page says how to fetch it.
+
 ## 9. Security and OPSEC
 
 - Images sent to a model are re-encoded from pixels (no EXIF, XMP, ICC, thumbnails), downscaled to the model's limit, and only the subject or its crops are sent. The original evidence never changes.
 - The case's `llm_policy` governs images exactly as text: `hosted` (Claude), `local_only` (the Ollama vision model in `HEIMDALL_AI__OLLAMA_VISION_MODEL`), `disabled` (the workbench still works by hand: clues, Overpass, sun, map, confirm).
 - Tool calls that send case media off the machine are gated (§6) and carry the noisy badge.
 - Skill files and reference tables are checked by the secret guard like prompts; no keys in skills.
+- Imagery tile requests show the tile host which area is being looked at. They leave through each source's egress route (default `vpn`) from the worker, never from the browser or the API, and the cache means an area is fetched once. The basemap extract's range requests show the build host the `--bbox`, once.
 
 ## 10. Evaluation (GEO-021)
 

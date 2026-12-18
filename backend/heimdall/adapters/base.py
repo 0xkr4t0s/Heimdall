@@ -224,6 +224,19 @@ class CaseFindings(BaseModel):
     pivots: list[PivotOption]
 
 
+class MapTile(BaseModel):
+    """One imagery tile from the tile service (13 §8): what `ctx.map_tile` returns."""
+
+    source: str
+    z: int
+    x: int
+    y: int
+    data: bytes
+    mime: str  # image/png | image/jpeg | image/webp
+    url: str  # the source URL it came from
+    fetched_at: datetime  # when the tile service fetched it (it may come from its cache)
+
+
 class RunContext(Protocol):
     @property
     def run_id(self) -> str: ...
@@ -275,6 +288,13 @@ class RunContext(Protocol):
         origin: str | None = None,
         original_name: str | None = None,
     ) -> EvidenceRef: ...
+    async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
+        """An XYZ tile of a configured imagery source (None: the first configured), through the
+        worker's tile service: cached on disk, fetched through `core.egress` under the source's own
+        route and rate limit. None when the source has no tile there; `NotConfigured` when no such
+        source is configured."""
+        ...
+
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         """An existing, non-deleted evidence item of this run's case, or None."""
         ...
