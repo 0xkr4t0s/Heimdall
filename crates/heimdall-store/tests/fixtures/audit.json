@@ -1,0 +1,308 @@
+{
+  "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
+  "lock_key": 1212501316,
+  "entries": [
+    {
+      "actor": "operator",
+      "action": "case.create",
+      "case_id": "01JA0000000000000000000001",
+      "details": {
+        "title": "A"
+      }
+    },
+    {
+      "actor": "system",
+      "action": "evidence.verify",
+      "details": {
+        "ok": true,
+        "n": 1.5
+      }
+    },
+    {
+      "actor": "operator",
+      "action": "auth.login",
+      "details": {
+        "password": "pw",
+        "user": "op"
+      }
+    },
+    {
+      "actor": "operator",
+      "action": "case.archive"
+    },
+    {
+      "actor": "system",
+      "action": "audit.verify",
+      "details": {}
+    },
+    {
+      "actor": "adapter:demo_echo",
+      "action": "run.finish",
+      "case_id": "01JA0000000000000000000001",
+      "subject_type": "adapter_run",
+      "subject_id": "01JA0000000000000000000002",
+      "details": {
+        "zeta": 1,
+        "alpha": {
+          "b": [
+            1,
+            2,
+            {
+              "y": null,
+              "x": false
+            }
+          ],
+          "a": "ß"
+        },
+        "Beta": "Zürich → 東京 😀"
+      }
+    },
+    {
+      "actor": "operator",
+      "action": "settings.secret.set",
+      "subject_type": "secret",
+      "subject_id": "anthropic_api_key",
+      "details": {
+        "name": "anthropic_api_key",
+        "api_key": "made-up",
+        "nested": {
+          "token": "t",
+          "hint": "…-up"
+        }
+      }
+    },
+    {
+      "actor": "system",
+      "action": "ai.spend",
+      "details": {
+        "usd": 0.1,
+        "ratio": 2.0,
+        "small": 1e-07,
+        "neg": -3.25,
+        "count": 0,
+        "big": 9007199254740993
+      }
+    },
+    {
+      "actor": "operator",
+      "action": "evidence.capture",
+      "case_id": "01JA0000000000000000000001",
+      "subject_type": "evidence",
+      "subject_id": "9f86d081884c7d659a2fbd8ecf14e3d7c7f0f9a6e2d5c3b1a0f9e8d7c6b5a493",
+      "details": {
+        "mime": "image/jpeg",
+        "size": 48213,
+        "quote": "he said \"hi\"\n\ttab \\ slash",
+        "list": []
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "ts": "2026-10-03T12:00:00+00:00",
+      "actor": "operator",
+      "action": "case.create",
+      "case_id": "01JA0000000000000000000001",
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"title\": \"A\"}",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "row_hash": "b0f9227a9d08572e6814bd46750c1b6176665ca0615146c33300b1d3d12c41bf",
+      "verifies": true
+    },
+    {
+      "id": 2,
+      "ts": "2026-10-03T12:00:00.000123+00:00",
+      "actor": "system",
+      "action": "evidence.verify",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"n\": 1.5, \"ok\": true}",
+      "prev_hash": "b0f9227a9d08572e6814bd46750c1b6176665ca0615146c33300b1d3d12c41bf",
+      "row_hash": "92f329ed243a260eca9d3acca4ddad65e5b383751e12e554917cf3cbe44f7e03",
+      "verifies": true
+    },
+    {
+      "id": 3,
+      "ts": "2026-10-03T12:00:01.000123+00:00",
+      "actor": "operator",
+      "action": "auth.login",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"user\": \"op\", \"password\": \"[redacted]\"}",
+      "prev_hash": "92f329ed243a260eca9d3acca4ddad65e5b383751e12e554917cf3cbe44f7e03",
+      "row_hash": "9c001d5cca58c95108a63841af6fbb4901fbaab42c74bf542d14201b99f985c5",
+      "verifies": true
+    },
+    {
+      "id": 4,
+      "ts": "2026-10-03T12:01:02.500123+00:00",
+      "actor": "operator",
+      "action": "case.archive",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{}",
+      "prev_hash": "9c001d5cca58c95108a63841af6fbb4901fbaab42c74bf542d14201b99f985c5",
+      "row_hash": "e1ff04ef722d3450e89f279b5923d4832fc60d9885252c5c2ca92d88eb98fba4",
+      "verifies": true
+    },
+    {
+      "id": 5,
+      "ts": "2026-10-03T12:01:02.500123+00:00",
+      "actor": "system",
+      "action": "audit.verify",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{}",
+      "prev_hash": "e1ff04ef722d3450e89f279b5923d4832fc60d9885252c5c2ca92d88eb98fba4",
+      "row_hash": "888d3800785ddef8b91d0b6f11d4e1439ba9cd7cdac3d7b241b324f6481a3648",
+      "verifies": true
+    },
+    {
+      "id": 6,
+      "ts": "2026-10-03T12:01:02.500246+00:00",
+      "actor": "adapter:demo_echo",
+      "action": "run.finish",
+      "case_id": "01JA0000000000000000000001",
+      "subject_type": "adapter_run",
+      "subject_id": "01JA0000000000000000000002",
+      "details": "{\"Beta\": \"Zürich → 東京 😀\", \"zeta\": 1, \"alpha\": {\"a\": \"ß\", \"b\": [1, 2, {\"x\": false, \"y\": null}]}}",
+      "prev_hash": "888d3800785ddef8b91d0b6f11d4e1439ba9cd7cdac3d7b241b324f6481a3648",
+      "row_hash": "5704873a81515cb54a684858d51275e841786526268a2bfb136d54116516c184",
+      "verifies": true
+    },
+    {
+      "id": 7,
+      "ts": "2026-10-03T12:01:03.500246+00:00",
+      "actor": "operator",
+      "action": "settings.secret.set",
+      "case_id": null,
+      "subject_type": "secret",
+      "subject_id": "anthropic_api_key",
+      "details": "{\"name\": \"anthropic_api_key\", \"nested\": {\"hint\": \"…-up\", \"token\": \"[redacted]\"}, \"api_key\": \"[redacted]\"}",
+      "prev_hash": "5704873a81515cb54a684858d51275e841786526268a2bfb136d54116516c184",
+      "row_hash": "8b6e72ffb75daa9a50c51eb6b7f796472ac0c6a9e1e5206a99829d03e83362b6",
+      "verifies": true
+    },
+    {
+      "id": 8,
+      "ts": "2026-10-03T12:02:05.000246+00:00",
+      "actor": "system",
+      "action": "ai.spend",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"big\": 9007199254740993, \"neg\": -3.25, \"usd\": 0.1, \"count\": 0, \"ratio\": 2.0, \"small\": 0.0000001}",
+      "prev_hash": "8b6e72ffb75daa9a50c51eb6b7f796472ac0c6a9e1e5206a99829d03e83362b6",
+      "row_hash": "9d4e0a262cc9981d922de6438d7f3294da678d2640e8b24d6c2fa07fb28bbd64",
+      "verifies": true
+    },
+    {
+      "id": 9,
+      "ts": "2026-10-03T12:02:05.000246+00:00",
+      "actor": "operator",
+      "action": "evidence.capture",
+      "case_id": "01JA0000000000000000000001",
+      "subject_type": "evidence",
+      "subject_id": "9f86d081884c7d659a2fbd8ecf14e3d7c7f0f9a6e2d5c3b1a0f9e8d7c6b5a493",
+      "details": "{\"list\": [], \"mime\": \"image/jpeg\", \"size\": 48213, \"quote\": \"he said \\\"hi\\\"\\n\\ttab \\\\ slash\"}",
+      "prev_hash": "9d4e0a262cc9981d922de6438d7f3294da678d2640e8b24d6c2fa07fb28bbd64",
+      "row_hash": "733ce8fdf5afeabe6d34ba7c36c77b47cba6bf3b968cde27637be9d9aaebda9f",
+      "verifies": true
+    },
+    {
+      "id": 10,
+      "ts": "2026-10-03T12:02:05.000369+00:00",
+      "actor": "system",
+      "action": "numbers.big",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"in\": [18446744073709551615, -9223372036854775808], \"huge\": 1180591620717411303425, \"over_u64\": 18446744073709551616, \"under_i64\": -9223372036854775809}",
+      "prev_hash": "733ce8fdf5afeabe6d34ba7c36c77b47cba6bf3b968cde27637be9d9aaebda9f",
+      "row_hash": "09c79d25919bb71ab86eb70814a8fd1bedd44a85f74fdbac0e7ebffd3d7bbdca",
+      "verifies": true
+    }
+  ],
+  "report": {
+    "ok": true,
+    "checked": 10,
+    "broken_at_id": null,
+    "reason": null
+  },
+  "quirk_entries": [
+    {
+      "actor": "system",
+      "action": "quirk.float",
+      "details": {
+        "n": 1e+16
+      }
+    },
+    {
+      "actor": "system",
+      "action": "quirk.float",
+      "details": {
+        "n": 1.5e+25,
+        "m": [
+          -2e+19
+        ]
+      }
+    },
+    {
+      "actor": "system",
+      "action": "quirk.after"
+    }
+  ],
+  "quirk_rows": [
+    {
+      "id": 11,
+      "ts": "2026-10-03T12:02:06.000369+00:00",
+      "actor": "system",
+      "action": "quirk.float",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"n\": 10000000000000000}",
+      "prev_hash": "09c79d25919bb71ab86eb70814a8fd1bedd44a85f74fdbac0e7ebffd3d7bbdca",
+      "row_hash": "ab74b4b266884f06e7fd6df62fffb54effb4ef1b335b99ead7615b616509ec76",
+      "verifies": false
+    },
+    {
+      "id": 12,
+      "ts": "2026-10-03T12:03:07.500369+00:00",
+      "actor": "system",
+      "action": "quirk.float",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{\"m\": [-20000000000000000000], \"n\": 15000000000000000000000000}",
+      "prev_hash": "ab74b4b266884f06e7fd6df62fffb54effb4ef1b335b99ead7615b616509ec76",
+      "row_hash": "48c58d577693e538ffd6ccf6e16f67e6bd400471d90a50d309e9cb1e906d9620",
+      "verifies": false
+    },
+    {
+      "id": 13,
+      "ts": "2026-10-03T12:03:07.500369+00:00",
+      "actor": "system",
+      "action": "quirk.after",
+      "case_id": null,
+      "subject_type": null,
+      "subject_id": null,
+      "details": "{}",
+      "prev_hash": "48c58d577693e538ffd6ccf6e16f67e6bd400471d90a50d309e9cb1e906d9620",
+      "row_hash": "e69725bb5c10d8f8b34638e54d3f0aa72b30f0c991a19dd509164a34ac19bfce",
+      "verifies": true
+    }
+  ],
+  "report_with_quirks": {
+    "ok": false,
+    "checked": 10,
+    "broken_at_id": 11,
+    "reason": "row content does not match row_hash"
+  }
+}

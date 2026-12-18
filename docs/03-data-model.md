@@ -68,6 +68,12 @@ If a needed concept is missing, add an `Hd*` schema to the YAML and to this tabl
 
 Tables are grouped by Postgres schema. Columns shown are essentials; migrations are authoritative once they exist.
 
+**Migrations.** The Python reference keeps the schema with Alembic (`backend/alembic/versions/`, revisions `0001` to `0012`; the head is `0011`, which follows `0012`). The migration numbers in the sections below are those revisions. The Rust backend keeps it with SQL files under `migrations/`, run by sqlx as the owner role ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)):
+- `migrations/0012_baseline.sql` is the whole schema as Alembic leaves it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
+- Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
+- sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the five schemas and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+
 ### `core`
 ```
 case(id ulid pk, title, description, tags text[], status, noisy_actions bool,

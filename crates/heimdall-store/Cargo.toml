@@ -1,0 +1,23 @@
+[package]
+name = "heimdall-store"
+description = "Layer 1: the Postgres pool, migrations and their runner, transactions, the audit log and its hash chain."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-core.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

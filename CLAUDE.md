@@ -6,7 +6,7 @@ Heimdall is a self-hosted OSINT platform for one operator, built by the owner pl
 
 ## Before you start a task
 1. Find the work package in `docs/09-roadmap.md` (next unblocked card in the start order: the Rust port cards R and A in section R, then MG and waves W1–W3 from the gate their row names) and its requirement IDs in `docs/01-requirements.md`.
-2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md`. Network, profiles or secrets: `docs/06-security-opsec.md`. Frontend: `docs/12-ui-design.md` + ADR-0011 (shadcn/ui, theme tokens). Any Rust crate: `docs/02-architecture.md` §5.1 (layers and workspace rules) + `docs/08-test-plan.md` §8, and the Python module your crate replaces.
+2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md` (Rust: also ADR-0045 and `migrations/0012_baseline.sql`). Network, profiles or secrets: `docs/06-security-opsec.md`. Frontend: `docs/12-ui-design.md` + ADR-0011 (shadcn/ui, theme tokens). Any Rust crate: `docs/02-architecture.md` §5.1 (layers and workspace rules) + `docs/08-test-plan.md` §8, and the Python module your crate replaces.
 3. Check `docs/adr/` before deviating from an existing pattern.
 
 ## Hard rules
@@ -29,7 +29,7 @@ Heimdall is a self-hosted OSINT platform for one operator, built by the owner pl
 - Commit or PR message references the WP and requirement IDs, e.g. `M1.5 revimg_yandex (MV-003)`.
 
 ## Commands
-- Rust (repository root): `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo xtask check-layers`, `cargo deny check`. Dependency versions live in the root `Cargo.toml` (`name.workspace = true` in a crate). On a `Cargo.lock` conflict take `main`'s and run `cargo check --workspace`.
+- Rust (repository root): `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo xtask check-layers`, `cargo deny check`. Dependency versions live in the root `Cargo.toml` (`name.workspace = true` in a crate). On a `Cargo.lock` conflict take `main`'s and run `cargo check --workspace`. Database code: SQL in `sqlx::query!`, schema changes as a new file in `migrations/` (never edit an applied one), tests on `heimdall_store::testing::TestDatabase` (needs the Postgres of `deploy/docker-compose.test.yml`); after changing a query or a migration run `cargo sqlx migrate run && cargo sqlx prepare --workspace` and commit `.sqlx/` (`docs/08-test-plan.md` §8 rule 5).
 - Python reference (frozen): `cd backend && uv run pytest` (integration tests need `docker compose -f deploy/docker-compose.test.yml up -d --wait`), `uv run ruff check .`, `uv run pyright`, `uv run lint-imports`
 - Frontend: `cd frontend && npm test`, `npm run lint`, `npm run gen:api`
 - Stack: `docker compose -f deploy/docker-compose.yml up -d`
