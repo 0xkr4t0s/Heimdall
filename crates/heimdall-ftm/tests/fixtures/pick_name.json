@@ -1,0 +1,174 @@
+[
+ [
+  [
+   "Jane Doe",
+   "JANE DOE",
+   "jane doe"
+  ],
+  "Jane Doe"
+ ],
+ [
+  [
+   "Vladimir Putin",
+   "Владимир Путин"
+  ],
+  "Vladimir Putin"
+ ],
+ [
+  [
+   "Vladimir Putin",
+   "Wladimir Putin",
+   "Владимир Путин"
+  ],
+  "Vladimir Putin"
+ ],
+ [
+  [
+   "Vladimir Putin",
+   "Vladimir Vladimirovich Putin",
+   "Владимир Владимирович Путин",
+   "PUTIN, Vladimir"
+  ],
+  "Vladimir Vladimirovich Putin"
+ ],
+ [
+  [
+   "Владимир Путин",
+   "ВЛАДИМИР ПУТИН",
+   "Путин Владимир"
+  ],
+  "Владимир Путин"
+ ],
+ [
+  [
+   "Mitch McConnell",
+   "Mičs Makonels",
+   "Митч Макконнелл",
+   "ミッチ・マコーネル"
+  ],
+  "Mitch McConnell"
+ ],
+ [
+  [
+   "习近平",
+   "Xi Jinping",
+   "XI Jinping",
+   "Си Цзиньпин"
+  ],
+  "Xi Jinping"
+ ],
+ [
+  [
+   "   ",
+   "x"
+  ],
+  "x"
+ ],
+ [
+  [
+   "a",
+   "A"
+  ],
+  "A"
+ ],
+ [
+  [
+   "Æsop Łukasz",
+   "Aesop Lukasz",
+   "AESOP LUKASZ",
+   "Эзоп Лукаш"
+  ],
+  "Æsop Łukasz"
+ ],
+ [
+  [
+   "ACME Ltd",
+   "Acme Limited",
+   "ACME LIMITED",
+   "acme ltd."
+  ],
+  "Acme Limited"
+ ],
+ [
+  [
+   "ГАЗПРОМ",
+   "Газпром",
+   "Gazprom",
+   "GAZPROM PJSC",
+   "Gazprom PJSC"
+  ],
+  "Gazprom PJSC"
+ ],
+ [
+  [
+   "example.com",
+   "example.org"
+  ],
+  "example.com"
+ ],
+ [
+  [
+   "MV A",
+   "MV B"
+  ],
+  "MV A"
+ ],
+ [
+  [
+   "Ωνάσης",
+   "Onassis",
+   "ONASSIS",
+   "Аристотель Онассис"
+  ],
+  "Onassis"
+ ],
+ [
+  [
+   "ნინო",
+   "Nino",
+   "NINO",
+   "Нино"
+  ],
+  "Nino"
+ ],
+ [
+  [
+   "",
+   "   "
+  ],
+  null
+ ],
+ [
+  [
+   "  x  ",
+   "X"
+  ],
+  "X"
+ ],
+ [
+  [
+   "Ali",
+   "ALI",
+   "ali",
+   "Alı"
+  ],
+  "Ali"
+ ],
+ [
+  [
+   "Αθήνα",
+   "Athens",
+   "ATHENS",
+   "Athína"
+  ],
+  "Athens"
+ ],
+ [
+  [
+   "김민석",
+   "Kim Min-seok",
+   "KIM Min-seok"
+  ],
+  "Kim Min-seok"
+ ]
+]
