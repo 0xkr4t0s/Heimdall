@@ -348,8 +348,9 @@ async def test_geo011_three_rounds_on_autopilot_with_tool_calls_as_jobs_with_evi
     assert results[0]["results"][0]["kind"] == "Crop" and results[0]["results_total"] == 1
     assert results[0]["job_id"] == tools[-1]["id"] and results[0]["run_id"]
 
-    # The trail in order: each round sees the results of the one before.
-    kinds = [st["kind"] for st in state["steps"]]
+    # The trail in order: each round sees the results of the one before. The solver adds its own
+    # step whenever a round's findings change the ranking (GEO-012); those aren't the runtime's.
+    kinds = [st["kind"] for st in state["steps"] if st["kind"] != "solver"]
     assert kinds == [
         "operator",  # open
         "operator",  # agent.start
