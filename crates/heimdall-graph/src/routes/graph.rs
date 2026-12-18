@@ -5,7 +5,6 @@ use std::collections::BTreeMap;
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::response::Response;
 use heimdall_ftm::Props;
 use heimdall_http::{IntRule, PathParams, Problem, QueryParams, StrRule, Validator};
 use heimdall_store::Database;
@@ -16,7 +15,7 @@ use time::OffsetDateTime;
 
 use super::input::{Body, EntityIn, EntityPatch, datetime};
 use super::output::{self, Pairs};
-use super::{begin, commit, path_param, require_case};
+use super::{Answer, begin, commit, path_param, require_case};
 use crate::models::{Edge, Entity, Statement};
 use crate::queries::{self, GraphFilter, MAX_DEPTH, MAX_NODES};
 use crate::service::{self, Source, WriteOptions};
@@ -115,11 +114,7 @@ struct EntityDetail<'a> {
 }
 
 /// The entity with its live statements (`entity_detail`), as a response.
-pub(super) async fn entity_detail(
-    conn: &mut PgConnection,
-    entity: &Entity,
-    status: StatusCode,
-) -> Result<Response, Problem> {
+pub(super) async fn entity_detail(conn: &mut PgConnection, entity: &Entity, status: StatusCode) -> Answer {
     let statements = queries::statements_of(conn, &entity.id, false).await?;
     let mut properties: Vec<(String, Vec<&str>)> = Vec::new();
     for st in &statements {
@@ -160,7 +155,7 @@ pub(super) async fn list_entities(
     State(db): State<Database>,
     path: PathParams,
     query: QueryParams,
-) -> Result<Response, Problem> {
+) -> Answer {
     let case_id = path_param(&path, "case_id");
     let mut v = Validator::new();
     let schema = v.opt_strings(query.params("schema"));
@@ -188,16 +183,12 @@ pub(super) async fn list_entities(
 /// strong identifier that already exists in the case gets the statements added rather than a
 /// duplicate, and entity resolution runs (GRAPH-003): the answer is the entity carrying the
 /// statements, which may be an older one.
-pub(super) async fn create_entity(
-    State(db): State<Database>,
-    path: PathParams,
-    body: Body,
-) -> Result<Response, Problem> {
+pub(super) async fn create_entity(State(db): State<Database>, path: PathParams, body: Body) -> Answer {
     let case_id = path_param(&path, "case_id");
     let mut v = Validator::new();
     let input = EntityIn::read(&mut v, &body);
     v.finish()?;
-    let Some(input) = input else { return Err(Problem::invalid(Vec::new())) };
+    let Some(input) = input else { return Err(Problem::invalid(Vec::new()).into()) };
     let mut tx = begin(&db).await?;
     require_case(&mut tx, &case_id).await?;
     let written = service::write_entity(
@@ -214,7 +205,7 @@ pub(super) async fn create_entity(
     Ok(response)
 }
 
-async fn show_entity(db: &Database, entity_id: &str) -> Result<Response, Problem> {
+async fn show_entity(db: &Database, entity_id: &str) -> Answer {
     let mut tx = begin(db).await?;
     let entity = queries::get_entity(&mut tx, entity_id).await?;
     let response = entity_detail(&mut tx, &entity, StatusCode::OK).await?;
@@ -223,20 +214,20 @@ async fn show_entity(db: &Database, entity_id: &str) -> Result<Response, Problem
 }
 
 /// `GET /entities/{entity_id}`.
-pub(super) async fn get_entity(State(db): State<Database>, path: PathParams) -> Result<Response, Problem> {
+pub(super) async fn get_entity(State(db): State<Database>, path: PathParams) -> Answer {
     show_entity(&db, &path_param(&path, "entity_id")).await
 }
 
 /// `GET /entities/merge`: the entity route with `merge` as the id.
-pub(super) async fn get_entity_named_merge(State(db): State<Database>) -> Result<Response, Problem> {
+pub(super) async fn get_entity_named_merge(State(db): State<Database>) -> Answer {
     show_entity(&db, "merge").await
 }
 
-async fn patch_entity(db: &Database, entity_id: &str, body: &Body) -> Result<Response, Problem> {
+async fn patch_entity(db: &Database, entity_id: &str, body: &Body) -> Answer {
     let mut v = Validator::new();
     let input = EntityPatch::read(&mut v, body);
     v.finish()?;
-    let Some(input) = input else { return Err(Problem::invalid(Vec::new())) };
+    let Some(input) = input else { return Err(Problem::invalid(Vec::new()).into()) };
     let mut tx = begin(db).await?;
     let entity = queries::get_entity(&mut tx, entity_id).await?;
     if input.add.iter().any(|(_, values)| !values.is_empty()) {
@@ -264,19 +255,12 @@ async fn patch_entity(db: &Database, entity_id: &str, body: &Body) -> Result<Res
 /// `PATCH /entities/{entity_id}`: add operator statements and retract statements (any origin,
 /// including statements of entities merged into this one). Retracted statements stay on record
 /// with their provenance. On a merged entity, added statements go to the entity it was merged into.
-pub(super) async fn update_entity(
-    State(db): State<Database>,
-    path: PathParams,
-    body: Body,
-) -> Result<Response, Problem> {
+pub(super) async fn update_entity(State(db): State<Database>, path: PathParams, body: Body) -> Answer {
     patch_entity(&db, &path_param(&path, "entity_id"), &body).await
 }
 
 /// `PATCH /entities/merge`: the entity route with `merge` as the id.
-pub(super) async fn update_entity_named_merge(
-    State(db): State<Database>,
-    body: Body,
-) -> Result<Response, Problem> {
+pub(super) async fn update_entity_named_merge(State(db): State<Database>, body: Body) -> Answer {
     patch_entity(&db, "merge", &body).await
 }
 
@@ -321,11 +305,7 @@ struct GraphOut<'a> {
 /// first, and the edges between them), or without `root` the case's entities, newest change
 /// first, at depth 0. `source` and `since` keep the entities, and the edges, that have a statement
 /// from those sources seen since then; the root always stays.
-pub(super) async fn get_graph(
-    State(db): State<Database>,
-    path: PathParams,
-    query: QueryParams,
-) -> Result<Response, Problem> {
+pub(super) async fn get_graph(State(db): State<Database>, path: PathParams, query: QueryParams) -> Answer {
     let case_id = path_param(&path, "case_id");
     let mut v = Validator::new();
     let root = v.opt_string(query.param("root"), StrRule::any().max_length(80));
@@ -395,10 +375,7 @@ struct GraphFacets<'a> {
 }
 
 /// `GET /cases/{case_id}/graph/facets`: what the graph view's filters can pick from (GRAPH-005).
-pub(super) async fn get_graph_facets(
-    State(db): State<Database>,
-    path: PathParams,
-) -> Result<Response, Problem> {
+pub(super) async fn get_graph_facets(State(db): State<Database>, path: PathParams) -> Answer {
     let case_id = path_param(&path, "case_id");
     let mut tx = begin(&db).await?;
     require_case(&mut tx, &case_id).await?;

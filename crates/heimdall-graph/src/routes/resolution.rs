@@ -5,7 +5,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::response::Response;
 use heimdall_http::{IntRule, PathParams, Problem, QueryParams, Validator, problem};
 use heimdall_store::Database;
 use serde::Serialize;
@@ -15,9 +14,8 @@ use time::OffsetDateTime;
 use super::graph::{EntityOut, OPERATOR, entity_detail};
 use super::input::{Body, MergeIn, SplitIn};
 use super::output;
-use super::{begin, commit, path_param, require_case};
+use super::{Answer, Fail, begin, commit, path_param, require_case};
 use crate::crosscase::{self, CrossCaseMatch, MAX_MATCHES};
-use crate::error::GraphError;
 use crate::models::{Entity, MergeLog};
 use crate::{queries, resolution};
 
@@ -60,7 +58,7 @@ pub(super) async fn list_merge_suggestions(
     State(db): State<Database>,
     path: PathParams,
     query: QueryParams,
-) -> Result<Response, Problem> {
+) -> Answer {
     let case_id = path_param(&path, "case_id");
     let mut v = Validator::new();
     let limit = v.int(query.param("limit"), IntRule::with_default(200).ge(1).le(1000));
@@ -85,7 +83,7 @@ pub(super) async fn list_merge_suggestions(
     Ok(output::json(StatusCode::OK, &Items { items }))
 }
 
-async fn decide(db: &Database, path: &PathParams, accept: bool) -> Result<Response, Problem> {
+async fn decide(db: &Database, path: &PathParams, accept: bool) -> Answer {
     let case_id = path_param(path, "case_id");
     let suggestion_id = path_param(path, "suggestion_id");
     let mut tx = begin(db).await?;
@@ -96,29 +94,23 @@ async fn decide(db: &Database, path: &PathParams, accept: bool) -> Result<Respon
 
 /// `POST /cases/{case_id}/merge-suggestions/{suggestion_id}/accept`: merge the two entities; the
 /// older one is kept.
-pub(super) async fn accept_merge_suggestion(
-    State(db): State<Database>,
-    path: PathParams,
-) -> Result<Response, Problem> {
+pub(super) async fn accept_merge_suggestion(State(db): State<Database>, path: PathParams) -> Answer {
     decide(&db, &path, true).await
 }
 
 /// `POST /cases/{case_id}/merge-suggestions/{suggestion_id}/reject`: keep the two apart; neither
 /// suggestions nor auto-merge pair them again.
-pub(super) async fn reject_merge_suggestion(
-    State(db): State<Database>,
-    path: PathParams,
-) -> Result<Response, Problem> {
+pub(super) async fn reject_merge_suggestion(State(db): State<Database>, path: PathParams) -> Answer {
     decide(&db, &path, false).await
 }
 
 /// `POST /entities/merge`: merge entities into `keep` (GRAPH-004). All statements stay; each merge
 /// is logged and can be undone. The schemata must be compatible.
-pub(super) async fn merge_entities(State(db): State<Database>, body: Body) -> Result<Response, Problem> {
+pub(super) async fn merge_entities(State(db): State<Database>, body: Body) -> Answer {
     let mut v = Validator::new();
     let input = MergeIn::read(&mut v, &body);
     v.finish()?;
-    let Some(input) = input else { return Err(Problem::invalid(Vec::new())) };
+    let Some(input) = input else { return Err(Problem::invalid(Vec::new()).into()) };
     let mut tx = begin(&db).await?;
     let mut kept = queries::get_entity(&mut tx, &input.keep).await?;
     let mut seen = BTreeSet::new();
@@ -136,16 +128,12 @@ pub(super) async fn merge_entities(State(db): State<Database>, body: Body) -> Re
 
 /// `POST /entities/{entity_id}/split`: move the chosen statements to a new entity. The originals are
 /// retracted and stay on record.
-pub(super) async fn split_entity(
-    State(db): State<Database>,
-    path: PathParams,
-    body: Body,
-) -> Result<Response, Problem> {
+pub(super) async fn split_entity(State(db): State<Database>, path: PathParams, body: Body) -> Answer {
     let entity_id = path_param(&path, "entity_id");
     let mut v = Validator::new();
     let input = SplitIn::read(&mut v, &body);
     v.finish()?;
-    let Some(input) = input else { return Err(Problem::invalid(Vec::new())) };
+    let Some(input) = input else { return Err(Problem::invalid(Vec::new()).into()) };
     let mut tx = begin(&db).await?;
     queries::get_entity(&mut tx, &entity_id).await?;
     let new = resolution::split(&mut tx, &entity_id, &input.statement_ids, OPERATOR).await?;
@@ -184,7 +172,7 @@ impl<'a> MergeOut<'a> {
 
 /// `GET /entities/{entity_id}/merges`: the merge log of the entity and everything merged into it,
 /// newest first, undone ones included.
-pub(super) async fn list_merges(State(db): State<Database>, path: PathParams) -> Result<Response, Problem> {
+pub(super) async fn list_merges(State(db): State<Database>, path: PathParams) -> Answer {
     let entity_id = path_param(&path, "entity_id");
     let mut tx = begin(&db).await?;
     queries::get_entity(&mut tx, &entity_id).await?;
@@ -196,7 +184,7 @@ pub(super) async fn list_merges(State(db): State<Database>, path: PathParams) ->
 
 /// `POST /merges/{merge_id}/undo`: the merged entity stands on its own again, exactly as before, and
 /// the two are kept apart from then on.
-pub(super) async fn undo_merge(State(db): State<Database>, path: PathParams) -> Result<Response, Problem> {
+pub(super) async fn undo_merge(State(db): State<Database>, path: PathParams) -> Answer {
     let merge_id = path_param(&path, "merge_id");
     let mut tx = begin(&db).await?;
     let log = resolution::undo_merge(&mut tx, &merge_id, OPERATOR).await?;
@@ -229,13 +217,13 @@ struct Truncatable<T> {
 async fn titles(
     conn: &mut PgConnection,
     matches: &[CrossCaseMatch],
-) -> Result<BTreeMap<String, String>, Problem> {
+) -> Result<BTreeMap<String, String>, Fail> {
     let ids: Vec<String> =
         matches.iter().map(|m| m.other.case_id.clone()).collect::<BTreeSet<_>>().into_iter().collect();
     let rows = sqlx::query!(r#"SELECT id, title FROM core."case" WHERE id = ANY($1)"#, &ids)
         .fetch_all(&mut *conn)
         .await
-        .map_err(|e| Problem::from(GraphError::from(e)))?;
+        .map_err(Fail::from)?;
     Ok(rows.into_iter().map(|r| (r.id, r.title)).collect())
 }
 
@@ -250,10 +238,7 @@ fn link<'a>(m: &'a CrossCaseMatch, titles: &'a BTreeMap<String, String>) -> Cros
 
 /// `GET /cases/{case_id}/cross-case-matches`: entities of the case that are also in other cases
 /// (GRAPH-006), by caption, each with the matching entities and their cases.
-pub(super) async fn list_cross_case_matches(
-    State(db): State<Database>,
-    path: PathParams,
-) -> Result<Response, Problem> {
+pub(super) async fn list_cross_case_matches(State(db): State<Database>, path: PathParams) -> Answer {
     let case_id = path_param(&path, "case_id");
     let mut tx = begin(&db).await?;
     require_case(&mut tx, &case_id).await?;
@@ -276,10 +261,7 @@ pub(super) async fn list_cross_case_matches(
 
 /// `GET /entities/{entity_id}/cross-case-matches`: entities of other cases that are the same thing
 /// as this one (or the entity it was merged into), with their cases (GRAPH-006).
-pub(super) async fn list_entity_cross_case_matches(
-    State(db): State<Database>,
-    path: PathParams,
-) -> Result<Response, Problem> {
+pub(super) async fn list_entity_cross_case_matches(State(db): State<Database>, path: PathParams) -> Answer {
     let entity_id = path_param(&path, "entity_id");
     let mut tx = begin(&db).await?;
     let entity = queries::get_entity(&mut tx, &entity_id).await?;

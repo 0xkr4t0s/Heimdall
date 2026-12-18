@@ -4,7 +4,8 @@
 //! [`router`] is mounted by `heimdall-api` under `/api`, behind its operator sign-in layer (the
 //! Python routers' `RequireOperator`), security headers and fallbacks; it needs only the database
 //! from the state. Each request runs in one transaction, committed when the handler succeeds and
-//! rolled back on any error (`api/deps.py`). Errors are problem details with the Python texts.
+//! rolled back on any error (`api/deps.py`). Errors are problem details with the Python texts; an
+//! unexpected failure is Starlette's plain-text 500.
 //!
 //! Left to later cards: `GET /entities/{entity_id}/pivots` needs the adapter registry and the job
 //! rules (`heimdall-jobs`, card R18), so it is added with them.
@@ -17,6 +18,8 @@ mod resolution;
 
 use axum::Router;
 use axum::extract::FromRef;
+use axum::http::{StatusCode, header};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use heimdall_http::Problem;
 use heimdall_store::Database;
@@ -62,25 +65,73 @@ where
         .route("/ai/proposals/{proposal_id}/reject", post(proposals::reject_proposal))
 }
 
+/// Why a route failed: a problem with the Python text, or an unexpected failure, which the Python
+/// app answers with Starlette's plain-text 500 (its exception middleware) after logging it.
+#[derive(Debug)]
+pub(crate) enum Fail {
+    Problem(Problem),
+    Internal,
+}
+
+impl From<Problem> for Fail {
+    fn from(p: Problem) -> Self {
+        Self::Problem(p)
+    }
+}
+
+impl From<GraphError> for Fail {
+    fn from(err: GraphError) -> Self {
+        match err {
+            GraphError::Refused { status, detail } => Self::Problem(Problem::new(status, detail)),
+            other => {
+                tracing::error!(error = %other, "graph route failed");
+                Self::Internal
+            }
+        }
+    }
+}
+
+impl From<sqlx::Error> for Fail {
+    fn from(err: sqlx::Error) -> Self {
+        GraphError::from(err).into()
+    }
+}
+
+impl IntoResponse for Fail {
+    fn into_response(self) -> Response {
+        match self {
+            Self::Problem(p) => p.into_response(),
+            Self::Internal => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+                "Internal Server Error",
+            )
+                .into_response(),
+        }
+    }
+}
+
+/// What a route handler returns.
+type Answer = Result<Response, Fail>;
+
 /// The request's transaction.
-async fn begin(db: &Database) -> Result<Transaction<'static, Postgres>, Problem> {
-    db.begin().await.map_err(|e| Problem::from(GraphError::from(e)))
+async fn begin(db: &Database) -> Result<Transaction<'static, Postgres>, Fail> {
+    Ok(db.begin().await?)
 }
 
 /// Keep the request's work.
-async fn commit(tx: Transaction<'static, Postgres>) -> Result<(), Problem> {
-    tx.commit().await.map_err(|e| Problem::from(GraphError::from(e)))
+async fn commit(tx: Transaction<'static, Postgres>) -> Result<(), Fail> {
+    Ok(tx.commit().await?)
 }
 
 /// 404 `case not found` unless the case exists.
-async fn require_case(conn: &mut PgConnection, case_id: &str) -> Result<(), Problem> {
+async fn require_case(conn: &mut PgConnection, case_id: &str) -> Result<(), Fail> {
     let found = sqlx::query_scalar!(r#"SELECT 1 AS "one!" FROM core."case" WHERE id = $1"#, case_id)
         .fetch_optional(&mut *conn)
-        .await
-        .map_err(|e| Problem::from(GraphError::from(e)))?;
+        .await?;
     match found {
         Some(_) => Ok(()),
-        None => Err(Problem::new(404, "case not found")),
+        None => Err(Problem::new(404, "case not found").into()),
     }
 }
 

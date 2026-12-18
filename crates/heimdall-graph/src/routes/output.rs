@@ -140,7 +140,7 @@ pub fn json<T: Serialize + ?Sized>(status: StatusCode, value: &T) -> Response {
         Ok(body) => (status, [(header::CONTENT_TYPE, "application/json")], body).into_response(),
         Err(err) => {
             tracing::error!(error = %err, "response could not be written");
-            heimdall_http::Problem::new(500, "Internal Server Error").into_response()
+            super::Fail::Internal.into_response()
         }
     }
 }

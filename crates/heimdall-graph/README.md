@@ -47,8 +47,9 @@ Everything else answers as Python answers.
 - **Integers beyond 64 bits in a request body** (a statement id, an `edits` key). pydantic reads them; here they are refused with `Input should be a valid integer` (or `…unable to parse string as an integer` for text). No statement has such an id, and Python then fails in its own way.
 - **Case folding for the cross-case caption order** is computed from the Rust standard library's case mapping plus the three groups where that differs from Python 3.12's `str.casefold` (Cherokee, `ı`, `ẞ`); characters whose case Unicode changed after 15.0 can sort differently.
 - **`repr` in error messages** decides which characters are printable from the `unicode-properties` tables, which may follow a newer Unicode version than Python 3.12's.
-- **An unexpected failure** (a database error) is answered as a problem with status 500 and detail `Internal Server Error`; Starlette answers plain text. `heimdall-api` decides the final form.
 - **jsonb read back**: `ai_meta` is read through `serde_json`, so an integer beyond 64 bits in it would come back as a float (the store's finding, `heimdall-store`). Keys are written in Postgres's jsonb order, as Python returns them.
+
+An unexpected failure (a database error) is logged and answered with Starlette's plain-text `500 Internal Server Error`, as the Python app answers it.
 
 ## Python behaviour ported as it is
 

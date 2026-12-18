@@ -4,7 +4,6 @@ use std::collections::BTreeSet;
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::response::Response;
 use heimdall_http::{IntRule, PathParams, Problem, QueryParams, Validator};
 use heimdall_store::Database;
 use serde::Serialize;
@@ -14,7 +13,7 @@ use time::OffsetDateTime;
 use super::graph::{OPERATOR, entity_detail};
 use super::input::{AcceptIn, Body};
 use super::output::{self, Pairs};
-use super::{begin, commit, path_param, require_case};
+use super::{Answer, Fail, begin, commit, path_param, require_case};
 use crate::models::Statement;
 use crate::proposals::{self, MAX_PROPOSALS};
 
@@ -68,14 +67,14 @@ struct ProposalPage<'a> {
 }
 
 /// A `str | None` field filled from the first statement's `ai_meta`. A value that isn't text fails
-/// the response model, which the Python app answers with a 500.
-fn meta_text<'a>(meta: Option<&'a Value>, key: &str) -> Result<Option<&'a str>, Problem> {
+/// the response model, which the Python app answers with its plain 500.
+fn meta_text<'a>(meta: Option<&'a Value>, key: &str) -> Result<Option<&'a str>, Fail> {
     match meta.and_then(|m| m.get(key)) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) => Ok(Some(s)),
         Some(_) => {
             tracing::error!(key, "AI proposal metadata is not text");
-            Err(Problem::new(500, "Internal Server Error"))
+            Err(Fail::Internal)
         }
     }
 }
@@ -86,7 +85,7 @@ pub(super) async fn list_proposals(
     State(db): State<Database>,
     path: PathParams,
     query: QueryParams,
-) -> Result<Response, Problem> {
+) -> Answer {
     let case_id = path_param(&path, "case_id");
     let max = i64::try_from(MAX_PROPOSALS).unwrap_or(i64::MAX);
     let mut v = Validator::new();
@@ -122,16 +121,12 @@ pub(super) async fn list_proposals(
 /// `POST /ai/proposals/{proposal_id}/accept`: accept a proposal, or the chosen statements of it with
 /// edits; the rest is rejected. An edited value becomes the operator's statement, citing the same
 /// evidence.
-pub(super) async fn accept_proposal(
-    State(db): State<Database>,
-    path: PathParams,
-    body: Body,
-) -> Result<Response, Problem> {
+pub(super) async fn accept_proposal(State(db): State<Database>, path: PathParams, body: Body) -> Answer {
     let proposal_id = path_param(&path, "proposal_id");
     let mut v = Validator::new();
     let input = AcceptIn::read(&mut v, &body);
     v.finish()?;
-    let Some(input) = input else { return Err(Problem::invalid(Vec::new())) };
+    let Some(input) = input else { return Err(Problem::invalid(Vec::new()).into()) };
     let mut tx = begin(&db).await?;
     let entity =
         proposals::accept(&mut tx, &proposal_id, input.statement_ids.as_deref(), &input.edits, OPERATOR)
@@ -148,10 +143,7 @@ struct RejectOut {
 
 /// `POST /ai/proposals/{proposal_id}/reject`: turn a proposal down. Its statements stay on record as
 /// rejected.
-pub(super) async fn reject_proposal(
-    State(db): State<Database>,
-    path: PathParams,
-) -> Result<Response, Problem> {
+pub(super) async fn reject_proposal(State(db): State<Database>, path: PathParams) -> Answer {
     let proposal_id = path_param(&path, "proposal_id");
     let mut tx = begin(&db).await?;
     let rejected = proposals::reject(&mut tx, &proposal_id, OPERATOR).await?;
