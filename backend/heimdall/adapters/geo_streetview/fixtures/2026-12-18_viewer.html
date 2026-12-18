@@ -1,8 +1,12 @@
 <!doctype html>
-<!-- A hand-written stand-in for a web street-view viewer (not a recording). It behaves the way the
-     adapter relies on: the page opens on a "?api=1" address, then rewrites the address bar to the
-     settled form (panorama id, the panorama's own position, the camera), draws the picture on a
-     canvas a little later, and lays interface over it. window.VIEW is filled in by the test. -->
+<!-- A hand-written stand-in for Google Maps Street View (not a recording: the live page is an
+     application that can't be replayed offline). It is modelled on the live page as seen on
+     2026-12-18: the page opens on a "?api=1" address, then rewrites the address bar to the settled
+     form (panorama id, the panorama's own position, the camera), or to street view without an id
+     where there is no panorama; the picture is a full-size canvas inside role=application, drawn a
+     little later; the interface is laid over it and found by role (search box, title card as
+     role=navigation, mini map, footer as role=contentinfo, an unlabelled watermark).
+     window.VIEW is filled in by the test. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -11,26 +15,34 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #222; font: 14px sans-serif; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .ui { position: absolute; background: #ff00ff; color: #fff; padding: 8px; z-index: 2; }
-  #omnibox-container { top: 10px; left: 10px; width: 300px; height: 40px; }
-  #titlecard { bottom: 10px; right: 10px; }
-  #minimap { bottom: 10px; left: 10px; width: 120px; height: 120px; }
+  [role=search] { top: 10px; left: 10px; width: 300px; height: 40px; }
+  [role=navigation] { top: 70px; left: 10px; }
+  [role=contentinfo] { bottom: 0; right: 0; }
+  .minimap { bottom: 10px; left: 10px; width: 120px; height: 120px; }
+  .watermark { bottom: 20px; left: 45%; }
+  .minimap canvas { position: static; width: 60px; height: 60px; }
 </style>
 </head>
 <body>
-<div id="scene"></div>
-<div id="omnibox-container" class="ui"><input aria-label="Search" value=""></div>
-<div id="minimap" class="ui">map</div>
+<div aria-label="Google Maps">
+  <div id="scene" role="application" aria-label="Street View"></div>
+  <div role="search" class="ui"><input role="combobox" value=""></div>
+  <div class="ui minimap" role="button" aria-label="Interactive map"><canvas width="60" height="60"></canvas></div>
+  <div class="ui watermark">Maps</div>
+</div>
 <script>
   const view = window.VIEW = /*VIEW*/null;
   const at = (v) => v.toFixed(7);
   setTimeout(() => {
     if (!view.pano) {
-      history.replaceState(null, "", `/maps/@${at(view.lat)},${at(view.lon)},17z?entry=ttu`);
+      history.replaceState(null, "",
+        `/maps/@${view.lat},${view.lon},0a,${view.fov}y,${view.heading}h,${90 + view.pitch}t` +
+        `/data=!3m3!1e1!3m1!6shttps:%2F%2Fexample.invalid%2Fthumbnail%3Fpanoid%26yaw%3D${view.heading}?hl=en&entry=ttu`);
       return;
     }
     const p = view.pano;
     history.replaceState(null, "",
-      `/maps/@${at(p.lat)},${at(p.lon)},3a,${view.fov}y,${view.heading}h,${90 + view.pitch}t` +
+      `/maps/@${at(p.lat)},${at(p.lon)},33a,${view.fov}y,${view.heading}h,${90 + view.pitch}t` +
       `/data=!3m6!1e1!3m4!1s${p.id}!2e0!7i16384!8i8192?entry=ttu`);
     setTimeout(() => {
       const canvas = document.createElement("canvas");
@@ -42,9 +54,12 @@
       g.fillStyle = "#fff";
       g.fillRect((view.heading / 360) * 600, 180, 40, 40);
       const card = document.createElement("div");
-      card.id = "titlecard"; card.className = "ui";
-      card.textContent = p.date ? `Fixture Road · Image capture: ${p.date} · © 2026` : "Fixture Road";
-      document.body.append(card);
+      card.setAttribute("role", "navigation"); card.className = "ui";
+      card.innerHTML = `<span>Fixture Road</span><span>Fixture Street View</span><div>${p.date}</div>`;
+      const foot = document.createElement("div");
+      foot.setAttribute("role", "contentinfo"); foot.className = "ui";
+      foot.innerHTML = `<span>Image capture: ${p.date}</span><span>© 2026</span><button>Terms</button>`;
+      document.body.firstElementChild.append(card, foot);
     }, 150);
   }, 200);
 </script>

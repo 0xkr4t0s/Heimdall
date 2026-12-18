@@ -41,18 +41,30 @@ START = (48.8580, 2.2940)
 
 # ---- parse.py ----
 
+# Addresses the live viewer settled on, 2026-12-18 (a boat panorama on the Seine; mid-Atlantic).
 PANO_URL = (
-    "https://www.google.com/maps/@48.8583701,2.2944813,3a,75y,90.5h,95t/data=!3m7!1e1!3m5"
-    "!1sAbCdEfGhIjKlMnOpQrStUv!2e0!6shttps:%2F%2Fstreetviewpixels-pa.googleapis.com%2Fv1%2Fthumbnail!7i16384!8i8192"
-    "?entry=ttu"
+    "https://www.google.com/maps/@48.8583946,2.3400275,33a,53.1y,200h,100t/data=!3m7!1e1!3m5"
+    "!1s9lllHbMj-DP8Np1lJIEKiA!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail"
+    "%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-10%26panoid%3D9lllHbMj-DP8Np1lJIEKiA"
+    "%26yaw%3D200!7i13312!8i6656?hl=en&entry=ttu"
+)
+SPHERE_URL = (
+    "https://www.google.com/maps/@48.85755,2.29535,0a,90y,315h,90t/data=!3m7!1e1!3m5"
+    "!1sCIHM0ogKEICAgIC419qrhgE!2e10!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2Fx"
+)
+NO_PANO_URL = (
+    "https://www.google.com/maps/@47.5,-35,0a,90y,90h,90t/data=!3m3!1e1!3m1!6shttps:%2F%2F"
+    "streetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fpitch%3D0%26panoid%26yaw%3D90?hl=en&entry=ttu"
 )
 
 
 def test_geo022_reads_panorama_id_position_and_camera_from_the_address() -> None:
     state = google_state(PANO_URL)
-    assert state.kind == "pano" and state.pano_id == "AbCdEfGhIjKlMnOpQrStUv"
-    assert (state.lat, state.lon) == (48.8583701, 2.2944813)
-    assert (state.heading, state.pitch, state.fov) == (90.5, 5.0, 75.0)
+    assert state.kind == "pano" and state.pano_id == "9lllHbMj-DP8Np1lJIEKiA" and not state.contributed
+    assert (state.lat, state.lon) == (48.8583946, 2.3400275)
+    assert (state.heading, state.pitch, state.fov) == (200, 10, 53.1)
+    sphere = google_state(SPHERE_URL)  # a visitor's photo sphere
+    assert sphere.kind == "pano" and sphere.pano_id == "CIHM0ogKEICAgIC419qrhgE" and sphere.contributed
     # A place page in front of the camera part, and a level, north-facing view without h and t.
     place = google_state(
         "https://www.google.com/maps/place/X/@-33.1,151.2,3a,90y/data=!3m4!1e1!3m2!1sabcdefgh_-12!2e0"
@@ -61,13 +73,13 @@ def test_geo022_reads_panorama_id_position_and_camera_from_the_address() -> None
 
 
 def test_the_plain_map_and_unsettled_addresses_are_not_panoramas() -> None:
-    assert google_state("https://www.google.com/maps/@48.85,2.29,17z?entry=ttu").kind == "map"
-    assert google_state("https://www.google.com/maps/@48.85,2.29,1500m/data=!3m1!1e3").kind == "map"
+    assert google_state(NO_PANO_URL).kind == "none"  # street view without a panorama id
+    assert google_state("https://www.google.com/maps/@48.85,2.29,17z?entry=ttu").kind == "none"
+    assert google_state("https://www.google.com/maps/@48.85,2.29,1500m/data=!3m1!1e3").kind == "none"
     assert (
         google_state("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.85,2.29").kind
         == "other"
     )
-    assert google_state("https://www.google.com/maps/@48.85,2.29,3a,75y,90h,90t").kind == "other"  # no id yet
     assert google_state("https://consent.google.com/m?continue=x").kind == "other"
 
 
@@ -92,7 +104,8 @@ def test_addresses_are_built_from_numbers() -> None:
 
 
 def test_capture_dates() -> None:
-    assert capture_date("Fixture Road · Image capture: May 2019 · © 2026 Google") == "2019-05"
+    assert capture_date("Image capture: Jul 2014 © 2026 Google Global Terms") == "2014-07"  # the live footer
+    assert capture_date("Seine\nGoogle Street View\nJul 2014") == "2014-07"  # the live title card
     assert capture_date("Street View - Sept. 2022") == "2022-09"
     assert capture_date("Paris\nNov 2023\nSee more dates") == "2023-11"
     assert capture_date("Paris\nNov 2023", labelled_only=True) is None
@@ -211,6 +224,7 @@ async def test_geo022_a_view_is_one_evidence_item_with_what_was_asked_and_what_w
     assert summary.results == 1 and summary.evidence == 1 and ctx.tokens == 1
     assert view.found and view.pano_id == "FixturePano00000000000" and view.capture_date == "2019-05"
     assert view.requested.lat == lat and view.requested.heading == 120 and view.zoom == 2
+    assert not view.contributed
     assert view.actual is not None and view.actual.lat == pytest.approx(START[0], abs=1e-6)
     assert (view.actual.heading, view.actual.pitch) == (120, -5)
     assert view.offset_m == pytest.approx(8, abs=0.2) and view.fov == pytest.approx(53.1)
@@ -363,14 +377,14 @@ async def test_geo022_every_request_carries_numbers_only() -> None:
 
 
 @pytest.mark.live
-async def test_canary_a_view_and_a_short_walk_in_central_paris(tmp_path: Path) -> None:
-    """Avenue Gustave Eiffel: a panorama within 50 m with an id and a capture date, and a one-step
+async def test_canary_a_view_and_a_short_walk_on_a_paris_side_street(tmp_path: Path) -> None:
+    """Rue de l'Amiral Roussin: a panorama within 50 m with an id and a capture date, and a one-step
     walk that reaches a second panorama. The screenshots (or one of where the run stopped) are kept
     in tmp_path for the broken-adapter runbook (10 §5): check there that the interface is hidden."""
     async with live_browser(tmp_path / "profile") as browser:
         ctx = FakeContext(ADAPTER, browser=browser)
         try:
-            await ADAPTER.run(ctx, StreetViewInput(lat=48.85755, lon=2.29535, heading=315, steps=1))
+            await ADAPTER.run(ctx, StreetViewInput(lat=48.84236, lon=2.30060, heading=315, steps=1))
         except Exception:
             await browser.page.screenshot(path=str(tmp_path / "stopped.png"), full_page=True)
             raise

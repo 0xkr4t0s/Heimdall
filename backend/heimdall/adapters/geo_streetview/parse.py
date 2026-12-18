@@ -25,29 +25,35 @@ _MONTH_YEAR = re.compile(r"\b([A-Za-z]{3,9})\.?\s+((?:19|20)\d{2})\b")
 @dataclass(frozen=True)
 class ViewState:
     """What a viewer's address says it is showing. `pano`: a panorama, with its id, its own position
-    and the camera; `map`: the plain map (no panorama here); `other`: not settled yet, or another page."""
+    and the camera; `none`: the viewer has settled without a panorama (its street view without an
+    id, or the plain map); `other`: not settled yet, or another page."""
 
-    kind: Literal["pano", "map", "other"]
+    kind: Literal["pano", "none", "other"]
     lat: float | None = None
     lon: float | None = None
     heading: float | None = None
     pitch: float | None = None
     fov: float | None = None
     pano_id: str | None = None
+    contributed: bool = False  # a visitor's photo sphere, not the viewer's own coverage
 
 
 OTHER = ViewState("other")
 
-# https://www.google.com/maps/@48.8583701,2.2944813,3a,75y,90h,95t/data=!3m6!1e1!3m4!1s<pano>!2e0!7i16384!8i8192
+# Seen live 2026-12-18 (the number before `a` varies: 0a, 3a, 33a):
+#   .../maps/@48.8583946,2.3400275,33a,90y,90h,90t/data=!3m7!1e1!3m5!1s9lllHbMj-DP8Np1lJIEKiA!2e0!6shttps:...
+#   .../maps/@47.5,-35,0a,90y,90h,90t/data=!3m3!1e1!3m1!6shttps:...   (no panorama there: no !1s)
 _GOOGLE_AT = re.compile(r"/maps/(?:[^@?]*/)?@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),([^/?#]*)")
 _GOOGLE_PANO = re.compile(r"!1s([^!/?#]+)")
+_GOOGLE_KIND = re.compile(r"!2e(\d+)")
 _NUMBER = re.compile(r"^(-?\d+(?:\.\d+)?)([a-z])$")
 PANO_ID = re.compile(r"[A-Za-z0-9_\-]{8,128}")
 
 
 def google_state(url: str) -> ViewState:
-    """Google Maps: `3a` marks a panorama (`y` field of view, `h` heading, `t` tilt, 90 = level) and
-    `!1s` in the data part carries its id; `z` or `m` marks the plain map."""
+    """Google Maps: an `a` field marks street view (`y` field of view, `h` heading, `t` tilt, 90 =
+    level); `!1s` in the data part carries the panorama's id and `!2e` who made it (0 = Google's own).
+    Street view without an id means there is no panorama at the position; `z` or `m` is the plain map."""
     at = _GOOGLE_AT.search(url)
     if at is None:
         return OTHER
@@ -58,10 +64,12 @@ def google_state(url: str) -> ViewState:
         if number:
             fields[number.group(2)] = float(number.group(1))
     if "a" not in fields:
-        return ViewState("map", lat, lon) if fields.keys() & {"z", "m"} else OTHER
-    pano = _GOOGLE_PANO.search(url.split("/data=", 1)[1]) if "/data=" in url else None
+        return ViewState("none", lat, lon) if fields.keys() & {"z", "m"} else OTHER
+    data = url.split("/data=", 1)[1] if "/data=" in url else ""
+    pano = _GOOGLE_PANO.search(data)
     if pano is None:
-        return OTHER  # the address gets its data part once the panorama is known
+        return ViewState("none", lat, lon)
+    made_by = _GOOGLE_KIND.search(data)
     return ViewState(
         "pano",
         lat,
@@ -70,6 +78,7 @@ def google_state(url: str) -> ViewState:
         pitch=fields.get("t", 90.0) - 90,
         fov=fields.get("y"),
         pano_id=unquote(pano.group(1)),
+        contributed=made_by is not None and made_by.group(1) != "0",
     )
 
 

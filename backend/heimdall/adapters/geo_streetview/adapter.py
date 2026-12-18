@@ -43,7 +43,7 @@ SEL = load_selectors(__file__)
 Source = Literal["google"]
 
 VIEW_TIMEOUT_S = 45.0  # for the panorama to appear, per page
-NO_PANORAMA_S = 5.0  # the viewer has to stay on the plain map this long to count as "no panorama"
+NO_PANORAMA_S = 5.0  # the address has to stay without a panorama this long to count as "no panorama"
 DATE_WAIT_S = 3.0  # the date label is drawn a little after the picture
 SETTLE_S = 8.0  # for the picture to stop changing (tiles sharpening) before the screenshot
 SETTLE_POLL_S = 0.6
@@ -92,6 +92,7 @@ class StreetView(BaseModel):
     offset_m: float | None = None  # from the requested position to the panorama's
     pano_id: str | None = None
     capture_date: str | None = None  # YYYY-MM, as the viewer shows it
+    contributed: bool = False  # a visitor's photo sphere: position and date are the uploader's
     url: str | None = None
     evidence_sha256: str | None = None
 
@@ -236,8 +237,7 @@ async def _look(
         pitch=inp.pitch if state.pitch is None else state.pitch,
     )
     shown_url = page.url
-    await _hide_interface(page, src["hide"])
-    image = await _settled_screenshot(page)
+    image = await _settled_screenshot(page, src)
     view = StreetView(
         source=inp.source,
         found=True,
@@ -249,6 +249,7 @@ async def _look(
         offset_m=round(distance_m(lat, lon, actual.lat, actual.lon), 1),
         pano_id=state.pano_id,
         capture_date=date,
+        contributed=state.contributed,
         url=shown_url,
     )
     ref = await ctx.capture(
@@ -261,6 +262,7 @@ async def _look(
             "source": inp.source,
             "pano_id": view.pano_id,
             "capture_date": date,
+            "contributed": state.contributed,
             "requested": {**requested.model_dump(), "zoom": inp.zoom},
             "actual": {**actual.model_dump(), "fov": state.fov},
             "offset_m": view.offset_m,
@@ -278,17 +280,21 @@ async def _wait_for_view(
 
     Consent screens are dismissed; a challenge or sign-in wall pauses the run for the operator, as
     `browser_kit.wait_for_ready` does for the search engines. The viewer counts as having no panorama
-    when it says so, or when it stays on the plain map for NO_PANORAMA_S.
+    when it says so, or when its address stays without a panorama for NO_PANORAMA_S.
     """
     handoffs = 0
     deadline = time.monotonic() + VIEW_TIMEOUT_S
     settle_until = 0.0
-    on_map_since: float | None = None
+    none_since: float | None = None
     while True:
         if ctx.cancelled.is_set():
             raise asyncio.CancelledError
         state = read(page.url)
-        if state.kind == "pano" and await page.locator(src["ready"]).first.is_visible():
+        if (
+            state.kind == "pano"
+            and await page.locator(src["picture"]).first.is_visible()
+            and await page.locator(src["loaded"]).first.is_visible()
+        ):
             return state
         if await dismiss_consent(page, src["consent"]):
             ctx.log.info("browser.consent_dismissed", url=page.url)
@@ -307,16 +313,16 @@ async def _wait_for_view(
             await ctx.needs_human(f"Challenge on {page.url}. Solve it in the live view, then resume.")
             settle_until = time.monotonic() + HANDOFF_SETTLE_S
             deadline = settle_until + VIEW_TIMEOUT_S
-            on_map_since = None
+            none_since = None
             continue
         if await first_match(page, src["no_panorama"]) is not None:
             return None
-        if state.kind == "map":
-            on_map_since = on_map_since or now
-            if now - on_map_since >= NO_PANORAMA_S:
+        if state.kind == "none":
+            none_since = none_since or now
+            if now - none_since >= NO_PANORAMA_S:
                 return None
         else:
-            on_map_since = None
+            none_since = None
         if now > deadline:
             raise Timeout(f"no panorama and no answer within {VIEW_TIMEOUT_S:g}s")
         await asyncio.sleep(POLL_S)
@@ -337,21 +343,45 @@ async def _capture_date(page: Page, src: dict[str, Any]) -> str | None:
         await asyncio.sleep(POLL_S)
 
 
-async def _hide_interface(page: Page, selectors: list[str]) -> None:
-    """Hide what the viewer draws over the picture. Plain CSS selectors, applied as a style sheet, so
-    interface that appears later stays hidden too. The style is gone with the next page load."""
-    if selectors:
-        await page.add_style_tag(content=", ".join(selectors) + " { visibility: hidden !important; }")
+# Hide every element that is neither the picture, nor around it, nor inside it. The picture is the
+# largest visible match of the selector. Returns False when there is no picture to keep.
+_KEEP_ONLY_PICTURE = """([picture, extra]) => {
+  let best = null, area = 0;
+  for (const el of document.querySelectorAll(picture)) {
+    const r = el.getBoundingClientRect();
+    if (r.width * r.height > area) { best = el; area = r.width * r.height; }
+  }
+  if (!best) return false;
+  const hide = (el) => el.style.setProperty('visibility', 'hidden', 'important');
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el === best || el.contains(best) || best.contains(el)) {
+      el.style.setProperty('visibility', 'visible', 'important');
+    } else if (!['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE'].includes(el.tagName)) hide(el);
+  }
+  for (const selector of extra) document.querySelectorAll(selector).forEach(hide);
+  return true;
+}"""
 
 
-async def _settled_screenshot(page: Page) -> bytes:
-    """A screenshot of the view once two in a row are the same (the picture has stopped sharpening),
-    or the last one after SETTLE_S."""
+async def _hide_interface(page: Page, src: dict[str, Any]) -> None:
+    """Leave only the picture visible (and hide what `hide` names besides). Called before every
+    screenshot, so interface that appears late is hidden too. Gone with the next page load."""
+    await page.evaluate(_KEEP_ONLY_PICTURE, [src["picture"], src["hide"]])
+
+
+async def _settled_screenshot(page: Page, src: dict[str, Any]) -> bytes:
+    """A screenshot of the picture alone, once two in a row are the same (the picture has stopped
+    sharpening), or the last one after SETTLE_S."""
+
+    async def shoot() -> bytes:
+        await _hide_interface(page, src)
+        return await page.screenshot(type="jpeg", quality=JPEG_QUALITY)
+
     deadline = time.monotonic() + SETTLE_S
-    shot = await page.screenshot(type="jpeg", quality=JPEG_QUALITY)
+    shot = await shoot()
     while time.monotonic() < deadline:
         await asyncio.sleep(SETTLE_POLL_S)
-        again = await page.screenshot(type="jpeg", quality=JPEG_QUALITY)
+        again = await shoot()
         if again == shot:
             return again
         shot = again
