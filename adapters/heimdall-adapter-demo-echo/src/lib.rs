@@ -142,12 +142,15 @@ fn read_delay(value: &Value) -> Result<f64, String> {
 /// pydantic says that only for a number it can read as an integer, and "Input should be a valid
 /// boolean" for a float with a fraction or beyond an i64.
 fn read_bool(value: &Value) -> Result<bool, String> {
-    if let Value::Number(n) = value
-        && n.is_f64()
-    {
-        let f = n.as_f64().unwrap_or(f64::NAN);
-        let integral =
-            f.fract() == 0.0 && (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&f);
+    if let Value::Number(n) = value {
+        let integral = if n.is_f64() {
+            let f = n.as_f64().unwrap_or(f64::NAN);
+            // pydantic takes a whole float strictly inside i64's range (-2^63 itself is not).
+            f.fract() == 0.0 && f > -9_223_372_036_854_775_808.0 && f < 9_223_372_036_854_775_808.0
+        } else {
+            // An integer from 2^63 up to u64's top is beyond an i64 for pydantic too.
+            n.as_i64().is_some()
+        };
         if !integral {
             return Err("Input should be a valid boolean".to_owned());
         }
