@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, adapter, queue, status, started_at, attempts FROM jobs.adapter_run WHERE queue = ANY($1::varchar[]) AND status IN ('queued', 'running') ORDER BY id FOR UPDATE",
+  "query": "SELECT id, adapter, queue, status, started_at, attempts, claimed_at FROM jobs.adapter_run WHERE queue = ANY($1::varchar[]) AND status IN ('queued', 'running') ORDER BY id FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -68,6 +68,17 @@
             "name": "attempts"
           }
         }
+      },
+      {
+        "ordinal": 6,
+        "name": "claimed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "claimed_at"
+          }
+        }
       }
     ],
     "parameters": {
@@ -81,8 +92,9 @@
       false,
       false,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "6bfafea4a250c4c266179b319e2e46e815682a06c2dd70070dc190bb8ca14431"
+  "hash": "6f1e895ffd972c0c3061e83ce7c059977f9ccd05889458fdc26eadc25ce902d8"
 }

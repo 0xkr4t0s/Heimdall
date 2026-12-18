@@ -82,6 +82,7 @@ How the pieces fit:
 - **Errors.** `heimdall_core::AdapterError` with its `ErrorClass` (rule 3 below). A cancelled run returns `heimdall_adapter_sdk::cancelled()` (`Timeout("run cancelled")`, `is_cancelled(&e)`), where Python raised `CancelledError`.
 - **`emit_entity`.** `EmitOptions { evidence, confidence, ai, citations, skip_invalid }`; it returns the entity ID and, with `skip_invalid` (Python's `on_invalid`), the messages of the values it left out.
 - **Events.** `heimdall_adapter_sdk::events` has the job event types and wire shape (`jobs/events.py`); persisting and publishing them is `heimdall-jobs`'.
+- **What the runner stores.** `AdapterInput::dump` is the input's `model_dump(mode="json")`, stored on the run row (an input without it is stored as the request gave it). `emit_result` passes the result type's name (`result_kind::<R>()`) to `RunContext::result_of`, which the run stores as the result's `kind`.
 
 The Python reference's contract (frozen) is the `Adapter` class and `RunContext` protocol in `backend/heimdall/adapters/base.py`; the paragraphs below name its calls as `ctx.llm.structured(...)`, with the Rust call beside them where the shape differs.
 

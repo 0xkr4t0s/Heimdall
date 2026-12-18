@@ -323,6 +323,15 @@ Fixtures from `scripts/rust_parity/geoint_fixtures.py` on Python 3.12 (`--check`
 - GEO-013 (`tests/registry.rs`): 240 skill packs (every lint rule by hand, 120 random) give Python's lint issues, skills, catalogue, triage selections, rendered skills, reference reads, `resolve` results and lock files, or the same exception; a 1,500-pack random run also matched.
 - Request checks (`src/input.rs`): errors come in field order with extra keys after, constraint errors sit under their kind, a model's own check waits for its fields, and `SolverFacts` reports its first error.
 
+### Critical test cases, `heimdall-jobs` (card R18)
+
+Fixtures from `scripts/rust_parity/jobs_fixtures.py` on Python 3.12 (`--check` in `backend.yml`), with the test Postgres and Redis. It registers 13 test adapters (`adapters.json`; six run a script of context calls from their input), and records the route and runner scenario twice in scratch databases with the same seed, masked as `heimdall-contract` masks the API recording. Run durations are set by a fixture statement before the metrics are read, since they are wall-clock. The crate's README lists where it knowingly differs and the Python behaviour it ports as it is.
+
+- CORE-003, CORE-004, CORE-005, NFR-003 (`tests/scenario.rs`): 146 steps answer as Python answered, each `RUN` step with the same run events, audit rows and enqueue calls: job creation and every refusal (body, case, adapter off or missing configuration, bad input in `input` or `each[i]`, too many runs, noisy input on a quiet case, browser borrowing), runs that succeed, fail, retry with backoff and `retry_after`, crash, hit a down egress route, are cancelled before, between and during runs, hand off to a human and resume, a reverse-image run queuing a thumbnail run, orphan recovery, captures, the event stream with and without `after`, job lists and cursors.
+- CORE-012, GRAPH-007, AI-001 (same test): adapter list with overrides and metrics, `PATCH /adapters/{name}`, pivots of four entity kinds, extraction from evidence and notes with every refusal, case findings with and without pivots and limits.
+- Pure parts (`tests/parity.rs`): job status from run statuses (420 cases), the retry rule (216), error locations, `covers` (300), the canary state machine (36 sequences), events as the stream writes them.
+- ADR-0044 (`tests/queue.rs`): runs are claimed in order and once, a claim held by an open transaction is skipped, a retry waits for its delay and carries its attempt, `NOTIFY` wakes a listener, and recovery leaves a fresh claim alone but takes back a stale one.
+
 ### Critical test cases, `heimdall-adapter-sdk` (card R13)
 
 Parity fixtures come from `scripts/rust_parity/adapter_sdk_fixtures.py`, which imports the reference (`adapters/base.py`, `registry.py`, `case_kit.py`, `revimg_kit.py`, `browser_kit.py`) with PyYAML 6.0.3 and selectolax 1.0.0 on Python 3.12. `--fuzz N --seed S --out DIR` writes N times more random cases; `SDK_PARITY_DIR=DIR cargo test -p heimdall-adapter-sdk --test parity` runs the tests on them.

@@ -630,14 +630,15 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
     Ok(())
 }
 
-/// On worker start: makes claimable again the runs that are still queued, and the runs stuck in
-/// `running` well past their timeout (their worker died). Returns how many.
+/// On worker start: makes claimable again the runs that are still queued (but not one a worker
+/// claimed less than `grace_s` ago), and the runs stuck in `running` well past their timeout
+/// (their worker died). Returns how many.
 pub async fn recover_orphans(deps: &Deps, queues: &[String], grace_s: f64) -> Result<usize> {
     let mut to_enqueue: Vec<(String, String, i32)> = Vec::new();
     {
         let mut tx = deps.db.begin().await?;
         let rows = sqlx::query!(
-            "SELECT id, adapter, queue, status, started_at, attempts FROM jobs.adapter_run \
+            "SELECT id, adapter, queue, status, started_at, attempts, claimed_at FROM jobs.adapter_run \
              WHERE queue = ANY($1::varchar[]) AND status IN ('queued', 'running') ORDER BY id FOR UPDATE",
             queues,
         )
@@ -656,6 +657,11 @@ pub async fn recover_orphans(deps: &Deps, queues: &[String], grace_s: f64) -> Re
                 sqlx::query!("UPDATE jobs.adapter_run SET status = 'queued' WHERE id = $1", row.id)
                     .execute(&mut *tx)
                     .await?;
+            } else if row.claimed_at.is_some_and(|c| (at - c).as_seconds_f64() < grace_s) {
+                // Claimed by a worker that is about to start it. arq deduplicated this enqueue
+                // (same job id while the first was pending); a claim older than the grace is a
+                // worker that died before starting the run.
+                continue;
             }
             to_enqueue.push((row.id, row.queue, row.attempts + 1));
         }
