@@ -1,0 +1,327 @@
+{
+ "environ": {},
+ "adapters": [
+  {
+   "name": "ai_georound",
+   "toml": "name = \"ai_georound\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Test ai_georound\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"ai_georound\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "investigation_id": {
+      "minLength": 1,
+      "title": "Investigation Id",
+      "type": "string"
+     },
+     "round": {
+      "minimum": 1,
+      "title": "Round",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "investigation_id",
+     "round"
+    ],
+    "title": "RoundIn",
+    "type": "object"
+   },
+   "note": "the round adapter: input {investigation_id, round}; runs the step's plan",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "geo_suncalc",
+   "toml": "name = \"geo_suncalc\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Test geo_suncalc\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"geo_suncalc\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; an auto tool",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "geo_overpass",
+   "toml": "name = \"geo_overpass\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test geo_overpass\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"geo_overpass\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; an auto tool",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "web_search",
+   "toml": "name = \"web_search\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test web_search\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"web_search\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; an auto tool, outside when input.loud",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "revimg_test",
+   "toml": "name = \"revimg_test\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test revimg_test\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"revimg_test\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; an outside tool (not in the auto list)",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "media_crop",
+   "toml": "name = \"media_crop\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Test media_crop\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"media_crop\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sha256"
+    ],
+    "title": "Sha256In",
+    "type": "object"
+   },
+   "note": "input {sha256: pattern}; an auto tool",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "geo_tiles",
+   "toml": "name = \"geo_tiles\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test geo_tiles\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"geo_tiles\"\nenabled_by_default = false\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; a tool that is off",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  },
+  {
+   "name": "t_echo",
+   "toml": "name = \"t_echo\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_echo\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_echo\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; not a tool",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e"
+  }
+ ]
+}

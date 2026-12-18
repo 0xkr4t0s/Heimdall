@@ -99,14 +99,6 @@ NOT_MOUNTED = {
     "/api/runs/{run_id}/handoff": "R25",
     "/api/cases/{case_id}/ai/summary": "R21 after A20",
     "/api/cases/{case_id}/ai/suggestions": "R21 after A21",
-    "/api/geoint/investigations/{investigation_id}/run": "R20",
-    "/api/geoint/investigations/{investigation_id}/next": "R20",
-    "/api/geoint/investigations/{investigation_id}/pause": "R20",
-    "/api/geoint/investigations/{investigation_id}/resume": "R20",
-    "/api/geoint/investigations/{investigation_id}/cancel": "R20",
-    "/api/geoint/investigations/{investigation_id}/outside-tools/allow": "R20",
-    "/api/geoint/investigations/{investigation_id}/outside-tools/withdraw": "R20",
-    "/api/geoint/investigations/{investigation_id}/tools": "R20",
 }
 
 FIXED_MTIME_NS = 1_766_000_000_123_456_789
