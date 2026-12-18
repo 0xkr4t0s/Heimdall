@@ -1,0 +1,17 @@
+{
+  "place_id": 777777,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "way",
+  "osm_id": 2000003,
+  "lat": "50.0612000",
+  "lon": "19.9373000",
+  "category": "building",
+  "type": "yes",
+  "place_rank": 30,
+  "importance": 9.99999999995449e-06,
+  "addresstype": "building",
+  "name": null,
+  "display_name": "12, Market Square, Old Town, Example City, 31-001, Poland",
+  "address": {"house_number": "12", "road": "Market Square", "suburb": "Old Town", "city": "Example City", "postcode": "31-001", "country": "Poland", "country_code": "pl"},
+  "boundingbox": ["50.0611000", "50.0613000", "19.9372000", "19.9374000"]
+}

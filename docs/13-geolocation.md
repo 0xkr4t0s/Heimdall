@@ -124,7 +124,7 @@ What a clue may imply. The solver understands exactly these:
 | `not_within` | GeoJSON geometry | operator: "not the Gulf states" |
 | `lat_band` | `[min, max]` degrees | sun elevation at noon, vegetation |
 | `biome` | WWF ecoregion biome code(s) | temperate broadleaf forest |
-| `near_feature` | OSM tag filter + distance + optional co-occurrence | "church within 200 m of a river and a rail line" → an Overpass query (GEO-015) |
+| `near_feature` | OSM tag filter + distance + optional co-occurrence | "church within 200 m of a river and a rail line" → an Overpass query (GEO-015). Each co-occurring feature must lie within its own distance of the main feature; the main feature's distance is the radius around a hit where the picture may be |
 | `sun` | azimuth/elevation + time window | shadow bearing → sun azimuth → candidate places at a time, or times at a place (GEO-016) |
 | `driving_side` | `left` / `right` | shorthand for a `country_in` set kept in a reference table |
 | `time_range` | earliest / latest datetime | a banner for a dated event, a building under construction, imagery history; narrows `sun` and imagery searches |
@@ -143,8 +143,8 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Metadata | `media_metadata` | exists | yes | Already run at ingest; EXIF GPS becomes an operator-visible clue, never silently trusted. |
 | Keyframes | `media_keyframes` | exists | yes | Video subjects. |
 | Transcript | `media_transcribe` | exists | yes | Language and spoken place names as `audio` clues. |
-| OSM feature search | `geo_overpass` | **new** (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over the current candidate space; capped area and result count. |
-| Geocode a place name | `geo_nominatim` | **new** (GEO-015) | yes | 1 req/s. Used for readable text. |
+| OSM feature search | `geo_overpass` | MG.5a (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over a box or a polygon (its outer ring); areas over `max_area_km2` (2,500) are refused before any request, hits are cut at `max_results` (500). Query and answer are evidence; hits are run results (point, tags, radius), not graph writes. |
+| Geocode a place name | `geo_nominatim` | MG.5a (GEO-015) | yes | Forward (a name, optionally limited to countries or a box) and reverse (a point to its address). 1 req/s, a User-Agent naming the application, identical requests cached for a day. Used for readable text. |
 | Sun position | `geo_suncalc` | **new** (GEO-016) | yes | Local computation, no network. Absorbs MV-012. |
 | Learned location prior | `geo_prior` | **new** (GEO-018) | yes | Local model (GeoCLIP-family) → top-k locations as a heatmap. No network. |
 | Street-level imagery near a point | `geo_streetlevel` | **new** (GEO-017) | yes | Mapillary (key-gated) by point; sends coordinates, no case media; images captured as evidence for side-by-side comparison. |

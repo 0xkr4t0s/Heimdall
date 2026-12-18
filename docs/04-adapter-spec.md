@@ -69,6 +69,8 @@ class RunContext:
 
 Adapters that need imagery call `await ctx.map_tile(source, z, x, y)` (`source=None` takes the first configured one). It goes through the worker's tile service (13 §8): the shared disk cache, the source's own egress route and its rate limit, which the map in the UI uses too. It returns `MapTile(source, z, x, y, data, mime, url, fetched_at)` or `None` where the source has no tile, and raises `NotConfigured` for a source that isn't configured. `geo_tiles` (MG.4) is the reference. Tests pass `FakeContext(tiles=lambda source, z, x, y: MapTile(...))`.
 
+The OpenStreetMap service adapters, `geo_overpass` and `geo_nominatim` (MG.5a), share `heimdall.adapters.osm_kit.request`: one request through `ctx.http` with the answer read up to a size cap, 429/403/5xx mapped to typed errors, no redirects followed, and the wait broken off as soon as the run is cancelled (an Overpass query can take minutes). Both return run results only; the geolocation agent turns hits into candidates through `ctx.geoint` in its own run.
+
 An adapter whose input makes the run visible to third parties beyond the source itself (06 §4, e.g. `capture_page` with `archive: true`) overrides `noisy(inp)` to return True; job creation then refuses it (409) unless the case's `noisy_actions` is on. `ctx.browser.browser_version` (e.g. "chromium 140.0.7339.16") is there for capture manifests.
 
 Rules:
