@@ -143,6 +143,7 @@ modules = [
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",
+    "heimdall.adapters.demo_geolocate",
     "heimdall.adapters.geo_tiles",
     "heimdall.adapters.inv_username",
     "heimdall.adapters.media_ingest",

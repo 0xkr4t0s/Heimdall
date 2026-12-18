@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addToGraph, cancelJob, clearAnthropicKey, confirmCandidate, createCapture, createCase, createEntity, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getBasemap, getCase, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInvestigation, getJob, getMapConfig, getSprite, getThumb, getTile, health, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, type Options, rejectCandidate, rejectMergeSuggestion, rejectProposal, resumeRun, search, setAnthropicKey, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetBasemapData, GetBasemapResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, clearAnthropicKey, confirmCandidate, createCapture, createCase, createEntity, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getBasemap, getCase, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInvestigation, getJob, getMapConfig, getSprite, getThumb, getTile, health, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, resumeAgent, resumeRun, runAgent, search, setAnthropicKey, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetBasemapData, GetBasemapResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1138,7 +1138,8 @@ export const addToGraphMutation = (options?: Partial<Options<AddToGraphData>>): 
  * Confirm Candidate
  *
  * Confirm a location: it enters the graph as an `HdGeolocation` of the subject's media entity
- * (`entity_id`), citing `evidence_sha256` or the subject (GEO-012).
+ * (`entity_id`), citing `evidence_sha256` or the subject (GEO-012). The agent stops: its jobs in
+ * flight are cancelled.
  */
 export const confirmCandidateMutation = (options?: Partial<Options<ConfirmCandidateData>>): UseMutationOptions<ConfirmCandidateResponse, ConfirmCandidateError, Options<ConfirmCandidateData>> => {
     const mutationOptions: UseMutationOptions<ConfirmCandidateResponse, ConfirmCandidateError, Options<ConfirmCandidateData>> = {
@@ -1210,11 +1211,34 @@ export const getInvestigationOptions = (options: Options<GetInvestigationData>) 
 
 /**
  * Update Investigation
+ *
+ * Rename, switch mode, change the budget, close or reopen. Closing stops the agent: its jobs in
+ * flight are cancelled.
  */
 export const updateInvestigationMutation = (options?: Partial<Options<UpdateInvestigationData>>): UseMutationOptions<UpdateInvestigationResponse, UpdateInvestigationError, Options<UpdateInvestigationData>> => {
     const mutationOptions: UseMutationOptions<UpdateInvestigationResponse, UpdateInvestigationError, Options<UpdateInvestigationData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateInvestigation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Cancel Agent
+ *
+ * Stop now: the round and tool jobs in flight are cancelled (within 10 s, CORE-005) and the
+ * investigation is `open` again.
+ */
+export const cancelAgentMutation = (options?: Partial<Options<CancelAgentData>>): UseMutationOptions<CancelAgentResponse, CancelAgentError, Options<CancelAgentData>> => {
+    const mutationOptions: UseMutationOptions<CancelAgentResponse, CancelAgentError, Options<CancelAgentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await cancelAgent({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1282,6 +1306,127 @@ export const addFeedbackMutation = (options?: Partial<Options<AddFeedbackData>>)
     return mutationOptions;
 };
 
+/**
+ * Next Round
+ *
+ * Run exactly one more round, then wait, whatever the mode. Calls held for the outside-tool
+ * approval are dropped (their result says so).
+ */
+export const nextRoundMutation = (options?: Partial<Options<NextRoundData>>): UseMutationOptions<NextRoundResponse, NextRoundError, Options<NextRoundData>> => {
+    const mutationOptions: UseMutationOptions<NextRoundResponse, NextRoundError, Options<NextRoundData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await nextRound({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Allow Outside Tools
+ *
+ * The one approval per investigation for tools that leave a trace outside the machine (13 §6):
+ * held calls start, and later ones run without asking. 409 when the case's noisy actions are off.
+ */
+export const allowOutsideToolsMutation = (options?: Partial<Options<AllowOutsideToolsData>>): UseMutationOptions<AllowOutsideToolsResponse, AllowOutsideToolsError, Options<AllowOutsideToolsData>> => {
+    const mutationOptions: UseMutationOptions<AllowOutsideToolsResponse, AllowOutsideToolsError, Options<AllowOutsideToolsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await allowOutsideTools({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Withdraw Outside Tools
+ *
+ * Take the approval back: outside tool jobs in flight are cancelled and the next outside call
+ * waits for you again.
+ */
+export const withdrawOutsideToolsMutation = (options?: Partial<Options<WithdrawOutsideToolsData>>): UseMutationOptions<WithdrawOutsideToolsResponse, WithdrawOutsideToolsError, Options<WithdrawOutsideToolsData>> => {
+    const mutationOptions: UseMutationOptions<WithdrawOutsideToolsResponse, WithdrawOutsideToolsError, Options<WithdrawOutsideToolsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await withdrawOutsideTools({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Pause Agent
+ *
+ * Start nothing new; jobs in flight finish and their results are kept.
+ */
+export const pauseAgentMutation = (options?: Partial<Options<PauseAgentData>>): UseMutationOptions<PauseAgentResponse, PauseAgentError, Options<PauseAgentData>> => {
+    const mutationOptions: UseMutationOptions<PauseAgentResponse, PauseAgentError, Options<PauseAgentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await pauseAgent({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Resume Agent
+ *
+ * Carry on after a pause or a wait, in the investigation's mode. Resuming while calls are held
+ * for the outside-tool approval goes on without outside tools.
+ */
+export const resumeAgentMutation = (options?: Partial<Options<ResumeAgentData>>): UseMutationOptions<ResumeAgentResponse, ResumeAgentError, Options<ResumeAgentData>> => {
+    const mutationOptions: UseMutationOptions<ResumeAgentResponse, ResumeAgentError, Options<ResumeAgentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await resumeAgent({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Run Agent
+ *
+ * Start the agent in the investigation's mode: on autopilot it runs rounds and tool calls on
+ * its own until it has a shortlist, a budget limit is reached or it needs you; in step mode it
+ * runs one round. Follow `agent.round_job_id` and the running calls' jobs for progress. 409 when
+ * it is already running, a budget is used up, or AI is off for the case.
+ */
+export const runAgentMutation = (options?: Partial<Options<RunAgentData>>): UseMutationOptions<RunAgentResponse, RunAgentError, Options<RunAgentData>> => {
+    const mutationOptions: UseMutationOptions<RunAgentResponse, RunAgentError, Options<RunAgentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await runAgent({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listStepsQueryKey = (options: Options<ListStepsData>) => createQueryKey('listSteps', options);
 
 /**
@@ -1300,6 +1445,27 @@ export const listStepsOptions = (options: Options<ListStepsData>) => queryOption
         return data;
     },
     queryKey: listStepsQueryKey(options)
+});
+
+export const agentToolsQueryKey = (options: Options<AgentToolsData>) => createQueryKey('agentTools', options);
+
+/**
+ * Agent Tools
+ *
+ * What the agent is offered now: the installed tools that are on, each with whether it runs
+ * without asking, and what is left of the budget.
+ */
+export const agentToolsOptions = (options: Options<AgentToolsData>) => queryOptions<AgentToolsResponse, AgentToolsError, AgentToolsResponse, ReturnType<typeof agentToolsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await agentTools({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: agentToolsQueryKey(options)
 });
 
 export const healthQueryKey = (options?: Options<HealthData>) => createQueryKey('health', options);
