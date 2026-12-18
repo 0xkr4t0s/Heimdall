@@ -321,6 +321,18 @@ fn is_valid_netloc(parts: &SplitResult) -> bool {
     !(labels.len() > 1 && (pystr::len(last) < 2 || last.chars().all(pystr::is_digit)))
 }
 
+/// `urlparse` takes `;params` off the last path segment for some schemes; rigour reads the path
+/// that is left.
+fn split_params(parts: &SplitResult) -> (&str, Option<&str>) {
+    if USES_PARAMS.contains(&parts.scheme.as_str()) && parts.path.contains(';') {
+        let from = parts.path.rfind('/').unwrap_or(0);
+        if let Some(i) = parts.path[from..].find(';') {
+            return (&parts.path[..from + i], Some(&parts.path[from + i + 1..]));
+        }
+    }
+    (parts.path.as_str(), None)
+}
+
 /// `rigour.urls.clean_url`, which is how FollowTheMoney cleans a `url` value: a scheme (http
 /// when none is given) and a plausible host are required, and the rest is kept as written.
 pub fn clean_url(text: &str) -> Option<String> {
@@ -329,7 +341,7 @@ pub fn clean_url(text: &str) -> Option<String> {
         if URL_SCHEMES.contains(&parts.scheme.as_str()) {
             return None;
         }
-        if parts.path.contains('.') && !text.starts_with("//") {
+        if split_params(&parts).0.contains('.') && !text.starts_with("//") {
             return clean_url(&format!("//{text}"));
         }
         return None;
@@ -341,17 +353,8 @@ pub fn clean_url(text: &str) -> Option<String> {
     if !URL_SCHEMES.contains(&scheme) {
         return None;
     }
-    // `urlparse` takes `;params` off the last path segment for some schemes, and only the path
-    // before them is stripped.
-    let (path, params) = if USES_PARAMS.contains(&parts.scheme.as_str()) && parts.path.contains(';') {
-        let from = parts.path.rfind('/').unwrap_or(0);
-        match parts.path[from..].find(';') {
-            Some(i) => (&parts.path[..from + i], Some(&parts.path[from + i + 1..])),
-            None => (parts.path.as_str(), None),
-        }
-    } else {
-        (parts.path.as_str(), None)
-    };
+    // Only the path before the `;params` is stripped.
+    let (path, params) = split_params(&parts);
     let path = pystr::strip(path);
     let mut path = if path.is_empty() { "/".to_owned() } else { path.to_owned() };
     if let Some(params) = params.filter(|p| !p.is_empty()) {
@@ -363,6 +366,19 @@ pub fn clean_url(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_dot_only_in_the_params_does_not_make_a_host_name() {
+        // Values from rigour 2.5.0 on Python 3.12.13.
+        for text in
+            ["1http://examp;e.com", "x/y;z.com", "example/a;b.com", "example;x.com/d.e", "example.com;a/b"]
+        {
+            assert_eq!(clean_url(text), None, "{text}");
+        }
+        assert_eq!(clean_url("example.com/c;d.e").as_deref(), Some("http://example.com/c;d.e"));
+        assert_eq!(clean_url("example.com/a.b/c;d").as_deref(), Some("http://example.com/a.b/c;d"));
+        assert_eq!(clean_url("example.com/ a ;p ").as_deref(), Some("http://example.com/ a;p "));
+    }
 
     #[test]
     fn splits_like_python() {
