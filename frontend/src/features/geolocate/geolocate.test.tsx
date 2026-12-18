@@ -1,0 +1,803 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { http, HttpResponse } from "msw"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import type {
+  CandidateView,
+  ClueView,
+  GeointState,
+  InvestigationView,
+  MapConfig,
+  StepView,
+} from "@/api/gen/types.gen"
+import type { MapViewProps } from "@/features/map/map-view"
+import { FakeEventSource } from "@/test/event-source"
+import { api, makeCase, makeEvidence, server } from "@/test/msw"
+import { renderApp } from "@/test/render-app"
+
+// MapLibre needs WebGL, which jsdom doesn't have. The stand-in shows what the workspace puts on the
+// map and lets a test click it at a position, or on a candidate.
+vi.mock("@/features/map/map-view", () => ({
+  MapView: ({ overlay, onMapClick, cursor }: MapViewProps) => (
+    <div data-testid="map" data-cursor={cursor ?? ""}>
+      <output data-testid="overlay">
+        {JSON.stringify(overlay?.features.map((f) => f.properties))}
+      </output>
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({ lng: 2.2945, lat: 48.8584, features: [] })
+        }
+      >
+        click map
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({
+            lng: 0,
+            lat: 0,
+            features: [{ kind: "candidate", candidateId: "K-AI" }],
+          })
+        }
+      >
+        click ai candidate
+      </button>
+    </div>
+  ),
+}))
+
+class RO {
+  observe() {}
+  disconnect() {}
+}
+vi.stubGlobal("ResizeObserver", RO)
+
+const CASE = makeCase().id
+const INV = "01K6NV00000000000000000001"
+const SUBJECT = makeEvidence().sha256
+const PAGE = `/cases/${CASE}/geolocate/${INV}`
+const mapConfig: MapConfig = { basemap: null, imagery: [], attribution: "" }
+
+function investigation(
+  over: Partial<InvestigationView> = {}
+): InvestigationView {
+  return {
+    id: INV,
+    case_id: CASE,
+    subject_sha256: SUBJECT,
+    subject_kind: "image",
+    title: "frame.png",
+    status: "open",
+    mode: "autopilot",
+    budget: { max_rounds: 8, max_tool_calls: 30, max_input_tokens: 400000 },
+    used: { rounds: 0, tool_calls: 0, input_tokens: 0, output_tokens: 0 },
+    skills: [],
+    created_at: "2026-12-18T10:00:00Z",
+    updated_at: "2026-12-18T10:00:00Z",
+    ...over,
+  }
+}
+
+function clue(over: Partial<ClueView> = {}): ClueView {
+  return {
+    id: "C1",
+    investigation_id: INV,
+    frame_sha256: null,
+    type: "street_sign",
+    value: {},
+    summary: "Blue sign",
+    bbox: [0.1, 0.1, 0.4, 0.3],
+    origin: "operator",
+    status: "accepted",
+    confidence: 1,
+    constraints: [],
+    skill: null,
+    run_id: null,
+    evidence_sha256: null,
+    ai_meta: null,
+    created_at: "2026-12-18T10:01:00Z",
+    decided_at: null,
+    ...over,
+  }
+}
+
+function candidate(over: Partial<CandidateView> = {}): CandidateView {
+  return {
+    id: "K1",
+    investigation_id: INV,
+    geom: { type: "Point", coordinates: [2.2945, 48.8584] },
+    radius_m: 250,
+    label: "Tower",
+    reasoning: "",
+    rank: null,
+    score: null,
+    score_parts: {},
+    confidence: 1,
+    status: "proposed",
+    eliminated_by: null,
+    supports: [],
+    contradicts: [],
+    origin: "operator",
+    run_id: null,
+    ai_meta: null,
+    entity_id: null,
+    created_at: "2026-12-18T10:02:00Z",
+    decided_at: null,
+    ...over,
+  }
+}
+
+/** A small in-memory investigation behind the API routes the workspace uses. */
+function backend(initial: Partial<GeointState> = {}) {
+  const state: GeointState = {
+    investigation: investigation(),
+    clues: [],
+    candidates: [],
+    steps: [],
+    steps_total: 0,
+    ...initial,
+  }
+  const sent: Record<string, unknown[]> = {}
+  const record = (key: string, body: unknown) => (sent[key] ??= []).push(body)
+  const addStep = (
+    payload: Record<string, unknown>,
+    over: Partial<StepView> = {}
+  ) => {
+    const seq = state.steps.length + 1
+    state.steps.push({
+      id: seq,
+      investigation_id: INV,
+      seq,
+      kind: "operator",
+      payload,
+      run_id: null,
+      job_id: null,
+      ts: "2026-12-18T10:05:00Z",
+      ...over,
+    })
+    state.steps_total = state.steps.length
+    return state.steps.at(-1)!
+  }
+  if (!initial.steps) addStep({ action: "open" })
+  let gets = 0
+  server.use(
+    http.get(api("/map/config"), () => HttpResponse.json(mapConfig)),
+    http.get(api("/geoint/investigations/:id"), () => {
+      gets += 1
+      return HttpResponse.json(state)
+    }),
+    http.patch(api("/geoint/investigations/:id"), async ({ request }) => {
+      const body = (await request.json()) as { status?: string }
+      record("patch", body)
+      if (body.status) state.investigation.status = body.status
+      addStep({ action: "update", ...body })
+      return HttpResponse.json(state.investigation)
+    }),
+    http.post(api("/geoint/investigations/:id/clues"), async ({ request }) => {
+      const body = (await request.json()) as Partial<ClueView>
+      record("clue", body)
+      const added = clue({ ...body, id: `C${state.clues.length + 1}` })
+      state.clues.push(added)
+      addStep({ action: "clue.add", clue_ids: [added.id] })
+      return HttpResponse.json(added, { status: 201 })
+    }),
+    http.post(api("/geoint/clues/:id/decide"), async ({ request, params }) => {
+      const body = (await request.json()) as { status: string }
+      record("decide", { id: params.id, ...body })
+      const found = state.clues.find((c) => c.id === params.id)!
+      found.status = body.status
+      addStep({ action: `clue.${body.status.slice(0, -2)}`, clue_id: found.id })
+      return HttpResponse.json(found)
+    }),
+    http.post(
+      api("/geoint/investigations/:id/candidates"),
+      async ({ request }) => {
+        const body = (await request.json()) as Partial<CandidateView>
+        record("candidate", body)
+        const added = candidate({
+          ...body,
+          id: `K${state.candidates.length + 1}`,
+        })
+        state.candidates.push(added)
+        addStep({ action: "candidate.add", candidate_ids: [added.id] })
+        return HttpResponse.json(added, { status: 201 })
+      }
+    ),
+    http.post(
+      api("/geoint/candidates/:id/confirm"),
+      async ({ request, params }) => {
+        record("confirm", {
+          id: params.id,
+          ...((await request.json()) as object),
+        })
+        const found = state.candidates.find((c) => c.id === params.id)!
+        found.status = "confirmed"
+        found.entity_id = "geo-entity-1"
+        state.investigation.status = "confirmed"
+        addStep({
+          action: "candidate.confirm",
+          candidate_id: found.id,
+          latitude: 48.8584,
+          longitude: 2.2945,
+        })
+        return HttpResponse.json(found)
+      }
+    ),
+    http.post(
+      api("/geoint/candidates/:id/reject"),
+      async ({ request, params }) => {
+        record("reject", {
+          id: params.id,
+          ...((await request.json()) as object),
+        })
+        const found = state.candidates.find((c) => c.id === params.id)!
+        found.status = "rejected"
+        addStep({ action: "candidate.reject", candidate_id: found.id })
+        return HttpResponse.json(found)
+      }
+    ),
+    http.post(
+      api("/geoint/investigations/:id/feedback"),
+      async ({ request }) => {
+        const body = (await request.json()) as { text: string }
+        record("feedback", body)
+        return HttpResponse.json(
+          addStep({ action: "feedback", text: body.text }),
+          { status: 201 }
+        )
+      }
+    )
+  )
+  return { state, sent, addStep, gets: () => gets }
+}
+
+const overlayKinds = () =>
+  (
+    JSON.parse(screen.getByTestId("overlay").textContent ?? "[]") as {
+      kind: string
+    }[]
+  ).map((p) => p.kind)
+
+describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
+  beforeEach(() => {
+    // jsdom lays nothing out: give the picture a size so a drag has somewhere to be.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+  })
+
+  it("shows the three panes, with mode, budget and AI policy read-only", async () => {
+    backend({ clues: [clue()], candidates: [candidate()] })
+    await renderApp(PAGE)
+    const media = await screen.findByRole("region", { name: "Media" })
+    expect(screen.getByRole("region", { name: "Map" })).toBeInTheDocument()
+    const trail = screen.getByRole("region", { name: "Trail" })
+    expect(
+      within(media).getByRole("button", { name: "Clue: Blue sign, Accepted" })
+    ).toBeInTheDocument()
+    expect(
+      within(trail).getByText("Opened the investigation")
+    ).toBeInTheDocument()
+
+    const settings = screen.getByLabelText("Investigation settings")
+    expect(within(settings).getByText("Autopilot")).toBeInTheDocument()
+    expect(within(settings).getByText("0 of 8")).toBeInTheDocument()
+    expect(within(settings).getByText("0 of 30")).toBeInTheDocument()
+    expect(within(settings).getByText("0 of 400,000")).toBeInTheDocument()
+    expect(await within(settings).findByText("Claude API")).toBeInTheDocument()
+    // Nothing in the header runs or reconfigures the agent in this card.
+    expect(within(settings).queryByRole("button")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /next round|run|pause/i })
+    ).toBeNull()
+    expect(document.querySelector("[data-density=console]")).not.toBeNull()
+  })
+
+  it("adds a clue from a box dragged on the picture", async () => {
+    const be = backend()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const surface = await screen.findByTestId("subject-surface")
+    fireEvent.pointerDown(surface, { clientX: 40, clientY: 25, button: 0 })
+    fireEvent.pointerMove(surface, { clientX: 120, clientY: 70 })
+    expect(screen.getByTestId("draft-box")).toBeInTheDocument()
+    fireEvent.pointerUp(surface, { clientX: 120, clientY: 70 })
+
+    const form = screen.getByRole("form", { name: "New clue" })
+    expect(within(form).getByLabelText("Left")).toHaveValue("20")
+    expect(within(form).getByLabelText("Bottom")).toHaveValue("70")
+    await user.selectOptions(
+      within(form).getByLabelText("Kind of clue"),
+      "street_sign"
+    )
+    await user.type(within(form).getByLabelText("What you see"), "Blue sign")
+    await user.click(within(form).getByRole("button", { name: "Add clue" }))
+
+    expect(
+      await screen.findByRole("button", { name: "Clue: Blue sign, Accepted" })
+    ).toBeInTheDocument()
+    expect(be.sent.clue).toEqual([
+      {
+        type: "street_sign",
+        summary: "Blue sign",
+        value: {},
+        bbox: [0.2, 0.25, 0.6, 0.7],
+        confidence: 1,
+      },
+    ])
+    expect(await screen.findByText("Added a clue")).toBeInTheDocument()
+  })
+
+  it("adds a clue by keyboard alone, keeping what was typed when the region changes", async () => {
+    const be = backend()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const add = await screen.findByRole("button", { name: "Add clue" })
+    add.focus()
+    await user.keyboard("{Enter}")
+    const what = screen.getByLabelText("What you see")
+    expect(what).toHaveFocus()
+    await user.keyboard("Ulica Długa{Tab}10{Tab}20{Tab}5{Tab}50")
+    expect(screen.getByRole("alert")).toHaveTextContent(/right past left/)
+    expect(what).toHaveValue("Ulica Długa")
+    await user.keyboard("{Shift>}{Tab}{/Shift}{Backspace}40{Enter}")
+    await waitFor(() => expect(be.sent.clue).toHaveLength(1))
+    expect(be.sent.clue[0]).toMatchObject({
+      type: "text",
+      summary: "Ulica Długa",
+      value: { text: "Ulica Długa" },
+      bbox: [0.1, 0.2, 0.4, 0.5],
+    })
+  })
+
+  it("accepts and rejects clues, and marks the agent's as AI drafts", async () => {
+    const be = backend({
+      clues: [
+        clue({
+          id: "C9",
+          origin: "ai",
+          status: "proposed",
+          summary: "Cyrillic",
+        }),
+      ],
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const clues = await screen.findByRole("list", { name: "Clues" })
+    expect(within(clues).getByText("AI draft")).toBeInTheDocument()
+    expect(within(clues).getByText("Proposed")).toBeInTheDocument()
+    await user.click(
+      within(clues).getByRole("button", { name: "Accept clue: Cyrillic" })
+    )
+    expect(await within(clues).findByText("Accepted")).toBeInTheDocument()
+    await user.click(
+      within(clues).getByRole("button", { name: "Reject clue: Cyrillic" })
+    )
+    expect(await within(clues).findByText("Rejected")).toBeInTheDocument()
+    expect(be.sent.decide).toEqual([
+      { id: "C9", status: "accepted" },
+      { id: "C9", status: "rejected" },
+    ])
+  })
+
+  it("adds a candidate with a click on the map, then confirms it", async () => {
+    const be = backend({ clues: [clue()] })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("button", { name: "Add candidate" })
+    )
+    expect(screen.getByTestId("map")).toHaveAttribute(
+      "data-cursor",
+      "crosshair"
+    )
+    await user.click(screen.getByRole("button", { name: "click map" }))
+    const form = screen.getByRole("form", { name: "New candidate" })
+    expect(within(form).getByLabelText("Latitude, longitude")).toHaveValue(
+      "48.85840, 2.29450"
+    )
+    expect(overlayKinds()).toContain("draft")
+    await user.type(within(form).getByLabelText("Radius (m)"), "250")
+    await user.type(within(form).getByLabelText("Name"), "Tower")
+    await user.click(within(form).getByLabelText("Blue sign"))
+    await user.click(
+      within(form).getByRole("button", { name: "Save candidate" })
+    )
+
+    const list = await screen.findByRole("list", { name: "Candidates" })
+    expect(be.sent.candidate).toEqual([
+      {
+        geom: { type: "Point", coordinates: [2.2945, 48.8584] },
+        radius_m: 250,
+        label: "Tower",
+        confidence: 1,
+        supports: ["C1"],
+      },
+    ])
+    // The new candidate opens: status in words, its supporting clue, and the decision buttons.
+    expect(within(list).getByText("Proposed")).toBeInTheDocument()
+    expect(within(list).getByText("Good to")).toBeInTheDocument()
+    expect(
+      within(list).getByRole("button", { name: "Blue sign" })
+    ).toBeInTheDocument()
+    expect(overlayKinds()).not.toContain("draft")
+
+    await user.click(
+      within(list).getByRole("button", { name: "Confirm location" })
+    )
+    const dialog = await screen.findByRole("dialog")
+    expect(within(dialog).getByLabelText(/Accuracy in metres/)).toHaveValue(
+      "250"
+    )
+    await user.click(
+      within(dialog).getByRole("button", { name: "Confirm location" })
+    )
+    expect(await within(list).findByText("Confirmed")).toBeInTheDocument()
+    expect(be.sent.confirm).toEqual([{ id: "K1", accuracy_m: 250 }])
+    expect(
+      await screen.findByText("Confirmed the location")
+    ).toBeInTheDocument()
+    // Confirmed: no second confirmation, and links to where the finding now lives.
+    expect(
+      within(list).queryByRole("button", { name: "Confirm location" })
+    ).not.toBeInTheDocument()
+    expect(
+      within(list).getByRole("link", { name: "Show on the case map" })
+    ).toHaveAttribute("href", `/cases/${CASE}/map`)
+    expect(
+      within(list).getByRole("link", { name: "Open in the graph" })
+    ).toHaveAttribute("href", `/cases/${CASE}/graph?root=geo-entity-1`)
+  })
+
+  it("refuses coordinates that aren't a place, by keyboard", async () => {
+    const be = backend()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("button", { name: "Add candidate" })
+    )
+    const form = screen.getByRole("form", { name: "New candidate" })
+    await user.type(within(form).getByLabelText("Latitude, longitude"), "95, 2")
+    expect(within(form).getByRole("alert")).toHaveTextContent(
+      /latitude, then longitude/
+    )
+    expect(
+      within(form).getByRole("button", { name: "Save candidate" })
+    ).toBeDisabled()
+    await user.clear(within(form).getByLabelText("Latitude, longitude"))
+    await user.type(
+      within(form).getByLabelText("Latitude, longitude"),
+      "51.5007, -0.1246{Enter}"
+    )
+    await waitFor(() => expect(be.sent.candidate).toHaveLength(1))
+    expect(be.sent.candidate[0]).toMatchObject({
+      geom: { type: "Point", coordinates: [-0.1246, 51.5007] },
+      radius_m: null,
+    })
+  })
+
+  it("shows a clicked candidate's supporting and contradicting clues, and rejects it", async () => {
+    const be = backend({
+      clues: [clue(), clue({ id: "C2", summary: "Palm trees", bbox: null })],
+      candidates: [
+        candidate({
+          id: "K-AI",
+          origin: "ai",
+          label: "Lisbon",
+          rank: 1,
+          score: 0.72,
+          reasoning: "Tram and tiles",
+          supports: ["C1"],
+          contradicts: ["C2"],
+        }),
+      ],
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("button", { name: "click ai candidate" })
+    )
+    const list = screen.getByRole("list", { name: "Candidates" })
+    expect(within(list).getByText("AI draft")).toBeInTheDocument()
+    expect(within(list).getByText("#1")).toBeInTheDocument()
+    expect(within(list).getByText("0.72")).toBeInTheDocument()
+    expect(within(list).getByText("Tram and tiles")).toBeInTheDocument()
+    const supporting = within(list).getByText("Supporting clues").parentElement!
+    expect(
+      within(supporting).getByRole("button", { name: "Blue sign" })
+    ).toBeInTheDocument()
+    const contradicting = within(list).getByText(
+      "Contradicting clues"
+    ).parentElement!
+    await user.click(
+      within(contradicting).getByRole("button", { name: "Palm trees" })
+    )
+    // Picking a clue there selects it in the media pane.
+    const clues = screen.getByRole("list", { name: "Clues" })
+    expect(
+      within(clues).getByRole("button", { name: /Palm trees/, pressed: true })
+    ).toBeInTheDocument()
+
+    await user.click(within(list).getByRole("button", { name: "Reject" }))
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Reject candidate",
+      })
+    )
+    expect(await within(list).findByText("Rejected")).toBeInTheDocument()
+    expect(be.sent.reject).toEqual([{ id: "K-AI" }])
+  })
+
+  it("draws an area as a within or not-within constraint, kept as a clue", async () => {
+    const be = backend()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(await screen.findByRole("button", { name: "Draw area" }))
+    const form = screen.getByRole("form", { name: "New area" })
+    const save = within(form).getByRole("button", { name: "Save area" })
+    // Two corners by clicking, the third typed.
+    await user.click(screen.getByRole("button", { name: "click map" }))
+    await user.click(screen.getByRole("button", { name: "click map" }))
+    expect(save).toBeDisabled()
+    const corners = within(form).getByLabelText(/^Corners/)
+    expect(corners).toHaveValue("48.85840, 2.29450\n48.85840, 2.29450")
+    await user.click(
+      within(form).getByRole("button", { name: "Undo last corner" })
+    )
+    await user.type(corners, "{Enter}48.9, 2.5{Enter}48.7, 2.4")
+    await user.click(
+      within(form).getByRole("button", { name: "It is not here" })
+    )
+    await user.type(
+      within(form).getByLabelText(/^Why/),
+      "Wrong bank of the river"
+    )
+    await user.click(save)
+
+    await waitFor(() => expect(be.sent.clue).toHaveLength(1))
+    expect(be.sent.clue[0]).toEqual({
+      type: "other",
+      summary: "Wrong bank of the river",
+      value: {},
+      confidence: 1,
+      constraints: [
+        {
+          kind: "not_within",
+          value: {
+            type: "Polygon",
+            coordinates: [
+              [
+                [2.2945, 48.8584],
+                [2.5, 48.9],
+                [2.4, 48.7],
+                [2.2945, 48.8584],
+              ],
+            ],
+          },
+        },
+      ],
+    })
+    const media = screen.getByRole("region", { name: "Media" })
+    expect(
+      await within(media).findByText("Wrong bank of the river")
+    ).toBeInTheDocument()
+    await waitFor(() => expect(overlayKinds()).toContain("constraint"))
+  })
+
+  it("keeps a note for the next round in the trail", async () => {
+    const be = backend()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const box = await screen.findByLabelText("Note for the next round", {
+      selector: "textarea",
+    })
+    await user.type(box, "Left-hand traffic, ignore Europe")
+    await user.click(screen.getByRole("button", { name: "Add note" }))
+    const trail = screen.getByRole("region", { name: "Trail" })
+    expect(
+      await within(trail).findByText("Left-hand traffic, ignore Europe")
+    ).toBeInTheDocument()
+    expect(be.sent.feedback).toEqual([
+      { text: "Left-hand traffic, ignore Europe" },
+    ])
+    expect(box).toHaveValue("")
+  })
+
+  it("is read-only once closed, and reopens", async () => {
+    const be = backend({
+      investigation: investigation({ status: "closed" }),
+      clues: [clue()],
+      candidates: [candidate()],
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    expect(
+      await screen.findByRole("button", { name: "Add clue" })
+    ).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Add candidate" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Draw area" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Add note" })).toBeDisabled()
+    expect(screen.queryByRole("button", { name: /^Reject clue/ })).toBeNull()
+    await user.click(screen.getByRole("button", { name: /Tower/ }))
+    expect(
+      screen.queryByRole("button", { name: "Confirm location" })
+    ).toBeNull()
+
+    await user.click(
+      screen.getByRole("button", { name: "Reopen investigation" })
+    )
+    expect(
+      await screen.findByRole("button", { name: "Close investigation" })
+    ).toBeInTheDocument()
+    expect(be.sent.patch).toEqual([{ status: "open" }])
+    expect(screen.getByRole("button", { name: "Add clue" })).toBeEnabled()
+  })
+
+  it("refreshes when an agent run reports a change through the geoint event", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const be = backend()
+      be.addStep({ tool: "media_ocr" }, { kind: "tool_call", job_id: "JOB1" })
+      await renderApp(PAGE)
+      expect(await screen.findByText("Asked for media_ocr")).toBeInTheDocument()
+      await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
+      const source = FakeEventSource.latest()
+      expect(source.url).toBe("/api/jobs/JOB1/events")
+
+      // The job's replayed history doesn't refetch; a live event for this investigation does.
+      const before = be.gets()
+      source.emit({ id: 1, type: "geoint", payload: { investigation_id: INV } })
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(be.gets()).toBe(before)
+      source.emit({
+        id: 2,
+        type: "geoint",
+        payload: { investigation_id: "other" },
+      })
+      expect(be.gets()).toBe(before)
+
+      be.state.clues.push(
+        clue({
+          id: "C7",
+          origin: "ai",
+          status: "proposed",
+          summary: "Cyrillic",
+        })
+      )
+      source.emit({
+        id: 3,
+        type: "geoint",
+        payload: { investigation_id: INV, what: "clues", ids: ["C7"] },
+      })
+      expect(await screen.findByText("Cyrillic")).toBeInTheDocument()
+      source.emit({
+        id: 4,
+        type: "job_status",
+        payload: { status: "succeeded" },
+      })
+      expect(source.closed).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("resizes the panes from the keyboard and remembers the width", async () => {
+    backend()
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 1200,
+    } as DOMRect)
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const divider = await screen.findByRole("separator", {
+      name: "Resize the media pane",
+    })
+    const before = Number(divider.getAttribute("aria-valuenow"))
+    divider.focus()
+    await user.keyboard("{ArrowLeft}")
+    expect(Number(divider.getAttribute("aria-valuenow"))).toBe(before - 24)
+    expect(window.localStorage.getItem("heimdall:geolocate.pane.media")).toBe(
+      String(before - 24)
+    )
+    await user.keyboard("{Home}")
+    expect(divider).toHaveAttribute("aria-valuenow", "260")
+  })
+
+  it("says so when the investigation belongs to another case", async () => {
+    backend({
+      investigation: investigation({ case_id: "01K6CASE000000000000000099" }),
+    })
+    await renderApp(PAGE)
+    expect(
+      await screen.findByText("Investigation not available")
+    ).toBeInTheDocument()
+  })
+})
+
+describe("Geolocate entry points (UI-006)", () => {
+  const item = makeEvidence()
+
+  function evidence() {
+    server.use(
+      http.get(api("/cases/:id/evidence"), () =>
+        HttpResponse.json({ items: [item], next_cursor: null })
+      )
+    )
+  }
+
+  it("opens a new investigation from the Evidence tab", async () => {
+    evidence()
+    backend()
+    const created: unknown[] = []
+    server.use(
+      http.get(api("/cases/:id/geoint/investigations"), ({ request }) => {
+        expect(new URL(request.url).searchParams.get("subject_sha256")).toBe(
+          item.sha256
+        )
+        return HttpResponse.json({ items: [] })
+      }),
+      http.post(
+        api("/cases/:id/geoint/investigations"),
+        async ({ request }) => {
+          created.push(await request.json())
+          return HttpResponse.json(investigation(), { status: 201 })
+        }
+      )
+    )
+    const user = userEvent.setup()
+    const { router } = await renderApp(`/cases/${CASE}/evidence`)
+    await user.click(await screen.findByRole("button", { name: "Geolocate" }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PAGE))
+    expect(created).toEqual([{ subject_sha256: item.sha256 }])
+    expect(
+      await screen.findByRole("region", { name: "Media" })
+    ).toBeInTheDocument()
+  })
+
+  it("reopens the investigation already running on the item instead of starting another", async () => {
+    evidence()
+    backend()
+    server.use(
+      http.get(api("/cases/:id/geoint/investigations"), () =>
+        HttpResponse.json({
+          items: [
+            investigation({
+              id: "01K6NV00000000000000000009",
+              status: "closed",
+            }),
+            investigation(),
+          ],
+        })
+      )
+    )
+    const user = userEvent.setup()
+    const { router } = await renderApp(`/cases/${CASE}/evidence`)
+    await user.click(await screen.findByRole("button", { name: "Geolocate" }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PAGE))
+  })
+
+  it("isn't offered for files that aren't images or video", async () => {
+    server.use(
+      http.get(api("/cases/:id/evidence"), () =>
+        HttpResponse.json({
+          items: [
+            makeEvidence({ mime: "text/plain", original_name: "note.txt" }),
+          ],
+          next_cursor: null,
+        })
+      )
+    )
+    await renderApp(`/cases/${CASE}/evidence`)
+    expect(await screen.findByText("Download")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Geolocate" })).toBeNull()
+  })
+})

@@ -18,7 +18,7 @@ from pydantic import BaseModel
 from heimdall.ai.guard import check_prompt
 from heimdall.ai.images import assert_metadata_free
 from heimdall.ai.prompts import RenderedPrompt
-from heimdall.ai.types import Completion, ModelRefused, Provenance, Structured, Usage
+from heimdall.ai.types import Completion, ModelRefused, Provenance, Structured, Usage, with_usage
 from heimdall.core.egress import ResolvedRoute, build_sdk_http_client, ensure_route_up
 from heimdall.core.errors import (
     AdapterError,
@@ -108,7 +108,7 @@ class ClaudeProvider:
             raise ParseError(f"{prompt.id}: output does not match {schema.__name__}") from exc
         _check_stop(msg)
         if msg.parsed_output is None:
-            raise ParseError(f"{prompt.id}: no structured output in the response")
+            raise with_usage(ParseError(f"{prompt.id}: no structured output in the response"), _usage(msg))
         return Structured(data=msg.parsed_output, provenance=self._provenance(msg, prompt), usage=_usage(msg))
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
@@ -151,13 +151,18 @@ def _content(prompt: RenderedPrompt) -> str | list[BetaContentBlockParam]:
 def _check_stop(msg: BetaMessage) -> None:
     if msg.stop_reason == "refusal":
         category = msg.stop_details.category if msg.stop_details else None
-        raise ModelRefused(f"the model declined the request ({category or 'no category'})")
+        raise with_usage(
+            ModelRefused(f"the model declined the request ({category or 'no category'})"), _usage(msg)
+        )
     if msg.stop_reason == "max_tokens":
-        raise ParseError("the output hit max_tokens before it was complete")
+        raise with_usage(ParseError("the output hit max_tokens before it was complete"), _usage(msg))
 
 
 def _usage(msg: BetaMessage) -> Usage:
-    return Usage(input_tokens=msg.usage.input_tokens, output_tokens=msg.usage.output_tokens)
+    """Everything billed as input: cache writes and reads are counted apart by the API."""
+    u = msg.usage
+    cached = (u.cache_creation_input_tokens or 0) + (u.cache_read_input_tokens or 0)
+    return Usage(input_tokens=u.input_tokens + cached, output_tokens=u.output_tokens)
 
 
 def _map_error(exc: anthropic.APIError) -> AdapterError:

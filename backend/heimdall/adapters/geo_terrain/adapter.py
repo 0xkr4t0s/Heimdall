@@ -1,4 +1,4 @@
-"""geo_terrain (MG.12b, GEO-028, 13 §6.1): the skyline a viewpoint sees, from elevation tiles.
+"""geo_terrain (MG.12b, GEO-028, 13 §6.3): the skyline a viewpoint sees, from elevation tiles.
 
 For each viewpoint (a point, and a heading and field of view, or the full circle when the heading
 is unknown) it works out the skyline from a digital elevation model and captures the rendered view

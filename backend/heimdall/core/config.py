@@ -59,6 +59,13 @@ class BrowserSettings(BaseModel):
     live_view_host: str | None = None  # how the API reaches this worker; default: the container's IP
 
 
+class ModelPrice(BaseModel):
+    """USD per million tokens, for showing cost and for dollar caps (AI-011)."""
+
+    input: float = Field(ge=0)
+    output: float = Field(ge=0)
+
+
 class AiSettings(BaseModel):
     """LLM providers (ADR-0010, AI-006). A case's `llm_policy` picks between them.
 
@@ -85,6 +92,16 @@ class AiSettings(BaseModel):
     # Context window asked of Ollama, prompt and output together. Ollama's own default is a few
     # thousand tokens and it silently cuts longer prompts, so it is always sent (ADR-0026).
     ollama_num_ctx: int = 32768
+
+    # Spend caps (AI-011), used until limits are saved in Settings, which then win whole. Unset = no
+    # cap. They count hosted calls only: per case over its lifetime, and per UTC day over all cases,
+    # in tokens (input + output) or US dollars. Dollar caps need the model's price in `prices`
+    # (HEIMDALL_AI__PRICES='{"claude-opus-5-5": {"input": 5, "output": 25}}', USD per million tokens).
+    cap_case_tokens: int | None = Field(default=None, ge=0)
+    cap_day_tokens: int | None = Field(default=None, ge=0)
+    cap_case_usd: float | None = Field(default=None, ge=0)
+    cap_day_usd: float | None = Field(default=None, ge=0)
+    prices: dict[str, ModelPrice] = Field(default_factory=dict)
 
 
 class FusionSettings(BaseModel):
@@ -140,7 +157,7 @@ class ImagerySource(BaseModel):
     max_bytes: int = 2_000_000  # a tile bigger than this is refused (06 §8)
     refresh_days: float = 30.0  # cached tiles older than this are fetched again
     # What the tiles hold. `image`: pictures for the map. `terrarium` or `mapbox` (Terrain-RGB):
-    # heights packed into lossless RGB tiles, an elevation source for `geo_terrain` (13 §6.1); the
+    # heights packed into lossless RGB tiles, an elevation source for `geo_terrain` (13 §6.3); the
     # map doesn't offer those as a layer.
     encoding: Literal["image", "terrarium", "mapbox"] = "image"
 

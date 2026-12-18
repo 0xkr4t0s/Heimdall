@@ -10,6 +10,8 @@ const calls = vi.hoisted(() => ({
   styles: [] as { sources: Record<string, unknown> }[],
   overlay: [] as unknown[],
   removed: 0,
+  click: null as null | ((e: unknown) => void),
+  cursor: "",
 }))
 
 vi.mock("maplibre-gl", () => {
@@ -21,6 +23,24 @@ vi.mock("maplibre-gl", () => {
     addControl() {}
     once(event: string, fn: () => void) {
       if (event === "style.load") fn()
+    }
+    on(event: string, fn: (e: unknown) => void) {
+      if (event === "click") calls.click = fn
+    }
+    getLayer(id: string) {
+      return id === "overlay-points" ? {} : undefined
+    }
+    queryRenderedFeatures(_point: unknown, opts: { layers: string[] }) {
+      return opts.layers.map((layer) => ({ properties: { layer, key: "a" } }))
+    }
+    getCanvas() {
+      return {
+        style: {
+          set cursor(v: string) {
+            calls.cursor = v
+          },
+        },
+      }
     }
     setStyle(style: { sources: Record<string, unknown> }) {
       calls.styles.push(style)
@@ -102,5 +122,20 @@ describe("MapView", () => {
     expect(calls.overlay).toContainEqual(overlay)
     unmount()
     expect(calls.removed).toBeGreaterThan(0)
+  })
+
+  it("reports a click with the overlay features under it, and sets the cursor", () => {
+    const onMapClick = vi.fn()
+    render(
+      <MapView config={config} onMapClick={onMapClick} cursor="crosshair" />
+    )
+    expect(calls.cursor).toBe("crosshair")
+    calls.click?.({ point: { x: 1, y: 2 }, lngLat: { lng: 13.4, lat: 52.5 } })
+    // Only layers the style has are asked about.
+    expect(onMapClick).toHaveBeenCalledWith({
+      lng: 13.4,
+      lat: 52.5,
+      features: [{ layer: "overlay-points", key: "a" }],
+    })
   })
 })

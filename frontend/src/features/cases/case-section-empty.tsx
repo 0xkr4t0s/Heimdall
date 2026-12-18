@@ -16,10 +16,6 @@ const SECTIONS = {
     title: "No entities yet",
     description: "Entities appear here as tools find them.",
   },
-  map: {
-    title: "Nothing to map yet",
-    description: "Entities, evidence and tracks with coordinates appear here.",
-  },
   evidence: {
     title: "No evidence yet",
     description:

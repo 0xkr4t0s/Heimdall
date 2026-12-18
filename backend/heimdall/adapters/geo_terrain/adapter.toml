@@ -1,4 +1,4 @@
-# MG.12b (GEO-028, 13 §6.1): the skyline from a viewpoint, rendered from elevation tiles, to test a
+# MG.12b (GEO-028, 13 §6.3): the skyline from a viewpoint, rendered from elevation tiles, to test a
 # mountain or skyline clue and `viewpoint` constraints.
 name = "geo_terrain"
 version = "1.0.0"

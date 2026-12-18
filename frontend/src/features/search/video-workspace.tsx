@@ -131,6 +131,7 @@ export function VideoWorkspace({
                 onToggle={toggle}
                 onSeek={seek}
                 onCrop={setCropping}
+                geolocate
                 onRemove={(f) => {
                   onCropsChange(cropShas.filter((c) => c !== f.sha256))
                   setSelected((s) => s.filter((x) => x !== f.sha256))

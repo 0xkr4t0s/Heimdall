@@ -1,4 +1,4 @@
-"""Skyline geometry for geo_terrain (13 §6.1): pure functions, no I/O.
+"""Skyline geometry for geo_terrain (13 §6.3): pure functions, no I/O.
 
 From a viewpoint, rays go out along each azimuth. Along a ray the terrain's elevation angle (above the
 observer's horizontal, with the earth's curvature and standard refraction) is sampled from the
