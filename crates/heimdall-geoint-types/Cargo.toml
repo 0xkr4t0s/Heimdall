@@ -1,0 +1,23 @@
+[package]
+name = "heimdall-geoint-types"
+description = "Layer 1: the geolocation workbench's closed vocabularies and the clue, constraint, candidate, agent and solver shapes that cross the run context."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+regex.workspace = true
+pretty_assertions.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
