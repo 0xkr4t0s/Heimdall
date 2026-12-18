@@ -1,0 +1,649 @@
+//! Shared helpers for browser adapters (04 §5): port of `adapters/browser_kit.py`.
+//!
+//! - [`Selectors`]: the adapter's `selectors.yaml` (04 §5.2), checked against its `selectors.lock`
+//!   so a selector change can't ship without a version bump ([`check_lock`], [`write_lock`]).
+//! - [`wait_for_ready`]: waits for the results while dismissing consent screens; a challenge hands
+//!   the page to the operator (`ctx.needs_human`, UI-003) and the page is checked again after resume.
+//! - [`extract_items`]: applies `selectors.yaml` field specs to saved HTML (pure, so a parser can
+//!   use it on fixtures without a browser).
+//! - [`pause`], [`first_match`], [`dismiss_consent`], [`capture_page`].
+//!
+//! The page itself is the [`BrowserPage`] trait: `heimdall-browser` (card R25) implements it over a
+//! real Chromium; tests implement it over a scripted page.
+
+use std::path::Path;
+use std::time::Duration;
+
+use async_trait::async_trait;
+use heimdall_core::AdapterError;
+use heimdall_core::canonical::sha256_hex;
+use heimdall_core::evidence::EvidenceRef;
+use serde_json::{Map, Value};
+use tokio::time::Instant;
+
+use crate::cancelled;
+use crate::context::{CaptureData, CaptureOptions, RunContext};
+use crate::css::SelectorList;
+use crate::html::Document;
+use crate::pyjson::dumps_sorted;
+use crate::pystr::{collapse_space, repr, strip};
+use crate::pyurl::urljoin;
+use crate::pyyaml::{PyValue, safe_load};
+
+pub const SELECTORS_FILE: &str = "selectors.yaml";
+pub const LOCK_FILE: &str = "selectors.lock";
+/// Metadata; everything else in `selectors.yaml` is DOM knowledge.
+const UNHASHED: [&str; 2] = ["version", "verified_at"];
+
+/// A page of the run's browser, as browser adapters and these helpers use it (Playwright's `Page`).
+#[async_trait]
+pub trait BrowserPage: Send + Sync {
+    /// `page.url`.
+    fn url(&self) -> String;
+    /// `page.goto(url)`.
+    async fn goto(&self, url: &str) -> Result<(), AdapterError>;
+    /// `page.locator(selector).first.is_visible()`: no waiting. Playwright selectors (`text=`,
+    /// `:has-text()`) are allowed here.
+    async fn is_visible(&self, selector: &str) -> Result<bool, AdapterError>;
+    /// `page.locator(selector).first.click()`.
+    async fn click(&self, selector: &str) -> Result<(), AdapterError>;
+    /// `page.screenshot(full_page=True, type="png")`.
+    async fn screenshot_png(&self) -> Result<Vec<u8>, AdapterError>;
+    /// `page.content()`: the rendered HTML.
+    async fn content(&self) -> Result<String, AdapterError>;
+}
+
+// ---------- selectors.yaml ----------
+
+/// `selectors.yaml`. Engine-specific sections (`upload`, `results`, …) are kept as they were read.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Selectors {
+    pub version: i64,
+    /// `YYYY-MM-DD`.
+    pub verified_at: String,
+    pub consent: Vec<String>,
+    pub challenge: Vec<String>,
+    /// `model_dump()`: every key, the model's fields in their checked form.
+    dump: PyValue,
+}
+
+fn not_configured(message: impl Into<String>) -> AdapterError {
+    AdapterError::not_configured(message)
+}
+
+impl Selectors {
+    /// `Selectors.model_validate(data)` on what `yaml.safe_load` read.
+    pub fn from_value(data: &PyValue) -> Result<Self, AdapterError> {
+        let PyValue::Dict(items) = data else {
+            return Err(not_configured(
+                "selectors: Input should be a valid dictionary or instance of Selectors",
+            ));
+        };
+        let mut errors = Vec::new();
+        let version = match data.get("version") {
+            None => {
+                errors.push("version: Field required".to_owned());
+                0
+            }
+            Some(v) => match heimdall_geoint_types::lax::int(&py_to_json(v)) {
+                Ok(n)
+                    if !matches!(
+                        v,
+                        PyValue::Date(_) | PyValue::DateTime(_) | PyValue::List(_) | PyValue::Dict(_)
+                    ) =>
+                {
+                    n
+                }
+                Ok(_) => {
+                    errors.push("version: Input should be a valid integer".to_owned());
+                    0
+                }
+                Err(e) => {
+                    errors.push(format!("version: {e}"));
+                    0
+                }
+            },
+        };
+        let verified_at = match data.get("verified_at") {
+            None => {
+                errors.push("verified_at: Field required".to_owned());
+                String::new()
+            }
+            Some(v) => match lax_date(v) {
+                Some(d) => d,
+                None => {
+                    errors.push("verified_at: Input should be a valid date".to_owned());
+                    String::new()
+                }
+            },
+        };
+        let mut list = |key: &str| match data.get(key) {
+            None => Vec::new(),
+            Some(PyValue::List(items)) => {
+                let mut out = Vec::new();
+                for (i, item) in items.iter().enumerate() {
+                    match item {
+                        PyValue::Str(s) => out.push(s.clone()),
+                        _ => errors.push(format!("{key}.{i}: Input should be a valid string")),
+                    }
+                }
+                out
+            }
+            Some(_) => {
+                errors.push(format!("{key}: Input should be a valid list"));
+                Vec::new()
+            }
+        };
+        let consent = list("consent");
+        let challenge = list("challenge");
+        if !errors.is_empty() {
+            return Err(not_configured(format!("invalid {SELECTORS_FILE}: {}", errors.join("; "))));
+        }
+        let mut dump = items.clone();
+        for (k, v) in &mut dump {
+            match k {
+                PyValue::Str(s) if s == "version" => *v = PyValue::Int(version.to_string()),
+                PyValue::Str(s) if s == "verified_at" => *v = PyValue::Date(verified_at.clone()),
+                PyValue::Str(s) if s == "consent" => {
+                    *v = PyValue::List(consent.iter().cloned().map(PyValue::Str).collect())
+                }
+                PyValue::Str(s) if s == "challenge" => {
+                    *v = PyValue::List(challenge.iter().cloned().map(PyValue::Str).collect())
+                }
+                _ => {}
+            }
+        }
+        for (key, default) in [("consent", &consent), ("challenge", &challenge)] {
+            if data.get(key).is_none() {
+                dump.push((
+                    PyValue::Str(key.to_owned()),
+                    PyValue::List(default.iter().cloned().map(PyValue::Str).collect()),
+                ));
+            }
+        }
+        Ok(Self { version, verified_at, consent, challenge, dump: PyValue::Dict(dump) })
+    }
+
+    /// Reads `selectors.yaml` text, e.g. `include_str!("../selectors.yaml")`.
+    pub fn from_yaml(text: &str) -> Result<Self, AdapterError> {
+        Self::from_value(&read_mapping(text, SELECTORS_FILE)?)
+    }
+
+    /// `sel.at("results.ready")`: a nested value by dotted path; a missing one is `NotConfigured`.
+    pub fn at(&self, path: &str) -> Result<&PyValue, AdapterError> {
+        let mut node = &self.dump;
+        for part in path.split('.') {
+            node = match node {
+                PyValue::Dict(_) => node.get(part),
+                _ => None,
+            }
+            .ok_or_else(|| not_configured(format!("{SELECTORS_FILE} has no {}", repr(path))))?;
+        }
+        Ok(node)
+    }
+
+    /// [`Selectors::at`] for a value that must be text.
+    pub fn at_str(&self, path: &str) -> Result<&str, AdapterError> {
+        match self.at(path)? {
+            PyValue::Str(s) => Ok(s),
+            _ => Err(not_configured(format!("{SELECTORS_FILE}: {} is not text", repr(path)))),
+        }
+    }
+
+    /// [`Selectors::at`] for a list of selectors.
+    pub fn at_list(&self, path: &str) -> Result<Vec<String>, AdapterError> {
+        match self.at(path)? {
+            PyValue::List(items) => items
+                .iter()
+                .map(|i| match i {
+                    PyValue::Str(s) => Ok(s.clone()),
+                    _ => Err(not_configured(format!(
+                        "{SELECTORS_FILE}: {} holds a value that is not text",
+                        repr(path)
+                    ))),
+                })
+                .collect(),
+            _ => Err(not_configured(format!("{SELECTORS_FILE}: {} is not a list", repr(path)))),
+        }
+    }
+}
+
+/// Pydantic's lax `date`: a date, a `YYYY-MM-DD` string, or a datetime at midnight.
+fn lax_date(value: &PyValue) -> Option<String> {
+    let valid = |text: &str| {
+        let format = time::macros::format_description!("[year]-[month]-[day]");
+        time::Date::parse(text, &format).ok().map(|_| text.to_owned())
+    };
+    match value {
+        PyValue::Date(d) => Some(d.clone()),
+        PyValue::Str(s) if s.len() == 10 => valid(s),
+        PyValue::DateTime(dt) => {
+            let (date, time_part) = dt.split_at(10.min(dt.len()));
+            let clock = time_part.trim_start();
+            (clock.starts_with("00:00:00") && !clock.starts_with("00:00:00.")).then(|| date.to_owned())
+        }
+        _ => None,
+    }
+}
+
+/// A YAML value as JSON (dates as their text, numbers past `i64` as text, NaN as null).
+pub fn py_to_json(value: &PyValue) -> Value {
+    match value {
+        PyValue::None => Value::Null,
+        PyValue::Bool(b) => Value::Bool(*b),
+        PyValue::Int(i) => i.parse::<i64>().map(Value::from).unwrap_or_else(|_| Value::String(i.clone())),
+        PyValue::Float(f) => serde_json::Number::from_f64(*f).map_or(Value::Null, Value::Number),
+        PyValue::Str(s) | PyValue::Date(s) | PyValue::DateTime(s) => Value::String(s.clone()),
+        PyValue::List(items) => Value::Array(items.iter().map(py_to_json).collect()),
+        PyValue::Dict(items) => {
+            let mut map = Map::new();
+            for (k, v) in items {
+                let key = match k {
+                    PyValue::Str(s) => s.clone(),
+                    other => py_to_json(other).to_string(),
+                };
+                map.insert(key, py_to_json(v));
+            }
+            Value::Object(map)
+        }
+    }
+}
+
+fn read_mapping(text: &str, shown: &str) -> Result<PyValue, AdapterError> {
+    let data = safe_load(text).map_err(|e| not_configured(format!("{shown}: {e}")))?;
+    if !matches!(data, PyValue::Dict(_)) {
+        return Err(not_configured(format!("{shown} is not a mapping")));
+    }
+    Ok(data)
+}
+
+fn read_dir(directory: &Path) -> Result<PyValue, AdapterError> {
+    let path = directory.join(SELECTORS_FILE);
+    let text = std::fs::read_to_string(&path)
+        .map_err(|e| not_configured(format!("{}: {}", path.display(), e.kind())))?;
+    read_mapping(&text, &path.display().to_string())
+}
+
+/// `load_selectors`: the adapter directory's selectors.
+pub fn load_selectors(directory: &Path) -> Result<Selectors, AdapterError> {
+    Selectors::from_value(&read_dir(directory)?)
+}
+
+/// `fingerprint`: SHA-256 of `json.dumps(content, sort_keys=True, default=str)` over every key but
+/// `version` and `verified_at`.
+pub fn fingerprint(data: &PyValue) -> Result<String, AdapterError> {
+    let PyValue::Dict(items) = data else {
+        return Err(not_configured(format!("{SELECTORS_FILE} is not a mapping")));
+    };
+    let content: Vec<(PyValue, PyValue)> = items
+        .iter()
+        .filter(|(k, _)| !matches!(k, PyValue::Str(s) if UNHASHED.contains(&s.as_str())))
+        .cloned()
+        .collect();
+    let text = dumps_sorted(&PyValue::Dict(content))
+        .map_err(|e| not_configured(format!("{SELECTORS_FILE}: {e}")))?;
+    Ok(sha256_hex(text))
+}
+
+/// Python's `==` between a value YAML gave and one JSON gave, for the lock's version.
+fn py_eq(a: Option<&PyValue>, b: Option<&Value>) -> bool {
+    fn number(v: &PyValue) -> Option<f64> {
+        match v {
+            PyValue::Bool(b) => Some(f64::from(u8::from(*b))),
+            PyValue::Int(i) => i.parse().ok(),
+            PyValue::Float(f) => Some(*f),
+            _ => None,
+        }
+    }
+    fn json_number(v: &Value) -> Option<f64> {
+        match v {
+            Value::Bool(b) => Some(f64::from(u8::from(*b))),
+            Value::Number(n) => n.as_f64(),
+            _ => None,
+        }
+    }
+    match (a, b) {
+        (None | Some(PyValue::None), None | Some(Value::Null)) => true,
+        (Some(PyValue::Int(i)), Some(Value::Number(n))) if n.is_i64() || n.is_u64() => *i == n.to_string(),
+        (Some(x), Some(y)) => match (number(x), json_number(y)) {
+            (Some(p), Some(q)) => p == q,
+            _ => match (x, y) {
+                (PyValue::Str(s), Value::String(t)) => s == t,
+                (PyValue::List(_) | PyValue::Dict(_), _) => py_to_json(x) == *y,
+                _ => false,
+            },
+        },
+        _ => false,
+    }
+}
+
+fn dir_name(directory: &Path) -> String {
+    directory.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// `check_lock`: None when `selectors.lock` matches `selectors.yaml`, else what is wrong.
+pub fn check_lock(directory: &Path) -> Result<Option<String>, AdapterError> {
+    let data = read_dir(directory)?;
+    let name = dir_name(directory);
+    let lock_path = directory.join(LOCK_FILE);
+    let lock_text = match std::fs::read_to_string(&lock_path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(Some(format!("{name}: no {LOCK_FILE}; run `heimdall selectors-lock {name}`")));
+        }
+        Err(e) => return Err(not_configured(format!("{}: {}", lock_path.display(), e.kind()))),
+    };
+    let lock: Value = serde_json::from_str(&lock_text)
+        .map_err(|e| not_configured(format!("{}: {e}", lock_path.display())))?;
+    let lock = lock
+        .as_object()
+        .ok_or_else(|| not_configured(format!("{} is not an object", lock_path.display())))?;
+    let same_version = py_eq(data.get("version"), lock.get("version"));
+    if lock.get("sha256").and_then(Value::as_str) == Some(fingerprint(&data)?.as_str()) && same_version {
+        return Ok(None);
+    }
+    if same_version {
+        return Ok(Some(format!("{name}: selectors changed without a version bump")));
+    }
+    Ok(Some(format!("{name}: version bumped; run `heimdall selectors-lock {name}`")))
+}
+
+/// `write_lock`: records the current selectors and returns what was written. Refuses
+/// (`InvalidInput`) when they changed but the version did not.
+pub fn write_lock(directory: &Path) -> Result<Value, AdapterError> {
+    let data = read_dir(directory)?;
+    let name = dir_name(directory);
+    let lock_path = directory.join(LOCK_FILE);
+    let sha = fingerprint(&data)?;
+    let version = data.get("version").cloned().unwrap_or(PyValue::None);
+    if let Ok(text) = std::fs::read_to_string(&lock_path) {
+        let old: Value = serde_json::from_str(&text)
+            .map_err(|e| not_configured(format!("{}: {e}", lock_path.display())))?;
+        let old_sha = old.get("sha256");
+        if old_sha != Some(&Value::String(sha.clone())) && py_eq(Some(&version), old.get("version")) {
+            return Err(AdapterError::invalid_input(format!(
+                "{name}: bump `version` in {SELECTORS_FILE} first"
+            )));
+        }
+    }
+    let version_text = match &version {
+        PyValue::List(_) | PyValue::Dict(_) | PyValue::Date(_) | PyValue::DateTime(_) => {
+            return Err(not_configured(format!("{SELECTORS_FILE}: version is not a number")));
+        }
+        other => dumps_sorted(other).map_err(not_configured)?,
+    };
+    let text = format!("{{\n  \"version\": {version_text},\n  \"sha256\": \"{sha}\"\n}}\n");
+    std::fs::write(&lock_path, text)
+        .map_err(|e| not_configured(format!("{}: {}", lock_path.display(), e.kind())))?;
+    let mut out = Map::new();
+    out.insert("version".to_owned(), py_to_json(&version));
+    out.insert("sha256".to_owned(), Value::String(sha));
+    Ok(Value::Object(out))
+}
+
+// ---------- reading saved pages ----------
+
+/// One field of a result item in `selectors.yaml`, e.g. `{ sel: 'a', attr: 'href' }` or
+/// `{ sel: '.t', text: true }`. Plain CSS only: [`extract_items`] runs it on saved HTML.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldSpec {
+    /// Empty: the item itself.
+    pub sel: String,
+    pub attr: Option<String>,
+    pub text: bool,
+}
+
+impl FieldSpec {
+    /// `FieldSpec.model_validate(spec)`.
+    pub fn from_value(name: &str, spec: &PyValue) -> Result<Self, AdapterError> {
+        let bad = |what: &str| not_configured(format!("{SELECTORS_FILE}: field {name}: {what}"));
+        if !matches!(spec, PyValue::Dict(_)) {
+            return Err(bad("Input should be a valid dictionary or instance of FieldSpec"));
+        }
+        let sel = match spec.get("sel") {
+            Some(PyValue::Str(s)) => s.clone(),
+            Some(_) => return Err(bad("sel: Input should be a valid string")),
+            None => return Err(bad("sel: Field required")),
+        };
+        let attr = match spec.get("attr") {
+            None | Some(PyValue::None) => None,
+            Some(PyValue::Str(s)) => Some(s.clone()),
+            Some(_) => return Err(bad("attr: Input should be a valid string")),
+        };
+        let text = match spec.get("text") {
+            None => false,
+            Some(v @ (PyValue::Bool(_) | PyValue::Int(_) | PyValue::Float(_) | PyValue::Str(_))) => {
+                heimdall_geoint_types::lax::boolean(&py_to_json(v)).map_err(|e| bad(&format!("text: {e}")))?
+            }
+            Some(_) => return Err(bad("text: Input should be a valid boolean")),
+        };
+        Ok(Self { sel, attr, text })
+    }
+}
+
+/// One result item: each field's value, in the order the specs name them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Row(pub Vec<(String, Option<String>)>);
+
+impl Row {
+    pub fn get(&self, name: &str) -> Option<&str> {
+        self.0.iter().find(|(k, _)| k == name).and_then(|(_, v)| v.as_deref())
+    }
+}
+
+fn field(
+    doc: &Document,
+    item: usize,
+    spec: &FieldSpec,
+    selector: Option<&SelectorList>,
+    base_url: &str,
+) -> Result<Option<String>, AdapterError> {
+    let node = match selector {
+        Some(sel) => match doc.select_first(item, sel) {
+            Some(n) => n,
+            None => return Ok(None),
+        },
+        None => item,
+    };
+    if let Some(attr) = &spec.attr {
+        let Some(value) = doc.attr(node, attr).filter(|v| !v.is_empty()) else {
+            return Ok(None);
+        };
+        let value = strip(value);
+        if attr == "href" || attr == "src" {
+            return urljoin(base_url, value).map(Some).map_err(AdapterError::parse_error);
+        }
+        return Ok(Some(value.to_owned()));
+    }
+    let text = collapse_space(&doc.text(node, " "));
+    let text = strip(&text);
+    Ok(if text.is_empty() { None } else { Some(text.to_owned()) })
+}
+
+/// `extract_items`: every element matching `item`, as its fields' values. Relative and
+/// protocol-relative `href`/`src` values are resolved against `base_url` as Python's `urljoin`
+/// resolves them. Missing fields are None. `fields` is the mapping `selectors.yaml` holds
+/// (`sel.at("results.fields")`).
+pub fn extract_items(
+    html: &str,
+    item: &str,
+    fields: &PyValue,
+    base_url: &str,
+) -> Result<Vec<Row>, AdapterError> {
+    let PyValue::Dict(entries) = fields else {
+        return Err(not_configured(format!("{SELECTORS_FILE}: fields is not a mapping")));
+    };
+    let mut specs = Vec::new();
+    for (k, v) in entries {
+        let name = match k {
+            PyValue::Str(s) => s.clone(),
+            other => py_to_json(other).to_string(),
+        };
+        let spec = FieldSpec::from_value(&name, v)?;
+        let selector = if spec.sel.is_empty() {
+            None
+        } else {
+            Some(SelectorList::parse(&spec.sel).map_err(|e| not_configured(e.to_string()))?)
+        };
+        specs.push((name, spec, selector));
+    }
+    let items = SelectorList::parse(item).map_err(|e| not_configured(e.to_string()))?;
+    let doc = Document::parse(html);
+    let mut rows = Vec::new();
+    for node in doc.select(doc.root(), &items) {
+        let mut row = Vec::with_capacity(specs.len());
+        for (name, spec, selector) in &specs {
+            row.push((name.clone(), field(&doc, node, spec, selector.as_ref(), base_url)?));
+        }
+        rows.push(Row(row));
+    }
+    Ok(rows)
+}
+
+// ---------- driving the page ----------
+
+/// `pause`: a human-paced gap between UI actions (04 §5.1), uniformly between the two bounds.
+pub async fn pause(low: Duration, high: Duration) {
+    let span = high.saturating_sub(low).as_secs_f64();
+    let wait = low.as_secs_f64() + rand::random::<f64>() * span;
+    tokio::time::sleep(Duration::from_secs_f64(wait)).await;
+}
+
+/// The reference's default pause, 0.5 to 2.5 s.
+pub async fn pause_default() {
+    pause(Duration::from_millis(500), Duration::from_millis(2500)).await;
+}
+
+/// `first_match`: the first selector with a visible match on the page right now, without waiting.
+pub async fn first_match(
+    page: &dyn BrowserPage,
+    selectors: &[String],
+) -> Result<Option<String>, AdapterError> {
+    for selector in selectors {
+        if page.is_visible(selector).await? {
+            return Ok(Some(selector.clone()));
+        }
+    }
+    Ok(None)
+}
+
+/// `dismiss_consent`: clicks the first visible consent button; false when there is none.
+pub async fn dismiss_consent(page: &dyn BrowserPage, selectors: &[String]) -> Result<bool, AdapterError> {
+    let Some(selector) = first_match(page, selectors).await? else {
+        return Ok(false);
+    };
+    page.click(&selector).await?;
+    Ok(true)
+}
+
+/// The keyword arguments of [`wait_for_ready`], with the reference's defaults.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WaitOptions {
+    pub timeout: Duration,
+    pub max_handoffs: u32,
+    pub poll: Duration,
+    pub settle: Duration,
+}
+
+impl Default for WaitOptions {
+    fn default() -> Self {
+        Self {
+            timeout: Duration::from_secs(60),
+            max_handoffs: 2,
+            poll: Duration::from_millis(500),
+            settle: Duration::from_secs(10),
+        }
+    }
+}
+
+/// `wait_for_ready`: waits until `ready` is visible (04 §5.3 step 3).
+///
+/// Consent screens are dismissed. A challenge pauses the run for the operator; after they resume,
+/// the page gets up to `settle` to leave the challenge (a solved CAPTCHA usually redirects), then the
+/// wait starts over. More than `max_handoffs` challenges in one wait are `ChallengeRequired`;
+/// nothing ready by the deadline is `Timeout`; a cancelled run stops at once.
+pub async fn wait_for_ready(
+    ctx: &dyn RunContext,
+    sel: &Selectors,
+    ready: &str,
+    options: WaitOptions,
+) -> Result<(), AdapterError> {
+    let page = ctx.browser()?.page();
+    let mut handoffs = 0;
+    let mut deadline = Instant::now() + options.timeout;
+    // After a resume: don't count a challenge that is still going away.
+    let mut settle_until: Option<Instant> = None;
+    loop {
+        if ctx.cancelled().is_set() {
+            return Err(cancelled());
+        }
+        if page.is_visible(ready).await? {
+            return Ok(());
+        }
+        if dismiss_consent(page, &sel.consent).await? {
+            ctx.log().info("browser.consent_dismissed", &[("url", Value::String(page.url()))]);
+            pause_default().await;
+            continue;
+        }
+        let challenge = first_match(page, &sel.challenge).await?;
+        if challenge.is_some() && settle_until.is_some_and(|until| Instant::now() < until) {
+            tokio::time::sleep(options.poll).await;
+            continue;
+        }
+        if let Some(challenge) = challenge {
+            if handoffs >= options.max_handoffs {
+                return Err(AdapterError::challenge_required(format!(
+                    "challenge still shown after {handoffs} hand-offs: {challenge}"
+                )));
+            }
+            handoffs += 1;
+            let url = page.url();
+            ctx.log().info(
+                "browser.challenge",
+                &[("url", Value::String(url.clone())), ("selector", Value::String(challenge))],
+            );
+            ctx.needs_human(&format!("Challenge on {url}. Solve it in the live view, then resume."), 600)
+                .await?;
+            let until = Instant::now() + options.settle;
+            settle_until = Some(until);
+            deadline = until + options.timeout;
+            continue;
+        }
+        if Instant::now() > deadline {
+            return Err(AdapterError::timeout(format!(
+                "{} did not appear within {}s",
+                repr(ready),
+                crate::pyfloat::format_g(options.timeout.as_secs_f64())
+            )));
+        }
+        tokio::time::sleep(options.poll).await;
+    }
+}
+
+/// What [`capture_page`] stored.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PageCapture {
+    pub screenshot: EvidenceRef,
+    pub html_ref: EvidenceRef,
+    /// Exactly what was stored, so parsing reads the evidence, not a later DOM.
+    pub html: String,
+}
+
+/// `capture_page`: screenshot (full page, PNG) and rendered HTML of the current page as evidence
+/// (04 §5.3 step 5).
+pub async fn capture_page(ctx: &dyn RunContext) -> Result<PageCapture, AdapterError> {
+    let page = ctx.browser()?.page();
+    let url = page.url();
+    let png = page.screenshot_png().await?;
+    let html = page.content().await?;
+    let options = |mime: &str, name: &str| CaptureOptions {
+        mime: Some(mime.to_owned()),
+        source_url: Some(url.clone()),
+        original_name: Some(name.to_owned()),
+        ..CaptureOptions::default()
+    };
+    let screenshot = ctx.capture(CaptureData::Bytes(png), options("image/png", "page.png")).await?;
+    let html_ref =
+        ctx.capture(CaptureData::Bytes(html.clone().into_bytes()), options("text/html", "page.html")).await?;
+    Ok(PageCapture { screenshot, html_ref, html })
+}

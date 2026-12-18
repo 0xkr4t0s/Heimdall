@@ -1,0 +1,4589 @@
+[
+ {
+  "name": "ai",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__API_KEY",
+    ""
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": 2.5,
+   "url": 1,
+   "binary": "x",
+   "ö": 12345678901234567890
+  },
+  "environ": [
+   [
+    "Ö",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__API_KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__BINARY",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": 2.5,
+   "url": 1,
+   "binary": "x",
+   "ö": 12345678901234567890
+  },
+  "hash": "9d7d5589f7889edc97926ee752b3b8ae1fba596b164138b0b9b70084c266fff6"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": {
+    "b": 1.5
+   },
+   "binary": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "v"
+   ]
+  ],
+  "config": {
+   "KEY": {
+    "b": 1.5
+   },
+   "binary": "x"
+  },
+  "hash": "bc287c89b989054367e5a9437fc1518fd27be17687d4685cc8e26253151dbaa7"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "token": "",
+   "Secret_word": 1e+16,
+   "password_file": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__MODEL",
+    "1"
+   ]
+  ],
+  "config": {
+   "token": "",
+   "Secret_word": 1e+16,
+   "password_file": "",
+   "model": "1"
+  },
+  "hash": "fb804bd07cf5c8b752c44ded430d2c86e6dedecf6cc10ea20db56e58dc9ccb24"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "KEY": true
+  },
+  "environ": [
+   [
+    "MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "KEY": true,
+   "model": ""
+  },
+  "hash": "e3fd38667ed4f62975b8762e964fc92f003c163836573492ca2f0fcc42a64ce0"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "model": 1e+16,
+   "api_key": true,
+   "timeout": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [],
+  "config": {
+   "model": 1e+16,
+   "api_key": true,
+   "timeout": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "242ce9113f0d4fa33dd4dfddec482e5d18c99118b7caff629ce8caad01d4bb16"
+ },
+ {
+  "name": "ai",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__API_KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__BINARY",
+    "1"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": true,
+   "timeout": "x"
+  },
+  "environ": [
+   [
+    "BINARY",
+    "v"
+   ],
+   [
+    "API_KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "KEY": true,
+   "timeout": "x"
+  },
+  "hash": "ef1e430f9a8cc0d785b35734c51085658834db55c39791dd06e101be73501542"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": true,
+   "KEY": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "ö": true,
+   "KEY": "",
+   "model": ""
+  },
+  "hash": "1da43aec07c5086fea4b67fee50ea752c44340904a5f02f3dfd87907da7c485c"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": 1,
+   "binary": [
+    1,
+    "a"
+   ],
+   "ö": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TOKEN",
+    ""
+   ],
+   [
+    "URL",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": 1,
+   "binary": [
+    1,
+    "a"
+   ],
+   "ö": ""
+  },
+  "hash": "bf5576b10a2b644e562f472df8d1404b1d334bd7a0cd4b2b055a44f7b430160b"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "url": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "KEY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__Ö",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "1"
+   ]
+  ],
+  "config": {
+   "url": "é"
+  },
+  "hash": "19e75c881c17521d80fa85c4158423682809a21a887494924c77be2b9dcb8a2b"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__URL",
+    "ü"
+   ]
+  ],
+  "config": {
+   "KEY": 1e+16
+  },
+  "hash": "7664f9c9f0449543b73d1f98b1df23387f62fb10bfdf8f7be2effe115d35d6c8"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "password_file": -0.0,
+   "ö": "x",
+   "KEY": -0.0
+  },
+  "environ": [
+   [
+    "API_KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__BINARY",
+    "v"
+   ]
+  ],
+  "config": {
+   "password_file": -0.0,
+   "ö": "x",
+   "KEY": -0.0
+  },
+  "hash": "4d26539e62cd3ab544582e6a947adc61d91e7be8c1fba76ef80cf10d3799ec4a"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "URL",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "timeout": ""
+  },
+  "hash": "62808b61187a17729f1beeea27a635851bfed19b5442a1d7f9172154f28237b5"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY",
+    "v"
+   ],
+   [
+    "SECRET_WORD",
+    "v"
+   ],
+   [
+    "PASSWORD_FILE",
+    "ü"
+   ],
+   [
+    "PASSWORD_FILE",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": "v"
+  },
+  "hash": "bc4a60037eb8c2d36e24887ec46e5a8780663ab8289bbd1d96d82168b2ac2e04"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "binary": true
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TOKEN",
+    ""
+   ]
+  ],
+  "config": {
+   "binary": true,
+   "token": ""
+  },
+  "hash": "90451de88d952c087e7a685d9f3c92222e1348fbd723cdbd11bc44d5ec9c6289"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": "x",
+   "token": 2.5,
+   "binary": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "SECRET_WORD",
+    "1"
+   ],
+   [
+    "TIMEOUT",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": "x",
+   "token": 2.5,
+   "binary": {
+    "b": 1.5
+   }
+  },
+  "hash": "b16edefca01ea8dfc02b73053293a8cfbfb14d87d4255fae1124c90ab23e2038"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "password_file": true,
+   "binary": true,
+   "url": 12345678901234567890
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__API_KEY",
+    "v"
+   ],
+   [
+    "BINARY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__PASSWORD_FILE",
+    "ü"
+   ],
+   [
+    "KEY",
+    "1"
+   ]
+  ],
+  "config": {
+   "password_file": true,
+   "binary": true,
+   "url": 12345678901234567890
+  },
+  "hash": "b1e9f51092cf6a14a4aa5878abeea05229e7d765f20f5c201694312d3444af9b"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "api_key": null,
+   "binary": "x"
+  },
+  "environ": [
+   [
+    "TOKEN",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": null,
+   "binary": "x",
+   "key": "v"
+  },
+  "hash": "363bb00cb25d32c5caeb76ed58347407fe3ae7cd569ff6826277a20317271313"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "token": "x",
+   "ö": 2.5
+  },
+  "environ": [],
+  "config": {
+   "token": "x",
+   "ö": 2.5
+  },
+  "hash": "114ab905b392d2b0c8f9827221a56b5ca550fe81f1e4661a9481797456688530"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "password_file": -0.0,
+   "token": "",
+   "KEY": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__TOKEN",
+    "1"
+   ],
+   [
+    "PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__TIMEOUT",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__API_KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "password_file": -0.0,
+   "token": "1",
+   "KEY": {
+    "b": 1.5
+   },
+   "timeout": "1"
+  },
+  "hash": "63453debd93981b38b34b27d11fc3ea50908b6e32d664e032ce201836163148c"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "timeout": 12345678901234567890,
+   "model": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__SECRET_WORD",
+    "1"
+   ],
+   [
+    "TOKEN",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__Ö",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": 12345678901234567890,
+   "model": "x"
+  },
+  "hash": "edfb2c8ba945f8917cab6e7f6afca9bb1a80d12261632546990803edc00b08b1"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__Ö",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__Ö",
+    "ü"
+   ]
+  ],
+  "config": {
+   "ö": "ü"
+  },
+  "hash": "e7be8cbfd14bb77f2684e94a767be1aa274445a312185304a1ebc24411ace861"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "Secret_word": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "ü"
+   ]
+  ],
+  "config": {
+   "Secret_word": ""
+  },
+  "hash": "dfd05f5785dbb6150fca82b2011ab3e436ad3b9cb4ec48274d36395f469fefb7"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TOKEN",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TOKEN",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "ö": "x",
+   "password_file": "v",
+   "token": "1"
+  },
+  "hash": "5a84b9fda2a9c57834c805acd35cbc7c49d004c4f1c9cbe7ff849f5505fe9c01"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "password_file": null,
+   "binary": 12345678901234567890
+  },
+  "environ": [
+   [
+    "TOKEN",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__URL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__MODEL",
+    "v"
+   ]
+  ],
+  "config": {
+   "password_file": null,
+   "binary": 12345678901234567890
+  },
+  "hash": "37b471559496434e48be83c6d741ccd52cdaebf36aeb4b15bc4857d920833a68"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "model": true,
+   "token": [
+    1,
+    "a"
+   ],
+   "url": null,
+   "api_key": -0.0
+  },
+  "environ": [
+   [
+    "API_KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "model": true,
+   "token": [
+    1,
+    "a"
+   ],
+   "url": null,
+   "api_key": -0.0
+  },
+  "hash": "6e12e762d6d6e5ba6a739a2cdef4d17ccd4f31d147fce97eb40dcb2a61b9b301"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "model": 12345678901234567890,
+   "ö": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__API_KEY",
+    ""
+   ],
+   [
+    "KEY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "model": 12345678901234567890,
+   "ö": [
+    1,
+    "a"
+   ],
+   "key": ""
+  },
+  "hash": "373a32de100a3ebf5bbbc85ea2a5655aaff8b81304c2fcbcbde5dce10413672a"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "password_file": null,
+   "api_key": null,
+   "KEY": 1e+16
+  },
+  "environ": [
+   [
+    "MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__API_KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "password_file": null,
+   "api_key": null,
+   "KEY": 1e+16
+  },
+  "hash": "2f32a822064c1d2da09e7eeeb026482b0aaf501dce4763d91fd812f7d9e785c7"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "model": ""
+  },
+  "hash": "4f6c8cfc7d70a7bdae6d96ee5613c0f1d7a95f21ec2c392ae9b4e5fd50dccbf9"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "timeout": 1,
+   "Secret_word": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "timeout": 1,
+   "Secret_word": 1e+16
+  },
+  "hash": "7b46afcbf8a524d2588adee3a4488082ec32b6e9441788b98ebcd8a3decc8963"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "Secret_word": true
+  },
+  "environ": [],
+  "config": {
+   "Secret_word": true
+  },
+  "hash": "4f5522adb934674857e6fa07d9bdd9b13c8e2a7f420ab03ea28634ed41ac27b9"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "url": "x",
+   "token": true,
+   "api_key": null,
+   "ö": true
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__BINARY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "url": "x",
+   "token": true,
+   "api_key": null,
+   "ö": true
+  },
+  "hash": "e280a819235d551a00a46b65d9ac18577a1cf49f56def544f1f98263519b873b"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__Ö",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": "v"
+  },
+  "hash": "d891ab0e6812145b45691dcf0215f130506ee8dc6b910d3370ee2aaabcfb31b3"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "1"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "ö": 2.5,
+   "KEY": 12345678901234567890
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__BINARY",
+    "v"
+   ],
+   [
+    "API_KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "ü"
+   ]
+  ],
+  "config": {
+   "ö": 2.5,
+   "KEY": 12345678901234567890
+  },
+  "hash": "79d980abe38bfdb151c5eb58ee18f3bbb06c9f19e0375f1745c462cd328be9fe"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "SECRET_WORD",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__Ö",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": {
+    "b": 1.5
+   },
+   "key": "1",
+   "ö": "1"
+  },
+  "hash": "a65186d0bed2946254ea56ff1a4ed8a3ae07c702ee91a0382dba22785ff0fcf7"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "model": 1e+16,
+   "Secret_word": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__Ö",
+    ""
+   ]
+  ],
+  "config": {
+   "model": 1e+16,
+   "Secret_word": {
+    "b": 1.5
+   }
+  },
+  "hash": "48c5e21340a7eff6e7fe4d5e4080674d7283abce5fc47fa6a4a576b391e440d2"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": [
+    1,
+    "a"
+   ],
+   "Secret_word": "",
+   "model": [
+    1,
+    "a"
+   ],
+   "timeout": 1e+16
+  },
+  "environ": [],
+  "config": {
+   "api_key": [
+    1,
+    "a"
+   ],
+   "Secret_word": "",
+   "model": [
+    1,
+    "a"
+   ],
+   "timeout": 1e+16
+  },
+  "hash": "d13a0abacdc49ebc2c470056ee4b04b31aba364b90cb03e0118c0b85615e473e"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "ö": ""
+  },
+  "environ": [
+   [
+    "TOKEN",
+    ""
+   ],
+   [
+    "HEIMDALL_X__URL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__Ö",
+    ""
+   ]
+  ],
+  "config": {
+   "ö": ""
+  },
+  "hash": "9e1bbfbf11d99a09b43f584c42003a7aa8816aa3533ee08560f49eb7948ecf30"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "ö": "",
+   "url": [
+    1,
+    "a"
+   ],
+   "KEY": 2.5,
+   "Secret_word": -0.0
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__SECRET_WORD",
+    ""
+   ]
+  ],
+  "config": {
+   "ö": "",
+   "url": [
+    1,
+    "a"
+   ],
+   "KEY": 2.5,
+   "Secret_word": -0.0,
+   "secret_word": ""
+  },
+  "hash": "adbc6b81b8c8e46f694adde5de9cf07ba7791ba961dc64172b3e1afa1f102ec8"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__API_KEY",
+    "1"
+   ],
+   [
+    "Ö",
+    "ü"
+   ],
+   [
+    "API_KEY",
+    "v"
+   ],
+   [
+    "API_KEY",
+    ""
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "token": 2.5,
+   "model": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__TIMEOUT",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__SECRET_WORD",
+    ""
+   ]
+  ],
+  "config": {
+   "token": 2.5,
+   "model": "é"
+  },
+  "hash": "79317f9b51fdbf05fcf4acfd4bc6d2792dc40b50a6f55d8b850a25fcc2406562"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "binary": 1e+16,
+   "url": -0.0,
+   "ö": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__TOKEN",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__URL",
+    ""
+   ]
+  ],
+  "config": {
+   "binary": 1e+16,
+   "url": -0.0,
+   "ö": "x",
+   "token": "1"
+  },
+  "hash": "198d48ed374e29930b52868fd2606864a48f1e10afa619350cd02b21c54bc849"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "model": null,
+   "api_key": 12345678901234567890,
+   "KEY": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__SECRET_WORD",
+    "1"
+   ]
+  ],
+  "config": {
+   "model": null,
+   "api_key": 12345678901234567890,
+   "KEY": ""
+  },
+  "hash": "4242e1c4689108a6c3275a3f13bffe303789df58a2fc9213e17e32ce9977d6ff"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "url": 12345678901234567890,
+   "binary": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__SECRET_WORD",
+    "1"
+   ],
+   [
+    "TIMEOUT",
+    ""
+   ],
+   [
+    "BINARY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__PASSWORD_FILE",
+    "ü"
+   ]
+  ],
+  "config": {
+   "url": 12345678901234567890,
+   "binary": ""
+  },
+  "hash": "67c2a05f4a946d1618ab92de519fddda2f7b69a32706d4c1b358efa1537a1c23"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "TOKEN",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__API_KEY",
+    "1"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": true,
+   "ö": 2.5,
+   "KEY": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__BINARY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    ""
+   ],
+   [
+    "TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": true,
+   "ö": 2.5,
+   "KEY": 1,
+   "binary": ""
+  },
+  "hash": "c36b5820a4f11de788785e902a442cb6513cad257cbee4d41669794bf07c95d0"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "ö": 12345678901234567890
+  },
+  "environ": [
+   [
+    "URL",
+    ""
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": 12345678901234567890
+  },
+  "hash": "0cee14f37d29aa24c6a37c9f78f646d856068d6a414daf8c35295eaa5ce675ff"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "binary": 1,
+   "api_key": 2.5,
+   "password_file": "",
+   "url": 12345678901234567890
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__Ö",
+    "ü"
+   ]
+  ],
+  "config": {
+   "binary": 1,
+   "api_key": 2.5,
+   "password_file": "",
+   "url": 12345678901234567890,
+   "ö": "ü"
+  },
+  "hash": "04533b486c85b7c90fe0bde09046ca3a8b54d0c117b82afb36cad0b1159350de"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "ö": true,
+   "model": {
+    "b": 1.5
+   },
+   "KEY": true
+  },
+  "environ": [],
+  "config": {
+   "ö": true,
+   "model": {
+    "b": 1.5
+   },
+   "KEY": true
+  },
+  "hash": "d6c99fad1274da7ddf9af68d7c7465dc154a2cce64bb12d759648661f3aa19ae"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__Ö",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__BINARY",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": 1,
+   "binary": "v"
+  },
+  "hash": "4d188f674a3b2529f5fb2caea1cb17c6de6865cc13df845b345b71e2d8f7b4a5"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "timeout": 1,
+   "password_file": ""
+  },
+  "environ": [
+   [
+    "BINARY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__SECRET_WORD",
+    "v"
+   ]
+  ],
+  "config": {
+   "timeout": 1,
+   "password_file": ""
+  },
+  "hash": "5803f4c6c314cb8e77b7af770ac3163eb4d6a5c514c1c639febf181847d68bd3"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "model": 1e+16,
+   "token": true,
+   "password_file": 12345678901234567890
+  },
+  "environ": [],
+  "config": {
+   "model": 1e+16,
+   "token": true,
+   "password_file": 12345678901234567890
+  },
+  "hash": "95a019265432df1708b587e20c14699e11fd02e7e62605cb99fa6f2b1ace7554"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__Ö",
+    "1"
+   ],
+   [
+    "BINARY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "model": ""
+  },
+  "hash": "4f6c8cfc7d70a7bdae6d96ee5613c0f1d7a95f21ec2c392ae9b4e5fd50dccbf9"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "binary": 12345678901234567890,
+   "token": null,
+   "KEY": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__URL",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__API_KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__PASSWORD_FILE",
+    "ü"
+   ],
+   [
+    "MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "binary": 12345678901234567890,
+   "token": null,
+   "KEY": 1,
+   "url": "1"
+  },
+  "hash": "61372fd10ae03e0044c53058727dcb4648f7c1969b702f061677adb55a2ab21e"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": 2.5,
+   "url": 1,
+   "timeout": -0.0,
+   "ö": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TIMEOUT",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__SECRET_WORD",
+    "v"
+   ],
+   [
+    "KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "KEY": 2.5,
+   "url": 1,
+   "timeout": -0.0,
+   "ö": "x",
+   "secret_word": "v"
+  },
+  "hash": "d18c6a965f663adee581b52e60654a37f346b7f21efe5b87a81a98627e88c5cb"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": 12345678901234567890,
+   "password_file": true
+  },
+  "environ": [
+   [
+    "SECRET_WORD",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__BINARY",
+    ""
+   ],
+   [
+    "HEIMDALL_X__TOKEN",
+    "v"
+   ],
+   [
+    "TOKEN",
+    "ü"
+   ]
+  ],
+  "config": {
+   "api_key": 12345678901234567890,
+   "password_file": true,
+   "binary": ""
+  },
+  "hash": "f5dfe0287ba2d5554d3ca1ea8bc8fa8aa367471e7f75443f372409166b3d75c8"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "password_file": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__Ö",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__Ö",
+    ""
+   ]
+  ],
+  "config": {
+   "password_file": 2.5
+  },
+  "hash": "04bf3a6636005a972a383ebcd8f893886ff34b992094f10da36f81e11ce84524"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__API_KEY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__API_KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": "1",
+   "timeout": ""
+  },
+  "hash": "644643125de6ca8231f5f298f5dd80a2e8cedc8e3f6130fe4e12728e0ec97087"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "timeout": true
+  },
+  "environ": [
+   [
+    "KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__BINARY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": true
+  },
+  "hash": "409d3ba51c5bd63da99f8e4a36975ab5be167a3a04590c3ac916c7eb34270f5e"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "Secret_word": 1,
+   "api_key": "é",
+   "url": -0.0
+  },
+  "environ": [],
+  "config": {
+   "Secret_word": 1,
+   "api_key": "é",
+   "url": -0.0
+  },
+  "hash": "811dad64de6f3e54a65ca9ae8b78a769766dcc19cb25fe278f234e8854a23381"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "url": [
+    1,
+    "a"
+   ],
+   "Secret_word": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    ""
+   ]
+  ],
+  "config": {
+   "url": [
+    1,
+    "a"
+   ],
+   "Secret_word": 1e+16,
+   "password_file": "1"
+  },
+  "hash": "960151c1b304e9395d916a5b37708bb313c3b7f04622e6ca73e1fa874f9d9777"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "Secret_word": [
+    1,
+    "a"
+   ],
+   "ö": 1,
+   "token": 2.5,
+   "binary": 1e+16
+  },
+  "environ": [
+   [
+    "API_KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "Secret_word": [
+    1,
+    "a"
+   ],
+   "ö": 1,
+   "token": 2.5,
+   "binary": 1e+16
+  },
+  "hash": "5b55574c3bbf750103ccf668393a915bda117a0dc3dbca7fd3814d374e2dcf89"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "Secret_word": -0.0,
+   "binary": 2.5
+  },
+  "environ": [
+   [
+    "MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__BINARY",
+    "1"
+   ],
+   [
+    "PASSWORD_FILE",
+    "ü"
+   ]
+  ],
+  "config": {
+   "Secret_word": -0.0,
+   "binary": "1"
+  },
+  "hash": "00c73205ae4e7715b4b6572aaa5cce8a2e77111222f564194ad06b6fa38d8b44"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "KEY": "",
+   "token": null,
+   "Secret_word": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__MODEL",
+    "v"
+   ]
+  ],
+  "config": {
+   "KEY": "",
+   "token": null,
+   "Secret_word": "",
+   "model": "v"
+  },
+  "hash": "031e8983bc320bf27b1925ba69b01aeb769b7cb73d4bddd403af4980c904abce"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "password_file": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TOKEN",
+    ""
+   ]
+  ],
+  "config": {
+   "password_file": 1,
+   "token": ""
+  },
+  "hash": "25c166d57094a224430d47b5a954dfcc8ac668e8df5db935f00251ea49be0c4d"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "ö": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__SECRET_WORD",
+    "v"
+   ],
+   [
+    "Ö",
+    ""
+   ],
+   [
+    "URL",
+    ""
+   ],
+   [
+    "HEIMDALL_X__Ö",
+    "1"
+   ]
+  ],
+  "config": {
+   "ö": "x",
+   "secret_word": "v"
+  },
+  "hash": "df3bf3d206d022b376d1fdb7c5ecf9998346a77aa62465ec0a26cfb92b06f0d1"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": {
+    "b": 1.5
+   },
+   "timeout": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__BINARY",
+    ""
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": {
+    "b": 1.5
+   },
+   "timeout": 1e+16
+  },
+  "hash": "fc0062a94ffe89d791031eca6c16789790a981b10fbf4b3300813e457b9d5204"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "KEY": [
+    1,
+    "a"
+   ],
+   "Secret_word": true,
+   "timeout": 12345678901234567890
+  },
+  "environ": [
+   [
+    "TOKEN",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "KEY": [
+    1,
+    "a"
+   ],
+   "Secret_word": true,
+   "timeout": 12345678901234567890,
+   "key": "ü"
+  },
+  "hash": "572f4ed73d4fdb5036db0d29a8657b539dd920f2cb0c6bc8d513b9fb49353af0"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "timeout": -0.0,
+   "url": 1,
+   "binary": 1,
+   "ö": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "timeout": -0.0,
+   "url": 1,
+   "binary": 1,
+   "ö": 2.5,
+   "model": "1",
+   "key": "v"
+  },
+  "hash": "5cd4b041ca85246790b92678fdb2bd5a6ad38b9cfc70b05f3d418b6b63bd90cb"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "password_file": 1,
+   "model": true
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__API_KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "password_file": 1,
+   "model": true,
+   "api_key": "v"
+  },
+  "hash": "5b47eeb9f89ce461b132cd500b0cb3b31eee31944948a77308ac60a309ccc799"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "model": {
+    "b": 1.5
+   },
+   "Secret_word": 2.5,
+   "timeout": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__MODEL",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__Ö",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "model": "",
+   "Secret_word": 2.5,
+   "timeout": "",
+   "ö": "1"
+  },
+  "hash": "fe800ce2b070a77004d8e6909911f5c9d6485558ec06b637ae709cfd59e5d0ba"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "KEY": [
+    1,
+    "a"
+   ],
+   "ö": true
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__Ö",
+    ""
+   ]
+  ],
+  "config": {
+   "KEY": [
+    1,
+    "a"
+   ],
+   "ö": ""
+  },
+  "hash": "acfd6d96689abf03e0f9e3c716d662023237dd7db57a5b5b839e5e8b57a8523e"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "binary": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [],
+  "config": {
+   "binary": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "7ad0463ad6f45b8208a6b326cbe3721ebab10ca17e96b6bee7bc65d2bf31519b"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__TOKEN",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__KEY",
+    "v"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__KEY",
+    ""
+   ],
+   [
+    "URL",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__PASSWORD_FILE",
+    ""
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "ö": "é",
+   "api_key": 12345678901234567890,
+   "Secret_word": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__BINARY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__API_KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__BINARY",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": "é",
+   "api_key": 12345678901234567890,
+   "Secret_word": ""
+  },
+  "hash": "e4265254a41f378e90706f32a5f7ec55ecbb067d33e2cf2e84a7d5f294cf1554"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "password_file": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__Ö",
+    "1"
+   ]
+  ],
+  "config": {
+   "password_file": 2.5,
+   "ö": "1"
+  },
+  "hash": "3e7b4608d4f6a25e3bc68026ace219eff551be9d9edb060ac0a380e95b69a235"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": -0.0,
+   "token": null
+  },
+  "environ": [],
+  "config": {
+   "api_key": -0.0,
+   "token": null
+  },
+  "hash": "4bbea73ce6f6a9f100a1470dbabf35a71a5356d6d818a91cebe6fcf4381d057e"
+ },
+ {
+  "name": "ai",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__Ö",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__TIMEOUT",
+    "ü"
+   ]
+  ],
+  "config": {
+   "ö": "1",
+   "timeout": "ü"
+  },
+  "hash": "2876e9c03cfa76b591a42637e5c3d4329ad55a925922503af55b91de9d84be48"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": null,
+   "binary": 2.5,
+   "password_file": 12345678901234567890,
+   "url": 12345678901234567890
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TIMEOUT",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__SECRET_WORD",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": null,
+   "binary": 2.5,
+   "password_file": 12345678901234567890,
+   "url": 12345678901234567890,
+   "key": "1",
+   "secret_word": "v"
+  },
+  "hash": "f4dd45141fa6e81071b4e914c1e79bcd10f665a205a8bf1755807973ebf522be"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "url": ""
+  },
+  "environ": [
+   [
+    "MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__TOKEN",
+    "v"
+   ]
+  ],
+  "config": {
+   "url": ""
+  },
+  "hash": "0d891cd61411a07f3c3be0426f9cfdd76d1c8c84955cdd9d3a8e3b95d986b5d6"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "timeout": {
+    "b": 1.5
+   },
+   "url": -0.0,
+   "api_key": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": {
+    "b": 1.5
+   },
+   "url": -0.0,
+   "api_key": "é",
+   "ö": "v",
+   "password_file": "1"
+  },
+  "hash": "03b6d231cd76d1f95cdcf669a1b1b29c53ba9fecc8b8c4059a879f0000a87ce6"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": null,
+   "token": 12345678901234567890,
+   "url": "é"
+  },
+  "environ": [],
+  "config": {
+   "api_key": null,
+   "token": 12345678901234567890,
+   "url": "é"
+  },
+  "hash": "15f65f6ffe29f4ab5b294e2380255919e9c9944f6e5257dbb4918f2a6ffd3df4"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "ö": 2.5
+  },
+  "environ": [],
+  "config": {
+   "ö": 2.5
+  },
+  "hash": "74627f3420b6e222e6a051200aee1be90d0f03535c2c96fd474d5e39af12a971"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "SECRET_WORD",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__TIMEOUT",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__SECRET_WORD",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__BINARY",
+    "1"
+   ]
+  ],
+  "config": {
+   "secret_word": "v"
+  },
+  "hash": "08b1b1e978ce3e3586b0eea4f90a30dac40aeeeee61b0b619bee4e9baa567a6e"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": "",
+   "binary": 12345678901234567890,
+   "ö": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": "",
+   "binary": 12345678901234567890,
+   "ö": "",
+   "model": ""
+  },
+  "hash": "4644c519b9cefbc6ea58e8024a0f1e7641bf9ffaffd1f2111e65f681af281f75"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "binary": "x",
+   "KEY": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__Ö",
+    ""
+   ],
+   [
+    "API_KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__Ö",
+    "1"
+   ]
+  ],
+  "config": {
+   "binary": "x",
+   "KEY": {
+    "b": 1.5
+   },
+   "ö": "1"
+  },
+  "hash": "cf8d42fa3b3fbe1b350ebc2d7622a782f8e79b1bdab38eb5b7b108c646168315"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": [
+    1,
+    "a"
+   ],
+   "binary": "x",
+   "token": "é"
+  },
+  "environ": [
+   [
+    "TIMEOUT",
+    "ü"
+   ],
+   [
+    "TIMEOUT",
+    ""
+   ],
+   [
+    "URL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": "",
+   "binary": "x",
+   "token": "é"
+  },
+  "hash": "739919f164d32c58f546400692250939cf2b2e8a5062753a1baf085dc7e98ae4"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__TIMEOUT",
+    "ü"
+   ],
+   [
+    "TIMEOUT",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__PASSWORD_FILE",
+    ""
+   ],
+   [
+    "PASSWORD_FILE",
+    ""
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "Secret_word": 12345678901234567890,
+   "ö": 12345678901234567890
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__TIMEOUT",
+    "v"
+   ]
+  ],
+  "config": {
+   "Secret_word": 12345678901234567890,
+   "ö": 12345678901234567890
+  },
+  "hash": "9194a7cf3f630c83ba46375568ea197fd2ac9e139163cc03b38d2f45f4bf4792"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "ö": "é",
+   "Secret_word": [
+    1,
+    "a"
+   ],
+   "api_key": "x",
+   "timeout": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__API_KEY",
+    ""
+   ],
+   [
+    "KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": "é",
+   "Secret_word": [
+    1,
+    "a"
+   ],
+   "api_key": "",
+   "timeout": "é"
+  },
+  "hash": "51fed3294d841a6385b3382aaa0629d9d0e78c926d331ddb576805f58edba639"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "token": -0.0
+  },
+  "environ": [],
+  "config": {
+   "token": -0.0
+  },
+  "hash": "80e6d6e79f7be492a569750593444ae3e899b31bc6ab4feb46ed0d753348ffc9"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "url": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__BINARY",
+    "v"
+   ],
+   [
+    "URL",
+    "v"
+   ]
+  ],
+  "config": {
+   "url": 2.5
+  },
+  "hash": "58f4dd0483a7c21efeeb8eb01998003f26982094d96ec78e5a47b3559290e628"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "binary": null,
+   "Secret_word": 2.5,
+   "KEY": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [],
+  "config": {
+   "binary": null,
+   "Secret_word": 2.5,
+   "KEY": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "8a188e4f316f2b2d2fdfcf8e6fa66b648c236c356af074aed9e8b7fcff3b189a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": "",
+   "KEY": -0.0
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__BINARY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__URL",
+    ""
+   ],
+   [
+    "URL",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__URL",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": "",
+   "KEY": -0.0,
+   "url": ""
+  },
+  "hash": "107d903a6039df2848d51b46aa5129043854aced60d617ebcced07ce42c30470"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "ö": 12345678901234567890,
+   "KEY": -0.0,
+   "timeout": -0.0
+  },
+  "environ": [],
+  "config": {
+   "ö": 12345678901234567890,
+   "KEY": -0.0,
+   "timeout": -0.0
+  },
+  "hash": "2d5c1e7e67b415f9308f61ff9df9a3f0ad4b5544c19b654952586f07a8d3515a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": "x",
+   "Secret_word": true
+  },
+  "environ": [],
+  "config": {
+   "KEY": "x",
+   "Secret_word": true
+  },
+  "hash": "a580b19634566a4f52195a7914743654f622dd18166bc9d799d9e8f208f23478"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "timeout": 2.5,
+   "token": 12345678901234567890,
+   "KEY": {
+    "b": 1.5
+   },
+   "binary": "x"
+  },
+  "environ": [],
+  "config": {
+   "timeout": 2.5,
+   "token": 12345678901234567890,
+   "KEY": {
+    "b": 1.5
+   },
+   "binary": "x"
+  },
+  "hash": "daa4fa221e48fe51a7f60e8f7e4557d1ce096d0ba0bd09a4f5436fd71df917ee"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "key": "ü"
+  },
+  "hash": "14c794501ada363e10f70d043df2518f8491d7559cd684fc68d5f2e91004ac7b"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "Secret_word": 1e+16,
+   "binary": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TIMEOUT",
+    ""
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    ""
+   ],
+   [
+    "TIMEOUT",
+    "v"
+   ]
+  ],
+  "config": {
+   "Secret_word": 1e+16,
+   "binary": 2.5
+  },
+  "hash": "aab66e1ba469c3f1b0cc5f6c6a4963d03590dde767d3c01efdc951ec8ea5d2bc"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "token": 2.5,
+   "Secret_word": 1e+16,
+   "model": null
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TIMEOUT",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__Ö",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__MODEL",
+    "1"
+   ],
+   [
+    "BINARY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "token": 2.5,
+   "Secret_word": 1e+16,
+   "model": "1"
+  },
+  "hash": "17971779071782e537ee6e3f7f207010077a5d76310bed57223bb8e8ba5f4ec7"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "url": 1,
+   "KEY": -0.0,
+   "ö": "é",
+   "token": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__KEY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__TIMEOUT",
+    "1"
+   ]
+  ],
+  "config": {
+   "url": 1,
+   "KEY": -0.0,
+   "ö": "é",
+   "token": 1
+  },
+  "hash": "8fd2e9e05035beceee0b0870e9afc6041a4c11cdc0e15d1006fb2c8632984176"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "api_key": 1e+16
+  },
+  "environ": [
+   [
+    "MODEL",
+    "v"
+   ],
+   [
+    "BINARY",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "api_key": 1e+16
+  },
+  "hash": "bc4a60037eb8c2d36e24887ec46e5a8780663ab8289bbd1d96d82168b2ac2e04"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "model": ""
+  },
+  "environ": [],
+  "config": {
+   "model": ""
+  },
+  "hash": "4f6c8cfc7d70a7bdae6d96ee5613c0f1d7a95f21ec2c392ae9b4e5fd50dccbf9"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "password_file": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "TIMEOUT",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__SECRET_WORD",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__Ö",
+    "ü"
+   ]
+  ],
+  "config": {
+   "password_file": 1e+16,
+   "secret_word": "v"
+  },
+  "hash": "55a3effc8073c73cc4808589353ceace97705c1433b46ff5538862a5bf16b5f2"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "binary": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__URL",
+    "ü"
+   ],
+   [
+    "KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__PASSWORD_FILE",
+    "v"
+   ]
+  ],
+  "config": {
+   "binary": 1,
+   "url": "ü"
+  },
+  "hash": "dfd7fd6e590120593346a74f74a456d6d5fae221a78f3f58c5f0aa2175ab311f"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "token": [
+    1,
+    "a"
+   ],
+   "ö": -0.0
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__TOKEN",
+    "ü"
+   ],
+   [
+    "MODEL",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__URL",
+    "1"
+   ]
+  ],
+  "config": {
+   "token": [
+    1,
+    "a"
+   ],
+   "ö": -0.0,
+   "model": "ü",
+   "url": "1"
+  },
+  "hash": "8bd61f2ad1c5cfe38e73d0e3f9aeec03c03497ac8ea710677903eac533c18f39"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "timeout": true,
+   "ö": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__TOKEN",
+    ""
+   ]
+  ],
+  "config": {
+   "timeout": true,
+   "ö": 1,
+   "token": ""
+  },
+  "hash": "3488474beffab131ea64511d1de0ff9f5c39d644bcfd9de55047ac8e538aad8c"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "token": 1e+16,
+   "Secret_word": null,
+   "password_file": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__API_KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "token": 1e+16,
+   "Secret_word": null,
+   "password_file": {
+    "b": 1.5
+   }
+  },
+  "hash": "d837d2f33b359a886b7ea8e267dfe045fb56f8b205e36a5a68aad9f15596c805"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {},
+  "environ": [
+   [
+    "PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__BINARY",
+    "v"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "binary": true
+  },
+  "environ": [
+   [
+    "PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__TIMEOUT",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__BINARY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__TOKEN",
+    "1"
+   ]
+  ],
+  "config": {
+   "binary": true
+  },
+  "hash": "ece3096d8d62137db2a4d429452b7c60ffd264967b8ce003aad1bc5f0f82884e"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__TIMEOUT",
+    ""
+   ],
+   [
+    "HEIMDALL_X__API_KEY",
+    "1"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": 1,
+   "api_key": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [],
+  "config": {
+   "KEY": 1,
+   "api_key": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "4306152c009018ead7245cba0aa971e89d50651a306a09219c4f7206e3148e8d"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__KEY",
+    "v"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TIMEOUT",
+    "1"
+   ]
+  ],
+  "config": {
+   "timeout": "1"
+  },
+  "hash": "675e1eb96531f4b36b2f733153ad78f842072a830b41a6b15d64ec95124d78d1"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "url": 12345678901234567890,
+   "model": 1e+16,
+   "ö": "x",
+   "token": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__BINARY",
+    "1"
+   ],
+   [
+    "MODEL",
+    "v"
+   ]
+  ],
+  "config": {
+   "url": 12345678901234567890,
+   "model": 1e+16,
+   "ö": "x",
+   "token": {
+    "b": 1.5
+   }
+  },
+  "hash": "1dd7dee0daaaae604d83e11e9f498922ee6354b4235ee40ee3e6e9db9c0ad9b0"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "url": 2.5,
+   "api_key": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "url": 2.5,
+   "api_key": 2.5,
+   "timeout": ""
+  },
+  "hash": "a67636c488f00191e7d1c4a8be623107044288317d22168e8de6aa26b6c61568"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "ö": "",
+   "token": null,
+   "url": 1
+  },
+  "environ": [
+   [
+    "Ö",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__TIMEOUT",
+    "1"
+   ]
+  ],
+  "config": {
+   "ö": "",
+   "token": null,
+   "url": 1
+  },
+  "hash": "a8682ca0b91a8f1018c9194b29fbc3914c2de4b8f82e610b0135a7972461c3a5"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "ö": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "ö": [
+    1,
+    "a"
+   ],
+   "model": ""
+  },
+  "hash": "459ab037f3fdf18a1c955f16a2458323f010f694cd41461477fab02ffa6c1aa5"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "model": true
+  },
+  "environ": [
+   [
+    "Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "model": true,
+   "key": "ü"
+  },
+  "hash": "520e82fced3bc53042c0b0cb8e1e589215588b004fb01e128ea9e8b7f07fc1cb"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "Secret_word": 2.5,
+   "binary": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__KEY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__BINARY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__API_KEY",
+    "1"
+   ]
+  ],
+  "config": {
+   "Secret_word": 2.5,
+   "binary": "",
+   "api_key": "1"
+  },
+  "hash": "5282417b6f352a1edb8e131d98cd1065a32619476fa588ebe81363d709984998"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "token": "x",
+   "model": 2.5,
+   "Secret_word": null
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__URL",
+    ""
+   ],
+   [
+    "PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__URL",
+    "ü"
+   ]
+  ],
+  "config": {
+   "token": "x",
+   "model": 2.5,
+   "Secret_word": null,
+   "url": "ü"
+  },
+  "hash": "21ed66a755ebccfc897fac3b66342d187ceb895d914747bc9ef958721bf754d3"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "ö": 12345678901234567890,
+   "token": "é",
+   "Secret_word": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [],
+  "config": {
+   "ö": 12345678901234567890,
+   "token": "é",
+   "Secret_word": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "bfc714a279b0835fb13a1ba8b85139b7cd1c52ee09a1ffff73e1e928b4a6d58b"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "url": "x",
+   "password_file": 1e+16
+  },
+  "environ": [
+   [
+    "MODEL",
+    ""
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__Ö",
+    "v"
+   ]
+  ],
+  "config": {
+   "url": "x",
+   "password_file": 1e+16,
+   "ö": "v"
+  },
+  "hash": "30017fa9981b0d41325970e1d5b17e0e354717abf7e2a8b173562fa01fdec3be"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "api_key": "x",
+   "password_file": "é",
+   "url": 1
+  },
+  "environ": [
+   [
+    "URL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__URL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__BINARY",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": "x",
+   "password_file": "é",
+   "url": "v"
+  },
+  "hash": "bc3e5c24c8e1b04345c0c2f61c80292861c3fb177fa7c7277ed11214822534eb"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "token": 1,
+   "KEY": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TIMEOUT",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "BINARY",
+    "v"
+   ]
+  ],
+  "config": {
+   "token": 1,
+   "KEY": {
+    "b": 1.5
+   },
+   "timeout": "v",
+   "password_file": "1"
+  },
+  "hash": "26e8ea1c575df3046f5cdda4be2841ae99366dc34eeebd3821983aa11b34190e"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "Secret_word": 2.5,
+   "password_file": 2.5,
+   "timeout": {
+    "b": 1.5
+   }
+  },
+  "environ": [],
+  "config": {
+   "Secret_word": 2.5,
+   "password_file": 2.5,
+   "timeout": {
+    "b": 1.5
+   }
+  },
+  "hash": "b32f29861e648263a66fdf3439f6eaf9960b0ee093d0b3295f426c64bdcb14b1"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "api_key": "é"
+  },
+  "environ": [
+   [
+    "SECRET_WORD",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": "é"
+  },
+  "hash": "bc4a60037eb8c2d36e24887ec46e5a8780663ab8289bbd1d96d82168b2ac2e04"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": "",
+   "token": "",
+   "model": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__BINARY",
+    "v"
+   ]
+  ],
+  "config": {
+   "api_key": "",
+   "token": "",
+   "model": {
+    "b": 1.5
+   }
+  },
+  "hash": "b448d024c000987b00e1eca3f427495f7696fe61b8c89a36b22843a7792ead03"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "timeout": {
+    "b": 1.5
+   },
+   "token": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__BINARY",
+    "v"
+   ],
+   [
+    "TOKEN",
+    "ü"
+   ],
+   [
+    "API_KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__BINARY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": {
+    "b": 1.5
+   },
+   "token": "é"
+  },
+  "hash": "89d3a32b1ba35906b5acb0eaa9924bda5286fde6a9ac72465cb651cd930805e5"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "token": "x",
+   "KEY": null
+  },
+  "environ": [],
+  "config": {
+   "token": "x",
+   "KEY": null
+  },
+  "hash": "ab3af2e20a65efd6b24b7542cceecbe9d1052c1be97c5ec81c0a07969aaac2c3"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "Secret_word": "é",
+   "token": -0.0,
+   "KEY": null
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TOKEN",
+    "1"
+   ],
+   [
+    "MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "Secret_word": "é",
+   "token": "1",
+   "KEY": null
+  },
+  "hash": "c3112ebdd97bbbf52d3824e94ffd9bdf5ae28221700a5854f8380302fe37f75b"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__TOKEN",
+    "ü"
+   ]
+  ],
+  "config": {
+   "model": ""
+  },
+  "hash": "4f6c8cfc7d70a7bdae6d96ee5613c0f1d7a95f21ec2c392ae9b4e5fd50dccbf9"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "password_file": null,
+   "model": null,
+   "binary": 1e+16
+  },
+  "environ": [
+   [
+    "URL",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__API_KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__PASSWORD_FILE",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__MODEL",
+    "1"
+   ]
+  ],
+  "config": {
+   "password_file": "1",
+   "model": null,
+   "binary": 1e+16
+  },
+  "hash": "8d9c830d481ebf2adc31c6794d0ef26bc74f6c32bc91f2a36234359e4a1102e1"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": [
+    1,
+    "a"
+   ],
+   "model": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__TIMEOUT",
+    "1"
+   ],
+   [
+    "BINARY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__URL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__TOKEN",
+    "1"
+   ]
+  ],
+  "config": {
+   "KEY": [
+    1,
+    "a"
+   ],
+   "model": "é",
+   "timeout": "1",
+   "url": "ü",
+   "token": "1"
+  },
+  "hash": "10cb7187fb6c682ec586caa6885f344fc6940278e292dabecce54b1a2a488884"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__PASSWORD_FILE",
+    ""
+   ],
+   [
+    "API_KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": "",
+   "password_file": ""
+  },
+  "hash": "cd77e84e90ccd422153c695e3d8c069475cfbf6c02357c4230483ead82b06868"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "password_file": -0.0,
+   "api_key": true,
+   "timeout": true
+  },
+  "environ": [],
+  "config": {
+   "password_file": -0.0,
+   "api_key": true,
+   "timeout": true
+  },
+  "hash": "c3523c04a324299f93a6a8f45291be36de04e073debd3dd9c251fe81efc2699b"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "binary": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__KEY",
+    "1"
+   ]
+  ],
+  "config": {
+   "binary": "x"
+  },
+  "hash": "47c20027788fcca0e5c15f53983523022566bdeb6dfb7023f9d31b334e1e0285"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "KEY": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__BINARY",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__API_KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "ü"
+   ]
+  ],
+  "config": {
+   "KEY": 1e+16,
+   "api_key": "ü"
+  },
+  "hash": "a63edc6bf647cf4e03d8fbca3e3003b955c94bc2a0ad3387efee0a36cb5fa870"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "Secret_word": 2.5
+  },
+  "environ": [
+   [
+    "BINARY",
+    "1"
+   ],
+   [
+    "KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "Secret_word": 2.5
+  },
+  "hash": "a3c61f4ba30c7d38a7340c13d8e648bed932f03dedcd2009680b81cf3bdafd12"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "password_file": 2.5,
+   "url": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TOKEN",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__BINARY",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "password_file": 2.5,
+   "url": [
+    1,
+    "a"
+   ],
+   "binary": "",
+   "model": ""
+  },
+  "hash": "fc29067b2d40bbdcdf55d4b655ebb3dd4acb49ed4199ec55cc397dcecd7decfd"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "timeout": {
+    "b": 1.5
+   },
+   "ö": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__Ö",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": {
+    "b": 1.5
+   },
+   "ö": ""
+  },
+  "hash": "3fcdcc34ac0afeccc02fb6f11c77f2dd3cf402f403c3d99ec1e7e0ab9d6f3dd8"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": "é",
+   "password_file": "",
+   "binary": 2.5,
+   "url": 1
+  },
+  "environ": [
+   [
+    "KEY",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__SECRET_WORD",
+    ""
+   ],
+   [
+    "HEIMDALL_X__BINARY",
+    "1"
+   ]
+  ],
+  "config": {
+   "ö": "é",
+   "password_file": "",
+   "binary": 2.5,
+   "url": 1,
+   "secret_word": ""
+  },
+  "hash": "899a8601bb32efd3bd76148249039926fc0a48a302332544d2a2fd1d8c836da1"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": {
+    "b": 1.5
+   },
+   "url": true,
+   "timeout": 2.5
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__BINARY",
+    ""
+   ],
+   [
+    "MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TOKEN",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__PASSWORD_FILE",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": {
+    "b": 1.5
+   },
+   "url": true,
+   "timeout": 2.5,
+   "password_file": ""
+  },
+  "hash": "332d441f0faafc8decd968270e46f9b43269b7bd32539a9ea993555afd634c5f"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    "1"
+   ]
+  ],
+  "config": {
+   "model": "1"
+  },
+  "hash": "7dc2fd2165362f9c1aafbd0a723ccaff2d64a4a0b13c44d8d3f9b6f06b73b5ea"
+ },
+ {
+  "name": "ai",
+  "defaults": {},
+  "environ": [
+   [
+    "MODEL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__API_KEY",
+    ""
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "model": 1e+16,
+   "KEY": -0.0
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TIMEOUT",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__BINARY",
+    "1"
+   ]
+  ],
+  "config": {
+   "model": 1e+16,
+   "KEY": -0.0
+  },
+  "hash": "bcd6e5637cfc4888569ba71f6887cc8b3628219b7799889ef1c495fbca373880"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "url": "",
+   "password_file": -0.0,
+   "api_key": null
+  },
+  "environ": [],
+  "config": {
+   "url": "",
+   "password_file": -0.0,
+   "api_key": null
+  },
+  "hash": "6062469af80a4a293329d79e6e8473ad53f3dfc3ed36dd49c63ff1f0d3b81a96"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "api_key": -0.0
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__SECRET_WORD",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__MODEL",
+    "ü"
+   ],
+   [
+    "Ö",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": -0.0,
+   "secret_word": "v",
+   "model": "ü"
+  },
+  "hash": "20623a0ec467b3e1e5d77ee6b0d9b1d4f428a6a4a8ef5dc5367c9f71ad3cd017"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "timeout": true,
+   "api_key": null
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__API_KEY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": true,
+   "api_key": null
+  },
+  "hash": "5f2fdf54c2b75e19123e7ac2926e5d59e55134bdb155fa5f425e56f40178d3b0"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "binary": "é",
+   "url": -0.0,
+   "KEY": "é"
+  },
+  "environ": [
+   [
+    "KEY",
+    "ü"
+   ],
+   [
+    "TOKEN",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__MODEL",
+    "ü"
+   ]
+  ],
+  "config": {
+   "binary": "é",
+   "url": -0.0,
+   "KEY": "é"
+  },
+  "hash": "63510121bee2e933f6779dde6afed248acb1fe978158f873a4258ff829c8d551"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "binary": true
+  },
+  "environ": [],
+  "config": {
+   "binary": true
+  },
+  "hash": "ece3096d8d62137db2a4d429452b7c60ffd264967b8ce003aad1bc5f0f82884e"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "password_file": [
+    1,
+    "a"
+   ],
+   "binary": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [],
+  "config": {
+   "password_file": [
+    1,
+    "a"
+   ],
+   "binary": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "c67ab1563c3ebbce2898c98658672797937decf1643dc8b0d906e79bf7ab85fc"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": {
+    "b": 1.5
+   },
+   "model": 12345678901234567890,
+   "timeout": 2.5,
+   "password_file": "x"
+  },
+  "environ": [
+   [
+    "BINARY",
+    "1"
+   ],
+   [
+    "TOKEN",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__KEY",
+    "1"
+   ]
+  ],
+  "config": {
+   "KEY": {
+    "b": 1.5
+   },
+   "model": 12345678901234567890,
+   "timeout": 2.5,
+   "password_file": "x",
+   "key": "1"
+  },
+  "hash": "f5c8af70c8eefb16dec4265553149fe7288f52ef1f7cceaf9a2bdb656a8c61ed"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "timeout": 1e+16,
+   "url": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TOKEN",
+    "v"
+   ]
+  ],
+  "config": {
+   "timeout": 1e+16,
+   "url": 1e+16
+  },
+  "hash": "ca252f94792029a31749338e4d25bac9338ed70391a1c542a7593d0c0e890af3"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "ö": 12345678901234567890,
+   "api_key": 1,
+   "token": "x",
+   "password_file": 12345678901234567890
+  },
+  "environ": [],
+  "config": {
+   "ö": 12345678901234567890,
+   "api_key": 1,
+   "token": "x",
+   "password_file": 12345678901234567890
+  },
+  "hash": "16326aee71136710160ea1697fe201dde849863b82423d84868a896ab1732374"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "binary": "é",
+   "token": {
+    "b": 1.5
+   },
+   "model": [
+    1,
+    "a"
+   ]
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TIMEOUT",
+    ""
+   ],
+   [
+    "HEIMDALL_X__MODEL",
+    "v"
+   ]
+  ],
+  "config": {
+   "binary": "é",
+   "token": {
+    "b": 1.5
+   },
+   "model": [
+    1,
+    "a"
+   ]
+  },
+  "hash": "05cb5c1956d999bd3863384234b4a5c1dae36f816222f73b61302de63f6d60b1"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "binary": "",
+   "password_file": "",
+   "Secret_word": "x"
+  },
+  "environ": [
+   [
+    "URL",
+    ""
+   ],
+   [
+    "HEIMDALL_X__MODEL",
+    "v"
+   ]
+  ],
+  "config": {
+   "binary": "",
+   "password_file": "",
+   "Secret_word": "x"
+  },
+  "hash": "513151eaa0e60fe4c0ac68cf869671e611d7def1654e8100e30c5841c1278c98"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "KEY": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TOKEN",
+    "ü"
+   ],
+   [
+    "KEY",
+    "ü"
+   ],
+   [
+    "HEIMDALL_X__TIMEOUT",
+    "ü"
+   ],
+   [
+    "SECRET_WORD",
+    "1"
+   ]
+  ],
+  "config": {
+   "KEY": ""
+  },
+  "hash": "5f10306bea160660c0d8f0e17d02419ea4db35b1901c160600f0532b6d1e6279"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "binary": -0.0,
+   "model": 2.5,
+   "Secret_word": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "binary": -0.0,
+   "model": 2.5,
+   "Secret_word": "é"
+  },
+  "hash": "407e611b457fcff483494d682ffed5926f4c8b72fed3c7f41fd378b2a44d5f87"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "binary": 1
+  },
+  "environ": [],
+  "config": {
+   "binary": 1
+  },
+  "hash": "16881112fdf2d15bc47b5d2be9e78d818c2a113406064d5b2278ff333959d1e5"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "binary": {
+    "b": 1.5
+   },
+   "ö": 1
+  },
+  "environ": [],
+  "config": {
+   "binary": {
+    "b": 1.5
+   },
+   "ö": 1
+  },
+  "hash": "43016d7b34790a65dbb563899b82986b34c9da63e9cfcaf22230b2c03e7334f5"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__TOKEN",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__TIMEOUT",
+    "1"
+   ]
+  ],
+  "config": {
+   "KEY": 1e+16,
+   "token": "v"
+  },
+  "hash": "a7b6cc5bf15ae4a78b822881c9784372d21756f2df4886fec70cf92708d1e7a8"
+ },
+ {
+  "name": "ai",
+  "defaults": {},
+  "environ": [],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "binary": "x"
+  },
+  "environ": [
+   [
+    "BINARY",
+    ""
+   ]
+  ],
+  "config": {
+   "binary": "x"
+  },
+  "hash": "47c20027788fcca0e5c15f53983523022566bdeb6dfb7023f9d31b334e1e0285"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "ü"
+   ],
+   [
+    "TIMEOUT",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__TOKEN",
+    "ü"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "timeout": 1e+16,
+   "binary": 1e+16,
+   "KEY": ""
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__URL",
+    "v"
+   ],
+   [
+    "Ö",
+    "v"
+   ]
+  ],
+  "config": {
+   "timeout": 1e+16,
+   "binary": 1e+16,
+   "KEY": ""
+  },
+  "hash": "71951260270f9b45022896032c7a0f09bdf2ac1dc8482fd1a5f68f91ead62bff"
+ },
+ {
+  "name": "ai",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__AI__Ö",
+    ""
+   ],
+   [
+    "Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ai__KEY",
+    "1"
+   ]
+  ],
+  "config": {
+   "ö": ""
+  },
+  "hash": "9e1bbfbf11d99a09b43f584c42003a7aa8816aa3533ee08560f49eb7948ecf30"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "url": {
+    "b": 1.5
+   },
+   "token": true
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ti_dns__MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__SECRET_WORD",
+    "1"
+   ],
+   [
+    "TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "url": {
+    "b": 1.5
+   },
+   "token": true
+  },
+  "hash": "a43dfe92d8d80a51b2c23a7173ad6b40f46dfc65ad51cef1aa1f2e2b96f2229a"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "timeout": {
+    "b": 1.5
+   },
+   "api_key": 1e+16,
+   "Secret_word": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__Ö",
+    "ü"
+   ]
+  ],
+  "config": {
+   "timeout": {
+    "b": 1.5
+   },
+   "api_key": 1e+16,
+   "Secret_word": {
+    "b": 1.5
+   },
+   "ö": "ü"
+  },
+  "hash": "d67ef80458ef6e1f2ecd35bac21baefd2444928ad3d6eafc6b5be90bb599b74d"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "binary": null,
+   "model": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__URL",
+    "v"
+   ]
+  ],
+  "config": {
+   "binary": null,
+   "model": {
+    "b": 1.5
+   }
+  },
+  "hash": "c17b3e35df5f1258a684f837a25f49300a059fde387be1115520f92c6f5280a2"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": -0.0,
+   "password_file": 2.5,
+   "timeout": null
+  },
+  "environ": [],
+  "config": {
+   "api_key": -0.0,
+   "password_file": 2.5,
+   "timeout": null
+  },
+  "hash": "5e0d3a4a5cb48eae692165b58e3024def9fa27a27cee17a6399a3d413aa7aa36"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "api_key": null,
+   "Secret_word": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__KEY",
+    ""
+   ]
+  ],
+  "config": {
+   "api_key": null,
+   "Secret_word": 1e+16
+  },
+  "hash": "b03ed263d7917bb1c8785faadc5607c500c5912483e3c6e6ddacabf0f6bed8bc"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": 1,
+   "binary": null,
+   "KEY": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__PASSWORD_FILE",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TOKEN",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": 1,
+   "binary": null,
+   "KEY": "é",
+   "token": "v"
+  },
+  "hash": "9829c27f9743b29da78b29bf80c2f4fd5f2a39170434d6e9f66300a02e017986"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "model": {
+    "b": 1.5
+   }
+  },
+  "environ": [],
+  "config": {
+   "model": {
+    "b": 1.5
+   }
+  },
+  "hash": "dd24da44f9240c3a6e5b9f4f39c6a359b73d3fd2d589d3c426f62e7a11333556"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "password_file": 1
+  },
+  "environ": [
+   [
+    "Ö",
+    "v"
+   ],
+   [
+    "SECRET_WORD",
+    "ü"
+   ]
+  ],
+  "config": {
+   "password_file": 1
+  },
+  "hash": "04bf3a6636005a972a383ebcd8f893886ff34b992094f10da36f81e11ce84524"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_X__MODEL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__TOKEN",
+    "1"
+   ]
+  ],
+  "config": {
+   "token": "1"
+  },
+  "hash": "80e6d6e79f7be492a569750593444ae3e899b31bc6ab4feb46ed0d753348ffc9"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "KEY": -0.0
+  },
+  "environ": [
+   [
+    "KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "KEY": -0.0
+  },
+  "hash": "ecb18cf25d5ade51a4bf514e93b182c9734c19e495c1baff50429736c9da29a3"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "api_key": [
+    1,
+    "a"
+   ],
+   "url": "x",
+   "KEY": -0.0
+  },
+  "environ": [
+   [
+    "Ö",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__PASSWORD_FILE",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__KEY",
+    "ü"
+   ],
+   [
+    "Ö",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": [
+    1,
+    "a"
+   ],
+   "url": "x",
+   "KEY": -0.0
+  },
+  "hash": "39a82e064f55fade7d86379e3153b084cebb0907e86fa3694a3fa97c062e4847"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "model": 2.5,
+   "password_file": -0.0,
+   "timeout": {
+    "b": 1.5
+   }
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__demo_echo__URL",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    "1"
+   ]
+  ],
+  "config": {
+   "model": "1",
+   "password_file": -0.0,
+   "timeout": {
+    "b": 1.5
+   }
+  },
+  "hash": "30fc677f3da082993a05cb228416995d59391c2424d7fb80164fd780f66bb059"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "api_key": "",
+   "ö": 1e+16
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TIMEOUT",
+    "1"
+   ]
+  ],
+  "config": {
+   "api_key": "",
+   "ö": 1e+16,
+   "timeout": "1"
+  },
+  "hash": "e327a828479f31b0fe6ef839826312777f1aa20a0d122edeec859660e41de2b1"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "token": true,
+   "Secret_word": null,
+   "password_file": ""
+  },
+  "environ": [],
+  "config": {
+   "token": true,
+   "Secret_word": null,
+   "password_file": ""
+  },
+  "hash": "d837d2f33b359a886b7ea8e267dfe045fb56f8b205e36a5a68aad9f15596c805"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": "x",
+   "api_key": null
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__TOKEN",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__MEDIA_INGEST__Ö",
+    ""
+   ]
+  ],
+  "config": {
+   "ö": "",
+   "api_key": null,
+   "token": ""
+  },
+  "hash": "50d9b0858b45d69337200bbec0e185d85db02c38b21bb727659b92fd5b1260cd"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "KEY": -0.0
+  },
+  "environ": [],
+  "config": {
+   "KEY": -0.0
+  },
+  "hash": "ecb18cf25d5ade51a4bf514e93b182c9734c19e495c1baff50429736c9da29a3"
+ },
+ {
+  "name": "ti_dns",
+  "defaults": {
+   "Secret_word": null,
+   "timeout": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_X__URL",
+    "1"
+   ],
+   [
+    "HEIMDALL_X__SECRET_WORD",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__ti_dns__PASSWORD_FILE",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__TI_DNS__BINARY",
+    "ü"
+   ]
+  ],
+  "config": {
+   "Secret_word": null,
+   "timeout": "x",
+   "binary": "ü"
+  },
+  "hash": "0b3fe03f094835d51080b1f43a079145d098fd9017baaa54a04b7d9f70d23c04"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__URL",
+    "1"
+   ],
+   [
+    "HEIMDALL_ADAPTER__demo_echo__TIMEOUT",
+    ""
+   ]
+  ],
+  "config": {
+   "url": "1"
+  },
+  "hash": "3c3b74166216a9ce661266d8fbc3cdf9736de1a846a486eadc92d128764cf6db"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {},
+  "environ": [],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "token": null
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__API_KEY",
+    "ü"
+   ],
+   [
+    "Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__AI__URL",
+    "v"
+   ]
+  ],
+  "config": {
+   "token": null,
+   "url": "v"
+  },
+  "hash": "ab7f6d832c249d7f020760db64a962c504720d327735d8ab7e9c5d3359e199ad"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "Secret_word": 1e+16,
+   "ö": "",
+   "binary": [
+    1,
+    "a"
+   ],
+   "KEY": "é"
+  },
+  "environ": [],
+  "config": {
+   "Secret_word": 1e+16,
+   "ö": "",
+   "binary": [
+    1,
+    "a"
+   ],
+   "KEY": "é"
+  },
+  "hash": "81f4f038c8e456d1b75b34a7de38134ad27e45d3269cc516ed45568f62dedf13"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "token": "",
+   "binary": "é"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__PASSWORD_FILE",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "token": "",
+   "binary": "é",
+   "password_file": "ü",
+   "api_key": "v"
+  },
+  "hash": "733ac2081221deae8fe3c08b9947098a1726307c7a977b311a6d6d4bbc40e2f0"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {
+   "ö": 1
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__TIMEOUT",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__MODEL",
+    ""
+   ],
+   [
+    "HEIMDALL_ADAPTER__Media_Ingest__SECRET_WORD",
+    "1"
+   ],
+   [
+    "API_KEY",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": 1
+  },
+  "hash": "b7c45ab400363886a1d84c8e61ca57a344ce381bce56571e6361a75bcfcc79e4"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "binary": [
+    1,
+    "a"
+   ],
+   "Secret_word": "é",
+   "ö": "x"
+  },
+  "environ": [
+   [
+    "HEIMDALL_ADAPTER__ai__PASSWORD_FILE",
+    "v"
+   ]
+  ],
+  "config": {
+   "binary": [
+    1,
+    "a"
+   ],
+   "Secret_word": "é",
+   "ö": "x"
+  },
+  "hash": "9dc2ce00ff69a08f11fa891040bd997bc300115a21a8075a243ffbc9f59e8fa2"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "ö": null,
+   "url": true,
+   "KEY": 2.5
+  },
+  "environ": [
+   [
+    "MODEL",
+    "v"
+   ],
+   [
+    "SECRET_WORD",
+    "v"
+   ],
+   [
+    "API_KEY",
+    "1"
+   ],
+   [
+    "TOKEN",
+    "v"
+   ]
+  ],
+  "config": {
+   "ö": null,
+   "url": true,
+   "KEY": 2.5
+  },
+  "hash": "b1aef77ae53ff086159cbb238743770fa32358954ed4e91a036e093fbaa0e879"
+ },
+ {
+  "name": "ai",
+  "defaults": {
+   "model": "x",
+   "token": {
+    "b": 1.5
+   }
+  },
+  "environ": [],
+  "config": {
+   "model": "x",
+   "token": {
+    "b": 1.5
+   }
+  },
+  "hash": "c451178944fbc2496babcdb46dced97e76cb28d485002780972ab669f1241db5"
+ },
+ {
+  "name": "demo_echo",
+  "defaults": {
+   "Secret_word": "x",
+   "token": ""
+  },
+  "environ": [
+   [
+    "URL",
+    "ü"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__Ö",
+    "v"
+   ],
+   [
+    "HEIMDALL_ADAPTER__DEMO_ECHO__MODEL",
+    ""
+   ]
+  ],
+  "config": {
+   "Secret_word": "x",
+   "token": "",
+   "ö": "v",
+   "model": ""
+  },
+  "hash": "6abfe1cbdfb8d3717d48e8c1608b84bcfde445292af0526752b305876430a44a"
+ },
+ {
+  "name": "Media_Ingest",
+  "defaults": {},
+  "environ": [
+   [
+    "HEIMDALL_X__Ö",
+    "1"
+   ]
+  ],
+  "config": {},
+  "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ }
+]

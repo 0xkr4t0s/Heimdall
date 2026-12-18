@@ -1,0 +1,799 @@
+{
+ "cases": [
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "results"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "ready"
+         },
+         {
+          "t": "str",
+          "v": "#r"
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   "ok": true,
+   "version": 1,
+   "lookups": [
+    {
+     "path": "results.ready",
+     "value": {
+      "t": "str",
+      "v": "#r"
+     }
+    },
+    {
+     "path": "results.item",
+     "error": "selectors.yaml has no 'results.item'"
+    },
+    {
+     "path": "start.ready",
+     "error": "selectors.yaml has no 'start.ready'"
+    },
+    {
+     "path": "start",
+     "error": "selectors.yaml has no 'start'"
+    },
+    {
+     "path": "version",
+     "value": {
+      "t": "int",
+      "v": "1"
+     }
+    },
+    {
+     "path": "verified_at",
+     "value": {
+      "t": "date",
+      "v": "2026-10-04"
+     }
+    },
+    {
+     "path": "consent",
+     "value": {
+      "t": "list",
+      "v": []
+     }
+    },
+    {
+     "path": "n",
+     "error": "selectors.yaml has no 'n'"
+    },
+    {
+     "path": "n.x",
+     "error": "selectors.yaml has no 'n.x'"
+    },
+    {
+     "path": "start.list",
+     "error": "selectors.yaml has no 'start.list'"
+    },
+    {
+     "path": "results",
+     "value": {
+      "t": "dict",
+      "v": [
+       [
+        {
+         "t": "str",
+         "v": "ready"
+        },
+        {
+         "t": "str",
+         "v": "#r"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "str",
+       "v": "2"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "date",
+       "v": "2026-01-02"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "consent"
+      },
+      {
+       "t": "list",
+       "v": [
+        {
+         "t": "str",
+         "v": "a"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "challenge"
+      },
+      {
+       "t": "list",
+       "v": []
+      }
+     ]
+    ]
+   },
+   "ok": true,
+   "version": 2,
+   "lookups": [
+    {
+     "path": "results.ready",
+     "error": "selectors.yaml has no 'results.ready'"
+    },
+    {
+     "path": "results.item",
+     "error": "selectors.yaml has no 'results.item'"
+    },
+    {
+     "path": "start.ready",
+     "error": "selectors.yaml has no 'start.ready'"
+    },
+    {
+     "path": "start",
+     "error": "selectors.yaml has no 'start'"
+    },
+    {
+     "path": "version",
+     "value": {
+      "t": "int",
+      "v": "2"
+     }
+    },
+    {
+     "path": "verified_at",
+     "value": {
+      "t": "date",
+      "v": "2026-01-02"
+     }
+    },
+    {
+     "path": "consent",
+     "value": {
+      "t": "list",
+      "v": [
+       {
+        "t": "str",
+        "v": "a"
+       }
+      ]
+     }
+    },
+    {
+     "path": "n",
+     "error": "selectors.yaml has no 'n'"
+    },
+    {
+     "path": "n.x",
+     "error": "selectors.yaml has no 'n.x'"
+    },
+    {
+     "path": "start.list",
+     "error": "selectors.yaml has no 'start.list'"
+    },
+    {
+     "path": "results",
+     "error": "selectors.yaml has no 'results'"
+    }
+   ]
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "float",
+       "v": "1.0"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "datetime",
+       "v": "2026-01-02 00:00:00"
+      }
+     ]
+    ]
+   },
+   "ok": true,
+   "version": 1,
+   "lookups": [
+    {
+     "path": "results.ready",
+     "error": "selectors.yaml has no 'results.ready'"
+    },
+    {
+     "path": "results.item",
+     "error": "selectors.yaml has no 'results.item'"
+    },
+    {
+     "path": "start.ready",
+     "error": "selectors.yaml has no 'start.ready'"
+    },
+    {
+     "path": "start",
+     "error": "selectors.yaml has no 'start'"
+    },
+    {
+     "path": "version",
+     "value": {
+      "t": "int",
+      "v": "1"
+     }
+    },
+    {
+     "path": "verified_at",
+     "value": {
+      "t": "date",
+      "v": "2026-01-02"
+     }
+    },
+    {
+     "path": "consent",
+     "value": {
+      "t": "list",
+      "v": []
+     }
+    },
+    {
+     "path": "n",
+     "error": "selectors.yaml has no 'n'"
+    },
+    {
+     "path": "n.x",
+     "error": "selectors.yaml has no 'n.x'"
+    },
+    {
+     "path": "start.list",
+     "error": "selectors.yaml has no 'start.list'"
+    },
+    {
+     "path": "results",
+     "error": "selectors.yaml has no 'results'"
+    }
+   ]
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "float",
+       "v": "1.5"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "bool",
+       "v": true
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ]
+    ]
+   },
+   "ok": true,
+   "version": 1,
+   "lookups": [
+    {
+     "path": "results.ready",
+     "error": "selectors.yaml has no 'results.ready'"
+    },
+    {
+     "path": "results.item",
+     "error": "selectors.yaml has no 'results.item'"
+    },
+    {
+     "path": "start.ready",
+     "error": "selectors.yaml has no 'start.ready'"
+    },
+    {
+     "path": "start",
+     "error": "selectors.yaml has no 'start'"
+    },
+    {
+     "path": "version",
+     "value": {
+      "t": "int",
+      "v": "1"
+     }
+    },
+    {
+     "path": "verified_at",
+     "value": {
+      "t": "date",
+      "v": "2026-10-04"
+     }
+    },
+    {
+     "path": "consent",
+     "value": {
+      "t": "list",
+      "v": []
+     }
+    },
+    {
+     "path": "n",
+     "error": "selectors.yaml has no 'n'"
+    },
+    {
+     "path": "n.x",
+     "error": "selectors.yaml has no 'n.x'"
+    },
+    {
+     "path": "start.list",
+     "error": "selectors.yaml has no 'start.list'"
+    },
+    {
+     "path": "results",
+     "error": "selectors.yaml has no 'results'"
+    }
+   ]
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-13-04"
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "datetime",
+       "v": "2026-01-02 03:00:00"
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "consent"
+      },
+      {
+       "t": "str",
+       "v": "x"
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "consent"
+      },
+      {
+       "t": "list",
+       "v": [
+        {
+         "t": "int",
+         "v": "1"
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "start"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "ready"
+         },
+         {
+          "t": "str",
+          "v": "x"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "list"
+         },
+         {
+          "t": "list",
+          "v": [
+           {
+            "t": "int",
+            "v": "1"
+           },
+           {
+            "t": "int",
+            "v": "2"
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "n"
+      },
+      {
+       "t": "none"
+      }
+     ]
+    ]
+   },
+   "ok": true,
+   "version": 1,
+   "lookups": [
+    {
+     "path": "results.ready",
+     "error": "selectors.yaml has no 'results.ready'"
+    },
+    {
+     "path": "results.item",
+     "error": "selectors.yaml has no 'results.item'"
+    },
+    {
+     "path": "start.ready",
+     "value": {
+      "t": "str",
+      "v": "x"
+     }
+    },
+    {
+     "path": "start",
+     "value": {
+      "t": "dict",
+      "v": [
+       [
+        {
+         "t": "str",
+         "v": "ready"
+        },
+        {
+         "t": "str",
+         "v": "x"
+        }
+       ],
+       [
+        {
+         "t": "str",
+         "v": "list"
+        },
+        {
+         "t": "list",
+         "v": [
+          {
+           "t": "int",
+           "v": "1"
+          },
+          {
+           "t": "int",
+           "v": "2"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "path": "version",
+     "value": {
+      "t": "int",
+      "v": "1"
+     }
+    },
+    {
+     "path": "verified_at",
+     "value": {
+      "t": "date",
+      "v": "2026-10-04"
+     }
+    },
+    {
+     "path": "consent",
+     "value": {
+      "t": "list",
+      "v": []
+     }
+    },
+    {
+     "path": "n",
+     "value": {
+      "t": "none"
+     }
+    },
+    {
+     "path": "n.x",
+     "error": "selectors.yaml has no 'n.x'"
+    },
+    {
+     "path": "start.list",
+     "value": {
+      "t": "list",
+      "v": [
+       {
+        "t": "int",
+        "v": "1"
+       },
+       {
+        "t": "int",
+        "v": "2"
+       }
+      ]
+     }
+    },
+    {
+     "path": "results",
+     "error": "selectors.yaml has no 'results'"
+    }
+   ]
+  }
+ ],
+ "files": {
+  "capture_page": "# Page capture (04 §5.2). Targets are arbitrary sites, so only generic challenge pages are listed;\n# a match hands the page to the operator once before the capture. archive.today's pages too.\nversion: 1\nverified_at: 2026-10-10\nchallenge:\n  - 'iframe[src*=\"challenges.cloudflare.com\"]'\n  - '#challenge-form'\n  - '#challenge-stage'\n  - 'iframe[src*=\"recaptcha\"]'\n  - 'iframe[src*=\"hcaptcha.com\"]'\n  - 'iframe[src*=\"captcha-delivery.com\"]'\nconsent: []\narchive_today:\n  # The finished snapshot page states when it was taken (not verified live yet; optional).\n  snapshot_time: 'time[itemprop=\"pubdate\"]'\n",
+  "geo_streetview": "# Web street-view viewers (04 §5.2, 13 §6). One section per source; a new viewer is a new section\n# plus a URL reader in parse.py.\n#\n# google: Google Maps Street View, opened through the documented Maps URLs form\n# (`/maps/@?api=1&map_action=pano`). Checked against the live page on 2026-12-18 (a view, a pinned\n# panorama, a position without one). Google's class names are generated, so the page is read by\n# role. The consent and challenge selectors are the ones the Lens adapter uses; neither page was\n# shown from the exit used for the check.\nversion: 1\nverified_at: 2026-12-18\nsources:\n  google:\n    # {lat} {lon} {heading} {pitch} {fov} are numbers the adapter fills in; nothing else is sent.\n    url: 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={lat},{lon}&heading={heading}&pitch={pitch}&fov={fov}&hl=en'\n    # The same panorama again at another heading (a sweep): pinned by the id the viewer showed.\n    pano_url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano={pano_id}&viewpoint={lat},{lon}&heading={heading}&pitch={pitch}&fov={fov}&hl=en'\n    # The picture is the largest canvas. Everything on the page that isn't it (or around it) is\n    # interface and is hidden for the screenshot; `hide` lists anything that must go besides.\n    picture: 'canvas'\n    hide: []\n    # Shown once the viewer knows the panorama: the title card and the footer line.\n    loaded: '[role=\"navigation\"], [role=\"contentinfo\"]'\n    # Where the capture date is shown: the footer (\"Image capture: Jul 2014\"), else the title card\n    # (\"Google Street View\" above \"Jul 2014\"). The whole page is the fallback, labelled dates only.\n    capture_date:\n      - '[role=\"contentinfo\"]'\n      - '[role=\"navigation\"]'\n    # Text that says there is no imagery here. Google shows none (an empty black view whose\n    # address has no panorama id, which parse.py reads); kept for viewers that do say so.\n    no_panorama: []\n    challenge:\n      # \"Our systems have detected unusual traffic\" (/sorry/ with reCAPTCHA), and sign-in walls.\n      - 'text=/detected unusual traffic/i'\n      - '#captcha-form'\n      - 'iframe[title=\"reCAPTCHA\"]'\n      - 'input#identifierId'\n    consent:\n      # Google's consent page (EU exits). Reject is enough to continue.\n      - 'button:has-text(\"Reject all\")'\n      - 'button:has-text(\"Accept all\")'\n",
+  "revimg_google_lens": "# Google Lens, search by image → \"Exact matches\" (04 §5.2). Recorded from google.com on 2026-10-04.\n# Google's class names are generated and change often, so items are found by structure.\nversion: 1\nverified_at: 2026-10-04\nstart:\n  ready: '[aria-label=\"Search by image\"]'\n  camera_button: '[aria-label=\"Search by image\"]'\n  upload_link: 'text=/upload a file/i'\nresults:\n  ready: '#search, #rso'\n  exact_tab: 'a:has-text(\"Exact matches\")'\n  item: '#rso a[href^=\"/goto\"]'\n  fields:\n    goto: { sel: '', attr: 'href' }\n    page_title: { sel: 'div[style*=\"line-clamp\"]', text: true }\n  # Date and image size, e.g. \"3 Nov 2024\", \"1,079x1,438\" (either may be missing).\n  meta: 'span[style*=\"text-overflow\"]'\n  # The site name is the item's last line of text (e.g. \"Wikipedia\").\nchallenge:\n  # \"Our systems have detected unusual traffic\" (/sorry/ with reCAPTCHA).\n  - 'text=/detected unusual traffic/i'\n  - '#captcha-form'\n  - 'iframe[title=\"reCAPTCHA\"]'\nconsent:\n  # Google's consent page (EU exits). Reject is enough to continue.\n  - 'button:has-text(\"Reject all\")'\n  - 'button:has-text(\"Accept all\")'\n",
+  "revimg_yandex": "# Yandex Images, search by image (04 §5.2). Recorded from yandex.com on 2026-10-04; see fixtures/.\nversion: 1\nverified_at: 2026-10-04\nstart:\n  ready: 'button[aria-label=\"Image search\"]'\n  file_input: 'input[type=file]'\nresults:\n  # The search-by-image page, then its \"Sites\" page (pages that contain the image).\n  ready: '.CbirSearchByImagePage'\n  sites_ready: '.CbirSitesPage'\n  # Placeholders while results load; the app can re-render into them after the page first appears.\n  loading: '[class*=\"Skeleton\"]'\n  item: 'li.CbirSites-Item'\n  fields:\n    page_url: { sel: '.CbirSites-ItemTitle a', attr: 'href' }\n    page_title: { sel: '.CbirSites-ItemTitle a', text: true }\n    site_name: { sel: '.CbirSites-ItemDomain', text: true }\n    description: { sel: '.CbirSites-ItemDescription', text: true }\n    image_url: { sel: '.CbirSites-ItemThumb a', attr: 'href' }\n    thumb_url: { sel: '.CbirSites-ItemThumb img', attr: 'src' }\n    size: { sel: '.Thumb-Mark', text: true }\nchallenge:\n  # Yandex SmartCaptcha (checkbox and image variants). Not yet seen live from this exit.\n  - '.CheckboxCaptcha'\n  - '.AdvancedCaptcha'\n  - 'form[action*=\"checkcaptcha\"]'\n  - 'iframe[src*=\"smartcaptcha\"]'\nconsent:\n  - 'button:has-text(\"Accept all\")'\n  - 'button:has-text(\"Allow all\")'\n",
+  "web_search": "# DuckDuckGo's HTML results page, html.duckduckgo.com/html/ (04 §5.2): server-rendered, no scripts,\n# class names unchanged for years. Checked live on 2026-12-18 from a datacenter exit, which only gets\n# the challenge and the refusal page: those two are confirmed, the results markup comes from current\n# descriptions of the page and its fixtures are written by hand.\nversion: 1\nverified_at: 2026-12-18\nresults:\n  # A result, or the page's own \"no results\" notice. An empty list without the notice is not \"no\n  # results\": the wait times out and the run is retried.\n  ready: '#links .result, .no-results, a[href^=\"mailto:error-lite\"]'\n  # \"If this persists, please email us\": the engine refuses this exit outright (no challenge to solve).\n  blocked: 'a[href^=\"mailto:error-lite\"]'\n  empty: '.no-results'\n  item: '#links .result:not(.result--ad):not(.result--no-result)'\n  fields:\n    href: { sel: 'a.result__a', attr: 'href' }\n    title: { sel: 'a.result__a', text: true }\n    snippet: { sel: '.result__snippet', text: true }\n    shown_url: { sel: '.result__url', text: true }\nchallenge:\n  # \"Unfortunately, bots use DuckDuckGo too\": pick-the-images challenge.\n  - '.anomaly-modal__modal'\n  - 'form[action*=\"anomaly.js\"]'\nconsent: []\nread:\n  # Read mode opens arbitrary sites, so only generic challenge pages are listed (as capture_page).\n  # A page showing one is skipped, not handed over: reading is best effort.\n  challenge:\n    - 'iframe[src*=\"challenges.cloudflare.com\"]'\n    - '#challenge-form'\n    - '#challenge-stage'\n    - 'iframe[src*=\"recaptcha\"]'\n    - 'iframe[src*=\"hcaptcha.com\"]'\n    - 'iframe[src*=\"captcha-delivery.com\"]'\n"
+ }
+}
