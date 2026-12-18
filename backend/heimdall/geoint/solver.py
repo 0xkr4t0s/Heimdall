@@ -692,6 +692,7 @@ class _Run:
         hi: datetime | None = None
         lo_ref = hi_ref = ""
         seen = False
+        self._time_refs = ("", "")  # set even when an accepted clash returns early
         for it in self.items:
             if not isinstance(it.model, TimeRange) or it.role != "enforced":
                 continue

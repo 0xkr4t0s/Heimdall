@@ -228,6 +228,12 @@ class SunValue(BaseModel):
     time_from: datetime | None = None
     time_to: datetime | None = None
 
+    @model_validator(mode="after")
+    def _window(self) -> SunValue:
+        if self.time_from and self.time_to and _as_utc(self.time_from) > _as_utc(self.time_to):
+            raise ValueError("sun: time_from is after time_to")
+        return self
+
 
 class Sun(BaseModel):
     model_config = ConfigDict(extra="forbid")

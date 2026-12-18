@@ -403,6 +403,25 @@ def test_time_range_narrows_time_not_place() -> None:
     assert kept(sol) == {"warsaw"}
 
 
+def test_a_sun_window_that_ends_before_it_starts_is_invalid_not_a_crash() -> None:
+    backwards = {
+        "kind": "sun",
+        "value": {"azimuth_deg": 180, "time_from": "2024-07-02T00:00:00Z", "time_to": "2024-07-01T00:00:00"},
+    }
+    early = clue(1, {"kind": "time_range", "value": {"earliest": "2024-06-01T00:00:00Z"}})
+    late = clue(2, {"kind": "time_range", "value": {"latest": "2024-01-01T00:00:00Z"}})
+    sol = solve([early, late, clue(3, backwards)], places("warsaw"))
+    assert roles(sol)["C03#0"] == "invalid"
+    assert sol.summary.time is not None and sol.summary.time.empty is True
+    # With no time left, a sun constraint that has its own window still tests candidates.
+    noon = {
+        "kind": "sun",
+        "value": {"azimuth_deg": 180, "time_from": "2024-07-01T00:00:00Z", "time_to": "2024-07-02T00:00:00Z"},
+    }
+    sol = solve([early, late, clue(3, noon)], places("warsaw"))
+    assert roles(sol)["C03#0"] == "enforced" and kept(sol) == {"warsaw"}
+
+
 # ---------- combined ----------
 
 
