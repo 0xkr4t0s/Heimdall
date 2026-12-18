@@ -7,7 +7,8 @@ are all `LegalEntity`), so GRAPH-006 can find the same thing across cases.
 
 Identifiers that reference another entity (an `HdDnsRecord`'s domain, an `HdMediaFrame`'s video, an
 `HdUsesCertificate`'s domain and certificate, the two ends of an `HdResolvesTo` or a role-bearing
-`UnknownLink`, an `HdGeolocation`'s subject) use that entity's ID, which is case-scoped, so their fingerprints only match within a case.
+`UnknownLink`, an `HdGeolocation`'s subject) use that entity's ID, which is case-scoped, so their
+fingerprints only match within a case.
 """
 
 from __future__ import annotations
