@@ -1,0 +1,416 @@
+{
+ "encode": [
+  {
+   "value": [
+    0,
+    "q"
+   ],
+   "cursor": "WzAsICJxIl0="
+  },
+  {
+   "value": [
+    40,
+    "volna"
+   ],
+   "cursor": "WzQwLCAidm9sbmEiXQ=="
+  },
+  {
+   "value": [
+    20,
+    "ünï “x” 😀  \u0001 \\ \" /"
+   ],
+   "cursor": "WzIwLCAiXHUwMGZjblx1MDBlZiBcdTIwMWN4XHUyMDFkIFx1ZDgzZFx1ZGUwMCBcdTAwN2YgXHUwMDAxIFxcIFwiIC8iXQ=="
+  },
+  {
+   "value": [
+    "2026-12-18T14:05:00.123456+00:00",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "cursor": "WyIyMDI2LTEyLTE4VDE0OjA1OjAwLjEyMzQ1NiswMDowMCIsICJhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhIl0="
+  },
+  {
+   "value": [
+    1.5,
+    null,
+    true,
+    false,
+    -3
+   ],
+   "cursor": "WzEuNSwgbnVsbCwgdHJ1ZSwgZmFsc2UsIC0zXQ=="
+  },
+  {
+   "value": [
+    1e+16,
+    1e-05,
+    0.1
+   ],
+   "cursor": "WzFlKzE2LCAxZS0wNSwgMC4xXQ=="
+  },
+  {
+   "value": [],
+   "cursor": "W10="
+  },
+  {
+   "value": "plain",
+   "cursor": "InBsYWluIg=="
+  }
+ ],
+ "decode": [
+  {
+   "cursor": "WzAsICJxIl0=",
+   "ok": true,
+   "value": [
+    0,
+    "q"
+   ]
+  },
+  {
+   "cursor": "WzQwLCAidm9sbmEiXQ==",
+   "ok": true,
+   "value": [
+    40,
+    "volna"
+   ]
+  },
+  {
+   "cursor": "WzIwLCAiXHUwMGZjblx1MDBlZiBcdTIwMWN4XHUyMDFkIFx1ZDgzZFx1ZGUwMCBcdTAwN2YgXHUwMDAxIFxcIFwiIC8iXQ==",
+   "ok": true,
+   "value": [
+    20,
+    "ünï “x” 😀  \u0001 \\ \" /"
+   ]
+  },
+  {
+   "cursor": "WyIyMDI2LTEyLTE4VDE0OjA1OjAwLjEyMzQ1NiswMDowMCIsICJhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhIl0=",
+   "ok": true,
+   "value": [
+    "2026-12-18T14:05:00.123456+00:00",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ]
+  },
+  {
+   "cursor": "WzEuNSwgbnVsbCwgdHJ1ZSwgZmFsc2UsIC0zXQ==",
+   "ok": true,
+   "value": [
+    1.5,
+    null,
+    true,
+    false,
+    -3
+   ]
+  },
+  {
+   "cursor": "WzFlKzE2LCAxZS0wNSwgMC4xXQ==",
+   "ok": true,
+   "value": [
+    1e+16,
+    1e-05,
+    0.1
+   ]
+  },
+  {
+   "cursor": "W10=",
+   "ok": true,
+   "value": []
+  },
+  {
+   "cursor": "InBsYWluIg==",
+   "ok": true,
+   "value": "plain"
+  },
+  {
+   "cursor": "WzEsIDJd",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WzEwLCAicSJ",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "WzEwLCAicSJdgarbage",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "WzEwLCAicSJd==",
+   "ok": true,
+   "value": [
+    10,
+    "q"
+   ]
+  },
+  {
+   "cursor": "WzEsMl0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "W zEs Ml0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "Wz!Es$Ml0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WzEsMl0",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "W",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "Wz",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "WzE",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "=WzEsMl0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "Wz=EsMl0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WzEs=Ml0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WzEsM=l0",
+   "ok": false,
+   "error": "Error"
+  },
+  {
+   "cursor": "",
+   "ok": false,
+   "error": "JSONDecodeError"
+  },
+  {
+   "cursor": "====",
+   "ok": false,
+   "error": "JSONDecodeError"
+  },
+  {
+   "cursor": "WzEsMl0=é",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WzéEsMl0=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "77u_WzEsIDJd",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "__5bADEALAAgADIAXQA=",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WwAxACwAIAAyAF0A",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "AFsAMQAsACAAMgBd",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "__4AAFsAAAAxAAAALAAAACAAAAAyAAAAXQAAAA==",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WwAAADEAAAAsAAAAIAAAADIAAABdAAAA",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "AAAAWwAAADEAAAAsAAAAIAAAADIAAABd",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "IgDpACIA",
+   "ok": true,
+   "value": "é"
+  },
+  {
+   "cursor": "__79",
+   "ok": false,
+   "error": "UnicodeDecodeError"
+  },
+  {
+   "cursor": "bm90IGpzb24=",
+   "ok": false,
+   "error": "JSONDecodeError"
+  },
+  {
+   "cursor": "IFsxICwgMl0gCg==",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "cursor": "WzEsIDJdIHg=",
+   "ok": false,
+   "error": "JSONDecodeError"
+  },
+  {
+   "cursor": "eyJhIjogMSwgImEiOiAyfQ==",
+   "ok": true,
+   "value": {
+    "a": 2
+   }
+  },
+  {
+   "cursor": "eyJiIjogMSwgImEiOiBbMiwgeyJjIjogImQifV19",
+   "ok": true,
+   "value": {
+    "b": 1,
+    "a": [
+     2,
+     {
+      "c": "d"
+     }
+    ]
+   }
+  },
+  {
+   "cursor": "WyJcdTAwZTkiLCAiXHVkODNkXHVkZTAwIl0=",
+   "ok": true,
+   "value": [
+    "é",
+    "😀"
+   ]
+  },
+  {
+   "cursor": "WzEuMCwgLTAuMCwgMWU0MDBd",
+   "ok": false,
+   "error": "ValueError"
+  },
+  {
+   "cursor": "InRhYglpbnNpZGUi",
+   "ok": false,
+   "error": "JSONDecodeError"
+  },
+  {
+   "cursor": "MTI=",
+   "ok": true,
+   "value": 12
+  },
+  {
+   "cursor": "bnVsbA==",
+   "ok": true,
+   "value": null
+  },
+  {
+   "cursor": "-_-_",
+   "ok": false,
+   "error": "UnicodeDecodeError"
+  },
+  {
+   "cursor": "+/+/",
+   "ok": false,
+   "error": "UnicodeDecodeError"
+  },
+  {
+   "cursor": "WyLDqSJd",
+   "ok": true,
+   "value": [
+    "é"
+   ]
+  },
+  {
+   "cursor": "ADF=E1FW0E",
+   "ok": true,
+   "value": 1
+  },
+  {
+   "cursor": "Ml==+B0- !",
+   "ok": true,
+   "value": 2
+  },
+  {
+   "cursor": "QQ==QQ==",
+   "ok": false,
+   "error": "JSONDecodeError"
+  },
+  {
+   "cursor": "QUJD=x",
+   "ok": false,
+   "error": "Error"
+  }
+ ]
+}

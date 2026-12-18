@@ -1,0 +1,483 @@
+[
+ {
+  "status": 400,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/bad-request\",\"title\":\"Bad request\",\"status\":400,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 400,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/bad-request\",\"title\":\"Bad request\",\"status\":400,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 400,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/bad-request\",\"title\":\"Bad request\",\"status\":400,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 400,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/bad-request\",\"title\":\"Bad request\",\"status\":400,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 401,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 401,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 401,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 401,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/sign-in-required\",\"title\":\"Sign-in required\",\"status\":401,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 403,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 403,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 403,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 403,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 404,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 404,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 404,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 404,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/not-found\",\"title\":\"Not found\",\"status\":404,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 405,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":405,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 405,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":405,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 405,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":405,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 405,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":405,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 409,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 409,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 409,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 409,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 413,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-large\",\"title\":\"Too large\",\"status\":413,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 413,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-large\",\"title\":\"Too large\",\"status\":413,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 413,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-large\",\"title\":\"Too large\",\"status\":413,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 413,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-large\",\"title\":\"Too large\",\"status\":413,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 418,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":418,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 418,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":418,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 418,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":418,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 418,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":418,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 422,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 422,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 422,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 422,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/invalid-input\",\"title\":\"Invalid input\",\"status\":422,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 429,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-many-requests\",\"title\":\"Too many requests\",\"status\":429,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 429,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-many-requests\",\"title\":\"Too many requests\",\"status\":429,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 429,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-many-requests\",\"title\":\"Too many requests\",\"status\":429,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 429,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/too-many-requests\",\"title\":\"Too many requests\",\"status\":429,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 500,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/server-error\",\"title\":\"Server error\",\"status\":500,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 500,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/server-error\",\"title\":\"Server error\",\"status\":500,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 500,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/server-error\",\"title\":\"Server error\",\"status\":500,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 500,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/server-error\",\"title\":\"Server error\",\"status\":500,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 503,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/unavailable\",\"title\":\"Unavailable\",\"status\":503,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 503,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/unavailable\",\"title\":\"Unavailable\",\"status\":503,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 503,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/unavailable\",\"title\":\"Unavailable\",\"status\":503,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 503,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/unavailable\",\"title\":\"Unavailable\",\"status\":503,\"detail\":\"empty errors\"}"
+ },
+ {
+  "status": 504,
+  "detail": "plain",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":504,\"detail\":\"plain\"}"
+ },
+ {
+  "status": 504,
+  "detail": "ünïcode “quotes” \\ \" \n tab\t",
+  "errors": null,
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":504,\"detail\":\"ünïcode “quotes” \\\\ \\\" \\n tab\\t\"}"
+ },
+ {
+  "status": 504,
+  "detail": "with errors",
+  "errors": [
+   {
+    "loc": [
+     "body",
+     "frames",
+     0
+    ],
+    "msg": "frame_sha256 not found in case"
+   }
+  ],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":504,\"detail\":\"with errors\",\"errors\":[{\"loc\":[\"body\",\"frames\",0],\"msg\":\"frame_sha256 not found in case\"}]}"
+ },
+ {
+  "status": 504,
+  "detail": "empty errors",
+  "errors": [],
+  "content_type": "application/problem+json",
+  "body": "{\"type\":\"https://heimdall.local/errors/error\",\"title\":\"Error\",\"status\":504,\"detail\":\"empty errors\"}"
+ }
+]

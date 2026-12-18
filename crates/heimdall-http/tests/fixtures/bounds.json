@@ -1,0 +1,149 @@
+[
+ {
+  "type": "int",
+  "choices": null,
+  "bounds": {
+   "ge": 1,
+   "le": 200
+  },
+  "input": "0",
+  "error": "greater_than_equal",
+  "msg": "Input should be greater than or equal to 1"
+ },
+ {
+  "type": "int",
+  "choices": null,
+  "bounds": {
+   "ge": 1,
+   "le": 200
+  },
+  "input": "201",
+  "error": "less_than_equal",
+  "msg": "Input should be less than or equal to 200"
+ },
+ {
+  "type": "int",
+  "choices": null,
+  "bounds": {
+   "gt": 0
+  },
+  "input": "0",
+  "error": "greater_than",
+  "msg": "Input should be greater than 0"
+ },
+ {
+  "type": "int",
+  "choices": null,
+  "bounds": {
+   "lt": 10
+  },
+  "input": "10",
+  "error": "less_than",
+  "msg": "Input should be less than 10"
+ },
+ {
+  "type": "float",
+  "choices": null,
+  "bounds": {
+   "ge": 0,
+   "le": 1
+  },
+  "input": "1.5",
+  "error": "less_than_equal",
+  "msg": "Input should be less than or equal to 1"
+ },
+ {
+  "type": "float",
+  "choices": null,
+  "bounds": {
+   "gt": 0,
+   "le": 5000000
+  },
+  "input": "0",
+  "error": "greater_than",
+  "msg": "Input should be greater than 0"
+ },
+ {
+  "type": "float",
+  "choices": null,
+  "bounds": {
+   "ge": 0.5
+  },
+  "input": "0.25",
+  "error": "greater_than_equal",
+  "msg": "Input should be greater than or equal to 0.5"
+ },
+ {
+  "type": "str",
+  "choices": null,
+  "bounds": {
+   "min_length": 1
+  },
+  "input": "",
+  "error": "string_too_short",
+  "msg": "String should have at least 1 character"
+ },
+ {
+  "type": "str",
+  "choices": null,
+  "bounds": {
+   "min_length": 2
+  },
+  "input": "a",
+  "error": "string_too_short",
+  "msg": "String should have at least 2 characters"
+ },
+ {
+  "type": "str",
+  "choices": null,
+  "bounds": {
+   "max_length": 1
+  },
+  "input": "ab",
+  "error": "string_too_long",
+  "msg": "String should have at most 1 character"
+ },
+ {
+  "type": "str",
+  "choices": null,
+  "bounds": {
+   "max_length": 500
+  },
+  "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "error": "string_too_long",
+  "msg": "String should have at most 500 characters"
+ },
+ {
+  "type": "Literal",
+  "choices": [
+   "a"
+  ],
+  "bounds": {},
+  "input": "b",
+  "error": "literal_error",
+  "msg": "Input should be 'a'"
+ },
+ {
+  "type": "Literal",
+  "choices": [
+   "a",
+   "b"
+  ],
+  "bounds": {},
+  "input": "c",
+  "error": "literal_error",
+  "msg": "Input should be 'a' or 'b'"
+ },
+ {
+  "type": "Literal",
+  "choices": [
+   "entity",
+   "note",
+   "evidence"
+  ],
+  "bounds": {},
+  "input": "person",
+  "error": "literal_error",
+  "msg": "Input should be 'entity', 'note' or 'evidence'"
+ }
+]
