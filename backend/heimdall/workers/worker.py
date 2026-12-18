@@ -1,7 +1,8 @@
 """arq worker processes, one per queue (ADR-0006): default, media, ai, browser.
 
 The default-queue worker also runs the weekly integrity cron (EVD-005, 05 §3) and the imagery tile
-service the API calls on a cache miss (13 §8).
+service the API calls on a cache miss (13 §8). The ai-queue worker also sweeps geolocation
+investigations once a minute and when it starts (13 §4, ADR-0033).
 """
 
 from __future__ import annotations
@@ -39,6 +40,13 @@ async def fetch_tile_task(ctx: dict[str, Any], source: str, z: int, x: int, y: i
     return await deps.tiles.get(source, z, x, y) is not None
 
 
+async def advance_investigations_task(ctx: dict[str, Any]) -> int:
+    """ADR-0033's safety net: move along any geolocation investigation whose job ended while no
+    worker was there to tell it (a crash between a run's end and the runtime's next step)."""
+    deps: Deps = ctx["deps"]
+    return await deps.agent.sweep()
+
+
 async def verify_integrity_task(ctx: dict[str, Any]) -> dict[str, Any]:
     deps: Deps = ctx["deps"]
     async with deps.db.session() as s, s.begin():
@@ -71,6 +79,8 @@ def worker_settings(queue: str) -> type:
         )
         ctx["deps"] = deps
         recovered = await recover_orphans(deps, [queue])
+        if queue == "ai":
+            await deps.agent.sweep()
         log.info("worker.started", queue=queue, adapters=len(deps.registry), recovered=recovered)
 
     async def shutdown(ctx: dict[str, Any]) -> None:
@@ -102,4 +112,6 @@ def worker_settings(queue: str) -> type:
         attrs["cron_jobs"] = [
             cron(verify_integrity_task, weekday="sun", hour=3, minute=0, run_at_startup=False)
         ]
+    if queue == "ai":  # rounds run here; one worker sweeping is enough
+        attrs["cron_jobs"] = [cron(advance_investigations_task, second=20, run_at_startup=False)]
     return type(f"WorkerSettings_{queue}", (), attrs)

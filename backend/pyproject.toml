@@ -38,6 +38,7 @@ dependencies = [
     "dnspython>=2.7",
     "cryptography>=50.0.2",
     "pmtiles>=3.8",
+    "shapely>=2.1",
 ]
 
 [project.scripts]
@@ -131,6 +132,7 @@ forbidden_modules = [
     "heimdall.geoint.service",
     "heimdall.geoint.models",
     "heimdall.geoint.registry",  # adapters reach skills through the run context (13 §4)
+    "heimdall.geoint.solver",  # the service runs the solver; adapters read its pass from ctx.read_geoint (13 §4.1)
 ]
 
 [[tool.importlinter.contracts]]
@@ -143,6 +145,7 @@ modules = [
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",
+    "heimdall.adapters.demo_geolocate",
     "heimdall.adapters.geo_nominatim",
     "heimdall.adapters.geo_overpass",
     "heimdall.adapters.geo_tiles",
