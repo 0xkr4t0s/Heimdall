@@ -103,6 +103,7 @@ heimdall/
 │   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
+│   │   ├── geoint/skills/     # geolocation agent skills, one package per clue family (AI-008, ADR-0029, docs/14)
 │   │   ├── monitors/          # scheduled monitors + alerts
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
 │   │   │   ├── base.py        # Adapter contract

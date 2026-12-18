@@ -19,6 +19,7 @@ These documents are the **source of truth** for building Heimdall. Heimdall is b
 | 10 | [Runbook](10-runbook.md) | To set up, operate, back up, or repair a running instance. |
 | 11 | [Data Source Catalogue](11-data-sources.md) | Before integrating an external source. It lists access methods and limits, as researched. |
 | 12 | [UI Design](12-ui-design.md) | Before any frontend work: design direction, theme tokens, density modes, components, screens. |
+| 14 | [Geolocation study](14-geolocation-study.md) | Before working on geolocation skills or the geolocation agent: how expert geolocators read images, and the identifier catalogue the skills come from. |
 | — | [Architecture Decision Records](adr/) | Before reversing or working around a past decision. |
 
 ## Rules for agents
