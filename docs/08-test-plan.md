@@ -77,6 +77,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
+- GEO-013 (`tests/unit/test_geoint_skills.py`, `tests/unit/test_geoint_registry.py`): every built-in skill passes the registry lint (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text), is listed in the skills README and is pinned in `skills.lock.json` at its current version and hash; the lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; `heimdall geoint skills lint` exits 1 on errors.
 
 ### Geolocation workbench
 - GEO-010: an investigation opens only on a live image or video of its case, with the configured budget and an `open` step; clue types and constraint kinds match 13 §5.3/§5.4 exactly (`tests/unit/test_geoint_types.py` reads the doc), and malformed constraint values (country codes, unclosed rings, out-of-range bands and coordinates) are refused; trail `seq`s are gapless.

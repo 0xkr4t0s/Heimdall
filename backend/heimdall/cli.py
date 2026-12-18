@@ -419,6 +419,66 @@ def search_reindex() -> None:
     typer.echo(f"done: {asyncio.run(go())} evidence items looked at")
 
 
+geoint_app = typer.Typer(help="Geolocation workbench (docs/13-geolocation.md).")
+app.add_typer(geoint_app, name="geoint")
+skills_app = typer.Typer(help="Geolocation skills (GEO-013, 13 §5).")
+geoint_app.add_typer(skills_app, name="skills")
+
+
+@skills_app.command("lint")
+def geoint_skills_lint(
+    extra: Annotated[
+        Path | None,
+        typer.Option(help="Also lint this directory of skills (default: HEIMDALL_GEOINT__EXTRA_SKILLS_DIR)"),
+    ] = None,
+    update_lock: Annotated[
+        bool, typer.Option("--update-lock", help="Record the built-in skills' versions and hashes")
+    ] = False,
+) -> None:
+    """Check every skill package: format, closed lists, ISO codes, references, tools, secrets, versions.
+
+    Exit codes: 0 clean (warnings allowed), 1 errors."""
+    from heimdall.core.config import get_settings
+    from heimdall.geoint import registry
+
+    extra_dir = extra or get_settings().geoint.extra_skills_dir
+    loaded = registry.load(extra=extra_dir, lock=None if update_lock else registry.LOCK_FILE)
+    if update_lock:
+        if any(i.level == "error" for i in loaded.issues):
+            for issue in loaded.issues:
+                typer.echo(str(issue))
+            typer.echo("FAIL fix the errors before updating the lock")
+            raise typer.Exit(code=1)
+        registry.LOCK_FILE.write_text(registry.render_lock(loaded), encoding="utf-8")
+        typer.echo(f"locked {sum(s.source == 'builtin' for s in loaded.catalogue())} built-in skills")
+    for issue in loaded.issues:
+        typer.echo(str(issue))
+    errors = sum(i.level == "error" for i in loaded.issues)
+    typer.echo(f"{len(loaded.skills)} skills loaded, {errors} errors")
+    raise typer.Exit(code=1 if errors else 0)
+
+
+@skills_app.command("list")
+def geoint_skills_list() -> None:
+    """The skill catalogue as triage sees it."""
+    from heimdall.geoint.registry import get_registry
+
+    for skill in get_registry().catalogue():
+        tags = ",".join(skill.scene_tags) or "any"
+        typer.echo(f"{skill.ref:45} {skill.source:8} [{tags}] {', '.join(skill.clue_types)}")
+
+
+@skills_app.command("show")
+def geoint_skills_show(skill_id: str) -> None:
+    """A skill as a round prompt gets it."""
+    from heimdall.geoint.registry import SkillError, get_registry
+
+    try:
+        typer.echo(get_registry().render_skill(skill_id))
+    except SkillError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 profiles_app = typer.Typer(help="Browser profiles (10-runbook §6). Run in the browser-worker container.")
 app.add_typer(profiles_app, name="profiles")
 
