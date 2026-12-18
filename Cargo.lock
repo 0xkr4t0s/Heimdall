@@ -1689,6 +1689,7 @@ dependencies = [
  "axum",
  "heimdall-adapter-sdk",
  "heimdall-adapters",
+ "heimdall-agent",
  "heimdall-core",
  "heimdall-evidence",
  "heimdall-geoint",

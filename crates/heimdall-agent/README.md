@@ -15,7 +15,7 @@ Layer 5 of the Rust backend (card R20, [ADR-0043](../../docs/adr/0043-rust-backe
 
 ### Wiring (cards R19 and R21)
 
-The two wiring lines belong to crates that don't exist yet, so they come with them:
+The worker's line is in (`heimdall_worker::wiring::agent`, added when R19 and R20 were merged); the API's comes with R21:
 
 - `heimdall-worker` (R19): build one `Arc<AgentRuntime>` from the worker's `db`, `redis`, `enqueuer`, `registry` and `settings`, pass it as `Deps::agent`, and on the `ai` worker call `sweep()` at start-up and once a minute (the reference's `on_startup` and cron).
 - `heimdall-api` (R21): nest `heimdall_agent::router::<S>()` under `/api` beside `heimdall_geoint::router::<S>()`, inside the operator layer, with `AgentRoutes { runtime }`, and pass the same runtime as `GeointRoutes::agent`. Merge `routes::openapi()` into the document.
