@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.\"case\" SET title = $2, description = $3, tags = $4, noisy_actions = $5,\n               llm_policy = $6, status = $7, updated_at = $8\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Text",
+        "TextArray",
+        "Bool",
+        "Varchar",
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e33dbf3572cb3848ed11f7d42efd4c93cceee4c8c1f6c5671a76f1e509d79090"
+}
