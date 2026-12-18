@@ -1,0 +1,220 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, investigation_id, frame_sha256, type AS clue_type, value, summary, bbox, origin, status,\n                  confidence, constraints, skill, run_id, evidence_sha256, ai_meta, created_at, decided_at\n           FROM geoint.clue WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "investigation_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "investigation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "frame_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "frame_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "clue_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "value",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "summary",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "summary"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "bbox",
+        "type_info": "Float4Array",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "bbox"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "origin",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "confidence",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "confidence"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "constraints",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "constraints"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "skill",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "skill"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "evidence_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "evidence_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "ai_meta",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "ai_meta"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.clue",
+            "name": "decided_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "7f2383ce76d47321296573570c13d0832a51ae5998bcccafc3eb72fad98a4ea3"
+}

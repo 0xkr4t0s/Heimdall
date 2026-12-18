@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT payload -> 'solver' AS \"solver!\" FROM geoint.step\n           WHERE investigation_id = $1 AND kind = 'tool_result' AND jsonb_exists(payload, 'solver')\n           ORDER BY seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "solver!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b878dadc4439c27d6e824f81649c134029f74655ac557d81cabc71397d4f6e5f"
+}

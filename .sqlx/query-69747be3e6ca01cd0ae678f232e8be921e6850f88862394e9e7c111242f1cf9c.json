@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geoint.investigation\n         SET title = $2, status = $3, mode = $4, budget = $5, used = $6, skills = $7, updated_at = $8\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Jsonb",
+        "Jsonb",
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "69747be3e6ca01cd0ae678f232e8be921e6850f88862394e9e7c111242f1cf9c"
+}

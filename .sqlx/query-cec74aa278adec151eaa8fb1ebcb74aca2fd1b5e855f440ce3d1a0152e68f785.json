@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geoint.candidate\n         SET label = $2, rank = $3, score = $4, score_parts = $5, status = $6, eliminated_by = $7,\n             entity_id = $8, decided_at = $9\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Int4",
+        "Float4",
+        "Jsonb",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cec74aa278adec151eaa8fb1ebcb74aca2fd1b5e855f440ce3d1a0152e68f785"
+}
