@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { CaseSectionEmpty } from "@/features/cases/case-section-empty"
+import { CaseMapPage } from "@/features/map/case-map-page"
 
+// GEO-003 (part, MG.8a): confirmed geolocations and evidence GPS on the case's map.
 export const Route = createFileRoute("/_app/cases/$caseId/map")({
-  component: () => <CaseSectionEmpty section="map" />,
+  component: function Section() {
+    const { caseId } = Route.useParams()
+    return <CaseMapPage caseId={caseId} />
+  },
 })

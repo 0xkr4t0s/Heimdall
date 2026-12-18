@@ -1,0 +1,33 @@
+# MG.5b (GEO-016, 13 §6): sun position and shadow checks, computed locally. Absorbs MV-012.
+name = "geo_suncalc"
+version = "1.0.0"
+kind = "tool"
+title = "Sun position"
+inputs = []
+outputs = ["SunResult"]
+source_key = "suncalc"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# Local computation only; the limit just bounds CPU use.
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 4
+
+[timeouts]
+run_s = 60
+
+[egress]
+# Opens nothing: no network, no files.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+max_days = 366     # longest `times` window, scanned minute by minute
+max_windows = 50   # `times` keeps the best-fitting windows, in time order
+line_km = 5        # length of the sun-azimuth line drawn on the map

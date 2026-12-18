@@ -14,6 +14,12 @@ import type { MapConfig } from "@/api/gen/types.gen"
 
 export const BASEMAP_SOURCE = "protomaps"
 export const OVERLAY_SOURCE = "overlay"
+/** Overlay layers, bottom to top; a click asks these what it hit. */
+export const OVERLAY_LAYERS = [
+  "overlay-areas",
+  "overlay-lines",
+  "overlay-points",
+]
 
 /** Theme colours the map uses, already resolved to rgb(). */
 export type MapTokens = {
@@ -110,25 +116,50 @@ export function buildStyle(
     type: "geojson",
     data: { type: "FeatureCollection", features: [] },
   }
+  // Areas under lines under points. A feature's own properties style it (`color`, `fillOpacity`,
+  // `radius`, `strokeColor`, `strokeWidth`), so the workspace can colour candidates by status.
   style.push(
+    {
+      id: "overlay-areas",
+      type: "fill",
+      source: OVERLAY_SOURCE,
+      filter: [
+        "match",
+        ["geometry-type"],
+        ["Polygon", "MultiPolygon"],
+        true,
+        false,
+      ],
+      paint: {
+        "fill-color": ["coalesce", ["get", "color"], tokens.selection],
+        "fill-opacity": ["coalesce", ["get", "fillOpacity"], 0.25],
+      },
+    },
+    {
+      id: "overlay-lines",
+      type: "line",
+      source: OVERLAY_SOURCE,
+      filter: ["!=", ["geometry-type"], "Point"],
+      paint: {
+        "line-color": ["coalesce", ["get", "color"], tokens.accent],
+        "line-width": ["coalesce", ["get", "lineWidth"], 1.5],
+      },
+    },
     {
       id: "overlay-points",
       type: "circle",
       source: OVERLAY_SOURCE,
       filter: ["==", ["geometry-type"], "Point"],
       paint: {
-        "circle-radius": 6,
+        "circle-radius": ["coalesce", ["get", "radius"], 6],
         "circle-color": ["coalesce", ["get", "color"], tokens.accent],
-        "circle-stroke-color": tokens.canvas,
-        "circle-stroke-width": 2,
+        "circle-stroke-color": [
+          "coalesce",
+          ["get", "strokeColor"],
+          tokens.canvas,
+        ],
+        "circle-stroke-width": ["coalesce", ["get", "strokeWidth"], 2],
       },
-    },
-    {
-      id: "overlay-areas",
-      type: "fill",
-      source: OVERLAY_SOURCE,
-      filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "fill-color": tokens.selection, "fill-opacity": 0.25 },
     }
   )
   const spec: StyleSpecification = { version: 8, sources, layers: style }

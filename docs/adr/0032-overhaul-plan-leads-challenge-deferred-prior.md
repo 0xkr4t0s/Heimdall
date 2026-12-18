@@ -1,6 +1,6 @@
 # 0032 — Overhaul plan: open-web leads and a challenge pass in MG, the learned prior deferred, matching as a should, the eval corpus outside the repo
 
-- **Status:** Proposed (written into the docs by P0 on 2026-12-18; the owner accepts it by merging)
+- **Status:** Accepted (written into the docs by P0 and merged on 2026-12-18)
 - **Date:** 2026-12-18
 - **Related requirements:** GEO-018, GEO-020, GEO-021, GEO-023, GEO-024 (amends [ADR-0030](0030-agent-in-the-loop-geolocation.md)); new IDs GEO-025…028, MV-017…019, AI-009…011, CORE-013…015, INV-010
 
