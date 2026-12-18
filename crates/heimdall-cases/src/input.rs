@@ -222,6 +222,13 @@ fn boolean(v: &mut Validator, field: &str, value: &Tree) -> Option<bool> {
             (None, true) => match n.as_f64() {
                 Some(0.0) => Ok(false),
                 Some(1.0) => Ok(true),
+                // pydantic reads a whole float in i64's range as that integer first.
+                Some(f)
+                    if f.fract() == 0.0
+                        && (-9.223_372_036_854_775_808e18..9.223_372_036_854_775_808e18).contains(&f) =>
+                {
+                    Err(BOOL_PARSING)
+                }
                 _ => Err(BOOL),
             },
             (None, false) => Err(BOOL),
@@ -364,6 +371,11 @@ mod tests {
             ("2", BOOL_PARSING),
             ("-1", BOOL_PARSING),
             ("1.5", BOOL),
+            ("2.0", BOOL_PARSING),
+            ("-1.0", BOOL_PARSING),
+            ("1e15", BOOL_PARSING),
+            ("9.2e18", BOOL_PARSING),
+            ("9.3e18", BOOL),
             ("1e30", BOOL),
             ("9223372036854775808", BOOL),
             ("\" yes \"", BOOL_PARSING),
