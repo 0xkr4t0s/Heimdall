@@ -158,7 +158,7 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 5. **A changed query or migration refreshes `.sqlx/`.** With a database of the test Postgres that the owner role owns and that has PostGIS installed: `export DATABASE_URL=postgres://heimdall:test-owner@127.0.0.1:55432/<database>`, `cargo sqlx migrate run`, `cargo sqlx prepare --workspace` (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`). Tests and the test kit use the unchecked `sqlx::query`, so `.sqlx/` holds library queries only.
 6. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
 
-**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check`, `evidence_fixtures.py --check`, `graph_fixtures.py --check`, `cases_fixtures.py --check`, `auth_fixtures.py --check`, `ai_fixtures.py --check`, `fusion_fixtures.py --check` and `adapters_fixtures.py --check`, so the store's, the evidence, graph, cases, auth, AI and fusion crates' and the catalogue's fixtures can't drift from the Python reference.
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check`, `evidence_fixtures.py --check`, `graph_fixtures.py --check`, `cases_fixtures.py --check`, `auth_fixtures.py --check`, `ai_fixtures.py --check`, `fusion_fixtures.py --check`, `maps_fixtures.py --check` and `adapters_fixtures.py --check`, so the store's, the evidence, graph, cases, auth, AI, fusion and maps crates' and the catalogue's fixtures can't drift from the Python reference.
 
 ### Critical test cases, `heimdall-core` (card R0)
 
@@ -297,6 +297,16 @@ Fixtures from `scripts/rust_parity/fusion_fixtures.py`, which runs `heimdall.fus
 - Stored hits: 1,058 payloads, among them URLs built from awkward parts, are read or refused as `RevImgHit.model_validate` reads them (lax integers and datetimes, `HttpUrl` as pydantic-core parses and writes it). `domain_of` equals Python's on 83 URLs.
 - MV-004, MV-009, 06 §5 (`tests/parity.rs`, scenarios): the integration test's search end to end, thumbnail lookups (newest fetch, same bytes at two URLs, SVG and non-image copies, a missing blob, a tombstoned copy, another case's copy), two cases with the same pages, and 40 seeded random scenarios run `GET /fusion/{job_id}`, `POST /fusion/{job_id}/graph` and `GET /thumbs` on a database with Python's answers (thumbnail headers and bytes included) and leave Python's entities, statements, edges and audit rows after every write.
 - Routes against the Python API (`tests/contract.rs`): the 7 fusion exchanges of the `heimdall-contract` recording replay on `router()` with the recorded status, headers and body.
+
+### Critical test cases, `heimdall-maps` (card R17)
+
+Fixtures from `scripts/rust_parity/maps_fixtures.py`, which runs `heimdall.maps`, the `pmtiles` package and the map routes (`--check` in `backend.yml`). Nothing reaches the network: upstream servers are a loopback stand-in used as the route's proxy. The crate's README lists where it knowingly differs and the Python behaviour it ports as it is.
+
+- GEO-003, format (`tests/parity.rs`): tile ids both ways, directories and headers byte for byte (gzip as CPython 3.12 writes it), and archives written by the Python writer from the same tiles, including a large one with leaf directories.
+- GEO-003, extract: 120 plans, 60 span merges and 59 extracts give Python's counts, range requests, progress lines, output SHA-256 and errors for damaged archives; JSON reads and writes as Python's `json` does.
+- GEO-003, NFR-009, fetch: 8 `fetch_basemap` runs end to end (build picking, the extract, glyphs, sprites, manifest, retries on 5xx, errors) make the same requests and write the same files; the fetch and the tile service fail closed when the route is down.
+- Routes: 28 settings and basemap worlds with 84 requests answer as FastAPI does (status, headers, body, ranges); `tests/contract.rs` replays the 7 `map/*` exchanges of the `heimdall-contract` recording.
+- Tile service (`tests/maps.rs`, from `test_maps.py` and `integration/test_map.py`): cache hits, absent markers and stale entries, the Redis rate limit, source checks.
 
 ### Critical test cases, `heimdall-solver` (card R12)
 
