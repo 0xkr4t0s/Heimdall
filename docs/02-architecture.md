@@ -104,6 +104,7 @@ heimdall/
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── geoint/            # geolocation workbench: investigations, solver, skills/ (13, ADR-0030)
+│   │   │   └── skills/        # skill packages, one per clue family; registry.py loads them (GEO-013, ADR-0029, docs/14)
 │   │   ├── monitors/          # scheduled monitors + alerts
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
 │   │   │   ├── base.py        # Adapter contract
