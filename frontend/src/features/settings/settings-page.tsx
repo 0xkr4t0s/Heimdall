@@ -31,8 +31,6 @@ import {
 } from "@/hooks/use-density"
 import { readPreference, writePreference } from "@/lib/preferences"
 
-import { SpendCapsField } from "./spend-caps"
-
 type Option<T extends string> = {
   value: T
   label: string
@@ -203,7 +201,6 @@ function AiSection() {
         <Skeleton className="h-12" />
       )}
       {status.data ? <AnthropicKeyField hosted={status.data.hosted} /> : null}
-      <SpendCapsField />
     </section>
   )
 }

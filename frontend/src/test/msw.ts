@@ -4,7 +4,6 @@ import { setupServer } from "msw/node"
 import type {
   AdapterOut,
   AiStatus,
-  AiUsageOut,
   CaseOut,
   EvidenceOut,
   JobOut,
@@ -154,35 +153,6 @@ export const aiStatus: AiStatus = {
   default_policy: "hosted",
 }
 
-const noUse = {
-  calls: 0,
-  input_tokens: 0,
-  output_tokens: 0,
-  images: 0,
-  image_tokens: 0,
-  hosted_tokens: 0,
-  local_tokens: 0,
-  cost_usd: 0,
-  unpriced_calls: 0,
-  pending_calls: 0,
-}
-
-export const aiUsage: AiUsageOut = {
-  limits: {
-    case_tokens: null,
-    day_tokens: null,
-    case_usd: null,
-    day_usd: null,
-    prices: {},
-  },
-  limits_source: "environment",
-  hosted_model: "claude-opus-5-5",
-  hosted_model_priced: false,
-  day: noUse,
-  day_started_at: "2026-12-18T00:00:00Z",
-  blocked: null,
-}
-
 /** Default handlers: a signed-in operator with one open case and nothing else. Tests override per case. */
 export const handlers = [
   http.get(api("/auth/me"), () => HttpResponse.json(me)),
@@ -220,10 +190,6 @@ export const handlers = [
   ),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
-  http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
-  http.get(api("/cases/:id/ai/usage"), () =>
-    HttpResponse.json({ ...aiUsage, case: aiUsage.day })
-  ),
 ]
 
 export const server = setupServer(...handlers)

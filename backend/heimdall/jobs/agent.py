@@ -33,7 +33,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from heimdall.adapters.registry import Registry
-from heimdall.ai import ledger
 from heimdall.audit.service import append as audit
 from heimdall.cases.models import Case
 from heimdall.core.config import Settings
@@ -123,24 +122,6 @@ class _Tx:
         self.inv.agent = self.st.model_dump(mode="json")
         self.inv.used = self.used.model_dump()
         self.inv.updated_at = utcnow()
-
-
-async def _count_ledger(s: AsyncSession, investigation_id: str, st: AgentState, used: Usage) -> Usage:
-    """The token budget reads the AI spend ledger (AI-011): every `ctx.llm` call of the
-    investigation's jobs is there, with the provider's own counts, whether or not the agent reports
-    it. Adds what the ledger gained since the runtime last looked and notes how far it has counted."""
-    spent = await ledger.totals(
-        s, job_ids=select(Job.id).where(Job.investigation_id == investigation_id).scalar_subquery()
-    )
-    more_in = max(0, spent.input_tokens - st.ledger_input_tokens)
-    more_out = max(0, spent.output_tokens - st.ledger_output_tokens)
-    if not (more_in or more_out):
-        return used
-    st.ledger_input_tokens += more_in
-    st.ledger_output_tokens += more_out
-    return used.model_copy(
-        update={"input_tokens": used.input_tokens + more_in, "output_tokens": used.output_tokens + more_out}
-    )
 
 
 class AgentRuntime:
@@ -288,7 +269,6 @@ class AgentRuntime:
             assert case is not None
             st = AgentState.model_validate(inv.agent or {})
             used, budget = Usage.model_validate(inv.used or {}), Budget.model_validate(inv.budget)
-            used = await _count_ledger(s, inv.id, st, used)  # this round's own calls so far included
             return ToolBox(
                 round=st.round,
                 mode=inv.mode,
@@ -403,7 +383,6 @@ class AgentRuntime:
                 post=post,
             )
             before = (inv.status, tx.st.model_dump(mode="json"), tx.used.model_dump())
-            tx.used = await _count_ledger(s, inv.id, tx.st, tx.used)
             await fn(tx)
             if before != (inv.status, tx.st.model_dump(mode="json"), tx.used.model_dump()):
                 tx.save()

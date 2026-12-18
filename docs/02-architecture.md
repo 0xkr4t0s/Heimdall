@@ -100,7 +100,7 @@ heimdall/
 │   │   ├── fusion/            # cross-engine result fusion (MV-004/005): hits.py the shared RevImgHit, fuse.py grouping and score
 │   │   ├── search/            # global search over notes, evidence text, job results (CORE-007, ADR-0019)
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
-│   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard, spend ledger and caps (AI-011)
+│   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
 │   │   ├── maps/              # the map (13 §8): basemap fetch and PMTiles extract, imagery tile service + cache
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors

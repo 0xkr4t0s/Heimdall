@@ -48,7 +48,6 @@ DATA_TABLES = (
     "core.session",
     "core.operator",
     "core.setting",
-    "core.ai_usage",
     "jobs.run_result",
     "jobs.run_event",
     "jobs.adapter_run",

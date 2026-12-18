@@ -13,7 +13,7 @@ from heimdall.ai.images import assert_metadata_free
 from heimdall.ai.policy import Providers
 from heimdall.ai.prompts import RenderedPrompt
 from heimdall.ai.providers.base import LlmProvider
-from heimdall.ai.types import Completion, Provenance, Structured, Usage
+from heimdall.ai.types import Completion, Provenance, Structured
 from heimdall.core.errors import NotConfigured
 
 
@@ -28,8 +28,6 @@ class FakeProvider:
     secrets: frozenset[str] = frozenset()
     prompts: list[RenderedPrompt] = field(default_factory=list[RenderedPrompt])
     closed: bool = False
-    # What every reply reports; the default reports nothing, like a provider that gives no counts.
-    usage: Usage = field(default_factory=Usage)
 
     def _next(self, prompt: RenderedPrompt) -> str:
         check_prompt(prompt, self.secrets)
@@ -44,13 +42,13 @@ class FakeProvider:
         return Provenance(provider=self.name, model=self.model, prompt=prompt.id)
 
     async def complete(self, prompt: RenderedPrompt, *, max_tokens: int | None = None) -> Completion:
-        return Completion(text=self._next(prompt), provenance=self._provenance(prompt), usage=self.usage)
+        return Completion(text=self._next(prompt), provenance=self._provenance(prompt))
 
     async def structured[T: BaseModel](
         self, prompt: RenderedPrompt, schema: type[T], *, max_tokens: int | None = None
     ) -> Structured[T]:
         data = schema.model_validate_json(self._next(prompt))
-        return Structured(data=data, provenance=self._provenance(prompt), usage=self.usage)
+        return Structured(data=data, provenance=self._provenance(prompt))
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         return [[float(len(t))] for t in texts]

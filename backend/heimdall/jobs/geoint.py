@@ -13,7 +13,6 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from heimdall.ai import ledger
 from heimdall.core.db import Database
 from heimdall.core.errors import ParseError
 from heimdall.geoint import service
@@ -51,10 +50,6 @@ class WorkerGeoint:
             async with self._db.session() as s:
                 self._round_of = await s.scalar(select(Job.investigation_id).where(Job.id == self._job_id))
         return self._round_of == investigation_id
-
-    async def _in_ledger(self) -> bool:
-        async with self._db.session() as s:
-            return (await ledger.totals(s, job_ids=[self._job_id])).calls > 0
 
     def _runtime(self) -> AgentRuntime:
         if self._agent is None:
@@ -154,10 +149,6 @@ class WorkerGeoint:
             status = None
             if used is not None:
                 used = used.model_copy(update={"rounds": 0, "tool_calls": 0})
-                if await self._in_ledger():
-                    # Its `ctx.llm` calls are in the spend ledger, which the runtime counts (AI-011):
-                    # counting the round's own report as well would count them twice.
-                    used = used.model_copy(update={"input_tokens": 0, "output_tokens": 0})
         await self._write(
             investigation_id,
             "investigation",

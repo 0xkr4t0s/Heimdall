@@ -15,7 +15,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-# revision identifiers, used by Alembic. 0011 (MG.13) merged after this one and revises it.
+# revision identifiers, used by Alembic. 0011 is reserved for MG.13 (overhaul plan): whichever of the
+# two merges later points its down revision at the other.
 revision: str = "0012"
 down_revision: Union[str, Sequence[str], None] = "0010"
 branch_labels: Union[str, Sequence[str], None] = None

@@ -174,7 +174,6 @@ def _context(
         tiles=deps.tiles,
         agent=deps.agent,
         skills=deps.skills,
-        ai_settings=deps.settings.ai,
     )
 
 

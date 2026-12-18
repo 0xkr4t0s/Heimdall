@@ -25,7 +25,6 @@ from heimdall.adapters.base import (
 )
 from heimdall.adapters.registry import RegisteredAdapter, Registry
 from heimdall.ai.policy import Providers
-from heimdall.core.config import AiSettings
 from heimdall.core.db import Database
 from heimdall.core.egress import ResolvedRoute, build_http_client
 from heimdall.core.errors import ChallengeRequired, NotConfigured, ParseError
@@ -72,7 +71,6 @@ class WorkerRunContext:
         tiles: TileService | None = None,
         agent: AgentRuntime | None = None,
         skills: Callable[[], SkillRegistry] | None = None,
-        ai_settings: AiSettings | None = None,
     ) -> None:
         self._db = db
         self._tiles = tiles
@@ -89,16 +87,7 @@ class WorkerRunContext:
         self._llm: WorkerLlm | None = None
         self._geoint: WorkerGeoint | None = None
         if reg.adapter.meta.kind == "ai" and providers is not None:
-            self._llm = WorkerLlm(
-                db=db,
-                case_id=case_id,
-                rate=limiter,
-                providers=providers,
-                adapter=reg.name,
-                job_id=job_id,
-                run_id=run_id,
-                settings=ai_settings,
-            )
+            self._llm = WorkerLlm(db=db, case_id=case_id, rate=limiter, providers=providers)
         self.run_id = run_id
         self.job_id = job_id
         self.case_id = case_id
