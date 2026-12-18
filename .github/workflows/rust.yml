@@ -35,9 +35,10 @@ env:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    # The services of deploy/docker-compose.test.yml that the crates' tests use (docs/08 §8), on
+    # the same ports. They are reached over loopback, which stays open while the tests run offline.
     services:
-      # The test Postgres (docs/08 §2.6), as in backend.yml. Database tests make their own scratch
-      # databases on it (heimdall_store::testing).
+      # Database tests make their own scratch databases on it (heimdall_store::testing).
       postgres:
         image: timescale/timescaledb-ha:pg16.15-ts2.30.2
         env:
@@ -45,6 +46,11 @@ jobs:
         ports: ["55432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7.4.11-alpine
+        ports: ["56379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 15
     env:
       # A database test fails when Postgres is missing; locally it is skipped.
       HEIMDALL_TEST_REQUIRE_SERVICES: "1"

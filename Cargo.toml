@@ -59,6 +59,7 @@ utoipa-axum = "0.3.0"
 reqwest = { version = "0.13.5", default-features = false, features = [
     "brotli",
     "charset",
+    "cookies",
     "gzip",
     "http2",
     "json",
@@ -91,6 +92,19 @@ url = "2.5.9"
 regex = "1.13"
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
 ulid = { version = "3.0", features = ["serde"] }
+
+# Images: decode, re-encode, orientation (heimdall-imaging). Only the formats Pillow also reads.
+image = { version = "0.25.10", default-features = false, features = [
+    "bmp",
+    "gif",
+    "ico",
+    "jpeg",
+    "png",
+    "pnm",
+    "qoi",
+    "tiff",
+    "webp",
+] }
 
 # Logging
 tracing = "0.1.45"
