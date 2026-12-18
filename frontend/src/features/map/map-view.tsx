@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import {
   buildStyle,
   initialView,
+  OVERLAY_LAYERS,
   OVERLAY_SOURCE,
   type MapTokens,
 } from "./style"
@@ -49,7 +50,17 @@ export type MapViewProps = {
   /** Points and polygons drawn above the map; a feature's `color` property overrides the default. */
   overlay?: FeatureCollection
   onReady?: (map: maplibregl.Map) => void
+  /** A click on the map: where, and the properties of the overlay features under it (topmost first). */
+  onMapClick?: (click: MapClick) => void
+  /** CSS cursor over the map, e.g. "crosshair" while a tool is placing points. */
+  cursor?: string
   className?: string
+}
+
+export type MapClick = {
+  lng: number
+  lat: number
+  features: Record<string, unknown>[]
 }
 
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] }
@@ -59,13 +70,15 @@ export function MapView({
   imagery = null,
   overlay = EMPTY,
   onReady,
+  onMapClick,
+  cursor,
   className,
 }: MapViewProps) {
   const container = React.useRef<HTMLDivElement>(null)
   const map = React.useRef<maplibregl.Map | null>(null)
-  const latest = React.useRef({ config, imagery, overlay, onReady })
+  const latest = React.useRef({ config, imagery, overlay, onReady, onMapClick })
   React.useEffect(() => {
-    latest.current = { config, imagery, overlay, onReady }
+    latest.current = { config, imagery, overlay, onReady, onMapClick }
   })
 
   const applyOverlay = React.useCallback(() => {
@@ -110,6 +123,17 @@ export function MapView({
     )
     instance.once("style.load", applyOverlay)
     instance.once("load", () => latest.current.onReady?.(instance))
+    instance.on("click", (e) => {
+      const handler = latest.current.onMapClick
+      if (!handler) return
+      const layers = OVERLAY_LAYERS.filter((id) => instance.getLayer(id))
+      const hits = instance.queryRenderedFeatures(e.point, { layers })
+      handler({
+        lng: e.lngLat.lng,
+        lat: e.lngLat.lat,
+        features: hits.map((f) => f.properties ?? {}),
+      })
+    })
     map.current = instance
     const unobserve = observeTheme(restyle)
     const resized = new ResizeObserver(() => instance.resize())
@@ -134,6 +158,11 @@ export function MapView({
   React.useEffect(() => {
     applyOverlay()
   }, [overlay, applyOverlay])
+
+  React.useEffect(() => {
+    const canvas = map.current?.getCanvas()
+    if (canvas) canvas.style.cursor = cursor ?? ""
+  }, [cursor])
 
   return (
     <div

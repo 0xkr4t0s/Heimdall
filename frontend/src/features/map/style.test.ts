@@ -116,8 +116,9 @@ describe("buildStyle", () => {
     expect(imageryOnly.layers.map((l) => l.id)).toEqual([
       "background",
       "imagery-sat",
-      "overlay-points",
       "overlay-areas",
+      "overlay-lines",
+      "overlay-points",
     ])
   })
 })

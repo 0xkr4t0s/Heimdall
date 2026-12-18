@@ -312,6 +312,10 @@ describe("video workspace (MV-001)", () => {
     )
     const user = userEvent.setup()
     const { router } = await renderApp(`/cases/${CASE}/jobs/${keyframesJob.id}`)
+    // UI-006: every keyframe can open a geolocation investigation.
+    expect(
+      await screen.findByRole("button", { name: "Geolocate 0:15.0" })
+    ).toBeInTheDocument()
     await user.click(await screen.findByRole("button", { name: "Crop 0:15.0" }))
 
     const dialog = await screen.findByRole("dialog")
