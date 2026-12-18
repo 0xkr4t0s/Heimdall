@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mine.id AS mine, theirs.id AS theirs FROM graph.entity mine JOIN graph.entity theirs ON theirs.fingerprint = mine.fingerprint AND theirs.case_id != mine.case_id WHERE mine.case_id = $1 AND mine.fingerprint IS NOT NULL AND ($2::varchar[] IS NULL OR mine.id = ANY($2::varchar[])) ORDER BY mine.id, theirs.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mine",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "theirs",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8ea602761ae865b2872a97ed61ad793f0180bd7723dc27a9044f850e5bd5bf82"
+}

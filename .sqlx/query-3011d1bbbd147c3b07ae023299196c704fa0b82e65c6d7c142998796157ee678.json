@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.merge_suggestion (id, case_id, entity_a, entity_b, reason, score, status) VALUES ($1, $2, $3, $4, $5, 0.0, 'rejected') ON CONFLICT (entity_a, entity_b) DO UPDATE SET status = 'rejected', updated_at = $6",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3011d1bbbd147c3b07ae023299196c704fa0b82e65c6d7c142998796157ee678"
+}
