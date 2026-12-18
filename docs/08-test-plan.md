@@ -169,6 +169,28 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
 - `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, adapter-used-outside-the-catalogue, unknown, misnamed and lint-less crates.
 
+### Critical test cases, `heimdall-egress` (card R2)
+
+Fixtures from `scripts/rust_parity/egress_fixtures.py`, which runs `core/egress.py` and `core/ratelimit.py` without opening a connection. The rate-limit tests need Redis (`HEIMDALL_TEST_REDIS_URL`, default the one of `docker-compose.test.yml`); `rust.yml` starts it as a service.
+
+- NFR-009, fail closed: a route whose proxy refuses connections is `SourceUnavailable("egress route vpn down")`; with the proxy down or hanging up, a client's request fails and a second loopback listener standing in for the origin sees no connection (the socket guard), for SOCKS5 and HTTP proxies and for both clients. An unknown route name, a proxy URL without host or port and a proxy scheme the client can't use are `NotConfigured`, so no client is built that would leave its proxy out; the message never repeats the proxy URL.
+- Client behaviour kept from httpx: redirects followed (not by the SDK client), the browser-like user agent, HTTP/1.1, and cookies kept for the client's lifetime and not shared between clients.
+- NFR-009, DNS at the exit: under `socks5://` and `socks5h://` alike the connect request a fake SOCKS5 proxy receives carries the host name, as with httpx.
+- NFR-009, routes: `route_for` returns what Python returns for the default settings and for routes from `HEIMDALL_EGRESS__ROUTES`; the route check would connect to the host and port Python connects to on 50 proxy URLs (credentials, IPv6 in brackets, upper case, missing or zero ports, stray whitespace). Where Python's `urlsplit` raises `ValueError`, the crate returns the error of the neighbouring check.
+- NFR-009, browsers: the Chromium flags and the launch options equal the reference's on 27 routes (exit locale and timezone, HTTP proxy credentials, `socks5h` written as `socks5`, SOCKS credentials and unsupported proxies refused).
+- Internal URLs (06 §8): `check_public_url` accepts and refuses the same 134 URLs with the same messages (dot-less names, `.local`, `.internal`, `.localhost`, each special-purpose IPv4 and IPv6 range and its exceptions, addresses that only look numeric). An IPv4-mapped IPv6 address answers for the IPv4 address it holds, as on Python 3.12.13 and later.
+- Tool environment (04 §6): built from scratch on 5 cases; the worker's variables and ambient proxy variables never reach it, the route's proxy is set under all six names, and `extra` wins.
+- NFR-005: four workers sharing a bucket of 2 tokens per second get grants at least 0.5 s apart; separate sources have separate buckets; a bucket saves up at most its burst; a wait that would pass the deadline is `Timeout` at once. The two Lua scripts, the key names, the capacity and the TTL sent to Redis equal Python's, so both backends can share a Redis.
+- Concurrency leases: a slot is held, renewed by its holder without taking a second one, released, and freed by itself after the lease when its holder is gone.
+
+### Critical test cases, `heimdall-imaging` (card R4)
+
+Fixtures from `imaging_fixtures.py`: 47 images it draws itself (RGB, grey, grey with alpha, RGBA, palette with and without transparency, 1-bit and 16-bit grey; PNG, JPEG baseline, progressive, grey, 4:4:4 and 4:2:0 and with EXIF orientation, GIF still, animated and transparent, WebP lossy and lossless, BMP, TIFF) and what Pillow can't read (text, SVG, truncated PNG and JPEG, a JPEG without its end marker).
+- MV-002, MV-014, 03 §4: the 32x32 grey picture the DCT reads equals Pillow's pixel for pixel (decoding, `convert("L")` and the Lanczos resize ported from Pillow's C, with `Image.resize`'s height-first order for images over 100 times taller than wide), and the pHash equals Python's on every image, flat ones included (the DCT adds in the order numpy's OpenBLAS does); what Pillow can't read has no hash; Hamming distances agree.
+- AI-008: the same images are accepted or refused with Python's message; the media type (PNG exactly when Pillow sees transparency), size (Pillow's `thumbnail` rounding, 305 sizes) and label agree; the pixels that go into the encoder (upright, box-reduced and resized as `thumbnail` does, RGBA premultiplied and never reduced) are Python's byte for byte; the encoded picture is within a few levels of them and carries no metadata.
+- GEO-012: subsolar point, azimuth and elevation equal Python's on 407 times and places, and the Python test's independent ephemeris table passes.
+- Tile maths: tiles, pixels and bounds equal Python's on 505 points and tiles, tiles in a box (antimeridian included), and `BBox.parse` accepts and refuses what Python's `float` does with the same messages.
+
 ### Critical test cases, `heimdall-http` (card R5)
 
 Fixtures from `http_fixtures.py`, run on Python 3.12 as the backend image is. Most come from a small FastAPI app built from the reference's own problem handlers, `current_operator` and security headers; `tests/exchanges.rs` builds the same app from this crate and replays its 87 requests (status, headers, body).
