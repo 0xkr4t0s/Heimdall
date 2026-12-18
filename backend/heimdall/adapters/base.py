@@ -130,6 +130,16 @@ class BrowserSession(Protocol):
 
 
 @dataclass(frozen=True)
+class LlmImage:
+    """A picture for `ctx.llm.structured(prompt, schema, images)` (AI-008): raw bytes of an evidence item or a
+    crop, and the label the prompt uses for it. The runner re-encodes it from pixels, so no
+    metadata (EXIF GPS, device, times) reaches the model."""
+
+    label: str
+    data: bytes
+
+
+@dataclass(frozen=True)
 class LlmReply[T: BaseModel]:
     """What `ctx.llm.structured` returns: the validated output and its provenance (AI-002)."""
 
@@ -151,12 +161,24 @@ class LlmSession(Protocol):
         policy allows no model."""
         ...
 
+    async def vision(self) -> bool:
+        """True when the case's model takes images (AI-008); raises when the policy allows none."""
+        ...
+
     async def structured[T: BaseModel](
-        self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str
+        self,
+        prompt: str,
+        schema: type[T],
+        images: Sequence[LlmImage] = (),
+        /,
+        *,
+        version: int | None = None,
+        **values: str,
     ) -> LlmReply[T]:
         """Render prompt file `prompt` (`heimdall/ai/prompts/<prompt>.v<N>.md`, the latest version
-        unless `version` is given) with `values`, and return output constrained to `schema`. Each
-        call takes a rate-limit token."""
+        unless `version` is given) with `values`, and return output constrained to `schema`.
+        `images` (positional) go before the prompt's user text, in order, each re-encoded without metadata;
+        a model without vision fails with NotConfigured. Each call takes a rate-limit token."""
         ...
 
 

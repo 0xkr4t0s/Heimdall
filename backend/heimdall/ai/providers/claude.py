@@ -6,15 +6,17 @@ that is down fails closed. The SDK never reads ambient credentials or base URLs:
 
 from __future__ import annotations
 
+import base64
 from typing import Literal
 
 import anthropic
 import pydantic
 from anthropic import AsyncAnthropic, omit
-from anthropic.types.beta import BetaMessage
+from anthropic.types.beta import BetaContentBlockParam, BetaMessage
 from pydantic import BaseModel
 
 from heimdall.ai.guard import check_prompt
+from heimdall.ai.images import assert_metadata_free
 from heimdall.ai.prompts import RenderedPrompt
 from heimdall.ai.types import Completion, ModelRefused, Provenance, Structured, Usage
 from heimdall.core.egress import ResolvedRoute, build_sdk_http_client, ensure_route_up
@@ -39,6 +41,7 @@ class ClaudeProvider:
     name: Literal["anthropic"] = "anthropic"
     hosted = True
     input_chars: int | None = None  # a long context; no case file comes near it
+    vision = True
 
     def __init__(
         self,
@@ -73,7 +76,7 @@ class ClaudeProvider:
                 model=self.model,
                 max_tokens=max_tokens or self._max_tokens,
                 system=prompt.system or omit,
-                messages=[{"role": "user", "content": prompt.user}],
+                messages=[{"role": "user", "content": _content(prompt)}],
                 output_config={"effort": self._effort},
                 fallbacks="default" if self._fallback else omit,
                 betas=[FALLBACK_BETA] if self._fallback else omit,
@@ -93,7 +96,7 @@ class ClaudeProvider:
                 model=self.model,
                 max_tokens=max_tokens or self._max_tokens,
                 system=prompt.system or omit,
-                messages=[{"role": "user", "content": prompt.user}],
+                messages=[{"role": "user", "content": _content(prompt)}],
                 output_config={"effort": self._effort},
                 output_format=schema,
                 fallbacks="default" if self._fallback else omit,
@@ -121,6 +124,28 @@ class ClaudeProvider:
     def _provenance(self, msg: BetaMessage, prompt: RenderedPrompt) -> Provenance:
         # After a server-side fallback the top-level model names the model that answered.
         return Provenance(provider=self.name, model=msg.model or self.model, prompt=prompt.id)
+
+
+def _content(prompt: RenderedPrompt) -> str | list[BetaContentBlockParam]:
+    """The user turn: plain text, or each image (labelled) followed by the text (AI-008)."""
+    if not prompt.images:
+        return prompt.user
+    blocks: list[BetaContentBlockParam] = []
+    for image in prompt.images:
+        assert_metadata_free(image.data)
+        blocks.append({"type": "text", "text": f"Image: {image.label}"})
+        blocks.append(
+            {
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": image.media_type,
+                    "data": base64.b64encode(image.data).decode("ascii"),
+                },
+            }
+        )
+    blocks.append({"type": "text", "text": prompt.user})
+    return blocks
 
 
 def _check_stop(msg: BetaMessage) -> None:

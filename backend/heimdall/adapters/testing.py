@@ -29,11 +29,12 @@ from heimdall.adapters.base import (
     CaseFindings,
     Citation,
     GeointSession,
+    LlmImage,
     LlmReply,
     LlmSession,
 )
 from heimdall.core.egress import ResolvedRoute
-from heimdall.core.errors import ParseError
+from heimdall.core.errors import NotConfigured, ParseError
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
 from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
@@ -83,6 +84,7 @@ class FakeLlm:
     provider: str = "anthropic"
     is_hosted: bool = True
     max_input_chars: int | None = None
+    has_vision: bool = True
     calls: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
     async def hosted(self) -> bool:
@@ -91,10 +93,25 @@ class FakeLlm:
     async def input_chars(self) -> int | None:
         return self.max_input_chars
 
+    async def vision(self) -> bool:
+        return self.has_vision
+
     async def structured[T: BaseModel](
-        self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str
+        self,
+        prompt: str,
+        schema: type[T],
+        images: Sequence[LlmImage] = (),
+        /,
+        *,
+        version: int | None = None,
+        **values: str,
     ) -> LlmReply[T]:
-        self.calls.append({"prompt": prompt, "version": version, "schema": schema, **values})
+        if images and not self.has_vision:
+            raise NotConfigured("the fake model can't take images")
+        call: dict[str, Any] = {"prompt": prompt, "version": version, "schema": schema, **values}
+        if images:
+            call["images"] = list(images)
+        self.calls.append(call)
         data = schema.model_validate_json(self.replies.pop(0))
         provenance = {"provider": self.provider, "model": self.model, "prompt": f"{prompt}.v{version or 1}"}
         return LlmReply(data=data, provenance=provenance)
