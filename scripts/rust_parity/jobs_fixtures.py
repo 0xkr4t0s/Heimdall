@@ -762,7 +762,8 @@ def seed() -> list[str]:
 
 STATE_SQL = {
     "job": "SELECT to_jsonb(j) - 'investigation_id' AS row FROM jobs.job j WHERE id = $1",
-    "runs": "SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.id), '[]') AS rows FROM jobs.adapter_run r WHERE job_id = $1",
+    # The run-claim columns of migration 0021 (ADR-0044) exist only in the Rust schema.
+    "runs": "SELECT coalesce(jsonb_agg(to_jsonb(r) - 'available_at' - 'claim_attempt' - 'claimed_by' - 'claimed_at' ORDER BY r.id), '[]') AS rows FROM jobs.adapter_run r WHERE job_id = $1",
     "results": "SELECT coalesce(jsonb_agg(jsonb_build_object('run_id', x.run_id, 'kind', x.kind, 'payload', x.payload) ORDER BY x.id), '[]') AS rows FROM jobs.run_result x JOIN jobs.adapter_run r ON r.id = x.run_id WHERE r.job_id = $1",
     "events_after": "SELECT coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'job_id', e.job_id, 'run_id', e.run_id, 'type', e.type, 'payload', e.payload) ORDER BY e.id), '[]') AS rows FROM jobs.run_event e WHERE e.id > $1",
     "audit_after": "SELECT coalesce(jsonb_agg(jsonb_build_object('actor', a.actor, 'action', a.action, 'case_id', a.case_id, 'subject_type', a.subject_type, 'subject_id', a.subject_id, 'details', a.details) ORDER BY a.id), '[]') AS rows FROM core.audit_log a WHERE a.id > $1",
@@ -925,11 +926,11 @@ def steps() -> list[dict[str, Any]]:
         {
             "adapters": ["t_echo", "t_echo"],
             "input": echo(
-                P(10, "start"),
+                P(10.0, "start"),
                 R(text="line 1", n=1),
                 {"op": "capture", "data": "hello evidence", "mime": "text/plain", "name": "m.txt"},
                 {"op": "entity", "schema": "HdDomain", "props": {"name": "example.net"}},
-                P(150, "past the end"),
+                P(150.25, "past the end"),
                 {"op": "tool_version", "value": "faketool 1.2.3"},
             ),
             "recipe": "demo",
