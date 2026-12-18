@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.\"case\" (id, title, description, tags, status, noisy_actions, llm_policy)\n           VALUES ($1, $2, $3, $4, 'open', false, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Text",
+        "TextArray",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "edd35e7b3cf86a727f06e92b734635f44b5fa0369a34f13a8aa2d5170e369d21"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT numnode(websearch_to_tsquery('english'::regconfig, $1) || websearch_to_tsquery('simple'::regconfig, $1)) > 0 AS \"usable!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "usable!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e326fdc659eb29331b956497b2548b042b325b9b82df227bc4f8d576b88acb05"
+}
