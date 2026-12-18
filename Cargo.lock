@@ -1443,6 +1443,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-geoint"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-contract",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-solver",
+ "heimdall-store",
+ "hex",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "toml",
+ "tower",
+ "tracing",
+ "ulid",
+ "url",
+]
+
+[[package]]
 name = "heimdall-geoint-types"
 version = "0.1.0"
 dependencies = [

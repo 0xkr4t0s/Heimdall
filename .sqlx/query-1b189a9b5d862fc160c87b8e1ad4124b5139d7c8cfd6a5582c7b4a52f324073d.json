@@ -1,0 +1,251 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, investigation_id, ST_AsGeoJSON(geom, 7) AS \"geom!\", radius_m, label, reasoning, rank,\n                  score, score_parts, confidence, status, eliminated_by, supports, contradicts, origin, run_id,\n                  ai_meta, entity_id, created_at, decided_at\n           FROM geoint.candidate WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "investigation_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "investigation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "geom!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "radius_m",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "radius_m"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "label",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "reasoning",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "reasoning"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rank",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "rank"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "score",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "score"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "score_parts",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "score_parts"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "confidence",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "confidence"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "eliminated_by",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "eliminated_by"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "supports",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "supports"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "contradicts",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "contradicts"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "origin",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "ai_meta",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "ai_meta"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "decided_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "1b189a9b5d862fc160c87b8e1ad4124b5139d7c8cfd6a5582c7b4a52f324073d"
+}
