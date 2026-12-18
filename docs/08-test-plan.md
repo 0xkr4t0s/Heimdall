@@ -142,10 +142,10 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 | Format and lint | ruff | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` |
 | Types | pyright | the compiler |
 | Module boundaries | import-linter | the crate graph, plus `cargo xtask check-layers` ([02 §5.1](02-architecture.md)) |
-| Unit and integration tests | pytest, with Postgres and Redis from `docker-compose.test.yml` | `cargo test --workspace`, same services |
+| Unit and integration tests | pytest, with Postgres and Redis from `docker-compose.test.yml`; one shared database, tables emptied between tests | `cargo test --workspace`, same services; each database test gets a database of its own (`heimdall_store::testing::TestDatabase`), so tests run in parallel |
 | HTTP fakes | respx | a local mock server on loopback; fixtures replayed by the SDK test kit (card R13) |
 | No network in tests | pytest-socket | `scripts/ci/offline.sh` runs the test step with every address but loopback refused, after proving the block holds |
-| Database drift | `alembic check` | `cargo sqlx prepare --check` and a comparison of the baseline migration with Alembic's head (card R1) |
+| Database drift | `alembic check` | `cargo sqlx prepare --workspace --check` (queries, migrations and `.sqlx/` agree), and the baseline migration compared with Alembic's head through `schema.json` ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)) |
 | Dependency licences | review in the PR body | `cargo deny check` (`deny.toml`), which also checks sources, yanked crates and advisories |
 | API contract | — | a diff against the frozen `frontend/src/api/openapi.json` and the replay of recorded exchanges (cards R7, R21) |
 | Golden files | fusion and solver JSON | the same files, read by the Rust tests |
@@ -154,9 +154,11 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 1. **The Python tests come across.** A port card is done when the tests of the Python module it replaces exist in Rust and pass, under names that keep the requirement IDs (`nfr008_logging_never_prints_secrets`).
 2. **Parity is tested against what Python wrote.** Wherever bytes must match (hashes, ids, sealed values, stored text), a generator in `scripts/rust_parity/` runs the Python code and writes fixtures into the crate's `tests/fixtures/`; a `tests/parity.rs` reads them. The generator is committed and rerunnable, its values are made up, and a rerun writes the same files.
 3. **A behaviour the port finds wrong is ported as it is** and listed in the PR, unless it exists only because of Python.
-4. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
+4. **Database tests use the store's test kit.** `TestDatabase::migrated()` copies a migrated template on the test Postgres and gives pools for the runtime, owner and superuser roles; `TestDatabase::empty()` is a database as `deploy/postgres/init` leaves it. Both return `None` when Postgres is down, so the test passes without running locally; CI sets `HEIMDALL_TEST_REQUIRE_SERVICES=1` and fails instead. The connection variables are the Python tests' (`HEIMDALL_TEST_SUPER_URL`, `HEIMDALL_TEST_OWNER_URL`, `HEIMDALL_TEST_APP_URL`).
+5. **A changed query or migration refreshes `.sqlx/`.** With a database of the test Postgres that the owner role owns and that has PostGIS installed: `export DATABASE_URL=postgres://heimdall:test-owner@127.0.0.1:55432/<database>`, `cargo sqlx migrate run`, `cargo sqlx prepare --workspace` (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`). Tests and the test kit use the unchecked `sqlx::query`, so `.sqlx/` holds library queries only.
+6. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
 
-**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline`, and `cargo deny` beside them. `backend.yml` keeps guarding the frozen Python until G3.
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres as a service, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check`, so the store's fixtures can't drift from Alembic.
 
 ### Critical test cases, `heimdall-core` (card R0)
 
@@ -168,3 +170,15 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 - Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
 - `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.
+
+### Critical test cases, `heimdall-store` (card R1)
+
+Fixtures from `scripts/rust_parity/store_fixtures.py`, which needs the test Postgres: it builds a scratch database with Alembic, appends audit rows with the Python audit service under a fixed clock, and drops the database.
+
+- Baseline ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)): a database built from `migrations/0012_baseline.sql` equals the database Alembic builds at its head, compared by the queries in `tests/describe_schema.sql` over 22 tables, 232 columns in order, 76 constraints, 70 indexes, 7 sequences, the trigger function and its 2 triggers, every grant and the default privileges (`tests/parity.rs`). The fixture names Alembic's head, and the crate's constant must name the same.
+- Migrations: a new database gets every migration once and a second run does nothing; the runtime role can work in the schema and can't read or change the migration record, create or drop tables; a Python-built database is refused by the runner with the name of the command that takes it over.
+- Adopt: a database at Alembic's head is taken over with its data, the baseline on record with its checksum and not run; a second call changes nothing; any other revision (`0009`, `0012`, an empty version table) and a database Alembic never built are refused and nothing is recorded.
+- CORE-006, the Python tests redone (`tests/audit.rs`): the chain verifies after appends; details are redacted before they are stored; the runtime role can't UPDATE, DELETE or TRUNCATE audit rows and the owner is stopped by the trigger; a changed row is reported at that row with `row content does not match row_hash`, and the chain holds again when the row is put back.
+- CORE-006, added by the port: a removed row is reported at the row after it (`prev_hash does not match the previous row`); an append outside a transaction is refused, and one in a transaction that rolls back leaves no row; 8 writers at the same time leave one chain of 40 rows with 40 different predecessors; the chain reads the same in batches of 1 to 1000.
+- Audit parity: the 10 rows Python wrote (no details, empty details, nesting, non-ASCII text, redacted keys at any depth, floats, integers beyond 64 bits) hash here to what Python stored, the chain Python began verifies here with Python's report, and an append here continues it; the same entries appended here are stored byte for byte as Python stored them; the rows Python reports as changed (a float of 1e16 or more in the details, see the ADR) are reported as changed here, row by row. The same hashes are checked without a database in the crate's unit tests.
+- Pool: building one connects to nothing; the settings pick the runtime or the owner URL; a URL that can't be read is refused without repeating it (NFR-008).

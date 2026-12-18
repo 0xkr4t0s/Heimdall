@@ -90,7 +90,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 |-------|--------|------------|
 | Language and build | Rust (toolchain pinned in `rust-toolchain.toml`), one cargo workspace, dependency versions declared once in the root `Cargo.toml` | [0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md) |
 | API | axum, with the OpenAPI document generated from the route declarations (utoipa); the frozen `frontend/src/api/openapi.json` is the contract | 0043 |
-| Database access / migrations | sqlx: queries checked against the schema at build time, SQL migrations under `migrations/`, no ORM | ADR-0045 (reserved, card R1) |
+| Database access / migrations | sqlx: queries checked against the schema at build time (`.sqlx/` holds the committed check data), SQL migrations under `migrations/` starting from one baseline equal to Alembic's head, no ORM | [0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md) |
 | Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | ADR-0044 (reserved, card R18) |
 | HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
 | Browser automation | Decided by a spike on the operator's machine: a Rust Playwright binding, or the browser worker stays Python | ADR-0046 (reserved, card R25) |
@@ -176,7 +176,8 @@ heimdall/
 ├── crates/                    # platform crates, ONE DIRECTORY PER CRATE (table below)
 │   └── heimdall-core/
 ├── adapters/                  # ONE CRATE PER ADAPTER: heimdall-adapter-<area>-<source>
-├── migrations/                # SQL migrations run by sqlx (from card R1)
+├── migrations/                # SQL migrations run by sqlx: 0012_baseline.sql, then one file per change (ADR-0045)
+├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── scripts/rust_parity/       # fixture generators: the Python reference writes what the crates must match
@@ -188,7 +189,7 @@ heimdall/
 | Layer | Crate | Holds | Replaces in Python |
 |-------|-------|-------|--------------------|
 | 0 | `heimdall-core` | Settings from the same `HEIMDALL_` variables, typed adapter errors, ULIDs, canonical JSON, logging with secret redaction, the vault, evidence reference types | `core/` config, errors, ids, canonical, logging, vault; `evidence/types.py` |
-| 1 | `heimdall-store` | Postgres pool, migrations and their runner, transactions, the audit log and its hash chain | `alembic/`, `audit/`, session setup |
+| 1 | `heimdall-store` | Postgres pool, migrations and their runner (`run`, `adopt`, `status`), transactions, the audit log and its hash chain, scratch databases for tests | `alembic/`, `audit/`, session setup |
 | 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
 | 1 | `heimdall-ftm` | FollowTheMoney schema loaded from its YAML, the `Hd*` extension, property cleaning, entity ids, captions | the `followthemoney` library, `graph/model.py`, `props.py`, `normalize.py` |
 | 1 | `heimdall-imaging` | Perceptual hash, crops, re-encode without metadata, thumbnails, tile maths, sun position | `core/imaging.py`, `solar.py`, `tilemath.py`, `ai/images.py` |
@@ -219,7 +220,7 @@ heimdall/
 1. **Layers.** `cargo xtask check-layers` (in CI and pre-commit) reads `cargo metadata` and fails when a crate depends upward or sideways, an adapter depends on anything outside its set, a crate is missing from the table above, or a crate doesn't take the workspace lints. The table lives twice, here and in `xtask/src/layers.rs`; a new crate is added to both in the same change.
 2. **Only `heimdall-egress` builds an HTTP client, and only the adapter SDK's tool kit starts a process.** `clippy.toml` disallows the constructors everywhere else, so the build fails. The one crate that owns each rule allows the lint on the line that does it.
 3. **Routes live with their domain.** Each domain crate exports a `router()` and its OpenAPI paths; `heimdall-api` only mounts them. That keeps one card inside one crate.
-4. **Adapters never see the database.** They hold a run context, as today.
+4. **Adapters never see the database.** They hold a run context, as today. A platform crate that does writes its own SQL with `sqlx::query!` for its own tables and takes a `&mut PgConnection`, so the caller owns the transaction ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)); a change to a query or a migration refreshes `.sqlx/` in the same commit.
 5. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
 6. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 25 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
 

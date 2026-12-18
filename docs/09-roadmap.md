@@ -113,7 +113,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | WP | Crate or work | Depends | Model | Notes and reserved numbers |
 |----|---------------|---------|-------|----------------------------|
 | R0 | Workspace and `heimdall-core` | — | Fable 5.2 high | Shared dependency set and lints, `rust.yml`, `xtask check-layers`, CLAUDE.md, docs 02, 08 and this section. ADR-0043. **Done** |
-| R1 ∥ | `heimdall-store` | R0 | Fable 5.2 high | One baseline migration equal to Alembic's head, `heimdall db adopt`, the audit hash chain; doc 03. ADR-0045 |
+| R1 ∥ | `heimdall-store` | R0 | Fable 5.2 high | One baseline migration equal to Alembic's head (`migrations/0012_baseline.sql`), `adopt` for a Python-built database (the `heimdall db` commands come with R22), the audit hash chain, the test database kit later crates use; doc 03. [ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md). **Done** |
 | R2 ∥ | `heimdall-egress` | R0 | Fable 5.2 medium | Fails closed when the route is down; the Redis token bucket |
 | R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock` |
 | R4 ∥ | `heimdall-imaging` | R0 | Opus 5.5 medium | Hash parity against hashes the Python code computed |
