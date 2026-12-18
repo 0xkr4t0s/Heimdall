@@ -676,6 +676,17 @@ def canonical(result: Any) -> Any:
     return result
 
 
+def by_score(ops: list[dict[str, Any]], results: list[Any]) -> list[Any]:
+    """Suggestions one write made tie on score and creation time, and Python then orders them by
+    their random id: write each list by score, then by item, so the file is the same every run.
+    The Rust test compares these lists the same way (tests/parity.rs `by_score`)."""
+    out = list(results)
+    for i, op in enumerate(ops):
+        if op.get("what") == "list_suggestions" and isinstance(out[i], list):
+            out[i] = sorted(out[i], key=lambda v: (-v[3], json.dumps(v, separators=(",", ":"))))
+    return out
+
+
 # ---- hand-written scenarios (the Python integration tests) ----------------------------------
 
 
@@ -1320,12 +1331,14 @@ async def scenarios_fixture(n_random: int, seed: int) -> list[dict[str, Any]]:
             await runner.reset()
             results = [await runner.run(op) for op in ops]
             masked, state = mask(results, await runner.state())
+            masked = by_score(ops, masked)
             out.append({"name": name, "ops": portable(ops), "results": masked, "state": state})
         rng = random.Random(seed)  # noqa: S311 (seeded test data)
         for i in range(n_random):
             await runner.reset()
             ops, results = await random_scenario(runner, rng, rng.randint(10, 40))
             masked, state = mask(results, await runner.state())
+            masked = by_score(ops, masked)
             out.append(
                 {"name": f"random-{seed}-{i}", "ops": portable(ops), "results": masked, "state": state}
             )
