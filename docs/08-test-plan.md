@@ -246,3 +246,19 @@ The recording, `crates/heimdall-contract/recording/api.json`, is written by `scr
 - JSON is read with numbers as written and keys in order, and what isn't JSON is refused, nesting deeper than 200 included. Objects are compared by key, lists in order, text exactly.
 - Sign-in codes equal the RFC 6238 test vectors; a time step is never used twice, and a third code inside one step waits for the clock.
 - The proof of the harness itself, run by hand since it needs the Python API (`#[ignore]`): `contract_api.py serve` puts the application on a loopback port in the state the recording starts from, and `cargo test -p heimdall-contract --test python_reference -- --ignored` replays all 348 exchanges against it with no difference. The same test, pointed at a Rust API set up the same way, is the replay gate G3 asks for.
+### Critical test cases, `heimdall-adapter-sdk` (card R13)
+
+Parity fixtures come from `scripts/rust_parity/adapter_sdk_fixtures.py`, which imports the reference (`adapters/base.py`, `registry.py`, `case_kit.py`, `revimg_kit.py`, `browser_kit.py`) with PyYAML 6.0.3 and selectolax 1.0.0 on Python 3.12. `--fuzz N --seed S --out DIR` writes N times more random cases; `SDK_PARITY_DIR=DIR cargo test -p heimdall-adapter-sdk --test parity` runs the tests on them.
+
+- `adapter.toml` (`tests/parity.rs`): every manifest of the reference and about 400 seeded mutations of them (wrong types, number strings, missing and unknown keys, odd `[pivot]` and `[config]` values) are accepted or refused as pydantic does; what is accepted serialises as `model_dump(mode="json")` and has the same `queue_name`.
+- 02 §7: `adapter_config` and `config_hash` equal Python's on 200 made-up defaults and environments (prefix case, key case, secret masking, nested and non-ASCII values).
+- AI-002, AI-003, AI-004: `case_kit` briefings over 120 random case findings (delimiters in captured text, Unicode spaces and case folding, truncation at every size, notes and pivots) give the same text, references, citations, unknown references, contexts, rooms, quotes and defused text.
+- `RevImgInput` and `CaseInput` give pydantic's verdicts, errors and JSON schemas; `parse_size` reads sizes in any script of digits.
+- 04 §5.2: `safe_load` gives PyYAML's value for about 470 YAML 1.1 scalars and their mutations (booleans, octal, sexagesimal, `.inf`, timestamps with odd offsets, merge keys, anchors, refusals), and the lock hash of each mapping; every `selectors.yaml` of the reference hashes to its `selectors.lock`. `Selectors` verdicts and `at()` lookups match.
+- Saved pages: `extract_items` on the reference adapters' saved result pages gives the rows the Python parsers see; on 150 random documents, with and without a doctype, selectors select the same nodes and texts as selectolax.
+- `urljoin` equals `urllib.parse.urljoin` on 600 random joins.
+- Tool kit (`tests/kit.rs`, from `test_tool_kit.py`): a tool that exits just after closing stdout succeeds; lines stream and exit codes pass through; an error from the line callback stops the tool; CORE-005 cancellation kills the tool within 5 s; `tool_version` reads the first line and tells a missing, failing and silent tool apart.
+- Browser kit (from `test_browser.py`, on a scripted page): results ready and page captured; consent dismissed; UI-003 hand-off then resume, the hand-off limit, a challenge that clears after resume is not handed off again, time-out, CORE-005 cancellation; the lock flow (no lock, change without bump refused, bump accepted, comments and dates free) and the lock file's exact text.
+- OSM kit: 429 with `Retry-After`, 403, 418, 504 and 5xx map to typed errors; parameters and form bodies are sent; an answer past the size cap is `ParseError`; internal URLs and cancelled runs send nothing.
+- Registry: env overrides, missing requirements, a duplicate name refused; inputs validated through `DynAdapter`; event names round-trip; `FakeContext.emit_entity` merges by entity id.
+

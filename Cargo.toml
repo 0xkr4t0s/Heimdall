@@ -112,6 +112,13 @@ serde-saphyr = "3.1"
 unicode-normalization = "0.1.26"
 unicode-properties = "0.1.5"
 unicode-script = "0.5.9"
+# heimdall-adapter-sdk: selectors.yaml is read as PyYAML reads it (YAML 1.1 plain scalars), so the
+# parser's events are used directly; saved result pages are parsed as browsers parse HTML.
+granit-parser = "3.1"
+html5ever = "0.40.1"
+markup5ever_rcdom = "0.40.1"
+# The tool kit kills a tool's whole process group (no unsafe code needed).
+rustix = { version = "1.1", features = ["process"] }
 
 # Logging
 tracing = "0.1.45"
