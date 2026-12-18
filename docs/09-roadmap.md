@@ -115,7 +115,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R0 | Workspace and `heimdall-core` | — | Fable 5.2 high | Shared dependency set and lints, `rust.yml`, `xtask check-layers`, CLAUDE.md, docs 02, 08 and this section. ADR-0043. **Done** |
 | R1 ∥ | `heimdall-store` | R0 | Fable 5.2 high | One baseline migration equal to Alembic's head, `heimdall db adopt`, the audit hash chain; doc 03. ADR-0045 |
 | R2 ∥ | `heimdall-egress` | R0 | Fable 5.2 medium | Fails closed when the route is down; the Redis token bucket. **Done** |
-| R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock` |
+| R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock`. Native port, no Python helper; the crate's README lists where it differs from the reference. **Done** |
 | R4 ∥ | `heimdall-imaging` | R0 | Opus 5.5 medium | Hash parity against hashes the Python code computed. **Done** |
 | R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | Parameters checked with FastAPI's and pydantic's errors, the session and CSRF guard, fallbacks, cursors; doc 08. **Done** |
 | R6 ∥ | `heimdall-geoint-types` | R0 | Opus 5.5 medium | Lax pydantic parsing and Python's datetime kept; parity fixtures from `geoint_types_fixtures.py`. **Done** |

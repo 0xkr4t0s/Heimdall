@@ -1,0 +1,4468 @@
+{
+ "canonical_url": [
+  [
+   "HTTPS://Example.COM/Path",
+   {
+    "ok": "https://example.com/Path"
+   }
+  ],
+  [
+   "https://example.com:443/a",
+   {
+    "ok": "https://example.com/a"
+   }
+  ],
+  [
+   "http://example.com:80/",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "https://example.com:8443/a",
+   {
+    "ok": "https://example.com:8443/a"
+   }
+  ],
+  [
+   "https://example.com/a#section",
+   {
+    "ok": "https://example.com/a"
+   }
+  ],
+  [
+   "https://example.com/a?utm_source=x&utm_Medium=y&b=2&fbclid=1&gclid=2&igshid=3&si=4&a=1",
+   {
+    "ok": "https://example.com/a?a=1&b=2"
+   }
+  ],
+  [
+   "https://example.com/a/",
+   {
+    "ok": "https://example.com/a"
+   }
+  ],
+  [
+   "https://example.com/",
+   {
+    "ok": "https://example.com/"
+   }
+  ],
+  [
+   "https://example.com",
+   {
+    "ok": "https://example.com/"
+   }
+  ],
+  [
+   "https://bücher.example/x",
+   {
+    "ok": "https://xn--bcher-kva.example/x"
+   }
+  ],
+  [
+   "https://example.com./x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "https://example.com/s?q=a+b&empty=",
+   {
+    "ok": "https://example.com/s?empty=&q=a+b"
+   }
+  ],
+  [
+   "  https://example.com/a  ",
+   {
+    "ok": "https://example.com/a"
+   }
+  ],
+  [
+   "mailto:someone@example.com",
+   {
+    "ok": "mailto:someone@example.com"
+   }
+  ],
+  [
+   "https://example.com/a//",
+   {
+    "ok": "https://example.com/a"
+   }
+  ],
+  [
+   "https://example.com//",
+   {
+    "ok": "https://example.com/"
+   }
+  ],
+  [
+   "https://example.com/?b=1&a=2&a=1",
+   {
+    "ok": "https://example.com/?a=1&a=2&b=1"
+   }
+  ],
+  [
+   "https://example.com/?a",
+   {
+    "ok": "https://example.com/?a="
+   }
+  ],
+  [
+   "https://example.com/?a=%20b&c=d%2Fe&e=é",
+   {
+    "ok": "https://example.com/?a=+b&c=d%2Fe&e=%C3%A9"
+   }
+  ],
+  [
+   "https://example.com/?a=1;b=2",
+   {
+    "ok": "https://example.com/?a=1%3Bb%3D2"
+   }
+  ],
+  [
+   "https://example.com/?&&a=1&",
+   {
+    "ok": "https://example.com/?a=1"
+   }
+  ],
+  [
+   "https://example.com/?=x",
+   {
+    "ok": "https://example.com/?=x"
+   }
+  ],
+  [
+   "https://user:pw@Example.com:444/x",
+   {
+    "ok": "https://user:pw@example.com:444/x"
+   }
+  ],
+  [
+   "https://user@example.com/x",
+   {
+    "ok": "https://user@example.com/x"
+   }
+  ],
+  [
+   "https://:pw@example.com/x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "https://[2001:DB8::1]/x",
+   {
+    "ok": "https://[2001:db8::1]/x"
+   }
+  ],
+  [
+   "https://[2001:db8::1]:8443/x",
+   {
+    "ok": "https://[2001:db8::1]:8443/x"
+   }
+  ],
+  [
+   "https://[::1",
+   {
+    "crash": "ValueError"
+   }
+  ],
+  [
+   "https://example.com:99999/x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "https://example.com:abc/x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "https://example.com:/x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "http://xn--bcher-kva.example/",
+   {
+    "ok": "http://xn--bcher-kva.example/"
+   }
+  ],
+  [
+   "http://EXAMPLE.com..",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "http://exa mple.com/a b",
+   {
+    "ok": "http://exa mple.com/a b"
+   }
+  ],
+  [
+   "ftp://example.com/x",
+   {
+    "ok": "ftp://example.com/x"
+   }
+  ],
+  [
+   "example.com/x",
+   {
+    "ok": "example.com/x"
+   }
+  ],
+  [
+   "//example.com/x",
+   {
+    "ok": "//example.com/x"
+   }
+  ],
+  [
+   "http:///x",
+   {
+    "ok": "http:///x"
+   }
+  ],
+  [
+   "http://?x",
+   {
+    "ok": "http://?x"
+   }
+  ],
+  [
+   "http://#x",
+   {
+    "ok": "http://#x"
+   }
+  ],
+  [
+   "HTTP://example.com/A?B=C#D",
+   {
+    "ok": "http://example.com/A?B=C"
+   }
+  ],
+  [
+   "https://example.com/a?utm_=1&UTM_x=2&si=3&SI=4&sim=5",
+   {
+    "ok": "https://example.com/a?sim=5"
+   }
+  ],
+  [
+   "https://example.com/a?q=%7Etilde~&p=a%2Bb+c",
+   {
+    "ok": "https://example.com/a?p=a%2Bb+c&q=~tilde~"
+   }
+  ],
+  [
+   "https://example.com/%7Euser/",
+   {
+    "ok": "https://example.com/%7Euser"
+   }
+  ],
+  [
+   "https://example.com/a\tb",
+   {
+    "ok": "https://example.com/ab"
+   }
+  ],
+  [
+   "https://exam\nple.com/x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "https://example.com/a?x=1#",
+   {
+    "ok": "https://example.com/a?x=1"
+   }
+  ],
+  [
+   "https://example.com/a?#f",
+   {
+    "ok": "https://example.com/a"
+   }
+  ],
+  [
+   "https://例え.jp/x",
+   {
+    "ok": "https://xn--r8jz45g.jp/x"
+   }
+  ],
+  [
+   "https://faß.de/x",
+   {
+    "ok": "https://fass.de/x"
+   }
+  ],
+  [
+   "https://ＥＸＡＭＰＬＥ.com/x",
+   {
+    "ok": "https://example.com/x"
+   }
+  ],
+  [
+   "https://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com/x",
+   {
+    "ok": "https://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com/x"
+   }
+  ],
+  [
+   "https://example.com/?a= &b=%zz&c=%",
+   {
+    "ok": "https://example.com/?a=%C2%A0&b=%25zz&c=%25"
+   }
+  ],
+  [
+   "https://example.com/?a=b=c",
+   {
+    "ok": "https://example.com/?a=b%3Dc"
+   }
+  ],
+  [
+   "https://EXAMPLE.com:080/x",
+   {
+    "ok": "https://example.com:80/x"
+   }
+  ],
+  [
+   "https://example.com:65536/",
+   {
+    "ok": "https://example.com/"
+   }
+  ],
+  [
+   "https://example.com:-1/",
+   {
+    "ok": "https://example.com/"
+   }
+  ],
+  [
+   "https://@example.com/",
+   {
+    "ok": "https://example.com/"
+   }
+  ],
+  [
+   "https://a@b@example.com/",
+   {
+    "ok": "https://a@b@example.com/"
+   }
+  ],
+  [
+   "https://[v1.x]/",
+   {
+    "ok": "https://v1.x/"
+   }
+  ],
+  [
+   "https://[::ffff:1.2.3.4]/",
+   {
+    "ok": "https://[::ffff:1.2.3.4]/"
+   }
+  ],
+  [
+   "https://example.com/?x=1&utm_source",
+   {
+    "ok": "https://example.com/?x=1"
+   }
+  ],
+  [
+   "",
+   {
+    "ok": ""
+   }
+  ],
+  [
+   "   ",
+   {
+    "ok": ""
+   }
+  ],
+  [
+   "https://",
+   {
+    "ok": "https://"
+   }
+  ],
+  [
+   "http://[",
+   {
+    "crash": "ValueError"
+   }
+  ],
+  [
+   "http://]",
+   {
+    "crash": "ValueError"
+   }
+  ],
+  [
+   "http://a]b/",
+   {
+    "crash": "ValueError"
+   }
+  ],
+  [
+   "https://example.com/?q=a%20b+c&q=",
+   {
+    "ok": "https://example.com/?q=&q=a+b+c"
+   }
+  ],
+  [
+   "https://example.com/?a=1&A=1",
+   {
+    "ok": "https://example.com/?A=1&a=1"
+   }
+  ],
+  [
+   "http://user:p%40ss@example.com/",
+   {
+    "ok": "http://user:p%40ss@example.com/"
+   }
+  ],
+  [
+   "http://exämple.com:80/ä?ö=ü#ß",
+   {
+    "ok": "http://xn--exmple-cua.com/ä?%C3%B6=%C3%BC"
+   }
+  ],
+  [
+   "http://xn--.example/",
+   {
+    "ok": "http://xn--.example/"
+   }
+  ],
+  [
+   "http://xn--a.example/",
+   {
+    "ok": "http://xn--a.example/"
+   }
+  ],
+  [
+   "http://-.example/",
+   {
+    "ok": "http://-.example/"
+   }
+  ],
+  [
+   "http://ex_ample.com/",
+   {
+    "ok": "http://ex_ample.com/"
+   }
+  ],
+  [
+   "http://example.com/?a=1&&b=2",
+   {
+    "ok": "http://example.com/?a=1&b=2"
+   }
+  ],
+  [
+   "http://example.com/?%E4%BE%8B=%F0%9F%98%80",
+   {
+    "ok": "http://example.com/?%E4%BE%8B=%F0%9F%98%80"
+   }
+  ],
+  [
+   "http://example.com/?a=%ff",
+   {
+    "ok": "http://example.com/?a=%EF%BF%BD"
+   }
+  ],
+  [
+   "http://example.com/?a=+",
+   {
+    "ok": "http://example.com/?a=+"
+   }
+  ],
+  [
+   "http://example.com/?a=%2B",
+   {
+    "ok": "http://example.com/?a=%2B"
+   }
+  ],
+  [
+   "http://example.com/? a = b ",
+   {
+    "ok": "http://example.com/?+a+=+b"
+   }
+  ],
+  [
+   "http://example.com/a?b?c",
+   {
+    "ok": "http://example.com/a?b%3Fc="
+   }
+  ],
+  [
+   "http://example.com/a#b#c",
+   {
+    "ok": "http://example.com/a"
+   }
+  ],
+  [
+   "http://example.com/./a/../b/",
+   {
+    "ok": "http://example.com/./a/../b"
+   }
+  ],
+  [
+   "http://0x7f.1/",
+   {
+    "ok": "http://0x7f.1/"
+   }
+  ],
+  [
+   "http://1.2.3.4:80/",
+   {
+    "ok": "http://1.2.3.4/"
+   }
+  ],
+  [
+   "http://[::1]:80/",
+   {
+    "ok": "http://[::1]/"
+   }
+  ],
+  [
+   "http://example.com:٨٠/",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "http://example.com:８０/",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "http://example.com: 80/",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "http://example.com:80 /",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "http://example.com:+80/",
+   {
+    "ok": "http://example.com/"
+   }
+  ],
+  [
+   "http://example.com:8_0/",
+   {
+    "ok": "http://example.com/"
+   }
+  ]
+ ],
+ "domain": [
+  [
+   "Example.COM.",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "www.example.co.uk",
+   {
+    "ok": "www.example.co.uk"
+   }
+  ],
+  [
+   "bücher.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "пример.рф",
+   {
+    "ok": "xn--e1afmkfd.xn--p1ai"
+   }
+  ],
+  [
+   "www.xn--e1afmkfd.xn--p1ai",
+   {
+    "ok": "www.xn--e1afmkfd.xn--p1ai"
+   }
+  ],
+  [
+   "someone.github.io",
+   {
+    "ok": "someone.github.io"
+   }
+  ],
+  [
+   "_dmarc.example.com",
+   {
+    "ok": "_dmarc.example.com"
+   }
+  ],
+  [
+   "-bad-.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "exa mple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "co.uk",
+   {
+    "ok": "co.uk"
+   }
+  ],
+  [
+   "com",
+   {
+    "ok": "com"
+   }
+  ],
+  [
+   "example.com..",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   ".example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "example..com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   " ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   ".",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example"
+   }
+  ],
+  [
+   "xn--bcher-kva.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "XN--BCHER-KVA.EXAMPLE",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "BÜCHER.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "faß.de",
+   {
+    "ok": "fass.de"
+   }
+  ],
+  [
+   "straße.example",
+   {
+    "ok": "strasse.example"
+   }
+  ],
+  [
+   "σπίτι.gr",
+   {
+    "ok": "xn--kxautlh.gr"
+   }
+  ],
+  [
+   "ΣΠΊΤΙ.GR",
+   {
+    "ok": "xn--kxautlh.gr"
+   }
+  ],
+  [
+   "日本語.jp",
+   {
+    "ok": "xn--wgv71a119e.jp"
+   }
+  ],
+  [
+   "example。com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "ex‍ample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "ex­ample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "a.b.c.d.e.f.g",
+   {
+    "ok": "a.b.c.d.e.f.g"
+   }
+  ],
+  [
+   "localhost",
+   {
+    "ok": "localhost"
+   }
+  ],
+  [
+   "1.2.3.4",
+   {
+    "ok": "1.2.3.4"
+   }
+  ],
+  [
+   "a_b.example.com",
+   {
+    "ok": "a_b.example.com"
+   }
+  ],
+  [
+   "a-.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "-a.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "a--b.example.com",
+   {
+    "ok": "a--b.example.com"
+   }
+  ],
+  [
+   "myapp.herokuapp.com",
+   {
+    "ok": "myapp.herokuapp.com"
+   }
+  ],
+  [
+   "user.github.io",
+   {
+    "ok": "user.github.io"
+   }
+  ],
+  [
+   "github.io",
+   {
+    "ok": "github.io"
+   }
+  ],
+  [
+   "www.ck",
+   {
+    "ok": "www.ck"
+   }
+  ],
+  [
+   "foo.ck",
+   {
+    "ok": "foo.ck"
+   }
+  ],
+  [
+   "a.foo.ck",
+   {
+    "ok": "a.foo.ck"
+   }
+  ],
+  [
+   "city.kawasaki.jp",
+   {
+    "ok": "city.kawasaki.jp"
+   }
+  ],
+  [
+   "x.kawasaki.jp",
+   {
+    "ok": "x.kawasaki.jp"
+   }
+  ],
+  [
+   "a.x.kawasaki.jp",
+   {
+    "ok": "a.x.kawasaki.jp"
+   }
+  ],
+  [
+   "example.unknowntld",
+   {
+    "ok": "example.unknowntld"
+   }
+  ],
+  [
+   "unknowntld",
+   {
+    "ok": "unknowntld"
+   }
+  ],
+  [
+   "a.b.example.unknowntld",
+   {
+    "ok": "a.b.example.unknowntld"
+   }
+  ],
+  [
+   "blogspot.com",
+   {
+    "ok": "blogspot.com"
+   }
+  ],
+  [
+   "x.blogspot.com",
+   {
+    "ok": "x.blogspot.com"
+   }
+  ],
+  [
+   "s3.amazonaws.com",
+   {
+    "ok": "s3.amazonaws.com"
+   }
+  ],
+  [
+   "bucket.s3.amazonaws.com",
+   {
+    "ok": "bucket.s3.amazonaws.com"
+   }
+  ],
+  [
+   "example.xn--p1ai",
+   {
+    "ok": "example.xn--p1ai"
+   }
+  ],
+  [
+   "xn--p1ai",
+   {
+    "ok": "xn--p1ai"
+   }
+  ],
+  [
+   "пример.испытание",
+   {
+    "ok": "xn--e1afmkfd.xn--80akhbyknj4f"
+   }
+  ],
+  [
+   "example.co.jp",
+   {
+    "ok": "example.co.jp"
+   }
+  ],
+  [
+   "co.jp",
+   {
+    "ok": "co.jp"
+   }
+  ],
+  [
+   "tokyo.jp",
+   {
+    "ok": "tokyo.jp"
+   }
+  ],
+  [
+   "x.tokyo.jp",
+   {
+    "ok": "x.tokyo.jp"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "א.example",
+   {
+    "ok": "xn--4db.example"
+   }
+  ],
+  [
+   "aא.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "אa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ال.example",
+   {
+    "ok": "xn--mgb2d.example"
+   }
+  ],
+  [
+   "١٢٣.example",
+   {
+    "ok": "xn--9hbcd.example"
+   }
+  ],
+  [
+   "xn--a.example",
+   {
+    "ok": "xn--a.example"
+   }
+  ],
+  [
+   "xn--.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "xn--ß.example",
+   {
+    "ok": "xn--ss.example"
+   }
+  ],
+  [
+   "ａｂｃ.example",
+   {
+    "ok": "abc.example"
+   }
+  ],
+  [
+   "Á.example",
+   {
+    "ok": "xn--1ca.example"
+   }
+  ],
+  [
+   "ǅ.example",
+   {
+    "ok": "xn--d-toa.example"
+   }
+  ],
+  [
+   "ﬁ.example",
+   {
+    "ok": "fi.example"
+   }
+  ],
+  [
+   "㍿.example",
+   {
+    "ok": "xn--6oqv20b1zgzxr.example"
+   }
+  ],
+  [
+   "x⁠y.example",
+   {
+    "ok": "xy.example"
+   }
+  ],
+  [
+   "x﻿y.example",
+   {
+    "ok": "xy.example"
+   }
+  ],
+  [
+   "퟿.example",
+   {
+    "ok": "xn--hb9b.example"
+   }
+  ],
+  [
+   "😀.example",
+   {
+    "ok": "xn--e28h.example"
+   }
+  ],
+  [
+   "ẞ.example",
+   {
+    "ok": "ss.example"
+   }
+  ],
+  [
+   "Ω.example",
+   {
+    "ok": "xn--bya.example"
+   }
+  ],
+  [
+   "ℌ.example",
+   {
+    "ok": "h.example"
+   }
+  ],
+  [
+   "x。y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "x．y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "x｡y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "*.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "!.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "exa\tmple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "example.com\u001c",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "\u001cexample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "example.c0m",
+   {
+    "ok": "example.c0m"
+   }
+  ],
+  [
+   "example.123",
+   {
+    "ok": "example.123"
+   }
+  ],
+  [
+   "EXAMPLE.CO.UK.",
+   {
+    "ok": "example.co.uk"
+   }
+  ]
+ ],
+ "email": [
+  [
+   "  Alice@Example.COM ",
+   {
+    "ok": "alice@example.com"
+   }
+  ],
+  [
+   "alice+osint@example.com",
+   {
+    "ok": "alice+osint@example.com"
+   }
+  ],
+  [
+   "a.l.i.c.e@gmail.com",
+   {
+    "ok": "a.l.i.c.e@gmail.com"
+   }
+  ],
+  [
+   "Café@example.com",
+   {
+    "ok": "café@example.com"
+   }
+  ],
+  [
+   "user@Bücher.example",
+   {
+    "ok": "user@xn--bcher-kva.example"
+   }
+  ],
+  [
+   "not-an-email",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "a@b@example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@exa mple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "Alice+osint@Example.com",
+   {
+    "ok": "alice+osint@example.com"
+   }
+  ],
+  [
+   "A.L.I.C.E+news@googlemail.com",
+   {
+    "ok": "a.l.i.c.e+news@googlemail.com"
+   }
+  ],
+  [
+   "first.last@example.com",
+   {
+    "ok": "first.last@example.com"
+   }
+  ],
+  [
+   "+tag@example.com",
+   {
+    "ok": "+tag@example.com"
+   }
+  ],
+  [
+   "@example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@example.com.",
+   {
+    "ok": "alice@example.com"
+   }
+  ],
+  [
+   "alice@-bad-.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "al ice@example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice @example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@example",
+   {
+    "ok": "alice@example"
+   }
+  ],
+  [
+   "alice@EXAMPLE",
+   {
+    "ok": "alice@example"
+   }
+  ],
+  [
+   "alice@_dmarc.example.com",
+   {
+    "ok": "alice@_dmarc.example.com"
+   }
+  ],
+  [
+   "alice@xn--bcher-kva.example",
+   {
+    "ok": "alice@xn--bcher-kva.example"
+   }
+  ],
+  [
+   "İ@example.com",
+   {
+    "ok": "i̇@example.com"
+   }
+  ],
+  [
+   "ALICE@ΣΠΊΤΙ.gr",
+   {
+    "ok": "alice@xn--kxautlh.gr"
+   }
+  ],
+  [
+   "a+b+c@gmail.com",
+   {
+    "ok": "a+b+c@gmail.com"
+   }
+  ],
+  [
+   "a..b@GoogleMail.com",
+   {
+    "ok": "a..b@googlemail.com"
+   }
+  ],
+  [
+   "+@gmail.com",
+   {
+    "ok": "+@gmail.com"
+   }
+  ],
+  [
+   ".@gmail.com",
+   {
+    "ok": ".@gmail.com"
+   }
+  ],
+  [
+   "alice@gmail.com.",
+   {
+    "ok": "alice@gmail.com"
+   }
+  ],
+  [
+   "x@y",
+   {
+    "ok": "x@y"
+   }
+  ],
+  [
+   "x@.y",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "x@y.",
+   {
+    "ok": "x@y"
+   }
+  ],
+  [
+   "x@y..z",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "﻿alice@example.com",
+   {
+    "ok": "﻿alice@example.com"
+   }
+  ],
+  [
+   "alice@example.com\u001f",
+   {
+    "ok": "alice@example.com"
+   }
+  ]
+ ],
+ "email_canonical": [
+  [
+   "  Alice@Example.COM ",
+   {
+    "ok": "alice@example.com"
+   }
+  ],
+  [
+   "alice+osint@example.com",
+   {
+    "ok": "alice@example.com"
+   }
+  ],
+  [
+   "a.l.i.c.e@gmail.com",
+   {
+    "ok": "alice@gmail.com"
+   }
+  ],
+  [
+   "Café@example.com",
+   {
+    "ok": "café@example.com"
+   }
+  ],
+  [
+   "user@Bücher.example",
+   {
+    "ok": "user@xn--bcher-kva.example"
+   }
+  ],
+  [
+   "not-an-email",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "a@b@example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@exa mple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "Alice+osint@Example.com",
+   {
+    "ok": "alice@example.com"
+   }
+  ],
+  [
+   "A.L.I.C.E+news@googlemail.com",
+   {
+    "ok": "alice@gmail.com"
+   }
+  ],
+  [
+   "first.last@example.com",
+   {
+    "ok": "first.last@example.com"
+   }
+  ],
+  [
+   "+tag@example.com",
+   {
+    "ok": "+tag@example.com"
+   }
+  ],
+  [
+   "@example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@example.com.",
+   {
+    "ok": "alice@example.com"
+   }
+  ],
+  [
+   "alice@-bad-.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "al ice@example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice @example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "alice@example",
+   {
+    "ok": "alice@example"
+   }
+  ],
+  [
+   "alice@EXAMPLE",
+   {
+    "ok": "alice@example"
+   }
+  ],
+  [
+   "alice@_dmarc.example.com",
+   {
+    "ok": "alice@_dmarc.example.com"
+   }
+  ],
+  [
+   "alice@xn--bcher-kva.example",
+   {
+    "ok": "alice@xn--bcher-kva.example"
+   }
+  ],
+  [
+   "İ@example.com",
+   {
+    "ok": "i̇@example.com"
+   }
+  ],
+  [
+   "ALICE@ΣΠΊΤΙ.gr",
+   {
+    "ok": "alice@xn--kxautlh.gr"
+   }
+  ],
+  [
+   "a+b+c@gmail.com",
+   {
+    "ok": "a@gmail.com"
+   }
+  ],
+  [
+   "a..b@GoogleMail.com",
+   {
+    "ok": "ab@gmail.com"
+   }
+  ],
+  [
+   "+@gmail.com",
+   {
+    "ok": "+@gmail.com"
+   }
+  ],
+  [
+   ".@gmail.com",
+   {
+    "ok": "@gmail.com"
+   }
+  ],
+  [
+   "alice@gmail.com.",
+   {
+    "ok": "alice@gmail.com"
+   }
+  ],
+  [
+   "x@y",
+   {
+    "ok": "x@y"
+   }
+  ],
+  [
+   "x@.y",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "x@y.",
+   {
+    "ok": "x@y"
+   }
+  ],
+  [
+   "x@y..z",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "﻿alice@example.com",
+   {
+    "ok": "﻿alice@example.com"
+   }
+  ],
+  [
+   "alice@example.com\u001f",
+   {
+    "ok": "alice@example.com"
+   }
+  ]
+ ],
+ "icann_registered_domain": [
+  [
+   "Example.COM.",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "www.example.co.uk",
+   {
+    "ok": "example.co.uk"
+   }
+  ],
+  [
+   "bücher.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "пример.рф",
+   {
+    "ok": "xn--e1afmkfd.xn--p1ai"
+   }
+  ],
+  [
+   "www.xn--e1afmkfd.xn--p1ai",
+   {
+    "ok": "xn--e1afmkfd.xn--p1ai"
+   }
+  ],
+  [
+   "someone.github.io",
+   {
+    "ok": "github.io"
+   }
+  ],
+  [
+   "_dmarc.example.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "-bad-.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "exa mple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "co.uk",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "com",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "example.com..",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   ".example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "example..com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   " ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   ".",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example"
+   }
+  ],
+  [
+   "xn--bcher-kva.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "XN--BCHER-KVA.EXAMPLE",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "BÜCHER.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "faß.de",
+   {
+    "ok": "fass.de"
+   }
+  ],
+  [
+   "straße.example",
+   {
+    "ok": "strasse.example"
+   }
+  ],
+  [
+   "σπίτι.gr",
+   {
+    "ok": "xn--kxautlh.gr"
+   }
+  ],
+  [
+   "ΣΠΊΤΙ.GR",
+   {
+    "ok": "xn--kxautlh.gr"
+   }
+  ],
+  [
+   "日本語.jp",
+   {
+    "ok": "xn--wgv71a119e.jp"
+   }
+  ],
+  [
+   "example。com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "ex‍ample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "ex­ample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "a.b.c.d.e.f.g",
+   {
+    "ok": "f.g"
+   }
+  ],
+  [
+   "localhost",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "1.2.3.4",
+   {
+    "ok": "3.4"
+   }
+  ],
+  [
+   "a_b.example.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "a-.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "-a.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "a--b.example.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "myapp.herokuapp.com",
+   {
+    "ok": "herokuapp.com"
+   }
+  ],
+  [
+   "user.github.io",
+   {
+    "ok": "github.io"
+   }
+  ],
+  [
+   "github.io",
+   {
+    "ok": "github.io"
+   }
+  ],
+  [
+   "www.ck",
+   {
+    "ok": "www.ck"
+   }
+  ],
+  [
+   "foo.ck",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "a.foo.ck",
+   {
+    "ok": "a.foo.ck"
+   }
+  ],
+  [
+   "city.kawasaki.jp",
+   {
+    "ok": "city.kawasaki.jp"
+   }
+  ],
+  [
+   "x.kawasaki.jp",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "a.x.kawasaki.jp",
+   {
+    "ok": "a.x.kawasaki.jp"
+   }
+  ],
+  [
+   "example.unknowntld",
+   {
+    "ok": "example.unknowntld"
+   }
+  ],
+  [
+   "unknowntld",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "a.b.example.unknowntld",
+   {
+    "ok": "example.unknowntld"
+   }
+  ],
+  [
+   "blogspot.com",
+   {
+    "ok": "blogspot.com"
+   }
+  ],
+  [
+   "x.blogspot.com",
+   {
+    "ok": "blogspot.com"
+   }
+  ],
+  [
+   "s3.amazonaws.com",
+   {
+    "ok": "amazonaws.com"
+   }
+  ],
+  [
+   "bucket.s3.amazonaws.com",
+   {
+    "ok": "amazonaws.com"
+   }
+  ],
+  [
+   "example.xn--p1ai",
+   {
+    "ok": "example.xn--p1ai"
+   }
+  ],
+  [
+   "xn--p1ai",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "пример.испытание",
+   {
+    "ok": "xn--e1afmkfd.xn--80akhbyknj4f"
+   }
+  ],
+  [
+   "example.co.jp",
+   {
+    "ok": "example.co.jp"
+   }
+  ],
+  [
+   "co.jp",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "tokyo.jp",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "x.tokyo.jp",
+   {
+    "ok": "x.tokyo.jp"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "א.example",
+   {
+    "ok": "xn--4db.example"
+   }
+  ],
+  [
+   "aא.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "אa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ال.example",
+   {
+    "ok": "xn--mgb2d.example"
+   }
+  ],
+  [
+   "١٢٣.example",
+   {
+    "ok": "xn--9hbcd.example"
+   }
+  ],
+  [
+   "xn--a.example",
+   {
+    "ok": "xn--a.example"
+   }
+  ],
+  [
+   "xn--.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "xn--ß.example",
+   {
+    "ok": "xn--ss.example"
+   }
+  ],
+  [
+   "ａｂｃ.example",
+   {
+    "ok": "abc.example"
+   }
+  ],
+  [
+   "Á.example",
+   {
+    "ok": "xn--1ca.example"
+   }
+  ],
+  [
+   "ǅ.example",
+   {
+    "ok": "xn--d-toa.example"
+   }
+  ],
+  [
+   "ﬁ.example",
+   {
+    "ok": "fi.example"
+   }
+  ],
+  [
+   "㍿.example",
+   {
+    "ok": "xn--6oqv20b1zgzxr.example"
+   }
+  ],
+  [
+   "x⁠y.example",
+   {
+    "ok": "xy.example"
+   }
+  ],
+  [
+   "x﻿y.example",
+   {
+    "ok": "xy.example"
+   }
+  ],
+  [
+   "퟿.example",
+   {
+    "ok": "xn--hb9b.example"
+   }
+  ],
+  [
+   "😀.example",
+   {
+    "ok": "xn--e28h.example"
+   }
+  ],
+  [
+   "ẞ.example",
+   {
+    "ok": "ss.example"
+   }
+  ],
+  [
+   "Ω.example",
+   {
+    "ok": "xn--bya.example"
+   }
+  ],
+  [
+   "ℌ.example",
+   {
+    "ok": "h.example"
+   }
+  ],
+  [
+   "x。y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "x．y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "x｡y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "*.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "!.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "exa\tmple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "example.com\u001c",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "\u001cexample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "example.c0m",
+   {
+    "ok": "example.c0m"
+   }
+  ],
+  [
+   "example.123",
+   {
+    "ok": "example.123"
+   }
+  ],
+  [
+   "EXAMPLE.CO.UK.",
+   {
+    "ok": "example.co.uk"
+   }
+  ]
+ ],
+ "icao24": [
+  [
+   "4CA7B4",
+   {
+    "ok": "4ca7b4"
+   }
+  ],
+  [
+   " 3c6444 ",
+   {
+    "ok": "3c6444"
+   }
+  ],
+  [
+   "~4ca7b4",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "4ca7b",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "4ca7b4a",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ＡＢＣＤＥＦ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "4ca7g4",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "4CA7B4\n",
+   {
+    "ok": "4ca7b4"
+   }
+  ]
+ ],
+ "imo": [
+  [
+   "IMO 9074729",
+   {
+    "ok": "9074729"
+   }
+  ],
+  [
+   "9074729",
+   {
+    "ok": "9074729"
+   }
+  ],
+  [
+   "9074728",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "imo:9074729",
+   {
+    "ok": "9074729"
+   }
+  ],
+  [
+   "IMO#9074729",
+   {
+    "ok": "9074729"
+   }
+  ],
+  [
+   "imo 907 4729",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "IMO9074729 ",
+   {
+    "ok": "9074729"
+   }
+  ],
+  [
+   "907472",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "90747299",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "٩٠٧٤٧٢٩",
+   {
+    "ok": "٩٠٧٤٧٢٩"
+   }
+  ],
+  [
+   "IMOIMO9074729",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "imo.-9074729",
+   {
+    "ok": "9074729"
+   }
+  ],
+  [
+   "1234567",
+   {
+    "ok": "1234567"
+   }
+  ],
+  [
+   "0000000",
+   {
+    "ok": "0000000"
+   }
+  ],
+  [
+   "iMo  9074729",
+   {
+    "ok": "9074729"
+   }
+  ]
+ ],
+ "ip": [
+  [
+   "192.0.2.1",
+   {
+    "ok": "192.0.2.1"
+   }
+  ],
+  [
+   " 192.0.2.1 ",
+   {
+    "ok": "192.0.2.1"
+   }
+  ],
+  [
+   "192.0.2.01",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "192.0.2",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "300.1.1.1",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1.2.3.4.5",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "0.0.0.0",
+   {
+    "ok": "0.0.0.0"
+   }
+  ],
+  [
+   "255.255.255.255",
+   {
+    "ok": "255.255.255.255"
+   }
+  ],
+  [
+   "::1",
+   {
+    "ok": "::1"
+   }
+  ],
+  [
+   "::",
+   {
+    "ok": "::"
+   }
+  ],
+  [
+   "2001:0DB8:0000:0000:0000:0000:0000:0001",
+   {
+    "ok": "2001:db8::1"
+   }
+  ],
+  [
+   "2001:db8::1",
+   {
+    "ok": "2001:db8::1"
+   }
+  ],
+  [
+   "::ffff:192.0.2.1",
+   {
+    "ok": "192.0.2.1"
+   }
+  ],
+  [
+   "::ffff:c000:201",
+   {
+    "ok": "192.0.2.1"
+   }
+  ],
+  [
+   "2001:db8::192.0.2.1",
+   {
+    "ok": "2001:db8::c000:201"
+   }
+  ],
+  [
+   "fe80::1%eth0",
+   {
+    "ok": "fe80::1%eth0"
+   }
+  ],
+  [
+   "fe80::1%",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1::2::3",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "2001:db8:0:0:1:0:0:1",
+   {
+    "ok": "2001:db8::1:0:0:1"
+   }
+  ],
+  [
+   "2001:0:0:1:0:0:0:1",
+   {
+    "ok": "2001:0:0:1::1"
+   }
+  ],
+  [
+   "0:0:0:0:0:0:0:0",
+   {
+    "ok": "::"
+   }
+  ],
+  [
+   "1:2:3:4:5:6:7:8",
+   {
+    "ok": "1:2:3:4:5:6:7:8"
+   }
+  ],
+  [
+   "1:2:3:4:5:6:7",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1:2:3:4:5:6:7:8:9",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "12345::",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   ":1",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1:",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "::g",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1.2.3.4/24",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "0x7f.1",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "١٢٣.1.1.1",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1.2.3.-4",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1.2.3.+4",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1.2.3. 4",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   ":::",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "::1:2:3:4:5:6:7",
+   {
+    "ok": "0:1:2:3:4:5:6:7"
+   }
+  ],
+  [
+   "1:2:3:4:5:6:1.2.3.4",
+   {
+    "ok": "1:2:3:4:5:6:102:304"
+   }
+  ],
+  [
+   "1:2:3:4:5:6:7:1.2.3.4",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "::1.2.3.4",
+   {
+    "ok": "::102:304"
+   }
+  ],
+  [
+   "::1.2.3",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "0:0:0:0:0:ffff:1.2.3.4",
+   {
+    "ok": "1.2.3.4"
+   }
+  ],
+  [
+   "FE80::A",
+   {
+    "ok": "fe80::a"
+   }
+  ],
+  [
+   "1::",
+   {
+    "ok": "1::"
+   }
+  ],
+  [
+   "::0:0",
+   {
+    "ok": "::"
+   }
+  ],
+  [
+   "0:0:1::",
+   {
+    "ok": "0:0:1::"
+   }
+  ],
+  [
+   "a::b:0:0:c",
+   {
+    "ok": "a::b:0:0:c"
+   }
+  ],
+  [
+   "fe80::1%25eth0",
+   {
+    "ok": "fe80::1%25eth0"
+   }
+  ],
+  [
+   "::%x",
+   {
+    "ok": "::%x"
+   }
+  ]
+ ],
+ "jurisdiction": [
+  [
+   "GB",
+   {
+    "ok": "gb"
+   }
+  ],
+  [
+   "us_de",
+   {
+    "ok": "us-de"
+   }
+  ],
+  [
+   "US-DE",
+   {
+    "ok": "us-de"
+   }
+  ],
+  [
+   " gb ",
+   {
+    "ok": "gb"
+   }
+  ],
+  [
+   "Great Britain",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "g",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "gbr",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "gb-",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "gb-abcd",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "gb-a1",
+   {
+    "ok": "gb-a1"
+   }
+  ],
+  [
+   "ｇｂ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "gb_eng",
+   {
+    "ok": "gb-eng"
+   }
+  ],
+  [
+   "İS",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "us-٣",
+   {
+    "error": "normalization"
+   }
+  ]
+ ],
+ "lei": [
+  [
+   "529900T8BM49AURSDO55",
+   {
+    "ok": "529900T8BM49AURSDO55"
+   }
+  ],
+  [
+   "529900T8BM49AURSDO56",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "2138 00WSGIIZCXF1P5 72",
+   {
+    "ok": "213800WSGIIZCXF1P572"
+   }
+  ],
+  [
+   "2138-00WSGIIZCXF1P5-72",
+   {
+    "ok": "213800WSGIIZCXF1P572"
+   }
+  ],
+  [
+   "213800wsgiizcxf1p572",
+   {
+    "ok": "213800WSGIIZCXF1P572"
+   }
+  ],
+  [
+   "213800WSGIIZCXF1P57",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "213800WSGIIZCXF1P5722",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "213800WSGIIZCXF1P5ZZ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "５２９９００T8BM49AURSDO55",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "529900T8BM49AURSDO٥٥",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ß29900T8BM49AURSDO55",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "00000000000000000001",
+   {
+    "ok": "00000000000000000001"
+   }
+  ],
+  [
+   "000000000000000000 98",
+   {
+    "ok": "00000000000000000098"
+   }
+  ]
+ ],
+ "mmsi": [
+  [
+   "353136000",
+   {
+    "ok": "353136000"
+   }
+  ],
+  [
+   " 353136000 ",
+   {
+    "ok": "353136000"
+   }
+  ],
+  [
+   "12345",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "3531360000",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "٣٥٣١٣٦٠٠٠",
+   {
+    "ok": "٣٥٣١٣٦٠٠٠"
+   }
+  ],
+  [
+   "35313600a",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "353136000\n",
+   {
+    "ok": "353136000"
+   }
+  ]
+ ],
+ "onion": [
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "http://www.DUCKDUCKGOGG42XJOC72X3SJASOWOARFBGCMVFIMAFTT6TWAGSWZCZAD.onion/path",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "expyuzz4wqqyqhjn.onion",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion.",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion:8080/x?y",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "sub.duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczaa.onion",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/path",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "//duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "  duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.ONION  ",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "http://user@duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "http://[duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "crash": "ValueError"
+   }
+  ],
+  [
+   "onion",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   ".onion",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "x://",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion..",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion.:80",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "ftp://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "ok": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion:80",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "a://b://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "error": "normalization"
+   }
+  ]
+ ],
+ "phone": [
+  [
+   "+44 20 7946 0958",
+   null,
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "020 7946 0958",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "(202) 555-0143",
+   "us",
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "+61 (0)2 9374 4000",
+   null,
+   {
+    "ok": "+61293744000"
+   }
+  ],
+  [
+   "00 33 1 42 68 53 00",
+   "FR",
+   {
+    "ok": "+33142685300"
+   }
+  ],
+  [
+   "12345",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "020 7946 0958",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "020 7946 0958",
+   "gb",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "020 7946 0958",
+   "XX",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "020 7946 0958",
+   "eu",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "7946 0958",
+   "GB",
+   {
+    "ok": "+4479460958"
+   }
+  ],
+  [
+   "0958",
+   "GB",
+   {
+    "ok": "+440958"
+   }
+  ],
+  [
+   "+44 20 7946",
+   null,
+   {
+    "ok": "+44207946"
+   }
+  ],
+  [
+   "030 901820",
+   "DE",
+   {
+    "ok": "+4930901820"
+   }
+  ],
+  [
+   "011 44 20 7946 0958",
+   "US",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "0011 44 20 7946 0958",
+   "AU",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "8 10 44 20 7946 0958",
+   "RU",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "8 (495) 123-45-67",
+   "RU",
+   {
+    "ok": "+74951234567"
+   }
+  ],
+  [
+   "0 30 901820",
+   "DE",
+   {
+    "ok": "+4930901820"
+   }
+  ],
+  [
+   "06 6982 1234",
+   "IT",
+   {
+    "ok": "+390669821234"
+   }
+  ],
+  [
+   "0669821234",
+   "IT",
+   {
+    "ok": "+390669821234"
+   }
+  ],
+  [
+   "15 1234-5678",
+   "AR",
+   {
+    "ok": "+541512345678"
+   }
+  ],
+  [
+   "011 15 2345 6789",
+   "AR",
+   {
+    "ok": "+5491123456789"
+   }
+  ],
+  [
+   "044 55 1234 5678",
+   "MX",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "(0xx11) 91234-5678",
+   "BR",
+   {
+    "ok": "+5511912345678"
+   }
+  ],
+  [
+   "+1 202 555 0143 ext 5",
+   null,
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "202 555 0143 x5",
+   "US",
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "1 800 FLOWERS",
+   "US",
+   {
+    "ok": "+18003569377"
+   }
+  ],
+  [
+   "800-FLOWERS",
+   "US",
+   {
+    "ok": "+18003569377"
+   }
+  ],
+  [
+   "tel:+1-202-555-0143",
+   null,
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "tel:555-0143;phone-context=+1202",
+   null,
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "555-0143;phone-context=example.com",
+   "US",
+   {
+    "ok": "+15550143"
+   }
+  ],
+  [
+   "",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "abc",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "++",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "0",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "00",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "000",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+44",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+44 0",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "44 20 7946 0958",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "0044 20 7946 0958",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "1 202 555 0143",
+   "US",
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "2025550143",
+   "CA",
+   {
+    "ok": "+12025550143"
+   }
+  ],
+  [
+   "9 11 2345 6789",
+   "AR",
+   {
+    "ok": "+5491123456789"
+   }
+  ],
+  [
+   "+800 1234 5678",
+   "US",
+   {
+    "ok": "+80012345678"
+   }
+  ],
+  [
+   "800 1234 5678",
+   "001",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "207946095820794609582079460958",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+12222222222222222",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+122222222222222222",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+1 2",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "12",
+   "US",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "1",
+   "US",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "٠٢٠ ٧٩٤٦ ٠٩٥٨",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "020-7946-0958",
+   "gb",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "(020) 7946 0958",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "020 7946 0958 ext. 4",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "020 7946 0958#4",
+   "GB",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "+44 20 7946 0958",
+   "US",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "+44 20 7946 0958",
+   "ZZ",
+   {
+    "ok": "+442079460958"
+   }
+  ],
+  [
+   "0123456789",
+   "FR",
+   {
+    "ok": "+33123456789"
+   }
+  ],
+  [
+   "123456789",
+   "FR",
+   {
+    "ok": "+33123456789"
+   }
+  ],
+  [
+   "09123456789",
+   "JP",
+   {
+    "ok": "+819123456789"
+   }
+  ],
+  [
+   "03-1234-5678",
+   "JP",
+   {
+    "ok": "+81312345678"
+   }
+  ],
+  [
+   "010-1234-5678",
+   "KR",
+   {
+    "ok": "+821012345678"
+   }
+  ],
+  [
+   "138 0013 8000",
+   "CN",
+   {
+    "ok": "+8613800138000"
+   }
+  ],
+  [
+   "(02) 9374 4000",
+   "AU",
+   {
+    "ok": "+61293744000"
+   }
+  ],
+  [
+   "0412 345 678",
+   "AU",
+   {
+    "ok": "+61412345678"
+   }
+  ],
+  [
+   "021 123 4567",
+   "ZA",
+   {
+    "ok": "+27211234567"
+   }
+  ],
+  [
+   "050 123 4567",
+   "AE",
+   {
+    "ok": "+971501234567"
+   }
+  ],
+  [
+   "0501234567",
+   "IL",
+   {
+    "ok": "+972501234567"
+   }
+  ],
+  [
+   "044 123 4567",
+   "UA",
+   {
+    "ok": "+380441234567"
+   }
+  ],
+  [
+   "8 029 123-45-67",
+   "BY",
+   {
+    "ok": "+375291234567"
+   }
+  ],
+  [
+   "89123456789",
+   "RU",
+   {
+    "ok": "+79123456789"
+   }
+  ],
+  [
+   "9123456789",
+   "RU",
+   {
+    "ok": "+79123456789"
+   }
+  ],
+  [
+   "0 800 123 456",
+   "GB",
+   {
+    "ok": "+44800123456"
+   }
+  ],
+  [
+   "118 118",
+   "GB",
+   {
+    "ok": "+44118118"
+   }
+  ],
+  [
+   "999",
+   "GB",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "911",
+   "US",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "+1 911",
+   null,
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "5550143",
+   "US",
+   {
+    "ok": "+15550143"
+   }
+  ],
+  [
+   "555 0143",
+   "US",
+   {
+    "ok": "+15550143"
+   }
+  ],
+  [
+   "+1 5550143",
+   null,
+   {
+    "ok": "+15550143"
+   }
+  ]
+ ],
+ "platform": [
+  [
+   "GitHub",
+   {
+    "ok": "github"
+   }
+  ],
+  [
+   "  X  ",
+   {
+    "ok": "x"
+   }
+  ],
+  [
+   "",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   " ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "İnstagram",
+   {
+    "ok": "i̇nstagram"
+   }
+  ],
+  [
+   "ΣΑΣ",
+   {
+    "ok": "σας"
+   }
+  ]
+ ],
+ "registrable_domain": [
+  [
+   "Example.COM.",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "www.example.co.uk",
+   {
+    "ok": "example.co.uk"
+   }
+  ],
+  [
+   "bücher.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "пример.рф",
+   {
+    "ok": "xn--e1afmkfd.xn--p1ai"
+   }
+  ],
+  [
+   "www.xn--e1afmkfd.xn--p1ai",
+   {
+    "ok": "xn--e1afmkfd.xn--p1ai"
+   }
+  ],
+  [
+   "someone.github.io",
+   {
+    "ok": "someone.github.io"
+   }
+  ],
+  [
+   "_dmarc.example.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "-bad-.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "exa mple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "co.uk",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "com",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "example.com..",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   ".example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "example..com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   " ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   ".",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+   {
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example"
+   }
+  ],
+  [
+   "xn--bcher-kva.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "XN--BCHER-KVA.EXAMPLE",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "BÜCHER.example",
+   {
+    "ok": "xn--bcher-kva.example"
+   }
+  ],
+  [
+   "faß.de",
+   {
+    "ok": "fass.de"
+   }
+  ],
+  [
+   "straße.example",
+   {
+    "ok": "strasse.example"
+   }
+  ],
+  [
+   "σπίτι.gr",
+   {
+    "ok": "xn--kxautlh.gr"
+   }
+  ],
+  [
+   "ΣΠΊΤΙ.GR",
+   {
+    "ok": "xn--kxautlh.gr"
+   }
+  ],
+  [
+   "日本語.jp",
+   {
+    "ok": "xn--wgv71a119e.jp"
+   }
+  ],
+  [
+   "example。com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "ex‍ample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "ex­ample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "a.b.c.d.e.f.g",
+   {
+    "ok": "f.g"
+   }
+  ],
+  [
+   "localhost",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "1.2.3.4",
+   {
+    "ok": "3.4"
+   }
+  ],
+  [
+   "a_b.example.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "a-.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "-a.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "a--b.example.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "myapp.herokuapp.com",
+   {
+    "ok": "myapp.herokuapp.com"
+   }
+  ],
+  [
+   "user.github.io",
+   {
+    "ok": "user.github.io"
+   }
+  ],
+  [
+   "github.io",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "www.ck",
+   {
+    "ok": "www.ck"
+   }
+  ],
+  [
+   "foo.ck",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "a.foo.ck",
+   {
+    "ok": "a.foo.ck"
+   }
+  ],
+  [
+   "city.kawasaki.jp",
+   {
+    "ok": "city.kawasaki.jp"
+   }
+  ],
+  [
+   "x.kawasaki.jp",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "a.x.kawasaki.jp",
+   {
+    "ok": "a.x.kawasaki.jp"
+   }
+  ],
+  [
+   "example.unknowntld",
+   {
+    "ok": "example.unknowntld"
+   }
+  ],
+  [
+   "unknowntld",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "a.b.example.unknowntld",
+   {
+    "ok": "example.unknowntld"
+   }
+  ],
+  [
+   "blogspot.com",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "x.blogspot.com",
+   {
+    "ok": "x.blogspot.com"
+   }
+  ],
+  [
+   "s3.amazonaws.com",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "bucket.s3.amazonaws.com",
+   {
+    "ok": "bucket.s3.amazonaws.com"
+   }
+  ],
+  [
+   "example.xn--p1ai",
+   {
+    "ok": "example.xn--p1ai"
+   }
+  ],
+  [
+   "xn--p1ai",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "пример.испытание",
+   {
+    "ok": "xn--e1afmkfd.xn--80akhbyknj4f"
+   }
+  ],
+  [
+   "example.co.jp",
+   {
+    "ok": "example.co.jp"
+   }
+  ],
+  [
+   "co.jp",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "tokyo.jp",
+   {
+    "ok": null
+   }
+  ],
+  [
+   "x.tokyo.jp",
+   {
+    "ok": "x.tokyo.jp"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   }
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "א.example",
+   {
+    "ok": "xn--4db.example"
+   }
+  ],
+  [
+   "aא.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "אa.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ال.example",
+   {
+    "ok": "xn--mgb2d.example"
+   }
+  ],
+  [
+   "١٢٣.example",
+   {
+    "ok": "xn--9hbcd.example"
+   }
+  ],
+  [
+   "xn--a.example",
+   {
+    "ok": "xn--a.example"
+   }
+  ],
+  [
+   "xn--.example",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "xn--ß.example",
+   {
+    "ok": "xn--ss.example"
+   }
+  ],
+  [
+   "ａｂｃ.example",
+   {
+    "ok": "abc.example"
+   }
+  ],
+  [
+   "Á.example",
+   {
+    "ok": "xn--1ca.example"
+   }
+  ],
+  [
+   "ǅ.example",
+   {
+    "ok": "xn--d-toa.example"
+   }
+  ],
+  [
+   "ﬁ.example",
+   {
+    "ok": "fi.example"
+   }
+  ],
+  [
+   "㍿.example",
+   {
+    "ok": "xn--6oqv20b1zgzxr.example"
+   }
+  ],
+  [
+   "x⁠y.example",
+   {
+    "ok": "xy.example"
+   }
+  ],
+  [
+   "x﻿y.example",
+   {
+    "ok": "xy.example"
+   }
+  ],
+  [
+   "퟿.example",
+   {
+    "ok": "xn--hb9b.example"
+   }
+  ],
+  [
+   "😀.example",
+   {
+    "ok": "xn--e28h.example"
+   }
+  ],
+  [
+   "ẞ.example",
+   {
+    "ok": "ss.example"
+   }
+  ],
+  [
+   "Ω.example",
+   {
+    "ok": "xn--bya.example"
+   }
+  ],
+  [
+   "ℌ.example",
+   {
+    "ok": "h.example"
+   }
+  ],
+  [
+   "x。y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "x．y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "x｡y",
+   {
+    "ok": "x.y"
+   }
+  ],
+  [
+   "*.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "!.example.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "exa\tmple.com",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "example.com\u001c",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "\u001cexample.com",
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "example.c0m",
+   {
+    "ok": "example.c0m"
+   }
+  ],
+  [
+   "example.123",
+   {
+    "ok": "example.123"
+   }
+  ],
+  [
+   "EXAMPLE.CO.UK.",
+   {
+    "ok": "example.co.uk"
+   }
+  ]
+ ],
+ "registration_number": [
+  [
+   "00445790",
+   {
+    "ok": "00445790"
+   }
+  ],
+  [
+   "123 456-7",
+   {
+    "ok": "1234567"
+   }
+  ],
+  [
+   "HRB 12345 B",
+   {
+    "ok": "HRB12345B"
+   }
+  ],
+  [
+   "12.345/678-9",
+   {
+    "ok": "123456789"
+   }
+  ],
+  [
+   "",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   " ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ab_c",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ÅB 12",
+   {
+    "ok": "ÅB12"
+   }
+  ],
+  [
+   "é",
+   {
+    "ok": "É"
+   }
+  ],
+  [
+   "١٢٣",
+   {
+    "ok": "١٢٣"
+   }
+  ],
+  [
+   "²³",
+   {
+    "ok": "²³"
+   }
+  ],
+  [
+   "á",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ⅷ",
+   {
+    "ok": "Ⅷ"
+   }
+  ],
+  [
+   "ß12",
+   {
+    "ok": "SS12"
+   }
+  ],
+  [
+   "ǆ",
+   {
+    "ok": "Ǆ"
+   }
+  ],
+  [
+   "12 34",
+   {
+    "ok": "1234"
+   }
+  ],
+  [
+   "A+B",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ﬁ1",
+   {
+    "ok": "FI1"
+   }
+  ],
+  [
+   "x​y",
+   {
+    "error": "normalization"
+   }
+  ]
+ ],
+ "sha256_hex": [
+  [
+   "AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:CD",
+   {
+    "ok": "abababababababababababababababababababababababababababababababcd"
+   }
+  ],
+  [
+   "abababababababababababababababababababababababababababababababab",
+   {
+    "ok": "abababababababababababababababababababababababababababababababab"
+   }
+  ],
+  [
+   "abc",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB AB ",
+   {
+    "ok": "abababababababababababababababababababababababababababababababab"
+   }
+  ],
+  [
+   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂａｂ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "ababababababababababababababababababababababababababababababababab",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab\tab",
+   {
+    "ok": "abababababababababababababababababababababababababababababababab"
+   }
+  ],
+  [
+   "abababababababababababababababababababababababababababababababaı",
+   {
+    "error": "normalization"
+   }
+  ]
+ ],
+ "username": [
+  [
+   "  JohnDoe ",
+   {
+    "ok": "JohnDoe"
+   }
+  ],
+  [
+   "@JohnDoe",
+   {
+    "ok": "JohnDoe"
+   }
+  ],
+  [
+   "john.doe_99",
+   {
+    "ok": "john.doe_99"
+   }
+  ],
+  [
+   "   ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@ @",
+   {
+    "ok": "@"
+   }
+  ],
+  [
+   "John Doe",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@@double",
+   {
+    "ok": "@double"
+   }
+  ],
+  [
+   " @ spaced",
+   {
+    "ok": "spaced"
+   }
+  ],
+  [
+   "ǅohn",
+   {
+    "ok": "ǅohn"
+   }
+  ],
+  [
+   "İstanbul",
+   {
+    "ok": "İstanbul"
+   }
+  ],
+  [
+   "ΣΊΣΥΦΟΣ",
+   {
+    "ok": "ΣΊΣΥΦΟΣ"
+   }
+  ],
+  [
+   "john doe",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "john​doe",
+   {
+    "ok": "john​doe"
+   }
+  ],
+  [
+   "j\u001cd",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@\tjohn",
+   {
+    "ok": "john"
+   }
+  ]
+ ],
+ "username_canonical": [
+  [
+   "  JohnDoe ",
+   {
+    "ok": "johndoe"
+   }
+  ],
+  [
+   "@JohnDoe",
+   {
+    "ok": "johndoe"
+   }
+  ],
+  [
+   "john.doe_99",
+   {
+    "ok": "john.doe_99"
+   }
+  ],
+  [
+   "   ",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@ @",
+   {
+    "ok": "@"
+   }
+  ],
+  [
+   "John Doe",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@@double",
+   {
+    "ok": "@double"
+   }
+  ],
+  [
+   " @ spaced",
+   {
+    "ok": "spaced"
+   }
+  ],
+  [
+   "ǅohn",
+   {
+    "ok": "ǆohn"
+   }
+  ],
+  [
+   "İstanbul",
+   {
+    "ok": "i̇stanbul"
+   }
+  ],
+  [
+   "ΣΊΣΥΦΟΣ",
+   {
+    "ok": "σίσυφος"
+   }
+  ],
+  [
+   "john doe",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "john​doe",
+   {
+    "ok": "john​doe"
+   }
+  ],
+  [
+   "j\u001cd",
+   {
+    "error": "normalization"
+   }
+  ],
+  [
+   "@\tjohn",
+   {
+    "ok": "john"
+   }
+  ]
+ ]
+}

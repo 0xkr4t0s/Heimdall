@@ -208,3 +208,16 @@ Fixtures from `http_fixtures.py`, run on Python 3.12 as the backend image is. Mo
 - Parity (`tests/parity.rs`, fixtures from `scripts/rust_parity/geoint_types_fixtures.py`): for every model and union of `geoint/types.py`, hand-written inputs plus seeded random mutations of them (about 2,200 cases) are accepted or refused as pydantic accepts or refuses them, and what is accepted is written back as `model_dump(mode="json")` writes it. The vocabulary lists equal `vocab.py`'s, the ISO list included.
 - Lax scalars: a float, int, bool and datetime field read about 180 raw values (numbers, bools, number strings with underscores and spaces, ISO 8601 spellings, Unix timestamps in seconds and milliseconds) as pydantic's lax mode does, quirks included, and write them back the same (`Z` for UTC, microseconds only when not zero, no zone kept as no zone).
 - A model refuses anything but a JSON object (serde would otherwise take a sequence of the fields).
+
+- `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.
+
+### Critical test cases, `heimdall-ftm` (card R3)
+
+Fixtures come from `scripts/rust_parity/ftm_fixtures.py`, which runs `followthemoney` 4.11 and `heimdall.graph`; the tables the crate carries come from `ftm_data.py`. `FTM_PARITY_DIR` points `tests/parity.rs` at a generated set (`ftm_fixtures.py --fuzz N --out DIR`), which is how a review checks the port beyond the committed cases. The crate's README lists the inputs where it knowingly differs.
+
+- ADR-0005, model: the 88 schemata and 701 properties equal what `followthemoney` generates from the same YAML plus `heimdall.yml`: every schema attribute, inherited and reverse properties, edge ends, `common_schema` on 225 pairs. The 17 documented `Hd*` schemata load and extend their parents; an extension name without the prefix is refused; the crate's `heimdall.yml` equals the Python backend's.
+- Property types: each of the 20 types cleans 625 values as `followthemoney` cleans them (dates to ISO prefixes, countries from codes and names in any script, phone numbers to E.164, emails, IPs, URLs, languages, MIME types, addresses).
+- GRAPH-002, 03 §3: each of the 19 normalisation rules answers or refuses as Python does on 724 inputs, including IDNA hosts, IPv4-mapped addresses, public and private suffixes, check digits (IMO, LEI) and phone numbers with and without a region; the rows of the 03 §3 table are tests of their own.
+- GRAPH-002: `clean_props` returns the same values, pivot forms, order and messages; a bad schema, property or value is refused instead of dropped; countries are read first so a national phone number takes the entity's country. AI-001: with `on_invalid` a bad value is reported and skipped.
+- Captions equal FtM's (first caption property, `pick_name` over several names, the schema label otherwise); `pivot_forms` gives every form a search value could be stored as.
+- 03 §3 identity: `strong_key`, `entity_id` and `fingerprint` equal Python's SHA-1 values on 59 cases; ids are case-scoped and fingerprints are not; an entity without a strong identifier gets `hd-u-<ulid>`; a malformed identifier is an error, never an unkeyed entity.
