@@ -24,7 +24,6 @@ on:
       - "crates/heimdall-adapters/tests/fixtures/**"
       # And the Rust auth crate's (card R11).
       - "scripts/rust_parity/auth_fixtures.py"
-      - "crates/heimdall-auth/src/pydigit.rs"
       - "crates/heimdall-auth/tests/fixtures/**"
       # The Rust AI layer's parity fixtures are written by the Python AI code (card R10).
       - "scripts/rust_parity/ai_fixtures.py"
