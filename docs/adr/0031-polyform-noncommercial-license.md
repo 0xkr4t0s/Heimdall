@@ -1,4 +1,4 @@
-# 0029 — PolyForm Noncommercial 1.0.0 as the project license
+# 0031 — PolyForm Noncommercial 1.0.0 as the project license
 
 - **Status:** Accepted
 - **Date:** 2026-12-18
