@@ -216,7 +216,7 @@ What a clue may imply. The solver understands exactly these:
 | `not_within` | GeoJSON geometry | operator: "not the Gulf states" |
 | `lat_band` | `[min, max]` degrees | sun elevation at noon, vegetation |
 | `biome` | WWF ecoregion biome code(s) | temperate broadleaf forest |
-| `near_feature` | OSM tag filter + distance + optional co-occurrence | "church within 200 m of a river and a rail line" → an Overpass query (GEO-015) |
+| `near_feature` | OSM tag filter + distance + optional co-occurrence | "church within 200 m of a river and a rail line" → an Overpass query (GEO-015). Each co-occurring feature must lie within its own distance of the main feature; the main feature's distance is the radius around a hit where the picture may be |
 | `sun` | azimuth/elevation + time window | shadow bearing → sun azimuth → candidate places at a time, or times at a place (GEO-016) |
 | `driving_side` | `left` / `right` | shorthand for a `country_in` set kept in a reference table |
 | `time_range` | earliest / latest datetime | a banner for a dated event, a building under construction, imagery history; narrows `sun` and imagery searches |
@@ -236,8 +236,8 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Keyframes | `media_keyframes` | exists | yes | Video subjects. |
 | Transcript | `media_transcribe` | exists | yes | Language and spoken place names as `audio` clues. |
 | Satellite / basemap tile at a point | `geo_tiles` | exists (MG.4) | yes | Through the tile service (§8); captured when used in a comparison. |
-| OSM feature search | `geo_overpass` | MG.5a (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over the current candidate space; capped area and result count. |
-| Geocode a place name | `geo_nominatim` | MG.5a (GEO-015) | yes | 1 req/s. Used for readable text and for leads (place names on pages found). |
+| OSM feature search | `geo_overpass` | MG.5a (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over a box or a polygon (its outer ring); areas over `max_area_km2` (2,500) are refused before any request, hits are cut at `max_results` (500). Query and answer are evidence; hits are run results (point, tags, radius), not graph writes. |
+| Geocode a place name | `geo_nominatim` | MG.5a (GEO-015) | yes | Forward (a name, optionally limited to countries or a box) and reverse (a point to its address). 1 req/s, a User-Agent naming the application, identical requests cached for a day. Used for readable text and for leads (place names on pages found). |
 | Sun position | `geo_suncalc` | MG.5b (GEO-016) | yes | Local computation, no network. Absorbs MV-012. |
 | Street-level imagery near a point | `geo_streetlevel` | MG.5c (GEO-017) | yes | Mapillary (key-gated) by point; sends coordinates, no case media; images captured as evidence for side-by-side comparison. |
 | Browse street view at a position | `geo_streetview` | MG.5d (GEO-022) | yes | A browser adapter on the warm, leased profiles (`ctx.browser`). The agent gives a position, heading, pitch and zoom (or a "walk": steps along the road with a heading sweep near a candidate); the adapter builds the viewer URL itself and screenshots the view, so navigation is deterministic and rounds and image tokens stay bounded. Google Maps Street View first; other web viewers (Yandex Panoramas, Apple Look Around where reachable on the web, Baidu, Kakao and Naver road views, Mapy.cz, KartaView) are later additions by selector file. Each view is evidence with source, panorama id, capture date, requested and actual position and heading; older capture dates feed `change_over_time`. Challenges and login walls go to the operator through the live view (UI-003), and in verification the operator can take over the same session. Sends coordinates, no case media. MG.5d adds it to the closed tool list in `geoint/vocab.py`. |
