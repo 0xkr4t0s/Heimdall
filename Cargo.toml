@@ -84,6 +84,8 @@ redis = { version = "1.8", features = ["connection-manager", "tokio-comp"] }
 serde = { version = "1.0.230", features = ["derive"] }
 # float_roundtrip: floats parse to the exact value, which canonical JSON hashes depend on.
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+# Where in a request body a field failed (heimdall-http), for the problem's `loc`.
+serde_path_to_error = "0.1.20"
 toml = "1.2"
 thiserror = "2.0.21"
 anyhow = "1.0.105"
@@ -92,6 +94,19 @@ url = "2.5.9"
 regex = "1.13"
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
 ulid = { version = "3.0", features = ["serde"] }
+
+# Images: decode, re-encode, orientation (heimdall-imaging). Only the formats Pillow also reads.
+image = { version = "0.25.10", default-features = false, features = [
+    "bmp",
+    "gif",
+    "ico",
+    "jpeg",
+    "png",
+    "pnm",
+    "qoi",
+    "tiff",
+    "webp",
+] }
 
 # Logging
 tracing = "0.1.45"

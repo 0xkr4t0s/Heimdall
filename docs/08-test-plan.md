@@ -183,6 +183,32 @@ Fixtures from `scripts/rust_parity/egress_fixtures.py`, which runs `core/egress.
 - NFR-005: four workers sharing a bucket of 2 tokens per second get grants at least 0.5 s apart; separate sources have separate buckets; a bucket saves up at most its burst; a wait that would pass the deadline is `Timeout` at once. The two Lua scripts, the key names, the capacity and the TTL sent to Redis equal Python's, so both backends can share a Redis.
 - Concurrency leases: a slot is held, renewed by its holder without taking a second one, released, and freed by itself after the lease when its holder is gone.
 
+### Critical test cases, `heimdall-imaging` (card R4)
+
+Fixtures from `imaging_fixtures.py`: 47 images it draws itself (RGB, grey, grey with alpha, RGBA, palette with and without transparency, 1-bit and 16-bit grey; PNG, JPEG baseline, progressive, grey, 4:4:4 and 4:2:0 and with EXIF orientation, GIF still, animated and transparent, WebP lossy and lossless, BMP, TIFF) and what Pillow can't read (text, SVG, truncated PNG and JPEG, a JPEG without its end marker).
+- MV-002, MV-014, 03 §4: the 32x32 grey picture the DCT reads equals Pillow's pixel for pixel (decoding, `convert("L")` and the Lanczos resize ported from Pillow's C, with `Image.resize`'s height-first order for images over 100 times taller than wide), and the pHash equals Python's on every image, flat ones included (the DCT adds in the order numpy's OpenBLAS does); what Pillow can't read has no hash; Hamming distances agree.
+- AI-008: the same images are accepted or refused with Python's message; the media type (PNG exactly when Pillow sees transparency), size (Pillow's `thumbnail` rounding, 305 sizes) and label agree; the pixels that go into the encoder (upright, box-reduced and resized as `thumbnail` does, RGBA premultiplied and never reduced) are Python's byte for byte; the encoded picture is within a few levels of them and carries no metadata.
+- GEO-012: subsolar point, azimuth and elevation equal Python's on 407 times and places, and the Python test's independent ephemeris table passes.
+- Tile maths: tiles, pixels and bounds equal Python's on 505 points and tiles, tiles in a box (antimeridian included), and `BBox.parse` accepts and refuses what Python's `float` does with the same messages.
+
+### Critical test cases, `heimdall-http` (card R5)
+
+Fixtures from `http_fixtures.py`, run on Python 3.12 as the backend image is. Most come from a small FastAPI app built from the reference's own problem handlers, `current_operator` and security headers; `tests/exchanges.rs` builds the same app from this crate and replays its 87 requests (status, headers, body).
+
+- Problem details (07 §1): bodies equal `problem_response` byte for byte for 13 statuses with and without `errors` and with non-ASCII detail; unknown `/api/` paths are `no API route …` (decoded path), other methods there 405, HEAD 405 everywhere, other paths `Not Found`.
+- NFR-002, 06 §5: no cookie, an empty cookie or an ended session is 401 with the Python wording; a change without the right `X-CSRF-Token` is 403; reads need no header; cookies parse as Starlette parses them on 20 headers (quoting, octal escapes, Python's whitespace, last one wins).
+- Validation (07 §1): query, path, header and body errors carry FastAPI's `loc` and pydantic's `msg`, every error of a request in one 422 (missing, bounds, string lengths, literals, lists, booleans, a body that isn't JSON, isn't an object or doesn't parse); integers, floats and booleans read from text as pydantic 2.13 reads them on 73 strings each; query strings parse as Starlette parses them on 26 strings.
+- Cursors: written as `json.dumps` plus URL-safe base64 on 8 values and read back on 53 strings, including lenient base64 (junk, stray and early padding) and JSON in UTF-16 or UTF-32.
+- SSE: event lines equal the job events route's, ASCII-escaped; `Last-Event-ID` and `?after=` resume as there.
+- OpenAPI: `finish_document` turns the frozen `openapi.json`, stripped of summaries, parameter titles, the 422 responses and the validation schemas, back into the frozen document.
+
+### Critical test cases, `heimdall-geoint-types` (card R6)
+
+- GEO-010: the clue types and constraint kinds equal doc 13 §5.3 and §5.4 (`tests/geoint_types.rs` reads the doc, as the Python test does); the Python test's accepted and refused constraints, clues and candidates come across unchanged.
+- Parity (`tests/parity.rs`, fixtures from `scripts/rust_parity/geoint_types_fixtures.py`): for every model and union of `geoint/types.py`, hand-written inputs plus seeded random mutations of them (about 2,200 cases) are accepted or refused as pydantic accepts or refuses them, and what is accepted is written back as `model_dump(mode="json")` writes it. The vocabulary lists equal `vocab.py`'s, the ISO list included.
+- Lax scalars: a float, int, bool and datetime field read about 180 raw values (numbers, bools, number strings with underscores and spaces, ISO 8601 spellings, Unix timestamps in seconds and milliseconds) as pydantic's lax mode does, quirks included, and write them back the same (`Z` for UTC, microseconds only when not zero, no zone kept as no zone).
+- A model refuses anything but a JSON object (serde would otherwise take a sequence of the fields).
+
 ### Critical test cases, `heimdall-contract` (card R7)
 
 The recording, `crates/heimdall-contract/recording/api.json`, is written by `scripts/rust_parity/contract_api.py record`: it drives `contract_scenario.py` through the real Python application twice, each time on a database migrated from nothing, with adapters run inline and only `demo_echo` and the AI adapters started (no network). What differs between the two runs is a variable and is written as `{{kind:n}}` (ULIDs, timestamps, tokens, derived ids, cursors, database serials); a value that only depends on the day of the run or measures it is written as `{{any-…}}`; everything else must be equal in both runs or the recording is refused. A rerun writes the same file. It needs Postgres and Redis from `docker-compose.test.yml` and Python 3.12.
