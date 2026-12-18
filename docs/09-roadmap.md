@@ -120,7 +120,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | Parameters checked with FastAPI's and pydantic's errors, the session and CSRF guard, fallbacks, cursors; doc 08. **Done** |
 | R6 ∥ | `heimdall-geoint-types` | R0 | Opus 5.5 medium | Lax pydantic parsing and Python's datetime kept; parity fixtures from `geoint_types_fixtures.py`. **Done** |
 | R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL. **Done**: 348 exchanges over the 91 routes; the 15 routes whose success needs an LLM, a browser, a search run or map files are recorded with the answers they give without one, and their success is tested by the crate that ports them ([08 §8](08-test-plan.md)) |
-| R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | |
+| R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | Blob store, capture, integrity checks, tombstone delete, near-duplicates, searchable text and the five evidence routes, with Starlette's `FileResponse` (ranges, `If-Range`) and its multipart reading ported; parity fixtures from `evidence_fixtures.py`. **Done** |
 | R9 | `heimdall-graph` | R1, R3, R5 | Fable 5.2 high | Entity ids and resolution must match Python exactly |
 | R10 | `heimdall-ai` | R1, R2, R4 | Fable 5.2 medium | Includes the spend ledger and caps (AI-011) |
 | R11 | `heimdall-auth` | R1, R5 | Fable 5.2 medium | Reads today's password hashes, TOTP secrets and sessions |

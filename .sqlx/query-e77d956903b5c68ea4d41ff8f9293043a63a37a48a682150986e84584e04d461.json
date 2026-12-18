@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE evidence.item SET text_content = $3 WHERE sha256 = $1 AND case_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e77d956903b5c68ea4d41ff8f9293043a63a37a48a682150986e84584e04d461"
+}

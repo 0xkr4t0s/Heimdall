@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item AS \"item!\", sha256 AS \"sha256!\", case_id AS \"case_id!\", distance AS \"distance!\",\n                  mime AS \"mime!\", original_name, captured_at AS \"captured_at!\", origin AS \"origin!\",\n                  derived_from_sha256, total AS \"total!\"\n           FROM (\n             SELECT a.sha256 AS item, b.sha256, b.case_id, bit_count(a.phash # b.phash) AS distance,\n                    b.mime, b.original_name, b.captured_at, b.origin, b.derived_from_sha256,\n                    row_number() OVER (PARTITION BY a.sha256\n                                       ORDER BY bit_count(a.phash # b.phash), b.captured_at DESC, b.sha256, b.case_id) AS rank,\n                    count(*) OVER (PARTITION BY a.sha256) AS total\n             FROM evidence.item a\n             JOIN evidence.item b ON b.phash IS NOT NULL AND b.deleted_at IS NULL\n             WHERE a.case_id = $1 AND a.phash IS NOT NULL AND a.deleted_at IS NULL\n               AND NOT (b.sha256 = a.sha256 AND b.case_id = a.case_id)\n               AND bit_count(a.phash # b.phash) <= $2\n           ) AS pairs\n           WHERE rank <= $3\n           ORDER BY item, rank",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "sha256!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "distance!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "mime!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "mime"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "original_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "captured_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "captured_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "origin!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "derived_from_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "derived_from_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "862e2d64ba8a6b2f9a298b0024f1374e63d5f0aba083b4b12b8a3643f5e85228"
+}

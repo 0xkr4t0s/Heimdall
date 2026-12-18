@@ -96,6 +96,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | Browser automation | Decided by a spike on the operator's machine: a Rust Playwright binding, or the browser worker stays Python | ADR-0046 (reserved, card R25) |
 | Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |
 | LLM | The provider trait of ADR-0010; Claude through the official `anthropic` crate, pinned to an exact version | card R10 |
+| File types | The system libmagic through the `magic` crate, as python-magic uses it (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
 | Python that remains | Separate programs under `tools/py/`, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper | 0043, card R24 |
 | Lint / types / tests | rustfmt, clippy (warnings are errors), `cargo test`, `cargo deny`, `cargo xtask check-layers` | [08 §8](08-test-plan.md) |
