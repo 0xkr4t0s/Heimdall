@@ -1,0 +1,38 @@
+[package]
+name = "heimdall-auth"
+description = "Layer 2: the single operator's sign-in: Argon2id passwords, TOTP codes, server-side sessions with CSRF tokens, and the auth routes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+argon2.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+heimdall-core.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+hmac.workspace = true
+rand.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+pretty_assertions.workspace = true
+regex.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

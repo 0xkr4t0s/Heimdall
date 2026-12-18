@@ -12,16 +12,16 @@ Terms: **case**, an investigation container. **Job**, one run of one or more ada
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | done |
+| CORE-001 | M | M0 | The system shall let the operator create, rename, archive and delete cases. Each case has a title, description, tags, created/updated timestamps and status (`open`, `archived`). | done (R15, 2026-12-18: ported to Rust as `heimdall-cases`, matching the Python routes) |
 | CORE-002 | M | M0 | All entities, evidence, jobs, notes and AI outputs shall belong to exactly one case. Entities may be *linked* across cases (GRAPH-006). | done (entities from M2.2; AI outputs carry the case from M2.7) |
 | CORE-003 | M | M0 | The system shall run all adapter work as asynchronous jobs with states `queued`, `running`, `succeeded`, `partial`, `failed`, `cancelled`, plus progress events streamed to the UI. | done |
 | CORE-004 | M | M0 | A job made of several adapter runs shall finish as `partial` (not `failed`) when at least one run succeeds and at least one fails. Each failed run records its error class and message. | done |
 | CORE-005 | M | M0 | The operator shall be able to cancel a queued or running job. Running adapters shall stop within 10 s of cancellation. | done |
 | CORE-006 | M | M0 | The system shall keep an append-only audit log of every operator action and every adapter run (who/what, when, inputs, outputs referenced by ID, tool version). See [05-evidence-spec.md](05-evidence-spec.md). | done |
-| CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | done (notes, evidence text and job results in M2.9; entities by their live statements in M2.13) |
+| CORE-007 | S | M2 | The system shall provide a global search across entities, notes, evidence text (OCR/extracted) and job results, filterable by case. | done (notes, evidence text and job results in M2.9; entities by their live statements in M2.13; R15, 2026-12-18: ported to Rust as `heimdall-cases`) |
 | CORE-008 | S | W3 | The system shall support **monitors**: saved queries re-run on a schedule (e.g. new certificates for a domain keyword, an aircraft entering an area). New results raise alerts. | planned |
 | CORE-009 | S | W3 | Alerts shall show in the UI and may optionally be pushed to a webhook (e.g. ntfy, Telegram bot). | planned |
-| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | done (notes on entities: M2.2, `GET /api/cases/{id}/notes?entity_id=`) |
+| CORE-010 | M | M0 | Case notes: the operator shall be able to write Markdown notes attached to a case or to any entity. | done (notes on entities: M2.2, `GET /api/cases/{id}/notes?entity_id=`; R15, 2026-12-18: ported to Rust as `heimdall-cases`) |
 | CORE-011 | S | W1 | Report export: the system shall export a case (selected entities, evidence, notes, graph snapshot) as a self-contained HTML/PDF report plus a ZIP with evidence files and a hash manifest. | planned |
 | CORE-012 | M | M0 | Adapters shall be registered through a plugin registry and listed in the UI with health status (last success, last failure, canary result). | done (canary results: M1.12, `scripts/run_canaries.py`) |
 | CORE-013 | S | W2 | **Server-side recipes.** Named, server-defined chains of adapter runs with post-steps and the `waiting_for_input` state (07 §3) shall start from one click, and the investigation agent (AI-009) shall be able to use them as plan steps. First recipes: `username_sweep`, `domain_pivot`, `new_video`. | planned |

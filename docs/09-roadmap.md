@@ -123,11 +123,11 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | Blob store, capture, integrity checks, tombstone delete, near-duplicates, searchable text and the five evidence routes, with Starlette's `FileResponse` (ranges, `If-Range`) and its multipart reading ported; parity fixtures from `evidence_fixtures.py`. **Done** |
 | R9 | `heimdall-graph` | R1, R3, R5 | Fable 5.2 high | Entity ids and resolution must match Python exactly. **Done**: the graph library and 18 routes; 59 scenarios and the 77 recorded exchanges of these routes match Python. `GET /entities/{id}/pivots` needs the adapter registry and comes with R18 |
 | R10 | `heimdall-ai` | R1, R2, R4 | Fable 5.2 medium | Includes the spend ledger and caps (AI-011). **Done**: providers, prompts, policy, guard, ledger and the 7 AI settings routes; 99 provider calls, the prompt, guard, ledger and schema fixtures and the 17 recorded AI exchanges match Python. The Messages API is written by hand (no `anthropic` crate). Extraction, summary and suggestion routes and `ctx.llm` come with R18 |
-| R11 | `heimdall-auth` | R1, R5 | Fable 5.2 medium | Reads today's password hashes, TOTP secrets and sessions |
+| R11 | `heimdall-auth` | R1, R5 | Fable 5.2 medium | Reads today's password hashes, TOTP secrets and sessions. **Done**: Argon2 hashes read as libargon2 reads them (RustCrypto computes), pyotp's codes, sessions, the failed sign-in counter and the three auth routes, proven on Python-written fixtures and the recorded auth exchanges; parity fixtures from `auth_fixtures.py` |
 | R12 | `heimdall-solver` | R6 | Fable 5.2 medium | The solver golden file is the gate; GEOS pinned to the 3.14.1 that shapely bundles, built statically (needs cmake and a C++ compiler); parity fixtures from `solver_fixtures.py`. **Done** |
 | R13 | `heimdall-adapter-sdk` | R2, R3, R4, R6 | Fable 5.2 high | Rewrites doc 04 for the Rust trait. **Done**: the trait, run context, registry, kits (tool, browser, OSM, reverse-image, case) and test kit; `selectors.yaml` read as PyYAML reads it and saved pages parsed as selectolax parses them, proven on Python-written fixtures; the Playwright page driver and `fixture_browser` are R25's |
 | R14 | `heimdall-geoint` | R8, R9, R12 | Fable 5.2 medium | |
-| R15 | `heimdall-cases` | R1, R5 | Opus 5.5 medium | |
+| R15 | `heimdall-cases` | R1, R5 | Opus 5.5 medium | Cases, notes, global search and their routes; parity fixtures from `cases_fixtures.py` (a route scenario recorded twice from the Python routes and masked like the API recording). **Done** |
 | R16 | `heimdall-fusion` | R4, R9 | Opus 5.5 medium | The fusion golden file is the gate |
 | R17 | `heimdall-maps` | R2, R5 | Fable 5.2 medium | |
 | R18 | `heimdall-jobs` | R8, R9, R10, R13, R14 | Fable 5.2 high | Runs claimed from Postgres; arq is not ported. ADR-0044 (supersedes ADR-0006), migration 0021 |
@@ -139,7 +139,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R24 | `tools/py` | R13 | Opus 5.5 medium | Tools image, the transcription CLI |
 | R25 | `heimdall-browser` | R13 | Fable 5.2 medium | Starts with the Playwright spike on the operator's machine. ADR-0046 |
 | R26 | Remove Python | all R and A cards | Fable 5.2 medium | Gate G3; doc 10 |
-| R27 | `heimdall-adapters` | R13 | Opus 5.5 medium | The adapter catalogue ([02 §5.1](02-architecture.md)): `registry()` and one re-export per adapter. Starts empty; each adapter card adds its line. Added on 2026-12-18 after the review of R0 |
+| R27 | `heimdall-adapters` | R13 | Opus 5.5 medium | The adapter catalogue ([02 §5.1](02-architecture.md)): `registry()` and one re-export per adapter. Starts empty; each adapter card adds its line (its dependency and one `catalogue!` line in `src/lib.rs`). Added on 2026-12-18 after the review of R0. **Done**: empty list, `registry()`, parity fixtures from `adapters_fixtures.py` that check each adapter it gains against the reference |
 
 ### Adapter crates
 
