@@ -19,6 +19,7 @@ use heimdall_adapter_sdk::{
     SkillSession, cancel::Cancelled, context::LogLevel,
 };
 use heimdall_core::AdapterError;
+use heimdall_core::config::TileEncoding;
 use heimdall_core::evidence::{EvidenceFile, EvidenceRef};
 use heimdall_egress::{
     HttpClientOptions, RateLimit, RateLimiter, ResolvedRoute, build_http_client, build_sdk_http_client,
@@ -32,9 +33,12 @@ use heimdall_geoint::service::{GeointError, read_state};
 use heimdall_geoint_types::GeointState;
 use heimdall_graph::GraphError;
 use heimdall_graph::service::{Citations, Source, WriteOptions, write_entity};
+use heimdall_maps::MapError;
+use heimdall_maps::tiles::TileService;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
+use time::OffsetDateTime;
 
 use crate::events::{add_event, publish};
 use crate::findings;
@@ -143,16 +147,56 @@ impl RateGate for WorkerRate {
     }
 }
 
-/// The imagery tile service (13 §8) behind `ctx.map_tile`; the worker passes it (R17, R19).
+/// The imagery tile service (13 §8) behind `ctx.map_tile`; the worker passes its
+/// [`heimdall_maps::tiles::TileService`] (R19). A trait so tests can stand in for it.
 #[async_trait]
 pub trait Tiles: Send + Sync {
-    async fn tile(
-        &self,
-        source: Option<&str>,
-        z: i64,
-        x: i64,
-        y: i64,
-    ) -> Result<Option<MapTile>, AdapterError>;
+    async fn tile(&self, source: Option<&str>, z: i64, x: i64, y: i64) -> Result<Option<MapTile>, MapError>;
+}
+
+#[async_trait]
+impl<C> Tiles for TileService<C>
+where
+    C: redis::aio::ConnectionLike + Clone + Send + Sync + 'static,
+{
+    async fn tile(&self, source: Option<&str>, z: i64, x: i64, y: i64) -> Result<Option<MapTile>, MapError> {
+        let name = match source {
+            Some(name) => name.to_owned(),
+            None => self.default_source()?,
+        };
+        let Some(tile) = self.get(&name, z, x, y).await? else { return Ok(None) };
+        let encoding = match self.source(&name)?.encoding {
+            TileEncoding::Image => "image",
+            TileEncoding::Terrarium => "terrarium",
+            TileEncoding::Mapbox => "mapbox",
+        };
+        // `datetime.fromtimestamp`: to the microsecond.
+        let micros = (tile.fetched_at * 1e6).round() as i128;
+        let fetched_at = OffsetDateTime::from_unix_timestamp_nanos(micros * 1000)
+            .map_err(|e| MapError::Value(e.to_string()))?;
+        Ok(Some(MapTile {
+            source: name,
+            z,
+            x,
+            y,
+            data: tile.data,
+            mime: tile.mime.to_owned(),
+            encoding: encoding.to_owned(),
+            url: tile.url,
+            fetched_at,
+        }))
+    }
+}
+
+/// The Python exception a map error stands for, for the run's `InternalError` message.
+fn map_error_kind(err: &MapError) -> &'static str {
+    match err {
+        MapError::Extract(_) => "ExtractError",
+        MapError::Format(_) => "FormatError",
+        MapError::Value(_) => "ValueError",
+        MapError::Io(_) => "OSError",
+        MapError::Adapter(_) | MapError::Other(_) => "MapError",
+    }
 }
 
 /// Everything a context is made from.
@@ -480,7 +524,10 @@ impl RunContext for WorkerRunContext {
         y: i64,
     ) -> Result<Option<MapTile>, AdapterError> {
         match &self.tiles {
-            Some(tiles) => tiles.tile(source, z, x, y).await,
+            Some(tiles) => tiles.tile(source, z, x, y).await.map_err(|e| match e {
+                MapError::Adapter(e) => e,
+                other => self.failure.internal(map_error_kind(&other), other),
+            }),
             None => Err(AdapterError::not_configured("the imagery tile service runs only in the worker")),
         }
     }

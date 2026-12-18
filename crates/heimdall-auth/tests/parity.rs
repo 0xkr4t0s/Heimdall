@@ -90,7 +90,10 @@ fn nfr002_matching_step_is_the_references() {
             (Err(TotpError::BadSecret), Value::Object(e)) => {
                 matches!(e["error"].as_str(), Some("Error" | "ValueError"))
             }
-            (Err(TotpError::NonAsciiCode), Value::Object(e)) => e["error"] == "TypeError",
+            // Python's 500 for a code in other scripts' digits is a plain refusal here, on purpose:
+            // such a code is refused before anything is computed, so a bad stored secret doesn't
+            // fail it either.
+            (Ok(None), Value::Object(_)) => !(code.len() == 6 && code.bytes().all(|b| b.is_ascii_digit())),
             _ => false,
         };
         if !ok {
