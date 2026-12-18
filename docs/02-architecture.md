@@ -105,6 +105,8 @@ heimdall/
 │   │   ├── maps/              # the map (13 §8): basemap fetch and PMTiles extract, imagery tile service + cache
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── geoint/            # geolocation workbench: investigations, solver, skills registry (13, ADR-0030)
+│   │   │   ├── solver.py      # constraint solver: candidate space, eliminations, ranking (GEO-012, 13 §4.1); Shapely, offline
+│   │   │   ├── data/          # the solver's bundled layers: countries, biomes, left-driving list (11)
 │   │   │   ├── vocab.py       # closed lists: clue types, constraint kinds, tools, scene tags, ISO alpha-2
 │   │   │   └── registry.py    # loads the operator's skill pack: triage selection, progressive loading, lint, version lock (GEO-013, ADR-0029)
 │   │   ├── monitors/          # scheduled monitors + alerts
@@ -140,7 +142,7 @@ heimdall/
 └── scripts/                   # dev helpers (seed, fixtures refresh, canary run)
 ```
 
-**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. `ai_eval` sits beside `jobs`: it drives the `ai_extract` parse code with a provider, the way the job runner would. `geoint` (MG.2) sits between `adapters` and the other domains: its service uses cases, evidence and the graph (a confirmed location is an `HdGeolocation`), and adapters may import only `geoint.types`, never its service or models. This rule is enforced with an import-linter contract in CI.
+**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. `ai_eval` sits beside `jobs`: it drives the `ai_extract` parse code with a provider, the way the job runner would. `geoint` (MG.2) sits between `adapters` and the other domains: its service uses cases, evidence and the graph (a confirmed location is an `HdGeolocation`), and adapters may import only `geoint.types`, never its service or models. The geolocation agent runtime (MG.7a, [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md)) therefore lives in `jobs` (`jobs/agent.py`): it turns rounds and tool calls into jobs, which `geoint` can't reach, and keeps only its database-free rules in `geoint/agent.py`. This rule is enforced with an import-linter contract in CI.
 
 ## 6. Key runtime flows
 
