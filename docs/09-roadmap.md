@@ -124,7 +124,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R9 | `heimdall-graph` | R1, R3, R5 | Fable 5.2 high | Entity ids and resolution must match Python exactly. **Done**: the graph library and 18 routes; 59 scenarios and the 77 recorded exchanges of these routes match Python. `GET /entities/{id}/pivots` needs the adapter registry and comes with R18 |
 | R10 | `heimdall-ai` | R1, R2, R4 | Fable 5.2 medium | Includes the spend ledger and caps (AI-011) |
 | R11 | `heimdall-auth` | R1, R5 | Fable 5.2 medium | Reads today's password hashes, TOTP secrets and sessions |
-| R12 | `heimdall-solver` | R6 | Fable 5.2 medium | The solver golden file is the gate |
+| R12 | `heimdall-solver` | R6 | Fable 5.2 medium | The solver golden file is the gate; GEOS pinned to the 3.14.1 that shapely bundles, built statically (needs cmake and a C++ compiler); parity fixtures from `solver_fixtures.py`. **Done** |
 | R13 | `heimdall-adapter-sdk` | R2, R3, R4, R6 | Fable 5.2 high | Rewrites doc 04 for the Rust trait |
 | R14 | `heimdall-geoint` | R8, R9, R12 | Fable 5.2 medium | |
 | R15 | `heimdall-cases` | R1, R5 | Opus 5.5 medium | |

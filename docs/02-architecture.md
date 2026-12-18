@@ -72,6 +72,7 @@ flowchart TB
 | Browser automation | Playwright (Python, async) + Chromium, headed in Xvfb | [0002](adr/0002-browser-automation-for-search-engines.md) |
 | Database | PostgreSQL 16 + PostGIS + TimescaleDB | [0004](adr/0004-postgres-as-system-of-record.md) |
 | Search | Postgres full-text search: generated tsvector columns (`english` + `simple`), GIN indexes | [0019](adr/0019-global-search-with-postgres-fts.md) |
+| Geometry | GEOS (the library shapely wraps) through the `geos` crate, built from source and linked statically, pinned to GEOS 3.14.1 so shapes match the Python reference vertex for vertex; building it needs cmake and a C++ compiler | card R12 |
 | Entity schema | FollowTheMoney (`followthemoney` Python lib) + Heimdall extensions | [0005](adr/0005-followthemoney-entity-schema.md) |
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
 | Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash in `heimdall.core.imaging` (numpy + Pillow), Tesseract, faster-whisper (transcription, ADR-0018) | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md), [0018](adr/0018-transcription-with-faster-whisper.md) |
