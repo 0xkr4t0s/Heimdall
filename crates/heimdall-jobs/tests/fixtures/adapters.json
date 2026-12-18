@@ -1,0 +1,449 @@
+{
+ "environ": {},
+ "adapters": [
+  {
+   "name": "t_echo",
+   "toml": "name = \"t_echo\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_echo\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_echo\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted; noisy = input.loud; browser_of = input.browser",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_second",
+   "toml": "name = \"t_second\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_second\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_second\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted, as t_echo",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_vpn",
+   "toml": "name = \"t_vpn\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_vpn\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_vpn\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted, as t_echo; its default route is down",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_off",
+   "toml": "name = \"t_off\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_off\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_off\"\nenabled_by_default = false\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted, as t_echo; off by default",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_needs",
+   "toml": "name = \"t_needs\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_needs\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_needs\"\nrequires = [\"T_NEEDS_KEY\"]\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted, as t_echo; misses its key",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_browser",
+   "toml": "name = \"t_browser\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Test t_browser\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_browser\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "script": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Script",
+      "type": "array"
+     },
+     "loud": {
+      "default": false,
+      "title": "Loud",
+      "type": "boolean"
+     },
+     "browser": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Browser"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ScriptIn",
+    "type": "object"
+   },
+   "note": "scripted, as t_echo; a browser adapter",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "browser"
+  },
+  {
+   "name": "t_url",
+   "toml": "name = \"t_url\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_url\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_url\"\n[pivot]\nUrl = \"url\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "UrlIn",
+    "type": "object"
+   },
+   "note": "input {url: HttpUrl}; pivots from Url",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_domain",
+   "toml": "name = \"t_domain\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_domain\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_domain\"\n[pivot]\nHdDomain = \"domain\"\nThing = \"domain\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "domain": {
+      "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$",
+      "title": "Domain",
+      "type": "string"
+     }
+    },
+    "required": [
+     "domain"
+    ],
+    "title": "DomainIn",
+    "type": "object"
+   },
+   "note": "input {domain: pattern}; pivots from HdDomain and Thing captions",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_image",
+   "toml": "name = \"t_image\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_image\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_image\"\n[pivot]\nImage = \"sha256\"\nEvidence = \"sha256\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sha256"
+    ],
+    "title": "Sha256In",
+    "type": "object"
+   },
+   "note": "input {sha256: pattern}; pivots from Image and Evidence",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "t_quiet_off",
+   "toml": "name = \"t_quiet_off\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"Test t_quiet_off\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"t_quiet_off\"\nenabled_by_default = false\n[pivot]\nUrl = \"url\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "UrlIn",
+    "type": "object"
+   },
+   "note": "input {url}; off; pivots from Url",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "media_thumbs",
+   "toml": "name = \"media_thumbs\"\nversion = \"1.0.0\"\nkind = \"tool\"\ntitle = \"Test media_thumbs\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"media_thumbs\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Urls",
+      "type": "array"
+     }
+    },
+    "required": [
+     "urls"
+    ],
+    "title": "UrlsIn",
+    "type": "object"
+   },
+   "note": "input {urls: 1..200 strings}",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "default"
+  },
+  {
+   "name": "ai_extract",
+   "toml": "name = \"ai_extract\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Test ai_extract\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"ai_extract\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "evidence_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Evidence Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "evidence_sha256"
+    ],
+    "title": "EvidenceIn",
+    "type": "object"
+   },
+   "note": "input {evidence_sha256}",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "ai"
+  },
+  {
+   "name": "capture_page",
+   "toml": "name = \"capture_page\"\nversion = \"1.0.0\"\nkind = \"browser\"\ntitle = \"Test capture_page\"\ninputs = [\"Text\"]\noutputs = []\nsource_key = \"capture_page\"\n\n[rate_limit]\nrate = 100\nper_seconds = 1\nburst = 100\nconcurrency = 4\n\n[timeouts]\nrun_s = 30\n\n[egress]\ndefault_route = \"direct\"\n\n[retry]\nmax_attempts = 3\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nprefix = \"t\"\n",
+   "input_schema": {
+    "properties": {
+     "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+     },
+     "archive": {
+      "default": false,
+      "title": "Archive",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "CaptureIn",
+    "type": "object"
+   },
+   "note": "input {url, archive}; noisy = archive",
+   "config_hash": "9b9d1ecfa0333d74a07dd01ddb0508459f0260401c72f7b9fdfd26ddcce4524e",
+   "queue": "browser"
+  }
+ ]
+}
