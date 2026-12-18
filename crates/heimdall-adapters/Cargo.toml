@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 heimdall-adapter-sdk.workspace = true
 # Adapter crates, one line per adapter card, in the order of `catalogue!` in src/lib.rs.
+heimdall-adapter-demo-echo.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
