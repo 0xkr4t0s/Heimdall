@@ -59,6 +59,7 @@ export function makeJob(overrides: Partial<JobOut> = {}): JobOut {
     id: "01K6JOB0000000000000000001",
     case_id: makeCase().id,
     recipe: null,
+    investigation_id: null,
     input: { message: "hello" },
     status: "running",
     created_at: "2026-10-03T08:39:00Z",

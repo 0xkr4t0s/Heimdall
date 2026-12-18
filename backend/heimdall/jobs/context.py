@@ -21,6 +21,7 @@ from heimdall.adapters.base import (
     GeointSession,
     LlmSession,
     MapTile,
+    SkillSession,
 )
 from heimdall.adapters.registry import RegisteredAdapter, Registry
 from heimdall.ai.policy import Providers
@@ -35,15 +36,18 @@ from heimdall.evidence.blobstore import FilesystemBlobStore, link_or_copy_into_t
 from heimdall.evidence.models import EvidenceItem
 from heimdall.evidence.service import Provenance, capture_bytes, capture_file, record_archive
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.geoint.registry import SkillRegistry
 from heimdall.geoint.service import GeointError, read_state
 from heimdall.geoint.types import GeointState
 from heimdall.graph.service import GraphError, Source, default_confidence, write_entity
 from heimdall.jobs import signals
+from heimdall.jobs.agent import AgentRuntime
 from heimdall.jobs.events import EventEmitter, add_event, publish
 from heimdall.jobs.findings import read_case
 from heimdall.jobs.geoint import WorkerGeoint
 from heimdall.jobs.llm import WorkerLlm
 from heimdall.jobs.models import AdapterRun, RunResult
+from heimdall.jobs.skills import WorkerSkills
 from heimdall.maps.tiles import TileService
 
 # 03 §6: scraped from a page 0.8, AI-extracted 0.7, structured API or tool output 1.0.
@@ -66,10 +70,14 @@ class WorkerRunContext:
         providers: Callable[[], Awaitable[Providers]] | None = None,
         registry: Registry | None = None,
         tiles: TileService | None = None,
+        agent: AgentRuntime | None = None,
+        skills: Callable[[], SkillRegistry] | None = None,
         ai_settings: AiSettings | None = None,
     ) -> None:
         self._db = db
         self._tiles = tiles
+        self._agent = agent
+        self._skills = WorkerSkills(skills)
         self._registry = registry
         self._redis = redis
         self._store = store
@@ -138,8 +146,15 @@ class WorkerRunContext:
                 case_id=self.case_id,
                 run_id=self.run_id,
                 job_id=self.job_id,
+                agent=self._agent,
             )
         return self._geoint
+
+    @property
+    def skills(self) -> SkillSession:
+        if self._reg.adapter.meta.kind != "ai":
+            raise NotConfigured("only ai adapters get the geolocation skills")
+        return self._skills
 
     def attach_browser(self, session: BrowserSession) -> None:
         self._browser = session

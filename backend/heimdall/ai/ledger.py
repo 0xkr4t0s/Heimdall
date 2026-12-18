@@ -22,7 +22,19 @@ from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import BigInteger, ForeignKey, Identity, Index, Integer, String, delete, func, select, text
+from sqlalchemy import (
+    BigInteger,
+    ForeignKey,
+    Identity,
+    Index,
+    Integer,
+    ScalarSelect,
+    String,
+    delete,
+    func,
+    select,
+    text,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -178,10 +190,10 @@ async def totals(
     *,
     case_id: str | None = None,
     since: datetime | None = None,
-    job_ids: Sequence[str] | None = None,
+    job_ids: Sequence[str] | ScalarSelect[str] | None = None,
 ) -> Totals:
-    """What the ledger holds for a case, since a time, or for some jobs (an investigation's rounds
-    read their budget this way)."""
+    """What the ledger holds for a case, since a time, or for some jobs (a list of ids or a
+    subquery of them: the agent runtime reads an investigation's token budget this way)."""
     u = AiUsage
     tokens = u.input_tokens + u.output_tokens
     stmt = select(
@@ -201,7 +213,7 @@ async def totals(
     if since is not None:
         stmt = stmt.where(u.ts >= since)
     if job_ids is not None:
-        stmt = stmt.where(u.job_id.in_(list(job_ids)))
+        stmt = stmt.where(u.job_id.in_(list(job_ids) if isinstance(job_ids, Sequence) else job_ids))
     row = (await session.execute(stmt)).one()
     return Totals(*(int(v) for v in row))
 

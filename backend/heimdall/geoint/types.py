@@ -9,6 +9,7 @@ This module has no database imports, so `ai` adapters may use it (`ctx.read_geoi
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal, get_args
 
@@ -55,7 +56,7 @@ Mode = Literal["step", "autopilot"]
 ClueStatus = Literal["proposed", "accepted", "rejected"]
 CandidateStatus = Literal["proposed", "confirmed", "rejected", "eliminated"]
 CandidateOrigin = Literal["ai", "operator", "solver", "tool"]
-StepKind = Literal["triage", "round", "tool_call", "tool_result", "operator", "solver"]
+StepKind = Literal["triage", "round", "tool_call", "tool_result", "operator", "solver", "runtime"]
 ClueOrigin = Literal["ai", "operator"]
 
 CLUE_TYPES: tuple[str, ...] = get_args(ClueType)
@@ -414,6 +415,153 @@ class Budget(BaseModel):
     max_input_tokens: int = Field(ge=1000, le=20_000_000)
 
 
+# ---------- the agent runtime (13 §4, §6; GEO-011, GEO-014) ----------
+
+Phase = Literal["idle", "round", "tools"]
+"""What the runtime has in flight: nothing, a round's run, or a round's tool calls."""
+WaitReason = Literal[
+    "step",  # step mode (or "Next round"): the round is over, the operator starts the next
+    "done",  # the round said it has a shortlist, or nothing left to try
+    "paused",
+    "outside_tools",  # calls are held until the operator allows outside tools, or goes on without
+    "budget.rounds",
+    "budget.tool_calls",
+    "budget.input_tokens",
+    "round_failed",
+]
+OutsideTools = Literal["ask", "allowed", "declined"]
+ToolApproval = Literal["auto", "allowed", "needed"]
+CallState = Literal["requested", "held", "running"]
+ToolStatus = Literal["succeeded", "failed", "cancelled", "refused"]
+
+MAX_CALLS_PER_ROUND = 20
+
+
+class ToolRequest(BaseModel):
+    """One tool call a round asks for through `ctx.geoint.finish_round` (13 §6). `tool` is the name
+    of an adapter on offer (`ctx.geoint.tools`), `input` what that adapter's job takes."""
+
+    model_config = ConfigDict(extra="forbid")
+    tool: str = Field(min_length=1, max_length=80)
+    input: dict[str, Any] = Field(default_factory=dict)
+    reason: str = Field(default="", max_length=1000)
+    """Why the agent wants it; shown in the trail and next to the approval prompt."""
+
+
+class ToolCall(BaseModel):
+    """A call of the current round that isn't finished yet (finished ones are `tool_result` steps)."""
+
+    id: str  # "<round>.<n>"
+    round: int
+    tool: str
+    input: dict[str, Any]
+    reason: str = ""
+    outside: bool = False
+    """It leaves a trace outside the machine, so it needs the investigation's one approval."""
+    state: CallState = "requested"
+    job_id: str | None = None
+    requested_by: str | None = None  # the round's run
+
+
+class Wait(BaseModel):
+    reason: WaitReason
+    detail: str = ""
+    tools: list[str] = Field(default_factory=list[str])
+    """`outside_tools`: the tools the held calls would run."""
+    since: datetime
+
+
+class AgentState(BaseModel):
+    """`investigation.agent`: where the agent runtime is (13 §4). Only the runtime writes it, with the
+    investigation row locked; clients read it to show what is running and why it stopped."""
+
+    model_config = ConfigDict(extra="ignore")
+    round: int = 0
+    """Rounds the runtime has started; the newest is `round_job_id`'s."""
+    phase: Phase = "idle"
+    round_job_id: str | None = None
+    once: bool = False
+    """Started with "Next round": wait after this round even on autopilot."""
+    paused: bool = False
+    calls: list[ToolCall] = Field(default_factory=list[ToolCall])
+    budget_stop: bool = False
+    """A call of this round was refused because the tool-call budget is used up."""
+    done: str | None = None
+    """Why the newest round said it was done, if it did."""
+    wait: Wait | None = None
+    outside_tools: OutsideTools = "ask"
+    outside_tools_allowed_at: datetime | None = None
+    ledger_input_tokens: int = 0
+    ledger_output_tokens: int = 0
+    """How much of the AI spend ledger (AI-011) for this investigation's jobs is already counted in
+    `used`; the runtime adds what the ledger has gained since each time it looks."""
+
+
+class ToolOffer(BaseModel):
+    """A tool the agent may ask for now: an installed adapter that is on and in the tool list (13 §6)."""
+
+    tool: str
+    title: str
+    approval: ToolApproval
+    """`auto`: runs without asking. `allowed`: an outside tool the operator has allowed for this
+    investigation. `needed`: an outside tool; the first request waits for the operator."""
+    input_schema: dict[str, Any]
+
+
+class ToolBox(BaseModel):
+    """What `ctx.geoint.tools` returns: the tools on offer and what is left of the budget."""
+
+    round: int
+    mode: str
+    tools: list[ToolOffer]
+    outside_tools: OutsideTools
+    rounds_left: int
+    tool_calls_left: int
+    input_tokens_left: int
+
+
+class ToolEvidence(BaseModel):
+    sha256: str
+    mime: str
+    size: int
+
+
+class ToolResult(BaseModel):
+    """How one tool call ended: the payload of its `tool_result` step, which the next round reads
+    (`tool_results(state.steps, round=n)`). A call that never became a job is `refused`, with why."""
+
+    call_id: str
+    round: int
+    tool: str
+    input: dict[str, Any]
+    reason: str = ""
+    status: ToolStatus
+    detail: str = ""
+    """The error message, or why the call was refused or cancelled."""
+    error_class: str | None = None
+    summary: str = ""
+    results: list[dict[str, Any]] = Field(default_factory=list[dict[str, Any]])
+    """The run's results as `{kind, payload}`; a long payload is cut to `{kind, truncated, text}`."""
+    results_total: int = 0
+    evidence: list[ToolEvidence] = Field(default_factory=list[ToolEvidence])
+    """What the run captured; read it with `ctx.read_evidence`."""
+    evidence_total: int = 0
+    job_id: str | None = None
+    run_id: str | None = None
+
+
+def tool_results(steps: Iterable[StepView], *, round: int | None = None) -> list[ToolResult]:
+    """The tool results among `steps` (oldest first), of round `round` when given."""
+    out: list[ToolResult] = []
+    for st in steps:
+        if st.kind != "tool_result":
+            continue
+        result = ToolResult.model_validate(st.payload)
+        if round is None or result.round == round:
+            out.append(result)
+    return out
+
+
 # ---------- solver (13 §4.1, MG.6) ----------
 
 
@@ -600,6 +748,7 @@ class InvestigationView(BaseModel):
     budget: dict[str, Any]
     used: dict[str, Any]
     skills: list[str]
+    agent: AgentState = Field(default_factory=AgentState)
     created_at: datetime
     updated_at: datetime
 
