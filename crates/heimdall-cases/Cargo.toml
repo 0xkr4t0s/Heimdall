@@ -1,0 +1,31 @@
+[package]
+name = "heimdall-cases"
+description = "Layer 3: cases, notes and the global search, with their routes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-core.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+regex.workspace = true
+tokio.workspace = true
+tower.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true
