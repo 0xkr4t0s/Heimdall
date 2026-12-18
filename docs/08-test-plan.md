@@ -168,3 +168,16 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 - Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
 - `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.
+
+### Critical test cases, `heimdall-egress` (card R2)
+
+Fixtures from `scripts/rust_parity/egress_fixtures.py`, which runs `core/egress.py` and `core/ratelimit.py` without opening a connection. The rate-limit tests need Redis (`HEIMDALL_TEST_REDIS_URL`, default the one of `docker-compose.test.yml`); `rust.yml` starts it as a service.
+
+- NFR-009, fail closed: a route whose proxy refuses connections is `SourceUnavailable("egress route vpn down")`; with the proxy down or hanging up, a client's request fails and a second loopback listener standing in for the origin sees no connection (the socket guard), for SOCKS5 and HTTP proxies and for both clients. An unknown route name, a proxy URL without host or port and a proxy scheme the client can't use are `NotConfigured`, so no client is built that would leave its proxy out; the message never repeats the proxy URL.
+- NFR-009, DNS at the exit: under `socks5://` and `socks5h://` alike the connect request a fake SOCKS5 proxy receives carries the host name, as with httpx.
+- NFR-009, routes: `route_for` returns what Python returns for the default settings and for routes from `HEIMDALL_EGRESS__ROUTES`; the route check would connect to the host and port Python connects to on 50 proxy URLs (credentials, IPv6 in brackets, upper case, missing or zero ports, stray whitespace). Where Python's `urlsplit` raises `ValueError`, the crate returns the error of the neighbouring check.
+- NFR-009, browsers: the Chromium flags and the launch options equal the reference's on 27 routes (exit locale and timezone, HTTP proxy credentials, `socks5h` written as `socks5`, SOCKS credentials and unsupported proxies refused).
+- Internal URLs (06 §8): `check_public_url` accepts and refuses the same 134 URLs with the same messages (dot-less names, `.local`, `.internal`, `.localhost`, each special-purpose IPv4 and IPv6 range and its exceptions, addresses that only look numeric). Every IPv4-mapped IPv6 address is refused, as on Python 3.12.
+- Tool environment (04 §6): built from scratch on 5 cases; the worker's variables and ambient proxy variables never reach it, the route's proxy is set under all six names, and `extra` wins.
+- NFR-005: four workers sharing a bucket of 2 tokens per second get grants at least 0.5 s apart; separate sources have separate buckets; a bucket saves up at most its burst; a wait that would pass the deadline is `Timeout` at once. The two Lua scripts, the key names, the capacity and the TTL sent to Redis equal Python's, so both backends can share a Redis.
+- Concurrency leases: a slot is held, renewed by its holder without taking a second one, released, and freed by itself after the lease when its holder is gone.
