@@ -22,7 +22,7 @@ What speaks against it, stated plainly:
 - **Slower builds.** A cold workspace build takes minutes; CI needs a build cache.
 
 ## Decision
-- **The backend is rewritten in Rust** as one cargo workspace at the repository root: 25 platform crates under `crates/`, one crate per adapter under `adapters/`, with the layers and rules in [02 §5.1](../02-architecture.md). The frontend, the database schema, the evidence store, the HTTP API and the environment variables do not change.
+- **The backend is rewritten in Rust** as one cargo workspace at the repository root: 26 platform crates under `crates/`, one crate per adapter under `adapters/`, with the layers and rules in [02 §5.1](../02-architecture.md). The frontend, the database schema, the evidence store, the HTTP API and the environment variables do not change.
 - **Big-bang, built bottom-up.** Heimdall has one operator and no users to keep running, so nothing is gained by serving from a mixed Python and Rust backend. The Rust tree is built crate by crate from the lowest layer up, runs end to end early, and replaces Python in one switch:
   - **G1:** the Rust binary serves the app on a fresh database; the operator signs in, opens a case and runs `demo_echo` with live events.
   - **G2:** the geolocation path runs in Rust (media, map, the offline and OpenStreetMap tools, the agent runtime).
@@ -34,7 +34,7 @@ What speaks against it, stated plainly:
   3. **Each crate proves itself when it lands**, against the Python module's tests redone in Rust and the fixtures, so errors surface per crate and not in one comparison at the end.
 - **Python survives only as separate programs** under `tools/py/`, started through the adapter SDK's tool kit with JSON in and JSON out: the tools with no Rust equivalent (yt-dlp, Maigret, Sherlock, later holehe) and a small transcription CLI around faster-whisper. Whether the browser worker is Rust or stays Python is decided by a spike on the operator's machine (ADR-0046, reserved, card R25).
 - **Two rules are enforced by the build** (`clippy.toml`): only `heimdall-egress` builds an HTTP client, and only the adapter SDK's tool kit starts a process. `cargo xtask check-layers` fails CI when a crate depends upward or an adapter depends on anything but the SDK's small set.
-- **Work is handed out as crate cards:** 27 platform cards (R0–R26) and 27 adapter cards (A1–A27) come first; the 49 unbuilt cards of the overhaul plan keep their IDs, requirements and reserved numbers and are written in Rust ([09](../09-roadmap.md)).
+- **Work is handed out as crate cards:** 28 platform cards (R0–R27) and 27 adapter cards (A1–A27) come first; the 49 unbuilt cards of the overhaul plan keep their IDs, requirements and reserved numbers and are written in Rust ([09](../09-roadmap.md)).
 
 This supersedes the backend part of [ADR-0003](0003-tech-stack.md) (the frontend choices stand) and amends [ADR-0007](0007-modular-monolith.md): still one codebase deployed as several processes, now one binary from one workspace instead of one Python package.
 
@@ -45,7 +45,7 @@ This supersedes the backend part of [ADR-0003](0003-tech-stack.md) (the frontend
 - **Stay on Python.** Cheapest by far and what the benchmarks alone would suggest. Rejected by the owner: the bet is that a stricter compiler pays for itself over the life of an agent-built codebase.
 
 ## Consequences
-- Feature work pauses for the port: G1 needs 20 cards, G2 another 10, G3 all 54. The cards that don't touch the backend (frontend, the private skills repository) can run meanwhile.
+- Feature work pauses for the port: G1 needs 21 cards, G2 another 10, G3 all 55. The cards that don't touch the backend (frontend, the private skills repository) can run meanwhile.
 - Two backends exist in the repository until G3, but only one changes. `backend.yml` keeps guarding the frozen Python and goes at G3; `rust.yml` guards the Rust tree.
 - Docs follow the cards: CLAUDE.md, [02](../02-architecture.md), [08](../08-test-plan.md) and [09](../09-roadmap.md) in R0; [03](../03-data-model.md) in R1; [04](../04-adapter-spec.md) in R13; [10](../10-runbook.md) at the switch. Until a card rewrites a section, the Python description in it is the description of the reference.
 - The operator's `.env` keeps working: `heimdall-core` reads the same `HEIMDALL_` variables with the same defaults and opens values the Python vault sealed.
