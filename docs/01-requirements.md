@@ -140,7 +140,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | GEO-025 | S | W1 | **Chronolocation run.** For a confirmed location, the system shall estimate a time window from the sun window of shadows, historical weather, the earliest copy from fused reverse search and dated imagery, each bound citing its evidence, and store it as a `time_range` finding with the geolocation. | planned |
 | GEO-026 | S | W1 | **Event mode.** The operator shall be able to open a geolocation investigation on a text description or post with no picture; the agent extracts place and time hints, searches the web, geocodes, and uses the same solver, trail and shortlist, with every candidate citing its source pages. | planned |
 | GEO-027 | S | W1 | **Overhead similarity.** For an area and a year, the system shall find places that look like a picked patch from above, and places that changed between years, from public satellite embeddings read by range request (no account, no training), shown as a heat layer with top matches and the required attribution. | planned |
-| GEO-028 | S | MG | **Terrain and skyline.** For a viewpoint (point, heading, field of view) the system shall render the skyline from elevation tiles as an image and a profile, and optionally score a traced skyline against candidate viewpoints, to test `viewpoint` constraints. | planned |
+| GEO-028 | S | MG | **Terrain and skyline.** For a viewpoint (point, heading, field of view) the system shall render the skyline from elevation tiles as an image and a profile, and optionally score a traced skyline against candidate viewpoints, to test `viewpoint` constraints. | done (MG.12b, 2026-12-18: `geo_terrain`) |
 
 ## AI — LLM assistance
 

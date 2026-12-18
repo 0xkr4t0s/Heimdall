@@ -37,7 +37,9 @@ def map_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, settings: Sett
     monkeypatch.setenv("HEIMDALL_EGRESS__ROUTES", '{"direct": {}}')
     monkeypatch.setenv(
         "HEIMDALL_MAP__IMAGERY",
-        '{"sat": {"url": "https://tiles.example.org/{z}/{y}/{x}.jpg", "route": "direct", "max_zoom": 18,'
+        '{"terrain": {"url": "https://dem.example.org/{z}/{x}/{y}.png", "route": "direct", "max_zoom": 15,'
+        ' "encoding": "terrarium"},'
+        ' "sat": {"url": "https://tiles.example.org/{z}/{y}/{x}.jpg", "route": "direct", "max_zoom": 18,'
         ' "title": "Satellite", "attribution": "Example imagery", "rate": 100, "burst": 100}}',
     )
     get_settings.cache_clear()
@@ -219,6 +221,29 @@ async def test_tile_service_fetches_caches_and_marks_absent(map_settings: Settin
         await svc.get("sat", 3, 4, 2)
     assert await redis.exists("ratelimit:tiles:sat")  # every fetch took a token of the source's bucket
     await svc.aclose()
+
+
+async def test_elevation_source_is_no_map_layer_and_never_the_default(
+    client: tuple[httpx.AsyncClient, FakeTiles], map_settings: Settings, redis: Any
+) -> None:
+    """An imagery source with an elevation encoding (13 §6.1) serves geo_terrain through the same
+    tile service; the map isn't offered it and `ctx.map_tile(None, ...)` doesn't pick it."""
+    c, _ = client
+    assert [i["name"] for i in (await c.get("/api/map/config")).json()["imagery"]] == ["sat"]
+    http, seen = imagery_server({"https://dem.example.org/9/266/180.png": httpx.Response(200, content=PNG)})
+    svc = TileService(map_settings, redis, clients={"direct": http})
+    try:
+        assert svc.default_source() == "sat"  # though `terrain` is configured first
+        assert svc.source("terrain").encoding == "terrarium" and svc.source("sat").encoding == "image"
+        tile = await svc.get("terrain", 9, 266, 180)
+        assert (
+            tile is not None
+            and tile.mime == "image/png"
+            and seen == ["https://dem.example.org/9/266/180.png"]
+        )
+        assert await redis.exists("ratelimit:tiles:terrain")
+    finally:
+        await svc.aclose()
 
 
 async def test_api_asks_the_worker_through_arq(map_settings: Settings, redis: Any) -> None:

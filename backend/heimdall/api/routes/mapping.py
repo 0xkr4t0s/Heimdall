@@ -82,6 +82,8 @@ async def get_map_config(state: State) -> MapConfig:
         )
     imagery = []
     for name, source in state.settings.map.imagery.items():
+        if source.encoding != "image":
+            continue  # elevation tiles (13 §6.3) are data for geo_terrain, not a map layer
         try:
             check_source(name, source)
         except AdapterError as exc:
