@@ -168,6 +168,9 @@ BOOLS = [
     1.5,
     0.5,
     2.0,
+    2**63,  # beyond i64 as an integer: "a valid boolean"
+    -(2.0**63),  # -2^63 as a float is not read as an integer either
+    9.2e18,
     -1.0,
     1e300,
     1e-300,
