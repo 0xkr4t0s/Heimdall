@@ -201,6 +201,15 @@ class RevImgHit(BaseModel):
     extra: dict = {}               # engine-specific (e.g. Lens "entity" labels, Yandex "sites" text)
 ```
 
+### 5.4a Street view (`geo_streetview`, GEO-022)
+
+A browser adapter that isn't a search engine: it looks at a web street-view viewer at a position and direction ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)). What differs from the flow in §5.3:
+- Nothing is uploaded or typed. The adapter builds the viewer address from numbers (`parse.view_url`) and opens it; `selectors.yaml` holds one section per viewer under `sources.<name>` (address templates, the picture selector, what shows that the panorama is loaded, where the capture date is shown, consent and challenge selectors), and `parse.py` has one address reader per viewer (`STATE_READERS`). Adding a viewer is a new section, a reader and fixtures.
+- "Ready" is read from the address bar (the viewer rewrites it to name the panorama) plus the picture and `loaded` selectors. An address that stays without a panorama (Google: street view without an id), or a page that says there is no imagery, means "no panorama here": a result, not an error.
+- Each view is one screenshot of the viewport (JPEG, taken once two screenshots in a row are the same). The interface is hidden without naming it: the picture is the largest match of the picture selector, and every element that isn't it, around it or inside it is hidden, so a renamed button can't end up in the evidence. No HTML is stored: the picture is on a canvas.
+- Consent screens are dismissed and challenges or sign-in walls go to the operator, with the same rules as `wait_for_ready`.
+- One rate-limit token per page the viewer loads.
+
 ### 5.5 Fusion (MV-004/005)
 
 `heimdall.fusion.fuse` is pure: the search job's hits and the case's thumbnail copies in, ranked groups out. `GET /api/fusion/{job_id}` runs it on each call, so it reflects the results so far.

@@ -113,6 +113,7 @@ heimdall/
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
 │   │   │   ├── base.py        # Adapter contract
 │   │   │   ├── registry.py
+│   │   │   ├── geo_streetview/   # street view in web viewers on the warm profiles (GEO-022, 13 §6.2)
 │   │   │   ├── revimg_google_lens/
 │   │   │   ├── revimg_yandex/
 │   │   │   ├── ti_crtsh/

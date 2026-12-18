@@ -19,8 +19,8 @@ CONSTRAINT_KINDS: frozenset[str] = frozenset(types.CONSTRAINT_KINDS)
 TOOLS: frozenset[str] = frozenset(
     {
         "media_crop", "media_ocr", "media_metadata", "media_keyframes", "media_transcribe", "geo_overpass",
-        "geo_nominatim", "geo_suncalc", "geo_prior", "geo_streetlevel", "geo_tiles", "geo_terrain",
-        "geo_satellite_history", "geo_match", "web_search", "revimg_*",
+        "geo_nominatim", "geo_suncalc", "geo_prior", "geo_streetlevel", "geo_streetview", "geo_tiles",
+        "geo_terrain", "geo_satellite_history", "geo_match", "web_search", "revimg_*",
     }
 )  # fmt: skip
 
