@@ -1171,6 +1171,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "heimdall-adapter-demo-echo"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1212,9 +1226,41 @@ name = "heimdall-adapters"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "heimdall-adapter-demo-echo",
  "heimdall-adapter-sdk",
  "pretty_assertions",
  "serde_json",
+]
+
+[[package]]
+name = "heimdall-ai"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "heimdall-contract",
+ "heimdall-core",
+ "heimdall-egress",
+ "heimdall-http",
+ "heimdall-imaging",
+ "heimdall-store",
+ "pretty_assertions",
+ "rand 0.10.5",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "unicode-normalization",
+ "unicode-properties",
+ "url",
 ]
 
 [[package]]
@@ -1365,6 +1411,35 @@ dependencies = [
  "unicode-normalization",
  "unicode-properties",
  "unicode-script",
+]
+
+[[package]]
+name = "heimdall-fusion"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.23.1",
+ "heimdall-contract",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-store",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "url",
 ]
 
 [[package]]

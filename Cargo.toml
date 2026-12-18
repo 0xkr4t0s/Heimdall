@@ -42,6 +42,8 @@ heimdall-worker = { path = "crates/heimdall-worker" }
 heimdall-api = { path = "crates/heimdall-api" }
 heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
+# Adapter crates (only heimdall-adapters depends on them)
+heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 
 # Async runtime
 tokio = { version = "1.54", features = ["full"] }
@@ -161,9 +163,6 @@ zeroize = "1.9"
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env"] }
-
-# LLM. Pre-1.0: pinned exactly; a bump is its own change and reruns the AI eval.
-anthropic = "=0.2.0"
 
 # Tests
 tempfile = "3.27"

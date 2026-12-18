@@ -1,0 +1,7495 @@
+[
+ {
+  "message": "harbour fire",
+  "steps": -5,
+  "prefix": "echo",
+  "texts": []
+ },
+ {
+  "message": "",
+  "steps": -5,
+  "prefix": "",
+  "texts": []
+ },
+ {
+  "message": "🔥",
+  "steps": -5,
+  "prefix": "préfixe",
+  "texts": []
+ },
+ {
+  "message": "harbour fire",
+  "steps": -1,
+  "prefix": "echo",
+  "texts": []
+ },
+ {
+  "message": "",
+  "steps": -1,
+  "prefix": "",
+  "texts": []
+ },
+ {
+  "message": "🔥",
+  "steps": -1,
+  "prefix": "préfixe",
+  "texts": []
+ },
+ {
+  "message": "harbour fire",
+  "steps": 0,
+  "prefix": "echo",
+  "texts": []
+ },
+ {
+  "message": "",
+  "steps": 0,
+  "prefix": "",
+  "texts": []
+ },
+ {
+  "message": "🔥",
+  "steps": 0,
+  "prefix": "préfixe",
+  "texts": []
+ },
+ {
+  "message": "harbour fire",
+  "steps": 1,
+  "prefix": "echo",
+  "texts": [
+   {
+    "step": 1,
+    "total": 1,
+    "text": "echo 1/1: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 1,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 1,
+    "text": " 1/1: "
+   }
+  ]
+ },
+ {
+  "message": "🔥",
+  "steps": 1,
+  "prefix": "préfixe",
+  "texts": [
+   {
+    "step": 1,
+    "total": 1,
+    "text": "préfixe 1/1: 🔥"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 2,
+  "prefix": "echo",
+  "texts": [
+   {
+    "step": 1,
+    "total": 2,
+    "text": "echo 1/2: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 2,
+    "text": "echo 2/2: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 2,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 2,
+    "text": " 1/2: "
+   },
+   {
+    "step": 2,
+    "total": 2,
+    "text": " 2/2: "
+   }
+  ]
+ },
+ {
+  "message": "🔥",
+  "steps": 2,
+  "prefix": "préfixe",
+  "texts": [
+   {
+    "step": 1,
+    "total": 2,
+    "text": "préfixe 1/2: 🔥"
+   },
+   {
+    "step": 2,
+    "total": 2,
+    "text": "préfixe 2/2: 🔥"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 3,
+  "prefix": "echo",
+  "texts": [
+   {
+    "step": 1,
+    "total": 3,
+    "text": "echo 1/3: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 3,
+    "text": "echo 2/3: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 3,
+    "text": "echo 3/3: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 3,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 3,
+    "text": " 1/3: "
+   },
+   {
+    "step": 2,
+    "total": 3,
+    "text": " 2/3: "
+   },
+   {
+    "step": 3,
+    "total": 3,
+    "text": " 3/3: "
+   }
+  ]
+ },
+ {
+  "message": "🔥",
+  "steps": 3,
+  "prefix": "préfixe",
+  "texts": [
+   {
+    "step": 1,
+    "total": 3,
+    "text": "préfixe 1/3: 🔥"
+   },
+   {
+    "step": 2,
+    "total": 3,
+    "text": "préfixe 2/3: 🔥"
+   },
+   {
+    "step": 3,
+    "total": 3,
+    "text": "préfixe 3/3: 🔥"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 50,
+  "prefix": "echo",
+  "texts": [
+   {
+    "step": 1,
+    "total": 50,
+    "text": "echo 1/50: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 50,
+    "text": "echo 2/50: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 50,
+    "text": "echo 3/50: harbour fire"
+   },
+   {
+    "step": 4,
+    "total": 50,
+    "text": "echo 4/50: harbour fire"
+   },
+   {
+    "step": 5,
+    "total": 50,
+    "text": "echo 5/50: harbour fire"
+   },
+   {
+    "step": 6,
+    "total": 50,
+    "text": "echo 6/50: harbour fire"
+   },
+   {
+    "step": 7,
+    "total": 50,
+    "text": "echo 7/50: harbour fire"
+   },
+   {
+    "step": 8,
+    "total": 50,
+    "text": "echo 8/50: harbour fire"
+   },
+   {
+    "step": 9,
+    "total": 50,
+    "text": "echo 9/50: harbour fire"
+   },
+   {
+    "step": 10,
+    "total": 50,
+    "text": "echo 10/50: harbour fire"
+   },
+   {
+    "step": 11,
+    "total": 50,
+    "text": "echo 11/50: harbour fire"
+   },
+   {
+    "step": 12,
+    "total": 50,
+    "text": "echo 12/50: harbour fire"
+   },
+   {
+    "step": 13,
+    "total": 50,
+    "text": "echo 13/50: harbour fire"
+   },
+   {
+    "step": 14,
+    "total": 50,
+    "text": "echo 14/50: harbour fire"
+   },
+   {
+    "step": 15,
+    "total": 50,
+    "text": "echo 15/50: harbour fire"
+   },
+   {
+    "step": 16,
+    "total": 50,
+    "text": "echo 16/50: harbour fire"
+   },
+   {
+    "step": 17,
+    "total": 50,
+    "text": "echo 17/50: harbour fire"
+   },
+   {
+    "step": 18,
+    "total": 50,
+    "text": "echo 18/50: harbour fire"
+   },
+   {
+    "step": 19,
+    "total": 50,
+    "text": "echo 19/50: harbour fire"
+   },
+   {
+    "step": 20,
+    "total": 50,
+    "text": "echo 20/50: harbour fire"
+   },
+   {
+    "step": 21,
+    "total": 50,
+    "text": "echo 21/50: harbour fire"
+   },
+   {
+    "step": 22,
+    "total": 50,
+    "text": "echo 22/50: harbour fire"
+   },
+   {
+    "step": 23,
+    "total": 50,
+    "text": "echo 23/50: harbour fire"
+   },
+   {
+    "step": 24,
+    "total": 50,
+    "text": "echo 24/50: harbour fire"
+   },
+   {
+    "step": 25,
+    "total": 50,
+    "text": "echo 25/50: harbour fire"
+   },
+   {
+    "step": 26,
+    "total": 50,
+    "text": "echo 26/50: harbour fire"
+   },
+   {
+    "step": 27,
+    "total": 50,
+    "text": "echo 27/50: harbour fire"
+   },
+   {
+    "step": 28,
+    "total": 50,
+    "text": "echo 28/50: harbour fire"
+   },
+   {
+    "step": 29,
+    "total": 50,
+    "text": "echo 29/50: harbour fire"
+   },
+   {
+    "step": 30,
+    "total": 50,
+    "text": "echo 30/50: harbour fire"
+   },
+   {
+    "step": 31,
+    "total": 50,
+    "text": "echo 31/50: harbour fire"
+   },
+   {
+    "step": 32,
+    "total": 50,
+    "text": "echo 32/50: harbour fire"
+   },
+   {
+    "step": 33,
+    "total": 50,
+    "text": "echo 33/50: harbour fire"
+   },
+   {
+    "step": 34,
+    "total": 50,
+    "text": "echo 34/50: harbour fire"
+   },
+   {
+    "step": 35,
+    "total": 50,
+    "text": "echo 35/50: harbour fire"
+   },
+   {
+    "step": 36,
+    "total": 50,
+    "text": "echo 36/50: harbour fire"
+   },
+   {
+    "step": 37,
+    "total": 50,
+    "text": "echo 37/50: harbour fire"
+   },
+   {
+    "step": 38,
+    "total": 50,
+    "text": "echo 38/50: harbour fire"
+   },
+   {
+    "step": 39,
+    "total": 50,
+    "text": "echo 39/50: harbour fire"
+   },
+   {
+    "step": 40,
+    "total": 50,
+    "text": "echo 40/50: harbour fire"
+   },
+   {
+    "step": 41,
+    "total": 50,
+    "text": "echo 41/50: harbour fire"
+   },
+   {
+    "step": 42,
+    "total": 50,
+    "text": "echo 42/50: harbour fire"
+   },
+   {
+    "step": 43,
+    "total": 50,
+    "text": "echo 43/50: harbour fire"
+   },
+   {
+    "step": 44,
+    "total": 50,
+    "text": "echo 44/50: harbour fire"
+   },
+   {
+    "step": 45,
+    "total": 50,
+    "text": "echo 45/50: harbour fire"
+   },
+   {
+    "step": 46,
+    "total": 50,
+    "text": "echo 46/50: harbour fire"
+   },
+   {
+    "step": 47,
+    "total": 50,
+    "text": "echo 47/50: harbour fire"
+   },
+   {
+    "step": 48,
+    "total": 50,
+    "text": "echo 48/50: harbour fire"
+   },
+   {
+    "step": 49,
+    "total": 50,
+    "text": "echo 49/50: harbour fire"
+   },
+   {
+    "step": 50,
+    "total": 50,
+    "text": "echo 50/50: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 50,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 50,
+    "text": " 1/50: "
+   },
+   {
+    "step": 2,
+    "total": 50,
+    "text": " 2/50: "
+   },
+   {
+    "step": 3,
+    "total": 50,
+    "text": " 3/50: "
+   },
+   {
+    "step": 4,
+    "total": 50,
+    "text": " 4/50: "
+   },
+   {
+    "step": 5,
+    "total": 50,
+    "text": " 5/50: "
+   },
+   {
+    "step": 6,
+    "total": 50,
+    "text": " 6/50: "
+   },
+   {
+    "step": 7,
+    "total": 50,
+    "text": " 7/50: "
+   },
+   {
+    "step": 8,
+    "total": 50,
+    "text": " 8/50: "
+   },
+   {
+    "step": 9,
+    "total": 50,
+    "text": " 9/50: "
+   },
+   {
+    "step": 10,
+    "total": 50,
+    "text": " 10/50: "
+   },
+   {
+    "step": 11,
+    "total": 50,
+    "text": " 11/50: "
+   },
+   {
+    "step": 12,
+    "total": 50,
+    "text": " 12/50: "
+   },
+   {
+    "step": 13,
+    "total": 50,
+    "text": " 13/50: "
+   },
+   {
+    "step": 14,
+    "total": 50,
+    "text": " 14/50: "
+   },
+   {
+    "step": 15,
+    "total": 50,
+    "text": " 15/50: "
+   },
+   {
+    "step": 16,
+    "total": 50,
+    "text": " 16/50: "
+   },
+   {
+    "step": 17,
+    "total": 50,
+    "text": " 17/50: "
+   },
+   {
+    "step": 18,
+    "total": 50,
+    "text": " 18/50: "
+   },
+   {
+    "step": 19,
+    "total": 50,
+    "text": " 19/50: "
+   },
+   {
+    "step": 20,
+    "total": 50,
+    "text": " 20/50: "
+   },
+   {
+    "step": 21,
+    "total": 50,
+    "text": " 21/50: "
+   },
+   {
+    "step": 22,
+    "total": 50,
+    "text": " 22/50: "
+   },
+   {
+    "step": 23,
+    "total": 50,
+    "text": " 23/50: "
+   },
+   {
+    "step": 24,
+    "total": 50,
+    "text": " 24/50: "
+   },
+   {
+    "step": 25,
+    "total": 50,
+    "text": " 25/50: "
+   },
+   {
+    "step": 26,
+    "total": 50,
+    "text": " 26/50: "
+   },
+   {
+    "step": 27,
+    "total": 50,
+    "text": " 27/50: "
+   },
+   {
+    "step": 28,
+    "total": 50,
+    "text": " 28/50: "
+   },
+   {
+    "step": 29,
+    "total": 50,
+    "text": " 29/50: "
+   },
+   {
+    "step": 30,
+    "total": 50,
+    "text": " 30/50: "
+   },
+   {
+    "step": 31,
+    "total": 50,
+    "text": " 31/50: "
+   },
+   {
+    "step": 32,
+    "total": 50,
+    "text": " 32/50: "
+   },
+   {
+    "step": 33,
+    "total": 50,
+    "text": " 33/50: "
+   },
+   {
+    "step": 34,
+    "total": 50,
+    "text": " 34/50: "
+   },
+   {
+    "step": 35,
+    "total": 50,
+    "text": " 35/50: "
+   },
+   {
+    "step": 36,
+    "total": 50,
+    "text": " 36/50: "
+   },
+   {
+    "step": 37,
+    "total": 50,
+    "text": " 37/50: "
+   },
+   {
+    "step": 38,
+    "total": 50,
+    "text": " 38/50: "
+   },
+   {
+    "step": 39,
+    "total": 50,
+    "text": " 39/50: "
+   },
+   {
+    "step": 40,
+    "total": 50,
+    "text": " 40/50: "
+   },
+   {
+    "step": 41,
+    "total": 50,
+    "text": " 41/50: "
+   },
+   {
+    "step": 42,
+    "total": 50,
+    "text": " 42/50: "
+   },
+   {
+    "step": 43,
+    "total": 50,
+    "text": " 43/50: "
+   },
+   {
+    "step": 44,
+    "total": 50,
+    "text": " 44/50: "
+   },
+   {
+    "step": 45,
+    "total": 50,
+    "text": " 45/50: "
+   },
+   {
+    "step": 46,
+    "total": 50,
+    "text": " 46/50: "
+   },
+   {
+    "step": 47,
+    "total": 50,
+    "text": " 47/50: "
+   },
+   {
+    "step": 48,
+    "total": 50,
+    "text": " 48/50: "
+   },
+   {
+    "step": 49,
+    "total": 50,
+    "text": " 49/50: "
+   },
+   {
+    "step": 50,
+    "total": 50,
+    "text": " 50/50: "
+   }
+  ]
+ },
+ {
+  "message": "🔥",
+  "steps": 50,
+  "prefix": "préfixe",
+  "texts": [
+   {
+    "step": 1,
+    "total": 50,
+    "text": "préfixe 1/50: 🔥"
+   },
+   {
+    "step": 2,
+    "total": 50,
+    "text": "préfixe 2/50: 🔥"
+   },
+   {
+    "step": 3,
+    "total": 50,
+    "text": "préfixe 3/50: 🔥"
+   },
+   {
+    "step": 4,
+    "total": 50,
+    "text": "préfixe 4/50: 🔥"
+   },
+   {
+    "step": 5,
+    "total": 50,
+    "text": "préfixe 5/50: 🔥"
+   },
+   {
+    "step": 6,
+    "total": 50,
+    "text": "préfixe 6/50: 🔥"
+   },
+   {
+    "step": 7,
+    "total": 50,
+    "text": "préfixe 7/50: 🔥"
+   },
+   {
+    "step": 8,
+    "total": 50,
+    "text": "préfixe 8/50: 🔥"
+   },
+   {
+    "step": 9,
+    "total": 50,
+    "text": "préfixe 9/50: 🔥"
+   },
+   {
+    "step": 10,
+    "total": 50,
+    "text": "préfixe 10/50: 🔥"
+   },
+   {
+    "step": 11,
+    "total": 50,
+    "text": "préfixe 11/50: 🔥"
+   },
+   {
+    "step": 12,
+    "total": 50,
+    "text": "préfixe 12/50: 🔥"
+   },
+   {
+    "step": 13,
+    "total": 50,
+    "text": "préfixe 13/50: 🔥"
+   },
+   {
+    "step": 14,
+    "total": 50,
+    "text": "préfixe 14/50: 🔥"
+   },
+   {
+    "step": 15,
+    "total": 50,
+    "text": "préfixe 15/50: 🔥"
+   },
+   {
+    "step": 16,
+    "total": 50,
+    "text": "préfixe 16/50: 🔥"
+   },
+   {
+    "step": 17,
+    "total": 50,
+    "text": "préfixe 17/50: 🔥"
+   },
+   {
+    "step": 18,
+    "total": 50,
+    "text": "préfixe 18/50: 🔥"
+   },
+   {
+    "step": 19,
+    "total": 50,
+    "text": "préfixe 19/50: 🔥"
+   },
+   {
+    "step": 20,
+    "total": 50,
+    "text": "préfixe 20/50: 🔥"
+   },
+   {
+    "step": 21,
+    "total": 50,
+    "text": "préfixe 21/50: 🔥"
+   },
+   {
+    "step": 22,
+    "total": 50,
+    "text": "préfixe 22/50: 🔥"
+   },
+   {
+    "step": 23,
+    "total": 50,
+    "text": "préfixe 23/50: 🔥"
+   },
+   {
+    "step": 24,
+    "total": 50,
+    "text": "préfixe 24/50: 🔥"
+   },
+   {
+    "step": 25,
+    "total": 50,
+    "text": "préfixe 25/50: 🔥"
+   },
+   {
+    "step": 26,
+    "total": 50,
+    "text": "préfixe 26/50: 🔥"
+   },
+   {
+    "step": 27,
+    "total": 50,
+    "text": "préfixe 27/50: 🔥"
+   },
+   {
+    "step": 28,
+    "total": 50,
+    "text": "préfixe 28/50: 🔥"
+   },
+   {
+    "step": 29,
+    "total": 50,
+    "text": "préfixe 29/50: 🔥"
+   },
+   {
+    "step": 30,
+    "total": 50,
+    "text": "préfixe 30/50: 🔥"
+   },
+   {
+    "step": 31,
+    "total": 50,
+    "text": "préfixe 31/50: 🔥"
+   },
+   {
+    "step": 32,
+    "total": 50,
+    "text": "préfixe 32/50: 🔥"
+   },
+   {
+    "step": 33,
+    "total": 50,
+    "text": "préfixe 33/50: 🔥"
+   },
+   {
+    "step": 34,
+    "total": 50,
+    "text": "préfixe 34/50: 🔥"
+   },
+   {
+    "step": 35,
+    "total": 50,
+    "text": "préfixe 35/50: 🔥"
+   },
+   {
+    "step": 36,
+    "total": 50,
+    "text": "préfixe 36/50: 🔥"
+   },
+   {
+    "step": 37,
+    "total": 50,
+    "text": "préfixe 37/50: 🔥"
+   },
+   {
+    "step": 38,
+    "total": 50,
+    "text": "préfixe 38/50: 🔥"
+   },
+   {
+    "step": 39,
+    "total": 50,
+    "text": "préfixe 39/50: 🔥"
+   },
+   {
+    "step": 40,
+    "total": 50,
+    "text": "préfixe 40/50: 🔥"
+   },
+   {
+    "step": 41,
+    "total": 50,
+    "text": "préfixe 41/50: 🔥"
+   },
+   {
+    "step": 42,
+    "total": 50,
+    "text": "préfixe 42/50: 🔥"
+   },
+   {
+    "step": 43,
+    "total": 50,
+    "text": "préfixe 43/50: 🔥"
+   },
+   {
+    "step": 44,
+    "total": 50,
+    "text": "préfixe 44/50: 🔥"
+   },
+   {
+    "step": 45,
+    "total": 50,
+    "text": "préfixe 45/50: 🔥"
+   },
+   {
+    "step": 46,
+    "total": 50,
+    "text": "préfixe 46/50: 🔥"
+   },
+   {
+    "step": 47,
+    "total": 50,
+    "text": "préfixe 47/50: 🔥"
+   },
+   {
+    "step": 48,
+    "total": 50,
+    "text": "préfixe 48/50: 🔥"
+   },
+   {
+    "step": 49,
+    "total": 50,
+    "text": "préfixe 49/50: 🔥"
+   },
+   {
+    "step": 50,
+    "total": 50,
+    "text": "préfixe 50/50: 🔥"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 120,
+  "prefix": "echo",
+  "texts": [
+   {
+    "step": 1,
+    "total": 120,
+    "text": "echo 1/120: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 120,
+    "text": "echo 2/120: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 120,
+    "text": "echo 3/120: harbour fire"
+   },
+   {
+    "step": 4,
+    "total": 120,
+    "text": "echo 4/120: harbour fire"
+   },
+   {
+    "step": 5,
+    "total": 120,
+    "text": "echo 5/120: harbour fire"
+   },
+   {
+    "step": 6,
+    "total": 120,
+    "text": "echo 6/120: harbour fire"
+   },
+   {
+    "step": 7,
+    "total": 120,
+    "text": "echo 7/120: harbour fire"
+   },
+   {
+    "step": 8,
+    "total": 120,
+    "text": "echo 8/120: harbour fire"
+   },
+   {
+    "step": 9,
+    "total": 120,
+    "text": "echo 9/120: harbour fire"
+   },
+   {
+    "step": 10,
+    "total": 120,
+    "text": "echo 10/120: harbour fire"
+   },
+   {
+    "step": 11,
+    "total": 120,
+    "text": "echo 11/120: harbour fire"
+   },
+   {
+    "step": 12,
+    "total": 120,
+    "text": "echo 12/120: harbour fire"
+   },
+   {
+    "step": 13,
+    "total": 120,
+    "text": "echo 13/120: harbour fire"
+   },
+   {
+    "step": 14,
+    "total": 120,
+    "text": "echo 14/120: harbour fire"
+   },
+   {
+    "step": 15,
+    "total": 120,
+    "text": "echo 15/120: harbour fire"
+   },
+   {
+    "step": 16,
+    "total": 120,
+    "text": "echo 16/120: harbour fire"
+   },
+   {
+    "step": 17,
+    "total": 120,
+    "text": "echo 17/120: harbour fire"
+   },
+   {
+    "step": 18,
+    "total": 120,
+    "text": "echo 18/120: harbour fire"
+   },
+   {
+    "step": 19,
+    "total": 120,
+    "text": "echo 19/120: harbour fire"
+   },
+   {
+    "step": 20,
+    "total": 120,
+    "text": "echo 20/120: harbour fire"
+   },
+   {
+    "step": 21,
+    "total": 120,
+    "text": "echo 21/120: harbour fire"
+   },
+   {
+    "step": 22,
+    "total": 120,
+    "text": "echo 22/120: harbour fire"
+   },
+   {
+    "step": 23,
+    "total": 120,
+    "text": "echo 23/120: harbour fire"
+   },
+   {
+    "step": 24,
+    "total": 120,
+    "text": "echo 24/120: harbour fire"
+   },
+   {
+    "step": 25,
+    "total": 120,
+    "text": "echo 25/120: harbour fire"
+   },
+   {
+    "step": 26,
+    "total": 120,
+    "text": "echo 26/120: harbour fire"
+   },
+   {
+    "step": 27,
+    "total": 120,
+    "text": "echo 27/120: harbour fire"
+   },
+   {
+    "step": 28,
+    "total": 120,
+    "text": "echo 28/120: harbour fire"
+   },
+   {
+    "step": 29,
+    "total": 120,
+    "text": "echo 29/120: harbour fire"
+   },
+   {
+    "step": 30,
+    "total": 120,
+    "text": "echo 30/120: harbour fire"
+   },
+   {
+    "step": 31,
+    "total": 120,
+    "text": "echo 31/120: harbour fire"
+   },
+   {
+    "step": 32,
+    "total": 120,
+    "text": "echo 32/120: harbour fire"
+   },
+   {
+    "step": 33,
+    "total": 120,
+    "text": "echo 33/120: harbour fire"
+   },
+   {
+    "step": 34,
+    "total": 120,
+    "text": "echo 34/120: harbour fire"
+   },
+   {
+    "step": 35,
+    "total": 120,
+    "text": "echo 35/120: harbour fire"
+   },
+   {
+    "step": 36,
+    "total": 120,
+    "text": "echo 36/120: harbour fire"
+   },
+   {
+    "step": 37,
+    "total": 120,
+    "text": "echo 37/120: harbour fire"
+   },
+   {
+    "step": 38,
+    "total": 120,
+    "text": "echo 38/120: harbour fire"
+   },
+   {
+    "step": 39,
+    "total": 120,
+    "text": "echo 39/120: harbour fire"
+   },
+   {
+    "step": 40,
+    "total": 120,
+    "text": "echo 40/120: harbour fire"
+   },
+   {
+    "step": 41,
+    "total": 120,
+    "text": "echo 41/120: harbour fire"
+   },
+   {
+    "step": 42,
+    "total": 120,
+    "text": "echo 42/120: harbour fire"
+   },
+   {
+    "step": 43,
+    "total": 120,
+    "text": "echo 43/120: harbour fire"
+   },
+   {
+    "step": 44,
+    "total": 120,
+    "text": "echo 44/120: harbour fire"
+   },
+   {
+    "step": 45,
+    "total": 120,
+    "text": "echo 45/120: harbour fire"
+   },
+   {
+    "step": 46,
+    "total": 120,
+    "text": "echo 46/120: harbour fire"
+   },
+   {
+    "step": 47,
+    "total": 120,
+    "text": "echo 47/120: harbour fire"
+   },
+   {
+    "step": 48,
+    "total": 120,
+    "text": "echo 48/120: harbour fire"
+   },
+   {
+    "step": 49,
+    "total": 120,
+    "text": "echo 49/120: harbour fire"
+   },
+   {
+    "step": 50,
+    "total": 120,
+    "text": "echo 50/120: harbour fire"
+   },
+   {
+    "step": 51,
+    "total": 120,
+    "text": "echo 51/120: harbour fire"
+   },
+   {
+    "step": 52,
+    "total": 120,
+    "text": "echo 52/120: harbour fire"
+   },
+   {
+    "step": 53,
+    "total": 120,
+    "text": "echo 53/120: harbour fire"
+   },
+   {
+    "step": 54,
+    "total": 120,
+    "text": "echo 54/120: harbour fire"
+   },
+   {
+    "step": 55,
+    "total": 120,
+    "text": "echo 55/120: harbour fire"
+   },
+   {
+    "step": 56,
+    "total": 120,
+    "text": "echo 56/120: harbour fire"
+   },
+   {
+    "step": 57,
+    "total": 120,
+    "text": "echo 57/120: harbour fire"
+   },
+   {
+    "step": 58,
+    "total": 120,
+    "text": "echo 58/120: harbour fire"
+   },
+   {
+    "step": 59,
+    "total": 120,
+    "text": "echo 59/120: harbour fire"
+   },
+   {
+    "step": 60,
+    "total": 120,
+    "text": "echo 60/120: harbour fire"
+   },
+   {
+    "step": 61,
+    "total": 120,
+    "text": "echo 61/120: harbour fire"
+   },
+   {
+    "step": 62,
+    "total": 120,
+    "text": "echo 62/120: harbour fire"
+   },
+   {
+    "step": 63,
+    "total": 120,
+    "text": "echo 63/120: harbour fire"
+   },
+   {
+    "step": 64,
+    "total": 120,
+    "text": "echo 64/120: harbour fire"
+   },
+   {
+    "step": 65,
+    "total": 120,
+    "text": "echo 65/120: harbour fire"
+   },
+   {
+    "step": 66,
+    "total": 120,
+    "text": "echo 66/120: harbour fire"
+   },
+   {
+    "step": 67,
+    "total": 120,
+    "text": "echo 67/120: harbour fire"
+   },
+   {
+    "step": 68,
+    "total": 120,
+    "text": "echo 68/120: harbour fire"
+   },
+   {
+    "step": 69,
+    "total": 120,
+    "text": "echo 69/120: harbour fire"
+   },
+   {
+    "step": 70,
+    "total": 120,
+    "text": "echo 70/120: harbour fire"
+   },
+   {
+    "step": 71,
+    "total": 120,
+    "text": "echo 71/120: harbour fire"
+   },
+   {
+    "step": 72,
+    "total": 120,
+    "text": "echo 72/120: harbour fire"
+   },
+   {
+    "step": 73,
+    "total": 120,
+    "text": "echo 73/120: harbour fire"
+   },
+   {
+    "step": 74,
+    "total": 120,
+    "text": "echo 74/120: harbour fire"
+   },
+   {
+    "step": 75,
+    "total": 120,
+    "text": "echo 75/120: harbour fire"
+   },
+   {
+    "step": 76,
+    "total": 120,
+    "text": "echo 76/120: harbour fire"
+   },
+   {
+    "step": 77,
+    "total": 120,
+    "text": "echo 77/120: harbour fire"
+   },
+   {
+    "step": 78,
+    "total": 120,
+    "text": "echo 78/120: harbour fire"
+   },
+   {
+    "step": 79,
+    "total": 120,
+    "text": "echo 79/120: harbour fire"
+   },
+   {
+    "step": 80,
+    "total": 120,
+    "text": "echo 80/120: harbour fire"
+   },
+   {
+    "step": 81,
+    "total": 120,
+    "text": "echo 81/120: harbour fire"
+   },
+   {
+    "step": 82,
+    "total": 120,
+    "text": "echo 82/120: harbour fire"
+   },
+   {
+    "step": 83,
+    "total": 120,
+    "text": "echo 83/120: harbour fire"
+   },
+   {
+    "step": 84,
+    "total": 120,
+    "text": "echo 84/120: harbour fire"
+   },
+   {
+    "step": 85,
+    "total": 120,
+    "text": "echo 85/120: harbour fire"
+   },
+   {
+    "step": 86,
+    "total": 120,
+    "text": "echo 86/120: harbour fire"
+   },
+   {
+    "step": 87,
+    "total": 120,
+    "text": "echo 87/120: harbour fire"
+   },
+   {
+    "step": 88,
+    "total": 120,
+    "text": "echo 88/120: harbour fire"
+   },
+   {
+    "step": 89,
+    "total": 120,
+    "text": "echo 89/120: harbour fire"
+   },
+   {
+    "step": 90,
+    "total": 120,
+    "text": "echo 90/120: harbour fire"
+   },
+   {
+    "step": 91,
+    "total": 120,
+    "text": "echo 91/120: harbour fire"
+   },
+   {
+    "step": 92,
+    "total": 120,
+    "text": "echo 92/120: harbour fire"
+   },
+   {
+    "step": 93,
+    "total": 120,
+    "text": "echo 93/120: harbour fire"
+   },
+   {
+    "step": 94,
+    "total": 120,
+    "text": "echo 94/120: harbour fire"
+   },
+   {
+    "step": 95,
+    "total": 120,
+    "text": "echo 95/120: harbour fire"
+   },
+   {
+    "step": 96,
+    "total": 120,
+    "text": "echo 96/120: harbour fire"
+   },
+   {
+    "step": 97,
+    "total": 120,
+    "text": "echo 97/120: harbour fire"
+   },
+   {
+    "step": 98,
+    "total": 120,
+    "text": "echo 98/120: harbour fire"
+   },
+   {
+    "step": 99,
+    "total": 120,
+    "text": "echo 99/120: harbour fire"
+   },
+   {
+    "step": 100,
+    "total": 120,
+    "text": "echo 100/120: harbour fire"
+   },
+   {
+    "step": 101,
+    "total": 120,
+    "text": "echo 101/120: harbour fire"
+   },
+   {
+    "step": 102,
+    "total": 120,
+    "text": "echo 102/120: harbour fire"
+   },
+   {
+    "step": 103,
+    "total": 120,
+    "text": "echo 103/120: harbour fire"
+   },
+   {
+    "step": 104,
+    "total": 120,
+    "text": "echo 104/120: harbour fire"
+   },
+   {
+    "step": 105,
+    "total": 120,
+    "text": "echo 105/120: harbour fire"
+   },
+   {
+    "step": 106,
+    "total": 120,
+    "text": "echo 106/120: harbour fire"
+   },
+   {
+    "step": 107,
+    "total": 120,
+    "text": "echo 107/120: harbour fire"
+   },
+   {
+    "step": 108,
+    "total": 120,
+    "text": "echo 108/120: harbour fire"
+   },
+   {
+    "step": 109,
+    "total": 120,
+    "text": "echo 109/120: harbour fire"
+   },
+   {
+    "step": 110,
+    "total": 120,
+    "text": "echo 110/120: harbour fire"
+   },
+   {
+    "step": 111,
+    "total": 120,
+    "text": "echo 111/120: harbour fire"
+   },
+   {
+    "step": 112,
+    "total": 120,
+    "text": "echo 112/120: harbour fire"
+   },
+   {
+    "step": 113,
+    "total": 120,
+    "text": "echo 113/120: harbour fire"
+   },
+   {
+    "step": 114,
+    "total": 120,
+    "text": "echo 114/120: harbour fire"
+   },
+   {
+    "step": 115,
+    "total": 120,
+    "text": "echo 115/120: harbour fire"
+   },
+   {
+    "step": 116,
+    "total": 120,
+    "text": "echo 116/120: harbour fire"
+   },
+   {
+    "step": 117,
+    "total": 120,
+    "text": "echo 117/120: harbour fire"
+   },
+   {
+    "step": 118,
+    "total": 120,
+    "text": "echo 118/120: harbour fire"
+   },
+   {
+    "step": 119,
+    "total": 120,
+    "text": "echo 119/120: harbour fire"
+   },
+   {
+    "step": 120,
+    "total": 120,
+    "text": "echo 120/120: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 120,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 120,
+    "text": " 1/120: "
+   },
+   {
+    "step": 2,
+    "total": 120,
+    "text": " 2/120: "
+   },
+   {
+    "step": 3,
+    "total": 120,
+    "text": " 3/120: "
+   },
+   {
+    "step": 4,
+    "total": 120,
+    "text": " 4/120: "
+   },
+   {
+    "step": 5,
+    "total": 120,
+    "text": " 5/120: "
+   },
+   {
+    "step": 6,
+    "total": 120,
+    "text": " 6/120: "
+   },
+   {
+    "step": 7,
+    "total": 120,
+    "text": " 7/120: "
+   },
+   {
+    "step": 8,
+    "total": 120,
+    "text": " 8/120: "
+   },
+   {
+    "step": 9,
+    "total": 120,
+    "text": " 9/120: "
+   },
+   {
+    "step": 10,
+    "total": 120,
+    "text": " 10/120: "
+   },
+   {
+    "step": 11,
+    "total": 120,
+    "text": " 11/120: "
+   },
+   {
+    "step": 12,
+    "total": 120,
+    "text": " 12/120: "
+   },
+   {
+    "step": 13,
+    "total": 120,
+    "text": " 13/120: "
+   },
+   {
+    "step": 14,
+    "total": 120,
+    "text": " 14/120: "
+   },
+   {
+    "step": 15,
+    "total": 120,
+    "text": " 15/120: "
+   },
+   {
+    "step": 16,
+    "total": 120,
+    "text": " 16/120: "
+   },
+   {
+    "step": 17,
+    "total": 120,
+    "text": " 17/120: "
+   },
+   {
+    "step": 18,
+    "total": 120,
+    "text": " 18/120: "
+   },
+   {
+    "step": 19,
+    "total": 120,
+    "text": " 19/120: "
+   },
+   {
+    "step": 20,
+    "total": 120,
+    "text": " 20/120: "
+   },
+   {
+    "step": 21,
+    "total": 120,
+    "text": " 21/120: "
+   },
+   {
+    "step": 22,
+    "total": 120,
+    "text": " 22/120: "
+   },
+   {
+    "step": 23,
+    "total": 120,
+    "text": " 23/120: "
+   },
+   {
+    "step": 24,
+    "total": 120,
+    "text": " 24/120: "
+   },
+   {
+    "step": 25,
+    "total": 120,
+    "text": " 25/120: "
+   },
+   {
+    "step": 26,
+    "total": 120,
+    "text": " 26/120: "
+   },
+   {
+    "step": 27,
+    "total": 120,
+    "text": " 27/120: "
+   },
+   {
+    "step": 28,
+    "total": 120,
+    "text": " 28/120: "
+   },
+   {
+    "step": 29,
+    "total": 120,
+    "text": " 29/120: "
+   },
+   {
+    "step": 30,
+    "total": 120,
+    "text": " 30/120: "
+   },
+   {
+    "step": 31,
+    "total": 120,
+    "text": " 31/120: "
+   },
+   {
+    "step": 32,
+    "total": 120,
+    "text": " 32/120: "
+   },
+   {
+    "step": 33,
+    "total": 120,
+    "text": " 33/120: "
+   },
+   {
+    "step": 34,
+    "total": 120,
+    "text": " 34/120: "
+   },
+   {
+    "step": 35,
+    "total": 120,
+    "text": " 35/120: "
+   },
+   {
+    "step": 36,
+    "total": 120,
+    "text": " 36/120: "
+   },
+   {
+    "step": 37,
+    "total": 120,
+    "text": " 37/120: "
+   },
+   {
+    "step": 38,
+    "total": 120,
+    "text": " 38/120: "
+   },
+   {
+    "step": 39,
+    "total": 120,
+    "text": " 39/120: "
+   },
+   {
+    "step": 40,
+    "total": 120,
+    "text": " 40/120: "
+   },
+   {
+    "step": 41,
+    "total": 120,
+    "text": " 41/120: "
+   },
+   {
+    "step": 42,
+    "total": 120,
+    "text": " 42/120: "
+   },
+   {
+    "step": 43,
+    "total": 120,
+    "text": " 43/120: "
+   },
+   {
+    "step": 44,
+    "total": 120,
+    "text": " 44/120: "
+   },
+   {
+    "step": 45,
+    "total": 120,
+    "text": " 45/120: "
+   },
+   {
+    "step": 46,
+    "total": 120,
+    "text": " 46/120: "
+   },
+   {
+    "step": 47,
+    "total": 120,
+    "text": " 47/120: "
+   },
+   {
+    "step": 48,
+    "total": 120,
+    "text": " 48/120: "
+   },
+   {
+    "step": 49,
+    "total": 120,
+    "text": " 49/120: "
+   },
+   {
+    "step": 50,
+    "total": 120,
+    "text": " 50/120: "
+   },
+   {
+    "step": 51,
+    "total": 120,
+    "text": " 51/120: "
+   },
+   {
+    "step": 52,
+    "total": 120,
+    "text": " 52/120: "
+   },
+   {
+    "step": 53,
+    "total": 120,
+    "text": " 53/120: "
+   },
+   {
+    "step": 54,
+    "total": 120,
+    "text": " 54/120: "
+   },
+   {
+    "step": 55,
+    "total": 120,
+    "text": " 55/120: "
+   },
+   {
+    "step": 56,
+    "total": 120,
+    "text": " 56/120: "
+   },
+   {
+    "step": 57,
+    "total": 120,
+    "text": " 57/120: "
+   },
+   {
+    "step": 58,
+    "total": 120,
+    "text": " 58/120: "
+   },
+   {
+    "step": 59,
+    "total": 120,
+    "text": " 59/120: "
+   },
+   {
+    "step": 60,
+    "total": 120,
+    "text": " 60/120: "
+   },
+   {
+    "step": 61,
+    "total": 120,
+    "text": " 61/120: "
+   },
+   {
+    "step": 62,
+    "total": 120,
+    "text": " 62/120: "
+   },
+   {
+    "step": 63,
+    "total": 120,
+    "text": " 63/120: "
+   },
+   {
+    "step": 64,
+    "total": 120,
+    "text": " 64/120: "
+   },
+   {
+    "step": 65,
+    "total": 120,
+    "text": " 65/120: "
+   },
+   {
+    "step": 66,
+    "total": 120,
+    "text": " 66/120: "
+   },
+   {
+    "step": 67,
+    "total": 120,
+    "text": " 67/120: "
+   },
+   {
+    "step": 68,
+    "total": 120,
+    "text": " 68/120: "
+   },
+   {
+    "step": 69,
+    "total": 120,
+    "text": " 69/120: "
+   },
+   {
+    "step": 70,
+    "total": 120,
+    "text": " 70/120: "
+   },
+   {
+    "step": 71,
+    "total": 120,
+    "text": " 71/120: "
+   },
+   {
+    "step": 72,
+    "total": 120,
+    "text": " 72/120: "
+   },
+   {
+    "step": 73,
+    "total": 120,
+    "text": " 73/120: "
+   },
+   {
+    "step": 74,
+    "total": 120,
+    "text": " 74/120: "
+   },
+   {
+    "step": 75,
+    "total": 120,
+    "text": " 75/120: "
+   },
+   {
+    "step": 76,
+    "total": 120,
+    "text": " 76/120: "
+   },
+   {
+    "step": 77,
+    "total": 120,
+    "text": " 77/120: "
+   },
+   {
+    "step": 78,
+    "total": 120,
+    "text": " 78/120: "
+   },
+   {
+    "step": 79,
+    "total": 120,
+    "text": " 79/120: "
+   },
+   {
+    "step": 80,
+    "total": 120,
+    "text": " 80/120: "
+   },
+   {
+    "step": 81,
+    "total": 120,
+    "text": " 81/120: "
+   },
+   {
+    "step": 82,
+    "total": 120,
+    "text": " 82/120: "
+   },
+   {
+    "step": 83,
+    "total": 120,
+    "text": " 83/120: "
+   },
+   {
+    "step": 84,
+    "total": 120,
+    "text": " 84/120: "
+   },
+   {
+    "step": 85,
+    "total": 120,
+    "text": " 85/120: "
+   },
+   {
+    "step": 86,
+    "total": 120,
+    "text": " 86/120: "
+   },
+   {
+    "step": 87,
+    "total": 120,
+    "text": " 87/120: "
+   },
+   {
+    "step": 88,
+    "total": 120,
+    "text": " 88/120: "
+   },
+   {
+    "step": 89,
+    "total": 120,
+    "text": " 89/120: "
+   },
+   {
+    "step": 90,
+    "total": 120,
+    "text": " 90/120: "
+   },
+   {
+    "step": 91,
+    "total": 120,
+    "text": " 91/120: "
+   },
+   {
+    "step": 92,
+    "total": 120,
+    "text": " 92/120: "
+   },
+   {
+    "step": 93,
+    "total": 120,
+    "text": " 93/120: "
+   },
+   {
+    "step": 94,
+    "total": 120,
+    "text": " 94/120: "
+   },
+   {
+    "step": 95,
+    "total": 120,
+    "text": " 95/120: "
+   },
+   {
+    "step": 96,
+    "total": 120,
+    "text": " 96/120: "
+   },
+   {
+    "step": 97,
+    "total": 120,
+    "text": " 97/120: "
+   },
+   {
+    "step": 98,
+    "total": 120,
+    "text": " 98/120: "
+   },
+   {
+    "step": 99,
+    "total": 120,
+    "text": " 99/120: "
+   },
+   {
+    "step": 100,
+    "total": 120,
+    "text": " 100/120: "
+   },
+   {
+    "step": 101,
+    "total": 120,
+    "text": " 101/120: "
+   },
+   {
+    "step": 102,
+    "total": 120,
+    "text": " 102/120: "
+   },
+   {
+    "step": 103,
+    "total": 120,
+    "text": " 103/120: "
+   },
+   {
+    "step": 104,
+    "total": 120,
+    "text": " 104/120: "
+   },
+   {
+    "step": 105,
+    "total": 120,
+    "text": " 105/120: "
+   },
+   {
+    "step": 106,
+    "total": 120,
+    "text": " 106/120: "
+   },
+   {
+    "step": 107,
+    "total": 120,
+    "text": " 107/120: "
+   },
+   {
+    "step": 108,
+    "total": 120,
+    "text": " 108/120: "
+   },
+   {
+    "step": 109,
+    "total": 120,
+    "text": " 109/120: "
+   },
+   {
+    "step": 110,
+    "total": 120,
+    "text": " 110/120: "
+   },
+   {
+    "step": 111,
+    "total": 120,
+    "text": " 111/120: "
+   },
+   {
+    "step": 112,
+    "total": 120,
+    "text": " 112/120: "
+   },
+   {
+    "step": 113,
+    "total": 120,
+    "text": " 113/120: "
+   },
+   {
+    "step": 114,
+    "total": 120,
+    "text": " 114/120: "
+   },
+   {
+    "step": 115,
+    "total": 120,
+    "text": " 115/120: "
+   },
+   {
+    "step": 116,
+    "total": 120,
+    "text": " 116/120: "
+   },
+   {
+    "step": 117,
+    "total": 120,
+    "text": " 117/120: "
+   },
+   {
+    "step": 118,
+    "total": 120,
+    "text": " 118/120: "
+   },
+   {
+    "step": 119,
+    "total": 120,
+    "text": " 119/120: "
+   },
+   {
+    "step": 120,
+    "total": 120,
+    "text": " 120/120: "
+   }
+  ]
+ },
+ {
+  "message": "🔥",
+  "steps": 120,
+  "prefix": "préfixe",
+  "texts": [
+   {
+    "step": 1,
+    "total": 120,
+    "text": "préfixe 1/120: 🔥"
+   },
+   {
+    "step": 2,
+    "total": 120,
+    "text": "préfixe 2/120: 🔥"
+   },
+   {
+    "step": 3,
+    "total": 120,
+    "text": "préfixe 3/120: 🔥"
+   },
+   {
+    "step": 4,
+    "total": 120,
+    "text": "préfixe 4/120: 🔥"
+   },
+   {
+    "step": 5,
+    "total": 120,
+    "text": "préfixe 5/120: 🔥"
+   },
+   {
+    "step": 6,
+    "total": 120,
+    "text": "préfixe 6/120: 🔥"
+   },
+   {
+    "step": 7,
+    "total": 120,
+    "text": "préfixe 7/120: 🔥"
+   },
+   {
+    "step": 8,
+    "total": 120,
+    "text": "préfixe 8/120: 🔥"
+   },
+   {
+    "step": 9,
+    "total": 120,
+    "text": "préfixe 9/120: 🔥"
+   },
+   {
+    "step": 10,
+    "total": 120,
+    "text": "préfixe 10/120: 🔥"
+   },
+   {
+    "step": 11,
+    "total": 120,
+    "text": "préfixe 11/120: 🔥"
+   },
+   {
+    "step": 12,
+    "total": 120,
+    "text": "préfixe 12/120: 🔥"
+   },
+   {
+    "step": 13,
+    "total": 120,
+    "text": "préfixe 13/120: 🔥"
+   },
+   {
+    "step": 14,
+    "total": 120,
+    "text": "préfixe 14/120: 🔥"
+   },
+   {
+    "step": 15,
+    "total": 120,
+    "text": "préfixe 15/120: 🔥"
+   },
+   {
+    "step": 16,
+    "total": 120,
+    "text": "préfixe 16/120: 🔥"
+   },
+   {
+    "step": 17,
+    "total": 120,
+    "text": "préfixe 17/120: 🔥"
+   },
+   {
+    "step": 18,
+    "total": 120,
+    "text": "préfixe 18/120: 🔥"
+   },
+   {
+    "step": 19,
+    "total": 120,
+    "text": "préfixe 19/120: 🔥"
+   },
+   {
+    "step": 20,
+    "total": 120,
+    "text": "préfixe 20/120: 🔥"
+   },
+   {
+    "step": 21,
+    "total": 120,
+    "text": "préfixe 21/120: 🔥"
+   },
+   {
+    "step": 22,
+    "total": 120,
+    "text": "préfixe 22/120: 🔥"
+   },
+   {
+    "step": 23,
+    "total": 120,
+    "text": "préfixe 23/120: 🔥"
+   },
+   {
+    "step": 24,
+    "total": 120,
+    "text": "préfixe 24/120: 🔥"
+   },
+   {
+    "step": 25,
+    "total": 120,
+    "text": "préfixe 25/120: 🔥"
+   },
+   {
+    "step": 26,
+    "total": 120,
+    "text": "préfixe 26/120: 🔥"
+   },
+   {
+    "step": 27,
+    "total": 120,
+    "text": "préfixe 27/120: 🔥"
+   },
+   {
+    "step": 28,
+    "total": 120,
+    "text": "préfixe 28/120: 🔥"
+   },
+   {
+    "step": 29,
+    "total": 120,
+    "text": "préfixe 29/120: 🔥"
+   },
+   {
+    "step": 30,
+    "total": 120,
+    "text": "préfixe 30/120: 🔥"
+   },
+   {
+    "step": 31,
+    "total": 120,
+    "text": "préfixe 31/120: 🔥"
+   },
+   {
+    "step": 32,
+    "total": 120,
+    "text": "préfixe 32/120: 🔥"
+   },
+   {
+    "step": 33,
+    "total": 120,
+    "text": "préfixe 33/120: 🔥"
+   },
+   {
+    "step": 34,
+    "total": 120,
+    "text": "préfixe 34/120: 🔥"
+   },
+   {
+    "step": 35,
+    "total": 120,
+    "text": "préfixe 35/120: 🔥"
+   },
+   {
+    "step": 36,
+    "total": 120,
+    "text": "préfixe 36/120: 🔥"
+   },
+   {
+    "step": 37,
+    "total": 120,
+    "text": "préfixe 37/120: 🔥"
+   },
+   {
+    "step": 38,
+    "total": 120,
+    "text": "préfixe 38/120: 🔥"
+   },
+   {
+    "step": 39,
+    "total": 120,
+    "text": "préfixe 39/120: 🔥"
+   },
+   {
+    "step": 40,
+    "total": 120,
+    "text": "préfixe 40/120: 🔥"
+   },
+   {
+    "step": 41,
+    "total": 120,
+    "text": "préfixe 41/120: 🔥"
+   },
+   {
+    "step": 42,
+    "total": 120,
+    "text": "préfixe 42/120: 🔥"
+   },
+   {
+    "step": 43,
+    "total": 120,
+    "text": "préfixe 43/120: 🔥"
+   },
+   {
+    "step": 44,
+    "total": 120,
+    "text": "préfixe 44/120: 🔥"
+   },
+   {
+    "step": 45,
+    "total": 120,
+    "text": "préfixe 45/120: 🔥"
+   },
+   {
+    "step": 46,
+    "total": 120,
+    "text": "préfixe 46/120: 🔥"
+   },
+   {
+    "step": 47,
+    "total": 120,
+    "text": "préfixe 47/120: 🔥"
+   },
+   {
+    "step": 48,
+    "total": 120,
+    "text": "préfixe 48/120: 🔥"
+   },
+   {
+    "step": 49,
+    "total": 120,
+    "text": "préfixe 49/120: 🔥"
+   },
+   {
+    "step": 50,
+    "total": 120,
+    "text": "préfixe 50/120: 🔥"
+   },
+   {
+    "step": 51,
+    "total": 120,
+    "text": "préfixe 51/120: 🔥"
+   },
+   {
+    "step": 52,
+    "total": 120,
+    "text": "préfixe 52/120: 🔥"
+   },
+   {
+    "step": 53,
+    "total": 120,
+    "text": "préfixe 53/120: 🔥"
+   },
+   {
+    "step": 54,
+    "total": 120,
+    "text": "préfixe 54/120: 🔥"
+   },
+   {
+    "step": 55,
+    "total": 120,
+    "text": "préfixe 55/120: 🔥"
+   },
+   {
+    "step": 56,
+    "total": 120,
+    "text": "préfixe 56/120: 🔥"
+   },
+   {
+    "step": 57,
+    "total": 120,
+    "text": "préfixe 57/120: 🔥"
+   },
+   {
+    "step": 58,
+    "total": 120,
+    "text": "préfixe 58/120: 🔥"
+   },
+   {
+    "step": 59,
+    "total": 120,
+    "text": "préfixe 59/120: 🔥"
+   },
+   {
+    "step": 60,
+    "total": 120,
+    "text": "préfixe 60/120: 🔥"
+   },
+   {
+    "step": 61,
+    "total": 120,
+    "text": "préfixe 61/120: 🔥"
+   },
+   {
+    "step": 62,
+    "total": 120,
+    "text": "préfixe 62/120: 🔥"
+   },
+   {
+    "step": 63,
+    "total": 120,
+    "text": "préfixe 63/120: 🔥"
+   },
+   {
+    "step": 64,
+    "total": 120,
+    "text": "préfixe 64/120: 🔥"
+   },
+   {
+    "step": 65,
+    "total": 120,
+    "text": "préfixe 65/120: 🔥"
+   },
+   {
+    "step": 66,
+    "total": 120,
+    "text": "préfixe 66/120: 🔥"
+   },
+   {
+    "step": 67,
+    "total": 120,
+    "text": "préfixe 67/120: 🔥"
+   },
+   {
+    "step": 68,
+    "total": 120,
+    "text": "préfixe 68/120: 🔥"
+   },
+   {
+    "step": 69,
+    "total": 120,
+    "text": "préfixe 69/120: 🔥"
+   },
+   {
+    "step": 70,
+    "total": 120,
+    "text": "préfixe 70/120: 🔥"
+   },
+   {
+    "step": 71,
+    "total": 120,
+    "text": "préfixe 71/120: 🔥"
+   },
+   {
+    "step": 72,
+    "total": 120,
+    "text": "préfixe 72/120: 🔥"
+   },
+   {
+    "step": 73,
+    "total": 120,
+    "text": "préfixe 73/120: 🔥"
+   },
+   {
+    "step": 74,
+    "total": 120,
+    "text": "préfixe 74/120: 🔥"
+   },
+   {
+    "step": 75,
+    "total": 120,
+    "text": "préfixe 75/120: 🔥"
+   },
+   {
+    "step": 76,
+    "total": 120,
+    "text": "préfixe 76/120: 🔥"
+   },
+   {
+    "step": 77,
+    "total": 120,
+    "text": "préfixe 77/120: 🔥"
+   },
+   {
+    "step": 78,
+    "total": 120,
+    "text": "préfixe 78/120: 🔥"
+   },
+   {
+    "step": 79,
+    "total": 120,
+    "text": "préfixe 79/120: 🔥"
+   },
+   {
+    "step": 80,
+    "total": 120,
+    "text": "préfixe 80/120: 🔥"
+   },
+   {
+    "step": 81,
+    "total": 120,
+    "text": "préfixe 81/120: 🔥"
+   },
+   {
+    "step": 82,
+    "total": 120,
+    "text": "préfixe 82/120: 🔥"
+   },
+   {
+    "step": 83,
+    "total": 120,
+    "text": "préfixe 83/120: 🔥"
+   },
+   {
+    "step": 84,
+    "total": 120,
+    "text": "préfixe 84/120: 🔥"
+   },
+   {
+    "step": 85,
+    "total": 120,
+    "text": "préfixe 85/120: 🔥"
+   },
+   {
+    "step": 86,
+    "total": 120,
+    "text": "préfixe 86/120: 🔥"
+   },
+   {
+    "step": 87,
+    "total": 120,
+    "text": "préfixe 87/120: 🔥"
+   },
+   {
+    "step": 88,
+    "total": 120,
+    "text": "préfixe 88/120: 🔥"
+   },
+   {
+    "step": 89,
+    "total": 120,
+    "text": "préfixe 89/120: 🔥"
+   },
+   {
+    "step": 90,
+    "total": 120,
+    "text": "préfixe 90/120: 🔥"
+   },
+   {
+    "step": 91,
+    "total": 120,
+    "text": "préfixe 91/120: 🔥"
+   },
+   {
+    "step": 92,
+    "total": 120,
+    "text": "préfixe 92/120: 🔥"
+   },
+   {
+    "step": 93,
+    "total": 120,
+    "text": "préfixe 93/120: 🔥"
+   },
+   {
+    "step": 94,
+    "total": 120,
+    "text": "préfixe 94/120: 🔥"
+   },
+   {
+    "step": 95,
+    "total": 120,
+    "text": "préfixe 95/120: 🔥"
+   },
+   {
+    "step": 96,
+    "total": 120,
+    "text": "préfixe 96/120: 🔥"
+   },
+   {
+    "step": 97,
+    "total": 120,
+    "text": "préfixe 97/120: 🔥"
+   },
+   {
+    "step": 98,
+    "total": 120,
+    "text": "préfixe 98/120: 🔥"
+   },
+   {
+    "step": 99,
+    "total": 120,
+    "text": "préfixe 99/120: 🔥"
+   },
+   {
+    "step": 100,
+    "total": 120,
+    "text": "préfixe 100/120: 🔥"
+   },
+   {
+    "step": 101,
+    "total": 120,
+    "text": "préfixe 101/120: 🔥"
+   },
+   {
+    "step": 102,
+    "total": 120,
+    "text": "préfixe 102/120: 🔥"
+   },
+   {
+    "step": 103,
+    "total": 120,
+    "text": "préfixe 103/120: 🔥"
+   },
+   {
+    "step": 104,
+    "total": 120,
+    "text": "préfixe 104/120: 🔥"
+   },
+   {
+    "step": 105,
+    "total": 120,
+    "text": "préfixe 105/120: 🔥"
+   },
+   {
+    "step": 106,
+    "total": 120,
+    "text": "préfixe 106/120: 🔥"
+   },
+   {
+    "step": 107,
+    "total": 120,
+    "text": "préfixe 107/120: 🔥"
+   },
+   {
+    "step": 108,
+    "total": 120,
+    "text": "préfixe 108/120: 🔥"
+   },
+   {
+    "step": 109,
+    "total": 120,
+    "text": "préfixe 109/120: 🔥"
+   },
+   {
+    "step": 110,
+    "total": 120,
+    "text": "préfixe 110/120: 🔥"
+   },
+   {
+    "step": 111,
+    "total": 120,
+    "text": "préfixe 111/120: 🔥"
+   },
+   {
+    "step": 112,
+    "total": 120,
+    "text": "préfixe 112/120: 🔥"
+   },
+   {
+    "step": 113,
+    "total": 120,
+    "text": "préfixe 113/120: 🔥"
+   },
+   {
+    "step": 114,
+    "total": 120,
+    "text": "préfixe 114/120: 🔥"
+   },
+   {
+    "step": 115,
+    "total": 120,
+    "text": "préfixe 115/120: 🔥"
+   },
+   {
+    "step": 116,
+    "total": 120,
+    "text": "préfixe 116/120: 🔥"
+   },
+   {
+    "step": 117,
+    "total": 120,
+    "text": "préfixe 117/120: 🔥"
+   },
+   {
+    "step": 118,
+    "total": 120,
+    "text": "préfixe 118/120: 🔥"
+   },
+   {
+    "step": 119,
+    "total": 120,
+    "text": "préfixe 119/120: 🔥"
+   },
+   {
+    "step": 120,
+    "total": 120,
+    "text": "préfixe 120/120: 🔥"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 40,
+  "prefix": "été",
+  "texts": [
+   {
+    "step": 1,
+    "total": 40,
+    "text": "été 1/40: été"
+   },
+   {
+    "step": 2,
+    "total": 40,
+    "text": "été 2/40: été"
+   },
+   {
+    "step": 3,
+    "total": 40,
+    "text": "été 3/40: été"
+   },
+   {
+    "step": 4,
+    "total": 40,
+    "text": "été 4/40: été"
+   },
+   {
+    "step": 5,
+    "total": 40,
+    "text": "été 5/40: été"
+   },
+   {
+    "step": 6,
+    "total": 40,
+    "text": "été 6/40: été"
+   },
+   {
+    "step": 7,
+    "total": 40,
+    "text": "été 7/40: été"
+   },
+   {
+    "step": 8,
+    "total": 40,
+    "text": "été 8/40: été"
+   },
+   {
+    "step": 9,
+    "total": 40,
+    "text": "été 9/40: été"
+   },
+   {
+    "step": 10,
+    "total": 40,
+    "text": "été 10/40: été"
+   },
+   {
+    "step": 11,
+    "total": 40,
+    "text": "été 11/40: été"
+   },
+   {
+    "step": 12,
+    "total": 40,
+    "text": "été 12/40: été"
+   },
+   {
+    "step": 13,
+    "total": 40,
+    "text": "été 13/40: été"
+   },
+   {
+    "step": 14,
+    "total": 40,
+    "text": "été 14/40: été"
+   },
+   {
+    "step": 15,
+    "total": 40,
+    "text": "été 15/40: été"
+   },
+   {
+    "step": 16,
+    "total": 40,
+    "text": "été 16/40: été"
+   },
+   {
+    "step": 17,
+    "total": 40,
+    "text": "été 17/40: été"
+   },
+   {
+    "step": 18,
+    "total": 40,
+    "text": "été 18/40: été"
+   },
+   {
+    "step": 19,
+    "total": 40,
+    "text": "été 19/40: été"
+   },
+   {
+    "step": 20,
+    "total": 40,
+    "text": "été 20/40: été"
+   },
+   {
+    "step": 21,
+    "total": 40,
+    "text": "été 21/40: été"
+   },
+   {
+    "step": 22,
+    "total": 40,
+    "text": "été 22/40: été"
+   },
+   {
+    "step": 23,
+    "total": 40,
+    "text": "été 23/40: été"
+   },
+   {
+    "step": 24,
+    "total": 40,
+    "text": "été 24/40: été"
+   },
+   {
+    "step": 25,
+    "total": 40,
+    "text": "été 25/40: été"
+   },
+   {
+    "step": 26,
+    "total": 40,
+    "text": "été 26/40: été"
+   },
+   {
+    "step": 27,
+    "total": 40,
+    "text": "été 27/40: été"
+   },
+   {
+    "step": 28,
+    "total": 40,
+    "text": "été 28/40: été"
+   },
+   {
+    "step": 29,
+    "total": 40,
+    "text": "été 29/40: été"
+   },
+   {
+    "step": 30,
+    "total": 40,
+    "text": "été 30/40: été"
+   },
+   {
+    "step": 31,
+    "total": 40,
+    "text": "été 31/40: été"
+   },
+   {
+    "step": 32,
+    "total": 40,
+    "text": "été 32/40: été"
+   },
+   {
+    "step": 33,
+    "total": 40,
+    "text": "été 33/40: été"
+   },
+   {
+    "step": 34,
+    "total": 40,
+    "text": "été 34/40: été"
+   },
+   {
+    "step": 35,
+    "total": 40,
+    "text": "été 35/40: été"
+   },
+   {
+    "step": 36,
+    "total": 40,
+    "text": "été 36/40: été"
+   },
+   {
+    "step": 37,
+    "total": 40,
+    "text": "été 37/40: été"
+   },
+   {
+    "step": 38,
+    "total": 40,
+    "text": "été 38/40: été"
+   },
+   {
+    "step": 39,
+    "total": 40,
+    "text": "été 39/40: été"
+   },
+   {
+    "step": 40,
+    "total": 40,
+    "text": "été 40/40: été"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 12,
+  "prefix": "été",
+  "texts": [
+   {
+    "step": 1,
+    "total": 12,
+    "text": "été 1/12: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 12,
+    "text": "été 2/12: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 12,
+    "text": "été 3/12: harbour fire"
+   },
+   {
+    "step": 4,
+    "total": 12,
+    "text": "été 4/12: harbour fire"
+   },
+   {
+    "step": 5,
+    "total": 12,
+    "text": "été 5/12: harbour fire"
+   },
+   {
+    "step": 6,
+    "total": 12,
+    "text": "été 6/12: harbour fire"
+   },
+   {
+    "step": 7,
+    "total": 12,
+    "text": "été 7/12: harbour fire"
+   },
+   {
+    "step": 8,
+    "total": 12,
+    "text": "été 8/12: harbour fire"
+   },
+   {
+    "step": 9,
+    "total": 12,
+    "text": "été 9/12: harbour fire"
+   },
+   {
+    "step": 10,
+    "total": 12,
+    "text": "été 10/12: harbour fire"
+   },
+   {
+    "step": 11,
+    "total": 12,
+    "text": "été 11/12: harbour fire"
+   },
+   {
+    "step": 12,
+    "total": 12,
+    "text": "été 12/12: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 16,
+  "prefix": "x",
+  "texts": [
+   {
+    "step": 1,
+    "total": 16,
+    "text": "x 1/16: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 16,
+    "text": "x 2/16: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 16,
+    "text": "x 3/16: harbour fire"
+   },
+   {
+    "step": 4,
+    "total": 16,
+    "text": "x 4/16: harbour fire"
+   },
+   {
+    "step": 5,
+    "total": 16,
+    "text": "x 5/16: harbour fire"
+   },
+   {
+    "step": 6,
+    "total": 16,
+    "text": "x 6/16: harbour fire"
+   },
+   {
+    "step": 7,
+    "total": 16,
+    "text": "x 7/16: harbour fire"
+   },
+   {
+    "step": 8,
+    "total": 16,
+    "text": "x 8/16: harbour fire"
+   },
+   {
+    "step": 9,
+    "total": 16,
+    "text": "x 9/16: harbour fire"
+   },
+   {
+    "step": 10,
+    "total": 16,
+    "text": "x 10/16: harbour fire"
+   },
+   {
+    "step": 11,
+    "total": 16,
+    "text": "x 11/16: harbour fire"
+   },
+   {
+    "step": 12,
+    "total": 16,
+    "text": "x 12/16: harbour fire"
+   },
+   {
+    "step": 13,
+    "total": 16,
+    "text": "x 13/16: harbour fire"
+   },
+   {
+    "step": 14,
+    "total": 16,
+    "text": "x 14/16: harbour fire"
+   },
+   {
+    "step": 15,
+    "total": 16,
+    "text": "x 15/16: harbour fire"
+   },
+   {
+    "step": 16,
+    "total": 16,
+    "text": "x 16/16: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "🔥 fire",
+  "steps": 4,
+  "prefix": "🔥 fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 4,
+    "text": "🔥 fire 1/4: 🔥 fire"
+   },
+   {
+    "step": 2,
+    "total": 4,
+    "text": "🔥 fire 2/4: 🔥 fire"
+   },
+   {
+    "step": 3,
+    "total": 4,
+    "text": "🔥 fire 3/4: 🔥 fire"
+   },
+   {
+    "step": 4,
+    "total": 4,
+    "text": "🔥 fire 4/4: 🔥 fire"
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": 45,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 45,
+    "text": "  1/45:  "
+   },
+   {
+    "step": 2,
+    "total": 45,
+    "text": "  2/45:  "
+   },
+   {
+    "step": 3,
+    "total": 45,
+    "text": "  3/45:  "
+   },
+   {
+    "step": 4,
+    "total": 45,
+    "text": "  4/45:  "
+   },
+   {
+    "step": 5,
+    "total": 45,
+    "text": "  5/45:  "
+   },
+   {
+    "step": 6,
+    "total": 45,
+    "text": "  6/45:  "
+   },
+   {
+    "step": 7,
+    "total": 45,
+    "text": "  7/45:  "
+   },
+   {
+    "step": 8,
+    "total": 45,
+    "text": "  8/45:  "
+   },
+   {
+    "step": 9,
+    "total": 45,
+    "text": "  9/45:  "
+   },
+   {
+    "step": 10,
+    "total": 45,
+    "text": "  10/45:  "
+   },
+   {
+    "step": 11,
+    "total": 45,
+    "text": "  11/45:  "
+   },
+   {
+    "step": 12,
+    "total": 45,
+    "text": "  12/45:  "
+   },
+   {
+    "step": 13,
+    "total": 45,
+    "text": "  13/45:  "
+   },
+   {
+    "step": 14,
+    "total": 45,
+    "text": "  14/45:  "
+   },
+   {
+    "step": 15,
+    "total": 45,
+    "text": "  15/45:  "
+   },
+   {
+    "step": 16,
+    "total": 45,
+    "text": "  16/45:  "
+   },
+   {
+    "step": 17,
+    "total": 45,
+    "text": "  17/45:  "
+   },
+   {
+    "step": 18,
+    "total": 45,
+    "text": "  18/45:  "
+   },
+   {
+    "step": 19,
+    "total": 45,
+    "text": "  19/45:  "
+   },
+   {
+    "step": 20,
+    "total": 45,
+    "text": "  20/45:  "
+   },
+   {
+    "step": 21,
+    "total": 45,
+    "text": "  21/45:  "
+   },
+   {
+    "step": 22,
+    "total": 45,
+    "text": "  22/45:  "
+   },
+   {
+    "step": 23,
+    "total": 45,
+    "text": "  23/45:  "
+   },
+   {
+    "step": 24,
+    "total": 45,
+    "text": "  24/45:  "
+   },
+   {
+    "step": 25,
+    "total": 45,
+    "text": "  25/45:  "
+   },
+   {
+    "step": 26,
+    "total": 45,
+    "text": "  26/45:  "
+   },
+   {
+    "step": 27,
+    "total": 45,
+    "text": "  27/45:  "
+   },
+   {
+    "step": 28,
+    "total": 45,
+    "text": "  28/45:  "
+   },
+   {
+    "step": 29,
+    "total": 45,
+    "text": "  29/45:  "
+   },
+   {
+    "step": 30,
+    "total": 45,
+    "text": "  30/45:  "
+   },
+   {
+    "step": 31,
+    "total": 45,
+    "text": "  31/45:  "
+   },
+   {
+    "step": 32,
+    "total": 45,
+    "text": "  32/45:  "
+   },
+   {
+    "step": 33,
+    "total": 45,
+    "text": "  33/45:  "
+   },
+   {
+    "step": 34,
+    "total": 45,
+    "text": "  34/45:  "
+   },
+   {
+    "step": 35,
+    "total": 45,
+    "text": "  35/45:  "
+   },
+   {
+    "step": 36,
+    "total": 45,
+    "text": "  36/45:  "
+   },
+   {
+    "step": 37,
+    "total": 45,
+    "text": "  37/45:  "
+   },
+   {
+    "step": 38,
+    "total": 45,
+    "text": "  38/45:  "
+   },
+   {
+    "step": 39,
+    "total": 45,
+    "text": "  39/45:  "
+   },
+   {
+    "step": 40,
+    "total": 45,
+    "text": "  40/45:  "
+   },
+   {
+    "step": 41,
+    "total": 45,
+    "text": "  41/45:  "
+   },
+   {
+    "step": 42,
+    "total": 45,
+    "text": "  42/45:  "
+   },
+   {
+    "step": 43,
+    "total": 45,
+    "text": "  43/45:  "
+   },
+   {
+    "step": 44,
+    "total": 45,
+    "text": "  44/45:  "
+   },
+   {
+    "step": 45,
+    "total": 45,
+    "text": "  45/45:  "
+   }
+  ]
+ },
+ {
+  "message": "x",
+  "steps": 32,
+  "prefix": "harbour fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 32,
+    "text": "harbour fire 1/32: x"
+   },
+   {
+    "step": 2,
+    "total": 32,
+    "text": "harbour fire 2/32: x"
+   },
+   {
+    "step": 3,
+    "total": 32,
+    "text": "harbour fire 3/32: x"
+   },
+   {
+    "step": 4,
+    "total": 32,
+    "text": "harbour fire 4/32: x"
+   },
+   {
+    "step": 5,
+    "total": 32,
+    "text": "harbour fire 5/32: x"
+   },
+   {
+    "step": 6,
+    "total": 32,
+    "text": "harbour fire 6/32: x"
+   },
+   {
+    "step": 7,
+    "total": 32,
+    "text": "harbour fire 7/32: x"
+   },
+   {
+    "step": 8,
+    "total": 32,
+    "text": "harbour fire 8/32: x"
+   },
+   {
+    "step": 9,
+    "total": 32,
+    "text": "harbour fire 9/32: x"
+   },
+   {
+    "step": 10,
+    "total": 32,
+    "text": "harbour fire 10/32: x"
+   },
+   {
+    "step": 11,
+    "total": 32,
+    "text": "harbour fire 11/32: x"
+   },
+   {
+    "step": 12,
+    "total": 32,
+    "text": "harbour fire 12/32: x"
+   },
+   {
+    "step": 13,
+    "total": 32,
+    "text": "harbour fire 13/32: x"
+   },
+   {
+    "step": 14,
+    "total": 32,
+    "text": "harbour fire 14/32: x"
+   },
+   {
+    "step": 15,
+    "total": 32,
+    "text": "harbour fire 15/32: x"
+   },
+   {
+    "step": 16,
+    "total": 32,
+    "text": "harbour fire 16/32: x"
+   },
+   {
+    "step": 17,
+    "total": 32,
+    "text": "harbour fire 17/32: x"
+   },
+   {
+    "step": 18,
+    "total": 32,
+    "text": "harbour fire 18/32: x"
+   },
+   {
+    "step": 19,
+    "total": 32,
+    "text": "harbour fire 19/32: x"
+   },
+   {
+    "step": 20,
+    "total": 32,
+    "text": "harbour fire 20/32: x"
+   },
+   {
+    "step": 21,
+    "total": 32,
+    "text": "harbour fire 21/32: x"
+   },
+   {
+    "step": 22,
+    "total": 32,
+    "text": "harbour fire 22/32: x"
+   },
+   {
+    "step": 23,
+    "total": 32,
+    "text": "harbour fire 23/32: x"
+   },
+   {
+    "step": 24,
+    "total": 32,
+    "text": "harbour fire 24/32: x"
+   },
+   {
+    "step": 25,
+    "total": 32,
+    "text": "harbour fire 25/32: x"
+   },
+   {
+    "step": 26,
+    "total": 32,
+    "text": "harbour fire 26/32: x"
+   },
+   {
+    "step": 27,
+    "total": 32,
+    "text": "harbour fire 27/32: x"
+   },
+   {
+    "step": 28,
+    "total": 32,
+    "text": "harbour fire 28/32: x"
+   },
+   {
+    "step": 29,
+    "total": 32,
+    "text": "harbour fire 29/32: x"
+   },
+   {
+    "step": 30,
+    "total": 32,
+    "text": "harbour fire 30/32: x"
+   },
+   {
+    "step": 31,
+    "total": 32,
+    "text": "harbour fire 31/32: x"
+   },
+   {
+    "step": 32,
+    "total": 32,
+    "text": "harbour fire 32/32: x"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 45,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 45,
+    "text": "  1/45: été"
+   },
+   {
+    "step": 2,
+    "total": 45,
+    "text": "  2/45: été"
+   },
+   {
+    "step": 3,
+    "total": 45,
+    "text": "  3/45: été"
+   },
+   {
+    "step": 4,
+    "total": 45,
+    "text": "  4/45: été"
+   },
+   {
+    "step": 5,
+    "total": 45,
+    "text": "  5/45: été"
+   },
+   {
+    "step": 6,
+    "total": 45,
+    "text": "  6/45: été"
+   },
+   {
+    "step": 7,
+    "total": 45,
+    "text": "  7/45: été"
+   },
+   {
+    "step": 8,
+    "total": 45,
+    "text": "  8/45: été"
+   },
+   {
+    "step": 9,
+    "total": 45,
+    "text": "  9/45: été"
+   },
+   {
+    "step": 10,
+    "total": 45,
+    "text": "  10/45: été"
+   },
+   {
+    "step": 11,
+    "total": 45,
+    "text": "  11/45: été"
+   },
+   {
+    "step": 12,
+    "total": 45,
+    "text": "  12/45: été"
+   },
+   {
+    "step": 13,
+    "total": 45,
+    "text": "  13/45: été"
+   },
+   {
+    "step": 14,
+    "total": 45,
+    "text": "  14/45: été"
+   },
+   {
+    "step": 15,
+    "total": 45,
+    "text": "  15/45: été"
+   },
+   {
+    "step": 16,
+    "total": 45,
+    "text": "  16/45: été"
+   },
+   {
+    "step": 17,
+    "total": 45,
+    "text": "  17/45: été"
+   },
+   {
+    "step": 18,
+    "total": 45,
+    "text": "  18/45: été"
+   },
+   {
+    "step": 19,
+    "total": 45,
+    "text": "  19/45: été"
+   },
+   {
+    "step": 20,
+    "total": 45,
+    "text": "  20/45: été"
+   },
+   {
+    "step": 21,
+    "total": 45,
+    "text": "  21/45: été"
+   },
+   {
+    "step": 22,
+    "total": 45,
+    "text": "  22/45: été"
+   },
+   {
+    "step": 23,
+    "total": 45,
+    "text": "  23/45: été"
+   },
+   {
+    "step": 24,
+    "total": 45,
+    "text": "  24/45: été"
+   },
+   {
+    "step": 25,
+    "total": 45,
+    "text": "  25/45: été"
+   },
+   {
+    "step": 26,
+    "total": 45,
+    "text": "  26/45: été"
+   },
+   {
+    "step": 27,
+    "total": 45,
+    "text": "  27/45: été"
+   },
+   {
+    "step": 28,
+    "total": 45,
+    "text": "  28/45: été"
+   },
+   {
+    "step": 29,
+    "total": 45,
+    "text": "  29/45: été"
+   },
+   {
+    "step": 30,
+    "total": 45,
+    "text": "  30/45: été"
+   },
+   {
+    "step": 31,
+    "total": 45,
+    "text": "  31/45: été"
+   },
+   {
+    "step": 32,
+    "total": 45,
+    "text": "  32/45: été"
+   },
+   {
+    "step": 33,
+    "total": 45,
+    "text": "  33/45: été"
+   },
+   {
+    "step": 34,
+    "total": 45,
+    "text": "  34/45: été"
+   },
+   {
+    "step": 35,
+    "total": 45,
+    "text": "  35/45: été"
+   },
+   {
+    "step": 36,
+    "total": 45,
+    "text": "  36/45: été"
+   },
+   {
+    "step": 37,
+    "total": 45,
+    "text": "  37/45: été"
+   },
+   {
+    "step": 38,
+    "total": 45,
+    "text": "  38/45: été"
+   },
+   {
+    "step": 39,
+    "total": 45,
+    "text": "  39/45: été"
+   },
+   {
+    "step": 40,
+    "total": 45,
+    "text": "  40/45: été"
+   },
+   {
+    "step": 41,
+    "total": 45,
+    "text": "  41/45: été"
+   },
+   {
+    "step": 42,
+    "total": 45,
+    "text": "  42/45: été"
+   },
+   {
+    "step": 43,
+    "total": 45,
+    "text": "  43/45: été"
+   },
+   {
+    "step": 44,
+    "total": 45,
+    "text": "  44/45: été"
+   },
+   {
+    "step": 45,
+    "total": 45,
+    "text": "  45/45: été"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 19,
+  "prefix": "x",
+  "texts": [
+   {
+    "step": 1,
+    "total": 19,
+    "text": "x 1/19: été"
+   },
+   {
+    "step": 2,
+    "total": 19,
+    "text": "x 2/19: été"
+   },
+   {
+    "step": 3,
+    "total": 19,
+    "text": "x 3/19: été"
+   },
+   {
+    "step": 4,
+    "total": 19,
+    "text": "x 4/19: été"
+   },
+   {
+    "step": 5,
+    "total": 19,
+    "text": "x 5/19: été"
+   },
+   {
+    "step": 6,
+    "total": 19,
+    "text": "x 6/19: été"
+   },
+   {
+    "step": 7,
+    "total": 19,
+    "text": "x 7/19: été"
+   },
+   {
+    "step": 8,
+    "total": 19,
+    "text": "x 8/19: été"
+   },
+   {
+    "step": 9,
+    "total": 19,
+    "text": "x 9/19: été"
+   },
+   {
+    "step": 10,
+    "total": 19,
+    "text": "x 10/19: été"
+   },
+   {
+    "step": 11,
+    "total": 19,
+    "text": "x 11/19: été"
+   },
+   {
+    "step": 12,
+    "total": 19,
+    "text": "x 12/19: été"
+   },
+   {
+    "step": 13,
+    "total": 19,
+    "text": "x 13/19: été"
+   },
+   {
+    "step": 14,
+    "total": 19,
+    "text": "x 14/19: été"
+   },
+   {
+    "step": 15,
+    "total": 19,
+    "text": "x 15/19: été"
+   },
+   {
+    "step": 16,
+    "total": 19,
+    "text": "x 16/19: été"
+   },
+   {
+    "step": 17,
+    "total": 19,
+    "text": "x 17/19: été"
+   },
+   {
+    "step": 18,
+    "total": 19,
+    "text": "x 18/19: été"
+   },
+   {
+    "step": 19,
+    "total": 19,
+    "text": "x 19/19: été"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 31,
+  "prefix": "harbour fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 31,
+    "text": "harbour fire 1/31: été"
+   },
+   {
+    "step": 2,
+    "total": 31,
+    "text": "harbour fire 2/31: été"
+   },
+   {
+    "step": 3,
+    "total": 31,
+    "text": "harbour fire 3/31: été"
+   },
+   {
+    "step": 4,
+    "total": 31,
+    "text": "harbour fire 4/31: été"
+   },
+   {
+    "step": 5,
+    "total": 31,
+    "text": "harbour fire 5/31: été"
+   },
+   {
+    "step": 6,
+    "total": 31,
+    "text": "harbour fire 6/31: été"
+   },
+   {
+    "step": 7,
+    "total": 31,
+    "text": "harbour fire 7/31: été"
+   },
+   {
+    "step": 8,
+    "total": 31,
+    "text": "harbour fire 8/31: été"
+   },
+   {
+    "step": 9,
+    "total": 31,
+    "text": "harbour fire 9/31: été"
+   },
+   {
+    "step": 10,
+    "total": 31,
+    "text": "harbour fire 10/31: été"
+   },
+   {
+    "step": 11,
+    "total": 31,
+    "text": "harbour fire 11/31: été"
+   },
+   {
+    "step": 12,
+    "total": 31,
+    "text": "harbour fire 12/31: été"
+   },
+   {
+    "step": 13,
+    "total": 31,
+    "text": "harbour fire 13/31: été"
+   },
+   {
+    "step": 14,
+    "total": 31,
+    "text": "harbour fire 14/31: été"
+   },
+   {
+    "step": 15,
+    "total": 31,
+    "text": "harbour fire 15/31: été"
+   },
+   {
+    "step": 16,
+    "total": 31,
+    "text": "harbour fire 16/31: été"
+   },
+   {
+    "step": 17,
+    "total": 31,
+    "text": "harbour fire 17/31: été"
+   },
+   {
+    "step": 18,
+    "total": 31,
+    "text": "harbour fire 18/31: été"
+   },
+   {
+    "step": 19,
+    "total": 31,
+    "text": "harbour fire 19/31: été"
+   },
+   {
+    "step": 20,
+    "total": 31,
+    "text": "harbour fire 20/31: été"
+   },
+   {
+    "step": 21,
+    "total": 31,
+    "text": "harbour fire 21/31: été"
+   },
+   {
+    "step": 22,
+    "total": 31,
+    "text": "harbour fire 22/31: été"
+   },
+   {
+    "step": 23,
+    "total": 31,
+    "text": "harbour fire 23/31: été"
+   },
+   {
+    "step": 24,
+    "total": 31,
+    "text": "harbour fire 24/31: été"
+   },
+   {
+    "step": 25,
+    "total": 31,
+    "text": "harbour fire 25/31: été"
+   },
+   {
+    "step": 26,
+    "total": 31,
+    "text": "harbour fire 26/31: été"
+   },
+   {
+    "step": 27,
+    "total": 31,
+    "text": "harbour fire 27/31: été"
+   },
+   {
+    "step": 28,
+    "total": 31,
+    "text": "harbour fire 28/31: été"
+   },
+   {
+    "step": 29,
+    "total": 31,
+    "text": "harbour fire 29/31: été"
+   },
+   {
+    "step": 30,
+    "total": 31,
+    "text": "harbour fire 30/31: été"
+   },
+   {
+    "step": 31,
+    "total": 31,
+    "text": "harbour fire 31/31: été"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 1,
+  "prefix": "été",
+  "texts": [
+   {
+    "step": 1,
+    "total": 1,
+    "text": "été 1/1: "
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 54,
+  "prefix": "été",
+  "texts": [
+   {
+    "step": 1,
+    "total": 54,
+    "text": "été 1/54: été"
+   },
+   {
+    "step": 2,
+    "total": 54,
+    "text": "été 2/54: été"
+   },
+   {
+    "step": 3,
+    "total": 54,
+    "text": "été 3/54: été"
+   },
+   {
+    "step": 4,
+    "total": 54,
+    "text": "été 4/54: été"
+   },
+   {
+    "step": 5,
+    "total": 54,
+    "text": "été 5/54: été"
+   },
+   {
+    "step": 6,
+    "total": 54,
+    "text": "été 6/54: été"
+   },
+   {
+    "step": 7,
+    "total": 54,
+    "text": "été 7/54: été"
+   },
+   {
+    "step": 8,
+    "total": 54,
+    "text": "été 8/54: été"
+   },
+   {
+    "step": 9,
+    "total": 54,
+    "text": "été 9/54: été"
+   },
+   {
+    "step": 10,
+    "total": 54,
+    "text": "été 10/54: été"
+   },
+   {
+    "step": 11,
+    "total": 54,
+    "text": "été 11/54: été"
+   },
+   {
+    "step": 12,
+    "total": 54,
+    "text": "été 12/54: été"
+   },
+   {
+    "step": 13,
+    "total": 54,
+    "text": "été 13/54: été"
+   },
+   {
+    "step": 14,
+    "total": 54,
+    "text": "été 14/54: été"
+   },
+   {
+    "step": 15,
+    "total": 54,
+    "text": "été 15/54: été"
+   },
+   {
+    "step": 16,
+    "total": 54,
+    "text": "été 16/54: été"
+   },
+   {
+    "step": 17,
+    "total": 54,
+    "text": "été 17/54: été"
+   },
+   {
+    "step": 18,
+    "total": 54,
+    "text": "été 18/54: été"
+   },
+   {
+    "step": 19,
+    "total": 54,
+    "text": "été 19/54: été"
+   },
+   {
+    "step": 20,
+    "total": 54,
+    "text": "été 20/54: été"
+   },
+   {
+    "step": 21,
+    "total": 54,
+    "text": "été 21/54: été"
+   },
+   {
+    "step": 22,
+    "total": 54,
+    "text": "été 22/54: été"
+   },
+   {
+    "step": 23,
+    "total": 54,
+    "text": "été 23/54: été"
+   },
+   {
+    "step": 24,
+    "total": 54,
+    "text": "été 24/54: été"
+   },
+   {
+    "step": 25,
+    "total": 54,
+    "text": "été 25/54: été"
+   },
+   {
+    "step": 26,
+    "total": 54,
+    "text": "été 26/54: été"
+   },
+   {
+    "step": 27,
+    "total": 54,
+    "text": "été 27/54: été"
+   },
+   {
+    "step": 28,
+    "total": 54,
+    "text": "été 28/54: été"
+   },
+   {
+    "step": 29,
+    "total": 54,
+    "text": "été 29/54: été"
+   },
+   {
+    "step": 30,
+    "total": 54,
+    "text": "été 30/54: été"
+   },
+   {
+    "step": 31,
+    "total": 54,
+    "text": "été 31/54: été"
+   },
+   {
+    "step": 32,
+    "total": 54,
+    "text": "été 32/54: été"
+   },
+   {
+    "step": 33,
+    "total": 54,
+    "text": "été 33/54: été"
+   },
+   {
+    "step": 34,
+    "total": 54,
+    "text": "été 34/54: été"
+   },
+   {
+    "step": 35,
+    "total": 54,
+    "text": "été 35/54: été"
+   },
+   {
+    "step": 36,
+    "total": 54,
+    "text": "été 36/54: été"
+   },
+   {
+    "step": 37,
+    "total": 54,
+    "text": "été 37/54: été"
+   },
+   {
+    "step": 38,
+    "total": 54,
+    "text": "été 38/54: été"
+   },
+   {
+    "step": 39,
+    "total": 54,
+    "text": "été 39/54: été"
+   },
+   {
+    "step": 40,
+    "total": 54,
+    "text": "été 40/54: été"
+   },
+   {
+    "step": 41,
+    "total": 54,
+    "text": "été 41/54: été"
+   },
+   {
+    "step": 42,
+    "total": 54,
+    "text": "été 42/54: été"
+   },
+   {
+    "step": 43,
+    "total": 54,
+    "text": "été 43/54: été"
+   },
+   {
+    "step": 44,
+    "total": 54,
+    "text": "été 44/54: été"
+   },
+   {
+    "step": 45,
+    "total": 54,
+    "text": "été 45/54: été"
+   },
+   {
+    "step": 46,
+    "total": 54,
+    "text": "été 46/54: été"
+   },
+   {
+    "step": 47,
+    "total": 54,
+    "text": "été 47/54: été"
+   },
+   {
+    "step": 48,
+    "total": 54,
+    "text": "été 48/54: été"
+   },
+   {
+    "step": 49,
+    "total": 54,
+    "text": "été 49/54: été"
+   },
+   {
+    "step": 50,
+    "total": 54,
+    "text": "été 50/54: été"
+   },
+   {
+    "step": 51,
+    "total": 54,
+    "text": "été 51/54: été"
+   },
+   {
+    "step": 52,
+    "total": 54,
+    "text": "été 52/54: été"
+   },
+   {
+    "step": 53,
+    "total": 54,
+    "text": "été 53/54: été"
+   },
+   {
+    "step": 54,
+    "total": 54,
+    "text": "été 54/54: été"
+   }
+  ]
+ },
+ {
+  "message": "",
+  "steps": 51,
+  "prefix": "🔥 fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 51,
+    "text": "🔥 fire 1/51: "
+   },
+   {
+    "step": 2,
+    "total": 51,
+    "text": "🔥 fire 2/51: "
+   },
+   {
+    "step": 3,
+    "total": 51,
+    "text": "🔥 fire 3/51: "
+   },
+   {
+    "step": 4,
+    "total": 51,
+    "text": "🔥 fire 4/51: "
+   },
+   {
+    "step": 5,
+    "total": 51,
+    "text": "🔥 fire 5/51: "
+   },
+   {
+    "step": 6,
+    "total": 51,
+    "text": "🔥 fire 6/51: "
+   },
+   {
+    "step": 7,
+    "total": 51,
+    "text": "🔥 fire 7/51: "
+   },
+   {
+    "step": 8,
+    "total": 51,
+    "text": "🔥 fire 8/51: "
+   },
+   {
+    "step": 9,
+    "total": 51,
+    "text": "🔥 fire 9/51: "
+   },
+   {
+    "step": 10,
+    "total": 51,
+    "text": "🔥 fire 10/51: "
+   },
+   {
+    "step": 11,
+    "total": 51,
+    "text": "🔥 fire 11/51: "
+   },
+   {
+    "step": 12,
+    "total": 51,
+    "text": "🔥 fire 12/51: "
+   },
+   {
+    "step": 13,
+    "total": 51,
+    "text": "🔥 fire 13/51: "
+   },
+   {
+    "step": 14,
+    "total": 51,
+    "text": "🔥 fire 14/51: "
+   },
+   {
+    "step": 15,
+    "total": 51,
+    "text": "🔥 fire 15/51: "
+   },
+   {
+    "step": 16,
+    "total": 51,
+    "text": "🔥 fire 16/51: "
+   },
+   {
+    "step": 17,
+    "total": 51,
+    "text": "🔥 fire 17/51: "
+   },
+   {
+    "step": 18,
+    "total": 51,
+    "text": "🔥 fire 18/51: "
+   },
+   {
+    "step": 19,
+    "total": 51,
+    "text": "🔥 fire 19/51: "
+   },
+   {
+    "step": 20,
+    "total": 51,
+    "text": "🔥 fire 20/51: "
+   },
+   {
+    "step": 21,
+    "total": 51,
+    "text": "🔥 fire 21/51: "
+   },
+   {
+    "step": 22,
+    "total": 51,
+    "text": "🔥 fire 22/51: "
+   },
+   {
+    "step": 23,
+    "total": 51,
+    "text": "🔥 fire 23/51: "
+   },
+   {
+    "step": 24,
+    "total": 51,
+    "text": "🔥 fire 24/51: "
+   },
+   {
+    "step": 25,
+    "total": 51,
+    "text": "🔥 fire 25/51: "
+   },
+   {
+    "step": 26,
+    "total": 51,
+    "text": "🔥 fire 26/51: "
+   },
+   {
+    "step": 27,
+    "total": 51,
+    "text": "🔥 fire 27/51: "
+   },
+   {
+    "step": 28,
+    "total": 51,
+    "text": "🔥 fire 28/51: "
+   },
+   {
+    "step": 29,
+    "total": 51,
+    "text": "🔥 fire 29/51: "
+   },
+   {
+    "step": 30,
+    "total": 51,
+    "text": "🔥 fire 30/51: "
+   },
+   {
+    "step": 31,
+    "total": 51,
+    "text": "🔥 fire 31/51: "
+   },
+   {
+    "step": 32,
+    "total": 51,
+    "text": "🔥 fire 32/51: "
+   },
+   {
+    "step": 33,
+    "total": 51,
+    "text": "🔥 fire 33/51: "
+   },
+   {
+    "step": 34,
+    "total": 51,
+    "text": "🔥 fire 34/51: "
+   },
+   {
+    "step": 35,
+    "total": 51,
+    "text": "🔥 fire 35/51: "
+   },
+   {
+    "step": 36,
+    "total": 51,
+    "text": "🔥 fire 36/51: "
+   },
+   {
+    "step": 37,
+    "total": 51,
+    "text": "🔥 fire 37/51: "
+   },
+   {
+    "step": 38,
+    "total": 51,
+    "text": "🔥 fire 38/51: "
+   },
+   {
+    "step": 39,
+    "total": 51,
+    "text": "🔥 fire 39/51: "
+   },
+   {
+    "step": 40,
+    "total": 51,
+    "text": "🔥 fire 40/51: "
+   },
+   {
+    "step": 41,
+    "total": 51,
+    "text": "🔥 fire 41/51: "
+   },
+   {
+    "step": 42,
+    "total": 51,
+    "text": "🔥 fire 42/51: "
+   },
+   {
+    "step": 43,
+    "total": 51,
+    "text": "🔥 fire 43/51: "
+   },
+   {
+    "step": 44,
+    "total": 51,
+    "text": "🔥 fire 44/51: "
+   },
+   {
+    "step": 45,
+    "total": 51,
+    "text": "🔥 fire 45/51: "
+   },
+   {
+    "step": 46,
+    "total": 51,
+    "text": "🔥 fire 46/51: "
+   },
+   {
+    "step": 47,
+    "total": 51,
+    "text": "🔥 fire 47/51: "
+   },
+   {
+    "step": 48,
+    "total": 51,
+    "text": "🔥 fire 48/51: "
+   },
+   {
+    "step": 49,
+    "total": 51,
+    "text": "🔥 fire 49/51: "
+   },
+   {
+    "step": 50,
+    "total": 51,
+    "text": "🔥 fire 50/51: "
+   },
+   {
+    "step": 51,
+    "total": 51,
+    "text": "🔥 fire 51/51: "
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": 57,
+  "prefix": "x",
+  "texts": [
+   {
+    "step": 1,
+    "total": 57,
+    "text": "x 1/57:  "
+   },
+   {
+    "step": 2,
+    "total": 57,
+    "text": "x 2/57:  "
+   },
+   {
+    "step": 3,
+    "total": 57,
+    "text": "x 3/57:  "
+   },
+   {
+    "step": 4,
+    "total": 57,
+    "text": "x 4/57:  "
+   },
+   {
+    "step": 5,
+    "total": 57,
+    "text": "x 5/57:  "
+   },
+   {
+    "step": 6,
+    "total": 57,
+    "text": "x 6/57:  "
+   },
+   {
+    "step": 7,
+    "total": 57,
+    "text": "x 7/57:  "
+   },
+   {
+    "step": 8,
+    "total": 57,
+    "text": "x 8/57:  "
+   },
+   {
+    "step": 9,
+    "total": 57,
+    "text": "x 9/57:  "
+   },
+   {
+    "step": 10,
+    "total": 57,
+    "text": "x 10/57:  "
+   },
+   {
+    "step": 11,
+    "total": 57,
+    "text": "x 11/57:  "
+   },
+   {
+    "step": 12,
+    "total": 57,
+    "text": "x 12/57:  "
+   },
+   {
+    "step": 13,
+    "total": 57,
+    "text": "x 13/57:  "
+   },
+   {
+    "step": 14,
+    "total": 57,
+    "text": "x 14/57:  "
+   },
+   {
+    "step": 15,
+    "total": 57,
+    "text": "x 15/57:  "
+   },
+   {
+    "step": 16,
+    "total": 57,
+    "text": "x 16/57:  "
+   },
+   {
+    "step": 17,
+    "total": 57,
+    "text": "x 17/57:  "
+   },
+   {
+    "step": 18,
+    "total": 57,
+    "text": "x 18/57:  "
+   },
+   {
+    "step": 19,
+    "total": 57,
+    "text": "x 19/57:  "
+   },
+   {
+    "step": 20,
+    "total": 57,
+    "text": "x 20/57:  "
+   },
+   {
+    "step": 21,
+    "total": 57,
+    "text": "x 21/57:  "
+   },
+   {
+    "step": 22,
+    "total": 57,
+    "text": "x 22/57:  "
+   },
+   {
+    "step": 23,
+    "total": 57,
+    "text": "x 23/57:  "
+   },
+   {
+    "step": 24,
+    "total": 57,
+    "text": "x 24/57:  "
+   },
+   {
+    "step": 25,
+    "total": 57,
+    "text": "x 25/57:  "
+   },
+   {
+    "step": 26,
+    "total": 57,
+    "text": "x 26/57:  "
+   },
+   {
+    "step": 27,
+    "total": 57,
+    "text": "x 27/57:  "
+   },
+   {
+    "step": 28,
+    "total": 57,
+    "text": "x 28/57:  "
+   },
+   {
+    "step": 29,
+    "total": 57,
+    "text": "x 29/57:  "
+   },
+   {
+    "step": 30,
+    "total": 57,
+    "text": "x 30/57:  "
+   },
+   {
+    "step": 31,
+    "total": 57,
+    "text": "x 31/57:  "
+   },
+   {
+    "step": 32,
+    "total": 57,
+    "text": "x 32/57:  "
+   },
+   {
+    "step": 33,
+    "total": 57,
+    "text": "x 33/57:  "
+   },
+   {
+    "step": 34,
+    "total": 57,
+    "text": "x 34/57:  "
+   },
+   {
+    "step": 35,
+    "total": 57,
+    "text": "x 35/57:  "
+   },
+   {
+    "step": 36,
+    "total": 57,
+    "text": "x 36/57:  "
+   },
+   {
+    "step": 37,
+    "total": 57,
+    "text": "x 37/57:  "
+   },
+   {
+    "step": 38,
+    "total": 57,
+    "text": "x 38/57:  "
+   },
+   {
+    "step": 39,
+    "total": 57,
+    "text": "x 39/57:  "
+   },
+   {
+    "step": 40,
+    "total": 57,
+    "text": "x 40/57:  "
+   },
+   {
+    "step": 41,
+    "total": 57,
+    "text": "x 41/57:  "
+   },
+   {
+    "step": 42,
+    "total": 57,
+    "text": "x 42/57:  "
+   },
+   {
+    "step": 43,
+    "total": 57,
+    "text": "x 43/57:  "
+   },
+   {
+    "step": 44,
+    "total": 57,
+    "text": "x 44/57:  "
+   },
+   {
+    "step": 45,
+    "total": 57,
+    "text": "x 45/57:  "
+   },
+   {
+    "step": 46,
+    "total": 57,
+    "text": "x 46/57:  "
+   },
+   {
+    "step": 47,
+    "total": 57,
+    "text": "x 47/57:  "
+   },
+   {
+    "step": 48,
+    "total": 57,
+    "text": "x 48/57:  "
+   },
+   {
+    "step": 49,
+    "total": 57,
+    "text": "x 49/57:  "
+   },
+   {
+    "step": 50,
+    "total": 57,
+    "text": "x 50/57:  "
+   },
+   {
+    "step": 51,
+    "total": 57,
+    "text": "x 51/57:  "
+   },
+   {
+    "step": 52,
+    "total": 57,
+    "text": "x 52/57:  "
+   },
+   {
+    "step": 53,
+    "total": 57,
+    "text": "x 53/57:  "
+   },
+   {
+    "step": 54,
+    "total": 57,
+    "text": "x 54/57:  "
+   },
+   {
+    "step": 55,
+    "total": 57,
+    "text": "x 55/57:  "
+   },
+   {
+    "step": 56,
+    "total": 57,
+    "text": "x 56/57:  "
+   },
+   {
+    "step": 57,
+    "total": 57,
+    "text": "x 57/57:  "
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 36,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 36,
+    "text": "  1/36: été"
+   },
+   {
+    "step": 2,
+    "total": 36,
+    "text": "  2/36: été"
+   },
+   {
+    "step": 3,
+    "total": 36,
+    "text": "  3/36: été"
+   },
+   {
+    "step": 4,
+    "total": 36,
+    "text": "  4/36: été"
+   },
+   {
+    "step": 5,
+    "total": 36,
+    "text": "  5/36: été"
+   },
+   {
+    "step": 6,
+    "total": 36,
+    "text": "  6/36: été"
+   },
+   {
+    "step": 7,
+    "total": 36,
+    "text": "  7/36: été"
+   },
+   {
+    "step": 8,
+    "total": 36,
+    "text": "  8/36: été"
+   },
+   {
+    "step": 9,
+    "total": 36,
+    "text": "  9/36: été"
+   },
+   {
+    "step": 10,
+    "total": 36,
+    "text": "  10/36: été"
+   },
+   {
+    "step": 11,
+    "total": 36,
+    "text": "  11/36: été"
+   },
+   {
+    "step": 12,
+    "total": 36,
+    "text": "  12/36: été"
+   },
+   {
+    "step": 13,
+    "total": 36,
+    "text": "  13/36: été"
+   },
+   {
+    "step": 14,
+    "total": 36,
+    "text": "  14/36: été"
+   },
+   {
+    "step": 15,
+    "total": 36,
+    "text": "  15/36: été"
+   },
+   {
+    "step": 16,
+    "total": 36,
+    "text": "  16/36: été"
+   },
+   {
+    "step": 17,
+    "total": 36,
+    "text": "  17/36: été"
+   },
+   {
+    "step": 18,
+    "total": 36,
+    "text": "  18/36: été"
+   },
+   {
+    "step": 19,
+    "total": 36,
+    "text": "  19/36: été"
+   },
+   {
+    "step": 20,
+    "total": 36,
+    "text": "  20/36: été"
+   },
+   {
+    "step": 21,
+    "total": 36,
+    "text": "  21/36: été"
+   },
+   {
+    "step": 22,
+    "total": 36,
+    "text": "  22/36: été"
+   },
+   {
+    "step": 23,
+    "total": 36,
+    "text": "  23/36: été"
+   },
+   {
+    "step": 24,
+    "total": 36,
+    "text": "  24/36: été"
+   },
+   {
+    "step": 25,
+    "total": 36,
+    "text": "  25/36: été"
+   },
+   {
+    "step": 26,
+    "total": 36,
+    "text": "  26/36: été"
+   },
+   {
+    "step": 27,
+    "total": 36,
+    "text": "  27/36: été"
+   },
+   {
+    "step": 28,
+    "total": 36,
+    "text": "  28/36: été"
+   },
+   {
+    "step": 29,
+    "total": 36,
+    "text": "  29/36: été"
+   },
+   {
+    "step": 30,
+    "total": 36,
+    "text": "  30/36: été"
+   },
+   {
+    "step": 31,
+    "total": 36,
+    "text": "  31/36: été"
+   },
+   {
+    "step": 32,
+    "total": 36,
+    "text": "  32/36: été"
+   },
+   {
+    "step": 33,
+    "total": 36,
+    "text": "  33/36: été"
+   },
+   {
+    "step": 34,
+    "total": 36,
+    "text": "  34/36: été"
+   },
+   {
+    "step": 35,
+    "total": 36,
+    "text": "  35/36: été"
+   },
+   {
+    "step": 36,
+    "total": 36,
+    "text": "  36/36: été"
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": 46,
+  "prefix": "x",
+  "texts": [
+   {
+    "step": 1,
+    "total": 46,
+    "text": "x 1/46:  "
+   },
+   {
+    "step": 2,
+    "total": 46,
+    "text": "x 2/46:  "
+   },
+   {
+    "step": 3,
+    "total": 46,
+    "text": "x 3/46:  "
+   },
+   {
+    "step": 4,
+    "total": 46,
+    "text": "x 4/46:  "
+   },
+   {
+    "step": 5,
+    "total": 46,
+    "text": "x 5/46:  "
+   },
+   {
+    "step": 6,
+    "total": 46,
+    "text": "x 6/46:  "
+   },
+   {
+    "step": 7,
+    "total": 46,
+    "text": "x 7/46:  "
+   },
+   {
+    "step": 8,
+    "total": 46,
+    "text": "x 8/46:  "
+   },
+   {
+    "step": 9,
+    "total": 46,
+    "text": "x 9/46:  "
+   },
+   {
+    "step": 10,
+    "total": 46,
+    "text": "x 10/46:  "
+   },
+   {
+    "step": 11,
+    "total": 46,
+    "text": "x 11/46:  "
+   },
+   {
+    "step": 12,
+    "total": 46,
+    "text": "x 12/46:  "
+   },
+   {
+    "step": 13,
+    "total": 46,
+    "text": "x 13/46:  "
+   },
+   {
+    "step": 14,
+    "total": 46,
+    "text": "x 14/46:  "
+   },
+   {
+    "step": 15,
+    "total": 46,
+    "text": "x 15/46:  "
+   },
+   {
+    "step": 16,
+    "total": 46,
+    "text": "x 16/46:  "
+   },
+   {
+    "step": 17,
+    "total": 46,
+    "text": "x 17/46:  "
+   },
+   {
+    "step": 18,
+    "total": 46,
+    "text": "x 18/46:  "
+   },
+   {
+    "step": 19,
+    "total": 46,
+    "text": "x 19/46:  "
+   },
+   {
+    "step": 20,
+    "total": 46,
+    "text": "x 20/46:  "
+   },
+   {
+    "step": 21,
+    "total": 46,
+    "text": "x 21/46:  "
+   },
+   {
+    "step": 22,
+    "total": 46,
+    "text": "x 22/46:  "
+   },
+   {
+    "step": 23,
+    "total": 46,
+    "text": "x 23/46:  "
+   },
+   {
+    "step": 24,
+    "total": 46,
+    "text": "x 24/46:  "
+   },
+   {
+    "step": 25,
+    "total": 46,
+    "text": "x 25/46:  "
+   },
+   {
+    "step": 26,
+    "total": 46,
+    "text": "x 26/46:  "
+   },
+   {
+    "step": 27,
+    "total": 46,
+    "text": "x 27/46:  "
+   },
+   {
+    "step": 28,
+    "total": 46,
+    "text": "x 28/46:  "
+   },
+   {
+    "step": 29,
+    "total": 46,
+    "text": "x 29/46:  "
+   },
+   {
+    "step": 30,
+    "total": 46,
+    "text": "x 30/46:  "
+   },
+   {
+    "step": 31,
+    "total": 46,
+    "text": "x 31/46:  "
+   },
+   {
+    "step": 32,
+    "total": 46,
+    "text": "x 32/46:  "
+   },
+   {
+    "step": 33,
+    "total": 46,
+    "text": "x 33/46:  "
+   },
+   {
+    "step": 34,
+    "total": 46,
+    "text": "x 34/46:  "
+   },
+   {
+    "step": 35,
+    "total": 46,
+    "text": "x 35/46:  "
+   },
+   {
+    "step": 36,
+    "total": 46,
+    "text": "x 36/46:  "
+   },
+   {
+    "step": 37,
+    "total": 46,
+    "text": "x 37/46:  "
+   },
+   {
+    "step": 38,
+    "total": 46,
+    "text": "x 38/46:  "
+   },
+   {
+    "step": 39,
+    "total": 46,
+    "text": "x 39/46:  "
+   },
+   {
+    "step": 40,
+    "total": 46,
+    "text": "x 40/46:  "
+   },
+   {
+    "step": 41,
+    "total": 46,
+    "text": "x 41/46:  "
+   },
+   {
+    "step": 42,
+    "total": 46,
+    "text": "x 42/46:  "
+   },
+   {
+    "step": 43,
+    "total": 46,
+    "text": "x 43/46:  "
+   },
+   {
+    "step": 44,
+    "total": 46,
+    "text": "x 44/46:  "
+   },
+   {
+    "step": 45,
+    "total": 46,
+    "text": "x 45/46:  "
+   },
+   {
+    "step": 46,
+    "total": 46,
+    "text": "x 46/46:  "
+   }
+  ]
+ },
+ {
+  "message": "🔥 fire",
+  "steps": 19,
+  "prefix": "harbour fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 19,
+    "text": "harbour fire 1/19: 🔥 fire"
+   },
+   {
+    "step": 2,
+    "total": 19,
+    "text": "harbour fire 2/19: 🔥 fire"
+   },
+   {
+    "step": 3,
+    "total": 19,
+    "text": "harbour fire 3/19: 🔥 fire"
+   },
+   {
+    "step": 4,
+    "total": 19,
+    "text": "harbour fire 4/19: 🔥 fire"
+   },
+   {
+    "step": 5,
+    "total": 19,
+    "text": "harbour fire 5/19: 🔥 fire"
+   },
+   {
+    "step": 6,
+    "total": 19,
+    "text": "harbour fire 6/19: 🔥 fire"
+   },
+   {
+    "step": 7,
+    "total": 19,
+    "text": "harbour fire 7/19: 🔥 fire"
+   },
+   {
+    "step": 8,
+    "total": 19,
+    "text": "harbour fire 8/19: 🔥 fire"
+   },
+   {
+    "step": 9,
+    "total": 19,
+    "text": "harbour fire 9/19: 🔥 fire"
+   },
+   {
+    "step": 10,
+    "total": 19,
+    "text": "harbour fire 10/19: 🔥 fire"
+   },
+   {
+    "step": 11,
+    "total": 19,
+    "text": "harbour fire 11/19: 🔥 fire"
+   },
+   {
+    "step": 12,
+    "total": 19,
+    "text": "harbour fire 12/19: 🔥 fire"
+   },
+   {
+    "step": 13,
+    "total": 19,
+    "text": "harbour fire 13/19: 🔥 fire"
+   },
+   {
+    "step": 14,
+    "total": 19,
+    "text": "harbour fire 14/19: 🔥 fire"
+   },
+   {
+    "step": 15,
+    "total": 19,
+    "text": "harbour fire 15/19: 🔥 fire"
+   },
+   {
+    "step": 16,
+    "total": 19,
+    "text": "harbour fire 16/19: 🔥 fire"
+   },
+   {
+    "step": 17,
+    "total": 19,
+    "text": "harbour fire 17/19: 🔥 fire"
+   },
+   {
+    "step": 18,
+    "total": 19,
+    "text": "harbour fire 18/19: 🔥 fire"
+   },
+   {
+    "step": 19,
+    "total": 19,
+    "text": "harbour fire 19/19: 🔥 fire"
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": 45,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 45,
+    "text": "  1/45:  "
+   },
+   {
+    "step": 2,
+    "total": 45,
+    "text": "  2/45:  "
+   },
+   {
+    "step": 3,
+    "total": 45,
+    "text": "  3/45:  "
+   },
+   {
+    "step": 4,
+    "total": 45,
+    "text": "  4/45:  "
+   },
+   {
+    "step": 5,
+    "total": 45,
+    "text": "  5/45:  "
+   },
+   {
+    "step": 6,
+    "total": 45,
+    "text": "  6/45:  "
+   },
+   {
+    "step": 7,
+    "total": 45,
+    "text": "  7/45:  "
+   },
+   {
+    "step": 8,
+    "total": 45,
+    "text": "  8/45:  "
+   },
+   {
+    "step": 9,
+    "total": 45,
+    "text": "  9/45:  "
+   },
+   {
+    "step": 10,
+    "total": 45,
+    "text": "  10/45:  "
+   },
+   {
+    "step": 11,
+    "total": 45,
+    "text": "  11/45:  "
+   },
+   {
+    "step": 12,
+    "total": 45,
+    "text": "  12/45:  "
+   },
+   {
+    "step": 13,
+    "total": 45,
+    "text": "  13/45:  "
+   },
+   {
+    "step": 14,
+    "total": 45,
+    "text": "  14/45:  "
+   },
+   {
+    "step": 15,
+    "total": 45,
+    "text": "  15/45:  "
+   },
+   {
+    "step": 16,
+    "total": 45,
+    "text": "  16/45:  "
+   },
+   {
+    "step": 17,
+    "total": 45,
+    "text": "  17/45:  "
+   },
+   {
+    "step": 18,
+    "total": 45,
+    "text": "  18/45:  "
+   },
+   {
+    "step": 19,
+    "total": 45,
+    "text": "  19/45:  "
+   },
+   {
+    "step": 20,
+    "total": 45,
+    "text": "  20/45:  "
+   },
+   {
+    "step": 21,
+    "total": 45,
+    "text": "  21/45:  "
+   },
+   {
+    "step": 22,
+    "total": 45,
+    "text": "  22/45:  "
+   },
+   {
+    "step": 23,
+    "total": 45,
+    "text": "  23/45:  "
+   },
+   {
+    "step": 24,
+    "total": 45,
+    "text": "  24/45:  "
+   },
+   {
+    "step": 25,
+    "total": 45,
+    "text": "  25/45:  "
+   },
+   {
+    "step": 26,
+    "total": 45,
+    "text": "  26/45:  "
+   },
+   {
+    "step": 27,
+    "total": 45,
+    "text": "  27/45:  "
+   },
+   {
+    "step": 28,
+    "total": 45,
+    "text": "  28/45:  "
+   },
+   {
+    "step": 29,
+    "total": 45,
+    "text": "  29/45:  "
+   },
+   {
+    "step": 30,
+    "total": 45,
+    "text": "  30/45:  "
+   },
+   {
+    "step": 31,
+    "total": 45,
+    "text": "  31/45:  "
+   },
+   {
+    "step": 32,
+    "total": 45,
+    "text": "  32/45:  "
+   },
+   {
+    "step": 33,
+    "total": 45,
+    "text": "  33/45:  "
+   },
+   {
+    "step": 34,
+    "total": 45,
+    "text": "  34/45:  "
+   },
+   {
+    "step": 35,
+    "total": 45,
+    "text": "  35/45:  "
+   },
+   {
+    "step": 36,
+    "total": 45,
+    "text": "  36/45:  "
+   },
+   {
+    "step": 37,
+    "total": 45,
+    "text": "  37/45:  "
+   },
+   {
+    "step": 38,
+    "total": 45,
+    "text": "  38/45:  "
+   },
+   {
+    "step": 39,
+    "total": 45,
+    "text": "  39/45:  "
+   },
+   {
+    "step": 40,
+    "total": 45,
+    "text": "  40/45:  "
+   },
+   {
+    "step": 41,
+    "total": 45,
+    "text": "  41/45:  "
+   },
+   {
+    "step": 42,
+    "total": 45,
+    "text": "  42/45:  "
+   },
+   {
+    "step": 43,
+    "total": 45,
+    "text": "  43/45:  "
+   },
+   {
+    "step": 44,
+    "total": 45,
+    "text": "  44/45:  "
+   },
+   {
+    "step": 45,
+    "total": 45,
+    "text": "  45/45:  "
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": 35,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 35,
+    "text": "  1/35:  "
+   },
+   {
+    "step": 2,
+    "total": 35,
+    "text": "  2/35:  "
+   },
+   {
+    "step": 3,
+    "total": 35,
+    "text": "  3/35:  "
+   },
+   {
+    "step": 4,
+    "total": 35,
+    "text": "  4/35:  "
+   },
+   {
+    "step": 5,
+    "total": 35,
+    "text": "  5/35:  "
+   },
+   {
+    "step": 6,
+    "total": 35,
+    "text": "  6/35:  "
+   },
+   {
+    "step": 7,
+    "total": 35,
+    "text": "  7/35:  "
+   },
+   {
+    "step": 8,
+    "total": 35,
+    "text": "  8/35:  "
+   },
+   {
+    "step": 9,
+    "total": 35,
+    "text": "  9/35:  "
+   },
+   {
+    "step": 10,
+    "total": 35,
+    "text": "  10/35:  "
+   },
+   {
+    "step": 11,
+    "total": 35,
+    "text": "  11/35:  "
+   },
+   {
+    "step": 12,
+    "total": 35,
+    "text": "  12/35:  "
+   },
+   {
+    "step": 13,
+    "total": 35,
+    "text": "  13/35:  "
+   },
+   {
+    "step": 14,
+    "total": 35,
+    "text": "  14/35:  "
+   },
+   {
+    "step": 15,
+    "total": 35,
+    "text": "  15/35:  "
+   },
+   {
+    "step": 16,
+    "total": 35,
+    "text": "  16/35:  "
+   },
+   {
+    "step": 17,
+    "total": 35,
+    "text": "  17/35:  "
+   },
+   {
+    "step": 18,
+    "total": 35,
+    "text": "  18/35:  "
+   },
+   {
+    "step": 19,
+    "total": 35,
+    "text": "  19/35:  "
+   },
+   {
+    "step": 20,
+    "total": 35,
+    "text": "  20/35:  "
+   },
+   {
+    "step": 21,
+    "total": 35,
+    "text": "  21/35:  "
+   },
+   {
+    "step": 22,
+    "total": 35,
+    "text": "  22/35:  "
+   },
+   {
+    "step": 23,
+    "total": 35,
+    "text": "  23/35:  "
+   },
+   {
+    "step": 24,
+    "total": 35,
+    "text": "  24/35:  "
+   },
+   {
+    "step": 25,
+    "total": 35,
+    "text": "  25/35:  "
+   },
+   {
+    "step": 26,
+    "total": 35,
+    "text": "  26/35:  "
+   },
+   {
+    "step": 27,
+    "total": 35,
+    "text": "  27/35:  "
+   },
+   {
+    "step": 28,
+    "total": 35,
+    "text": "  28/35:  "
+   },
+   {
+    "step": 29,
+    "total": 35,
+    "text": "  29/35:  "
+   },
+   {
+    "step": 30,
+    "total": 35,
+    "text": "  30/35:  "
+   },
+   {
+    "step": 31,
+    "total": 35,
+    "text": "  31/35:  "
+   },
+   {
+    "step": 32,
+    "total": 35,
+    "text": "  32/35:  "
+   },
+   {
+    "step": 33,
+    "total": 35,
+    "text": "  33/35:  "
+   },
+   {
+    "step": 34,
+    "total": 35,
+    "text": "  34/35:  "
+   },
+   {
+    "step": 35,
+    "total": 35,
+    "text": "  35/35:  "
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 38,
+  "prefix": "harbour fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 38,
+    "text": "harbour fire 1/38: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 38,
+    "text": "harbour fire 2/38: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 38,
+    "text": "harbour fire 3/38: harbour fire"
+   },
+   {
+    "step": 4,
+    "total": 38,
+    "text": "harbour fire 4/38: harbour fire"
+   },
+   {
+    "step": 5,
+    "total": 38,
+    "text": "harbour fire 5/38: harbour fire"
+   },
+   {
+    "step": 6,
+    "total": 38,
+    "text": "harbour fire 6/38: harbour fire"
+   },
+   {
+    "step": 7,
+    "total": 38,
+    "text": "harbour fire 7/38: harbour fire"
+   },
+   {
+    "step": 8,
+    "total": 38,
+    "text": "harbour fire 8/38: harbour fire"
+   },
+   {
+    "step": 9,
+    "total": 38,
+    "text": "harbour fire 9/38: harbour fire"
+   },
+   {
+    "step": 10,
+    "total": 38,
+    "text": "harbour fire 10/38: harbour fire"
+   },
+   {
+    "step": 11,
+    "total": 38,
+    "text": "harbour fire 11/38: harbour fire"
+   },
+   {
+    "step": 12,
+    "total": 38,
+    "text": "harbour fire 12/38: harbour fire"
+   },
+   {
+    "step": 13,
+    "total": 38,
+    "text": "harbour fire 13/38: harbour fire"
+   },
+   {
+    "step": 14,
+    "total": 38,
+    "text": "harbour fire 14/38: harbour fire"
+   },
+   {
+    "step": 15,
+    "total": 38,
+    "text": "harbour fire 15/38: harbour fire"
+   },
+   {
+    "step": 16,
+    "total": 38,
+    "text": "harbour fire 16/38: harbour fire"
+   },
+   {
+    "step": 17,
+    "total": 38,
+    "text": "harbour fire 17/38: harbour fire"
+   },
+   {
+    "step": 18,
+    "total": 38,
+    "text": "harbour fire 18/38: harbour fire"
+   },
+   {
+    "step": 19,
+    "total": 38,
+    "text": "harbour fire 19/38: harbour fire"
+   },
+   {
+    "step": 20,
+    "total": 38,
+    "text": "harbour fire 20/38: harbour fire"
+   },
+   {
+    "step": 21,
+    "total": 38,
+    "text": "harbour fire 21/38: harbour fire"
+   },
+   {
+    "step": 22,
+    "total": 38,
+    "text": "harbour fire 22/38: harbour fire"
+   },
+   {
+    "step": 23,
+    "total": 38,
+    "text": "harbour fire 23/38: harbour fire"
+   },
+   {
+    "step": 24,
+    "total": 38,
+    "text": "harbour fire 24/38: harbour fire"
+   },
+   {
+    "step": 25,
+    "total": 38,
+    "text": "harbour fire 25/38: harbour fire"
+   },
+   {
+    "step": 26,
+    "total": 38,
+    "text": "harbour fire 26/38: harbour fire"
+   },
+   {
+    "step": 27,
+    "total": 38,
+    "text": "harbour fire 27/38: harbour fire"
+   },
+   {
+    "step": 28,
+    "total": 38,
+    "text": "harbour fire 28/38: harbour fire"
+   },
+   {
+    "step": 29,
+    "total": 38,
+    "text": "harbour fire 29/38: harbour fire"
+   },
+   {
+    "step": 30,
+    "total": 38,
+    "text": "harbour fire 30/38: harbour fire"
+   },
+   {
+    "step": 31,
+    "total": 38,
+    "text": "harbour fire 31/38: harbour fire"
+   },
+   {
+    "step": 32,
+    "total": 38,
+    "text": "harbour fire 32/38: harbour fire"
+   },
+   {
+    "step": 33,
+    "total": 38,
+    "text": "harbour fire 33/38: harbour fire"
+   },
+   {
+    "step": 34,
+    "total": 38,
+    "text": "harbour fire 34/38: harbour fire"
+   },
+   {
+    "step": 35,
+    "total": 38,
+    "text": "harbour fire 35/38: harbour fire"
+   },
+   {
+    "step": 36,
+    "total": 38,
+    "text": "harbour fire 36/38: harbour fire"
+   },
+   {
+    "step": 37,
+    "total": 38,
+    "text": "harbour fire 37/38: harbour fire"
+   },
+   {
+    "step": 38,
+    "total": 38,
+    "text": "harbour fire 38/38: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "x",
+  "steps": 34,
+  "prefix": "été",
+  "texts": [
+   {
+    "step": 1,
+    "total": 34,
+    "text": "été 1/34: x"
+   },
+   {
+    "step": 2,
+    "total": 34,
+    "text": "été 2/34: x"
+   },
+   {
+    "step": 3,
+    "total": 34,
+    "text": "été 3/34: x"
+   },
+   {
+    "step": 4,
+    "total": 34,
+    "text": "été 4/34: x"
+   },
+   {
+    "step": 5,
+    "total": 34,
+    "text": "été 5/34: x"
+   },
+   {
+    "step": 6,
+    "total": 34,
+    "text": "été 6/34: x"
+   },
+   {
+    "step": 7,
+    "total": 34,
+    "text": "été 7/34: x"
+   },
+   {
+    "step": 8,
+    "total": 34,
+    "text": "été 8/34: x"
+   },
+   {
+    "step": 9,
+    "total": 34,
+    "text": "été 9/34: x"
+   },
+   {
+    "step": 10,
+    "total": 34,
+    "text": "été 10/34: x"
+   },
+   {
+    "step": 11,
+    "total": 34,
+    "text": "été 11/34: x"
+   },
+   {
+    "step": 12,
+    "total": 34,
+    "text": "été 12/34: x"
+   },
+   {
+    "step": 13,
+    "total": 34,
+    "text": "été 13/34: x"
+   },
+   {
+    "step": 14,
+    "total": 34,
+    "text": "été 14/34: x"
+   },
+   {
+    "step": 15,
+    "total": 34,
+    "text": "été 15/34: x"
+   },
+   {
+    "step": 16,
+    "total": 34,
+    "text": "été 16/34: x"
+   },
+   {
+    "step": 17,
+    "total": 34,
+    "text": "été 17/34: x"
+   },
+   {
+    "step": 18,
+    "total": 34,
+    "text": "été 18/34: x"
+   },
+   {
+    "step": 19,
+    "total": 34,
+    "text": "été 19/34: x"
+   },
+   {
+    "step": 20,
+    "total": 34,
+    "text": "été 20/34: x"
+   },
+   {
+    "step": 21,
+    "total": 34,
+    "text": "été 21/34: x"
+   },
+   {
+    "step": 22,
+    "total": 34,
+    "text": "été 22/34: x"
+   },
+   {
+    "step": 23,
+    "total": 34,
+    "text": "été 23/34: x"
+   },
+   {
+    "step": 24,
+    "total": 34,
+    "text": "été 24/34: x"
+   },
+   {
+    "step": 25,
+    "total": 34,
+    "text": "été 25/34: x"
+   },
+   {
+    "step": 26,
+    "total": 34,
+    "text": "été 26/34: x"
+   },
+   {
+    "step": 27,
+    "total": 34,
+    "text": "été 27/34: x"
+   },
+   {
+    "step": 28,
+    "total": 34,
+    "text": "été 28/34: x"
+   },
+   {
+    "step": 29,
+    "total": 34,
+    "text": "été 29/34: x"
+   },
+   {
+    "step": 30,
+    "total": 34,
+    "text": "été 30/34: x"
+   },
+   {
+    "step": 31,
+    "total": 34,
+    "text": "été 31/34: x"
+   },
+   {
+    "step": 32,
+    "total": 34,
+    "text": "été 32/34: x"
+   },
+   {
+    "step": 33,
+    "total": 34,
+    "text": "été 33/34: x"
+   },
+   {
+    "step": 34,
+    "total": 34,
+    "text": "été 34/34: x"
+   }
+  ]
+ },
+ {
+  "message": "harbour fire",
+  "steps": 42,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 42,
+    "text": "  1/42: harbour fire"
+   },
+   {
+    "step": 2,
+    "total": 42,
+    "text": "  2/42: harbour fire"
+   },
+   {
+    "step": 3,
+    "total": 42,
+    "text": "  3/42: harbour fire"
+   },
+   {
+    "step": 4,
+    "total": 42,
+    "text": "  4/42: harbour fire"
+   },
+   {
+    "step": 5,
+    "total": 42,
+    "text": "  5/42: harbour fire"
+   },
+   {
+    "step": 6,
+    "total": 42,
+    "text": "  6/42: harbour fire"
+   },
+   {
+    "step": 7,
+    "total": 42,
+    "text": "  7/42: harbour fire"
+   },
+   {
+    "step": 8,
+    "total": 42,
+    "text": "  8/42: harbour fire"
+   },
+   {
+    "step": 9,
+    "total": 42,
+    "text": "  9/42: harbour fire"
+   },
+   {
+    "step": 10,
+    "total": 42,
+    "text": "  10/42: harbour fire"
+   },
+   {
+    "step": 11,
+    "total": 42,
+    "text": "  11/42: harbour fire"
+   },
+   {
+    "step": 12,
+    "total": 42,
+    "text": "  12/42: harbour fire"
+   },
+   {
+    "step": 13,
+    "total": 42,
+    "text": "  13/42: harbour fire"
+   },
+   {
+    "step": 14,
+    "total": 42,
+    "text": "  14/42: harbour fire"
+   },
+   {
+    "step": 15,
+    "total": 42,
+    "text": "  15/42: harbour fire"
+   },
+   {
+    "step": 16,
+    "total": 42,
+    "text": "  16/42: harbour fire"
+   },
+   {
+    "step": 17,
+    "total": 42,
+    "text": "  17/42: harbour fire"
+   },
+   {
+    "step": 18,
+    "total": 42,
+    "text": "  18/42: harbour fire"
+   },
+   {
+    "step": 19,
+    "total": 42,
+    "text": "  19/42: harbour fire"
+   },
+   {
+    "step": 20,
+    "total": 42,
+    "text": "  20/42: harbour fire"
+   },
+   {
+    "step": 21,
+    "total": 42,
+    "text": "  21/42: harbour fire"
+   },
+   {
+    "step": 22,
+    "total": 42,
+    "text": "  22/42: harbour fire"
+   },
+   {
+    "step": 23,
+    "total": 42,
+    "text": "  23/42: harbour fire"
+   },
+   {
+    "step": 24,
+    "total": 42,
+    "text": "  24/42: harbour fire"
+   },
+   {
+    "step": 25,
+    "total": 42,
+    "text": "  25/42: harbour fire"
+   },
+   {
+    "step": 26,
+    "total": 42,
+    "text": "  26/42: harbour fire"
+   },
+   {
+    "step": 27,
+    "total": 42,
+    "text": "  27/42: harbour fire"
+   },
+   {
+    "step": 28,
+    "total": 42,
+    "text": "  28/42: harbour fire"
+   },
+   {
+    "step": 29,
+    "total": 42,
+    "text": "  29/42: harbour fire"
+   },
+   {
+    "step": 30,
+    "total": 42,
+    "text": "  30/42: harbour fire"
+   },
+   {
+    "step": 31,
+    "total": 42,
+    "text": "  31/42: harbour fire"
+   },
+   {
+    "step": 32,
+    "total": 42,
+    "text": "  32/42: harbour fire"
+   },
+   {
+    "step": 33,
+    "total": 42,
+    "text": "  33/42: harbour fire"
+   },
+   {
+    "step": 34,
+    "total": 42,
+    "text": "  34/42: harbour fire"
+   },
+   {
+    "step": 35,
+    "total": 42,
+    "text": "  35/42: harbour fire"
+   },
+   {
+    "step": 36,
+    "total": 42,
+    "text": "  36/42: harbour fire"
+   },
+   {
+    "step": 37,
+    "total": 42,
+    "text": "  37/42: harbour fire"
+   },
+   {
+    "step": 38,
+    "total": 42,
+    "text": "  38/42: harbour fire"
+   },
+   {
+    "step": 39,
+    "total": 42,
+    "text": "  39/42: harbour fire"
+   },
+   {
+    "step": 40,
+    "total": 42,
+    "text": "  40/42: harbour fire"
+   },
+   {
+    "step": 41,
+    "total": 42,
+    "text": "  41/42: harbour fire"
+   },
+   {
+    "step": 42,
+    "total": 42,
+    "text": "  42/42: harbour fire"
+   }
+  ]
+ },
+ {
+  "message": "🔥 fire",
+  "steps": 48,
+  "prefix": "🔥 fire",
+  "texts": [
+   {
+    "step": 1,
+    "total": 48,
+    "text": "🔥 fire 1/48: 🔥 fire"
+   },
+   {
+    "step": 2,
+    "total": 48,
+    "text": "🔥 fire 2/48: 🔥 fire"
+   },
+   {
+    "step": 3,
+    "total": 48,
+    "text": "🔥 fire 3/48: 🔥 fire"
+   },
+   {
+    "step": 4,
+    "total": 48,
+    "text": "🔥 fire 4/48: 🔥 fire"
+   },
+   {
+    "step": 5,
+    "total": 48,
+    "text": "🔥 fire 5/48: 🔥 fire"
+   },
+   {
+    "step": 6,
+    "total": 48,
+    "text": "🔥 fire 6/48: 🔥 fire"
+   },
+   {
+    "step": 7,
+    "total": 48,
+    "text": "🔥 fire 7/48: 🔥 fire"
+   },
+   {
+    "step": 8,
+    "total": 48,
+    "text": "🔥 fire 8/48: 🔥 fire"
+   },
+   {
+    "step": 9,
+    "total": 48,
+    "text": "🔥 fire 9/48: 🔥 fire"
+   },
+   {
+    "step": 10,
+    "total": 48,
+    "text": "🔥 fire 10/48: 🔥 fire"
+   },
+   {
+    "step": 11,
+    "total": 48,
+    "text": "🔥 fire 11/48: 🔥 fire"
+   },
+   {
+    "step": 12,
+    "total": 48,
+    "text": "🔥 fire 12/48: 🔥 fire"
+   },
+   {
+    "step": 13,
+    "total": 48,
+    "text": "🔥 fire 13/48: 🔥 fire"
+   },
+   {
+    "step": 14,
+    "total": 48,
+    "text": "🔥 fire 14/48: 🔥 fire"
+   },
+   {
+    "step": 15,
+    "total": 48,
+    "text": "🔥 fire 15/48: 🔥 fire"
+   },
+   {
+    "step": 16,
+    "total": 48,
+    "text": "🔥 fire 16/48: 🔥 fire"
+   },
+   {
+    "step": 17,
+    "total": 48,
+    "text": "🔥 fire 17/48: 🔥 fire"
+   },
+   {
+    "step": 18,
+    "total": 48,
+    "text": "🔥 fire 18/48: 🔥 fire"
+   },
+   {
+    "step": 19,
+    "total": 48,
+    "text": "🔥 fire 19/48: 🔥 fire"
+   },
+   {
+    "step": 20,
+    "total": 48,
+    "text": "🔥 fire 20/48: 🔥 fire"
+   },
+   {
+    "step": 21,
+    "total": 48,
+    "text": "🔥 fire 21/48: 🔥 fire"
+   },
+   {
+    "step": 22,
+    "total": 48,
+    "text": "🔥 fire 22/48: 🔥 fire"
+   },
+   {
+    "step": 23,
+    "total": 48,
+    "text": "🔥 fire 23/48: 🔥 fire"
+   },
+   {
+    "step": 24,
+    "total": 48,
+    "text": "🔥 fire 24/48: 🔥 fire"
+   },
+   {
+    "step": 25,
+    "total": 48,
+    "text": "🔥 fire 25/48: 🔥 fire"
+   },
+   {
+    "step": 26,
+    "total": 48,
+    "text": "🔥 fire 26/48: 🔥 fire"
+   },
+   {
+    "step": 27,
+    "total": 48,
+    "text": "🔥 fire 27/48: 🔥 fire"
+   },
+   {
+    "step": 28,
+    "total": 48,
+    "text": "🔥 fire 28/48: 🔥 fire"
+   },
+   {
+    "step": 29,
+    "total": 48,
+    "text": "🔥 fire 29/48: 🔥 fire"
+   },
+   {
+    "step": 30,
+    "total": 48,
+    "text": "🔥 fire 30/48: 🔥 fire"
+   },
+   {
+    "step": 31,
+    "total": 48,
+    "text": "🔥 fire 31/48: 🔥 fire"
+   },
+   {
+    "step": 32,
+    "total": 48,
+    "text": "🔥 fire 32/48: 🔥 fire"
+   },
+   {
+    "step": 33,
+    "total": 48,
+    "text": "🔥 fire 33/48: 🔥 fire"
+   },
+   {
+    "step": 34,
+    "total": 48,
+    "text": "🔥 fire 34/48: 🔥 fire"
+   },
+   {
+    "step": 35,
+    "total": 48,
+    "text": "🔥 fire 35/48: 🔥 fire"
+   },
+   {
+    "step": 36,
+    "total": 48,
+    "text": "🔥 fire 36/48: 🔥 fire"
+   },
+   {
+    "step": 37,
+    "total": 48,
+    "text": "🔥 fire 37/48: 🔥 fire"
+   },
+   {
+    "step": 38,
+    "total": 48,
+    "text": "🔥 fire 38/48: 🔥 fire"
+   },
+   {
+    "step": 39,
+    "total": 48,
+    "text": "🔥 fire 39/48: 🔥 fire"
+   },
+   {
+    "step": 40,
+    "total": 48,
+    "text": "🔥 fire 40/48: 🔥 fire"
+   },
+   {
+    "step": 41,
+    "total": 48,
+    "text": "🔥 fire 41/48: 🔥 fire"
+   },
+   {
+    "step": 42,
+    "total": 48,
+    "text": "🔥 fire 42/48: 🔥 fire"
+   },
+   {
+    "step": 43,
+    "total": 48,
+    "text": "🔥 fire 43/48: 🔥 fire"
+   },
+   {
+    "step": 44,
+    "total": 48,
+    "text": "🔥 fire 44/48: 🔥 fire"
+   },
+   {
+    "step": 45,
+    "total": 48,
+    "text": "🔥 fire 45/48: 🔥 fire"
+   },
+   {
+    "step": 46,
+    "total": 48,
+    "text": "🔥 fire 46/48: 🔥 fire"
+   },
+   {
+    "step": 47,
+    "total": 48,
+    "text": "🔥 fire 47/48: 🔥 fire"
+   },
+   {
+    "step": 48,
+    "total": 48,
+    "text": "🔥 fire 48/48: 🔥 fire"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 6,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 6,
+    "text": " 1/6: été"
+   },
+   {
+    "step": 2,
+    "total": 6,
+    "text": " 2/6: été"
+   },
+   {
+    "step": 3,
+    "total": 6,
+    "text": " 3/6: été"
+   },
+   {
+    "step": 4,
+    "total": 6,
+    "text": " 4/6: été"
+   },
+   {
+    "step": 5,
+    "total": 6,
+    "text": " 5/6: été"
+   },
+   {
+    "step": 6,
+    "total": 6,
+    "text": " 6/6: été"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 41,
+  "prefix": "été",
+  "texts": [
+   {
+    "step": 1,
+    "total": 41,
+    "text": "été 1/41: été"
+   },
+   {
+    "step": 2,
+    "total": 41,
+    "text": "été 2/41: été"
+   },
+   {
+    "step": 3,
+    "total": 41,
+    "text": "été 3/41: été"
+   },
+   {
+    "step": 4,
+    "total": 41,
+    "text": "été 4/41: été"
+   },
+   {
+    "step": 5,
+    "total": 41,
+    "text": "été 5/41: été"
+   },
+   {
+    "step": 6,
+    "total": 41,
+    "text": "été 6/41: été"
+   },
+   {
+    "step": 7,
+    "total": 41,
+    "text": "été 7/41: été"
+   },
+   {
+    "step": 8,
+    "total": 41,
+    "text": "été 8/41: été"
+   },
+   {
+    "step": 9,
+    "total": 41,
+    "text": "été 9/41: été"
+   },
+   {
+    "step": 10,
+    "total": 41,
+    "text": "été 10/41: été"
+   },
+   {
+    "step": 11,
+    "total": 41,
+    "text": "été 11/41: été"
+   },
+   {
+    "step": 12,
+    "total": 41,
+    "text": "été 12/41: été"
+   },
+   {
+    "step": 13,
+    "total": 41,
+    "text": "été 13/41: été"
+   },
+   {
+    "step": 14,
+    "total": 41,
+    "text": "été 14/41: été"
+   },
+   {
+    "step": 15,
+    "total": 41,
+    "text": "été 15/41: été"
+   },
+   {
+    "step": 16,
+    "total": 41,
+    "text": "été 16/41: été"
+   },
+   {
+    "step": 17,
+    "total": 41,
+    "text": "été 17/41: été"
+   },
+   {
+    "step": 18,
+    "total": 41,
+    "text": "été 18/41: été"
+   },
+   {
+    "step": 19,
+    "total": 41,
+    "text": "été 19/41: été"
+   },
+   {
+    "step": 20,
+    "total": 41,
+    "text": "été 20/41: été"
+   },
+   {
+    "step": 21,
+    "total": 41,
+    "text": "été 21/41: été"
+   },
+   {
+    "step": 22,
+    "total": 41,
+    "text": "été 22/41: été"
+   },
+   {
+    "step": 23,
+    "total": 41,
+    "text": "été 23/41: été"
+   },
+   {
+    "step": 24,
+    "total": 41,
+    "text": "été 24/41: été"
+   },
+   {
+    "step": 25,
+    "total": 41,
+    "text": "été 25/41: été"
+   },
+   {
+    "step": 26,
+    "total": 41,
+    "text": "été 26/41: été"
+   },
+   {
+    "step": 27,
+    "total": 41,
+    "text": "été 27/41: été"
+   },
+   {
+    "step": 28,
+    "total": 41,
+    "text": "été 28/41: été"
+   },
+   {
+    "step": 29,
+    "total": 41,
+    "text": "été 29/41: été"
+   },
+   {
+    "step": 30,
+    "total": 41,
+    "text": "été 30/41: été"
+   },
+   {
+    "step": 31,
+    "total": 41,
+    "text": "été 31/41: été"
+   },
+   {
+    "step": 32,
+    "total": 41,
+    "text": "été 32/41: été"
+   },
+   {
+    "step": 33,
+    "total": 41,
+    "text": "été 33/41: été"
+   },
+   {
+    "step": 34,
+    "total": 41,
+    "text": "été 34/41: été"
+   },
+   {
+    "step": 35,
+    "total": 41,
+    "text": "été 35/41: été"
+   },
+   {
+    "step": 36,
+    "total": 41,
+    "text": "été 36/41: été"
+   },
+   {
+    "step": 37,
+    "total": 41,
+    "text": "été 37/41: été"
+   },
+   {
+    "step": 38,
+    "total": 41,
+    "text": "été 38/41: été"
+   },
+   {
+    "step": 39,
+    "total": 41,
+    "text": "été 39/41: été"
+   },
+   {
+    "step": 40,
+    "total": 41,
+    "text": "été 40/41: été"
+   },
+   {
+    "step": 41,
+    "total": 41,
+    "text": "été 41/41: été"
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": 11,
+  "prefix": " ",
+  "texts": [
+   {
+    "step": 1,
+    "total": 11,
+    "text": "  1/11:  "
+   },
+   {
+    "step": 2,
+    "total": 11,
+    "text": "  2/11:  "
+   },
+   {
+    "step": 3,
+    "total": 11,
+    "text": "  3/11:  "
+   },
+   {
+    "step": 4,
+    "total": 11,
+    "text": "  4/11:  "
+   },
+   {
+    "step": 5,
+    "total": 11,
+    "text": "  5/11:  "
+   },
+   {
+    "step": 6,
+    "total": 11,
+    "text": "  6/11:  "
+   },
+   {
+    "step": 7,
+    "total": 11,
+    "text": "  7/11:  "
+   },
+   {
+    "step": 8,
+    "total": 11,
+    "text": "  8/11:  "
+   },
+   {
+    "step": 9,
+    "total": 11,
+    "text": "  9/11:  "
+   },
+   {
+    "step": 10,
+    "total": 11,
+    "text": "  10/11:  "
+   },
+   {
+    "step": 11,
+    "total": 11,
+    "text": "  11/11:  "
+   }
+  ]
+ },
+ {
+  "message": "🔥 fire",
+  "steps": 2,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 2,
+    "text": " 1/2: 🔥 fire"
+   },
+   {
+    "step": 2,
+    "total": 2,
+    "text": " 2/2: 🔥 fire"
+   }
+  ]
+ },
+ {
+  "message": "été",
+  "steps": 22,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 22,
+    "text": " 1/22: été"
+   },
+   {
+    "step": 2,
+    "total": 22,
+    "text": " 2/22: été"
+   },
+   {
+    "step": 3,
+    "total": 22,
+    "text": " 3/22: été"
+   },
+   {
+    "step": 4,
+    "total": 22,
+    "text": " 4/22: été"
+   },
+   {
+    "step": 5,
+    "total": 22,
+    "text": " 5/22: été"
+   },
+   {
+    "step": 6,
+    "total": 22,
+    "text": " 6/22: été"
+   },
+   {
+    "step": 7,
+    "total": 22,
+    "text": " 7/22: été"
+   },
+   {
+    "step": 8,
+    "total": 22,
+    "text": " 8/22: été"
+   },
+   {
+    "step": 9,
+    "total": 22,
+    "text": " 9/22: été"
+   },
+   {
+    "step": 10,
+    "total": 22,
+    "text": " 10/22: été"
+   },
+   {
+    "step": 11,
+    "total": 22,
+    "text": " 11/22: été"
+   },
+   {
+    "step": 12,
+    "total": 22,
+    "text": " 12/22: été"
+   },
+   {
+    "step": 13,
+    "total": 22,
+    "text": " 13/22: été"
+   },
+   {
+    "step": 14,
+    "total": 22,
+    "text": " 14/22: été"
+   },
+   {
+    "step": 15,
+    "total": 22,
+    "text": " 15/22: été"
+   },
+   {
+    "step": 16,
+    "total": 22,
+    "text": " 16/22: été"
+   },
+   {
+    "step": 17,
+    "total": 22,
+    "text": " 17/22: été"
+   },
+   {
+    "step": 18,
+    "total": 22,
+    "text": " 18/22: été"
+   },
+   {
+    "step": 19,
+    "total": 22,
+    "text": " 19/22: été"
+   },
+   {
+    "step": 20,
+    "total": 22,
+    "text": " 20/22: été"
+   },
+   {
+    "step": 21,
+    "total": 22,
+    "text": " 21/22: été"
+   },
+   {
+    "step": 22,
+    "total": 22,
+    "text": " 22/22: été"
+   }
+  ]
+ },
+ {
+  "message": " ",
+  "steps": -3,
+  "prefix": "🔥 fire",
+  "texts": []
+ },
+ {
+  "message": " ",
+  "steps": 36,
+  "prefix": "x",
+  "texts": [
+   {
+    "step": 1,
+    "total": 36,
+    "text": "x 1/36:  "
+   },
+   {
+    "step": 2,
+    "total": 36,
+    "text": "x 2/36:  "
+   },
+   {
+    "step": 3,
+    "total": 36,
+    "text": "x 3/36:  "
+   },
+   {
+    "step": 4,
+    "total": 36,
+    "text": "x 4/36:  "
+   },
+   {
+    "step": 5,
+    "total": 36,
+    "text": "x 5/36:  "
+   },
+   {
+    "step": 6,
+    "total": 36,
+    "text": "x 6/36:  "
+   },
+   {
+    "step": 7,
+    "total": 36,
+    "text": "x 7/36:  "
+   },
+   {
+    "step": 8,
+    "total": 36,
+    "text": "x 8/36:  "
+   },
+   {
+    "step": 9,
+    "total": 36,
+    "text": "x 9/36:  "
+   },
+   {
+    "step": 10,
+    "total": 36,
+    "text": "x 10/36:  "
+   },
+   {
+    "step": 11,
+    "total": 36,
+    "text": "x 11/36:  "
+   },
+   {
+    "step": 12,
+    "total": 36,
+    "text": "x 12/36:  "
+   },
+   {
+    "step": 13,
+    "total": 36,
+    "text": "x 13/36:  "
+   },
+   {
+    "step": 14,
+    "total": 36,
+    "text": "x 14/36:  "
+   },
+   {
+    "step": 15,
+    "total": 36,
+    "text": "x 15/36:  "
+   },
+   {
+    "step": 16,
+    "total": 36,
+    "text": "x 16/36:  "
+   },
+   {
+    "step": 17,
+    "total": 36,
+    "text": "x 17/36:  "
+   },
+   {
+    "step": 18,
+    "total": 36,
+    "text": "x 18/36:  "
+   },
+   {
+    "step": 19,
+    "total": 36,
+    "text": "x 19/36:  "
+   },
+   {
+    "step": 20,
+    "total": 36,
+    "text": "x 20/36:  "
+   },
+   {
+    "step": 21,
+    "total": 36,
+    "text": "x 21/36:  "
+   },
+   {
+    "step": 22,
+    "total": 36,
+    "text": "x 22/36:  "
+   },
+   {
+    "step": 23,
+    "total": 36,
+    "text": "x 23/36:  "
+   },
+   {
+    "step": 24,
+    "total": 36,
+    "text": "x 24/36:  "
+   },
+   {
+    "step": 25,
+    "total": 36,
+    "text": "x 25/36:  "
+   },
+   {
+    "step": 26,
+    "total": 36,
+    "text": "x 26/36:  "
+   },
+   {
+    "step": 27,
+    "total": 36,
+    "text": "x 27/36:  "
+   },
+   {
+    "step": 28,
+    "total": 36,
+    "text": "x 28/36:  "
+   },
+   {
+    "step": 29,
+    "total": 36,
+    "text": "x 29/36:  "
+   },
+   {
+    "step": 30,
+    "total": 36,
+    "text": "x 30/36:  "
+   },
+   {
+    "step": 31,
+    "total": 36,
+    "text": "x 31/36:  "
+   },
+   {
+    "step": 32,
+    "total": 36,
+    "text": "x 32/36:  "
+   },
+   {
+    "step": 33,
+    "total": 36,
+    "text": "x 33/36:  "
+   },
+   {
+    "step": 34,
+    "total": 36,
+    "text": "x 34/36:  "
+   },
+   {
+    "step": 35,
+    "total": 36,
+    "text": "x 35/36:  "
+   },
+   {
+    "step": 36,
+    "total": 36,
+    "text": "x 36/36:  "
+   }
+  ]
+ },
+ {
+  "message": "🔥 fire",
+  "steps": 29,
+  "prefix": "",
+  "texts": [
+   {
+    "step": 1,
+    "total": 29,
+    "text": " 1/29: 🔥 fire"
+   },
+   {
+    "step": 2,
+    "total": 29,
+    "text": " 2/29: 🔥 fire"
+   },
+   {
+    "step": 3,
+    "total": 29,
+    "text": " 3/29: 🔥 fire"
+   },
+   {
+    "step": 4,
+    "total": 29,
+    "text": " 4/29: 🔥 fire"
+   },
+   {
+    "step": 5,
+    "total": 29,
+    "text": " 5/29: 🔥 fire"
+   },
+   {
+    "step": 6,
+    "total": 29,
+    "text": " 6/29: 🔥 fire"
+   },
+   {
+    "step": 7,
+    "total": 29,
+    "text": " 7/29: 🔥 fire"
+   },
+   {
+    "step": 8,
+    "total": 29,
+    "text": " 8/29: 🔥 fire"
+   },
+   {
+    "step": 9,
+    "total": 29,
+    "text": " 9/29: 🔥 fire"
+   },
+   {
+    "step": 10,
+    "total": 29,
+    "text": " 10/29: 🔥 fire"
+   },
+   {
+    "step": 11,
+    "total": 29,
+    "text": " 11/29: 🔥 fire"
+   },
+   {
+    "step": 12,
+    "total": 29,
+    "text": " 12/29: 🔥 fire"
+   },
+   {
+    "step": 13,
+    "total": 29,
+    "text": " 13/29: 🔥 fire"
+   },
+   {
+    "step": 14,
+    "total": 29,
+    "text": " 14/29: 🔥 fire"
+   },
+   {
+    "step": 15,
+    "total": 29,
+    "text": " 15/29: 🔥 fire"
+   },
+   {
+    "step": 16,
+    "total": 29,
+    "text": " 16/29: 🔥 fire"
+   },
+   {
+    "step": 17,
+    "total": 29,
+    "text": " 17/29: 🔥 fire"
+   },
+   {
+    "step": 18,
+    "total": 29,
+    "text": " 18/29: 🔥 fire"
+   },
+   {
+    "step": 19,
+    "total": 29,
+    "text": " 19/29: 🔥 fire"
+   },
+   {
+    "step": 20,
+    "total": 29,
+    "text": " 20/29: 🔥 fire"
+   },
+   {
+    "step": 21,
+    "total": 29,
+    "text": " 21/29: 🔥 fire"
+   },
+   {
+    "step": 22,
+    "total": 29,
+    "text": " 22/29: 🔥 fire"
+   },
+   {
+    "step": 23,
+    "total": 29,
+    "text": " 23/29: 🔥 fire"
+   },
+   {
+    "step": 24,
+    "total": 29,
+    "text": " 24/29: 🔥 fire"
+   },
+   {
+    "step": 25,
+    "total": 29,
+    "text": " 25/29: 🔥 fire"
+   },
+   {
+    "step": 26,
+    "total": 29,
+    "text": " 26/29: 🔥 fire"
+   },
+   {
+    "step": 27,
+    "total": 29,
+    "text": " 27/29: 🔥 fire"
+   },
+   {
+    "step": 28,
+    "total": 29,
+    "text": " 28/29: 🔥 fire"
+   },
+   {
+    "step": 29,
+    "total": 29,
+    "text": " 29/29: 🔥 fire"
+   }
+  ]
+ }
+]

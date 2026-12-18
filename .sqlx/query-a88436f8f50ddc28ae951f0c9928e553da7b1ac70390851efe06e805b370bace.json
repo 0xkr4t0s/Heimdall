@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*)::bigint AS \"calls!\",\n                  coalesce(sum(input_tokens), 0)::bigint AS \"input_tokens!\",\n                  coalesce(sum(output_tokens), 0)::bigint AS \"output_tokens!\",\n                  coalesce(sum(images), 0)::bigint AS \"images!\",\n                  coalesce(sum(image_tokens), 0)::bigint AS \"image_tokens!\",\n                  coalesce(sum(input_tokens + output_tokens) FILTER (WHERE hosted), 0)::bigint AS \"hosted_tokens!\",\n                  coalesce(sum(input_tokens + output_tokens) FILTER (WHERE NOT hosted), 0)::bigint AS \"local_tokens!\",\n                  coalesce(sum(cost_micros), 0)::bigint AS \"cost_micros!\",\n                  (count(*) FILTER (WHERE hosted AND cost_micros IS NULL))::bigint AS \"unpriced_calls!\",\n                  (count(*) FILTER (WHERE pending))::bigint AS \"pending_calls!\"\n           FROM core.ai_usage\n           WHERE ($1::text IS NULL OR case_id = $1)\n             AND ($2::timestamptz IS NULL OR ts >= $2)\n             AND ($3::text[] IS NULL OR job_id = ANY($3))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "calls!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "input_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "output_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "images!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "image_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "hosted_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "local_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "cost_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "unpriced_calls!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "pending_calls!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a88436f8f50ddc28ae951f0c9928e553da7b1ac70390851efe06e805b370bace"
+}

@@ -1,0 +1,659 @@
+{
+ "envs": [
+  {
+   "env": {},
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__ANTHROPIC_API_KEY": "sk-ant-very-secret",
+    "HEIMDALL_EGRESS__ROUTES": "{\"direct\": {}, \"vpn\": {\"proxy\": \"http://user:proxy-pass-123@gluetun:8888\"}}",
+    "HEIMDALL_ADAPTER__SHODAN__API_KEY": "shodan-key-0000",
+    "HEIMDALL_LOG_LEVEL": "DEBUGGING",
+    "PATH": "/x"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "proxy-pass-123",
+    "redis://127.0.0.1:6379/0",
+    "shodan-key-0000",
+    "sk-ant-very-secret"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_DB__URL": "postgresql+asyncpg://app:db-password-1@db:5432/heimdall",
+    "HEIMDALL_DB__MIGRATION_URL": "postgresql://owner:owner-pass-99@db/heimdall",
+    "HEIMDALL_REDIS_URL": "redis://:redis-pass-77@redis:6379/0",
+    "HEIMDALL_SECRETS_KEY": "c2VjcmV0cy1rZXktMzItYnl0ZXMtbG9uZy0xMjM0NTY="
+   },
+   "secrets": [
+    "c2VjcmV0cy1rZXktMzItYnl0ZXMtbG9uZy0xMjM0NTY=",
+    "db-password-1",
+    "owner-pass-99",
+    "postgresql+asyncpg://app:db-password-1@db:5432/heimdall",
+    "postgresql://owner:owner-pass-99@db/heimdall",
+    "redis-pass-77",
+    "redis://:redis-pass-77@redis:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_X_PASSWORD": "short",
+    "HEIMDALL_Y_PASS": "longenough",
+    "HEIMDALL_Z_TOKEN": "tok-12345678",
+    "heimdall_lower_token": "lowercase-prefix-isnt-read",
+    "ANTHROPIC_API_KEY": "sk-ant-ambient-key",
+    "ANTHROPIC_BASE_URL": "https://example.invalid",
+    "OPENAI_API_KEY": "sk-not-ours-at-all",
+    "HEIMDALL_PRIVATE-KEY_X": "private-key-value",
+    "HEIMDALL_PRIVATEKEY": "privatekey-value",
+    "HEIMDALL_APIKEY": "apikey-value-1",
+    "HEIMDALL_API-KEY": "apikey-value-2",
+    "HEIMDALL_SeCrEt": "mixed-case-name",
+    "HEIMDALL_PASSPORT": "passport-not-a-pass?",
+    "HEIMDALL_SECRET_URL": "https://user:url-password-5@host/x",
+    "HEIMDALL_TOKEN_URL": "redis://:@host/0",
+    "HEIMDALL_TOKEN_EMPTY": ""
+   },
+   "secrets": [
+    "apikey-value-1",
+    "apikey-value-2",
+    "heimdall_app",
+    "https://user:url-password-5@host/x",
+    "longenough",
+    "mixed-case-name",
+    "passport-not-a-pass?",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "private-key-value",
+    "privatekey-value",
+    "redis://127.0.0.1:6379/0",
+    "redis://:@host/0",
+    "sk-ant-ambient-key",
+    "tok-12345678",
+    "url-password-5"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_EGRESS__ROUTES": "{\"a\": {\"proxy\": \"socks5://u:p@h:1080\"}, \"b\": {\"proxy\": \"http://only-user@h:8888\"}, \"c\": {\"proxy\": \"http://u:@h:8888\"}, \"d\": {\"proxy\": \"http://u:pass:with:colons-123@h:8888\"}, \"e\": {\"proxy\": \"http://a@b:p%40ss-encoded@h:8888\"}}"
+   },
+   "secrets": [
+    "heimdall_app",
+    "p%40ss-encoded",
+    "pass:with:colons-123",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "schemeless://but:has-password@x"
+   },
+   "secrets": [
+    "has-password",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "schemeless://but:has-password@x"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "  http://u:leading-space-pw@x"
+   },
+   "secrets": [
+    "  http://u:leading-space-pw@x",
+    "heimdall_app",
+    "leading-space-pw",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "http://u:tab\tin-password@x"
+   },
+   "secrets": [
+    "heimdall_app",
+    "http://u:tab\tin-password@x",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "tabin-password"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "1http://u:not-a-scheme-1@x"
+   },
+   "secrets": [
+    "1http://u:not-a-scheme-1@x",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "x y://u:space-in-scheme@x"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "x y://u:space-in-scheme@x"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "http:/u:single-slash-pw@x"
+   },
+   "secrets": [
+    "heimdall_app",
+    "http:/u:single-slash-pw@x",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "http://u:pw-in-v6-host@[::1]:5"
+   },
+   "secrets": [
+    "heimdall_app",
+    "http://u:pw-in-v6-host@[::1]:5",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "pw-in-v6-host",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_SECRET_X": "mailto:a://u:inner-password@x"
+   },
+   "secrets": [
+    "heimdall_app",
+    "mailto:a://u:inner-password@x",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__ANTHROPIC_API_KEY": ""
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_KEY": "http://u::9-c910:X@[bad",
+    "OTHER_TOKEN": "http://u:-cb@[bad"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "9aY1@-ZYXa-:",
+    "HEIMDALL_X": "\u0001http://u:9bb%9Y-c0Y@h"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "http://u:@[bad"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "ANTHROPIC_SECRET": "http://u:%10Z01@[bad"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "redis://:YXcb@r/0"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "redis://:YXcb@r/0"
+   ]
+  },
+  {
+   "env": {
+    "ANTHROPIC_SECRET": "http://u:-0YaX@1@[bad",
+    "OTHER_TOKEN": "redis://:%bab@r/0",
+    "HEIMDALL_PASS": "a+b.c://u::b0XZY@@:0@@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_X": "http://u:9c@h]",
+    "HEIMDALL_PASS": "x://[v1.a]:Z%:0Xb@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "b",
+    "HEIMDALL_X": "http://u:@h]"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "http://u:0ac1bY1Z@ex／ample"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_KEY": "http://u:9@h]",
+    "HEIMDALL_X": "x://[v1.a]:-00%9ZZZ9@h"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_X": "a+b.c://u:Y%0910%X@h",
+    "HEIMDALL_A_TOKEN": "a+b.c://u:@h",
+    "ANTHROPIC_SECRET": "http://u:cXa%:9aX1cZ@ex／ample"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "0a0X9:19YYX%",
+    "HEIMDALL_PASS": "redis://:@r/0",
+    "HEIMDALL_A_TOKEN": "http://u:X@ex／ample"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_KEY": "http://u:Z0bbb@h]",
+    "OTHER_TOKEN": "",
+    "HEIMDALL_X": "redis://:9Z::@Z:@@@r/0"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "a+b.c://u:1-9:@cZ%-c-:@h",
+    "HEIMDALL_PASS": "http://u:c@ex℀ample",
+    "HEIMDALL_A_TOKEN": "x://[v1.a]:cX:11%Ybc1cc@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_PASS": "a+b.c://u:cXc--Y1b-a@h",
+    "HEIMDALL_A_TOKEN": "http://u::91YY@:b:@h]",
+    "HEIMDALL_X": "\u0001http://u:%Z-@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "ANTHROPIC_SECRET": "redis://:0@r/0",
+    "HEIMDALL_A_TOKEN": "http://u:10c%-aZYb19@ex／ample"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_PASS": "\u0001http://u:cX-Y@cYca@h"
+   },
+   "secrets": [
+    "\u0001http://u:cX-Y@cYca@h",
+    "cX-Y@cYca",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "ANTHROPIC_SECRET": "http://u:10--%Y%@h",
+    "HEIMDALL_KEY": ":"
+   },
+   "secrets": [
+    "heimdall_app",
+    "http://u:10--%Y%@h",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "http://u:cb-b@a:X@0Ya@ex／ample",
+    "ANTHROPIC_SECRET": "http://u:a@h]",
+    "OTHER_TOKEN": "http://u:Xc1cZY1-1c-X@[bad"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_PASS": "redis://:c11ba%:@-1@r/0",
+    "HEIMDALL_A_TOKEN": "http://u:---X9%bc:Y:@[bad"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "a+b.c://u:c1@h",
+    "HEIMDALL_PASS": "redis://:Y%1%9@Z9:abb@r/0"
+   },
+   "secrets": [
+    "Y%1%9@Z9:abb",
+    "a+b.c://u:c1@h",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "redis://:Y%1%9@Z9:abb@r/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_X": "@00:a9@9b9Z"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "redis://:Y:Xa@r/0",
+    "ANTHROPIC_SECRET": "x://[v1.a]:0Z%ccba0Xa@h",
+    "HEIMDALL_PASS": "redis://:Ybc%X%%@r/0"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_PASS": "http://u:c0b@bX9%@h]"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "http://u:@h",
+    "ANTHROPIC_SECRET": "http://u:Yb@Z:%:bYcc@ex℀ample",
+    "HEIMDALL_KEY": "\u0001http://u:b-9@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "ANTHROPIC_SECRET": "http://u:@[bad"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "ANTHROPIC_SECRET": "redis://:Y-Z9X-b-::XX@r/0"
+   },
+   "secrets": [
+    "Y-Z9X-b-::XX",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "redis://:Y-Z9X-b-::XX@r/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "http://u:X1%9b%@ex℀ample",
+    "OTHER_TOKEN": "http://u:@ex℀ample",
+    "ANTHROPIC_SECRET": "a+b.c://u:cbZ:Y%%-1-@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_KEY": "http://u:Z:-9a9X1@@h]"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_X": "\u0001http://u:b01@90b-11-0@h",
+    "HEIMDALL_KEY": "\u0001http://u::@h",
+    "OTHER_TOKEN": "http://u:0@[bad"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_KEY": "http://u:@-%@h]",
+    "HEIMDALL_PASS": "http://u:9%1@[bad"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_X": "\u0001http://u:Z0:@h"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "http://u:Z1a%bYc-Xb@@h]",
+    "HEIMDALL_X": "redis://:-Xac%Y0Z1X@r/0",
+    "HEIMDALL_PASS": "http://u:b-ZZ1-c%b@h"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_X": "http://u:1X%@Z%:c:%Yc@h]"
+   },
+   "secrets": [
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_PASS": "\u0001http://u:%cYX@h"
+   },
+   "secrets": [
+    "\u0001http://u:%cYX@h",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "x://[v1.a]:@@:%ZZZ9%@:@h",
+    "ANTHROPIC_SECRET": "redis://:1@-0Z1-@r/0",
+    "HEIMDALL_PASS": "\u0001http://u:@h"
+   },
+   "secrets": [
+    "\u0001http://u:@h",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "redis://:1@-0Z1-@r/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "\u0001http://u:X00%1b@h",
+    "HEIMDALL_PASS": "redis://:c@r/0"
+   },
+   "secrets": [
+    "\u0001http://u:X00%1b@h",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "redis://:c@r/0"
+   ]
+  },
+  {
+   "env": {
+    "HEIMDALL_PASS": "redis://:YY%%9:Zb@Xc@r/0"
+   },
+   "secrets": [
+    "YY%%9:Zb@Xc",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0",
+    "redis://:YY%%9:Zb@Xc@r/0"
+   ]
+  },
+  {
+   "env": {
+    "OTHER_TOKEN": "YX",
+    "HEIMDALL_PASS": "http://u:9cc%@ex℀ample",
+    "HEIMDALL_A_TOKEN": "http://u:@%91ZY1Z1a@@h]"
+   },
+   "error": "ValueError"
+  },
+  {
+   "env": {
+    "HEIMDALL_A_TOKEN": "\u0001http://u:0aa1ccZ-0:%@@h",
+    "ANTHROPIC_SECRET": "Xa%@Y%@-"
+   },
+   "secrets": [
+    "\u0001http://u:0aa1ccZ-0:%@@h",
+    "0aa1ccZ-0:%@",
+    "Xa%@Y%@-",
+    "heimdall_app",
+    "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis://127.0.0.1:6379/0"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "prompt": {
+    "system": "",
+    "user": "nothing here"
+   },
+   "secrets": [],
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "prompt": {
+    "system": "",
+    "user": "note: key is shodan-key-0000"
+   },
+   "secrets": [
+    "shodan-key-0000"
+   ],
+   "result": {
+    "class": "InvalidInput",
+    "message": "t.v1: the prompt contains a configured secret; it was not sent"
+   }
+  },
+  {
+   "prompt": {
+    "system": "s hunter2-secret",
+    "user": "x"
+   },
+   "secrets": [
+    "hunter2-secret"
+   ],
+   "result": {
+    "class": "InvalidInput",
+    "message": "t.v1: the prompt contains a configured secret; it was not sent"
+   }
+  },
+  {
+   "prompt": {
+    "system": "",
+    "user": "x",
+    "labels": [
+     "photo of hunter2-secret"
+    ]
+   },
+   "secrets": [
+    "hunter2-secret"
+   ],
+   "result": {
+    "class": "InvalidInput",
+    "message": "t.v1: the prompt contains a configured secret; it was not sent"
+   }
+  },
+  {
+   "prompt": {
+    "system": "hunter2-",
+    "user": "secret"
+   },
+   "secrets": [
+    "hunter2-\nsecret"
+   ],
+   "result": {
+    "class": "InvalidInput",
+    "message": "t.v1: the prompt contains a configured secret; it was not sent"
+   }
+  },
+  {
+   "prompt": {
+    "system": "",
+    "user": "HUNTER2-SECRET"
+   },
+   "secrets": [
+    "hunter2-secret"
+   ],
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

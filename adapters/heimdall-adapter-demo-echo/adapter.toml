@@ -1,0 +1,30 @@
+# Reference adapter (M0.10). Copy this directory to start a new adapter.
+name = "demo_echo"
+version = "1.0.0"
+kind = "api"
+title = "Demo echo"
+inputs = ["Text"]
+outputs = []
+source_key = "demo"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 4
+
+[timeouts]
+run_s = 30
+
+[egress]
+# Makes no network calls; direct is the honest route label.
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+prefix = "echo"

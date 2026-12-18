@@ -1,0 +1,69 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.payload ->> 'url' AS \"url!\", e.sha256, e.mime, e.phash::text AS phash_bits, a.id AS run_id\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           JOIN evidence.item e ON e.case_id = j.case_id AND e.sha256 = r.payload ->> 'sha256'\n           WHERE j.case_id = $1 AND a.adapter = $2 AND r.kind = $3\n             AND r.payload ->> 'url' = ANY($4) AND e.deleted_at IS NULL\n           ORDER BY r.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "url!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "mime",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "mime"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "phash_bits",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "81777b1071a7acdd3d419c7acca1ce43b5f4545dcfe485e0cfe5bcb40a4e71d5"
+}
