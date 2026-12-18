@@ -950,6 +950,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-geoint-types"
+version = "0.1.0"
+dependencies = [
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "time",
+]
+
+[[package]]
 name = "heimdall-http"
 version = "0.1.0"
 dependencies = [
