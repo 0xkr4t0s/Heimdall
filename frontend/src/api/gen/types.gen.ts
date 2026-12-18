@@ -233,6 +233,43 @@ export type AiStatus = {
 };
 
 /**
+ * AiUsageOut
+ */
+export type AiUsageOut = {
+    /**
+     * Blocked
+     *
+     * Why the next Claude API call would be refused, if it would be
+     */
+    blocked: string | null;
+    /**
+     * All cases since day_started_at
+     */
+    day: UsageTotals;
+    /**
+     * Day Started At
+     *
+     * Midnight UTC: when the day caps last reset
+     */
+    day_started_at: string;
+    /**
+     * Hosted Model
+     */
+    hosted_model: string;
+    /**
+     * Hosted Model Priced
+     */
+    hosted_model_priced: boolean;
+    limits: SpendLimits;
+    /**
+     * Limits Source
+     *
+     * Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults
+     */
+    limits_source: 'settings' | 'environment';
+};
+
+/**
  * AnthropicKeyIn
  */
 export type AnthropicKeyIn = {
@@ -556,6 +593,47 @@ export type CaptureIn = {
      * Url
      */
     url: string;
+};
+
+/**
+ * CaseAiUsageOut
+ */
+export type CaseAiUsageOut = {
+    /**
+     * Blocked
+     *
+     * Why the next Claude API call would be refused, if it would be
+     */
+    blocked: string | null;
+    /**
+     * This case, all time
+     */
+    case: UsageTotals;
+    /**
+     * All cases since day_started_at
+     */
+    day: UsageTotals;
+    /**
+     * Day Started At
+     *
+     * Midnight UTC: when the day caps last reset
+     */
+    day_started_at: string;
+    /**
+     * Hosted Model
+     */
+    hosted_model: string;
+    /**
+     * Hosted Model Priced
+     */
+    hosted_model_priced: boolean;
+    limits: SpendLimits;
+    /**
+     * Limits Source
+     *
+     * Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults
+     */
+    limits_source: 'settings' | 'environment';
 };
 
 /**
@@ -3250,6 +3328,36 @@ export type SpaceOut = {
 };
 
 /**
+ * SpendLimits
+ *
+ * The caps and the price table. None = no cap.
+ */
+export type SpendLimits = {
+    /**
+     * Case Tokens
+     */
+    case_tokens?: number | null;
+    /**
+     * Case Usd
+     */
+    case_usd?: number | null;
+    /**
+     * Day Tokens
+     */
+    day_tokens?: number | null;
+    /**
+     * Day Usd
+     */
+    day_usd?: number | null;
+    /**
+     * Prices
+     */
+    prices?: {
+        [key: string]: TokenPrice;
+    };
+};
+
+/**
  * SplitIn
  */
 export type SplitIn = {
@@ -3520,6 +3628,22 @@ export type TimeRangeValue = {
 };
 
 /**
+ * TokenPrice
+ *
+ * USD per million tokens.
+ */
+export type TokenPrice = {
+    /**
+     * Input
+     */
+    input: number;
+    /**
+     * Output
+     */
+    output: number;
+};
+
+/**
  * ToolBox
  *
  * What `ctx.geoint.tools` returns: the tools on offer and what is left of the budget.
@@ -3625,6 +3749,64 @@ export type ToolOffer = {
      * Tool
      */
     tool: string;
+};
+
+/**
+ * UsageTotals
+ */
+export type UsageTotals = {
+    /**
+     * Calls
+     */
+    calls: number;
+    /**
+     * Cost Usd
+     *
+     * By the price table at the time of each call; 0 without prices
+     */
+    cost_usd: number;
+    /**
+     * Hosted Tokens
+     *
+     * Input plus output of Claude API calls: what the token caps count
+     */
+    hosted_tokens: number;
+    /**
+     * Image Tokens
+     *
+     * Our estimate of the pictures' share of the input tokens
+     */
+    image_tokens: number;
+    /**
+     * Images
+     */
+    images: number;
+    /**
+     * Input Tokens
+     */
+    input_tokens: number;
+    /**
+     * Local Tokens
+     *
+     * Input plus output of local-model calls: recorded, never capped
+     */
+    local_tokens: number;
+    /**
+     * Output Tokens
+     */
+    output_tokens: number;
+    /**
+     * Pending Calls
+     *
+     * In flight or cut off: counted at the estimate of their prompt
+     */
+    pending_calls: number;
+    /**
+     * Unpriced Calls
+     *
+     * Claude API calls with no price known, missing from cost_usd
+     */
+    unpriced_calls: number;
 };
 
 /**
@@ -3919,6 +4101,47 @@ export type RejectProposalResponses = {
 
 export type RejectProposalResponse = RejectProposalResponses[keyof RejectProposalResponses];
 
+export type ClearSpendLimitsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/spend-limits';
+};
+
+export type ClearSpendLimitsResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ClearSpendLimitsResponse = ClearSpendLimitsResponses[keyof ClearSpendLimitsResponses];
+
+export type SetSpendLimitsData = {
+    body: SpendLimits;
+    path?: never;
+    query?: never;
+    url: '/api/ai/spend-limits';
+};
+
+export type SetSpendLimitsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetSpendLimitsError = SetSpendLimitsErrors[keyof SetSpendLimitsErrors];
+
+export type SetSpendLimitsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiUsageOut;
+};
+
+export type SetSpendLimitsResponse = SetSpendLimitsResponses[keyof SetSpendLimitsResponses];
+
 export type GetAiStatusData = {
     body?: never;
     path?: never;
@@ -3934,6 +4157,22 @@ export type GetAiStatusResponses = {
 };
 
 export type GetAiStatusResponse = GetAiStatusResponses[keyof GetAiStatusResponses];
+
+export type GetAiUsageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/usage';
+};
+
+export type GetAiUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiUsageOut;
+};
+
+export type GetAiUsageResponse = GetAiUsageResponses[keyof GetAiUsageResponses];
 
 export type LoginData = {
     body: LoginIn;
@@ -4327,6 +4566,36 @@ export type SummariseCaseResponses = {
 };
 
 export type SummariseCaseResponse = SummariseCaseResponses[keyof SummariseCaseResponses];
+
+export type GetCaseAiUsageData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/usage';
+};
+
+export type GetCaseAiUsageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetCaseAiUsageError = GetCaseAiUsageErrors[keyof GetCaseAiUsageErrors];
+
+export type GetCaseAiUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseAiUsageOut;
+};
+
+export type GetCaseAiUsageResponse = GetCaseAiUsageResponses[keyof GetCaseAiUsageResponses];
 
 export type CreateCaptureData = {
     body: CaptureIn;

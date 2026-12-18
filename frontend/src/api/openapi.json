@@ -417,6 +417,63 @@
         "title": "AiStatus",
         "type": "object"
       },
+      "AiUsageOut": {
+        "properties": {
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the next Claude API call would be refused, if it would be",
+            "title": "Blocked"
+          },
+          "day": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "All cases since day_started_at"
+          },
+          "day_started_at": {
+            "description": "Midnight UTC: when the day caps last reset",
+            "format": "date-time",
+            "title": "Day Started At",
+            "type": "string"
+          },
+          "hosted_model": {
+            "title": "Hosted Model",
+            "type": "string"
+          },
+          "hosted_model_priced": {
+            "title": "Hosted Model Priced",
+            "type": "boolean"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/SpendLimits"
+          },
+          "limits_source": {
+            "description": "Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults",
+            "enum": [
+              "settings",
+              "environment"
+            ],
+            "title": "Limits Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limits",
+          "limits_source",
+          "hosted_model",
+          "hosted_model_priced",
+          "day",
+          "day_started_at",
+          "blocked"
+        ],
+        "title": "AiUsageOut",
+        "type": "object"
+      },
       "AnthropicKeyIn": {
         "properties": {
           "api_key": {
@@ -1027,6 +1084,68 @@
           "url"
         ],
         "title": "CaptureIn",
+        "type": "object"
+      },
+      "CaseAiUsageOut": {
+        "properties": {
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the next Claude API call would be refused, if it would be",
+            "title": "Blocked"
+          },
+          "case": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "This case, all time"
+          },
+          "day": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "All cases since day_started_at"
+          },
+          "day_started_at": {
+            "description": "Midnight UTC: when the day caps last reset",
+            "format": "date-time",
+            "title": "Day Started At",
+            "type": "string"
+          },
+          "hosted_model": {
+            "title": "Hosted Model",
+            "type": "string"
+          },
+          "hosted_model_priced": {
+            "title": "Hosted Model Priced",
+            "type": "boolean"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/SpendLimits"
+          },
+          "limits_source": {
+            "description": "Saved in Settings (wins whole), or the HEIMDALL_AI__CAP_* defaults",
+            "enum": [
+              "settings",
+              "environment"
+            ],
+            "title": "Limits Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limits",
+          "limits_source",
+          "hosted_model",
+          "hosted_model_priced",
+          "day",
+          "day_started_at",
+          "blocked",
+          "case"
+        ],
+        "title": "CaseAiUsageOut",
         "type": "object"
       },
       "CaseCitation": {
@@ -5799,6 +5918,74 @@
         "title": "SpaceOut",
         "type": "object"
       },
+      "SpendLimits": {
+        "additionalProperties": false,
+        "description": "The caps and the price table. None = no cap.",
+        "properties": {
+          "case_tokens": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Tokens"
+          },
+          "case_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Usd"
+          },
+          "day_tokens": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Tokens"
+          },
+          "day_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Usd"
+          },
+          "prices": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TokenPrice"
+            },
+            "maxProperties": 50,
+            "title": "Prices",
+            "type": "object"
+          }
+        },
+        "title": "SpendLimits",
+        "type": "object"
+      },
       "SplitIn": {
         "properties": {
           "statement_ids": {
@@ -6268,6 +6455,30 @@
         "title": "TimeRangeValue",
         "type": "object"
       },
+      "TokenPrice": {
+        "additionalProperties": false,
+        "description": "USD per million tokens.",
+        "properties": {
+          "input": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Input",
+            "type": "number"
+          },
+          "output": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "title": "TokenPrice",
+        "type": "object"
+      },
       "ToolBox": {
         "description": "What `ctx.geoint.tools` returns: the tools on offer and what is left of the budget.",
         "properties": {
@@ -6425,6 +6636,70 @@
           "input_schema"
         ],
         "title": "ToolOffer",
+        "type": "object"
+      },
+      "UsageTotals": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "By the price table at the time of each call; 0 without prices",
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "hosted_tokens": {
+            "description": "Input plus output of Claude API calls: what the token caps count",
+            "title": "Hosted Tokens",
+            "type": "integer"
+          },
+          "image_tokens": {
+            "description": "Our estimate of the pictures' share of the input tokens",
+            "title": "Image Tokens",
+            "type": "integer"
+          },
+          "images": {
+            "title": "Images",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "local_tokens": {
+            "description": "Input plus output of local-model calls: recorded, never capped",
+            "title": "Local Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "pending_calls": {
+            "description": "In flight or cut off: counted at the estimate of their prompt",
+            "title": "Pending Calls",
+            "type": "integer"
+          },
+          "unpriced_calls": {
+            "description": "Claude API calls with no price known, missing from cost_usd",
+            "title": "Unpriced Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "images",
+          "image_tokens",
+          "hosted_tokens",
+          "local_tokens",
+          "cost_usd",
+          "unpriced_calls",
+          "pending_calls"
+        ],
+        "title": "UsageTotals",
         "type": "object"
       },
       "ValidationError": {
@@ -6910,6 +7185,61 @@
         ]
       }
     },
+    "/api/ai/spend-limits": {
+      "delete": {
+        "description": "Forget the limits saved in Settings; the environment's defaults apply again.",
+        "operationId": "clear_spend_limits",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Spend Limits",
+        "tags": [
+          "ai"
+        ]
+      },
+      "put": {
+        "description": "Save the caps (per case and per UTC day, in tokens or US dollars; null = no cap) and the price\ntable (USD per million tokens by model id). They replace the environment's defaults whole and\napply from the next AI call, running jobs included. 422 for a dollar cap with no price for the\nhosted model, which would refuse every call.",
+        "operationId": "set_spend_limits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendLimits"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Spend Limits",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/ai/status": {
       "get": {
         "description": "Which LLM providers are configured (ADR-0010). Nothing is contacted, and no key's value is\nreturned: for a key entered in Settings, only its last 4 characters.",
@@ -6927,6 +7257,28 @@
           }
         },
         "summary": "Get Ai Status",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/usage": {
+      "get": {
+        "description": "Today's AI use across all cases against the day caps, with the caps and the price table.",
+        "operationId": "get_ai_usage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Usage",
         "tags": [
           "ai"
         ]
@@ -7531,6 +7883,49 @@
           }
         },
         "summary": "Summarise Case",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/ai/usage": {
+      "get": {
+        "description": "The case's AI use against the case caps, and today's against the day caps.",
+        "operationId": "get_case_ai_usage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAiUsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Ai Usage",
         "tags": [
           "ai"
         ]
