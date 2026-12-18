@@ -1,0 +1,80 @@
+name: tools-py
+
+# The Python that remains (card R24, ADR-0043): tools/py/ and the tools image.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "tools/py/**"
+      - "deploy/images/tools.Dockerfile"
+      - "scripts/update_tools.sh"
+      - "scripts/rust_parity/transcribe_fixtures.py"
+      - ".github/workflows/tools-py.yml"
+      # The reference the transcription CLI and the locks are checked against, until gate G3.
+      - "backend/heimdall/adapters/media_transcribe/engine.py"
+      - "backend/uv.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.0"
+      - run: uvx ruff@0.16.0 check --config tools/py/ruff.toml tools/py scripts/rust_parity/transcribe_fixtures.py
+      - run: uvx ruff@0.16.0 format --check --config tools/py/ruff.toml tools/py scripts/rust_parity/transcribe_fixtures.py
+      - name: Parity fixtures are what the Python engine prints
+        run: uv run --no-project --python 3.12 --with numpy==2.5.3 python scripts/rust_parity/transcribe_fixtures.py --check
+      - name: Tests (stand-in library) and lock checks
+        run: uv run --no-project --python 3.12 --with pytest --with numpy==2.5.3 pytest tools/py
+
+  # Each lock installs with its hashes, and the tool starts.
+  envs:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [yt-dlp, maigret, sherlock, transcribe]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.0"
+      - name: Install the locked environment
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/${{ matrix.tool }}"
+          VIRTUAL_ENV="$RUNNER_TEMP/${{ matrix.tool }}" uv pip install --require-hashes -r "tools/py/${{ matrix.tool }}/requirements.txt"
+      - name: Start the tool
+        if: matrix.tool != 'transcribe'
+        run: |
+          bin="$RUNNER_TEMP/${{ matrix.tool }}/bin"
+          "$bin/${{ matrix.tool }}" --version
+          if [ "${{ matrix.tool }}" = yt-dlp ]; then "$bin/deno" --version; fi
+      - uses: actions/cache@v4
+        if: matrix.tool == 'transcribe'
+        with:
+          path: ~/whisper-models/tiny
+          key: whisper-faster-tiny-v1
+      - name: Transcription CLI on the real library and Whisper tiny
+        if: matrix.tool == 'transcribe'
+        run: |
+          env="$RUNNER_TEMP/transcribe"
+          test -f ~/whisper-models/tiny/model.bin || "$env/bin/python" -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-tiny', local_dir='$HOME/whisper-models/tiny')"
+          VIRTUAL_ENV="$env" uv pip install pytest
+          HEIMDALL_TEST_WHISPER_MODEL="$HOME/whisper-models/tiny" "$env/bin/python" -m pytest tools/py/transcribe -rs
+
+  # The tools image builds and every tool in it starts (the model stage is left out: it only downloads).
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/images/tools.Dockerfile --target tools-nomodel -t heimdall-tools:ci .
+      - name: The tools run as the image's user
+        run: |
+          docker run --rm heimdall-tools:ci heimdall-transcribe --version
+          docker run --rm heimdall-tools:ci sh -c 'yt-dlp --version && maigret --version && sherlock --version'
