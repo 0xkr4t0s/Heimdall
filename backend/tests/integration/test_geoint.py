@@ -158,7 +158,7 @@ async def run_agent(api: Api, cid: str, **inp: Any) -> str:
 async def test_geo010_open_investigation_with_default_budget_and_trail(api: Api, db: Database) -> None:
     cid, sha = await case_with_image(api)
     inv = await open_investigation(api, cid, sha)
-    assert inv["subject_kind"] == "image" and inv["status"] == "open" and inv["mode"] == "step"
+    assert inv["subject_kind"] == "image" and inv["status"] == "open" and inv["mode"] == "autopilot"
     assert inv["title"] == "street.png"
     assert inv["budget"] == {"max_rounds": 8, "max_tool_calls": 30, "max_input_tokens": 400000}
     assert inv["used"] == {"rounds": 0, "tool_calls": 0, "input_tokens": 0, "output_tokens": 0}
@@ -341,10 +341,10 @@ async def test_geo012_confirm_area_uses_centroid_and_reuses_media_entity(api: Ap
         api,
         cid,
         sha,
-        mode="autopilot",
+        mode="step",
         budget={"max_rounds": 3, "max_tool_calls": 5, "max_input_tokens": 50000},
     )
-    assert inv["mode"] == "autopilot" and inv["budget"]["max_rounds"] == 3
+    assert inv["mode"] == "step" and inv["budget"]["max_rounds"] == 3
     media = await api.post(
         f"/api/cases/{cid}/entities", json={"schema": "Image", "properties": {"contentHash": [sha]}}
     )
@@ -374,8 +374,8 @@ async def test_geo010_patch_investigation(api: Api) -> None:
     cid, sha = await case_with_image(api)
     inv = await open_investigation(api, cid, sha)
     url = f"/api/geoint/investigations/{inv['id']}"
-    r = await api.patch(url, json={"title": "Bridge photo", "mode": "autopilot"})
-    assert r.status_code == 200 and r.json()["title"] == "Bridge photo" and r.json()["mode"] == "autopilot"
+    r = await api.patch(url, json={"title": "Bridge photo", "mode": "step"})
+    assert r.status_code == 200 and r.json()["title"] == "Bridge photo" and r.json()["mode"] == "step"
     assert (await api.patch(url, json={"status": "open"})).json()["status"] == "open"  # already open
     assert (await api.patch(url, json={"status": "running"})).status_code == 422
     assert (

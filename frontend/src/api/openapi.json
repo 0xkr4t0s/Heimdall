@@ -3425,7 +3425,8 @@
             "description": "Defaults from HEIMDALL_GEOINT__*"
           },
           "mode": {
-            "default": "step",
+            "default": "autopilot",
+            "description": "Autopilot runs to a shortlist for you to verify (13 \u00a74)",
             "enum": [
               "step",
               "autopilot"

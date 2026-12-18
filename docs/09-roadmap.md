@@ -109,8 +109,9 @@ Approved by the owner on 2026-12-18 to run before the rest of M3–M6 ([13-geolo
 | MG.5a ∥ | `geo_overpass` + `geo_nominatim` (rate limits per 11) | GEO-015 | MG.2 |
 | MG.5b ∥ | `geo_suncalc` (local) | GEO-016 | MG.2 |
 | MG.5c ∥ | `geo_streetlevel` (Mapillary, key-gated) | GEO-017 | MG.2 |
+| MG.5d ∥ | `geo_streetview` browser adapter: position/heading/pitch views and walks on the warm profiles, Google Street View first, then other web viewers by selector file; views as evidence with panorama id and date; hand-off on challenges | GEO-022 | MG.2 |
 | MG.6 | Solver: constraint vocabulary, country/biome geometries (bundled Natural Earth + ecoregions), elimination with reasons, ranking with score parts, golden tests | GEO-012 | MG.2 |
-| MG.7 | `ai_geolocate`: triage and round prompts (`geolocate_triage.v1`, `geolocate_round.v1`), structured replies, tool calls → child jobs with the auto-run/gated split, autopilot (default, to a shortlist) and step modes, budget | GEO-011, GEO-014 | MG.1, MG.2, MG.3, MG.6 |
+| MG.7 | `ai_geolocate`: triage and round prompts (`geolocate_triage.v1`, `geolocate_round.v1`), structured replies, tool calls → child jobs with local tools auto-run and outside tools allowed once per investigation, autopilot (default, to a shortlist) and step modes, budget | GEO-011, GEO-014 | MG.1, MG.2, MG.3, MG.6 |
 | MG.8 | Geolocate workspace UI (media, map, trail panes), confirm dialog with verification bundle, `HdGeolocation` on confirm, case Map tab showing confirmed geolocations and evidence GPS | UI-006, GEO-012, GEO-003 (part) | MG.4, MG.7 |
 | MG.9 | Video investigations across keyframes; transcript and OCR as clues | GEO-019 | MG.8 |
 | MG.10 ∥ | `geo_prior` (local GeoCLIP-family model) as a heatmap and solver input | GEO-018 | MG.6 |

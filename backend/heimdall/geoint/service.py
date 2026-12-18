@@ -235,7 +235,7 @@ async def create_investigation(
     default_budget: Budget,
     subject_kind: str | None = None,
     title: str = "",
-    mode: str = "step",
+    mode: str = "autopilot",
     budget: Budget | None = None,
 ) -> Investigation:
     """Open an investigation on an image, a keyframe (`frame`) or a video of the case (GEO-010)."""
