@@ -1,0 +1,3002 @@
+[
+ {
+  "base": "https://example.org",
+  "url": "a",
+  "joined": "https://example.org/a"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//℀/x.///",
+  "joined": null
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": " ",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "../",
+  "joined": "https://yandex.com/"
+ },
+ {
+  "base": "//h/a",
+  "url": "file:///.../http:",
+  "joined": "file:///.../http:"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "HTTP://H//http://",
+  "joined": "HTTP://H//http://"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "HTTP://H/.aHTTP://H/",
+  "joined": "HTTP://H/.aHTTP://H/"
+ },
+ {
+  "base": "//h/a",
+  "url": "//",
+  "joined": "//h/a"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//h]./",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "ftp://f//",
+  "joined": "ftp://f//"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "",
+  "url": "data:x//ü.comdata:x",
+  "joined": "data:x//ü.comdata:x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "[::1]ftp://f/\t",
+  "joined": "[::1]ftp://f/\t"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "javascript:1https://h/../",
+  "joined": "javascript:1https://h/../"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "[::1]//h]file:///",
+  "joined": "[::1]//h]file:///"
+ },
+ {
+  "base": "",
+  "url": "//h]./",
+  "joined": "//h]./"
+ },
+ {
+  "base": "",
+  "url": "a..//h]",
+  "joined": "a..//h]"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "../../\t;p",
+  "joined": "file:;p"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": ".//℀/x",
+  "joined": ".//℀/x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "[::1]",
+  "joined": "https://example.org/a/b/[::1]"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//[::1",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "./",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "//h/a",
+  "url": "aa.mailto:",
+  "joined": "aa.mailto:"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "ftp://f/",
+  "joined": "ftp://f/"
+ },
+ {
+  "base": "",
+  "url": "/a:b%2e//[::1",
+  "joined": "/a:b%2e//[::1"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//h]%2e",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//[::1.https://h",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "a",
+  "joined": "file:///tmp/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "\t//ü.com",
+  "joined": "https://ü.com"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "../\n",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "[::1]https://h//h:80",
+  "joined": "[::1]https://h//h:80"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "%2e //h:80//h:80",
+  "joined": "https://example.org/a/b/%2e /h:80/h:80"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "[::1]//ü.coma:bdata:x",
+  "joined": "https://yandex.com/images/[::1]/ü.coma:bdata:x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "//ü.comfile:///a:b//[::1",
+  "joined": "https://ü.comfile:///a:b//[::1"
+ },
+ {
+  "base": "",
+  "url": "a//h]",
+  "joined": "a//h]"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "http:/a:b",
+  "joined": "http:/a:b"
+ },
+ {
+  "base": "//h/a",
+  "url": "/",
+  "joined": "//h/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//℀/x./",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "\n//ü.comHTTP://H/../",
+  "joined": "file://ü.comHTTP://H/../"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "...",
+  "joined": "https://yandex.com/images/..."
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "\t\nhttp:.",
+  "joined": "\t\nhttp:."
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "\thttp:data:x\n",
+  "joined": "\thttp:data:x\n"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "HTTP://H///h]\tftp://f/",
+  "joined": "http://H///h]ftp://f/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "../../https://hfile:///",
+  "joined": "https://example.org/https:/hfile:/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "#f",
+  "joined": "https://example.org#f"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "[::1]",
+  "joined": "https://yandex.com/images/[::1]"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "./data:xa:b",
+  "joined": "http://h/data:xa:b"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "x/y//x/ya:b",
+  "joined": "https://example.org/a/x/y/x/ya:b"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": ";p[::1]",
+  "joined": ";p[::1]"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "file:///",
+  "joined": "file:///"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "../;p//℀/x",
+  "joined": "https://yandex.com/;p/℀/x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org",
+  "url": "https://hhttp:",
+  "joined": "https://hhttp:"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": ";p",
+  "joined": "http://h/;p"
+ },
+ {
+  "base": "//h/a",
+  "url": ";p//h]",
+  "joined": "//h/;p/h]"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "a:b//℀/x..",
+  "joined": "a:b//℀/x.."
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": ".../",
+  "joined": "https://example.org/a/b/.../"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//℀/x.",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": ".../?q=1mailto:",
+  "joined": "http://h/.../?q=1mailto:"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "?q=1////[::1",
+  "joined": "http://h/a;p?q=1////[::1"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "javascript:1",
+  "joined": "javascript:1"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "#f",
+  "joined": "https://example.org/a/b/c?q=1#f"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "/mailto:mailto:",
+  "joined": "http://h/mailto:mailto:"
+ },
+ {
+  "base": "//h/a",
+  "url": "..///..",
+  "joined": "//h/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": ".",
+  "joined": "https://example.org/a/b/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "\n../",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "mailto:/mailto:#f",
+  "joined": "mailto:/mailto:#f"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "ftp://f/[::1]//",
+  "joined": "ftp://f/[::1]//"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "[::1]",
+  "joined": "https://example.org/a/[::1]"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": ".[::1]./",
+  "joined": "http://h/.[::1]./"
+ },
+ {
+  "base": "",
+  "url": "mailto:#f",
+  "joined": "mailto:#f"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//ü.comhttp:",
+  "joined": "//ü.comhttp:"
+ },
+ {
+  "base": "https://example.org",
+  "url": "./../",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "",
+  "url": "x/y%2e",
+  "joined": "x/y%2e"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "//h]..data:x",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//h:80data:x..http:",
+  "joined": "http://h:80data:x..http:"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "[::1]file:///%2eHTTP://H/",
+  "joined": "file:///tmp/[::1]file:/%2eHTTP:/H/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//ü.com\n/[::1]",
+  "joined": "https://ü.com/[::1]"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "",
+  "url": "a//ü.com",
+  "joined": "a//ü.com"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//h]",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "./https://h",
+  "joined": "file:///tmp/https:/h"
+ },
+ {
+  "base": "//h/a",
+  "url": "x/y//ü.com",
+  "joined": "//h/x/y/ü.com"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "HTTP://H/\n//h:80",
+  "joined": "HTTP://H/\n//h:80"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "[::1]",
+  "joined": "https://yandex.com/images/[::1]"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//ü.comftp://f/",
+  "joined": "http://ü.comftp://f/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "/a:b",
+  "joined": "https://example.org/a:b"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//ü.coma:b",
+  "joined": "https://ü.coma:b"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "..http:\n//",
+  "joined": "https://example.org/a/..http:/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "?q=1https://h.x/y",
+  "joined": "https://example.org/a/?q=1https://h.x/y"
+ },
+ {
+  "base": "//h/a",
+  "url": "#f\n//℀/x",
+  "joined": "//h/a#f//℀/x"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "http:%2ehttp:x/y",
+  "joined": "http:%2ehttp:x/y"
+ },
+ {
+  "base": "//h/a",
+  "url": "#fjavascript:1mailto:",
+  "joined": "//h/a#fjavascript:1mailto:"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "\n./",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "",
+  "url": "file://///℀/xhttp:",
+  "joined": "file://///℀/xhttp:"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "/ftp://f/\n/",
+  "joined": "/ftp://f/\n/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "data:x",
+  "joined": "data:x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "x/y?q=1",
+  "joined": "https://example.org/a/b/x/y?q=1"
+ },
+ {
+  "base": "//h/a",
+  "url": "a//h]",
+  "joined": "//h/a/h]"
+ },
+ {
+  "base": "https://example.org",
+  "url": "[::1]#fjavascript:1",
+  "joined": "https://example.org/[::1]#fjavascript:1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//℀/x#fftp://f/",
+  "joined": null
+ },
+ {
+  "base": "https://example.org",
+  "url": "./\n//[::1",
+  "joined": "https://example.org/[::1"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "a:b?q=1",
+  "joined": "a:b?q=1"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "./",
+  "joined": "./"
+ },
+ {
+  "base": "",
+  "url": "//h]HTTP://H/ ",
+  "joined": "//h]HTTP://H/ "
+ },
+ {
+  "base": "//h/a",
+  "url": "file:///mailto:ftp://f/?q=1",
+  "joined": "file:///mailto:ftp://f/?q=1"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "x/y",
+  "joined": "https://example.org/a/b/x/y"
+ },
+ {
+  "base": "//h/a",
+  "url": "?q=1.ftp://f/",
+  "joined": "//h/a?q=1.ftp://f/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "..",
+  "joined": "https://yandex.com/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "%2e//h]//\t",
+  "joined": "https://example.org/a/b/%2e/h]/"
+ },
+ {
+  "base": "",
+  "url": "/#fdata:x%2e",
+  "joined": "/#fdata:x%2e"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//℀/x[::1]",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "a[::1]",
+  "joined": "http://h/a[::1]"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//h]\t.. ",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": "mailto:",
+  "joined": "mailto:"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "file://///h]",
+  "joined": "file://///h]"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "HTTP://H/https://hmailto:data:x",
+  "joined": "HTTP://H/https://hmailto:data:x"
+ },
+ {
+  "base": "https://example.org",
+  "url": "HTTP://H/..",
+  "joined": "HTTP://H/.."
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "..",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "file:///data:x//",
+  "joined": "file:///data:x//"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//h:80https://hdata:xHTTP://H/",
+  "joined": "https://h:80https://hdata:xHTTP://H/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "data:x../",
+  "joined": "data:x../"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//[::1",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//h:80//℀/x;p%2e",
+  "joined": "https://h:80//℀/x;p%2e"
+ },
+ {
+  "base": "",
+  "url": "https://h",
+  "joined": "https://h"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "https://h",
+  "joined": "https://h"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "mailto:",
+  "joined": "mailto:"
+ },
+ {
+  "base": "",
+  "url": "data:xhttp:a:b",
+  "joined": "data:xhttp:a:b"
+ },
+ {
+  "base": "",
+  "url": "//h:80",
+  "joined": "//h:80"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "//h/a",
+  "url": "#f",
+  "joined": "//h/a#f"
+ },
+ {
+  "base": "",
+  "url": "\t",
+  "joined": "\t"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//ü.com//℀/x",
+  "joined": "https://ü.com//℀/x"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "mailto:",
+  "joined": "mailto:"
+ },
+ {
+  "base": "//h/a",
+  "url": "mailto:ftp://f/a:b",
+  "joined": "mailto:ftp://f/a:b"
+ },
+ {
+  "base": "https://example.org",
+  "url": "%2e",
+  "joined": "https://example.org/%2e"
+ },
+ {
+  "base": "https://example.org",
+  "url": "..",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "#f",
+  "joined": "https://example.org/a/b/c?q=1#f"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "data:x//[::1HTTP://H/[::1]",
+  "joined": "data:x//[::1HTTP://H/[::1]"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "ftp://f/%2e",
+  "joined": "ftp://f/%2e"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//[::1?q=1%2e",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "file://///[::1",
+  "joined": "file://///[::1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//h:80",
+  "joined": "https://h:80"
+ },
+ {
+  "base": "",
+  "url": "//h:80mailto:?q=1;p",
+  "joined": "//h:80mailto:?q=1;p"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//[::1",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "\nmailto:#f",
+  "joined": "\nmailto:#f"
+ },
+ {
+  "base": "https://example.org",
+  "url": ";p//℀/xx/y",
+  "joined": "https://example.org/;p/℀/xx/y"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "a;p//[::1../",
+  "joined": "https://yandex.com/images/a;p/[::1../"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "\t./",
+  "joined": "https://example.org/a/b/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//javascript:1data:x",
+  "joined": "https://javascript:1data:x"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "\nftp://f/",
+  "joined": "\nftp://f/"
+ },
+ {
+  "base": "//h/a",
+  "url": "./\nmailto:./",
+  "joined": "//h/mailto:./"
+ },
+ {
+  "base": "",
+  "url": " /",
+  "joined": " /"
+ },
+ {
+  "base": "",
+  "url": "\t",
+  "joined": "\t"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "?q=1//h:80mailto:mailto:",
+  "joined": "https://example.org/a/?q=1//h:80mailto:mailto:"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "// ",
+  "joined": "// "
+ },
+ {
+  "base": "//h/a",
+  "url": "data:x;p",
+  "joined": "data:x;p"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "HTTP://H/https://h\n?q=1",
+  "joined": "HTTP://H/https://h\n?q=1"
+ },
+ {
+  "base": "//h/a",
+  "url": "data:x%2e",
+  "joined": "data:x%2e"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "http:\n;p//ü.com",
+  "joined": "http:\n;p//ü.com"
+ },
+ {
+  "base": "https://example.org",
+  "url": "javascript:1",
+  "joined": "javascript:1"
+ },
+ {
+  "base": "//h/a",
+  "url": "javascript:1?q=1data:x..",
+  "joined": "javascript:1?q=1data:x.."
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//℀/x?q=1[::1]",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//℀/xmailto:;p",
+  "joined": null
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "data:xx/y#f",
+  "joined": "data:xx/y#f"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org",
+  "url": "../\t//ü.com",
+  "joined": "https://example.org/ü.com"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//℀/x",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//ü.com../a[::1]",
+  "joined": "file://ü.com../a[::1]"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "data:xftp://f///ü.comftp://f/",
+  "joined": "data:xftp://f///ü.comftp://f/"
+ },
+ {
+  "base": "//h/a",
+  "url": "..//h]",
+  "joined": "//h/h]"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "//h/a",
+  "url": "aa:b",
+  "joined": "aa:b"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "[::1]",
+  "joined": "http://h/[::1]"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//h:80https://h\n../",
+  "joined": "//h:80https://h\n../"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "x/y//h]../",
+  "joined": "http://h/x/y/h]../"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "//h/a",
+  "url": "data:xhttp:[::1]",
+  "joined": "data:xhttp:[::1]"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://example.org",
+  "url": "x/ya",
+  "joined": "https://example.org/x/ya"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "//ü.com//ü.com.",
+  "joined": "https://ü.com//ü.com."
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//\n",
+  "joined": "//\n"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": ".#f",
+  "joined": "file:///tmp/#f"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//ü.comhttp: mailto:",
+  "joined": "https://ü.comhttp: mailto:"
+ },
+ {
+  "base": "//h/a",
+  "url": "//h:80",
+  "joined": "//h:80"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "javascript:1",
+  "joined": "javascript:1"
+ },
+ {
+  "base": "",
+  "url": "aa[::1]//[::1",
+  "joined": "aa[::1]//[::1"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "../;pftp://f/",
+  "joined": "https://yandex.com/;pftp:/f/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": ".",
+  "joined": "https://example.org/a/b/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//h]javascript:1a:b//ü.com",
+  "joined": null
+ },
+ {
+  "base": "https://example.org",
+  "url": "mailto:",
+  "joined": "mailto:"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "%2e",
+  "joined": "file:///tmp/%2e"
+ },
+ {
+  "base": "//h/a",
+  "url": "?q=1data:x\ndata:x",
+  "joined": "//h/a?q=1data:xdata:x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "./\n",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "//h/a",
+  "url": "a",
+  "joined": "//h/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "a",
+  "joined": "https://yandex.com/images/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "https://h#fjavascript:1",
+  "joined": "https://h#fjavascript:1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//h].///ü.com",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "/ftp://f///",
+  "joined": "http://h/ftp://f///"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "#fftp://f/data:x",
+  "joined": "file:///tmp/x#fftp://f/data:x"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "#fhttps://h#f",
+  "joined": "http://h/a;p?q#fhttps://h#f"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "https://h",
+  "joined": "https://h"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": ";p;p",
+  "joined": "http://h/;p;p"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//ü.com[::1].",
+  "joined": null
+ },
+ {
+  "base": "//h/a",
+  "url": "//ü.com//h:80",
+  "joined": "//ü.com//h:80"
+ },
+ {
+  "base": "//h/a",
+  "url": "HTTP://H///℀/x//\n",
+  "joined": "HTTP://H///℀/x//\n"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//h:80..https://h",
+  "joined": "https://h:80..https://h"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://example.org",
+  "url": "https://hfile:///../../",
+  "joined": "https://hfile:///../../"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "data:xx/y",
+  "joined": "data:xx/y"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "x/y..ftp://f///",
+  "joined": "file:///tmp/x/y..ftp:/f/"
+ },
+ {
+  "base": "//h/a",
+  "url": "aadata:x./",
+  "joined": "aadata:x./"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "#fa:b",
+  "joined": "#fa:b"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "",
+  "url": "\n;p#f",
+  "joined": "\n;p#f"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//[::1",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//h:80[::1]HTTP://H//",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": "[::1]",
+  "joined": "[::1]"
+ },
+ {
+  "base": "",
+  "url": "//[::1http://h:80",
+  "joined": "//[::1http://h:80"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "///h:80",
+  "joined": "file:///h:80"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": ";pfile:///data:x",
+  "joined": "https://example.org/a/b/;pfile:/data:x"
+ },
+ {
+  "base": "https://example.org",
+  "url": " ./",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "",
+  "url": "./;p",
+  "joined": "./;p"
+ },
+ {
+  "base": "",
+  "url": "HTTP://H/ ",
+  "joined": "HTTP://H/ "
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": ". ",
+  "joined": ". "
+ },
+ {
+  "base": "https://example.org",
+  "url": "/x/y[::1]./",
+  "joined": "https://example.org/x/y[::1]./"
+ },
+ {
+  "base": "https://example.org",
+  "url": "file:///../",
+  "joined": "file:///../"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "?q=1",
+  "joined": "https://example.org/a/b/c?q=1"
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://example.org",
+  "url": "../",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org",
+  "url": "data:x..#f//℀/x",
+  "joined": "data:x..#f//℀/x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "HTTP://H/?q=1#fa:b",
+  "joined": "HTTP://H/?q=1#fa:b"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "\n\t",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "\n//℀/x",
+  "joined": null
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "",
+  "url": "./HTTP://H/\t//[::1",
+  "joined": "./HTTP://H/\t//[::1"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "https://h//℀/x",
+  "joined": "https://h//℀/x"
+ },
+ {
+  "base": "//h/a",
+  "url": "[::1]//",
+  "joined": "//h/[::1]/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "",
+  "url": "\t",
+  "joined": "\t"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "https://h//ü.com//ü.com",
+  "joined": "https://h//ü.com//ü.com"
+ },
+ {
+  "base": "//h/a",
+  "url": ".file:/// a:b",
+  "joined": "//h/.file:/ a:b"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": " ",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "a:b///h]",
+  "joined": "a:b///h]"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "a//[::1.././",
+  "joined": "http://h/a/[::1../"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "%2e",
+  "joined": "http://h/%2e"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "\n",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "./#f",
+  "joined": "file:///tmp/#f"
+ },
+ {
+  "base": "https://example.org",
+  "url": "%2ejavascript:1",
+  "joined": "https://example.org/%2ejavascript:1"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "data:x",
+  "joined": "data:x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "a",
+  "joined": "file:///tmp/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": ".javascript:1https://h",
+  "joined": "https://yandex.com/images/.javascript:1https:/h"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "//h/a",
+  "url": "../../",
+  "joined": "//h/"
+ },
+ {
+  "base": "//h/a",
+  "url": ";p//h:80a[::1]",
+  "joined": "//h/;p/h:80a[::1]"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//h]ftp://f/",
+  "joined": null
+ },
+ {
+  "base": "//h/a",
+  "url": "//h]",
+  "joined": null
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "%2eHTTP://H/.",
+  "joined": "https://yandex.com/images/%2eHTTP:/H/"
+ },
+ {
+  "base": "//h/a",
+  "url": "?q=1",
+  "joined": "//h/a?q=1"
+ },
+ {
+  "base": "//h/a",
+  "url": "mailto:data:x#f",
+  "joined": "mailto:data:x#f"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//;p",
+  "joined": "//;p"
+ },
+ {
+  "base": "",
+  "url": "..ftp://f/",
+  "joined": "..ftp://f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//h:80//h]\t",
+  "joined": "https://h:80//h]"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "%2emailto://ü.com./",
+  "joined": "https://example.org/a/b/%2emailto:/ü.com./"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "#fhttps://h",
+  "joined": "https://yandex.com/images/search#fhttps://h"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "a:b//[::1",
+  "joined": "a:b//[::1"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "\t",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "//h/a",
+  "url": "..%2e.../",
+  "joined": "//h/..%2e.../"
+ },
+ {
+  "base": "//h/a",
+  "url": "//[::1//h]",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": ".././/h:80",
+  "joined": "https://example.org/a/h:80"
+ },
+ {
+  "base": "https://example.org",
+  "url": "[::1]HTTP://H///h]",
+  "joined": "https://example.org/[::1]HTTP:/H/h]"
+ },
+ {
+  "base": "https://example.org",
+  "url": "x/y?q=1",
+  "joined": "https://example.org/x/y?q=1"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "[::1]#f%2e",
+  "joined": "file:///tmp/[::1]#f%2e"
+ },
+ {
+  "base": "https://example.org",
+  "url": "\t// HTTP://H/",
+  "joined": "https:// HTTP://H/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//℀/x?q=1",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "\t//℀/x",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": ".///℀/x",
+  "joined": ".///℀/x"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "",
+  "url": "#f//ü.com",
+  "joined": "#f//ü.com"
+ },
+ {
+  "base": "",
+  "url": ".///h]ftp://f///h:80",
+  "joined": ".///h]ftp://f///h:80"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "[::1]",
+  "joined": "https://example.org/a/b/[::1]"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": " //h:80javascript:1",
+  "joined": "http://h:80javascript:1"
+ },
+ {
+  "base": "",
+  "url": "a",
+  "joined": "a"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "ftp://f/",
+  "joined": "ftp://f/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "[::1]javascript:1",
+  "joined": "https://example.org/a/[::1]javascript:1"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "x/y\njavascript:1//ü.com",
+  "joined": "https://example.org/a/b/x/yjavascript:1/ü.com"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "data:xa:bdata:x",
+  "joined": "data:xa:bdata:x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "//h]ftp://f///h:80\t",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "data:x",
+  "joined": "data:x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "http:",
+  "joined": "http:"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "\t%2e./",
+  "joined": "https://example.org/a/%2e./"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "%2ejavascript:1..#f",
+  "joined": "https://yandex.com/images/%2ejavascript:1..#f"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "mailto:////ftp://f/",
+  "joined": "mailto:////ftp://f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//h]\t../https://h",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": "mailto:a:bhttp:[::1]",
+  "joined": "mailto:a:bhttp:[::1]"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "/",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "#f//h:80",
+  "joined": "https://example.org/a/b/c?q=1#f//h:80"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org",
+  "url": "ahttps://h//",
+  "joined": "ahttps://h//"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": " ",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "#fftp://f///[::1ftp://f/",
+  "joined": "https://yandex.com/images/search#fftp://f///[::1ftp://f/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "#fhttp:",
+  "joined": "http://h/a;p?q#fhttp:"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "\n;p../",
+  "joined": "https://example.org/a/b/;p../"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "/file://///[::1..",
+  "joined": "/file://///[::1.."
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": ";phttp://℀/x",
+  "joined": "file:///tmp/;phttp:/℀/x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "./",
+  "joined": "https://example.org/a/b/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "/HTTP://H///h]\t",
+  "joined": "https://example.org/HTTP://H///h]"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//℀/xadata:x",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "https://h",
+  "joined": "https://h"
+ },
+ {
+  "base": "//h/a",
+  "url": "//h]",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": ".//ü.com..https://h",
+  "joined": "https://example.org/a/ü.com..https:/h"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "mailto://ü.comfile:///",
+  "joined": "mailto://ü.comfile:///"
+ },
+ {
+  "base": "",
+  "url": "[::1]...",
+  "joined": "[::1]..."
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "http:HTTP://H/%2e",
+  "joined": "http:HTTP://H/%2e"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//[::1",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "./file://///h]",
+  "joined": "https://example.org/a/b/file:/h]"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "../.",
+  "joined": "https://yandex.com/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "ftp://f/",
+  "joined": "ftp://f/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "file:///ftp://f/",
+  "joined": "file:///ftp://f/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "http:mailto:",
+  "joined": "http:mailto:"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "/.",
+  "joined": "http://h/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "ftp://f/",
+  "joined": "ftp://f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "javascript:1\tx/y[::1]",
+  "joined": "javascript:1\tx/y[::1]"
+ },
+ {
+  "base": "https://example.org",
+  "url": "\n//[::1",
+  "joined": null
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "#fHTTP://H/?q=1",
+  "joined": "#fHTTP://H/?q=1"
+ },
+ {
+  "base": "",
+  "url": "//h]",
+  "joined": "//h]"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "a//h:80[::1]..",
+  "joined": "https://yandex.com/images/a/h:80[::1].."
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "https://h",
+  "joined": "https://h"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "..;p//h]",
+  "joined": "https://example.org/a/b/..;p/h]"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "a:b..ftp://f/#f",
+  "joined": "a:b..ftp://f/#f"
+ },
+ {
+  "base": "//h/a",
+  "url": "//https://hjavascript:1",
+  "joined": "//https://hjavascript:1"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "data:x..///h:80",
+  "joined": "data:x..///h:80"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": ".///ü.comx/yftp://f/",
+  "joined": ".///ü.comx/yftp://f/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org",
+  "url": "HTTP://H/javascript:1..",
+  "joined": "HTTP://H/javascript:1.."
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "?q=1",
+  "joined": "https://example.org/a/b/c?q=1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "\t..",
+  "joined": "http://h/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "http:",
+  "joined": "http:"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//ü.com#fHTTP://H/",
+  "joined": "https://ü.com#fHTTP://H/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "a;phttp:",
+  "joined": "a;phttp:"
+ },
+ {
+  "base": "",
+  "url": "\nmailto:",
+  "joined": "\nmailto:"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//h:80a:b[::1]mailto:",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//℀/x[::1]",
+  "joined": null
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "..///℀/x//",
+  "joined": "https://yandex.com/℀/x/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": ".//[::1data:x",
+  "joined": "https://yandex.com/images/[::1data:x"
+ },
+ {
+  "base": "",
+  "url": "HTTP://H/HTTP://H/",
+  "joined": "HTTP://H/HTTP://H/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "\n[::1]\n",
+  "joined": "https://yandex.com/images/[::1]"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "data:xhttps://h%2e//ü.com",
+  "joined": "data:xhttps://h%2e//ü.com"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "http:",
+  "joined": "http:"
+ },
+ {
+  "base": "https://example.org",
+  "url": "./",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "",
+  "url": "http:ftp://f/",
+  "joined": "http:ftp://f/"
+ },
+ {
+  "base": "",
+  "url": "//h]//℀/x ",
+  "joined": "//h]//℀/x "
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "?q=1",
+  "joined": "?q=1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "a:bfile:///",
+  "joined": "a:bfile:///"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//h]",
+  "joined": null
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "data:x",
+  "joined": "data:x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "?q=1../.\n",
+  "joined": "https://example.org/a/?q=1../."
+ },
+ {
+  "base": "//h/a",
+  "url": ";p",
+  "joined": "//h/;p"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "  \n?q=1",
+  "joined": "file:///tmp/x?q=1"
+ },
+ {
+  "base": "//h/a",
+  "url": "?q=1?q=1.//[::1",
+  "joined": "//h/a?q=1?q=1.//[::1"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "a//ü.comdata:x.",
+  "joined": "https://example.org/a/a/ü.comdata:x."
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "javascript:1\n;p",
+  "joined": "javascript:1\n;p"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//ü.com",
+  "joined": "file://ü.com"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "%2e?q=1../",
+  "joined": "http://h/%2e?q=1../"
+ },
+ {
+  "base": "//h/a",
+  "url": " ",
+  "joined": "//h/a"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "http:",
+  "joined": "http:"
+ },
+ {
+  "base": "https://example.org",
+  "url": "http:%2e../https://h",
+  "joined": "http:%2e../https://h"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": ".///h:80?q=1",
+  "joined": "https://yandex.com/images/h:80?q=1"
+ },
+ {
+  "base": "",
+  "url": "[::1]javascript:1%2e",
+  "joined": "[::1]javascript:1%2e"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//ü.com//h]\n",
+  "joined": "file://ü.com//h]"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "//[::1file://///h:80a:b",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": "//[::1/ftp://f/HTTP://H/",
+  "joined": "//[::1/ftp://f/HTTP://H/"
+ },
+ {
+  "base": "",
+  "url": "//",
+  "joined": "//"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "mailto:.",
+  "joined": "mailto:."
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "a//h:80//℀/x//ü.com",
+  "joined": "https://yandex.com/images/a/h:80/℀/x/ü.com"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "?q=1//[::1#f\t",
+  "joined": "http://h/a;p?q=1//[::1#f"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "mailto://ü.com\n//h]",
+  "joined": "mailto://ü.com\n//h]"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": " mailto://",
+  "joined": " mailto://"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "\t",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "?q=1",
+  "joined": "?q=1"
+ },
+ {
+  "base": "https://example.org",
+  "url": "#fjavascript:1x/y",
+  "joined": "https://example.org#fjavascript:1x/y"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//ü.com",
+  "joined": "https://ü.com"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "file:///",
+  "joined": "file:///"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "data:xftp://f/",
+  "joined": "data:xftp://f/"
+ },
+ {
+  "base": "//h/a",
+  "url": "http:x/y",
+  "joined": "http:x/y"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "afile:///",
+  "joined": "afile:///"
+ },
+ {
+  "base": "https://example.org",
+  "url": ";p",
+  "joined": "https://example.org/;p"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "%2e%2e",
+  "joined": "%2e%2e"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "a",
+  "joined": "https://example.org/a/b/a"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "data:x",
+  "joined": "data:x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "[::1]//h:80//h:80data:x",
+  "joined": "https://example.org/a/[::1]/h:80/h:80data:x"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "mailto:../[::1]#f",
+  "joined": "mailto:../[::1]#f"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//h:80.",
+  "joined": "https://h:80."
+ },
+ {
+  "base": "https://example.org",
+  "url": "",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "https://example.org",
+  "url": ".///h:80./",
+  "joined": "https://example.org/h:80./"
+ },
+ {
+  "base": "//h/a",
+  "url": "//[::1 ",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//[::1\n//h:80a",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "https://ha",
+  "joined": "https://ha"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//",
+  "joined": "https://example.org/a/b/c?q=1"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": ";p",
+  "joined": "https://example.org/a/;p"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "mailto:",
+  "joined": "mailto:"
+ },
+ {
+  "base": "//h/a",
+  "url": "//h]",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "//h/a",
+  "url": "../",
+  "joined": "//h/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "\n[::1][::1]",
+  "joined": "https://example.org/a/[::1][::1]"
+ },
+ {
+  "base": "",
+  "url": "x/yhttps://hx/y.",
+  "joined": "x/yhttps://hx/y."
+ },
+ {
+  "base": "https://example.org",
+  "url": "a",
+  "joined": "https://example.org/a"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "a",
+  "joined": "file:///tmp/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": " ",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "",
+  "url": ";p//℀/xa:bx/y",
+  "joined": ";p//℀/xa:bx/y"
+ },
+ {
+  "base": "",
+  "url": "javascript:1\n",
+  "joined": "javascript:1\n"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//℀/x",
+  "joined": null
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "file:///",
+  "joined": "file:///"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "javascript:1",
+  "joined": "javascript:1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//h:80https://h%2e",
+  "joined": "https://h:80https://h%2e"
+ },
+ {
+  "base": "//h/a",
+  "url": ".http:?q=1",
+  "joined": "//h/.http:?q=1"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "",
+  "url": "//ü.com[::1]",
+  "joined": "//ü.com[::1]"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "",
+  "url": "//http:",
+  "joined": "//http:"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "\n%2e..///℀/x",
+  "joined": "file:///tmp/%2e../℀/x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": " ..\n",
+  "joined": "https://example.org/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "//file://///ü.com[::1]",
+  "joined": "http://file://///ü.com[::1]"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "file:///mailto:",
+  "joined": "file:///mailto:"
+ },
+ {
+  "base": "",
+  "url": "file:///",
+  "joined": "file:///"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "https://h../",
+  "joined": "https://h../"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "/;phttps://h[::1]",
+  "joined": "https://example.org/;phttps://h[::1]"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "data:x\nmailto:",
+  "joined": "data:x\nmailto:"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "ftp://f/",
+  "joined": "ftp://f/"
+ },
+ {
+  "base": "",
+  "url": "//h:80",
+  "joined": "//h:80"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "HTTP://H/..//",
+  "joined": "http://H/..//"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "https://hx/yjavascript:1//h:80",
+  "joined": "https://hx/yjavascript:1//h:80"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "//h/a",
+  "url": "ftp://f/;p/",
+  "joined": "ftp://f/;p/"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "ftp://f///h].",
+  "joined": "ftp://f///h]."
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "[::1]ftp://f/",
+  "joined": "https://yandex.com/images/[::1]ftp:/f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//./ \n",
+  "joined": "//./ \n"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "%2edata:xdata:x",
+  "joined": "http://h/%2edata:xdata:x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "../\n//[::1javascript:1",
+  "joined": "../\n//[::1javascript:1"
+ },
+ {
+  "base": "//h/a",
+  "url": "[::1]?q=1",
+  "joined": "//h/[::1]?q=1"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "//℀/x.",
+  "joined": null
+ },
+ {
+  "base": "",
+  "url": ".#f",
+  "joined": ".#f"
+ },
+ {
+  "base": "",
+  "url": "/HTTP://H/",
+  "joined": "/HTTP://H/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "x/y ..ftp://f/",
+  "joined": "https://yandex.com/images/x/y ..ftp:/f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "",
+  "joined": "mailto:x@y"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "/",
+  "joined": "https://yandex.com/"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "a%2e",
+  "joined": "https://yandex.com/images/a%2e"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "/mailto:./",
+  "joined": "https://example.org/mailto:./"
+ },
+ {
+  "base": "//h/a",
+  "url": "a",
+  "joined": "//h/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "?q=1#f",
+  "joined": "https://yandex.com/images/search?q=1#f"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": " ",
+  "joined": " "
+ },
+ {
+  "base": "//h/a",
+  "url": "HTTP://H/a:b//[::1",
+  "joined": "HTTP://H/a:b//[::1"
+ },
+ {
+  "base": "//h/a",
+  "url": "..\t",
+  "joined": "//h/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "a",
+  "joined": "https://example.org/a/a"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "HTTP://H/\t%2e/",
+  "joined": "HTTP://H/\t%2e/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "..?q=1",
+  "joined": "https://example.org/?q=1"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "",
+  "joined": "https://example.org/a/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "ftp://f/",
+  "joined": "ftp://f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "../x/y",
+  "joined": "../x/y"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "..\n",
+  "joined": "https://yandex.com/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "ahttps://h",
+  "joined": "ahttps://h"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "",
+  "url": "http://h:80[::1]",
+  "joined": "http://h:80[::1]"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "javascript:1data:x%2e",
+  "joined": "javascript:1data:x%2e"
+ },
+ {
+  "base": "https://example.org",
+  "url": "http:ftp://f/https://h",
+  "joined": "http:ftp://f/https://h"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//h:80",
+  "joined": "https://h:80"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "",
+  "joined": "https://yandex.com/images/search"
+ },
+ {
+  "base": "//h/a",
+  "url": ".",
+  "joined": "//h/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "mailto: javascript:1x/y",
+  "joined": "mailto: javascript:1x/y"
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "//℀/x\t ",
+  "joined": null
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "data:x%2e#f\n",
+  "joined": "data:x%2e#f\n"
+ },
+ {
+  "base": "https://example.org",
+  "url": "file:///../",
+  "joined": "file:///../"
+ },
+ {
+  "base": "//h/a",
+  "url": "",
+  "joined": "//h/a"
+ },
+ {
+  "base": "",
+  "url": "?q=1http:ftp://f/",
+  "joined": "?q=1http:ftp://f/"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "javascript:1",
+  "joined": "javascript:1"
+ },
+ {
+  "base": "//h/a",
+  "url": "HTTP://H/../",
+  "joined": "HTTP://H/../"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "//h:80",
+  "joined": "file://h:80"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "//[::1",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": ".",
+  "joined": "https://example.org/a/b/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "http:",
+  "joined": "http:"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": ".///[::1",
+  "joined": ".///[::1"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "x/ya:b?q=1ftp://f/",
+  "joined": "x/ya:b?q=1ftp://f/"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//℀/xhttps://h",
+  "joined": null
+ },
+ {
+  "base": "//h/a",
+  "url": "mailto://[::1.../",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "../#f.",
+  "joined": "file:///#f."
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "data:x#fhttp://",
+  "joined": "data:x#fhttp://"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "https://hdata:x",
+  "joined": "https://hdata:x"
+ },
+ {
+  "base": "//h/a",
+  "url": "[::1] mailto:http:",
+  "joined": "//h/[::1] mailto:http:"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "./",
+  "joined": "https://example.org/a/b/"
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "",
+  "joined": "file:///tmp/x"
+ },
+ {
+  "base": "",
+  "url": "",
+  "joined": ""
+ },
+ {
+  "base": "https://yandex.com/images/search",
+  "url": "./../javascript:1 ",
+  "joined": "https://yandex.com/javascript:1 "
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//[::1javascript:1",
+  "joined": null
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "//℀/xftp://f/https://h",
+  "joined": null
+ },
+ {
+  "base": "file:///tmp/x",
+  "url": "/ ",
+  "joined": "file:/// "
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "a:bfile:///?q=1ftp://f/",
+  "joined": "a:bfile:///?q=1ftp://f/"
+ },
+ {
+  "base": "https://example.org/a/",
+  "url": "file:///",
+  "joined": "file:///"
+ },
+ {
+  "base": "https://example.org",
+  "url": "//",
+  "joined": "https://example.org"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "ftp://f///h:80/",
+  "joined": "ftp://f///h:80/"
+ },
+ {
+  "base": "http://h/a;p?q",
+  "url": "",
+  "joined": "http://h/a;p?q"
+ },
+ {
+  "base": "https://example.org/a/b/c?q=1#x",
+  "url": "",
+  "joined": "https://example.org/a/b/c?q=1#x"
+ },
+ {
+  "base": "mailto:x@y",
+  "url": "a:b//[::1",
+  "joined": "a:b//[::1"
+ },
+ {
+  "base": "",
+  "url": "a ",
+  "joined": "a "
+ }
+]
