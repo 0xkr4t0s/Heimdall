@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
-import { api, me, server } from "@/test/msw"
+import { aiStatus, api, me, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 describe("app shell (UI-001)", () => {
@@ -147,5 +147,55 @@ describe("AI settings (AI-006)", () => {
     expect(await screen.findByText("Ready")).toBeInTheDocument()
     expect(screen.getByText("Not set up")).toBeInTheDocument()
     expect(screen.getByText(/claude-opus-5-5, high effort/)).toBeInTheDocument()
+  })
+})
+
+describe("Anthropic key in Settings (NFR-008, ADR-0028)", () => {
+  it("saves a key write-only and then shows only its last 4 characters", async () => {
+    let sent: unknown = null
+    server.use(
+      http.put(api("/ai/anthropic-key"), async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json({
+          ...aiStatus,
+          hosted: {
+            ...aiStatus.hosted,
+            api_key_source: "settings",
+            api_key_hint: "Q7rT",
+          },
+        })
+      })
+    )
+    await renderApp("/settings")
+    const user = userEvent.setup()
+    const input = await screen.findByLabelText("New Anthropic API key")
+    expect(input).toHaveAttribute("type", "password")
+    await user.type(input, "sk-ant-api03-secret-Q7rT")
+    await user.click(screen.getByRole("button", { name: "Save key" }))
+    expect(
+      await screen.findByText(/A key ending in Q7rT was entered here/)
+    ).toBeInTheDocument()
+    expect(sent).toEqual({ api_key: "sk-ant-api03-secret-Q7rT" })
+    expect(screen.queryByLabelText("New Anthropic API key")).toBeNull()
+    expect(screen.queryByText(/sk-ant-api03-secret/)).toBeNull()
+    expect(
+      screen.getByRole("button", { name: "Replace key" })
+    ).toBeInTheDocument()
+  })
+
+  it("explains how to turn key storage on when it is off", async () => {
+    server.use(
+      http.get(api("/ai/status"), () =>
+        HttpResponse.json({
+          ...aiStatus,
+          hosted: { ...aiStatus.hosted, key_storage_ready: false },
+        })
+      )
+    )
+    await renderApp("/settings")
+    expect(
+      await screen.findByText(/set HEIMDALL_SECRETS_KEY in deploy\/.env/)
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText("New Anthropic API key")).toBeNull()
   })
 })

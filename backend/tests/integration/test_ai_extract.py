@@ -14,8 +14,7 @@ from sqlalchemy import select
 
 from heimdall.adapters.ai_extract import ADAPTER
 from heimdall.adapters.registry import Registry
-from heimdall.ai.policy import Providers
-from heimdall.ai.testing import FakeProvider
+from heimdall.ai.testing import FakeProvider, fixed_providers
 from heimdall.api.app import create_app
 from heimdall.api.state import AppState
 from heimdall.audit.models import AuditLog
@@ -65,7 +64,7 @@ async def api(
             state.registry,
             settings,
             enqueuer,
-            providers=lambda: Providers(hosted=model, local=None),
+            providers=fixed_providers(hosted=model),
         )
         transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 50000))
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
@@ -337,7 +336,7 @@ async def test_ai006_a_policy_change_stops_a_running_extraction(
     enqueuer = InlineEnqueuer()
     deps = Deps(
         db, redis, store, Registry([ADAPTER], environ={}), settings, enqueuer,
-        providers=lambda: Providers(hosted=flips, local=None),
+        providers=fixed_providers(hosted=flips),
     )  # fmt: skip
     enqueuer.deps = deps
     text = ("Ann Lee met Bob Stone at the harbour office. " * 600).encode()  # two chunks
@@ -376,7 +375,7 @@ async def test_ai006_disabling_after_the_job_is_queued_sends_nothing(
     holds = Holds()
     deps = Deps(
         db, redis, store, Registry([ADAPTER], environ={}), settings, holds,
-        providers=lambda: Providers(hosted=model, local=None),
+        providers=fixed_providers(hosted=model),
     )  # fmt: skip
     async with db.session() as s, s.begin():
         ref = await capture_bytes(

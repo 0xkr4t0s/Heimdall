@@ -1,13 +1,14 @@
-"""AI: provider status for Settings (AI-006; never a key's value, NFR-008), entity extraction and
+"""AI: provider status for Settings and its write-only Anthropic key (AI-006; never a key's value,
+NFR-008, ADR-0028), entity extraction and
 the proposals queue (AI-001, AI-002), case summaries and next-step suggestions (AI-003, AI-004)."""
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import APIRouter, Query
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from fastapi import APIRouter, Query, Response
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,7 +21,9 @@ from heimdall.api.problems import Problem
 from heimdall.api.routes.graph import EntityDetail, entity_detail
 from heimdall.api.routes.jobs import JobAccepted
 from heimdall.api.state import AppState
+from heimdall.audit.service import append as audit
 from heimdall.cases.models import Case, Note
+from heimdall.core import vault
 from heimdall.evidence import service as evidence
 from heimdall.evidence.models import EvidenceItem
 from heimdall.graph import proposals
@@ -37,6 +40,15 @@ router = APIRouter(tags=["ai"], dependencies=[RequireOperator])
 class HostedProviderStatus(BaseModel):
     configured: bool
     api_key_set: bool
+    api_key_source: Literal["settings", "environment"] | None = Field(
+        description="Where the key in use comes from: entered in Settings (wins) or the environment"
+    )
+    api_key_hint: str | None = Field(description="The last 4 characters of a key entered in Settings")
+    api_key_updated_at: datetime | None
+    api_key_problem: str | None = Field(
+        description="Why the key entered in Settings can't be used (HEIMDALL_SECRETS_KEY missing or changed)"
+    )
+    key_storage_ready: bool = Field(description="HEIMDALL_SECRETS_KEY is set, so a key can be entered here")
     model: str
     effort: str
     route: str
@@ -58,15 +70,32 @@ class AiStatus(BaseModel):
 
 
 @router.get("/ai/status", response_model=AiStatus)
-async def get_ai_status(state: State) -> AiStatus:
-    """Which LLM providers are configured (ADR-0010). Nothing is contacted."""
+async def get_ai_status(state: State, s: DbSession) -> AiStatus:
+    """Which LLM providers are configured (ADR-0010). Nothing is contacted, and no key's value is
+    returned: for a key entered in Settings, only its last 4 characters."""
     ai = state.settings.ai
-    key_set = bool(ai.anthropic_api_key and ai.anthropic_api_key.get_secret_value())
+    stored = await vault.info(s, state.settings.secrets_key, vault.ANTHROPIC_API_KEY)
+    env_set = bool(ai.anthropic_api_key and ai.anthropic_api_key.get_secret_value())
+    problem: str | None = None
+    if stored is not None and not stored.readable:
+        problem = (
+            "the key entered here can't be decrypted: HEIMDALL_SECRETS_KEY is missing or changed, or the "
+            "stored value is damaged; enter it again"
+        )
+    source: Literal["settings", "environment"] | None = (
+        "settings" if stored is not None else "environment" if env_set else None
+    )
+    key_set = stored.readable if stored is not None else env_set  # a stored key never falls back
     route_known = ai.route in state.settings.egress_routes
     return AiStatus(
         hosted=HostedProviderStatus(
             configured=key_set and route_known,
             api_key_set=key_set,
+            api_key_source=source,
+            api_key_hint=(stored.hint or None) if stored else None,
+            api_key_updated_at=stored.updated_at if stored else None,
+            api_key_problem=problem,
+            key_storage_ready=_storage_ready(state),
             model=ai.model,
             effort=ai.effort,
             route=ai.route,
@@ -81,6 +110,60 @@ async def get_ai_status(state: State) -> AiStatus:
         policies=list(LLM_POLICIES),
         default_policy=DEFAULT_POLICY,
     )
+
+
+def _storage_ready(state: AppState) -> bool:
+    try:
+        vault.Vault(state.settings.secrets_key)
+    except vault.VaultError:
+        return False
+    return True
+
+
+class AnthropicKeyIn(BaseModel):
+    api_key: SecretStr = Field(description="Write-only: never returned or logged")
+
+    @model_validator(mode="after")
+    def _clean(self) -> AnthropicKeyIn:
+        key = self.api_key.get_secret_value().strip()
+        if not 20 <= len(key) <= 500 or any(c.isspace() for c in key):
+            raise ValueError("that doesn't look like an API key")
+        self.api_key = SecretStr(key)
+        return self
+
+
+@router.put("/ai/anthropic-key", response_model=AiStatus)
+async def set_anthropic_key(body: AnthropicKeyIn, state: State, s: DbSession) -> AiStatus:
+    """Enter or replace the Anthropic API key (ADR-0028). It is stored encrypted under
+    HEIMDALL_SECRETS_KEY and takes over from HEIMDALL_AI__ANTHROPIC_API_KEY for the next AI run. It
+    is never returned; the status shows its last 4 characters. 409 when HEIMDALL_SECRETS_KEY isn't set."""
+    try:
+        box = vault.Vault(state.settings.secrets_key)
+    except vault.VaultError as exc:
+        raise Problem(409, str(exc)) from exc
+    await vault.put(s, box, vault.ANTHROPIC_API_KEY, body.api_key.get_secret_value())
+    await audit(
+        s,
+        actor="operator",
+        action="settings.secret_set",
+        subject_type="secret",
+        subject_id=vault.ANTHROPIC_API_KEY,
+    )
+    return await get_ai_status(state, s)
+
+
+@router.delete("/ai/anthropic-key", status_code=204)
+async def clear_anthropic_key(s: DbSession) -> Response:
+    """Remove the key entered in Settings. HEIMDALL_AI__ANTHROPIC_API_KEY, if set, is used again."""
+    if await vault.clear(s, vault.ANTHROPIC_API_KEY):
+        await audit(
+            s,
+            actor="operator",
+            action="settings.secret_clear",
+            subject_type="secret",
+            subject_id=vault.ANTHROPIC_API_KEY,
+        )
+    return Response(status_code=204)
 
 
 # ---- extraction (AI-001) ----

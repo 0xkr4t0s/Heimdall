@@ -17,8 +17,7 @@ from heimdall.adapters.ai_suggest import ADAPTER as SUGGEST
 from heimdall.adapters.ai_summary import ADAPTER as SUMMARY
 from heimdall.adapters.base import Adapter, AdapterMeta, RunContext, RunSummary
 from heimdall.adapters.registry import Registry
-from heimdall.ai.policy import Providers
-from heimdall.ai.testing import FakeProvider
+from heimdall.ai.testing import FakeProvider, fixed_providers
 from heimdall.api.app import create_app
 from heimdall.api.state import AppState
 from heimdall.auth.service import create_operator
@@ -83,7 +82,7 @@ async def api(
             state.registry,
             settings,
             enqueuer,
-            providers=lambda: Providers(hosted=model, local=None),
+            providers=fixed_providers(hosted=model),
         )
         transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 50000))
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:

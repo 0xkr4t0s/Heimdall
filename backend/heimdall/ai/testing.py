@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -9,7 +10,9 @@ from pydantic import BaseModel
 
 from heimdall.ai.guard import check_prompt
 from heimdall.ai.images import assert_metadata_free
+from heimdall.ai.policy import Providers
 from heimdall.ai.prompts import RenderedPrompt
+from heimdall.ai.providers.base import LlmProvider
 from heimdall.ai.types import Completion, Provenance, Structured
 from heimdall.core.errors import NotConfigured
 
@@ -52,3 +55,14 @@ class FakeProvider:
 
     async def aclose(self) -> None:
         self.closed = True
+
+
+def fixed_providers(
+    hosted: LlmProvider | None = None, local: LlmProvider | None = None
+) -> Callable[[], Awaitable[Providers]]:
+    """A `Deps.providers` factory that always hands out these providers."""
+
+    async def make() -> Providers:
+        return Providers(hosted=hosted, local=local)
+
+    return make
