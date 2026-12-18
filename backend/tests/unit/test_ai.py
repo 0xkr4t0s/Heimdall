@@ -173,6 +173,23 @@ async def test_build_providers_from_settings() -> None:
         build_providers(Settings(ai=AiSettings(anthropic_api_key=SecretStr("sk-ant-x"), route="vpn")), {})
 
 
+async def test_nfr008_a_key_from_settings_wins_and_is_guarded() -> None:
+    settings = Settings(ai=AiSettings(anthropic_api_key=SecretStr("sk-ant-from-env")))
+    stored = "sk-ant-from-settings-1234"
+    providers = build_providers(settings, {}, anthropic_api_key=stored)
+    assert isinstance(providers.hosted, ClaudeProvider)
+    assert providers.hosted._client.api_key == stored  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(InvalidInput):  # the stored key is one of the secrets no prompt may carry
+        check_prompt(RenderedPrompt("p.v1", "", f"note: {stored}"), providers.hosted._secrets)  # pyright: ignore[reportPrivateUsage]
+    await providers.aclose()
+
+    # A stored key that can't be decrypted fails closed: no fallback to the environment's key.
+    broken = build_providers(settings, {}, hosted_problem="the stored key can't be decrypted")
+    assert broken.hosted is None
+    with pytest.raises(NotConfigured, match="can't be decrypted"):
+        broken.for_policy("hosted")
+
+
 async def test_fake_provider_structured() -> None:
     fake = FakeProvider(replies=['{"name": "Ada", "age": 36}'])
     out = await fake.structured(PROMPT, Person)

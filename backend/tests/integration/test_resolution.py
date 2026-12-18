@@ -166,7 +166,9 @@ async def test_graph004_merge_then_undo_restores_the_exact_previous_state(db: Da
         log = await s.get(MergeLog, log_id)
         actions = (
             await s.scalars(
-                select(AuditLog.action).where(AuditLog.case_id == case_id, AuditLog.action.like("entity.%"))
+                select(AuditLog.action)
+                .where(AuditLog.case_id == case_id, AuditLog.action.like("entity.%"))
+                .order_by(AuditLog.id)
             )
         ).all()
         with pytest.raises(GraphError, match="already undone"):

@@ -183,6 +183,18 @@ export type AiStatus = {
 };
 
 /**
+ * AnthropicKeyIn
+ */
+export type AnthropicKeyIn = {
+    /**
+     * Api Key
+     *
+     * Write-only: never returned or logged
+     */
+    api_key: string;
+};
+
+/**
  * BasemapOut
  */
 export type BasemapOut = {
@@ -1802,9 +1814,31 @@ export type Health = {
  */
 export type HostedProviderStatus = {
     /**
+     * Api Key Hint
+     *
+     * The last 4 characters of a key entered in Settings
+     */
+    api_key_hint: string | null;
+    /**
+     * Api Key Problem
+     *
+     * Why the key entered in Settings can't be used (HEIMDALL_SECRETS_KEY missing or changed)
+     */
+    api_key_problem: string | null;
+    /**
      * Api Key Set
      */
     api_key_set: boolean;
+    /**
+     * Api Key Source
+     *
+     * Where the key in use comes from: entered in Settings (wins) or the environment
+     */
+    api_key_source: 'settings' | 'environment' | null;
+    /**
+     * Api Key Updated At
+     */
+    api_key_updated_at: string | null;
     /**
      * Configured
      */
@@ -1813,6 +1847,12 @@ export type HostedProviderStatus = {
      * Effort
      */
     effort: string;
+    /**
+     * Key Storage Ready
+     *
+     * HEIMDALL_SECRETS_KEY is set, so a key can be entered here
+     */
+    key_storage_ready: boolean;
     /**
      * Model
      */
@@ -3380,6 +3420,47 @@ export type UpdateAdapterResponses = {
 };
 
 export type UpdateAdapterResponse = UpdateAdapterResponses[keyof UpdateAdapterResponses];
+
+export type ClearAnthropicKeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/anthropic-key';
+};
+
+export type ClearAnthropicKeyResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ClearAnthropicKeyResponse = ClearAnthropicKeyResponses[keyof ClearAnthropicKeyResponses];
+
+export type SetAnthropicKeyData = {
+    body: AnthropicKeyIn;
+    path?: never;
+    query?: never;
+    url: '/api/ai/anthropic-key';
+};
+
+export type SetAnthropicKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetAnthropicKeyError = SetAnthropicKeyErrors[keyof SetAnthropicKeyErrors];
+
+export type SetAnthropicKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiStatus;
+};
+
+export type SetAnthropicKeyResponse = SetAnthropicKeyResponses[keyof SetAnthropicKeyResponses];
 
 export type AcceptProposalData = {
     body: AcceptIn;

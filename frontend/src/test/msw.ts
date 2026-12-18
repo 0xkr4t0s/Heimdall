@@ -132,6 +132,11 @@ export const aiStatus: AiStatus = {
   hosted: {
     configured: true,
     api_key_set: true,
+    api_key_source: "environment",
+    api_key_hint: null,
+    api_key_updated_at: null,
+    api_key_problem: null,
+    key_storage_ready: true,
     model: "claude-opus-5-5",
     effort: "high",
     route: "direct",

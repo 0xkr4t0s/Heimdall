@@ -319,6 +319,22 @@
         "title": "AiStatus",
         "type": "object"
       },
+      "AnthropicKeyIn": {
+        "properties": {
+          "api_key": {
+            "description": "Write-only: never returned or logged",
+            "format": "password",
+            "title": "Api Key",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "AnthropicKeyIn",
+        "type": "object"
+      },
       "BasemapOut": {
         "properties": {
           "bounds": {
@@ -3336,9 +3352,61 @@
       },
       "HostedProviderStatus": {
         "properties": {
+          "api_key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last 4 characters of a key entered in Settings",
+            "title": "Api Key Hint"
+          },
+          "api_key_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the key entered in Settings can't be used (HEIMDALL_SECRETS_KEY missing or changed)",
+            "title": "Api Key Problem"
+          },
           "api_key_set": {
             "title": "Api Key Set",
             "type": "boolean"
+          },
+          "api_key_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "settings",
+                  "environment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the key in use comes from: entered in Settings (wins) or the environment",
+            "title": "Api Key Source"
+          },
+          "api_key_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key Updated At"
           },
           "configured": {
             "title": "Configured",
@@ -3347,6 +3415,11 @@
           "effort": {
             "title": "Effort",
             "type": "string"
+          },
+          "key_storage_ready": {
+            "description": "HEIMDALL_SECRETS_KEY is set, so a key can be entered here",
+            "title": "Key Storage Ready",
+            "type": "boolean"
           },
           "model": {
             "title": "Model",
@@ -3364,6 +3437,11 @@
         "required": [
           "configured",
           "api_key_set",
+          "api_key_source",
+          "api_key_hint",
+          "api_key_updated_at",
+          "api_key_problem",
+          "key_storage_ready",
           "model",
           "effort",
           "route",
@@ -6007,6 +6085,61 @@
         ]
       }
     },
+    "/api/ai/anthropic-key": {
+      "delete": {
+        "description": "Remove the key entered in Settings. HEIMDALL_AI__ANTHROPIC_API_KEY, if set, is used again.",
+        "operationId": "clear_anthropic_key",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Anthropic Key",
+        "tags": [
+          "ai"
+        ]
+      },
+      "put": {
+        "description": "Enter or replace the Anthropic API key (ADR-0028). It is stored encrypted under\nHEIMDALL_SECRETS_KEY and takes over from HEIMDALL_AI__ANTHROPIC_API_KEY for the next AI run. It\nis never returned; the status shows its last 4 characters. 409 when HEIMDALL_SECRETS_KEY isn't set.",
+        "operationId": "set_anthropic_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnthropicKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Anthropic Key",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/ai/proposals/{proposal_id}/accept": {
       "post": {
         "description": "Accept a proposal, or the chosen statements of it with edits; the rest is rejected. An\nedited value becomes the operator's statement, citing the same evidence.",
@@ -6105,7 +6238,7 @@
     },
     "/api/ai/status": {
       "get": {
-        "description": "Which LLM providers are configured (ADR-0010). Nothing is contacted.",
+        "description": "Which LLM providers are configured (ADR-0010). Nothing is contacted, and no key's value is\nreturned: for a key entered in Settings, only its last 4 characters.",
         "operationId": "get_ai_status",
         "responses": {
           "200": {

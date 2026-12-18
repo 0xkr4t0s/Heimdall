@@ -19,8 +19,7 @@ from sqlalchemy import func, select
 
 from heimdall.adapters.base import Adapter, AdapterMeta, RunContext, RunSummary
 from heimdall.adapters.registry import Registry
-from heimdall.ai.policy import Providers
-from heimdall.ai.testing import FakeProvider
+from heimdall.ai.testing import FakeProvider, fixed_providers
 from heimdall.api.app import create_app
 from heimdall.api.state import AppState
 from heimdall.audit.models import AuditLog
@@ -118,7 +117,7 @@ async def api(settings: Settings, db: Database, redis: Any) -> AsyncIterator[Api
             state.registry,
             settings,
             enqueuer,
-            providers=lambda: Providers(hosted=FakeProvider(model="vision-test"), local=None),
+            providers=fixed_providers(hosted=FakeProvider(model="vision-test")),
         )
         transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 50000))
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
