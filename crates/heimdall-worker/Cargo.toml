@@ -1,0 +1,36 @@
+[package]
+name = "heimdall-worker"
+description = "Layer 6: the worker process. Claims the runs of one queue from Postgres and runs them, the default queue's imagery tile requests and integrity check, the ai queue's agent sweep, and the collector's heartbeat."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-adapters.workspace = true
+heimdall-core.workspace = true
+heimdall-evidence.workspace = true
+heimdall-geoint.workspace = true
+heimdall-jobs.workspace = true
+heimdall-maps.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+pretty_assertions.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

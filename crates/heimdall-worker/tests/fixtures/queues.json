@@ -1,0 +1,105 @@
+{
+ "queues": {
+  "default": {
+   "functions": [
+    {
+     "name": "execute_run",
+     "keep_result_s": null,
+     "max_tries": null,
+     "timeout_s": null
+    },
+    {
+     "name": "fetch_tile",
+     "keep_result_s": 10,
+     "max_tries": 1,
+     "timeout_s": null
+    }
+   ],
+   "queue_name": "arq:default",
+   "job_timeout": 14400,
+   "keep_result": 3600,
+   "max_jobs": 10,
+   "health_check_key": "arq:health-check:default",
+   "cron_jobs": [
+    {
+     "name": "cron:verify_integrity_task",
+     "month": null,
+     "day": null,
+     "weekday": "sun",
+     "hour": 3,
+     "minute": 0,
+     "second": 0,
+     "microsecond": 123456,
+     "run_at_startup": false,
+     "unique": true,
+     "max_tries": 1,
+     "keep_result_s": 0
+    }
+   ]
+  },
+  "media": {
+   "functions": [
+    {
+     "name": "execute_run",
+     "keep_result_s": null,
+     "max_tries": null,
+     "timeout_s": null
+    }
+   ],
+   "queue_name": "arq:media",
+   "job_timeout": 14400,
+   "keep_result": 3600,
+   "max_jobs": 10,
+   "health_check_key": "arq:health-check:media",
+   "cron_jobs": []
+  },
+  "ai": {
+   "functions": [
+    {
+     "name": "execute_run",
+     "keep_result_s": null,
+     "max_tries": null,
+     "timeout_s": null
+    }
+   ],
+   "queue_name": "arq:ai",
+   "job_timeout": 14400,
+   "keep_result": 3600,
+   "max_jobs": 10,
+   "health_check_key": "arq:health-check:ai",
+   "cron_jobs": [
+    {
+     "name": "cron:advance_investigations_task",
+     "month": null,
+     "day": null,
+     "weekday": null,
+     "hour": null,
+     "minute": null,
+     "second": 20,
+     "microsecond": 123456,
+     "run_at_startup": false,
+     "unique": true,
+     "max_tries": 1,
+     "keep_result_s": 0
+    }
+   ]
+  },
+  "browser": {
+   "functions": [
+    {
+     "name": "execute_run",
+     "keep_result_s": null,
+     "max_tries": null,
+     "timeout_s": null
+    }
+   ],
+   "queue_name": "arq:browser",
+   "job_timeout": 14400,
+   "keep_result": 3600,
+   "max_jobs": 1,
+   "health_check_key": "arq:health-check:browser",
+   "cron_jobs": []
+  }
+ },
+ "unknown_queue": "queue must be one of default, media, ai, browser"
+}
