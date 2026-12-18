@@ -115,11 +115,11 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R0 | Workspace and `heimdall-core` | — | Fable 5.2 high | Shared dependency set and lints, `rust.yml`, `xtask check-layers`, CLAUDE.md, docs 02, 08 and this section. ADR-0043. **Done** |
 | R1 ∥ | `heimdall-store` | R0 | Fable 5.2 high | One baseline migration equal to Alembic's head (`migrations/0012_baseline.sql`), `adopt` for a Python-built database (the `heimdall db` commands come with R22), the audit hash chain, the test database kit later crates use; doc 03. [ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md). **Done** |
 | R2 ∥ | `heimdall-egress` | R0 | Fable 5.2 medium | Fails closed when the route is down; the Redis token bucket. **Done** |
-| R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock` |
+| R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock`. Native port, no Python helper; the crate's README lists where it differs from the reference. **Done** |
 | R4 ∥ | `heimdall-imaging` | R0 | Opus 5.5 medium | Hash parity against hashes the Python code computed. **Done** |
 | R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | Parameters checked with FastAPI's and pydantic's errors, the session and CSRF guard, fallbacks, cursors; doc 08. **Done** |
 | R6 ∥ | `heimdall-geoint-types` | R0 | Opus 5.5 medium | Lax pydantic parsing and Python's datetime kept; parity fixtures from `geoint_types_fixtures.py`. **Done** |
-| R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL |
+| R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL. **Done**: 348 exchanges over the 91 routes; the 15 routes whose success needs an LLM, a browser, a search run or map files are recorded with the answers they give without one, and their success is tested by the crate that ports them ([08 §8](08-test-plan.md)) |
 | R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | |
 | R9 | `heimdall-graph` | R1, R3, R5 | Fable 5.2 high | Entity ids and resolution must match Python exactly |
 | R10 | `heimdall-ai` | R1, R2, R4 | Fable 5.2 medium | Includes the spend ledger and caps (AI-011) |

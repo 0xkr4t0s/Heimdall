@@ -107,6 +107,11 @@ image = { version = "0.25.10", default-features = false, features = [
     "tiff",
     "webp",
 ] }
+# heimdall-ftm: the schema files are YAML; Python's text handling needs Unicode tables std lacks
+serde-saphyr = "3.1"
+unicode-normalization = "0.1.26"
+unicode-properties = "0.1.5"
+unicode-script = "0.5.9"
 
 # Geometry: GEOS, the library shapely wraps, built from the source geos-src vendors and linked
 # statically (heimdall-solver). Building it needs cmake and a C++ compiler. Pinned exactly to the
@@ -126,6 +131,10 @@ tracing-subscriber = { version = "0.3.24", default-features = false, features = 
 # Crypto
 aes-gcm = "0.11.1"
 sha2 = "0.11.3"
+# SHA-1: FollowTheMoney entity ids and fingerprints (heimdall-ftm), and TOTP codes (RFC 6238 is
+# HMAC-SHA1): the contract harness signs in with one, and auth checks them.
+sha1 = "0.11.0"
+hmac = "0.13.0"
 rand = "0.10.5"
 base64 = "0.23.1"
 hex = "0.4.3"

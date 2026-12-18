@@ -1,0 +1,1331 @@
+[
+ {
+  "entity_id": {
+   "ok": "hd-dc0bc532de3ad50a3e5322397ce3477aea2302a3"
+  },
+  "fingerprint": {
+   "ok": "36c201de3bc41b032fc7598c1321b0fecf4f4d40"
+  },
+  "props": [
+   [
+    "name",
+    "Example.COM."
+   ]
+  ],
+  "schema": "HdDomain",
+  "strong_key": {
+   "ok": [
+    "example.com"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-dc0bc532de3ad50a3e5322397ce3477aea2302a3"
+  },
+  "fingerprint": {
+   "ok": "36c201de3bc41b032fc7598c1321b0fecf4f4d40"
+  },
+  "props": [
+   [
+    "name",
+    [
+     "example.com"
+    ]
+   ]
+  ],
+  "schema": "HdDomain",
+  "strong_key": {
+   "ok": [
+    "example.com"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-f0a33fe70d1abf2f8dda31b2a53e8b0b1a7e6ce5"
+  },
+  "fingerprint": {
+   "ok": "4a21f66760417f0b5428e60b2be0b3193f6023fb"
+  },
+  "props": [
+   [
+    "name",
+    "Bücher.example"
+   ]
+  ],
+  "schema": "HdDomain",
+  "strong_key": {
+   "ok": [
+    "xn--bcher-kva.example"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-dc0bc532de3ad50a3e5322397ce3477aea2302a3"
+  },
+  "fingerprint": {
+   "ok": "36c201de3bc41b032fc7598c1321b0fecf4f4d40"
+  },
+  "props": [
+   [
+    "name",
+    [
+     "",
+     "  ",
+     "example.com"
+    ]
+   ]
+  ],
+  "schema": "HdDomain",
+  "strong_key": {
+   "ok": [
+    "example.com"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "name",
+    "-bad-"
+   ]
+  ],
+  "schema": "HdDomain",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [],
+  "schema": "HdDomain",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-856714132e64de61fb1dea76d5e49e23bc7fdf57"
+  },
+  "fingerprint": {
+   "ok": "4e546fd378332f07d94f926fe42239f14e6e482c"
+  },
+  "props": [
+   [
+    "ipAddress",
+    "2001:DB8::0001"
+   ]
+  ],
+  "schema": "HdIpAddress",
+  "strong_key": {
+   "ok": [
+    "2001:db8::1"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "ipAddress",
+    "not-an-ip"
+   ]
+  ],
+  "schema": "HdIpAddress",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-3fbbee479b7dc3731f8eba279a192e4f62ada3b7"
+  },
+  "fingerprint": {
+   "ok": "ed76456cff5d60d5749c50d66e7b4a8c2c9bf4a1"
+  },
+  "props": [
+   [
+    "sha256",
+    "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+   ]
+  ],
+  "schema": "HdCertificate",
+  "strong_key": {
+   "ok": [
+    "abababababababababababababababababababababababababababababababab"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-934448cb6492a7a329217e63abd9a864aa1df251"
+  },
+  "fingerprint": {
+   "ok": "43017ab40620a59c39b272756e6abe39411fea2a"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "rrtype",
+    "mx"
+   ],
+   [
+    "value",
+    "10 Mail.Example.com."
+   ]
+  ],
+  "schema": "HdDnsRecord",
+  "strong_key": {
+   "ok": [
+    "hd-d",
+    "MX",
+    "mail.example.com"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-457f22a6aa52b4c348f843df479c24d1a9910a1f"
+  },
+  "fingerprint": {
+   "ok": "2e5a4739755902018fd943aaf67f65126d2e01ab"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "rrtype",
+    "TXT"
+   ],
+   [
+    "value",
+    "v=spf1 -all"
+   ]
+  ],
+  "schema": "HdDnsRecord",
+  "strong_key": {
+   "ok": [
+    "hd-d",
+    "TXT",
+    "v=spf1 -all"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-e36b9625c3430d255d3ffa409337626963853fe3"
+  },
+  "fingerprint": {
+   "ok": "fe6ad5b7b7280983b4689f53bb2289d88839d00b"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "rrtype",
+    "a"
+   ],
+   [
+    "value",
+    "::ffff:192.0.2.1"
+   ]
+  ],
+  "schema": "HdDnsRecord",
+  "strong_key": {
+   "ok": [
+    "hd-d",
+    "A",
+    "192.0.2.1"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "rrtype",
+    "aaaa"
+   ],
+   [
+    "value",
+    "nope"
+   ]
+  ],
+  "schema": "HdDnsRecord",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-30a11f1fe4426583b6c5eab133f0c6ef2ae41fe9"
+  },
+  "fingerprint": {
+   "ok": "7595520935f2977baae6bc3755c4e32ed38dfc1a"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "rrtype",
+    "cname"
+   ],
+   [
+    "value",
+    "WWW.Example.com."
+   ]
+  ],
+  "schema": "HdDnsRecord",
+  "strong_key": {
+   "ok": [
+    "hd-d",
+    "CNAME",
+    "www.example.com"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "rrtype",
+    "ns"
+   ]
+  ],
+  "schema": "HdDnsRecord",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-01c56e7bf5ae6ca18775b106478d5bdb9da8092c"
+  },
+  "fingerprint": {
+   "ok": "333746c45de094a06584d311cfd6c68dfbfe520d"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "ipAddress",
+    "hd-ip"
+   ]
+  ],
+  "schema": "HdResolvesTo",
+  "strong_key": {
+   "ok": [
+    "hd-d",
+    "hd-ip"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "domain",
+    " hd-d "
+   ]
+  ],
+  "schema": "HdResolvesTo",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-6410e935ecea9f5b572d49e62d17b6470f5ef22f"
+  },
+  "fingerprint": {
+   "ok": "06c6a5cadf3d64a71a44f5dd3a6747403d3d0585"
+  },
+  "props": [
+   [
+    "subject",
+    "hd-p"
+   ],
+   [
+    "object",
+    "hd-d"
+   ],
+   [
+    "role",
+    " Registrant"
+   ]
+  ],
+  "schema": "UnknownLink",
+  "strong_key": {
+   "ok": [
+    "hd-p",
+    "hd-d",
+    "registrant"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "subject",
+    "hd-p"
+   ],
+   [
+    "object",
+    "hd-d"
+   ]
+  ],
+  "schema": "UnknownLink",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-3675dcf6846c2e1af9636e5964a24bd026f57278"
+  },
+  "fingerprint": {
+   "ok": "d56df619f4247e7b60cf17a9d37be6de835f1ac9"
+  },
+  "props": [
+   [
+    "subject",
+    "hd-p"
+   ],
+   [
+    "object",
+    "hd-d"
+   ],
+   [
+    "role",
+    "TECH  Contact  ẞ"
+   ]
+  ],
+  "schema": "UnknownLink",
+  "strong_key": {
+   "ok": [
+    "hd-p",
+    "hd-d",
+    "tech contact ss"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-f10c3a87dc04d395a781fb643601fb1ac2baf7ad"
+  },
+  "fingerprint": {
+   "ok": "ded4fbc7e7871917fd81a8f385622080e65f894d"
+  },
+  "props": [
+   [
+    "source",
+    "HIBP"
+   ],
+   [
+    "name",
+    "  Adobe "
+   ]
+  ],
+  "schema": "HdBreach",
+  "strong_key": {
+   "ok": [
+    "hibp",
+    "adobe"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-addaa748cc6215895c96ca78a03d94ce65f1985f"
+  },
+  "fingerprint": {
+   "ok": "51006b17691224d06dcb365b9473dbb29a2a5c3f"
+  },
+  "props": [
+   [
+    "url",
+    "https://Example.com/a?utm_source=x"
+   ]
+  ],
+  "schema": "HdWebResult",
+  "strong_key": {
+   "ok": [
+    "https://example.com/a"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-addaa748cc6215895c96ca78a03d94ce65f1985f"
+  },
+  "fingerprint": {
+   "ok": "51006b17691224d06dcb365b9473dbb29a2a5c3f"
+  },
+  "props": [
+   [
+    "url",
+    "https://example.com/b"
+   ],
+   [
+    "canonicalUrl",
+    "https://Example.com/a/"
+   ]
+  ],
+  "schema": "HdWebResult",
+  "strong_key": {
+   "ok": [
+    "https://example.com/a"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "title",
+    "no url"
+   ]
+  ],
+  "schema": "HdWebResult",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-84dbd16d0fffe7e3a393a87a1c7fd76a988b4843"
+  },
+  "fingerprint": {
+   "ok": "0b1e9a367f1f2f79733990a8471a2de12a9b2110"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "1500.0"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "1500"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-84dbd16d0fffe7e3a393a87a1c7fd76a988b4843"
+  },
+  "fingerprint": {
+   "ok": "0b1e9a367f1f2f79733990a8471a2de12a9b2110"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "1500.9"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "1500"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-aecb0b13017ec757dc4fdfbfa8fae7f532b666c2"
+  },
+  "fingerprint": {
+   "ok": "3403634484dfd4f349fe865740f3aa9a2f5aa059"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "-0.5"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "0"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-59154fd5b3510b3033f6e47527b6f86a2985d494"
+  },
+  "fingerprint": {
+   "ok": "51c627010d26ff430d9a4decfe9fcb0d789a2372"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "1e3"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "1000"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-6bc6ea819ed00ca9f280f0acc2409abf6d8d58a1"
+  },
+  "fingerprint": {
+   "ok": "c63e7e192286f1c1f45fc929ea2c99c36e5f0df7"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    " 12 "
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "12"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-59154fd5b3510b3033f6e47527b6f86a2985d494"
+  },
+  "fingerprint": {
+   "ok": "51c627010d26ff430d9a4decfe9fcb0d789a2372"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "1_000"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "1000"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "abc"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-6bc6ea819ed00ca9f280f0acc2409abf6d8d58a1"
+  },
+  "fingerprint": {
+   "ok": "c63e7e192286f1c1f45fc929ea2c99c36e5f0df7"
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ],
+   [
+    "offsetMs",
+    "١٢"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": [
+    "hd-v",
+    "12"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "sourceMedia",
+    "hd-v"
+   ]
+  ],
+  "schema": "HdMediaFrame",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-547eab8a9355103224c06184120d38f1b825e6a8"
+  },
+  "fingerprint": {
+   "ok": "9e0caa73a538f729f2b18fbb72a0320cd1b133ca"
+  },
+  "props": [
+   [
+    "account",
+    "hd-a"
+   ],
+   [
+    "page",
+    "hd-p"
+   ]
+  ],
+  "schema": "HdProfileLink",
+  "strong_key": {
+   "ok": [
+    "hd-a",
+    "hd-p"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-e01e762ee6a8e98e9bf1869b1fb49d1f61445840"
+  },
+  "fingerprint": {
+   "ok": "63445128c32946b77de4f7b09356ad46fdebd275"
+  },
+  "props": [
+   [
+    "subject",
+    "hd-img"
+   ],
+   [
+    "investigation",
+    "01J"
+   ],
+   [
+    "latitude",
+    "1"
+   ]
+  ],
+  "schema": "HdGeolocation",
+  "strong_key": {
+   "ok": [
+    "hd-img",
+    "01J"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "subject",
+    "hd-img"
+   ],
+   [
+    "latitude",
+    "1"
+   ]
+  ],
+  "schema": "HdGeolocation",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-3d847c6701c4660a8099d6f74b6f3639f22482a6"
+  },
+  "fingerprint": {
+   "ok": "90c6170f88590b7d33158f945fdfb27c3fc995cf"
+  },
+  "props": [
+   [
+    "service",
+    "GitHub"
+   ],
+   [
+    "username",
+    "Alice_Dev"
+   ]
+  ],
+  "schema": "UserAccount",
+  "strong_key": {
+   "ok": [
+    "github",
+    "alice_dev"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-3d847c6701c4660a8099d6f74b6f3639f22482a6"
+  },
+  "fingerprint": {
+   "ok": "90c6170f88590b7d33158f945fdfb27c3fc995cf"
+  },
+  "props": [
+   [
+    "service",
+    "github"
+   ],
+   [
+    "username",
+    "@alice_dev"
+   ]
+  ],
+  "schema": "UserAccount",
+  "strong_key": {
+   "ok": [
+    "github",
+    "alice_dev"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "service",
+    "GitHub"
+   ],
+   [
+    "username",
+    "has space"
+   ]
+  ],
+  "schema": "UserAccount",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "username",
+    "alice"
+   ]
+  ],
+  "schema": "UserAccount",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-bd3fd6890270f27ed6ad2f5fe6b2e0c8f2eac40f"
+  },
+  "fingerprint": {
+   "ok": "3d7a0018853b34a7cf4ce981b977bfea9d5f8af0"
+  },
+  "props": [
+   [
+    "source",
+    "GDELT"
+   ],
+   [
+    "sourceEventId",
+    "123"
+   ]
+  ],
+  "schema": "HdConflictEvent",
+  "strong_key": {
+   "ok": [
+    "gdelt",
+    "123"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-3e2ced6d3bad4df3ed9b9137fb843b6d546eef30"
+  },
+  "fingerprint": {
+   "ok": "ea891da7273db9234ffc402af38e9dbd2cfaca2d"
+  },
+  "props": [
+   [
+    "icao24",
+    "4CA7B4"
+   ]
+  ],
+  "schema": "HdAirplane",
+  "strong_key": {
+   "ok": [
+    "4ca7b4"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-223d68451565a113656c8ffed60a2275c1539d9f"
+  },
+  "fingerprint": {
+   "ok": "cc435a027d5de1b1971574fa2069bbf5d5abeb69"
+  },
+  "props": [
+   [
+    "onionAddress",
+    "http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/x"
+   ]
+  ],
+  "schema": "HdOnionService",
+  "strong_key": {
+   "ok": [
+    "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-a0a1194678a8740f416cad4372b016830674557f"
+  },
+  "fingerprint": {
+   "ok": "075187c764da18a90262c30ed707d9ab2fdc4d5e"
+  },
+  "props": [
+   [
+    "domain",
+    "hd-d"
+   ],
+   [
+    "certificate",
+    "hd-c"
+   ]
+  ],
+  "schema": "HdUsesCertificate",
+  "strong_key": {
+   "ok": [
+    "hd-d",
+    "hd-c"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-53d4919590ef671ecc54fadb5edb112df04a4581"
+  },
+  "fingerprint": {
+   "ok": "48c039bb35e0ea8b3a5a577bbacc7d205add889b"
+  },
+  "props": [
+   [
+    "imoNumber",
+    "9074729"
+   ],
+   [
+    "mmsi",
+    "353136000"
+   ]
+  ],
+  "schema": "Vessel",
+  "strong_key": {
+   "ok": [
+    "imo:9074729"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-0cbd9f0288496deb2e5eaaad6e084381ddc5ab9d"
+  },
+  "fingerprint": {
+   "ok": "638d8cb27306f7af750616db6421f8639ad3ecb3"
+  },
+  "props": [
+   [
+    "mmsi",
+    "353136000"
+   ]
+  ],
+  "schema": "Vessel",
+  "strong_key": {
+   "ok": [
+    "mmsi:353136000"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "imoNumber",
+    "9074728"
+   ]
+  ],
+  "schema": "Vessel",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "name",
+    "x"
+   ]
+  ],
+  "schema": "Vessel",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-469634234b5625a8aff1c850297a5a534df1d70d"
+  },
+  "fingerprint": {
+   "ok": "ab8f2050c46eaa4c34c5334d2e89bb3258b42188"
+  },
+  "props": [
+   [
+    "leiCode",
+    "529900T8BM49AURSDO55"
+   ]
+  ],
+  "schema": "Company",
+  "strong_key": {
+   "ok": [
+    "lei:529900T8BM49AURSDO55"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-b283063c82fb16586c4ccb97eb869e4d40e32fd3"
+  },
+  "fingerprint": {
+   "ok": "78dfd6040743f1a0f4df2f7a2e4df33c5dd2f655"
+  },
+  "props": [
+   [
+    "jurisdiction",
+    "GB"
+   ],
+   [
+    "registrationNumber",
+    "00445790"
+   ]
+  ],
+  "schema": "Company",
+  "strong_key": {
+   "ok": [
+    "gb:00445790"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-ead88a8008175c2f5a4e0938d169ed408d739d00"
+  },
+  "fingerprint": {
+   "ok": "78dfd6040743f1a0f4df2f7a2e4df33c5dd2f655"
+  },
+  "props": [
+   [
+    "jurisdiction",
+    "GB"
+   ],
+   [
+    "registrationNumber",
+    "00445790"
+   ]
+  ],
+  "schema": "Organization",
+  "strong_key": {
+   "ok": [
+    "gb:00445790"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-fa97c499e1b1dc522f7ee522f304013cb9245e53"
+  },
+  "fingerprint": {
+   "ok": "6ee0b238a051b210876a6450b96bd96c8c1d7263"
+  },
+  "props": [
+   [
+    "jurisdiction",
+    "us_de"
+   ],
+   [
+    "registrationNumber",
+    "123 456-7"
+   ]
+  ],
+  "schema": "PublicBody",
+  "strong_key": {
+   "ok": [
+    "us-de:1234567"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-1f13c68bed4a2e3ab866085c9e942ed2d49b96d2"
+  },
+  "fingerprint": {
+   "ok": "78dfd6040743f1a0f4df2f7a2e4df33c5dd2f655"
+  },
+  "props": [
+   [
+    "jurisdiction",
+    "GB"
+   ],
+   [
+    "registrationNumber",
+    "00445790"
+   ]
+  ],
+  "schema": "LegalEntity",
+  "strong_key": {
+   "ok": [
+    "gb:00445790"
+   ]
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "jurisdiction",
+    "GB"
+   ]
+  ],
+  "schema": "Company",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "name",
+    "Acme"
+   ]
+  ],
+  "schema": "Company",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "error": "normalization"
+  },
+  "fingerprint": {
+   "error": "normalization"
+  },
+  "props": [
+   [
+    "jurisdiction",
+    "Great Britain"
+   ],
+   [
+    "registrationNumber",
+    "1"
+   ]
+  ],
+  "schema": "Company",
+  "strong_key": {
+   "error": "normalization"
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "name",
+    "Jane Doe"
+   ]
+  ],
+  "schema": "Person",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "ok": "hd-u-"
+  },
+  "fingerprint": {
+   "ok": null
+  },
+  "props": [
+   [
+    "name",
+    "Port"
+   ]
+  ],
+  "schema": "HdAreaOfInterest",
+  "strong_key": {
+   "ok": null
+  }
+ },
+ {
+  "entity_id": {
+   "error": "key"
+  },
+  "fingerprint": {
+   "error": "key"
+  },
+  "props": [],
+  "schema": "NoSuchSchema",
+  "strong_key": {
+   "error": "key"
+  }
+ }
+]

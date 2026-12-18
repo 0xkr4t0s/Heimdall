@@ -1,0 +1,2811 @@
+{
+ "caption": [
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Jane Doe"
+    ],
+    [
+     "email",
+     "j@example.com"
+    ]
+   ],
+   {
+    "ok": "Jane Doe"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "email",
+     "j@example.com"
+    ],
+    [
+     "phone",
+     "+442079460958"
+    ]
+   ],
+   {
+    "ok": "j@example.com"
+   }
+  ],
+  [
+   "Person",
+   [],
+   {
+    "ok": "Person"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "nme",
+     "typo"
+    ],
+    [
+     "lastName",
+     "Doe"
+    ]
+   ],
+   {
+    "ok": "Doe"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Jane Doe"
+    ],
+    [
+     "name",
+     "JANE DOE"
+    ],
+    [
+     "name",
+     "jane doe"
+    ]
+   ],
+   {
+    "ok": "Jane Doe"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Vladimir Putin"
+    ],
+    [
+     "name",
+     "Владимир Путин"
+    ]
+   ],
+   {
+    "ok": "Vladimir Putin"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Vladimir Putin"
+    ],
+    [
+     "name",
+     "Wladimir Putin"
+    ],
+    [
+     "name",
+     "Владимир Путин"
+    ]
+   ],
+   {
+    "ok": "Vladimir Putin"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Vladimir Putin"
+    ],
+    [
+     "name",
+     "Vladimir Vladimirovich Putin"
+    ],
+    [
+     "name",
+     "Владимир Владимирович Путин"
+    ],
+    [
+     "name",
+     "PUTIN, Vladimir"
+    ]
+   ],
+   {
+    "ok": "Vladimir Vladimirovich Putin"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Владимир Путин"
+    ],
+    [
+     "name",
+     "ВЛАДИМИР ПУТИН"
+    ],
+    [
+     "name",
+     "Путин Владимир"
+    ]
+   ],
+   {
+    "ok": "Владимир Путин"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Mitch McConnell"
+    ],
+    [
+     "name",
+     "Mičs Makonels"
+    ],
+    [
+     "name",
+     "Митч Макконнелл"
+    ],
+    [
+     "name",
+     "ミッチ・マコーネル"
+    ]
+   ],
+   {
+    "ok": "Mitch McConnell"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "习近平"
+    ],
+    [
+     "name",
+     "Xi Jinping"
+    ],
+    [
+     "name",
+     "XI Jinping"
+    ],
+    [
+     "name",
+     "Си Цзиньпин"
+    ]
+   ],
+   {
+    "ok": "Xi Jinping"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "   "
+    ],
+    [
+     "name",
+     "x"
+    ]
+   ],
+   {
+    "ok": "x"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "a"
+    ],
+    [
+     "name",
+     "A"
+    ]
+   ],
+   {
+    "ok": "A"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Æsop Łukasz"
+    ],
+    [
+     "name",
+     "Aesop Lukasz"
+    ],
+    [
+     "name",
+     "AESOP LUKASZ"
+    ],
+    [
+     "name",
+     "Эзоп Лукаш"
+    ]
+   ],
+   {
+    "ok": "Æsop Łukasz"
+   }
+  ],
+  [
+   "Company",
+   [
+    [
+     "name",
+     "ACME Ltd"
+    ],
+    [
+     "name",
+     "Acme Limited"
+    ],
+    [
+     "name",
+     "ACME LIMITED"
+    ],
+    [
+     "name",
+     "acme ltd."
+    ]
+   ],
+   {
+    "ok": "Acme Limited"
+   }
+  ],
+  [
+   "Company",
+   [
+    [
+     "name",
+     "ГАЗПРОМ"
+    ],
+    [
+     "name",
+     "Газпром"
+    ],
+    [
+     "name",
+     "Gazprom"
+    ],
+    [
+     "name",
+     "GAZPROM PJSC"
+    ],
+    [
+     "name",
+     "Gazprom PJSC"
+    ]
+   ],
+   {
+    "ok": "Gazprom PJSC"
+   }
+  ],
+  [
+   "HdDomain",
+   [
+    [
+     "name",
+     "example.com"
+    ],
+    [
+     "name",
+     "example.org"
+    ]
+   ],
+   {
+    "ok": "example.com"
+   }
+  ],
+  [
+   "HdDomain",
+   [
+    [
+     "registrar",
+     "Gandi"
+    ]
+   ],
+   {
+    "ok": "Domain"
+   }
+  ],
+  [
+   "HdIpAddress",
+   [
+    [
+     "ipAddress",
+     "192.0.2.1"
+    ]
+   ],
+   {
+    "ok": "192.0.2.1"
+   }
+  ],
+  [
+   "UserAccount",
+   [
+    [
+     "username",
+     "jd"
+    ],
+    [
+     "service",
+     "GitHub"
+    ]
+   ],
+   {
+    "ok": "jd"
+   }
+  ],
+  [
+   "UserAccount",
+   [
+    [
+     "service",
+     "GitHub"
+    ]
+   ],
+   {
+    "ok": "GitHub"
+   }
+  ],
+  [
+   "Ownership",
+   [
+    [
+     "owner",
+     "hd-a"
+    ],
+    [
+     "asset",
+     "hd-b"
+    ],
+    [
+     "role",
+     "x"
+    ]
+   ],
+   {
+    "ok": "Ownership"
+   }
+  ],
+  [
+   "Document",
+   [
+    [
+     "fileName",
+     "a.pdf"
+    ],
+    [
+     "title",
+     "Report"
+    ]
+   ],
+   {
+    "ok": "a.pdf"
+   }
+  ],
+  [
+   "Document",
+   [
+    [
+     "fileName",
+     "a.pdf"
+    ]
+   ],
+   {
+    "ok": "a.pdf"
+   }
+  ],
+  [
+   "HdWebResult",
+   [
+    [
+     "title",
+     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    ]
+   ],
+   {
+    "ok": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+   }
+  ],
+  [
+   "Note",
+   [
+    [
+     "description",
+     "d"
+    ]
+   ],
+   {
+    "ok": "d"
+   }
+  ],
+  [
+   "Vessel",
+   [
+    [
+     "name",
+     "MV A"
+    ],
+    [
+     "name",
+     "MV B"
+    ],
+    [
+     "imoNumber",
+     "9074729"
+    ]
+   ],
+   {
+    "ok": "MV A"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "Ωνάσης"
+    ],
+    [
+     "name",
+     "Onassis"
+    ],
+    [
+     "name",
+     "ONASSIS"
+    ],
+    [
+     "name",
+     "Аристотель Онассис"
+    ]
+   ],
+   {
+    "ok": "Onassis"
+   }
+  ],
+  [
+   "Person",
+   [
+    [
+     "name",
+     "ნინო"
+    ],
+    [
+     "name",
+     "Nino"
+    ],
+    [
+     "name",
+     "NINO"
+    ],
+    [
+     "name",
+     "Нино"
+    ]
+   ],
+   {
+    "ok": "Nino"
+   }
+  ]
+ ],
+ "clean_props": [
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     [
+      "  Jane   Doe ",
+      "Jane Doe"
+     ]
+    ],
+    [
+     "email",
+     "Jane.Doe+osint@Example.COM"
+    ],
+    [
+     "birthDate",
+     "1990-1-2"
+    ],
+    [
+     "website",
+     "https://Example.com/about/?utm_source=x#top"
+    ],
+    [
+     "description",
+     "Long free text is no pivot"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "Jane Doe",
+      "jane doe",
+      "Jane   Doe"
+     ],
+     [
+      "email",
+      "email",
+      "Jane.Doe+osint@example.com",
+      "jane.doe+osint@example.com",
+      "Jane.Doe+osint@Example.COM"
+     ],
+     [
+      "birthDate",
+      "date",
+      "1990-01-02",
+      "1990-01-02",
+      "1990-1-2"
+     ],
+     [
+      "website",
+      "url",
+      "https://Example.com/about/?utm_source=x#top",
+      "https://example.com/about",
+      "https://Example.com/about/?utm_source=x#top"
+     ],
+     [
+      "description",
+      "text",
+      "Long free text is no pivot",
+      null,
+      "Long free text is no pivot"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "WWW.Example.COM."
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "WWW.Example.COM.",
+      "www.example.com",
+      "WWW.Example.COM."
+     ]
+    ]
+   },
+   "schema": "HdDomain"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "service",
+     "GitHub"
+    ],
+    [
+     "username",
+     "@JohnDoe"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "service",
+      "string",
+      "GitHub",
+      "github",
+      "GitHub"
+     ],
+     [
+      "username",
+      "string",
+      "@JohnDoe",
+      "johndoe",
+      "@JohnDoe"
+     ]
+    ]
+   },
+   "schema": "UserAccount"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "phone",
+     "020 7946 0018"
+    ],
+    [
+     "country",
+     "gb"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "gb",
+      "gb",
+      "gb"
+     ],
+     [
+      "phone",
+      "phone",
+      "+442079460018",
+      "+442079460018",
+      "020 7946 0018"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "country",
+     "gb"
+    ],
+    [
+     "phone",
+     "020 7946 0018"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "gb",
+      "gb",
+      "gb"
+     ],
+     [
+      "phone",
+      "phone",
+      "+442079460018",
+      "+442079460018",
+      "020 7946 0018"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "phone",
+     "020 7946 0018"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.phone: not a valid phone: '020 7946 0018'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "phone",
+     "020 7946 0018"
+    ],
+    [
+     "nationality",
+     "gb"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.phone: not a valid phone: '020 7946 0018'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "nationality",
+     "gb"
+    ],
+    [
+     "phone",
+     "020 7946 0018"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "nationality",
+      "country",
+      "gb",
+      "gb",
+      "gb"
+     ],
+     [
+      "phone",
+      "phone",
+      "+442079460018",
+      "+442079460018",
+      "020 7946 0018"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Person.phone: not a valid phone: '12'"
+   ],
+   "props": [
+    [
+     "phone",
+     [
+      "020 7946 0018",
+      "+33 1 42 68 53 00",
+      "12"
+     ]
+    ],
+    [
+     "country",
+     "United Kingdom"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "gb",
+      "gb",
+      "United Kingdom"
+     ],
+     [
+      "phone",
+      "phone",
+      "+442079460018",
+      "+442079460018",
+      "020 7946 0018"
+     ],
+     [
+      "phone",
+      "phone",
+      "+33142685300",
+      "+33142685300",
+      "+33 1 42 68 53 00"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "phone",
+     "7946 0018"
+    ],
+    [
+     "country",
+     "gb"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "gb",
+      "gb",
+      "gb"
+     ],
+     [
+      "phone",
+      "phone",
+      "+4479460018",
+      "+4479460018",
+      "7946 0018"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Person.phone: not a valid phone: '0018'"
+   ],
+   "props": [
+    [
+     "phone",
+     "0018"
+    ],
+    [
+     "country",
+     "gb"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "gb",
+      "gb",
+      "gb"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Person.phone: not a valid phone: '020 7946 0018'"
+   ],
+   "props": [
+    [
+     "phone",
+     "020 7946 0018"
+    ],
+    [
+     "country",
+     "eu"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "eu",
+      "eu",
+      "eu"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [],
+   "props": [
+    [
+     "phone",
+     "020 7946 0018"
+    ],
+    [
+     "country",
+     "xk"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "xk",
+      "xk",
+      "xk"
+     ],
+     [
+      "phone",
+      "phone",
+      "+3832079460018",
+      "+3832079460018",
+      "020 7946 0018"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "x"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "no such schema: Nope"
+   },
+   "schema": "Nope"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "x"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Thing is abstract; emit one of its concrete schemata"
+   },
+   "schema": "Thing"
+  },
+  {
+   "collect": true,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "x"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Interval is abstract; emit one of its concrete schemata"
+   },
+   "schema": "Interval"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "shoeSize",
+     "44"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person has no property 'shoeSize'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "birthDate",
+     "not a date"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.birthDate: not a valid date: 'not a date'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "email",
+     "not an email"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.email: not a valid email: 'not an email'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "ownershipOwner",
+     "hd-x"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.ownershipOwner is a reverse property; emit it from the other side"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Person.email: not a valid email: 'not an email'",
+    "Person has no property 'colour'"
+   ],
+   "props": [
+    [
+     "name",
+     " Ann Lee "
+    ],
+    [
+     "email",
+     [
+      "not an email",
+      "ann@example.com"
+     ]
+    ],
+    [
+     "colour",
+     "red"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "Ann Lee",
+      "ann lee",
+      "Ann Lee"
+     ],
+     [
+      "email",
+      "email",
+      "ann@example.com",
+      "ann@example.com",
+      "ann@example.com"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     [
+      "Ann",
+      null,
+      "",
+      "  ",
+      "Ann",
+      " Ann "
+     ]
+    ],
+    [
+     "birthDate",
+     null
+    ],
+    [
+     "notes",
+     []
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "Ann",
+      "ann",
+      "Ann"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "notes",
+     "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    ],
+    [
+     "summary",
+     "Short"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      null,
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ],
+     [
+      "notes",
+      "text",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      null,
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     ],
+     [
+      "summary",
+      "text",
+      "Short",
+      null,
+      "Short"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     42
+    ],
+    [
+     "weight",
+     71.5
+    ],
+    [
+     "height",
+     1.0
+    ],
+    [
+     "notes",
+     true
+    ],
+    [
+     "summary",
+     [
+      1,
+      2.5,
+      false,
+      null
+     ]
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "42",
+      "42",
+      "42"
+     ],
+     [
+      "weight",
+      "number",
+      "71.5",
+      "71.5",
+      "71.5"
+     ],
+     [
+      "height",
+      "number",
+      "1.0",
+      "1.0",
+      "1.0"
+     ],
+     [
+      "notes",
+      "text",
+      "True",
+      null,
+      "True"
+     ],
+     [
+      "summary",
+      "text",
+      "1",
+      null,
+      "1"
+     ],
+     [
+      "summary",
+      "text",
+      "2.5",
+      null,
+      "2.5"
+     ],
+     [
+      "summary",
+      "text",
+      "False",
+      null,
+      "False"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "\"O'Neil\" 'x'"
+    ],
+    [
+     "email",
+     "bad @x"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.email: not a valid email: 'bad @x'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "email",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx @bad"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.email: not a valid email: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "email",
+     "tab\there@é\u0000.com"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.email: not a valid email: 'tab\\there@é\\x00.com'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Person.ownershipOwner is a reverse property; emit it from the other side",
+    "Person.directorshipDirector is a reverse property; emit it from the other side"
+   ],
+   "props": [
+    [
+     "ownershipOwner",
+     "hd-x"
+    ],
+    [
+     "directorshipDirector",
+     "hd-y"
+    ],
+    [
+     "name",
+     "N"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "N",
+      "n",
+      "N"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "owner",
+     "hd-a"
+    ],
+    [
+     "asset",
+     [
+      " hd-c ",
+      "hd-c",
+      "not an id!"
+     ]
+    ],
+    [
+     "percentage",
+     "51%"
+    ],
+    [
+     "startDate",
+     "2020"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "owner",
+      "entity",
+      "hd-a",
+      null,
+      "hd-a"
+     ],
+     [
+      "asset",
+      "entity",
+      "hd-c",
+      null,
+      "hd-c"
+     ],
+     [
+      "asset",
+      "entity",
+      "not an id!",
+      null,
+      "not an id!"
+     ],
+     [
+      "percentage",
+      "string",
+      "51%",
+      "51%",
+      "51%"
+     ],
+     [
+      "startDate",
+      "date",
+      "2020",
+      "2020",
+      "2020"
+     ]
+    ]
+   },
+   "schema": "Ownership"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Company.topics: not a valid topic: 'nope'"
+   ],
+   "props": [
+    [
+     "name",
+     "ACME  Ltd"
+    ],
+    [
+     "jurisdiction",
+     "GB"
+    ],
+    [
+     "registrationNumber",
+     "00445790"
+    ],
+    [
+     "leiCode",
+     "2138 00WSGIIZCXF1P5 72"
+    ],
+    [
+     "incorporationDate",
+     "2001-02-03T04:05:06+02:00"
+    ],
+    [
+     "website",
+     "acme.example"
+    ],
+    [
+     "mainCountry",
+     "Germany"
+    ],
+    [
+     "topics",
+     [
+      "corp.offshore",
+      "nope"
+     ]
+    ],
+    [
+     "address",
+     "1 Main St\nSpringfield"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "ACME Ltd",
+      "acme ltd",
+      "ACME  Ltd"
+     ],
+     [
+      "jurisdiction",
+      "country",
+      "gb",
+      "gb",
+      "GB"
+     ],
+     [
+      "registrationNumber",
+      "identifier",
+      "00445790",
+      "00445790",
+      "00445790"
+     ],
+     [
+      "leiCode",
+      "identifier",
+      "2138 00WSGIIZCXF1P5 72",
+      "213800WSGIIZCXF1P572",
+      "2138 00WSGIIZCXF1P5 72"
+     ],
+     [
+      "incorporationDate",
+      "date",
+      "2001-02-03T02:05:06",
+      "2001-02-03t02:05:06",
+      "2001-02-03T04:05:06+02:00"
+     ],
+     [
+      "website",
+      "url",
+      "http://acme.example/",
+      "http://acme.example/",
+      "acme.example"
+     ],
+     [
+      "mainCountry",
+      "country",
+      "de",
+      "de",
+      "Germany"
+     ],
+     [
+      "topics",
+      "topic",
+      "corp.offshore",
+      "corp.offshore",
+      "corp.offshore"
+     ],
+     [
+      "address",
+      "address",
+      "1 Main St, Springfield",
+      "1 main st, springfield",
+      "1 Main St\nSpringfield"
+     ]
+    ]
+   },
+   "schema": "Company"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "MV Example"
+    ],
+    [
+     "imoNumber",
+     "bad"
+    ],
+    [
+     "mmsi",
+     "353136000"
+    ],
+    [
+     "flag",
+     "pa"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "MV Example",
+      "mv example",
+      "MV Example"
+     ],
+     [
+      "imoNumber",
+      "identifier",
+      "bad",
+      "bad",
+      "bad"
+     ],
+     [
+      "mmsi",
+      "identifier",
+      "353136000",
+      "353136000",
+      "353136000"
+     ],
+     [
+      "flag",
+      "country",
+      "pa",
+      "pa",
+      "pa"
+     ]
+    ]
+   },
+   "schema": "Vessel"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "icao24",
+     "~bad"
+    ],
+    [
+     "registrationNumber",
+     "G-ABCD"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "icao24",
+      "identifier",
+      "~bad",
+      "~bad",
+      "~bad"
+     ],
+     [
+      "registrationNumber",
+      "identifier",
+      "G-ABCD",
+      "g-abcd",
+      "G-ABCD"
+     ]
+    ]
+   },
+   "schema": "HdAirplane"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "sha256",
+     "abc"
+    ],
+    [
+     "subject",
+     "CN=example.com"
+    ],
+    [
+     "notBefore",
+     "2024-01-01T00:00:00"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "sha256",
+      "identifier",
+      "abc",
+      "abc",
+      "abc"
+     ],
+     [
+      "subject",
+      "string",
+      "CN=example.com",
+      "cn=example.com",
+      "CN=example.com"
+     ],
+     [
+      "notBefore",
+      "date",
+      "2024-01-01T00:00:00",
+      "2024-01-01t00:00:00",
+      "2024-01-01T00:00:00"
+     ]
+    ]
+   },
+   "schema": "HdCertificate"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "ipAddress",
+     [
+      "2001:0DB8::0001",
+      "::ffff:192.0.2.1",
+      "192.0.2.1"
+     ]
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "ipAddress",
+      "ip",
+      "2001:db8::1",
+      "2001:db8::1",
+      "2001:0DB8::0001"
+     ],
+     [
+      "ipAddress",
+      "ip",
+      "::ffff:192.0.2.1",
+      "192.0.2.1",
+      "::ffff:192.0.2.1"
+     ],
+     [
+      "ipAddress",
+      "ip",
+      "192.0.2.1",
+      "192.0.2.1",
+      "192.0.2.1"
+     ]
+    ]
+   },
+   "schema": "HdIpAddress"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "ipAddress",
+     "not-an-ip"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "HdIpAddress.ipAddress: not a valid ip: 'not-an-ip'"
+   },
+   "schema": "HdIpAddress"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "onionAddress",
+     "short.onion"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "onionAddress",
+      "identifier",
+      "short.onion",
+      "short.onion",
+      "short.onion"
+     ]
+    ]
+   },
+   "schema": "HdOnionService"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "url",
+     "https://Example.com/a?utm_source=x"
+    ],
+    [
+     "canonicalUrl",
+     "https://Example.com/a?utm_source=x"
+    ],
+    [
+     "title",
+     "T"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "url",
+      "url",
+      "https://Example.com/a?utm_source=x",
+      "https://example.com/a",
+      "https://Example.com/a?utm_source=x"
+     ],
+     [
+      "canonicalUrl",
+      "url",
+      "https://Example.com/a?utm_source=x",
+      "https://example.com/a",
+      "https://Example.com/a?utm_source=x"
+     ],
+     [
+      "title",
+      "string",
+      "T",
+      "t",
+      "T"
+     ]
+    ]
+   },
+   "schema": "HdWebResult"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "HdWebResult.canonicalUrl: not a valid url: 'https://[::1'",
+    "HdWebResult.url: not a valid url: 'not a url'"
+   ],
+   "props": [
+    [
+     "canonicalUrl",
+     "https://[::1"
+    ],
+    [
+     "url",
+     "not a url"
+    ]
+   ],
+   "result": {
+    "ok": []
+   },
+   "schema": "HdWebResult"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "domain",
+     "hd-d"
+    ],
+    [
+     "rrtype",
+     "mx"
+    ],
+    [
+     "value",
+     "10 Mail.Example.com."
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "domain",
+      "entity",
+      "hd-d",
+      null,
+      "hd-d"
+     ],
+     [
+      "rrtype",
+      "string",
+      "mx",
+      "mx",
+      "mx"
+     ],
+     [
+      "value",
+      "string",
+      "10 Mail.Example.com.",
+      "10 mail.example.com.",
+      "10 Mail.Example.com."
+     ]
+    ]
+   },
+   "schema": "HdDnsRecord"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "source",
+     "HIBP"
+    ],
+    [
+     "name",
+     "  Adobe "
+    ],
+    [
+     "breachDate",
+     "2013-10"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "source",
+      "string",
+      "HIBP",
+      "hibp",
+      "HIBP"
+     ],
+     [
+      "name",
+      "name",
+      "Adobe",
+      "adobe",
+      "Adobe"
+     ],
+     [
+      "breachDate",
+      "date",
+      "2013-10",
+      "2013-10",
+      "2013-10"
+     ]
+    ]
+   },
+   "schema": "HdBreach"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Document.mimeType: not a valid mimetype: 'application/octet-stream'",
+    "Document.language: not a valid language: 'xx'"
+   ],
+   "props": [
+    [
+     "title",
+     "Report"
+    ],
+    [
+     "mimeType",
+     [
+      "Application/PDF",
+      "application/x-pdf",
+      "application/octet-stream"
+     ]
+    ],
+    [
+     "language",
+     [
+      "en",
+      "German",
+      "xx"
+     ]
+    ],
+    [
+     "contentHash",
+     "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+    ],
+    [
+     "bodyText",
+     " kept as text "
+    ],
+    [
+     "fileName",
+     "a.pdf"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "title",
+      "string",
+      "Report",
+      "report",
+      "Report"
+     ],
+     [
+      "mimeType",
+      "mimetype",
+      "application/pdf",
+      "application/pdf",
+      "Application/PDF"
+     ],
+     [
+      "language",
+      "language",
+      "eng",
+      "eng",
+      "en"
+     ],
+     [
+      "language",
+      "language",
+      "deu",
+      "deu",
+      "German"
+     ],
+     [
+      "contentHash",
+      "checksum",
+      "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+     ],
+     [
+      "bodyText",
+      "text",
+      "kept as text",
+      null,
+      "kept as text"
+     ],
+     [
+      "fileName",
+      "string",
+      "a.pdf",
+      "a.pdf",
+      "a.pdf"
+     ]
+    ]
+   },
+   "schema": "Document"
+  },
+  {
+   "collect": true,
+   "invalid": [
+    "Person.gender: not a valid gender: 'none'",
+    "Person.nationality: not a valid country: 'Narnia'"
+   ],
+   "props": [
+    [
+     "gender",
+     [
+      "M",
+      "weiblich",
+      "none"
+     ]
+    ],
+    [
+     "idNumber",
+     " AB 12 "
+    ],
+    [
+     "nationality",
+     [
+      "Russia",
+      "Россия",
+      "ru",
+      "Narnia"
+     ]
+    ],
+    [
+     "birthPlace",
+     "Paris"
+    ],
+    [
+     "firstName",
+     "Jane"
+    ],
+    [
+     "lastName",
+     "Doe"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "gender",
+      "gender",
+      "male",
+      "male",
+      "M"
+     ],
+     [
+      "gender",
+      "gender",
+      "female",
+      "female",
+      "weiblich"
+     ],
+     [
+      "idNumber",
+      "identifier",
+      "AB 12",
+      "ab 12",
+      "AB 12"
+     ],
+     [
+      "nationality",
+      "country",
+      "ru",
+      "ru",
+      "Russia"
+     ],
+     [
+      "birthPlace",
+      "string",
+      "Paris",
+      "paris",
+      "Paris"
+     ],
+     [
+      "firstName",
+      "string",
+      "Jane",
+      "jane",
+      "Jane"
+     ],
+     [
+      "lastName",
+      "string",
+      "Doe",
+      "doe",
+      "Doe"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "username",
+     [
+      "@JohnDoe",
+      "johndoe",
+      " ",
+      "john doe"
+     ]
+    ],
+    [
+     "service",
+     "GitHub"
+    ],
+    [
+     "ipAddress",
+     "192.0.2.1"
+    ],
+    [
+     "owner",
+     "hd-p"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "username",
+      "string",
+      "@JohnDoe",
+      "johndoe",
+      "@JohnDoe"
+     ],
+     [
+      "username",
+      "string",
+      "johndoe",
+      "johndoe",
+      "johndoe"
+     ],
+     [
+      "username",
+      "string",
+      "john doe",
+      "john doe",
+      "john doe"
+     ],
+     [
+      "service",
+      "string",
+      "GitHub",
+      "github",
+      "GitHub"
+     ],
+     [
+      "ipAddress",
+      "ip",
+      "192.0.2.1",
+      "192.0.2.1",
+      "192.0.2.1"
+     ],
+     [
+      "owner",
+      "entity",
+      "hd-p",
+      null,
+      "hd-p"
+     ]
+    ]
+   },
+   "schema": "UserAccount"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "Other"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "Other",
+      "other",
+      "Other"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "Launch"
+    ],
+    [
+     "date",
+     "2024-05"
+    ],
+    [
+     "startDate",
+     "2024-05-01"
+    ],
+    [
+     "location",
+     "Berlin"
+    ],
+    [
+     "country",
+     "de"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "de",
+      "de",
+      "de"
+     ],
+     [
+      "name",
+      "name",
+      "Launch",
+      "launch",
+      "Launch"
+     ],
+     [
+      "date",
+      "date",
+      "2024-05",
+      "2024-05",
+      "2024-05"
+     ],
+     [
+      "startDate",
+      "date",
+      "2024-05-01",
+      "2024-05-01",
+      "2024-05-01"
+     ],
+     [
+      "location",
+      "address",
+      "Berlin",
+      "berlin",
+      "Berlin"
+     ]
+    ]
+   },
+   "schema": "Event"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "full",
+     "1 Main St;Springfield"
+    ],
+    [
+     "city",
+     "Springfield"
+    ],
+    [
+     "postalCode",
+     "12345"
+    ],
+    [
+     "country",
+     "us"
+    ],
+    [
+     "latitude",
+     "1.5"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "us",
+      "us",
+      "us"
+     ],
+     [
+      "full",
+      "address",
+      "1 Main St, Springfield",
+      "1 main st, springfield",
+      "1 Main St;Springfield"
+     ],
+     [
+      "city",
+      "string",
+      "Springfield",
+      "springfield",
+      "Springfield"
+     ],
+     [
+      "postalCode",
+      "string",
+      "12345",
+      "12345",
+      "12345"
+     ],
+     [
+      "latitude",
+      "number",
+      "1.5",
+      "1.5",
+      "1.5"
+     ]
+    ]
+   },
+   "schema": "Address"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "description",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "title",
+     "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    ],
+    [
+     "entity",
+     "hd-x"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Note has no property 'title'"
+   },
+   "schema": "Note"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "subject",
+     "hd-img"
+    ],
+    [
+     "investigation",
+     "01J"
+    ],
+    [
+     "latitude",
+     "48.85"
+    ],
+    [
+     "longitude",
+     "2.35"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "subject",
+      "entity",
+      "hd-img",
+      null,
+      "hd-img"
+     ],
+     [
+      "investigation",
+      "identifier",
+      "01J",
+      "01j",
+      "01J"
+     ],
+     [
+      "latitude",
+      "number",
+      "48.85",
+      "48.85",
+      "48.85"
+     ],
+     [
+      "longitude",
+      "number",
+      "2.35",
+      "2.35",
+      "2.35"
+     ]
+    ]
+   },
+   "schema": "HdGeolocation"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "email",
+     [
+      "a@b.co",
+      "A@B.CO",
+      "a@B.co"
+     ]
+    ],
+    [
+     "website",
+     [
+      "example.com",
+      "http://example.com/",
+      "http://example.com"
+     ]
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "email",
+      "email",
+      "a@b.co",
+      "a@b.co",
+      "a@b.co"
+     ],
+     [
+      "email",
+      "email",
+      "A@b.co",
+      "a@b.co",
+      "A@B.CO"
+     ],
+     [
+      "website",
+      "url",
+      "http://example.com/",
+      "http://example.com/",
+      "example.com"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": true,
+   "invalid": [],
+   "props": [
+    [
+     "website",
+     "https://example.com/a b"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "website",
+      "url",
+      "https://example.com/a b",
+      "https://example.com/a b",
+      "https://example.com/a b"
+     ]
+    ]
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "phone",
+     [
+      "+44 20 7946 0958",
+      "+44 (0)20 7946 0958",
+      "tel:+44-20-7946-0958"
+     ]
+    ],
+    [
+     "country",
+     [
+      "gb"
+     ]
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "country",
+      "country",
+      "gb",
+      "gb",
+      "gb"
+     ],
+     [
+      "phone",
+      "phone",
+      "+442079460958",
+      "+442079460958",
+      "+44 20 7946 0958"
+     ]
+    ]
+   },
+   "schema": "LegalEntity"
+  },
+  {
+   "collect": true,
+   "invalid": [],
+   "props": [
+    [
+     "leiCode",
+     "bad lei"
+    ],
+    [
+     "registrationNumber",
+     "!!!"
+    ],
+    [
+     "jurisdiction",
+     "Great Britain"
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "leiCode",
+      "identifier",
+      "bad lei",
+      "bad lei",
+      "bad lei"
+     ],
+     [
+      "registrationNumber",
+      "identifier",
+      "!!!",
+      "!!!",
+      "!!!"
+     ],
+     [
+      "jurisdiction",
+      "country",
+      "gb",
+      "gb",
+      "Great Britain"
+     ]
+    ]
+   },
+   "schema": "LegalEntity"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "​"
+    ],
+    [
+     "alias",
+     "﻿"
+    ],
+    [
+     "notes",
+     "\u0000"
+    ]
+   ],
+   "result": {
+    "error": "invalid",
+    "message": "Person.name: not a valid name: '\\u200b'"
+   },
+   "schema": "Person"
+  },
+  {
+   "collect": false,
+   "invalid": [],
+   "props": [
+    [
+     "name",
+     "A\u0000B"
+    ],
+    [
+     "alias",
+     "x  y"
+    ],
+    [
+     "email",
+     " mailto:X@Example.com "
+    ]
+   ],
+   "result": {
+    "ok": [
+     [
+      "name",
+      "name",
+      "AB",
+      "ab",
+      "A\u0000B"
+     ],
+     [
+      "alias",
+      "name",
+      "x y",
+      "x y",
+      "x  y"
+     ],
+     [
+      "email",
+      "email",
+      "X@example.com",
+      "x@example.com",
+      "mailto:X@Example.com"
+     ]
+    ]
+   },
+   "schema": "Person"
+  }
+ ],
+ "pivot_forms": [
+  [
+   " Foo@Example.COM ",
+   {
+    "ok": [
+     "Foo@Example.COM",
+     "foo@example.com"
+    ]
+   }
+  ],
+  [
+   "@JohnDoe",
+   {
+    "ok": [
+     "@JohnDoe",
+     "@johndoe",
+     "johndoe"
+    ]
+   }
+  ],
+  [
+   "::ffff:1.2.3.4",
+   {
+    "ok": [
+     "1.2.3.4",
+     "::ffff:1.2.3.4"
+    ]
+   }
+  ],
+  [
+   "   ",
+   {
+    "ok": []
+   }
+  ],
+  [
+   "",
+   {
+    "ok": []
+   }
+  ],
+  [
+   "Example.COM",
+   {
+    "ok": [
+     "Example.COM",
+     "example.com"
+    ]
+   }
+  ],
+  [
+   "https://Example.com/a/?utm_source=x",
+   {
+    "ok": [
+     "https://example.com/a",
+     "https://example.com/a/?utm_source=x"
+    ]
+   }
+  ],
+  [
+   "+44 20 7946 0958",
+   {
+    "ok": [
+     "+44 20 7946 0958",
+     "+442079460958"
+    ]
+   }
+  ],
+  [
+   "4CA7B4",
+   {
+    "ok": [
+     "4CA7B4",
+     "4ca7b4"
+    ]
+   }
+  ],
+  [
+   "9074729",
+   {
+    "ok": [
+     "9074729"
+    ]
+   }
+  ],
+  [
+   "353136000",
+   {
+    "ok": [
+     "353136000"
+    ]
+   }
+  ],
+  [
+   "529900T8BM49AURSDO55",
+   {
+    "ok": [
+     "529900T8BM49AURSDO55",
+     "529900t8bm49aursdo55"
+    ]
+   }
+  ],
+  [
+   "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+   {
+    "ok": [
+     "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"
+    ]
+   }
+  ],
+  [
+   "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+   {
+    "ok": [
+     "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+     "abababababababababababababababababababababababababababababababab"
+    ]
+   }
+  ],
+  [
+   "Jane   Doe",
+   {
+    "ok": [
+     "Jane   Doe",
+     "jane doe"
+    ]
+   }
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   {
+    "ok": []
+   }
+  ],
+  [
+   "ẞtraße",
+   {
+    "ok": [
+     "sstrasse",
+     "ßtraße",
+     "ẞtraße"
+    ]
+   }
+  ],
+  [
+   "192.0.2.1",
+   {
+    "ok": [
+     "192.0.2.1"
+    ]
+   }
+  ],
+  [
+   "user@bücher.example",
+   {
+    "ok": [
+     "user@bücher.example",
+     "user@xn--bcher-kva.example"
+    ]
+   }
+  ],
+  [
+   "bücher.example",
+   {
+    "ok": [
+     "bücher.example",
+     "xn--bcher-kva.example"
+    ]
+   }
+  ],
+  [
+   "020 7946 0958",
+   {
+    "ok": [
+     "020 7946 0958"
+    ]
+   }
+  ],
+  [
+   "a b",
+   {
+    "ok": [
+     "a b"
+    ]
+   }
+  ],
+  [
+   "İstanbul",
+   {
+    "ok": [
+     "i̇stanbul",
+     "xn--istanbul-o0e",
+     "İstanbul"
+    ]
+   }
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   {
+    "ok": [
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   }
+  ]
+ ]
+}
