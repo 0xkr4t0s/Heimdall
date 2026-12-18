@@ -12,7 +12,6 @@
 //! The crate README lists what the port kept as Python does it although it looks wrong.
 
 pub mod password;
-mod pydigit;
 pub mod pystr;
 pub mod routes;
 pub mod service;
