@@ -263,6 +263,16 @@ How the runtime applies it (MG.7a). A tool is *outside* when it isn't matched by
 
 Withdraw cancels outside tool jobs still in flight and returns to `ask`, so the next outside request waits again. Allow and Withdraw are `operator` steps (`outside_tools.allow`, `outside_tools.withdraw`) and audit entries.
 
+### 6.1 How MG.5b built `geo_suncalc`
+
+A local `tool` adapter (`backend/heimdall/adapters/geo_suncalc/`): the NOAA solar calculator's algorithm (after Meeus) in pure Python, about 0.01° from NREL's SPA in elevation and 0.06° in azimuth, with standard atmospheric refraction. It opens no network connection and reads no file. Times must carry a timezone or offset and come back in UTC with the local apparent solar time beside them. A shadow bearing is the true-north bearing from an object's foot to its shadow's tip (the sun's azimuth plus 180°); a shadow ratio is shadow length over object height on level ground (elevation = atan(1/ratio)). Modes:
+
+- **`position`**: azimuth, elevation, solar time, shadow bearing and ratio at a place and time; a `sun` constraint for that instant (none when the sun is down).
+- **`times`**: at a place, scans `time_from`…`time_to` (at most `max_days`, 366) minute by minute for when the sun matched a shadow bearing or sun azimuth (± `azimuth_tolerance_deg`, 5°) and/or a shadow ratio (± `ratio_tolerance`, 10%) or sun elevation (± `elevation_tolerance_deg`, 2°). Each contiguous run of matching minutes is a window with its best-fitting minute; the best `max_windows` (50) are kept, each as a `sun` constraint with that window's `time_from`/`time_to`.
+- **`latitudes`**: at a known instant, the latitudes where the sun stood at the measured elevation, as `lat_band` constraints: along one meridian when the longitude is given, otherwise the band covered by the circle of equal elevation around the subsolar point. With `local_noon` the instant is local apparent noon on the date given, and the bands are the two latitudes at the right zenith distance north and south of the sun.
+
+The result carries a GeoJSON FeatureCollection for the map, each feature tagged with a `layer`: `sun_observer` (the place), `sun_azimuth` (a `line_km`, 5 km, great-circle line towards the sun, one per instant or window), `sun_latitude_band` (a meridian segment), `sun_circle` with `sun_circle_inner`/`sun_circle_outer` (the circle of equal elevation and its tolerance, split at the antimeridian) and `subsolar_point`. Nothing is captured or emitted to the graph.
+
 ## 7. Data model
 
 New schema `geoint` (migration `0010`, renumbered if another PR takes it first). Full columns in [03 §4](03-data-model.md#geoint-geolocation-workbench).
