@@ -25,9 +25,18 @@ Kept on purpose, or forced by Rust; none changes what a working adapter sees.
 - **`parse_size`**: a number past `u64` reads as none for both sides (Python's ints have no bound).
   Job inputs are JSON read by serde, so an integer past `u64` arrives as a float and gets pydantic's
   float message ("exceeded maximum size") where Python, which kept the integer, reported the bound.
-- **YAML**: explicit tags (`!!str`) are refused; no `selectors.yaml` uses them.
+- **YAML**: explicit tags (`!!str`) are refused; no `selectors.yaml` uses them. Found by the review
+  fuzz (40,000 generated documents), none of it in a `selectors.yaml`: the loader accepts tabs where
+  PyYAML refuses them and a stream that opens with `...`; a `|` or `>` block scalar that ends the
+  file without a line break keeps a final `\n` that PyYAML drops.
 - **Saved HTML**: the CSS engine covers the selectors adapters use (doc 04 §5.4) and refuses the rest
-  as `NotConfigured`; selectolax supports a few more pseudo-classes.
+  as `NotConfigured`; selectolax supports a few more (`:checked`, `:disabled`, `:link`, the `s`
+  attribute flag). Found by the review fuzz (24,000 generated selectors on malformed pages), none of
+  it reachable from today's `selectors.yaml`: selectolax returns an element once per matching
+  selector of a comma list (`div, .a` gives a `div.a` twice; only `ready` selectors use commas) where
+  this crate returns it once; lexbor counts the doctype as a sibling of `<html>` in `:first-child`,
+  `:nth-child` and `:only-child`; and on badly broken markup (unclosed `textarea`, tables inside
+  `button`) html5ever and lexbor build a different tree about once in 2,500 queries.
 - **Test kit**: `FakeContext` panics where Python's raised `AssertionError`; captured files are typed
   by a small magic-number sniffer instead of libmagic. `fixture_browser` and `live_browser` need the
   Playwright driver and come with card R25.
