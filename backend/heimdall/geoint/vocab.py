@@ -9,23 +9,11 @@ from __future__ import annotations
 
 from followthemoney.types import registry
 
-CLUE_TYPES: frozenset[str] = frozenset(
-    {
-        "script", "language", "text", "house_number_address", "phone_domain_currency", "driving_side",
-        "road_marking", "road_surface", "bollard", "utility_pole", "street_sign", "traffic_light",
-        "licence_plate", "vehicle", "architecture", "roof", "fence_wall", "vegetation", "crop_agriculture",
-        "soil_terrain", "coastline_water", "mountain_skyline", "landmark", "brand_business", "infrastructure",
-        "sun_shadow", "weather_season", "change_over_time", "clothing_people", "camera_media", "audio",
-        "other",
-    }
-)  # fmt: skip
+from heimdall.geoint import types
 
-CONSTRAINT_KINDS: frozenset[str] = frozenset(
-    {
-        "country_in", "country_not_in", "within", "not_within", "lat_band", "biome", "near_feature", "sun",
-        "driving_side", "time_range", "viewpoint",
-    }
-)  # fmt: skip
+CLUE_TYPES: frozenset[str] = frozenset(types.CLUE_TYPES)  # one source: the Literal in types.py
+
+CONSTRAINT_KINDS: frozenset[str] = frozenset(types.CONSTRAINT_KINDS)
 
 # Tools the agent may ask for (§6). `revimg_*` stands for every reverse image search adapter.
 TOOLS: frozenset[str] = frozenset(

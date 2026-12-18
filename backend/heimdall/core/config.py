@@ -99,10 +99,14 @@ class FusionSettings(BaseModel):
 
 
 class GeointSettings(BaseModel):
-    """Geolocation workbench (docs/13-geolocation.md). Built-in skills ship in heimdall/geoint/skills/;
-    the operator can add skill packages in `extra_skills_dir` (mounted into the AI worker) without a
-    release. A package that fails the lint is skipped and logged."""
+    """Geolocation workbench (docs/13-geolocation.md). Each new investigation's default budget (13 §4);
+    the operator can change it per investigation. Built-in skills ship in heimdall/geoint/skills/; the
+    operator can add skill packages in `extra_skills_dir` (mounted into the AI worker) without a release.
+    A package that fails the lint is skipped and logged."""
 
+    max_rounds: int = 8
+    max_tool_calls: int = 30
+    max_input_tokens: int = 400_000
     extra_skills_dir: Path | None = None
 
 

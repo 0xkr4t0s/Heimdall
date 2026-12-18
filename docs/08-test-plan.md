@@ -79,6 +79,11 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
 - GEO-013 (`tests/unit/test_geoint_skills.py`, `tests/unit/test_geoint_registry.py`): every built-in skill passes the registry lint (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text), is listed in the skills README and is pinned in `skills.lock.json` at its current version and hash; the lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; `heimdall geoint skills lint` exits 1 on errors.
 
+### Geolocation workbench
+- GEO-010: an investigation opens only on a live image or video of its case, with the configured budget and an `open` step; clue types and constraint kinds match 13 §5.3/§5.4 exactly (`tests/unit/test_geoint_types.py` reads the doc), and malformed constraint values (country codes, unclosed rings, out-of-range bands and coordinates) are refused; trail `seq`s are gapless.
+- GEO-010/011: a scripted `ai` adapter writes clues, candidates (point and polygon through PostGIS), scores, eliminations, a step and usage through `ctx.geoint`; reading another case's investigation fails the run and writes nothing (`tests/integration/test_geoint.py`).
+- GEO-012: confirming writes an operator `HdGeolocation` (point and radius, or an area's centroid) on the subject's media entity, reusing it when the case has one, and makes the investigation refuse the agent's writes; a closed investigation refuses the operator's too.
+
 ### Security
 - Unauthenticated access to every non-public route → 401 (generated from the OpenAPI route list).
 - Secrets redaction: logging a settings object containing a SecretStr never prints its value.

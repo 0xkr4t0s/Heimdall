@@ -1,0 +1,485 @@
+"""Geolocation workbench vocabulary and the shapes that cross the run context (13 §3-§5, §7; GEO-010).
+
+The clue types (13 §5.3) and constraint kinds (13 §5.4) are closed lists: the solver (MG.6) and the
+skills lint (MG.3) understand exactly these, and adding one is a PR that updates doc 13 too.
+
+This module has no database imports, so `ai` adapters may use it (`ctx.read_geoint`, `ctx.geoint`).
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+from typing import Annotated, Any, Literal, get_args
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+ClueType = Literal[
+    "script",
+    "language",
+    "text",
+    "house_number_address",
+    "phone_domain_currency",
+    "driving_side",
+    "road_marking",
+    "road_surface",
+    "bollard",
+    "utility_pole",
+    "street_sign",
+    "traffic_light",
+    "licence_plate",
+    "vehicle",
+    "architecture",
+    "roof",
+    "fence_wall",
+    "vegetation",
+    "crop_agriculture",
+    "soil_terrain",
+    "coastline_water",
+    "mountain_skyline",
+    "landmark",
+    "brand_business",
+    "infrastructure",
+    "sun_shadow",
+    "weather_season",
+    "change_over_time",
+    "clothing_people",
+    "camera_media",
+    "audio",
+    "other",
+]
+
+SubjectKind = Literal["image", "frame", "video"]
+InvestigationStatus = Literal["open", "running", "waiting", "confirmed", "closed"]
+Mode = Literal["step", "autopilot"]
+ClueStatus = Literal["proposed", "accepted", "rejected"]
+CandidateStatus = Literal["proposed", "confirmed", "rejected", "eliminated"]
+CandidateOrigin = Literal["ai", "operator", "solver", "tool"]
+StepKind = Literal["triage", "round", "tool_call", "tool_result", "operator", "solver"]
+ClueOrigin = Literal["ai", "operator"]
+
+CLUE_TYPES: tuple[str, ...] = get_args(ClueType)
+SUBJECT_KINDS: tuple[str, ...] = get_args(SubjectKind)
+INVESTIGATION_STATUSES: tuple[str, ...] = get_args(InvestigationStatus)
+MODES: tuple[str, ...] = get_args(Mode)
+CLUE_ORIGINS: tuple[str, ...] = get_args(ClueOrigin)
+CANDIDATE_ORIGINS: tuple[str, ...] = get_args(CandidateOrigin)
+CLUE_STATUSES: tuple[str, ...] = get_args(ClueStatus)
+CANDIDATE_STATUSES: tuple[str, ...] = get_args(CandidateStatus)
+STEP_KINDS: tuple[str, ...] = get_args(StepKind)
+
+_ISO2 = re.compile(r"^[A-Z]{2}$")
+_SKILL_REF = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*@\d+\.\d+\.\d+$")
+_SHA256 = r"^[0-9a-f]{64}$"
+_ULID = r"^[0-9A-HJKMNP-TV-Z]{26}$"
+
+
+# ---------- GeoJSON ----------
+
+Position = Annotated[list[float], Field(min_length=2, max_length=3)]
+
+
+def _check_position(p: list[float]) -> None:
+    lon, lat = p[0], p[1]
+    if not (-180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):
+        raise ValueError(f"position out of range (lon, lat): {p}")
+
+
+def _check_ring(ring: list[list[float]]) -> None:
+    if len(ring) < 4 or ring[0][:2] != ring[-1][:2]:
+        raise ValueError("a polygon ring needs at least 4 positions and must be closed")
+    for p in ring:
+        _check_position(p)
+
+
+class Point(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["Point"]
+    coordinates: Position
+
+    @field_validator("coordinates")
+    @classmethod
+    def _range(cls, v: list[float]) -> list[float]:
+        _check_position(v)
+        return v
+
+
+class Polygon(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["Polygon"]
+    coordinates: Annotated[list[list[Position]], Field(min_length=1, max_length=100)]
+
+    @field_validator("coordinates")
+    @classmethod
+    def _rings(cls, v: list[list[list[float]]]) -> list[list[list[float]]]:
+        for ring in v:
+            _check_ring(ring)
+        return v
+
+
+class MultiPolygon(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["MultiPolygon"]
+    coordinates: Annotated[list[list[list[Position]]], Field(min_length=1, max_length=500)]
+
+    @field_validator("coordinates")
+    @classmethod
+    def _rings(cls, v: list[list[list[list[float]]]]) -> list[list[list[list[float]]]]:
+        for polygon in v:
+            for ring in polygon:
+                _check_ring(ring)
+        return v
+
+
+Geometry = Annotated[Point | Polygon | MultiPolygon, Field(discriminator="type")]
+"""What a candidate or a `within` constraint may be (GeoJSON, WGS 84 lon/lat)."""
+Area = Annotated[Polygon | MultiPolygon, Field(discriminator="type")]
+
+
+# ---------- constraints (13 §5.4) ----------
+
+
+def _iso2_set(v: list[str]) -> list[str]:
+    out = [c.strip().upper() for c in v]
+    bad = [c for c in out if not _ISO2.match(c)]
+    if bad:
+        raise ValueError(f"not ISO 3166-1 alpha-2 codes: {bad}")
+    return sorted(set(out))
+
+
+class CountryIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["country_in"]
+    value: Annotated[list[str], Field(min_length=1, max_length=260)]
+
+    @field_validator("value")
+    @classmethod
+    def _codes(cls, v: list[str]) -> list[str]:
+        return _iso2_set(v)
+
+
+class CountryNotIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["country_not_in"]
+    value: Annotated[list[str], Field(min_length=1, max_length=260)]
+
+    @field_validator("value")
+    @classmethod
+    def _codes(cls, v: list[str]) -> list[str]:
+        return _iso2_set(v)
+
+
+class Within(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["within"]
+    value: Area
+
+
+class NotWithin(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["not_within"]
+    value: Area
+
+
+class LatBand(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["lat_band"]
+    value: Annotated[list[float], Field(min_length=2, max_length=2)]
+
+    @field_validator("value")
+    @classmethod
+    def _band(cls, v: list[float]) -> list[float]:
+        lo, hi = v
+        if not (-90.0 <= lo <= hi <= 90.0):
+            raise ValueError("lat_band is [min, max] with -90 <= min <= max <= 90")
+        return v
+
+
+class Biome(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["biome"]
+    value: Annotated[list[Annotated[int, Field(ge=1, le=14)]], Field(min_length=1, max_length=14)]
+    """WWF terrestrial ecoregion biome codes (1-14)."""
+
+
+class FeatureFilter(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tags: Annotated[dict[str, str | None], Field(min_length=1, max_length=10)]
+    """OSM tags; `None` means the key with any value (`{"amenity": "place_of_worship", "name": None}`)."""
+    distance_m: Annotated[float, Field(gt=0, le=50_000)] = 200.0
+
+
+class NearFeatureValue(FeatureFilter):
+    co_occurs: Annotated[list[FeatureFilter], Field(max_length=5)] = []
+    """Other features that must be within their `distance_m` of the same place."""
+
+
+class NearFeature(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["near_feature"]
+    value: NearFeatureValue
+
+
+class SunValue(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    azimuth_deg: Annotated[float, Field(ge=0, lt=360)]
+    elevation_deg: Annotated[float, Field(ge=-90, le=90)] | None = None
+    tolerance_deg: Annotated[float, Field(gt=0, le=90)] = 10.0
+    time_from: datetime | None = None
+    time_to: datetime | None = None
+
+
+class Sun(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["sun"]
+    value: SunValue
+
+
+class DrivingSide(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["driving_side"]
+    value: Literal["left", "right"]
+
+
+class TimeRangeValue(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    earliest: datetime | None = None
+    latest: datetime | None = None
+
+    @model_validator(mode="after")
+    def _one(self) -> TimeRangeValue:
+        if self.earliest is None and self.latest is None:
+            raise ValueError("time_range needs earliest, latest or both")
+        if self.earliest and self.latest and self.earliest > self.latest:
+            raise ValueError("time_range: earliest is after latest")
+        return self
+
+
+class TimeRange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["time_range"]
+    value: TimeRangeValue
+
+
+class ViewpointValue(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    point: Position
+    heading_deg: Annotated[float, Field(ge=0, lt=360)]
+    tolerance_deg: Annotated[float, Field(gt=0, le=180)] = 15.0
+    fov_deg: Annotated[float, Field(gt=0, le=360)] | None = None
+
+    @field_validator("point")
+    @classmethod
+    def _range(cls, v: list[float]) -> list[float]:
+        _check_position(v)
+        return v
+
+
+class Viewpoint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["viewpoint"]
+    value: ViewpointValue
+
+
+CONSTRAINT_KINDS = (
+    "country_in",
+    "country_not_in",
+    "within",
+    "not_within",
+    "lat_band",
+    "biome",
+    "near_feature",
+    "sun",
+    "driving_side",
+    "time_range",
+    "viewpoint",
+)
+
+Constraint = Annotated[
+    CountryIn
+    | CountryNotIn
+    | Within
+    | NotWithin
+    | LatBand
+    | Biome
+    | NearFeature
+    | Sun
+    | DrivingSide
+    | TimeRange
+    | Viewpoint,
+    Field(discriminator="kind"),
+]
+"""One thing a clue implies about where the picture is (13 §5.4)."""
+
+Bbox = Annotated[list[Annotated[float, Field(ge=0, le=1)]], Field(min_length=4, max_length=4)]
+
+
+def _check_bbox(v: list[float] | None) -> list[float] | None:
+    if v is not None and not (v[0] < v[2] and v[1] < v[3]):
+        raise ValueError("bbox is [x0, y0, x1, y1] normalised, with x0 < x1 and y0 < y1")
+    return v
+
+
+def _check_skill(v: str | None) -> str | None:
+    if v is not None and not _SKILL_REF.match(v):
+        raise ValueError("skill is <skill-id>@<semver>, e.g. road-markings@1.0.0")
+    return v
+
+
+# ---------- writes ----------
+
+
+class ClueIn(BaseModel):
+    """A clue to add (13 §3). Operator clues come in through the API, AI clues through `ctx.geoint`."""
+
+    model_config = ConfigDict(extra="forbid")
+    type: ClueType
+    value: dict[str, Any] = Field(default_factory=dict)
+    """Structured reading, e.g. `{"text": "Ulica Długa"}` or `{"style": "yellow centre line"}`."""
+    summary: str = Field(default="", max_length=500)
+    """One line a person reads in the trail."""
+    bbox: Bbox | None = None
+    frame_sha256: str | None = Field(default=None, pattern=_SHA256)
+    confidence: float = Field(default=0.5, ge=0, le=1)
+    constraints: list[Constraint] = Field(default_factory=list, max_length=20)
+    skill: str | None = None
+    evidence_sha256: str | None = Field(default=None, pattern=_SHA256)
+    """A crop or other evidence the clue was read from."""
+
+    @field_validator("bbox")
+    @classmethod
+    def _bbox(cls, v: list[float] | None) -> list[float] | None:
+        return _check_bbox(v)
+
+    @field_validator("skill")
+    @classmethod
+    def _skill(cls, v: str | None) -> str | None:
+        return _check_skill(v)
+
+
+class CandidateIn(BaseModel):
+    """A proposed location (13 §3): a point with an uncertainty radius, or an area."""
+
+    model_config = ConfigDict(extra="forbid")
+    geom: Geometry
+    radius_m: float | None = Field(default=None, gt=0, le=5_000_000)
+    label: str = Field(default="", max_length=300)
+    confidence: float = Field(default=0.5, ge=0, le=1)
+    supports: list[str] = Field(default_factory=list, max_length=100)
+    contradicts: list[str] = Field(default_factory=list, max_length=100)
+    """Clue IDs of this investigation."""
+    reasoning: str = Field(default="", max_length=4000)
+
+
+class CandidateScore(BaseModel):
+    """The solver's verdict on one candidate (MG.6): rank and score breakdown, or elimination."""
+
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    rank: int | None = None
+    score: float | None = None
+    score_parts: dict[str, float] = Field(default_factory=dict)
+    eliminated_by: str | None = Field(default=None, max_length=300)
+    """Set to eliminate the candidate: the clue ID or constraint that ruled it out."""
+
+
+class Usage(BaseModel):
+    """Budget used so far; adapters add to it, never subtract."""
+
+    model_config = ConfigDict(extra="forbid")
+    rounds: int = Field(default=0, ge=0)
+    tool_calls: int = Field(default=0, ge=0)
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+
+
+class Budget(BaseModel):
+    """Per-investigation limits (13 §4); defaults from `HEIMDALL_GEOINT__*`."""
+
+    model_config = ConfigDict(extra="forbid")
+    max_rounds: int = Field(ge=1, le=100)
+    max_tool_calls: int = Field(ge=0, le=500)
+    max_input_tokens: int = Field(ge=1000, le=20_000_000)
+
+
+# ---------- reads ----------
+
+
+class ClueView(BaseModel):
+    id: str
+    investigation_id: str
+    frame_sha256: str | None
+    type: str
+    value: dict[str, Any]
+    summary: str
+    bbox: list[float] | None
+    origin: str
+    status: str
+    confidence: float
+    constraints: list[dict[str, Any]]
+    skill: str | None
+    run_id: str | None
+    evidence_sha256: str | None
+    ai_meta: dict[str, Any] | None
+    created_at: datetime
+    decided_at: datetime | None
+
+
+class CandidateView(BaseModel):
+    id: str
+    investigation_id: str
+    geom: dict[str, Any]
+    radius_m: float | None
+    label: str
+    reasoning: str
+    rank: int | None
+    score: float | None
+    score_parts: dict[str, Any]
+    confidence: float
+    status: str
+    eliminated_by: str | None
+    supports: list[str]
+    contradicts: list[str]
+    origin: str
+    run_id: str | None
+    ai_meta: dict[str, Any] | None
+    entity_id: str | None
+    created_at: datetime
+    decided_at: datetime | None
+
+
+class StepView(BaseModel):
+    id: int
+    investigation_id: str
+    seq: int
+    kind: str
+    payload: dict[str, Any]
+    run_id: str | None
+    job_id: str | None
+    ts: datetime
+
+
+class InvestigationView(BaseModel):
+    id: str
+    case_id: str
+    subject_sha256: str
+    subject_kind: str
+    title: str
+    status: str
+    mode: str
+    budget: dict[str, Any]
+    used: dict[str, Any]
+    skills: list[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+class GeointState(BaseModel):
+    """What `ctx.read_geoint` returns: one investigation with its clues and candidates (all of them,
+    oldest first) and its newest steps, oldest first."""
+
+    investigation: InvestigationView
+    clues: list[ClueView]
+    candidates: list[CandidateView]
+    steps: list[StepView]
+    steps_total: int

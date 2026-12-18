@@ -28,6 +28,7 @@ from heimdall.adapters.base import (
     BrowserSession,
     CaseFindings,
     Citation,
+    GeointSession,
     LlmImage,
     LlmReply,
     LlmSession,
@@ -36,6 +37,7 @@ from heimdall.core.egress import ResolvedRoute
 from heimdall.core.errors import NotConfigured, ParseError
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
 from heimdall.graph.identity import entity_id as graph_entity_id
 from heimdall.graph.normalize import NormalizationError
 from heimdall.graph.props import clean_props
@@ -115,6 +117,57 @@ class FakeLlm:
         return LlmReply(data=data, provenance=provenance)
 
 
+class FakeGeoint:
+    """Records what an adapter writes to geolocation investigations, in order, as
+    `(method, investigation_id, args)`. IDs handed back are `clue-1`, `cand-1`, ..."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str, dict[str, Any]]] = []
+        self._n = 0
+
+    def _ids(self, prefix: str, n: int) -> list[str]:
+        out = [f"{prefix}-{self._n + i + 1}" for i in range(n)]
+        self._n += n
+        return out
+
+    async def add_clues(
+        self, investigation_id: str, clues: Sequence[ClueIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        if not ai:
+            raise ParseError("ai adapters state the model and prompt of their output (AI-002): pass ai=")
+        self.calls.append(("add_clues", investigation_id, {"clues": list(clues), "ai": dict(ai)}))
+        return self._ids("clue", len(clues))
+
+    async def add_candidates(
+        self, investigation_id: str, candidates: Sequence[CandidateIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        if not ai:
+            raise ParseError("ai adapters state the model and prompt of their output (AI-002): pass ai=")
+        self.calls.append(
+            ("add_candidates", investigation_id, {"candidates": list(candidates), "ai": dict(ai)})
+        )
+        return self._ids("cand", len(candidates))
+
+    async def score_candidates(self, investigation_id: str, scores: Sequence[CandidateScore]) -> None:
+        self.calls.append(("score_candidates", investigation_id, {"scores": list(scores)}))
+
+    async def add_step(self, investigation_id: str, kind: StepKind, payload: dict[str, Any]) -> int:
+        if kind == "operator":
+            raise ParseError("geoint step: only the operator writes operator steps")
+        self.calls.append(("add_step", investigation_id, {"kind": kind, "payload": payload}))
+        return sum(1 for c in self.calls if c[0] == "add_step")
+
+    async def update(
+        self,
+        investigation_id: str,
+        *,
+        status: str | None = None,
+        skills: Sequence[str] | None = None,
+        used: Usage | None = None,
+    ) -> None:
+        self.calls.append(("update", investigation_id, {"status": status, "skills": skills, "used": used}))
+
+
 class FakeContext:
     """Records everything an adapter sends through the context.
 
@@ -136,6 +189,7 @@ class FakeContext:
         on_handoff: Callable[[str], Awaitable[None]] | None = None,
         llm: FakeLlm | None = None,
         findings: CaseFindings | None = None,
+        geoint_state: GeointState | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
         self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
@@ -159,6 +213,8 @@ class FakeContext:
         self._llm = llm
         self.findings = findings
         self.case_reads: list[dict[str, Any]] = []
+        self.geoint_state = geoint_state
+        self.fake_geoint = FakeGeoint()
 
     @property
     def tokens(self) -> int:
@@ -181,6 +237,18 @@ class FakeContext:
         if self._llm is None:
             raise AssertionError("pass llm=FakeLlm(replies=[...]) to use the LLM")
         return self._llm
+
+    @property
+    def geoint(self) -> GeointSession:
+        return self.fake_geoint
+
+    async def read_geoint(self, investigation_id: str, *, max_steps: int = 200) -> GeointState:
+        """`geoint_state` as given, when its investigation is the one asked for."""
+        if self.geoint_state is None:
+            raise AssertionError("pass geoint_state=GeointState(...) to read an investigation")
+        if self.geoint_state.investigation.id != investigation_id:
+            raise ParseError(f"read_geoint({investigation_id}): investigation not found")
+        return self.geoint_state
 
     @property
     def egress(self) -> ResolvedRoute:
