@@ -11,5 +11,5 @@ fails otherwise. The contract is in [docs/04-adapter-spec.md](../docs/04-adapter
 Only the catalogue crate, `crates/heimdall-adapters`, depends on adapter crates: a new adapter adds
 its dependency and one line there, and the worker, the API and the eval take it from the catalogue.
 
-The first adapter crate arrives with card A1 (`demo_echo`), after `heimdall-adapter-sdk` (R13) and
-the catalogue (R27).
+Start a new adapter crate from `heimdall-adapter-demo-echo` (card A1): its README lists what each
+file holds and how parity with the Python adapter is proven.

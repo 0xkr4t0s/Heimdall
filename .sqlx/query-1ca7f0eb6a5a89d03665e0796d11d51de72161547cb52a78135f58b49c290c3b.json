@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geoint.clue\n         SET type = $2, value = $3, summary = $4, bbox = $5, confidence = $6, constraints = $7, status = $8,\n             decided_at = $9\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Jsonb",
+        "Text",
+        "Float4Array",
+        "Float4",
+        "Jsonb",
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1ca7f0eb6a5a89d03665e0796d11d51de72161547cb52a78135f58b49c290c3b"
+}
