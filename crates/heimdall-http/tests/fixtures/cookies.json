@@ -1,0 +1,124 @@
+[
+ {
+  "header": "",
+  "cookies": {}
+ },
+ {
+  "header": "a=1",
+  "cookies": {
+   "a": "1"
+  }
+ },
+ {
+  "header": "a=1; b=2",
+  "cookies": {
+   "a": "1",
+   "b": "2"
+  }
+ },
+ {
+  "header": "a=1;b=2;a=3",
+  "cookies": {
+   "a": "3",
+   "b": "2"
+  }
+ },
+ {
+  "header": " a = 1 ; b = 2 ",
+  "cookies": {
+   "a": "1",
+   "b": "2"
+  }
+ },
+ {
+  "header": "token",
+  "cookies": {
+   "": "token"
+  }
+ },
+ {
+  "header": "=x",
+  "cookies": {
+   "": "x"
+  }
+ },
+ {
+  "header": "a=",
+  "cookies": {
+   "a": ""
+  }
+ },
+ {
+  "header": ";;a=1;;",
+  "cookies": {
+   "a": "1"
+  }
+ },
+ {
+  "header": "a=\"quoted\"",
+  "cookies": {
+   "a": "quoted"
+  }
+ },
+ {
+  "header": "a=\"with \\\"escape\\\" and \\101\\102\"",
+  "cookies": {
+   "a": "with \"escape\" and AB"
+  }
+ },
+ {
+  "header": "a=\"\\400\"",
+  "cookies": {
+   "a": "400"
+  }
+ },
+ {
+  "header": "a=\"\\x\"",
+  "cookies": {
+   "a": "x"
+  }
+ },
+ {
+  "header": "a=\"",
+  "cookies": {
+   "a": "\""
+  }
+ },
+ {
+  "header": "a=\"\"",
+  "cookies": {
+   "a": ""
+  }
+ },
+ {
+  "header": "a=b=c",
+  "cookies": {
+   "a": "b=c"
+  }
+ },
+ {
+  "header": "a= 1 ",
+  "cookies": {
+   "a": "1"
+  }
+ },
+ {
+  "header": "a=\u001c1\u001f",
+  "cookies": {
+   "a": "1"
+  }
+ },
+ {
+  "header": "a=1",
+  "cookies": {
+   "a": "1"
+  }
+ },
+ {
+  "header": "heimdall_session=abc; heimdall_csrf=def",
+  "cookies": {
+   "heimdall_session": "abc",
+   "heimdall_csrf": "def"
+  }
+ }
+]

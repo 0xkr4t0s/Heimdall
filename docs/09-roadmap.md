@@ -117,7 +117,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R2 ∥ | `heimdall-egress` | R0 | Fable 5.2 medium | Fails closed when the route is down; the Redis token bucket. **Done** |
 | R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock` |
 | R4 ∥ | `heimdall-imaging` | R0 | Opus 5.5 medium | Hash parity against hashes the Python code computed. **Done** |
-| R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | |
+| R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | Parameters checked with FastAPI's and pydantic's errors, the session and CSRF guard, fallbacks, cursors; doc 08. **Done** |
 | R6 ∥ | `heimdall-geoint-types` | R0 | Opus 5.5 medium | |
 | R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL |
 | R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | |
