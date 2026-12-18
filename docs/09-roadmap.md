@@ -110,7 +110,7 @@ Approved by the owner on 2026-12-18 to run before the rest of M3–M6 ([13-geolo
 | MG.5b ∥ | `geo_suncalc` (local) | GEO-016 | MG.2 |
 | MG.5c ∥ | `geo_streetlevel` (Mapillary, key-gated) | GEO-017 | MG.2 |
 | MG.6 | Solver: constraint vocabulary, country/biome geometries (bundled Natural Earth + ecoregions), elimination with reasons, ranking with score parts, golden tests | GEO-012 | MG.2 |
-| MG.7 | `ai_geolocate`: triage and round prompts (`geolocate_triage.v1`, `geolocate_round.v1`), structured replies, tool calls → child jobs with the auto-run/gated split, step and autopilot modes, budget | GEO-011, GEO-014 | MG.1, MG.2, MG.3, MG.6 |
+| MG.7 | `ai_geolocate`: triage and round prompts (`geolocate_triage.v1`, `geolocate_round.v1`), structured replies, tool calls → child jobs with the auto-run/gated split, autopilot (default, to a shortlist) and step modes, budget | GEO-011, GEO-014 | MG.1, MG.2, MG.3, MG.6 |
 | MG.8 | Geolocate workspace UI (media, map, trail panes), confirm dialog with verification bundle, `HdGeolocation` on confirm, case Map tab showing confirmed geolocations and evidence GPS | UI-006, GEO-012, GEO-003 (part) | MG.4, MG.7 |
 | MG.9 | Video investigations across keyframes; transcript and OCR as clues | GEO-019 | MG.8 |
 | MG.10 ∥ | `geo_prior` (local GeoCLIP-family model) as a heatmap and solver input | GEO-018 | MG.6 |
@@ -121,7 +121,7 @@ Approved by the owner on 2026-12-18 to run before the rest of M3–M6 ([13-geolo
 
 **Status (2026-12-18), MG.3 and MG.3b:** done. `heimdall.geoint.registry` loads the operator's skill pack from `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, gives triage the catalogue, selects skills by scene tag, request and region, renders a picked skill's body and serves its declared references on demand. `heimdall geoint skills lint` checks packages against the closed lists in `heimdall.geoint.vocab` and pins each pack by version and hash in its own `skills.lock.json`. The seed skills pass as shipped and live in the operator's private skills repository (ADR-0029). Recording `skill@version` on clues waits for MG.2's tables and MG.7's rounds.
 
-**Exit criteria:** on a test photo with no metadata, step mode reaches a correct candidate within the default budget with every clue linked to its skill and region, every tool call a job with evidence, and every eliminated candidate showing the constraint that removed it; the operator confirms it, an `HdGeolocation` with a verification bundle appears in the graph and on the Map tab; with the case on `local_only`, no image leaves the machine; the geolocation eval has a stored baseline.
+**Exit criteria:** on a test photo with no metadata, autopilot reaches a shortlist holding a correct candidate within the default budget with every clue linked to its skill and region, every tool call a job with evidence, and every eliminated candidate showing the constraint that removed it; the operator confirms it, an `HdGeolocation` with a verification bundle appears in the graph and on the Map tab; with the case on `local_only`, no image leaves the machine; the geolocation eval has a stored baseline.
 
 ## M3 — Investigations
 
