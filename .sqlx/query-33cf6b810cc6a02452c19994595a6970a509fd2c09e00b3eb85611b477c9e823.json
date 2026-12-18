@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT row_hash FROM core.audit_log ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_hash",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "row_hash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "33cf6b810cc6a02452c19994595a6970a509fd2c09e00b3eb85611b477c9e823"
+}
