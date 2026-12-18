@@ -41,9 +41,18 @@ SQUARE = {
 }
 
 
+BERLIN = {"type": "Point", "coordinates": [13.405, 52.52]}
+CHURCH = {"tags": {"amenity": "place_of_worship"}, "distance_m": 200.0}
+SEARCHED = {
+    "type": "Polygon",
+    "coordinates": [[[20.8, 52.1], [21.3, 52.1], [21.3, 52.4], [20.8, 52.4], [20.8, 52.1]]],
+}
+
+
 class AgentInput(BaseModel):
     investigation_id: str
     other_investigation_id: str | None = None
+    feature_search: str | None = None  # "ok" or "malformed": the round that hands the solver feature hits
 
 
 class ScriptedAgent(Adapter):
@@ -65,6 +74,8 @@ class ScriptedAgent(Adapter):
             await ctx.read_geoint(inp.other_investigation_id)  # another case's: refused
         state = await ctx.read_geoint(inp.investigation_id)
         g = ctx.geoint
+        if inp.feature_search:
+            return await self._feature_round(ctx, inp)
         await g.update(inp.investigation_id, status="running", skills=["driving-side@1.0.0"])
         [clue_id] = await g.add_clues(
             inp.investigation_id,
@@ -99,6 +110,39 @@ class ScriptedAgent(Adapter):
         await g.add_step(inp.investigation_id, "round", {"n": 1, "reasoning": "right-hand traffic"})
         await g.update(inp.investigation_id, status="waiting", used=Usage(rounds=1, input_tokens=1200))
         return RunSummary(message="round done")
+
+    async def _feature_round(self, ctx: RunContext, inp: Any) -> RunSummary:
+        """A clue that needs a feature search, two candidates, then the search's hits as a tool result."""
+        g = ctx.geoint
+        await g.add_clues(
+            inp.investigation_id,
+            [
+                ClueIn(
+                    type="architecture",
+                    summary="a church right by the road",
+                    confidence=0.9,
+                    constraints=[{"kind": "near_feature", "value": CHURCH}],  # type: ignore[list-item]
+                )
+            ],
+            ai=AI,
+        )
+        by_church = {"type": "Point", "coordinates": [21.0130, 52.2300]}
+        across_town = {"type": "Point", "coordinates": [21.05, 52.25]}
+        await g.add_candidates(
+            inp.investigation_id,
+            [
+                CandidateIn(geom=by_church, label="by the church"),  # type: ignore[arg-type]
+                CandidateIn(geom=across_town, label="across town"),  # type: ignore[arg-type]
+            ],
+            ai=AI,
+        )
+        hits: dict[str, Any] = {"value": CHURCH, "searched": SEARCHED, "points": [[21.0122, 52.2297]]}
+        if inp.feature_search == "malformed":
+            hits["points"] = [[21.0122, 152.0]]
+        await g.add_step(
+            inp.investigation_id, "tool_result", {"tool": "geo_overpass", "solver": {"near_feature": [hits]}}
+        )
+        return RunSummary(message="feature round done")
 
 
 @pytest.fixture
@@ -251,9 +295,25 @@ async def test_geo010_operator_clues_constraints_and_decisions(api: Api) -> None
         await api.post(f"{base}/feedback", json={"text": "left-hand traffic, ignore Europe"})
     ).status_code == 201
     steps = (await api.client.get(f"{base}/steps", params={"after_seq": 1})).json()["items"]
-    assert [st["payload"]["action"] for st in steps] == ["clue.add", "clue.reject", "feedback"]
-    assert [st["seq"] for st in steps] == [2, 3, 4]
-    assert steps[1]["payload"]["edits"]["summary"] == "misread"
+    # The solver runs after each clue change and leaves a step when its outcome changed (13 §4.1).
+    assert [st["payload"].get("action", st["kind"]) for st in steps] == [
+        "clue.add",
+        "solver",
+        "clue.reject",
+        "solver",
+        "feedback",
+    ]
+    assert [st["seq"] for st in steps] == [2, 3, 4, 5, 6]
+    assert steps[2]["payload"]["edits"]["summary"] == "misread"
+    used = {c["kind"]: c["role"] for c in steps[1]["payload"]["constraints"]}
+    assert used == {
+        "country_in": "enforced",
+        "within": "enforced",
+        "near_feature": "unresolved",
+        "time_range": "enforced",
+    }
+    assert steps[1]["payload"]["space"]["countries"] == ["PL"]
+    assert steps[3]["payload"]["constraints"] == []  # a rejected clue constrains nothing
 
 
 async def test_geo010_agent_round_through_the_run_context(api: Api, db: Database) -> None:
@@ -275,7 +335,11 @@ async def test_geo010_agent_round_through_the_run_context(api: Api, db: Database
     assert warsaw["status"] == "proposed" and warsaw["origin"] == "ai"
     assert masovia["geom"]["type"] == "Polygon" and masovia["status"] == "eliminated"
     assert masovia["eliminated_by"].startswith("clue ")
-    assert [st["kind"] for st in state["steps"]] == ["operator", "round"]
+    # The solver ran when the clue and the candidates arrived; the run's own scores came after.
+    assert [st["kind"] for st in state["steps"]] == ["operator", "solver", "solver", "round"]
+    assert state["steps"][1]["run_id"] == clue["run_id"]
+    assert state["solver"]["digest"] == state["steps"][2]["payload"]["digest"]
+    assert [r["id"] for r in state["solver"]["ranked"]] == [warsaw["id"], masovia["id"]]
     async with db.session() as s:
         actions = (await s.scalars(select(AuditLog.action).where(AuditLog.case_id == cid))).all()
     assert {"geoint.clue.create", "geoint.candidate.create"} <= set(actions)
@@ -383,3 +447,139 @@ async def test_geo010_patch_investigation(api: Api) -> None:
         )
     ).status_code == 422
     assert (await api.client.get("/api/geoint/investigations/nope")).status_code == 404
+
+
+async def _state(api: Api, investigation_id: str) -> dict[str, Any]:
+    r = await api.client.get(f"/api/geoint/investigations/{investigation_id}")
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def test_geo012_solver_runs_on_clue_decisions_and_new_candidates(api: Api) -> None:
+    cid, sha = await case_with_image(api)
+    inv = await open_investigation(api, cid, sha)
+    base = f"/api/geoint/investigations/{inv['id']}"
+    assert (await _state(api, inv["id"]))["solver"] is None
+
+    # New candidates are ranked as they arrive, with the score's parts.
+    for body in (
+        {"geom": WARSAW, "radius_m": 500, "label": "Warsaw", "confidence": 0.6},
+        {"geom": BERLIN, "label": "Berlin", "confidence": 0.8},
+    ):
+        assert (await api.post(f"{base}/candidates", json=body)).status_code == 201
+    state = await _state(api, inv["id"])
+    cands = {c["label"]: c for c in state["candidates"]}
+    assert (cands["Berlin"]["rank"], cands["Warsaw"]["rank"]) == (1, 2)
+    assert cands["Berlin"]["score"] == pytest.approx(0.8)
+    assert cands["Berlin"]["score_parts"] == {
+        "support": 0.0,
+        "contradict": 0.0,
+        "soft_constraints": 0.0,
+        "confidence": 0.8,
+        "prior": 0.0,
+    }
+    assert state["solver"]["text"] == "ranked 2 candidates; none eliminated"
+    assert state["solver"]["space"] == {
+        "constrained": False,
+        "empty": False,
+        "bbox": None,
+        "area_km2": None,
+        "country_count": None,
+        "countries": None,
+    }
+    space = (await api.client.get(f"{base}/space")).json()
+    assert space["geometry"] is None and space["solver"]["digest"] == state["solver"]["digest"]
+
+    # An operator clue with a constraint eliminates, naming the constraint and the clue.
+    r = await api.post(
+        f"{base}/clues",
+        json={
+            "type": "language",
+            "summary": "Polish",
+            "constraints": [{"kind": "country_in", "value": ["PL"]}],
+        },
+    )
+    clue = r.json()
+    state = await _state(api, inv["id"])
+    cands = {c["label"]: c for c in state["candidates"]}
+    assert cands["Berlin"]["status"] == "eliminated" and cands["Berlin"]["rank"] is None
+    assert cands["Berlin"]["eliminated_by"] == f"{clue['id']}#0:country_in"
+    assert cands["Warsaw"]["status"] == "proposed" and cands["Warsaw"]["rank"] == 1
+    last = state["steps"][-1]
+    assert last["kind"] == "solver"
+    assert last["payload"]["text"] == f"eliminated 1 of 2 candidates: 1 by country_in from clue {clue['id']}"
+    assert (
+        last["payload"]["newly_eliminated"] == [cands["Berlin"]["id"]] and last["payload"]["restored"] == []
+    )
+    assert last["payload"]["eliminated"] == [
+        {"id": cands["Berlin"]["id"], "by": f"{clue['id']}#0", "clue_id": clue["id"], "kind": "country_in"}
+    ]
+    assert state["solver"]["space"]["countries"] == ["PL"]
+    assert state["solver"]["space"]["bbox"] == pytest.approx([14.12, 49.0, 24.15, 54.84], abs=0.1)
+
+    # The space, drawn for the map.
+    space = (await api.client.get(f"{base}/space")).json()
+    assert space["solver"]["digest"] == state["solver"]["digest"]
+    assert space["geometry"]["type"] == "MultiPolygon" and space["geometry"]["coordinates"]
+    lons = [x for poly in space["geometry"]["coordinates"] for ring in poly for x, _ in ring]
+    assert 14 < min(lons) < max(lons) < 24.2
+    assert (
+        await api.client.get("/api/geoint/investigations/01ARZ3NDEKTSV4RRFFQ69G5FAV/space")
+    ).status_code == 404
+
+    # Something that changes nothing leaves no solver step.
+    seq = state["steps_total"]
+    assert (await api.post(f"{base}/feedback", json={"text": "looks right"})).status_code == 201
+    r = await api.post(f"{base}/clues", json={"type": "other", "summary": "no constraint"})
+    assert r.status_code == 201
+    state = await _state(api, inv["id"])
+    assert [st["kind"] for st in state["steps"][seq:]] == ["operator", "operator"]
+
+    # Rejecting the clue brings the candidate back.
+    r = await api.post(f"/api/geoint/clues/{clue['id']}/decide", json={"status": "rejected"})
+    assert r.status_code == 200, r.text
+    state = await _state(api, inv["id"])
+    cands = {c["label"]: c for c in state["candidates"]}
+    assert cands["Berlin"]["status"] == "proposed" and cands["Berlin"]["eliminated_by"] is None
+    assert (cands["Berlin"]["rank"], cands["Warsaw"]["rank"]) == (1, 2)
+    assert state["steps"][-1]["kind"] == "solver"
+    assert state["steps"][-1]["payload"]["restored"] == [cands["Berlin"]["id"]]
+
+    # The operator's own decisions stand: a rejected candidate is not ranked and not eliminated.
+    r = await api.post(f"/api/geoint/candidates/{cands['Berlin']['id']}/reject", json={"reason": "no"})
+    assert r.status_code == 200, r.text
+    r = await api.post(f"/api/geoint/clues/{clue['id']}/decide", json={"status": "accepted"})
+    assert r.status_code == 200, r.text
+    state = await _state(api, inv["id"])
+    cands = {c["label"]: c for c in state["candidates"]}
+    assert cands["Berlin"]["status"] == "rejected" and cands["Berlin"]["eliminated_by"] is None
+    assert cands["Berlin"]["rank"] is None
+    assert cands["Warsaw"]["rank"] == 1 and state["solver"]["candidates"] == 1
+    assert [st["seq"] for st in state["steps"]] == list(range(1, state["steps_total"] + 1))
+
+
+async def test_geo012_solver_uses_feature_hits_from_a_tool_result(api: Api) -> None:
+    cid, sha = await case_with_image(api)
+    inv = await open_investigation(api, cid, sha)
+    assert await run_agent(api, cid, investigation_id=inv["id"], feature_search="ok") == "succeeded"
+    state = await _state(api, inv["id"])
+    [clue] = state["clues"]
+    cands = {c["label"]: c for c in state["candidates"]}
+    assert cands["by the church"]["status"] == "proposed" and cands["by the church"]["rank"] == 1
+    assert cands["across town"]["status"] == "eliminated"
+    assert cands["across town"]["eliminated_by"] == f"{clue['id']}#0:near_feature"
+    kinds = [st["kind"] for st in state["steps"]]
+    assert kinds == ["operator", "solver", "solver", "tool_result", "solver"]
+    waiting, _, _, final = (st for st in state["steps"] if st["kind"] != "operator")
+    assert waiting["payload"]["constraints"][0]["role"] == "unresolved"
+    assert final["payload"]["constraints"][0]["role"] == "enforced"
+    assert final["payload"]["constraints"][0]["note"] == "1 hit"
+    assert final["run_id"] == clue["run_id"] and final["job_id"]
+    assert state["solver"]["space"]["area_km2"] > 400_000_000  # near the hit, or anywhere not searched
+
+    # Solver input that doesn't parse fails the run before the step is written.
+    other = await open_investigation(api, cid, sha, title="again")
+    assert await run_agent(api, cid, investigation_id=other["id"], feature_search="malformed") == "failed"
+    state = await _state(api, other["id"])
+    assert "tool_result" not in [st["kind"] for st in state["steps"]]
+    assert all(c["status"] == "proposed" for c in state["candidates"])

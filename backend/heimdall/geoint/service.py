@@ -4,14 +4,21 @@ The API calls these as the operator; `ai` adapters reach them through `ctx.read_
 `ctx.geoint` (heimdall.jobs.context). Every change is audited in its transaction, and every change
 that matters to the investigation adds a step to its trail. Confirming a candidate is the only path
 into the graph: an operator-origin `HdGeolocation` (13 §7, GEO-012).
+
+The solver (13 §4.1, `heimdall.geoint.solver`) runs again inside the transaction of every change it
+depends on: a clue added or decided, a candidate added or rejected, a tool result that carries
+solver input. It rewrites the candidates' rank, score and elimination, and adds a `solver` step when
+the outcome changed (`resolve`).
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,8 +27,10 @@ from heimdall.cases.models import Case
 from heimdall.core.ids import new_id
 from heimdall.core.timeutil import utcnow
 from heimdall.evidence.models import EvidenceItem
+from heimdall.geoint import solver
 from heimdall.geoint.models import Candidate, Clue, Investigation, Step
 from heimdall.geoint.types import (
+    AgentState,
     Budget,
     CandidateIn,
     CandidateScore,
@@ -30,6 +39,8 @@ from heimdall.geoint.types import (
     ClueView,
     GeointState,
     InvestigationView,
+    SolverFacts,
+    SolverSummary,
     StepView,
     Usage,
 )
@@ -80,6 +91,7 @@ def investigation_view(inv: Investigation) -> InvestigationView:
         budget=dict(inv.budget),
         used=dict(inv.used),
         skills=list(inv.skills),
+        agent=AgentState.model_validate(inv.agent or {}),
         created_at=inv.created_at,
         updated_at=inv.updated_at,
     )
@@ -169,12 +181,21 @@ async def _audit(
     )
 
 
-async def _locked(s: AsyncSession, investigation_id: str) -> Investigation:
-    """The investigation, row-locked until the transaction ends, so steps get gapless `seq`s."""
-    inv = await s.scalar(select(Investigation).where(Investigation.id == investigation_id).with_for_update())
+async def locked(s: AsyncSession, investigation_id: str) -> Investigation:
+    """The investigation, row-locked until the transaction ends, so steps get gapless `seq`s and the
+    agent runtime (heimdall.jobs.agent) changes its state one transaction at a time."""
+    inv = await s.scalar(
+        select(Investigation)
+        .where(Investigation.id == investigation_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if inv is None:
         raise GeointError("investigation not found", status=404)
     return inv
+
+
+_locked = locked
 
 
 def _writable(inv: Investigation, w: Writer) -> None:
@@ -193,7 +214,14 @@ async def add_step(
     run_id: str | None = None,
     job_id: str | None = None,
 ) -> Step:
-    """Append to the trail. `inv` must come from `_locked` in this transaction."""
+    """Append to the trail. `inv` must come from `_locked` in this transaction. A `tool_result`
+    whose payload has a `solver` key (`SolverFacts`: what a tool found that the solver needs)
+    makes the solver run again."""
+    if kind == "tool_result" and "solver" in payload:
+        try:
+            SolverFacts.model_validate(payload["solver"])
+        except ValidationError as exc:
+            raise GeointError(f"tool_result solver input: {exc.errors()[0]['msg']}", status=422) from exc
     seq = await s.scalar(select(func.coalesce(func.max(Step.seq), 0)).where(Step.investigation_id == inv.id))
     step = Step(
         investigation_id=inv.id,
@@ -206,6 +234,8 @@ async def add_step(
     s.add(step)
     inv.updated_at = utcnow()
     await s.flush()
+    if kind == "tool_result" and "solver" in payload:
+        await resolve(s, inv, run_id=run_id, job_id=job_id)
     return step
 
 
@@ -432,6 +462,7 @@ async def add_clues(
     await _audit(s, w, "geoint.clue.create", inv, ("investigation", inv.id), clue_ids=ids)
     if w.is_operator:
         await add_step(s, inv, "operator", {"action": "clue.add", "clue_ids": ids})
+    await resolve(s, inv, run_id=w.run_id, job_id=w.job_id)
     return out
 
 
@@ -479,6 +510,7 @@ async def decide_clue(
         "operator",
         {"action": f"clue.{status[:-2]}", "clue_id": clue.id, **({"edits": applied} if applied else {})},
     )
+    await resolve(s, inv)
     await s.refresh(clue)
     return clue
 
@@ -525,6 +557,7 @@ async def add_candidates(
     await _audit(s, w, "geoint.candidate.create", inv, ("investigation", inv.id), candidate_ids=ids)
     if w.is_operator:
         await add_step(s, inv, "operator", {"action": "candidate.add", "candidate_ids": ids})
+    await resolve(s, inv, run_id=w.run_id, job_id=w.job_id)
     for cand in out:
         await s.refresh(cand)
     return out
@@ -533,9 +566,10 @@ async def add_candidates(
 async def score_candidates(
     s: AsyncSession, investigation_id: str, scores: Sequence[CandidateScore], w: Writer, *, case_id: str
 ) -> list[Candidate]:
-    """The solver's pass (MG.6): rank and score breakdown per candidate, or elimination with the
-    reason. Confirmed and rejected candidates are the operator's and stay as they are; a candidate
-    eliminated before and no longer ruled out comes back as `proposed`."""
+    """Scores written by an adapter run: rank and score breakdown per candidate, or elimination
+    with the reason. Confirmed and rejected candidates are the operator's and stay as they are; a
+    candidate eliminated before and no longer ruled out comes back as `proposed`. The solver owns
+    these fields (`resolve`): its next pass overwrites what is written here."""
     inv = await _locked(s, investigation_id)
     if inv.case_id != case_id:
         raise GeointError("investigation not found", status=404)
@@ -550,6 +584,7 @@ async def score_candidates(
         raise GeointError(f"not candidates of this investigation: {', '.join(missing)}", status=422)
     for cand in rows:
         if cand.status in ("confirmed", "rejected"):
+            cand.rank = None  # out of the ranking; its score stays as it was when decided
             continue
         sc = by_id[cand.id]
         cand.rank, cand.score, cand.score_parts = sc.rank, sc.score, dict(sc.score_parts)
@@ -713,8 +748,100 @@ async def reject_candidate(s: AsyncSession, candidate_id: str, *, reason: str = 
         "operator",
         {"action": "candidate.reject", "candidate_id": cand.id, **({"reason": reason} if reason else {})},
     )
+    await resolve(s, inv)
     await s.refresh(cand)
     return cand
+
+
+# ---------- solver (13 §4.1, GEO-012) ----------
+
+
+async def _solver_facts(s: AsyncSession, investigation_id: str) -> SolverFacts | None:
+    """Solver input from the trail: the `solver` key of every `tool_result` step, oldest first."""
+    payloads = (
+        await s.scalars(
+            select(Step.payload["solver"])
+            .where(
+                Step.investigation_id == investigation_id,
+                Step.kind == "tool_result",
+                func.jsonb_exists(Step.payload, "solver"),
+            )
+            .order_by(Step.seq)
+        )
+    ).all()
+    hits = [h for payload in payloads for h in SolverFacts.model_validate(payload).near_feature]
+    return SolverFacts(near_feature=hits[-50:]) if hits else None
+
+
+async def _solve(s: AsyncSession, inv: Investigation) -> tuple[solver.Solution, list[Candidate]]:
+    clues = (
+        await s.scalars(
+            select(Clue).where(Clue.investigation_id == inv.id).order_by(Clue.created_at, Clue.id)
+        )
+    ).all()
+    cands = list(
+        (
+            await s.scalars(
+                select(Candidate)
+                .where(Candidate.investigation_id == inv.id)
+                .order_by(Candidate.created_at, Candidate.id)
+            )
+        ).all()
+    )
+    facts = await _solver_facts(s, inv.id)
+    # Geometry work off the event loop; the layers load on the first call of the process.
+    solution = await asyncio.to_thread(
+        solver.solve, [clue_view(c) for c in clues], [candidate_view(c) for c in cands], facts=facts
+    )
+    return solution, cands
+
+
+async def resolve(
+    s: AsyncSession, inv: Investigation, *, run_id: str | None = None, job_id: str | None = None
+) -> SolverSummary:
+    """Run the solver over the investigation as it stands in this transaction and write the
+    outcome: each candidate's rank, score, score parts and elimination (confirmed and rejected
+    candidates are the operator's: they keep their score and leave the ranking), and a `solver`
+    step when the outcome differs from the last one. `inv` must come from `_locked`."""
+    solution, cands = await _solve(s, inv)
+    by_id = {sc.id: sc for sc in solution.scores}
+    eliminated: list[str] = []
+    restored: list[str] = []
+    for cand in cands:
+        if cand.status in ("confirmed", "rejected"):
+            cand.rank = None  # out of the ranking; its score stays as it was when decided
+            continue
+        sc = by_id[cand.id]
+        cand.rank, cand.score, cand.score_parts = sc.rank, sc.score, dict(sc.score_parts)
+        cand.eliminated_by = sc.eliminated_by
+        status = "eliminated" if sc.eliminated_by else "proposed"
+        if status != cand.status:
+            (eliminated if status == "eliminated" else restored).append(cand.id)
+            cand.status = status
+    summary = solution.summary.model_copy(update={"newly_eliminated": eliminated, "restored": restored})
+    last = await s.scalar(
+        select(Step.payload["digest"].astext)
+        .where(Step.investigation_id == inv.id, Step.kind == "solver")
+        .order_by(Step.seq.desc())
+        .limit(1)
+    )
+    nothing_yet = last is None and not summary.constraints and summary.candidates == 0
+    if last != summary.digest and not nothing_yet:
+        await add_step(s, inv, "solver", summary.model_dump(mode="json"), run_id=run_id, job_id=job_id)
+    else:
+        await s.flush()
+    return summary
+
+
+async def candidate_space(
+    s: AsyncSession, investigation_id: str
+) -> tuple[SolverSummary, dict[str, Any] | None]:
+    """The solver's current pass and the candidate space as a GeoJSON MultiPolygon (None while
+    nothing narrows it). Read-only: it computes from the stored clues and candidates."""
+    inv = await get_investigation(s, investigation_id)
+    solution, _ = await _solve(s, inv)
+    geometry = await asyncio.to_thread(solution.space_geojson)
+    return solution.summary, geometry
 
 
 # ---------- reads ----------
@@ -760,10 +887,17 @@ async def read_state(
             select(Step).where(Step.investigation_id == inv.id).order_by(Step.seq.desc()).limit(max_steps)
         )
     ).all()
+    solved = await s.scalar(
+        select(Step.payload)
+        .where(Step.investigation_id == inv.id, Step.kind == "solver")
+        .order_by(Step.seq.desc())
+        .limit(1)
+    )
     return GeointState(
         investigation=investigation_view(inv),
         clues=[clue_view(c) for c in clues],
         candidates=[candidate_view(c) for c in cands],
         steps=[step_view(st) for st in reversed(newest)],
         steps_total=total,
+        solver=SolverSummary.model_validate(solved) if solved else None,
     )

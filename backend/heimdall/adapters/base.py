@@ -22,7 +22,16 @@ from pydantic import BaseModel, Field
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.ratelimit import RateLimit
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
-from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
+from heimdall.geoint.types import (
+    CandidateIn,
+    CandidateScore,
+    ClueIn,
+    GeointState,
+    StepKind,
+    ToolBox,
+    ToolRequest,
+    Usage,
+)
 
 AdapterKind = Literal["api", "tool", "browser", "collector", "ai"]
 QUEUES: dict[str, str] = {
@@ -297,7 +306,77 @@ class GeointSession(Protocol):
         used: Usage | None = None,
     ) -> None:
         """Report progress: status, skills loaded (`id@version`, added to the list), budget used
-        (added to what was used before)."""
+        (added to what was used before). In a round the agent runtime started, the runtime owns the
+        status and counts rounds and tool calls itself: report `input_tokens` and `output_tokens`."""
+        ...
+
+    async def tools(self, investigation_id: str) -> ToolBox:
+        """The tools on offer now (13 §6) and what is left of the budget. Only installed adapters that
+        are on and in the tool list are offered, each with its input schema and whether it runs
+        without asking (`auto`), is an outside tool the operator has allowed (`allowed`), or one whose
+        first request waits for the operator (`needed`)."""
+        ...
+
+    async def finish_round(
+        self, investigation_id: str, *, tool_calls: Sequence[ToolRequest] = (), done: str | None = None
+    ) -> None:
+        """End this round (13 §4): the tool calls it asks for, or `done` with why (a shortlist, or
+        nothing left to try). Only the round the runtime started may call it (`ParseError`
+        otherwise). The calls start as jobs after this run has finished; their results are the
+        `tool_result` steps the next round reads (`geoint.types.tool_results`). Calling it again in
+        the same round replaces what was said before. A round that never calls it asked for nothing."""
+        ...
+
+
+class SkillInfo(BaseModel):
+    """One geolocation skill of the operator's pack, as the catalogue lists it (13 §5)."""
+
+    id: str
+    version: str
+    ref: str  # "<id>@<version>": what a clue records as its skill
+    description: str
+    clue_types: list[str]
+    scene_tags: list[str]
+    regions: list[str]
+    tools: list[str]
+    references: list[str]
+
+
+class SkillChoice(BaseModel):
+    skill: SkillInfo
+    reason: Literal["requested", "always", "scene"]
+    downweighted: bool  # a Street View technique, and the subject isn't a Street View capture
+
+
+class SkillSession(Protocol):
+    """`ctx.skills` for `ai` adapters (13 §5): the skill registry of the worker, read-only. With no
+    pack mounted the catalogue is empty. An unknown skill or reference raises `ParseError`."""
+
+    async def catalogue(self) -> list[SkillInfo]:
+        """Every loaded skill, by id."""
+        ...
+
+    async def catalogue_text(self) -> str:
+        """The block a triage prompt gets: one line per skill, `- id@version: description`."""
+        ...
+
+    async def select(
+        self,
+        scene_tags: Sequence[str],
+        *,
+        requested: Sequence[str] = (),
+        countries: Sequence[str] | None = None,
+    ) -> list[SkillChoice]:
+        """The skills triage asked for (unknown ids ignored), the always-offered ones and those whose
+        scene tags match; region-specific skills drop out once `countries` leaves their regions."""
+        ...
+
+    async def render(self, skill_id: str) -> str:
+        """A picked skill's instructions, for a round prompt."""
+        ...
+
+    async def reference(self, skill_id: str, name: str) -> str:
+        """One reference file the skill declares (`references/x.json` or `x.json`)."""
         ...
 
 
@@ -388,6 +467,11 @@ class RunContext(Protocol):
     @property
     def geoint(self) -> GeointSession:
         """`ai` adapters only; anything else raises NotConfigured."""
+        ...
+
+    @property
+    def skills(self) -> SkillSession:
+        """`ai` adapters only (13 §5); anything else raises NotConfigured."""
         ...
 
     async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:
