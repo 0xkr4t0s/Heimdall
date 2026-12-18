@@ -1084,6 +1084,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "heimdall-contract"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.23.1",
+ "hex",
+ "hmac",
+ "pretty_assertions",
+ "regex",
+ "reqwest",
+ "sha1 0.11.0",
+ "sha2",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-core"
 version = "0.1.0"
 dependencies = [
