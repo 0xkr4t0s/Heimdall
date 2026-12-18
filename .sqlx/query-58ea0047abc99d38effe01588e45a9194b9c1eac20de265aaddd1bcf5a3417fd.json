@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geoint.candidate (id, investigation_id, geom, radius_m, label, reasoning, score_parts,\n                                           confidence, status, supports, contradicts, origin, run_id, ai_meta)\n             VALUES ($1, $2, ST_SetSRID(ST_GeomFromGeoJSON($3), 4326), $4, $5, $6, '{}', $7, 'proposed', $8, $9,\n                     $10, $11, $12)\n             RETURNING created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Float4",
+        "Varchar",
+        "Text",
+        "Float4",
+        "TextArray",
+        "TextArray",
+        "Varchar",
+        "Varchar",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "58ea0047abc99d38effe01588e45a9194b9c1eac20de265aaddd1bcf5a3417fd"
+}
