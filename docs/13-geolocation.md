@@ -48,7 +48,7 @@ The agent's knowledge of *how to read clues* comes from **geolocation skills**: 
               │     constraint solver (code): intersect → candidate space,                │
               │     eliminate candidates outside it, rank the rest                        │
               │                      ▼                                                    │
-              │     tool calls: auto-run set → jobs   │   gated set → wait for operator   │
+              │     tool calls: local → jobs; outside → jobs once allowed per investigation│
               │                      ▼                                                    │
               │     operator (any time): accept/reject clue, add clue, feedback,          │
               │     approve/deny tool call, confirm/reject candidate                      │
@@ -62,7 +62,7 @@ The agent's knowledge of *how to read clues* comes from **geolocation skills**: 
 - **Round 1 is triage.** The model sees the whole picture (or a contact sheet of keyframes) and returns scene tags (`urban`, `rural road`, `coast`, `interior`, `signage visible`, …), a first coarse guess, and which skills to load. Skill descriptions are always in the prompt; a skill's body and reference tables load only when triage or a later round picks it (progressive disclosure, as in Agent Skills).
 - **Later rounds** get the current state: accepted and proposed clues, operator feedback, the solver's current candidate space, tool results since the last round (as text summaries plus any images the tool returned), and the loaded skills. They return a structured reply (schema in `heimdall/geoint/schema.py`): new clues with constraints, revised candidates, tool calls with a reason each, and a `done` flag with why.
 - **The solver is code** (`heimdall/geoint/solver.py`). It intersects country sets and geometries from accepted constraints (and, with a lower weight, proposed ones), marks candidates outside as `eliminated` with the constraint that ruled them out, and ranks the rest by a documented score (supporting minus contradicting clue confidence, plus the model's own confidence and the learned prior where there is one). The score breakdown is shown, as for fusion (MV-005).
-- **Modes.** *Step* (default): after each round the investigation waits for the operator. *Autopilot*: the next round starts when the round's tool jobs finish, until the budget runs out, a candidate is confirmed, or the agent says it is done. The operator can switch modes, pause and resume at any time.
+- **Modes.** *Autopilot* (default; owner decision 2026-12-18: "run on its own to a shortlist then verify"): the next round starts when the round's tool jobs finish, until the budget runs out or the agent says it has a shortlist or nothing left to try. The investigation then waits with a ranked shortlist, and the operator's work is verifying: confirming or rejecting candidates, and correcting clues. Until the operator allows outside tools for the investigation (§6), the agent works with local tools only. *Step*: after each round the investigation waits for the operator, for close steering. The operator can switch modes, pause and resume at any time, and feedback sent during autopilot reaches the next round.
 - **Budget** (per investigation, defaults in `HEIMDALL_GEOINT__*`): max rounds (8), max tool calls (30), max model input tokens (e.g. 400k on the hosted model). The budget used shows in the header.
 
 ## 5. Skills
@@ -147,7 +147,8 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Geocode a place name | `geo_nominatim` | **new** (GEO-015) | yes | 1 req/s. Used for readable text. |
 | Sun position | `geo_suncalc` | **new** (GEO-016) | yes | Local computation, no network. Absorbs MV-012. |
 | Learned location prior | `geo_prior` | **new** (GEO-018) | yes | Local model (GeoCLIP-family) → top-k locations as a heatmap. No network. |
-| Street-level imagery near a point | `geo_streetlevel` | **new** (GEO-017) | **ask** | Mapillary (key-gated); images captured as evidence for side-by-side comparison. |
+| Street-level imagery near a point | `geo_streetlevel` | **new** (GEO-017) | yes | Mapillary (key-gated) by point; sends coordinates, no case media; images captured as evidence for side-by-side comparison. |
+| Browse street view at a position | `geo_streetview` | **new** (GEO-022) | yes | A browser adapter on the warm, leased profiles (`ctx.browser`). The agent gives a position, heading, pitch and zoom (or a "walk": steps along the road with a heading sweep near a candidate); the adapter builds the viewer URL itself and screenshots the view, so navigation is deterministic and rounds and image tokens stay bounded. Sources by selector file: Google Maps Street View first, then Yandex Panoramas, Apple Look Around where reachable on the web, Baidu, Kakao and Naver road views, Mapy.cz, KartaView. Each view is evidence with source, panorama id, capture date, position and heading; older capture dates feed `change_over_time`. Challenges and login walls go to the operator through the live view (UI-003), and in verification the operator can take over the same session. Sends coordinates, no case media. |
 | Reverse image search on a crop | `revimg_*` | exists | **ask** | Sends the crop to third parties; uses browser profiles. |
 | Satellite / basemap tile at a point | `geo_tiles` | **new** (MG.4) | yes | Through the tile service (§8); captured when used in a comparison. |
 | Terrain and skyline | `geo_terrain` | **new** (could) | yes | DEM-based contours and a rendered skyline from a viewpoint, to test `viewpoint` constraints. |
@@ -155,7 +156,7 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Web search for a term | `web_search` | **new** (later) | **ask** | Searches a readable name or phrase through the search-engine browser adapters; sends the term to a third party. |
 | Visual match against references | `geo_match` | **new** (GEO-020, could) | yes | Local feature matching between the subject and street-level or satellite references. |
 
-The "runs without asking" set is a config list (`HEIMDALL_GEOINT__AUTO_TOOLS`); anything sending case media to a third party is outside it by default. The case's noisy-actions switch applies as it does elsewhere.
+The "runs without asking" set is a config list (`HEIMDALL_GEOINT__AUTO_TOOLS`); anything sending case media to a third party is outside it by default. **Outside tools are approved once per investigation** (owner decision 2026-12-18): the first time the agent asks for one, the investigation waits for the operator to allow outside tools for this investigation, listing which tools and what they send. Once allowed, the agent calls them freely for the rest of that investigation, each call still a job with its evidence and the noisy badge. The approval is an `operator` step in the trail and is recorded on the investigation (`used.outside_tools_allowed_at`); the operator can withdraw it at any time, and a new investigation asks again. Until it is given, autopilot carries on with the local tools. The case's noisy-actions switch applies as it does elsewhere: with it off, outside tools aren't offered at all.
 
 ## 7. Data model
 
@@ -217,13 +218,13 @@ Route `/cases/:id/geolocate/:investigationId`, opened from an image or keyframe 
 
 1. **Media** (left): the subject with clue boxes drawn on it (colour by status, AI badge on proposals). Draw a box to add a clue or ask the agent about that region. Video: keyframe strip; clues filter by frame.
 2. **Map** (centre): §8 layers. Click a candidate to see its supporting and contradicting clues; Confirm, Reject. Draw an area to add a `within`/`not_within` constraint.
-3. **Trail** (right): the investigation's steps, newest at the bottom: rounds with the skills used and the model's short reasoning, clues to accept or reject, tool calls with Approve or Deny (gated ones), tool results with their evidence, solver updates ("eliminated 41 of 52 candidates: country_not_in from clue C7"). A feedback box sends a sentence to the next round. Header: mode switch (Step / Autopilot), Next round, Pause, budget used, the case's AI policy.
+3. **Trail** (right): the investigation's steps, newest at the bottom: rounds with the skills used and the model's short reasoning, clues to accept or reject, the one-time "Allow outside tools for this investigation" prompt (and Withdraw), tool results with their evidence, solver updates ("eliminated 41 of 52 candidates: country_not_in from clue C7"). A feedback box sends a sentence to the next round. Header: mode switch (Autopilot, the default / Step), Next round, Pause, budget used, the case's AI policy.
 
 Confirming opens a dialog that builds the verification bundle (picks the reference image, writes the side-by-side) and saves it as evidence.
 
 ## 12. Open questions for the owner
 
 1. ~~**Order.**~~ Decided 2026-12-18: MG goes first.
-2. **Autopilot gating.** Is the default auto-run set in §6 right, in particular sending crops to reverse image search only after approval?
+2. ~~**Autopilot gating.**~~ Decided 2026-12-18: one approval per investigation covers its outside tool calls (§6).
 3. **Street-level source.** Mapillary needs a free account and key (unverified limits). Add KartaView as a fallback, or Mapillary alone first?
 4. **Learned prior.** Running a GeoCLIP-family model locally adds a ~1 GB model to the AI worker image. Worth it at MG, or later?

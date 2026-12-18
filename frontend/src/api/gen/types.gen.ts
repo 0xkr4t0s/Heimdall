@@ -1907,6 +1907,8 @@ export type InvestigationIn = {
     budget?: Budget | null;
     /**
      * Mode
+     *
+     * Autopilot runs to a shortlist for you to verify (13 §4)
      */
     mode?: 'step' | 'autopilot';
     /**

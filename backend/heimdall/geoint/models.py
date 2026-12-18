@@ -98,7 +98,8 @@ class Investigation(Base):
     subject_kind: Mapped[str] = mapped_column(String(10))
     title: Mapped[str] = mapped_column(String(300), default="", server_default="")
     status: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
-    mode: Mapped[str] = mapped_column(String(20), default="step", server_default="step")
+    # The API and service default to "autopilot" (13 §4); the column default stays as migrated.
+    mode: Mapped[str] = mapped_column(String(20), default="autopilot", server_default="step")
     budget: Mapped[dict[str, Any]]  # 13 §4: max_rounds, max_tool_calls, max_input_tokens
     used: Mapped[dict[str, Any]] = mapped_column(default=dict, server_default="{}")
     skills: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default="{}")

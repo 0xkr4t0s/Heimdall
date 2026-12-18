@@ -39,7 +39,9 @@ class InvestigationIn(BaseModel):
         default=None, description="Taken from the evidence item when left out (a keyframe is `frame`)"
     )
     title: str = Field(default="", max_length=300)
-    mode: Mode = "step"
+    mode: Mode = Field(
+        default="autopilot", description="Autopilot runs to a shortlist for you to verify (13 §4)"
+    )
     budget: Budget | None = Field(default=None, description="Defaults from HEIMDALL_GEOINT__*")
 
 
