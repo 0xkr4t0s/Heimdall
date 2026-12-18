@@ -10,19 +10,30 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any, Literal
 
 from redis.asyncio import Redis
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.core.db import Database
 from heimdall.core.errors import ParseError
 from heimdall.geoint import service
 from heimdall.geoint.service import GeointError, Writer
-from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, StepKind, Usage
+from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, StepKind, ToolBox, ToolRequest, Usage
+from heimdall.jobs.agent import AgentRuntime
 from heimdall.jobs.events import add_event, publish
+from heimdall.jobs.models import Job
 
 
 class WorkerGeoint:
     def __init__(
-        self, *, db: Database, redis: Redis, adapter: str, case_id: str, run_id: str, job_id: str
+        self,
+        *,
+        db: Database,
+        redis: Redis,
+        adapter: str,
+        case_id: str,
+        run_id: str,
+        job_id: str,
+        agent: AgentRuntime | None = None,
     ) -> None:
         self._db = db
         self._redis = redis
@@ -30,6 +41,20 @@ class WorkerGeoint:
         self._case_id = case_id
         self._run_id = run_id
         self._job_id = job_id
+        self._agent = agent
+        self._round_of: str | Literal[False] | None = False  # not looked up yet
+
+    async def _is_round_of(self, investigation_id: str) -> bool:
+        """Whether this run's job is a round the agent runtime started for that investigation."""
+        if self._round_of is False:
+            async with self._db.session() as s:
+                self._round_of = await s.scalar(select(Job.investigation_id).where(Job.id == self._job_id))
+        return self._round_of == investigation_id
+
+    def _runtime(self) -> AgentRuntime:
+        if self._agent is None:
+            raise ParseError("geoint: this run has no agent runtime")
+        return self._agent
 
     def _writer(self, ai: Mapping[str, str] | None = None) -> Writer:
         return Writer(
@@ -118,6 +143,12 @@ class WorkerGeoint:
         skills: Sequence[str] | None = None,
         used: Usage | None = None,
     ) -> None:
+        if await self._is_round_of(investigation_id):
+            # The runtime owns the status of an investigation it runs, and counts its rounds and
+            # tool calls when it queues them (13 §4); a round reports the tokens it spent.
+            status = None
+            if used is not None:
+                used = used.model_copy(update={"rounds": 0, "tool_calls": 0})
         await self._write(
             investigation_id,
             "investigation",
@@ -132,3 +163,33 @@ class WorkerGeoint:
             ),
             lambda _inv: None,
         )
+
+    async def tools(self, investigation_id: str) -> ToolBox:
+        try:
+            return await self._runtime().tools(investigation_id, case_id=self._case_id)
+        except GeointError as exc:
+            raise ParseError(f"geoint tools: {exc.detail}") from exc
+
+    async def finish_round(
+        self, investigation_id: str, *, tool_calls: Sequence[ToolRequest] = (), done: str | None = None
+    ) -> None:
+        try:
+            await self._runtime().finish_round(
+                investigation_id,
+                case_id=self._case_id,
+                job_id=self._job_id,
+                run_id=self._run_id,
+                tool_calls=tool_calls,
+                done=done,
+            )
+        except GeointError as exc:
+            raise ParseError(f"geoint finish_round: {exc.detail}") from exc
+        async with self._db.session() as s, s.begin():
+            event = await add_event(
+                s,
+                job_id=self._job_id,
+                run_id=self._run_id,
+                type_="geoint",
+                payload={"investigation_id": investigation_id, "what": "round"},
+            )
+        await publish(self._redis, event, self._adapter)
