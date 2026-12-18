@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha256, case_id, mime FROM evidence.item WHERE text_content IS NULL AND deleted_at IS NULL AND (mime LIKE 'text/%' OR mime = 'application/xhtml+xml') AND size <= $1 ORDER BY captured_at, sha256 LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "mime",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "mime"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "79aac3f9c0beb1ae146f045e46bc5afc99cc7b6bf02d1ae367018751aa687797"
+}

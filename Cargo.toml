@@ -112,12 +112,17 @@ image = { version = "0.25.10", default-features = false, features = [
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["registry", "std"] }
 
+# File types from their bytes, through the system's libmagic, as python-magic does (heimdall-evidence).
+magic = "0.17.0"
+
 # Crypto
 aes-gcm = "0.11.1"
 sha2 = "0.11.3"
 # TOTP codes (RFC 6238 is HMAC-SHA1): the contract harness signs in with one, and auth checks them.
 sha1 = "0.11.0"
 hmac = "0.13.0"
+# Only for the ETag Starlette's FileResponse writes (heimdall-evidence); never for integrity.
+md-5 = "0.11.0"
 rand = "0.10.5"
 base64 = "0.23.1"
 hex = "0.4.3"

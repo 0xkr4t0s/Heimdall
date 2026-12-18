@@ -1,0 +1,714 @@
+{
+ "paths": {
+  "/api/cases/{case_id}/evidence": {
+   "get": {
+    "operationId": "list_evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidencePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Evidence",
+    "tags": [
+     "evidence"
+    ]
+   },
+   "post": {
+    "description": "Upload a file as evidence (EVD-001/002). It is hashed while it is received and stored untouched.",
+    "operationId": "upload_evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_evidence"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload Evidence",
+    "tags": [
+     "evidence"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/near-duplicates": {
+   "get": {
+    "description": "Images and frames in the case that are near-duplicates of other evidence in any case (MV-014).",
+    "operationId": "list_near_duplicates",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "max_distance",
+      "required": false,
+      "schema": {
+       "default": 6,
+       "maximum": 16,
+       "minimum": 0,
+       "title": "Max Distance",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/NearDuplicatesOut"
+         },
+         "title": "Response List Near Duplicates",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Near Duplicates",
+    "tags": [
+     "evidence"
+    ]
+   }
+  },
+  "/api/evidence/{sha256}": {
+   "delete": {
+    "description": "Delete with a reason (EVD-007). The record and its hash stay; the file goes if no case uses it.",
+    "operationId": "delete_evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "reason",
+      "required": true,
+      "schema": {
+       "maxLength": 2000,
+       "minLength": 3,
+       "title": "Reason",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Evidence",
+    "tags": [
+     "evidence"
+    ]
+   },
+   "get": {
+    "operationId": "get_evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "case_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Case Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Evidence",
+    "tags": [
+     "evidence"
+    ]
+   }
+  },
+  "/api/evidence/{sha256}/content": {
+   "get": {
+    "operationId": "evidence_content",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "case_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Case Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence Content",
+    "tags": [
+     "evidence"
+    ]
+   }
+  },
+  "/api/evidence/{sha256}/verify": {
+   "post": {
+    "description": "Re-hash the stored file now (EVD-005).",
+    "operationId": "verify_evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VerifyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Evidence",
+    "tags": [
+     "evidence"
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Body_upload_evidence": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "title": "File",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_upload_evidence",
+    "type": "object"
+   },
+   "EvidenceOut": {
+    "properties": {
+     "adapter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter"
+     },
+     "adapter_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter Version"
+     },
+     "archive_urls": {
+      "additionalProperties": true,
+      "title": "Archive Urls",
+      "type": "object"
+     },
+     "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "derived_from_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Derived From Sha256"
+     },
+     "mime": {
+      "title": "Mime",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "original_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original Name"
+     },
+     "phash": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phash"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Url"
+     },
+     "transform": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transform"
+     }
+    },
+    "required": [
+     "sha256",
+     "case_id",
+     "size",
+     "mime",
+     "original_name",
+     "captured_at",
+     "source_url",
+     "origin",
+     "adapter",
+     "adapter_version",
+     "run_id",
+     "derived_from_sha256",
+     "transform",
+     "phash",
+     "archive_urls"
+    ],
+    "title": "EvidenceOut",
+    "type": "object"
+   },
+   "EvidencePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "EvidencePage",
+    "type": "object"
+   },
+   "NearDuplicateMatch": {
+    "properties": {
+     "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "case_title": {
+      "title": "Case Title",
+      "type": "string"
+     },
+     "derived_from_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Derived From Sha256"
+     },
+     "distance": {
+      "title": "Distance",
+      "type": "integer"
+     },
+     "mime": {
+      "title": "Mime",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "original_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original Name"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sha256",
+     "case_id",
+     "case_title",
+     "distance",
+     "mime",
+     "original_name",
+     "captured_at",
+     "origin",
+     "derived_from_sha256"
+    ],
+    "title": "NearDuplicateMatch",
+    "type": "object"
+   },
+   "NearDuplicatesOut": {
+    "properties": {
+     "matches": {
+      "items": {
+       "$ref": "#/components/schemas/NearDuplicateMatch"
+      },
+      "title": "Matches",
+      "type": "array"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "sha256",
+     "total",
+     "matches"
+    ],
+    "title": "NearDuplicatesOut",
+    "type": "object"
+   },
+   "VerifyOut": {
+    "properties": {
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "observed_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Observed Sha256"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sha256",
+     "ok",
+     "observed_sha256",
+     "detail"
+    ],
+    "title": "VerifyOut",
+    "type": "object"
+   }
+  }
+ }
+}
