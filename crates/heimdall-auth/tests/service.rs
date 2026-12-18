@@ -248,15 +248,17 @@ async fn nfr002_a_python_hash_signs_in() {
 }
 
 #[tokio::test]
-async fn a_code_of_other_digits_is_a_failure_python_never_caught() {
+async fn nfr002_a_code_in_other_digits_is_a_counted_failure() {
+    // Python answered a 500 here once the password was right (see the crate README); refused on
+    // purpose as a wrong code: 401, audited, counted toward the rate limit.
     let Some(mut env) = Env::new().await else { return };
     let code: String =
         env.code(NOW).chars().map(|c| char::from_u32(0x660 + c.to_digit(10).unwrap()).unwrap()).collect();
-    let err = env.login("operator", PASSWORD, &code, NOW).await.unwrap_err();
-    assert!(matches!(err, AuthError::Totp(totp::TotpError::NonAsciiCode)), "{err}");
-    assert!(err.problem().is_none());
-    // A wrong password stops before the code is looked at: an ordinary 401.
-    assert_eq!(status(env.login("operator", "wrong", &code, NOW).await), 401);
+    for _ in 0..5 {
+        assert_eq!(status(env.login("operator", PASSWORD, &code, NOW).await), 401);
+    }
+    assert_eq!(env.audit("auth.login_failed").await.len(), 5);
+    assert_eq!(status(env.login("operator", PASSWORD, &env.code(NOW), NOW).await), 429);
     env.drop().await;
 }
 

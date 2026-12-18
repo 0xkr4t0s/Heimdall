@@ -6,7 +6,6 @@ use hmac::{Hmac, KeyInit, Mac};
 use sha1::Sha1;
 
 use crate::password::constant_time_eq;
-use crate::pydigit::NON_ASCII_DIGITS;
 
 pub const DIGITS: usize = 6;
 pub const INTERVAL: u64 = 30;
@@ -20,10 +19,6 @@ pub enum TotpError {
     /// The stored secret isn't base32 (`binascii.Error`), or not ASCII (`ValueError`).
     #[error("the TOTP secret is not valid base32")]
     BadSecret,
-    /// A code of digits outside ASCII was compared: `secrets.compare_digest` refuses non-ASCII
-    /// strings (`TypeError`).
-    #[error("a TOTP code with non-ASCII digits was compared")]
-    NonAsciiCode,
     /// The step's time is past the year 9999: pyotp goes through `datetime.fromtimestamp`, which
     /// raises `ValueError`.
     #[error("the TOTP time step is out of range")]
@@ -64,7 +59,11 @@ pub fn matching_counter(
     now: f64,
     last_counter: i64,
 ) -> Result<Option<i64>, TotpError> {
-    if !(code.chars().count() == DIGITS && code.chars().all(py_isdigit)) {
+    // Six ASCII digits, or no match. Python checks `str.isdigit()`, which also takes other
+    // scripts' digits (`١٢٣٤٥٦`), and then fails with a 500 when `compare_digest` refuses the
+    // non-ASCII string. That told a right password from a wrong one without a valid code, outside
+    // the rate limit, so the port refuses such a code as a wrong one (owner decision, 2026-12-18).
+    if !(code.len() == DIGITS && code.bytes().all(|b| b.is_ascii_digit())) {
         return Ok(None);
     }
     let current = py_floordiv(now, INTERVAL as f64) as i64;
@@ -74,9 +73,6 @@ pub fn matching_counter(
         }
         let Ok(step) = u64::try_from(counter) else { continue };
         let expected = code_at(secret, step)?;
-        if !code.is_ascii() {
-            return Err(TotpError::NonAsciiCode);
-        }
         if constant_time_eq(expected.as_bytes(), code.as_bytes()) {
             return Ok(Some(counter));
         }
@@ -116,25 +112,6 @@ fn quote(text: &str) -> String {
         }
     }
     out
-}
-
-/// `str.isdigit()`.
-pub(crate) fn py_isdigit(c: char) -> bool {
-    if c.is_ascii() {
-        return c.is_ascii_digit();
-    }
-    let cp = u32::from(c);
-    NON_ASCII_DIGITS
-        .binary_search_by(|&(lo, hi)| {
-            if hi < cp {
-                std::cmp::Ordering::Less
-            } else if lo > cp {
-                std::cmp::Ordering::Greater
-            } else {
-                std::cmp::Ordering::Equal
-            }
-        })
-        .is_ok()
 }
 
 /// pyotp's `byte_secret`: padded with `=` to a multiple of eight, then

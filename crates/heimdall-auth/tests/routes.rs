@@ -250,19 +250,20 @@ async fn bad_bodies_are_fastapis_422s() {
 }
 
 #[tokio::test]
-async fn a_code_of_other_digits_is_pythons_plain_500_and_audits_nothing() {
+async fn nfr002_a_code_in_other_digits_is_an_ordinary_401() {
+    // Python's plain 500 here is fixed on purpose: the same answer as a wrong code.
     let Some(api) = Api::new(AuthSettings::default()).await else { return };
     let code: String =
         api.code(0).chars().map(|c| char::from_u32(0x660 + c.to_digit(10).unwrap()).unwrap()).collect();
     let res = api.login(&code).await;
-    assert_eq!(res.status(), 500);
-    assert_eq!(res.headers()["content-type"], "text/plain; charset=utf-8");
-    let text = axum::body::to_bytes(res.into_body(), usize::MAX).await.unwrap();
-    assert_eq!(&text[..], b"Internal Server Error");
-    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM core.audit_log WHERE action LIKE 'auth.%'")
-        .fetch_one(api.db.pool())
-        .await
-        .unwrap();
-    assert_eq!(rows, 0);
+    assert_eq!(res.status(), 401);
+    assert_eq!(res.headers()["content-type"], "application/problem+json");
+    assert_eq!(body(res).await["detail"], "username, password or code is wrong");
+    let rows: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM core.audit_log WHERE action = 'auth.login_failed'")
+            .fetch_one(api.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(rows, 1);
     api.test_db.drop().await;
 }
