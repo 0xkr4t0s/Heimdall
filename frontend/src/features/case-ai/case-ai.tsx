@@ -32,6 +32,8 @@ import { shortHash } from "@/lib/format"
 
 import { AiDraftBadge } from "@/features/proposals/proposals-page"
 
+import { CaseAiUsage } from "./ai-usage"
+
 const section = "flex flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
 const POLL_MS = 2000
 
@@ -78,7 +80,11 @@ export function CaseSummaryCard({ kase }: { kase: CaseOut }) {
         pending={pending}
         onSubmit={(focus) => start.mutate({ path, body: { focus } })}
       />
-      {aiOff(kase) ? <AiOffHint /> : null}
+      {aiOff(kase) ? (
+        <AiOffHint />
+      ) : (
+        <CaseAiUsage caseId={caseId} pending={pending} />
+      )}
       {latest.isPending ? (
         <Skeleton className="h-24" />
       ) : latest.isError ? (

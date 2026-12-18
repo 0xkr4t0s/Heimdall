@@ -491,6 +491,10 @@ class AgentState(BaseModel):
     wait: Wait | None = None
     outside_tools: OutsideTools = "ask"
     outside_tools_allowed_at: datetime | None = None
+    ledger_input_tokens: int = 0
+    ledger_output_tokens: int = 0
+    """How much of the AI spend ledger (AI-011) for this investigation's jobs is already counted in
+    `used`; the runtime adds what the ledger has gained since each time it looks."""
 
 
 class ToolOffer(BaseModel):

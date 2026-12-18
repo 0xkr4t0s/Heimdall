@@ -33,6 +33,7 @@ from heimdall.api.routes import (
     mapping,
     resolution,
     search,
+    spend,
 )
 from heimdall.api.state import AppState
 from heimdall.core.config import Settings, get_settings
@@ -121,6 +122,7 @@ def create_app(
         graph,
         resolution,
         ai,
+        spend,
         fusion,
         search,
         geoint,
