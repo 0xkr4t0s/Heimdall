@@ -120,7 +120,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6); `scripts/ai_eval.py` runs it from the repo root |
-| `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a built-in skill, bump its version and record it with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. Operator skills go in `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR` (mounted into the AI worker); one that fails the lint is skipped and logged |
+| `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a skill, bump its version and record it in the pack's lock with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. The skill pack is a checkout of the operator's private skills repository, mounted into the AI worker by setting `HEIMDALL_SKILLS_PATH` in `deploy/.env`; one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
 | `heimdall map info` | The installed basemap and the configured imagery sources |

@@ -429,10 +429,10 @@ geoint_app.add_typer(skills_app, name="skills")
 def geoint_skills_lint(
     extra: Annotated[
         Path | None,
-        typer.Option(help="Also lint this directory of skills (default: HEIMDALL_GEOINT__EXTRA_SKILLS_DIR)"),
+        typer.Option(help="The skill pack to lint (default: HEIMDALL_GEOINT__EXTRA_SKILLS_DIR)"),
     ] = None,
     update_lock: Annotated[
-        bool, typer.Option("--update-lock", help="Record the built-in skills' versions and hashes")
+        bool, typer.Option("--update-lock", help="Pin the pack's versions and hashes in its skills.lock.json")
     ] = False,
 ) -> None:
     """Check every skill package: format, closed lists, ISO codes, references, tools, secrets, versions.
@@ -442,15 +442,21 @@ def geoint_skills_lint(
     from heimdall.geoint import registry
 
     extra_dir = extra or get_settings().geoint.extra_skills_dir
-    loaded = registry.load(extra=extra_dir, lock=None if update_lock else registry.LOCK_FILE)
+    loaded = registry.load(extra=extra_dir, locks=not update_lock)
     if update_lock:
         if any(i.level == "error" for i in loaded.issues):
             for issue in loaded.issues:
                 typer.echo(str(issue))
             typer.echo("FAIL fix the errors before updating the lock")
             raise typer.Exit(code=1)
-        registry.LOCK_FILE.write_text(registry.render_lock(loaded), encoding="utf-8")
-        typer.echo(f"locked {sum(s.source == 'builtin' for s in loaded.catalogue())} built-in skills")
+        roots: list[tuple[Path, registry.Source]] = [(registry.BUILTIN_DIR, "builtin")]
+        if extra_dir is not None:
+            roots.append((extra_dir, "extra"))
+        for root, source in roots:
+            count = sum(s.source == source for s in loaded.catalogue())
+            if count:
+                (root / registry.LOCK_NAME).write_text(registry.render_lock(loaded, source), encoding="utf-8")
+                typer.echo(f"locked {count} skills in {root / registry.LOCK_NAME}")
     for issue in loaded.issues:
         typer.echo(str(issue))
     errors = sum(i.level == "error" for i in loaded.issues)

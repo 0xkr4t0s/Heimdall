@@ -1,16 +1,18 @@
 """Geolocation skills registry (GEO-013, docs/13-geolocation.md §5, ADR-0029).
 
 A skill is a directory `<id>/` with `SKILL.md` (frontmatter `name`, `description`, then instructions),
-`skill.toml` (Heimdall metadata) and `references/` (notes and JSON tables). Built-in skills ship in
-`skills/` next to this module; the operator may add more in `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`.
+`skill.toml` (Heimdall metadata) and `references/` (notes and JSON tables). Heimdall ships no skills of
+its own: the operator's skill pack is a directory of packages mounted at `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`
+(ADR-0029). `skills/` next to this module is still read, for packages bundled into a build.
 
 - `lint` checks packages and returns every problem found. `load` lints and keeps the valid skills, so
   one broken operator skill never takes the workbench down.
 - Progressive disclosure: triage sees only `catalogue` (id, version, description). `select` picks the
   skills for a scene, `render_skill` gives a picked skill's body, and `read_reference` one of its
   declared reference files when the agent asks for it by name.
-- Every clue records `Skill.ref` (`id@version`). Built-in skills are pinned in `skills/skills.lock.json`
-  by content hash, so a change without a version bump fails the lint.
+- Every clue records `Skill.ref` (`id@version`). Each skill directory pins its own packages in a
+  `skills.lock.json` at its root, by version and content hash, so a change without a version bump fails
+  the lint.
 """
 
 from __future__ import annotations
@@ -30,7 +32,7 @@ import yaml
 from heimdall.geoint.vocab import ANY_SCENE, CLUE_TYPES, ISO_ALPHA2, SCENE_TAGS, STREETVIEW_META, TOOLS
 
 BUILTIN_DIR = Path(__file__).parent / "skills"
-LOCK_FILE = BUILTIN_DIR / "skills.lock.json"
+LOCK_NAME = "skills.lock.json"
 
 TOML_KEYS = frozenset({"id", "version", "clue_types", "scene_tags", "regions", "tools", "references"})
 FRONTMATTER_KEYS = frozenset({"name", "description"})
@@ -201,10 +203,9 @@ def skill_dirs(root: Path) -> list[Path]:
     return sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
 
 
-def load(
-    builtin: Path = BUILTIN_DIR, extra: Path | None = None, *, lock: Path | None = LOCK_FILE
-) -> SkillRegistry:
-    """Lint every package and keep the ones without errors. Built-ins win an id clash."""
+def load(builtin: Path = BUILTIN_DIR, extra: Path | None = None, *, locks: bool = True) -> SkillRegistry:
+    """Lint every package and keep the ones without errors. Built-ins win an id clash. With `locks`, each
+    directory that holds skills is checked against the `skills.lock.json` at its root."""
     registry = SkillRegistry()
     roots: list[tuple[Path, Source]] = [(builtin, "builtin")]
     if extra is not None:
@@ -221,15 +222,15 @@ def load(
                 )
                 continue
             registry.skills[skill.id] = skill
-    if lock is not None:
-        registry.issues.extend(check_lock(registry, read_lock(lock)))
+    if locks:
+        for root, source in roots:
+            if skill_dirs(root) or (root / LOCK_NAME).is_file():
+                registry.issues.extend(check_lock(registry, read_lock(root / LOCK_NAME), source))
     return registry
 
 
-def lint(
-    builtin: Path = BUILTIN_DIR, extra: Path | None = None, *, lock: Path | None = LOCK_FILE
-) -> list[LintIssue]:
-    return load(builtin, extra, lock=lock).issues
+def lint(builtin: Path = BUILTIN_DIR, extra: Path | None = None, *, locks: bool = True) -> list[LintIssue]:
+    return load(builtin, extra, locks=locks).issues
 
 
 def lint_skill(directory: Path, source: Source = "builtin") -> tuple[Skill | None, list[LintIssue]]:
@@ -494,11 +495,9 @@ def read_lock(path: Path) -> dict[str, dict[str, str]]:
     return {str(k): {"version": str(v["version"]), "sha256": str(v["sha256"])} for k, v in doc.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
 
 
-def render_lock(registry: SkillRegistry) -> str:
+def render_lock(registry: SkillRegistry, source: Source = "extra") -> str:
     doc = {
-        s.id: {"version": s.version, "sha256": s.digest}
-        for s in registry.catalogue()
-        if s.source == "builtin"
+        s.id: {"version": s.version, "sha256": s.digest} for s in registry.catalogue() if s.source == source
     }
     return json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
@@ -507,11 +506,14 @@ def _semver(v: str) -> tuple[int, ...]:
     return tuple(int(p) for p in v.split("."))
 
 
-def check_lock(registry: SkillRegistry, locked: dict[str, dict[str, str]]) -> list[LintIssue]:
-    """A built-in skill whose content changed must have a higher version, and the lock must say so."""
+def check_lock(
+    registry: SkillRegistry, locked: dict[str, dict[str, str]], source: Source = "extra"
+) -> list[LintIssue]:
+    """A skill from `source` whose content changed must have a higher version, and that directory's
+    lock must say so."""
     out: list[LintIssue] = []
-    builtin = {s.id: s for s in registry.catalogue() if s.source == "builtin"}
-    for skill_id, skill in builtin.items():
+    pinned = {s.id: s for s in registry.catalogue() if s.source == source}
+    for skill_id, skill in pinned.items():
         entry = locked.get(skill_id)
         if entry is None:
             out.append(
@@ -530,7 +532,7 @@ def check_lock(registry: SkillRegistry, locked: dict[str, dict[str, str]]) -> li
                     f"bumped to {skill.version}; run `heimdall geoint skills lint --update-lock`",
                 )
             )
-    for skill_id in sorted(set(locked) - set(builtin)):
+    for skill_id in sorted(set(locked) - set(pinned)):
         out.append(LintIssue(skill_id, "in skills.lock.json but not loaded; update the lock", "warning"))
     return out
 
@@ -541,14 +543,14 @@ _cached: SkillRegistry | None = None
 
 
 def get_registry() -> SkillRegistry:
-    """Built-ins plus `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, loaded once per process. Problems are logged;
-    the lock isn't checked here (that is the lint's and CI's job)."""
+    """The skill pack at `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR` (plus any bundled skills), loaded once per
+    process. Problems are logged; the lock isn't checked here (that is the lint's and CI's job)."""
     global _cached
     if _cached is None:
         from heimdall.core.config import get_settings
         from heimdall.core.logging import get_logger
 
-        registry = load(extra=get_settings().geoint.extra_skills_dir, lock=None)
+        registry = load(extra=get_settings().geoint.extra_skills_dir, locks=False)
         log = get_logger(component="geoint.skills")
         for issue in registry.issues:
             (log.warning if issue.level == "error" else log.info)(

@@ -225,7 +225,7 @@ def test_broken_and_duplicate_skills_are_skipped(tmp_path: Path) -> None:
     make_skill(extra, "operator-skill")
     (extra / ".hidden").mkdir()
     (extra / "__pycache__").mkdir()
-    loaded = registry.load(builtin, extra, lock=None)
+    loaded = registry.load(builtin, extra, locks=False)
     assert sorted(loaded.skills) == ["operator-skill", "test-posts"]
     assert loaded.get("test-posts").source == "builtin" and loaded.get("test-posts").version == "1.0.0"
     assert loaded.get("operator-skill").source == "extra"
@@ -236,7 +236,7 @@ def test_broken_and_duplicate_skills_are_skipped(tmp_path: Path) -> None:
 
 def test_missing_extra_dir_is_empty(tmp_path: Path) -> None:
     make_skill(tmp_path / "builtin")
-    loaded = registry.load(tmp_path / "builtin", tmp_path / "nope", lock=None)
+    loaded = registry.load(tmp_path / "builtin", tmp_path / "nope", locks=False)
     assert list(loaded.skills) == ["test-posts"]
 
 
@@ -250,7 +250,6 @@ def test_get_registry_uses_the_extra_dir_setting(tmp_path: Path, monkeypatch: py
     try:
         loaded = registry.get_registry()
         assert loaded.get("operator-skill").source == "extra"
-        assert "geo-workflow" in loaded.skills
         assert registry.get_registry() is loaded
     finally:
         get_settings.cache_clear()
@@ -261,35 +260,44 @@ def test_get_registry_uses_the_extra_dir_setting(tmp_path: Path, monkeypatch: py
 
 
 def test_the_lock_requires_a_version_bump(tmp_path: Path) -> None:
-    root = tmp_path / "skills"
-    d = make_skill(root)
-    lock = tmp_path / "skills.lock.json"
-    lock.write_text(registry.render_lock(registry.load(root, lock=None)), encoding="utf-8")
-    assert registry.load(root, lock=lock).issues == []
+    pack = tmp_path / "pack"
+    d = make_skill(pack)
+    lock = pack / registry.LOCK_NAME
+    unlocked = registry.load(tmp_path / "none", pack, locks=False)
+    lock.write_text(registry.render_lock(unlocked), encoding="utf-8")
+    assert registry.load(tmp_path / "none", pack).issues == []
 
     body = d / "SKILL.md"
     body.write_text(body.read_text() + "\nMore advice.\n", encoding="utf-8")
-    assert [i.message for i in registry.load(root, lock=lock).issues] == [
+    assert [i.message for i in registry.load(tmp_path / "none", pack).issues] == [
         "changed without a version bump (still 1.0.0)"
     ]
 
     toml = d / "skill.toml"
     toml.write_text(toml.read_text().replace('"1.0.0"', '"1.1.0"'), encoding="utf-8")
     assert (
-        "run `heimdall geoint skills lint --update-lock`" in registry.load(root, lock=lock).issues[0].message
+        "run `heimdall geoint skills lint --update-lock`"
+        in registry.load(tmp_path / "none", pack).issues[0].message
     )
 
     toml.write_text(toml.read_text().replace('"1.1.0"', '"0.9.0"'), encoding="utf-8")
-    assert "version went down" in registry.load(root, lock=lock).issues[0].message
+    assert "version went down" in registry.load(tmp_path / "none", pack).issues[0].message
 
 
-def test_the_lock_lists_every_builtin(tmp_path: Path) -> None:
-    root = tmp_path / "skills"
-    make_skill(root)
-    lock = tmp_path / "skills.lock.json"
-    lock.write_text(json.dumps({"gone-skill": {"version": "1.0.0", "sha256": "0" * 64}}), encoding="utf-8")
-    issues = registry.load(root, lock=lock).issues
-    assert [(i.skill, i.level) for i in issues] == [("test-posts", "error"), ("gone-skill", "warning")]
+def test_each_directory_has_its_own_lock(tmp_path: Path) -> None:
+    builtin, pack = tmp_path / "builtin", tmp_path / "pack"
+    make_skill(builtin, "bundled-one")
+    make_skill(pack)
+    (pack / registry.LOCK_NAME).write_text(
+        json.dumps({"gone-skill": {"version": "1.0.0", "sha256": "0" * 64}}), encoding="utf-8"
+    )
+    issues = registry.load(builtin, pack).issues
+    assert [(i.skill, i.level) for i in issues] == [
+        ("bundled-one", "error"),  # no lock next to the bundled skills
+        ("test-posts", "error"),
+        ("gone-skill", "warning"),
+    ]
+    assert registry.load(tmp_path / "none", tmp_path / "also-none").issues == []
 
 
 # ---------- triage selection and progressive loading ----------
@@ -303,7 +311,7 @@ def reg(tmp_path: Path) -> registry.SkillRegistry:
     make_skill(tmp_path, "nature-only", scene_tags=("nature",))
     make_skill(tmp_path, "japan-only", scene_tags=("road",), regions=("JP",))
     make_skill(tmp_path, "streetview-cams", scene_tags=("any", "streetview_meta"))
-    return registry.load(tmp_path, lock=None)
+    return registry.load(tmp_path, locks=False)
 
 
 def picked(selection: list[registry.Selected]) -> dict[str, tuple[str, bool]]:
@@ -359,14 +367,6 @@ def test_resolve_a_clue_ref(reg: registry.SkillRegistry) -> None:
         reg.resolve("road-only@0.9.0")
 
 
-def test_builtin_triage_offers_the_workflow_first_look() -> None:
-    loaded = registry.load(lock=None)
-    chosen = picked(loaded.select(["interior"]))
-    assert {"geo-workflow", "provenance-metadata", "script-language"} <= chosen.keys()
-    assert "driving-side-road-markings" not in chosen
-    assert chosen["camera-capture-artifacts"] == ("always", True)
-
-
 # ---------- CLI ----------
 
 
@@ -383,13 +383,33 @@ def test_cli_lint(tmp_path: Path) -> None:
     assert "ERROR broken-one: unknown tool 'geo_googlemaps'" in bad.output
 
 
-def test_cli_show(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli_update_lock(tmp_path: Path) -> None:
     from heimdall.cli import app
 
+    make_skill(tmp_path)
+    unlocked = CliRunner().invoke(app, ["geoint", "skills", "lint", "--extra", str(tmp_path)])
+    assert unlocked.exit_code == 1 and "not in skills.lock.json" in unlocked.output
+    locked = CliRunner().invoke(app, ["geoint", "skills", "lint", "--extra", str(tmp_path), "--update-lock"])
+    assert locked.exit_code == 0, locked.output
+    assert json.loads((tmp_path / registry.LOCK_NAME).read_text())["test-posts"]["version"] == "1.0.0"
+    clean = CliRunner().invoke(app, ["geoint", "skills", "lint", "--extra", str(tmp_path)])
+    assert clean.exit_code == 0 and "1 skills loaded, 0 errors" in clean.output
+
+
+def test_cli_show(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from heimdall.cli import app
+    from heimdall.core.config import get_settings
+
+    make_skill(tmp_path, "road-only")
+    monkeypatch.setenv("HEIMDALL_GEOINT__EXTRA_SKILLS_DIR", str(tmp_path))
+    get_settings.cache_clear()
     registry.reset_registry()
-    shown = CliRunner().invoke(app, ["geoint", "skills", "show", "road-signs"])
-    assert shown.exit_code == 0, shown.output
-    assert "## Skill road-signs@" in shown.output
-    missing = CliRunner().invoke(app, ["geoint", "skills", "show", "nope"])
-    assert missing.exit_code != 0
-    registry.reset_registry()
+    try:
+        shown = CliRunner().invoke(app, ["geoint", "skills", "show", "road-only"])
+        assert shown.exit_code == 0, shown.output
+        assert "## Skill road-only@" in shown.output
+        missing = CliRunner().invoke(app, ["geoint", "skills", "show", "nope"])
+        assert missing.exit_code != 0
+    finally:
+        get_settings.cache_clear()
+        registry.reset_registry()
