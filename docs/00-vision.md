@@ -2,7 +2,7 @@
 
 ## What Heimdall is
 
-Heimdall is a **private, self-hosted OSINT (open-source intelligence) platform** for one operator. It brings together tools that are normally spread across dozens of browser tabs, scripts and SaaS products: media verification, threat intelligence, people and entity investigations, and geospatial monitoring. It adds what those tools lack on their own:
+Heimdall is a **self-hosted OSINT (open-source intelligence) platform** for one operator. The source is public (PolyForm Noncommercial, [ADR-0031](adr/0031-polyform-noncommercial-license.md)); every deployment is private to the one operator who runs it. It brings together tools that are normally spread across dozens of browser tabs, scripts and SaaS products: media verification, threat intelligence, people and entity investigations, and geospatial monitoring. It adds what those tools lack on their own:
 
 1. **Fusion.** Each tool queries *several* sources and merges the results into one ranked, de-duplicated answer. The multi-engine reverse video search is the model for this: frames go to Google Lens, Yandex, Bing, TinEye and others, and come back as one merged result set.
 2. **One graph.** Every tool writes its findings as entities (people, accounts, domains, images, vessels, …) into a shared, case-scoped entity graph, so a lead found by one tool can be followed up with any other.
@@ -14,7 +14,7 @@ Heimdall is a **private, self-hosted OSINT (open-source intelligence) platform**
 - **Primary:** the owner, a single analyst operating the platform privately.
 - **Builders:** the owner plus AI coding agents. The docs in `docs/` are their shared ground truth.
 
-There is no multi-tenant or public use. Designing for a single operator is a deliberate simplification. See [NFR requirements](01-requirements.md#nfr--non-functional).
+There is no multi-tenant use and no shared or public instance; the public repository is source, not a service. Designing for a single operator is a deliberate simplification. See [NFR requirements](01-requirements.md#nfr--non-functional).
 
 ## Goals
 

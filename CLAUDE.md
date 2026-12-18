@@ -1,9 +1,9 @@
 # Heimdall — agent instructions
 
-Heimdall is a private, self-hosted OSINT platform for one operator, built by the owner plus AI coding agents. **`docs/` is the source of truth.** Start with `docs/README.md`.
+Heimdall is a self-hosted OSINT platform for one operator, built by the owner plus AI coding agents. The repository is public; each deployment is private to its one operator. **`docs/` is the source of truth.** Start with `docs/README.md`.
 
 ## Before you start a task
-1. Find the work package in `docs/09-roadmap.md` (lowest unblocked WP first) and its requirement IDs in `docs/01-requirements.md`.
+1. Find the work package in `docs/09-roadmap.md` (next unblocked card in the start order: MG, then waves W1–W3) and its requirement IDs in `docs/01-requirements.md`.
 2. Read the docs that the task touches. The reading guide is in `docs/README.md`. Adapter work: `docs/04-adapter-spec.md` + `docs/11-data-sources.md`. Anything storing data: `docs/03-data-model.md` + `docs/05-evidence-spec.md`. Network, profiles or secrets: `docs/06-security-opsec.md`. Frontend: `docs/12-ui-design.md` + ADR-0011 (shadcn/ui, theme tokens).
 3. Check `docs/adr/` before deviating from an existing pattern.
 
@@ -15,7 +15,9 @@ Heimdall is a private, self-hosted OSINT platform for one operator, built by the
 - Respect each source's rate limit from `docs/11-data-sources.md`. Fail closed if the egress route is down.
 - No secrets in code, logs, fixtures, or LLM prompts.
 - No network access in CI tests. Tests that hit real sources are marked `@pytest.mark.live`.
-- Leave legal/ToS/compliance analysis out of docs and code comments (owner decision; the platform is private).
+- Leave legal/ToS/compliance analysis out of docs and code comments (owner decision; each deployment is private to one operator).
+- No geolocation skill text, study text or eval photo in this public repo, a PR body or a fixture. They live in the operator's private skills repository (ADR-0029, ADR-0032).
+- Use the migration and ADR numbers reserved for your WP in `docs/09-roadmap.md`.
 
 ## Definition of done
 - Tests per `docs/08-test-plan.md` exist and pass (`uv run pytest`, `npm test`), and lint and types are clean.
