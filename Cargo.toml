@@ -151,6 +151,9 @@ sha2 = "0.11.3"
 # HMAC-SHA1): the contract harness signs in with one, and auth checks them.
 sha1 = "0.11.0"
 hmac = "0.13.0"
+# Argon2id password hashes as libargon2 (argon2-cffi) writes them (heimdall-auth). The PHC string is
+# read and written by the crate itself, as libargon2 does, so the password-hash layer is left out.
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc"] }
 # Only for the ETag Starlette's FileResponse writes (heimdall-evidence); never for integrity.
 md-5 = "0.11.0"
 rand = "0.10.5"
@@ -160,9 +163,6 @@ zeroize = "1.9"
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env"] }
-
-# LLM. Pre-1.0: pinned exactly; a bump is its own change and reruns the AI eval.
-anthropic = "=0.2.0"
 
 # Tests
 tempfile = "3.27"
@@ -189,6 +189,14 @@ disallowed_types = "deny"
 
 [profile.dev]
 debug = "line-tables-only"
+
+# Argon2 at 64 MiB and three passes takes seconds without optimisation; tests hash with the real
+# parameters (heimdall-auth).
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

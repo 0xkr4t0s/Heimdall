@@ -22,6 +22,13 @@ on:
       - "crates/heimdall-cases/tests/fixtures/**"
       - "scripts/rust_parity/adapters_fixtures.py"
       - "crates/heimdall-adapters/tests/fixtures/**"
+      # And the Rust auth crate's (card R11).
+      - "scripts/rust_parity/auth_fixtures.py"
+      - "crates/heimdall-auth/src/pydigit.rs"
+      - "crates/heimdall-auth/tests/fixtures/**"
+      # The Rust AI layer's parity fixtures are written by the Python AI code (card R10).
+      - "scripts/rust_parity/ai_fixtures.py"
+      - "crates/heimdall-ai/tests/fixtures/**"
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
@@ -96,10 +103,17 @@ jobs:
         run: uv run python ../scripts/rust_parity/adapters_fixtures.py --check
       - name: Rust graph fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/graph_fixtures.py --check
+      - name: Rust fusion fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/fusion_fixtures.py --check
       # The same for the Rust cases crate: its route scenario runs the Python routes twice, each in
       # a scratch database.
       - name: Rust cases fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/cases_fixtures.py --check
+      # And the Rust auth crate (Argon2 hashes, TOTP codes, cookies, login body errors).
+      - name: Rust auth fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/auth_fixtures.py --check
+      - name: Rust AI fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_fixtures.py --check
       - name: Rust demo_echo fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
