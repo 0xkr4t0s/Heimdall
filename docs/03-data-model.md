@@ -178,7 +178,7 @@ step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'to
 - `geom` is PostGIS (WGS 84), exchanged as GeoJSON (`Point`, `Polygon`, `MultiPolygon`) through `ST_GeomFromGeoJSON`/`ST_AsGeoJSON`; there is no GIS library in Python. `confidence` is the proposer's own; `score`, `rank` and `score_parts` are the solver's (MG.6). `entity_id` is the `HdGeolocation` once confirmed.
 - `step.seq` counts from 1 per investigation, gapless (writers lock the investigation row). Operator steps carry `{"action": "open" | "update" | "feedback" | "clue.add" | "clue.accept" | "clue.reject" | "candidate.add" | "candidate.confirm" | "candidate.reject", ...}`; adapter runs write the other kinds.
 - Operator clues are `accepted` as they are added; AI clues and candidates are `proposed` and carry `ai_meta`. A `closed` investigation refuses every write until reopened; a `confirmed` one refuses the agent's writes.
-- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the verification bundle (13 §7), or the subject itself until MG.8 builds bundles.
+- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the verification bundle (13 §7), or the subject itself until MG.8b builds bundles.
 
 ### `monitors`
 ```
