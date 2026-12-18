@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.statement SET ai_status = $2 WHERE id = ANY($1::bigint[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f36c68f79a4b3938963c11f438388bb8533b34590d980d0fd087ff65fe842fe"
+}

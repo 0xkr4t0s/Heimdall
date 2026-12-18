@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE down(id) AS (\n               SELECT CAST($1 AS varchar)\n             UNION\n               SELECT e.id FROM graph.entity e JOIN down ON e.merged_into = down.id\n           )\n           SELECT id AS \"id!\" FROM down",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2855311c27d437c9ca9fbdbd461a36e7d7b0a5afbfd254b23283ae3ea143b192"
+}

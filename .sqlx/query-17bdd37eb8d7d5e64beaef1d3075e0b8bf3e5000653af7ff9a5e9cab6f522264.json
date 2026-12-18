@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE up(start, id, merged_into) AS (\n               SELECT e.id, e.id, e.merged_into FROM graph.entity e WHERE e.id = ANY($1::varchar[])\n             UNION ALL\n               SELECT up.start, e.id, e.merged_into FROM up JOIN graph.entity e ON e.id = up.merged_into\n           )\n           SELECT start AS \"start!\", id AS \"id!\" FROM up WHERE merged_into IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "start!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "17bdd37eb8d7d5e64beaef1d3075e0b8bf3e5000653af7ff9a5e9cab6f522264"
+}

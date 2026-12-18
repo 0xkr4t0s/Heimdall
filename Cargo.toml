@@ -94,6 +94,10 @@ url = "2.5.9"
 regex = "1.13"
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
 ulid = { version = "3.0", features = ["serde"] }
+# pydantic's own date and time parser: query parameters such as `since` read exactly as FastAPI reads them (heimdall-graph).
+speedate = "0.17.0"
+# Its error messages (`EnumMessage::get_documentation`), which pydantic puts in its own.
+strum = "0.27"
 
 # Images: decode, re-encode, orientation (heimdall-imaging). Only the formats Pillow also reads.
 image = { version = "0.25.10", default-features = false, features = [
