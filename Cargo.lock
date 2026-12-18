@@ -1181,6 +1181,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapters"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
+ "serde_json",
+]
+
+[[package]]
 name = "heimdall-contract"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,168 @@
+//! The adapter catalogue (card R27, docs/02 §5.1): the one list of compiled-in adapters.
+//!
+//! Port of `Registry.discover()` (`backend/heimdall/adapters/registry.py`), which imported every
+//! sub-package of `heimdall.adapters` that exported `ADAPTER`. Rust has no import-time discovery, so
+//! the list is written out here, and this is the only crate that depends on adapter crates. The
+//! worker, the API and the eval take their adapters from it; `heimdall-jobs` and `heimdall-agent`
+//! are handed the [`Registry`] as a value.
+//!
+//! # Adding an adapter (the adapter card's one wiring line)
+//!
+//! An adapter crate `adapters/heimdall-adapter-<area>-<source>/` exports `pub fn adapter()`, which
+//! returns its type implementing [`Adapter`]. Its card adds two things here and nothing else:
+//!
+//! 1. the dependency in `Cargo.toml`: `heimdall-adapter-demo-echo.workspace = true` (and the path
+//!    entry in the root `Cargo.toml`, `heimdall-adapter-demo-echo = { path = "adapters/…" }`);
+//! 2. one line in [`catalogue!`] below: `demo_echo => heimdall_adapter_demo_echo,`.
+//!
+//! The name on the left is the adapter's name (`adapter.toml` `name`); the crate is then reachable as
+//! `heimdall_adapters::demo_echo`, and the tests check that the two agree and that the adapter is one
+//! the Python reference has. Lines are kept in name order; two cards that add lines at once keep both.
+
+use std::sync::Arc;
+
+pub use heimdall_adapter_sdk::registry::DuplicateAdapter;
+use heimdall_adapter_sdk::{Adapter, DynAdapter, Registry};
+
+/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list.
+macro_rules! catalogue {
+    ($($name:ident => $krate:ident),* $(,)?) => {
+        $(
+            #[doc = concat!("The `", stringify!($name), "` adapter crate.")]
+            pub use $krate as $name;
+        )*
+
+        /// The names of the compiled-in adapters, in catalogue order.
+        pub const ADAPTER_NAMES: &[&str] = &[$(stringify!($name)),*];
+
+        /// Every compiled-in adapter, in catalogue order: what `Registry.discover()` found.
+        pub fn adapters() -> Vec<Arc<dyn DynAdapter>> {
+            vec![$(erase($name::adapter())),*]
+        }
+    };
+}
+
+catalogue! {
+    // One line per adapter card, in name order: `demo_echo => heimdall_adapter_demo_echo,`
+}
+
+/// An adapter as the registry, API and runner hold it.
+pub fn erase<A: Adapter>(adapter: A) -> Arc<dyn DynAdapter> {
+    Arc::new(adapter)
+}
+
+/// `Registry.discover(environ)`: the registry over every compiled-in adapter, with each adapter's
+/// config read from `environ` (name–value pairs, as `std::env::vars()` gives them). Two adapters with
+/// one name are refused, as in Python; the catalogue's tests make sure that can't reach `main`.
+pub fn registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapter> {
+    Registry::new(adapters(), environ)
+}
+
+/// `Registry.discover()`: the registry over this process's environment.
+pub fn registry_from_env() -> Result<Registry, DuplicateAdapter> {
+    Registry::from_env(adapters())
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn core012_the_catalogue_builds_a_registry_without_duplicates() {
+        let registry = registry(&[]).unwrap();
+        assert_eq!(registry.len(), ADAPTER_NAMES.len());
+        assert_eq!(adapters().len(), ADAPTER_NAMES.len());
+        assert!(registry_from_env().is_ok());
+    }
+
+    #[test]
+    fn core012_each_adapter_is_re_exported_under_its_own_name() {
+        let names: Vec<String> = adapters().iter().map(|a| a.meta().name.clone()).collect();
+        assert_eq!(names, ADAPTER_NAMES);
+        let mut sorted = names.clone();
+        sorted.sort();
+        assert_eq!(names, sorted, "catalogue lines are kept in name order");
+    }
+
+    /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.
+    mod with_two_adapters {
+        use std::sync::{Arc, LazyLock};
+
+        use async_trait::async_trait;
+        use heimdall_adapter_sdk::case_kit::CaseInput;
+        use heimdall_adapter_sdk::{
+            Adapter, AdapterError, AdapterMeta, DynAdapter, Registry, RunContext, RunSummary,
+        };
+
+        use super::super::{DuplicateAdapter, erase};
+
+        fn meta(name: &str) -> AdapterMeta {
+            AdapterMeta::from_toml(&format!(
+                "name = \"{name}\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"{name}\"\n\
+                 source_key = \"demo\"\n[config]\nprefix = \"echo\"\napi_key = \"default\"\n"
+            ))
+            .unwrap()
+        }
+
+        pub struct Stand(&'static LazyLock<AdapterMeta>);
+
+        #[async_trait]
+        impl Adapter for Stand {
+            type Input = CaseInput;
+
+            fn meta(&self) -> &AdapterMeta {
+                self.0
+            }
+
+            async fn run(
+                &self,
+                _ctx: &dyn RunContext,
+                _input: CaseInput,
+            ) -> Result<RunSummary, AdapterError> {
+                Ok(RunSummary::default())
+            }
+        }
+
+        static ALPHA: LazyLock<AdapterMeta> = LazyLock::new(|| meta("demo_alpha"));
+        static BETA: LazyLock<AdapterMeta> = LazyLock::new(|| meta("demo_beta"));
+
+        pub mod heimdall_adapter_demo_alpha {
+            pub fn adapter() -> super::Stand {
+                super::Stand(&super::ALPHA)
+            }
+        }
+
+        pub mod heimdall_adapter_demo_beta {
+            pub fn adapter() -> super::Stand {
+                super::Stand(&super::BETA)
+            }
+        }
+
+        catalogue! {
+            demo_alpha => heimdall_adapter_demo_alpha,
+            demo_beta => heimdall_adapter_demo_beta,
+        }
+
+        #[test]
+        fn core012_the_list_names_reexports_and_registers_each_adapter() {
+            assert_eq!(ADAPTER_NAMES, ["demo_alpha", "demo_beta"]);
+            assert_eq!(Adapter::meta(&demo_beta::adapter()).name, "demo_beta");
+            let environ = [("HEIMDALL_ADAPTER__DEMO_BETA__PREFIX".to_owned(), "beta".to_owned())];
+            let registry = Registry::new(adapters(), &environ).unwrap();
+            let names: Vec<&str> = registry.iter().map(|r| r.name()).collect();
+            assert_eq!(names, ["demo_alpha", "demo_beta"]);
+            assert_eq!(registry.get("demo_alpha").unwrap().config["prefix"], "echo");
+            assert_eq!(registry.get("demo_beta").unwrap().config["prefix"], "beta");
+        }
+
+        #[test]
+        fn core012_two_adapters_with_one_name_are_refused() {
+            let twice: Vec<Arc<dyn DynAdapter>> =
+                vec![erase(demo_alpha::adapter()), erase(demo_alpha::adapter())];
+            let error = Registry::new(twice, &[]).unwrap_err();
+            assert_eq!(error, DuplicateAdapter("demo_alpha".to_owned()));
+            assert_eq!(error.to_string(), "duplicate adapter name demo_alpha");
+        }
+    }
+}

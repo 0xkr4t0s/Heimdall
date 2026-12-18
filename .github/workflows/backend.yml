@@ -84,6 +84,9 @@ jobs:
       # and are checked only on the backend image's 3.12.15; the rest is checked on any.
       - name: Rust evidence fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/evidence_fixtures.py --check
+      # The adapter catalogue's fixtures: what Registry.discover() finds and how it reads config.
+      - name: Rust adapter catalogue fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/adapters_fixtures.py --check
       - name: Rust graph fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/graph_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
