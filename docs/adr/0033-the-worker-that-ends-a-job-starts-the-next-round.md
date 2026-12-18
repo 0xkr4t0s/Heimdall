@@ -1,6 +1,6 @@
 # 0033 — The worker that ends an investigation's job starts the next round
 
-- **Status:** Proposed
+- **Status:** Accepted (merged 2026-12-18)
 - **Date:** 2026-12-18
 - **Related requirements:** GEO-011, GEO-014 (CORE-005, AUD-001)
 
