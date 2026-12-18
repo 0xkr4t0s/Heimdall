@@ -12,14 +12,18 @@ while IFS= read -r -d '' pair; do
   setenv+=("--setenv=$pair")
 done < <(env -0)
 
+# systemd looks the program up on its own PATH, not the caller's, so it gets the full path.
 run() {
+  local program
+  program="$(command -v "$1")" || { echo "offline.sh: $1 not found" >&2; exit 127; }
+  shift
   sudo systemd-run --quiet --wait --pipe --collect \
     --uid="$(id -u)" --gid="$(id -g)" \
     --property=IPAddressDeny=any --property=IPAddressAllow=localhost \
-    --working-directory="$PWD" "${setenv[@]}" -- "$@"
+    --working-directory="$PWD" "${setenv[@]}" -- "$program" "$@"
 }
 
-if run curl --silent --show-error --output /dev/null --max-time 10 https://github.com 2>/dev/null; then
+if run curl --silent --show-error --output /dev/null --max-time 5 https://github.com 2>/dev/null; then
   echo "offline.sh: the network is still reachable, so the tests would not be offline" >&2
   exit 1
 fi
