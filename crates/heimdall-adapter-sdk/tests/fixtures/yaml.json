@@ -1,0 +1,8377 @@
+{
+ "docs": [
+  {
+   "yaml": "k: yes\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": true
+      }
+     ]
+    ]
+   },
+   "fingerprint": "797bd5f2ebf671292d0b7dc90b666ef251323004c0bfa35adc279ddffc1d1a7a"
+  },
+  {
+   "yaml": "k: Yes\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": true
+      }
+     ]
+    ]
+   },
+   "fingerprint": "797bd5f2ebf671292d0b7dc90b666ef251323004c0bfa35adc279ddffc1d1a7a"
+  },
+  {
+   "yaml": "k: YES\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": true
+      }
+     ]
+    ]
+   },
+   "fingerprint": "797bd5f2ebf671292d0b7dc90b666ef251323004c0bfa35adc279ddffc1d1a7a"
+  },
+  {
+   "yaml": "k: yEs\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yEs"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "46b60085edac26db7bb0f5d054b4355dc5f4b32096fc5686792c2b861d4d79a9"
+  },
+  {
+   "yaml": "k: no\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": false
+      }
+     ]
+    ]
+   },
+   "fingerprint": "22825daf0ffc5c016a8a0c6e216a51646eddbf3abd6a4901a0a78eee68967fd2"
+  },
+  {
+   "yaml": "k: on\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": true
+      }
+     ]
+    ]
+   },
+   "fingerprint": "797bd5f2ebf671292d0b7dc90b666ef251323004c0bfa35adc279ddffc1d1a7a"
+  },
+  {
+   "yaml": "k: Off\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": false
+      }
+     ]
+    ]
+   },
+   "fingerprint": "22825daf0ffc5c016a8a0c6e216a51646eddbf3abd6a4901a0a78eee68967fd2"
+  },
+  {
+   "yaml": "k: true\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": true
+      }
+     ]
+    ]
+   },
+   "fingerprint": "797bd5f2ebf671292d0b7dc90b666ef251323004c0bfa35adc279ddffc1d1a7a"
+  },
+  {
+   "yaml": "k: FALSE\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "bool",
+       "v": false
+      }
+     ]
+    ]
+   },
+   "fingerprint": "22825daf0ffc5c016a8a0c6e216a51646eddbf3abd6a4901a0a78eee68967fd2"
+  },
+  {
+   "yaml": "k: y\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "y"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "99994e53fafbf3a9e83c1601f909713bad41840ce19abd27f0d95cee17c5c295"
+  },
+  {
+   "yaml": "k: n\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "032436b532988e260678304c1d6dc72b0a990850b118c598edc978e941ce5779"
+  },
+  {
+   "yaml": "k: ~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "none"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fdeb124d28ab57e9549957df5ddb61f0ffcc214fa9dea69b0d0b4fa06f9443b2"
+  },
+  {
+   "yaml": "k: null\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "none"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fdeb124d28ab57e9549957df5ddb61f0ffcc214fa9dea69b0d0b4fa06f9443b2"
+  },
+  {
+   "yaml": "k: Null\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "none"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fdeb124d28ab57e9549957df5ddb61f0ffcc214fa9dea69b0d0b4fa06f9443b2"
+  },
+  {
+   "yaml": "k: nULL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nULL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0f60e96056c329b67de47485daeeef052b3bacf091b496938256635d2e36742e"
+  },
+  {
+   "yaml": "k: \n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "none"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fdeb124d28ab57e9549957df5ddb61f0ffcc214fa9dea69b0d0b4fa06f9443b2"
+  },
+  {
+   "yaml": "k: 0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5b02a691c266569cc9d2717c017869b69e83534a28d7aed8a2555d0adbd5052c"
+  },
+  {
+   "yaml": "k: 00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5b02a691c266569cc9d2717c017869b69e83534a28d7aed8a2555d0adbd5052c"
+  },
+  {
+   "yaml": "k: 017\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "15"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a2b710ffcc728cf4a3050b83e7a29ac3bad9e5efcca843f3c809c66f35326250"
+  },
+  {
+   "yaml": "k: 018\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "018"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "806fb908005e36397dee6a3ded72e08928b91dd63052901ce849128d16effcd0"
+  },
+  {
+   "yaml": "k: 0b101\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7b88004a9ffe7eb784e63f55c9db0db866dd06fe5417df9e86a2e4fa64befd63"
+  },
+  {
+   "yaml": "k: 0b2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0b2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "25c55e722f9e48b910c74b6e7b3b5d23dbf07b6e77c43c0162c10d6185cdf017"
+  },
+  {
+   "yaml": "k: 0x1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "31"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "879366741240b4093a6340bc84a8419e0ed3af05628d4a411b5ac2065b305d19"
+  },
+  {
+   "yaml": "k: 0X1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0X1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "dcb4d0d81ac848e590ecbf053b1ca05ea67d12b229e02cad83290aabf13eb2d5"
+  },
+  {
+   "yaml": "k: 0o7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0o7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "343b0595bf10a36992350d8277d0235ec084a209c87062fa443df4ec02389eb6"
+  },
+  {
+   "yaml": "k: -0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5b02a691c266569cc9d2717c017869b69e83534a28d7aed8a2555d0adbd5052c"
+  },
+  {
+   "yaml": "k: +12\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "12"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "15c7932c2fbb6e752e18d3168f8c96a881820956761a34e25a33a34504a04949"
+  },
+  {
+   "yaml": "k: 1_000\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1000"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b7d999a6a6316a8479b21f8f1f401cd946ed5035146ffa68d59ea0fcf3c662cd"
+  },
+  {
+   "yaml": "k: _1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "00b8b82475be47eb94206a1233b7a8926fcf0fcc273c4aa019a739f20c3e90da"
+  },
+  {
+   "yaml": "k: 1__2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "12"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "15c7932c2fbb6e752e18d3168f8c96a881820956761a34e25a33a34504a04949"
+  },
+  {
+   "yaml": "k: 190:20:30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "685230"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "386499db5d2aeea3122d651b91cd38489bbd850c2e32b7ee213bd307607356d3"
+  },
+  {
+   "yaml": "k: 1:60\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1:60"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c1bd6fcdc845447d0f88aebf34deb629067b56dc0058182f4f42f3fa02ca2a1a"
+  },
+  {
+   "yaml": "k: -1:30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "-90"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4fd0c121f9dbe1578f13795b9d9772deeb74fefa4a12ae89c5e6af41bdeeeb2c"
+  },
+  {
+   "yaml": "k: 1.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "1.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "2c4f71085e89fbf4a4fa8aabdf51765d8f1b84df148102ea21d885b1057718e7"
+  },
+  {
+   "yaml": "k: 1.\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "1.0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6367200e83fc618f8152b31d2b70c88445d4051242e163b0a12ed3e9725bb4d6"
+  },
+  {
+   "yaml": "k: .5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "0.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "717644705265fb1ee276834569ff24d43b1fa1794775e3696de74a80878908eb"
+  },
+  {
+   "yaml": "k: -.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "-.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "819a05ce671656a3276d7f598dda985aec21ebe3875c229c52b02a0a4f43dbb0"
+  },
+  {
+   "yaml": "k: 1e5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1e5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7538fd12b0d60ea4b23d8c78f4c0fe03ddf39936babd8286c620e3f5d0c3d0e6"
+  },
+  {
+   "yaml": "k: 1.0e+5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "100000.0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d820681b6567307af17bfa53f4514cc11cae0491bad3a6ccb93f4701043a0c5c"
+  },
+  {
+   "yaml": "k: 1.e-3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "0.001"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ce049b3869c2c428c380cfa5417fa90528b0767d477816201d1f4b7222050dd6"
+  },
+  {
+   "yaml": "k: 1.5E5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.5E5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "090455fc8db653e41a735259024bc261f648df04cb546d33cea75c3c79c5d953"
+  },
+  {
+   "yaml": "k: 1_0.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "10.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fd77d0b3f0c9f3d847ed021500ca26f59dcf841cf88d3883da70857c4f1406a4"
+  },
+  {
+   "yaml": "k: .inf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "inf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "91a6b808c9840051c03229988ede0b2d64658ad40af315a4cdc6b2f61e7e9ab4"
+  },
+  {
+   "yaml": "k: -.Inf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "-inf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6958652cd37115deb218a90a432b43b75ecf9ff962c9ce7249740c9ca123b003"
+  },
+  {
+   "yaml": "k: .NaN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "nan"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c5544e735474e40ef898c477ffacd28385ddcb9bd93fb92cc4e85ca8e3dccdfa"
+  },
+  {
+   "yaml": "k: .nan\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "nan"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c5544e735474e40ef898c477ffacd28385ddcb9bd93fb92cc4e85ca8e3dccdfa"
+  },
+  {
+   "yaml": "k: +.inf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "inf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "91a6b808c9840051c03229988ede0b2d64658ad40af315a4cdc6b2f61e7e9ab4"
+  },
+  {
+   "yaml": "k: .INF\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "inf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "91a6b808c9840051c03229988ede0b2d64658ad40af315a4cdc6b2f61e7e9ab4"
+  },
+  {
+   "yaml": "k: 1:30.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "90.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1fd67b2215aea6e6a230f02e14f247a9d5c1eef02c37bea3496511edfad404b2"
+  },
+  {
+   "yaml": "k: 2026-10-04\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "date",
+       "v": "2026-10-04"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "43718a4d7a28c3d1fc6340317d3407058dc417e88466dca4b770cf66e6e1f1b5"
+  },
+  {
+   "yaml": "k: 2026-02-30\n",
+   "ok": false
+  },
+  {
+   "yaml": "k: 2026-1-4 1:02:03\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2026-01-04 01:02:03"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "84ac49ffc6a88483d38b5693be0b5e3bd4c9d0cb810a4c545f28e608daad638a"
+  },
+  {
+   "yaml": "k: 2001-12-14t21:59:43.10-05:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2001-12-14 21:59:43.100000-05:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "adae584800c37e1c8e6c5712a8adc8ce1b0b1db5700113e58c49f926cafdfc5c"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:43.123456789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2001-12-14 21:59:43.123456+00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8dba4196a501ca3d0982196dbc69819088823351a4d6be9e947b06dcc381e30d"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:43 +5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2001-12-14 21:59:43+05:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ff491c56a142dc6fedb9a5a44a9e11cfbb7304f86f1f4b355319617f9b19b4ca"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:43 -00:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2001-12-14 21:59:43+00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f36374b09023e5ef228387b212869a289c245a8f68af6a48e90a2a4c6b672d68"
+  },
+  {
+   "yaml": "k: 0000-01-01\n",
+   "ok": false
+  },
+  {
+   "yaml": "k: 2026-10-04x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a23e70c7f14611d9dd8c2ee7c783f823e3574955015e87a35bf0da42f9a4009a"
+  },
+  {
+   "yaml": "k: 12:30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "750"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "974d5772451f33a485b37401539a4b729a79c7fa9eddc01f9251800525d09477"
+  },
+  {
+   "yaml": "k: 123456789012345678901234567890\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "123456789012345678901234567890"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "46d1fd7f75582cbe3dec5cdad4095e651ac31daa72174d9ce4ce291c56da17f2"
+  },
+  {
+   "yaml": "k: 0xffffffffffffffffffffffffffffff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1329227995784915872903807060280344575"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1bead267612f6212bedacbcd17c66b075416f83ca2daaea2b1b9845cbf00ff5e"
+  },
+  {
+   "yaml": "k: =\n",
+   "ok": false
+  },
+  {
+   "yaml": "k: <<\n",
+   "ok": false
+  },
+  {
+   "yaml": "k: abc\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "abc"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0da050fff03b7e23555da0a47960591844eb2ee1a0425ed251f78447228f6f5f"
+  },
+  {
+   "yaml": "k: 1 2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1 2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "862190c277c7cf6c2de29ef37c518e7fa7babb917de0a3a8d6ceb58bceaa4341"
+  },
+  {
+   "yaml": "k: 2001-1eT14 21:59:43.123456789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-1eT14 21:59:43.123456789 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "244d4b648433c8f9d929f993a84df3f72fcb6e7a621fa1e21fc1b081ab79c8e8"
+  },
+  {
+   "yaml": "k: 000-061-01\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "000-061-01"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "427ceb05ac61581a7f0de52dfcbe7b38f036ba563ba31d06f17d5ad302f99c92"
+  },
+  {
+   "yaml": "k: e\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "e"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "53eb5850a833cc964285a79aebb57556d400dfb1fbea615413814c144de1a656"
+  },
+  {
+   "yaml": "k: 2002+6-1-4 102:03\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2002+6-1-4 102:03"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c16178f999473fa4bc7bd6d882d8992285e5780dc52840c42dbc42e0003c2a6d"
+  },
+  {
+   "yaml": "k: ye9\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "ye9"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "805509b18ee97f539a6af9f24e4ef1aee793a20d1c0b9dd92deb147c8c661975"
+  },
+  {
+   "yaml": "k: 6xe\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "6xe"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bd6ec6a99b2eed8bad3f96924b4bdd3085b5e19ce335845678d9f0d12039d956"
+  },
+  {
+   "yaml": "k: 1_0000\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "10000"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6be08a2628e9ca2eadee22f50a7d121ad5e9d6c90b499c6ef60f53afb0ee79cd"
+  },
+  {
+   "yaml": "k: yn\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yn"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b555277296e67790501d05c1a93062013524619ec494cc25af74dbe3e5efdae2"
+  },
+  {
+   "yaml": "k: ~o6\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "~o6"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c5a4d96c5eda1378377ba124899263541ed01ffb4c096fd112b92568750a5bf1"
+  },
+  {
+   "yaml": "k: 026-F1-04\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "026-F1-04"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "52a85491e5ac09f43285d8333fe964282c89161d38af03990fd3d7a589d8da87"
+  },
+  {
+   "yaml": "k: oNull\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "oNull"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "2f791053f8ce67174b8031eb953dc71a2192a32c3b895b3adbcdb9a802c219fd"
+  },
+  {
+   "yaml": "k: ff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "ff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3e57a5f189017fb2f1f071293b3983394f7fa99ef1a018877d1ce05135f9e1aa"
+  },
+  {
+   "yaml": "k: nYN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nYN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e12615725738dde6ff4ecbb88f95c1cc4fbff0cd0042ef67e6d2c9c854f59380"
+  },
+  {
+   "yaml": "k: 514\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "514"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4d3b916f102b91b01ee87b7cfb80bf097aa3b77598702a0039e0af980583d1f2"
+  },
+  {
+   "yaml": "k: t7ue\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "t7ue"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "61ced58ff4933a820ad7ff6054fde680873d9c9ee61481866e6aa9b9f14edde4"
+  },
+  {
+   "yaml": "k: 1e-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1e-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "9a35ba00715d5fed5584e6b6f8b344cacd96c7701189ca1f1a281fc5fdda9847"
+  },
+  {
+   "yaml": "k: 2001+-12-14 21:59:43 -00:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001+-12-14 21:59:43 -00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0ed4f05de28221ae8e962e016c9291b191628118f38a9c6cec431edceb25b93a"
+  },
+  {
+   "yaml": "k: 1.5E2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.5E2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a6e1b348a5379967a49e23e04fc33c6cc3eb87afd87f9ae4b484c7c6d47d46f7"
+  },
+  {
+   "yaml": "k: .9yNaN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".9yNaN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8a5bdfbc1ac8328da8b059cd9f590808b10c53998f5dd9c70f3ca9f8de899ba0"
+  },
+  {
+   "yaml": "k: 3001-12814 21:59:43.123456789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "3001-12814 21:59:43.123456789 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f4719522c9f25f34e20d81fe8ae38a78a7fb4457fc7a5aba719dcdd7250b69a6"
+  },
+  {
+   "yaml": "k: +0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5b02a691c266569cc9d2717c017869b69e83534a28d7aed8a2555d0adbd5052c"
+  },
+  {
+   "yaml": "k: 2001-12-1421:59:43 -00:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-1421:59:43 -00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "44058f04de5ee1da73739039e2bfa3801e1834b88ec369f1ac0a4c364f47860e"
+  },
+  {
+   "yaml": "k: Yb-101\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Yb-101"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "abdb5ec93d4a72b8274800190bd230894d11ceb578e103dc974849ddc2fa730a"
+  },
+  {
+   "yaml": "k: 026-13-4 1:02e03\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "026-13-4 1:02e03"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a13a6f4582fb74a616783e3abd0f4a2dfa9d31a2e620131371960ec94c10041f"
+  },
+  {
+   "yaml": "k: 1_0.~5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1_0.~5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d629f7a483574fed3e00b207d1f513544c6012eacd026b3b5a133ac938be4fc7"
+  },
+  {
+   "yaml": "k: baN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "baN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "412a5719859b7aadbcf1d2620c034b7fc5da6d885bec62edac39c875a9d09473"
+  },
+  {
+   "yaml": "k: T0nUL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "T0nUL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "37a074b170225eaff3d53a41b6395baae923d4bb62dd03b1709adf57b824282b"
+  },
+  {
+   "yaml": "k: +\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "+"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "696a35a865ecfb643adaef054583c4d241290059fe71ef290fa960c7d2db9be2"
+  },
+  {
+   "yaml": "k: 20T01-12-14n 21:59:43.12345689 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "20T01-12-14n 21:59:43.12345689 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6b89e063494cc8f284124dbb8dae48f582c71623df67e6da80a7084864a5da06"
+  },
+  {
+   "yaml": "k: es\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "es"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "eac6d0effbe6e6f3c0207304af9c62fb6038720993e17588f44764885ac4bc96"
+  },
+  {
+   "yaml": "k: b2:Y3T\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "b2:Y3T"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "50d495cb6f61118ff083a4e5cfc6fa77a810652cd41a979b29070231680de784"
+  },
+  {
+   "yaml": "k: 10\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "10"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "84fe6ceb17e13f11fb982cc58ddf2f141756535217ad14d90f53e994b22a1466"
+  },
+  {
+   "yaml": "k: 0000-01:01\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0000-01:01"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "67e603cbf70acfcdf21c30b9fa73be7d70fa0f2667129b5d1a6d3b8cc349bb7a"
+  },
+  {
+   "yaml": "k: t1.__3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "t1.__3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3fc10a8e82f54c1a626f9bb874d98cdc9a4f33f3c9d41908da39a2bbbb2289f4"
+  },
+  {
+   "yaml": "k: Nul\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Nul"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "850ae9700db09ad10e18b60be93684002794fb9923b660be476fa65f943a8c41"
+  },
+  {
+   "yaml": "k: _x1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_x1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "dbb1403562f043e0fbcb56c925872f077514260e2729fe115eac622951f424ff"
+  },
+  {
+   "yaml": "k: nL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a833e36ea255ab3362852005d8105f7520ada8deb61fa36a87dba0c8505226b6"
+  },
+  {
+   "yaml": "k: n.un\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "n.un"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "300d58e53d3507c97e1ca82dc148b7f0890c2412ba6d2d187f17eb0004f5e19f"
+  },
+  {
+   "yaml": "k: 0xffff~ffffffffffffffffffffffff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0xffff~ffffffffffffffffffffffff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d19e5bd7399f3978d31205bd87fb97cfe35df7e67f4d57da0081faa2991c51a7"
+  },
+  {
+   "yaml": "k: t6ue\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "t6ue"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c787ff9601cdf3decfcf8d0ceff930d4770f491b3e72a35c036c7e8486deab0f"
+  },
+  {
+   "yaml": "k: xfffffffffffffnfffffffffffffffft\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "xfffffffffffffnfffffffffffffffft"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "80d396c4a6899e74093dec92d05c89f8def7221b778a75e4db0689faba2d3174"
+  },
+  {
+   "yaml": "k: +82F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "+82F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "90e704d9a954f21050e8c9934669bad4e223982a253da874bab612c47abfb056"
+  },
+  {
+   "yaml": "k: 0xff.ffff+ffffffffffffffffffffffff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0xff.ffff+ffffffffffffffffffffffff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f82ab11f4e12510df356dedb66246bbe2edfe37b7a6b92969de462fcdaf6086a"
+  },
+  {
+   "yaml": "k: 201-127-14 21:59:43 -00:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "201-127-14 21:59:43 -00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "98a743ebc77dd90d09ce57bbcfeb780ae4f34130d6141c4873132844afb5ba49"
+  },
+  {
+   "yaml": "k: 20N01-2-14 21:59:43 -00:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "20N01-2-14 21:59:43 -00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6f318e48706f19ff5fc049c1398e3587b9c9cc85b1c3bfad7c1582fb2bddafde"
+  },
+  {
+   "yaml": "k: F+3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F+3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "2772b2bac3320c262279447f8d5feac6322ea845798f7eca20222e7231e00164"
+  },
+  {
+   "yaml": "k: 0Fb140\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0Fb140"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "18c9f6f38aa4cf65aaa3b44ae6df9b8a0ae019942d7cabe6e6115b06119f30b9"
+  },
+  {
+   "yaml": "k: 1-:60\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1-:60"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ab2287426789fe8441eac9e8df320e69d08aac86899c2a15466886eb12038953"
+  },
+  {
+   "yaml": "k: .in\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".in"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "83857adf7d9fdb6edc56dd4d5b5660c44c8f2d336e47609d38db69cf53560a74"
+  },
+  {
+   "yaml": "k: 1_20t\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1_20t"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7a04db2133d8537230b0c986337af5adcff372c5af1d8942e416882b0569c3c9"
+  },
+  {
+   "yaml": "k: 0_30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "24"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3ee97852faa58207eebb7783bcda9de16f13f6fdd24a210fcd374c2f8fddbcb7"
+  },
+  {
+   "yaml": "k: 0:xFF\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0:xFF"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1390627bb3bc0a27f0fe1145910953dc92e458ba5f11f27760f8e52989c1b9a3"
+  },
+  {
+   "yaml": "k: 1te-3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1te-3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a6aa66c99e650b525e9d3b118196d568b0c8f758a3c6ee2a1c6f765f214ea5d0"
+  },
+  {
+   "yaml": "k: TuFll\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "TuFll"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1ded59e5a3245d98a39aaf593025e68922ac00e9ca625935dc2712d68ede113d"
+  },
+  {
+   "yaml": "k: x_05\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "x_05"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7ac08d2e6e35d5e2bf49f45d4261b77232d93771d8fa516c1b67ce922fcf02d8"
+  },
+  {
+   "yaml": "k: 0 b2~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0 b2~"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0d84d79c6ab17e06567a94729ac1aafb0fbbe25995a7358182150aee625d66f8"
+  },
+  {
+   "yaml": "k: 1234567890234567890123456F7890\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1234567890234567890123456F7890"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "14fc9b0fe4d00825ab7d831b4823f9fa3b5fe49924ccca72b5100659975f3f11"
+  },
+  {
+   "yaml": "k: 2026-02-30f\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-02-30f"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1e8d4f8068caa4765f135d799e1649c1a0474c5c7e11861d07eedcb39123e931"
+  },
+  {
+   "yaml": "k: Fo\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Fo"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "27150cda6182bf2272148bbd343a7de8d713dac424069d3e19dbbcf5b2b74166"
+  },
+  {
+   "yaml": "k: nTull-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nTull-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fc63bdbe3b6cf89e3b5268236aa04bc0a14330f100389a5e6545e60135ef8d87"
+  },
+  {
+   "yaml": "k: 0+7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0+7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "25bd672ff3545acb8d551a11e51161599324ce213d10dc803c1a73f3fa2bdfd3"
+  },
+  {
+   "yaml": "k: 0000-01-0N179\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0000-01-0N179"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "09c30e95f9fb9509555e626c8ce7fceaf30faf961981c435e37adf000cc7304b"
+  },
+  {
+   "yaml": "k: 2026-10-04Y5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04Y5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d1259d0f5b1997ee6e6f3300655e1696c89dfc0a852041ce712554c8cb5075aa"
+  },
+  {
+   "yaml": "k: _ff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_ff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "be6e8c48c4f93cd02c9b4c120895ec056cc68a825a60ad5c3e2c12baf0142b94"
+  },
+  {
+   "yaml": "k: 20.26-b02-430\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "20.26-b02-430"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6c88e83acbb0583d3e1ab4db56703e8c5a7eb65d5162dbc2a8aae7fe1af79122"
+  },
+  {
+   "yaml": "k: 0X\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0X"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "405ae2551e2b00072474b4512fd61017aefec0cebc041b359dc0031070b3e555"
+  },
+  {
+   "yaml": "k: 1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4514a0c66d60ecfeb7170caceddfb3d012a7ede1afea4863ba8bcc490ccf63b8"
+  },
+  {
+   "yaml": "k: f\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "f"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c1f8021058ba10108b750c3394b7c069f5044b3cc2e96fa45c98f5cc6f9cefa9"
+  },
+  {
+   "yaml": "k: 2001-12-146 21:59:43 -00:0T\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-146 21:59:43 -00:0T"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1199b60c6f75237f142cea59f44f308a1ad5b061e4d936c168418d940a2cac6e"
+  },
+  {
+   "yaml": "k: F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "67d467d80b1b7f0e76eededbf797ecbdc751b9eac0fb5fca7f4d34206602f5d9"
+  },
+  {
+   "yaml": "k: 1_22\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "122"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d3150c688ba4a112bc4eac5443a380594f11c00946828b327cf61077fe74f96a"
+  },
+  {
+   "yaml": "k: 01 +\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "01 +"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b4bf05445973c1d76c5d89509f6012e41aaf467d1664cff17ecbf5eb8d5eaa6e"
+  },
+  {
+   "yaml": "k: 19E0E:20:3T\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "19E0E:20:3T"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e3599feece53c3706457d6ddbb4c970d9cd80fa75948a95f89123b1c91b52eb0"
+  },
+  {
+   "yaml": "k: yE\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yE"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a59b65e17a9f7a077aa82ea216352ca54a64f093b79ebf0d3372e17e55632c39"
+  },
+  {
+   "yaml": "k: x58\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "x58"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b50f5e924edfd958221487183bb5f3335cb79ac99bea0f07c280358bc3bfc52b"
+  },
+  {
+   "yaml": "k: .0e+5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "0.0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e3c6798503168237a69c0cbef1600d9f7e93d3a051c19221b4163af0b0822af0"
+  },
+  {
+   "yaml": "k: 2001-12-1 21:59:43 -00:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2001-12-01 21:59:43+00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8550a1d742d931293984d0d9a289923bdaf7e067b897cfcb2d13f8d865582412"
+  },
+  {
+   "yaml": "k: f_e\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "f_e"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "17bed4822b88bfe7b6d0bed3deb031624dfc01d7b3023c24ed48e4a9553bb974"
+  },
+  {
+   "yaml": "k: T026410-0~x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "T026410-0~x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e6c428c80f39ebdea15da9fbfc7fdad2800924b7828a5c0312c21b239fc2f29a"
+  },
+  {
+   "yaml": "k: +1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "+1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5fb8e741bac72ff0d8a356a0cff75a57801b4b1d65d0fbac4bf299d1e0b81b37"
+  },
+  {
+   "yaml": "k: nT_9LL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nT_9LL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c560dc2c141b39a390e0e04e4d55f56556aff463fd4c70ae9c43d7fe4d74997b"
+  },
+  {
+   "yaml": "k: 6yf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "6yf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1fb9cdd3c1f2421ad3710df35aaac9759d977c1a5bcb2e364f2fbde9563b3f97"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:4.123456089 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14 21:59:4.123456089 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0cb1ec661c5ed823db27f3bd1369b8a30652b2091624f5afb93961a86a7dc464"
+  },
+  {
+   "yaml": "k: 2001-12-14t21:59:943.10-:05:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14t21:59:943.10-:05:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a29d8f0cecdb6886b0356bc487946c411e412884a2abc72d24e465895bfacc4c"
+  },
+  {
+   "yaml": "k: .Y\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".Y"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b569bfe96e4575da14a62addb9a5e7c50704718b835326724eec849972e16130"
+  },
+  {
+   "yaml": "k: f41yEs\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "f41yEs"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c7b4c8637eac58f3a6afc8138695147d14cd5aa00111442eaa535ee2a264ec55"
+  },
+  {
+   "yaml": "k: o07\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "o07"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f0efb430a8286d5958e43c51789ac652ad3425faf01e9a434d6d1b3b233b924e"
+  },
+  {
+   "yaml": "k: 0b\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0b"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "299680c91c4705b2d985f24f0d9b1f7233f0637ec64d00b6d7cf442d46bb7098"
+  },
+  {
+   "yaml": "k: Yes_\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Yes_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "05fdc5142e611a16f6cd78b7486cb46f974a7a656abd3dfa7d4a0ea70e2d7eba"
+  },
+  {
+   "yaml": "k: yE~9\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yE~9"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "774d7e414dd028d16dab3edc198b4fcbc965ce5caa9c6ce0f68bb46b9bda5b66"
+  },
+  {
+   "yaml": "k: 4tUNLL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "4tUNLL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "00130765235c744b3eb6c181749355c4e020536b995419252f3577476095a331"
+  },
+  {
+   "yaml": "k: +.i\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "+.i"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1e825a9a33938b8f705bf1f3172fb5af5aba454360728f8b727a9271c268e259"
+  },
+  {
+   "yaml": "k: nN2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nN2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7274377de3a1e44f56776e742e1637f8b54038833b005cb8e6f31bfdc1a102e9"
+  },
+  {
+   "yaml": "k: 01F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "01F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f1bd6e25f06b9955065efd084acdb3bd84ef6082a854187ec3790bdb4e08b682"
+  },
+  {
+   "yaml": "k: 1:30F5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1:30F5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "9a3b7c060ba4de1f8da19e984a834c4d8b1a372f14ef522ca3a81783de0d7376"
+  },
+  {
+   "yaml": "k: 17n30.\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "17n30."
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fd93650b61ee1ee937a7aeeb9852106fd065e18a8ce6e19849094c29bc32c573"
+  },
+  {
+   "yaml": "k: 0bt\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0bt"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ce5a501828881765541aa92736b4069b90a2c31745492d99e4dfa5e557992bfa"
+  },
+  {
+   "yaml": "k: 01x47\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "01x47"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "48cde3f7540d24849eefe1b4b9180fb8fce870ccf6d294c468a8ce3225dac2c8"
+  },
+  {
+   "yaml": "k: _0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "220055d5763e9493029ae96fbb9685248ef8f9999e9deb046ad9568e00a166b7"
+  },
+  {
+   "yaml": "k: YE\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "YE"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bb68f01da7076b9c53c9199a030fcc7c1611c6f461fca681706a71f1573b4091"
+  },
+  {
+   "yaml": "k: x1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "x1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "36572a3e1297390cab8057ccfe21d735ae6946a3c7c703ea66a123b41a6c00ff"
+  },
+  {
+   "yaml": "k: _00_3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_00_3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c22dd3d4b00d63ba598b5a0851fad6721abf76b21a033714d46ed4ad596f1201"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:f3 -0b:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14 21:59:f3 -0b:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e6df8325efd78ae740b02a07986924c1105f723a982958db2d512b6585dc118e"
+  },
+  {
+   "yaml": "k: FALS\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "FALS"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "75b1ced002ee536d53aaa523a7ab085c766bb3c608d9ed92b611181b39cd5c25"
+  },
+  {
+   "yaml": "k: 3ff_\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "3ff_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "550342df5337f64dc6be0aeccc323213afa85bb33d2066e5659f93540463b8b3"
+  },
+  {
+   "yaml": "k: 86-.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "86-.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0076ec310ad656850285e92bff27f9bb490a7456846f0ea467f69c156db8267f"
+  },
+  {
+   "yaml": "k: 1.0e5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.0e5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "479fb2c24bd7f334d2f6057fde55c36b28f076762a8a4d0c3e8c34054c9c81d2"
+  },
+  {
+   "yaml": "k: 0xfffffffffffffffffffffffffff-fff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0xfffffffffffffffffffffffffff-fff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "2b5d95aa1c04af707678715621d0729f96db9aebdc99f4024058375309310e15"
+  },
+  {
+   "yaml": "k: Y:61\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Y:61"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "709ad9cbf8e390aaab2817eb512f62fdb93783936f25c4816a999ea071934dbe"
+  },
+  {
+   "yaml": "k: 1T\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1T"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fd7823f617543c5055c8560f6582db8fc3d4bb7540590e34ee0a2493bf9fffc4"
+  },
+  {
+   "yaml": "k: .oNF3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".oNF3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3ccf598a1aba0bae2c3fd6fa13dbaa54d0a7988e84236b937fd55b8e15d14e97"
+  },
+  {
+   "yaml": "k: 17_52\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1752"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "91eca5edcf2015a56ba13cb1898a2cc8422577f1f2480abfe8ffe398ac0a23f5"
+  },
+  {
+   "yaml": "k: 600\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "600"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f29d5f2606d0408d6885fd4ec28865db9c4c75d91a87e2b9c2c15765dc787eb7"
+  },
+  {
+   "yaml": "k: 817\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "817"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "76ce12fdfc91c12103373efe7a46105f23fa8f2d86be3c2eba480e2769857890"
+  },
+  {
+   "yaml": "k: 2.inEf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2.inEf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d905b16ddcb26f7afa076cca0d4f8165c8a6a552693e328d0e5d1f5f57b9d472"
+  },
+  {
+   "yaml": "k: 190:F0E:30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "190:F0E:30"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "86424e9b9e5bbfbcf35d19a47a1bcd99d540fff3a4b414c2061b6124ea9dd473"
+  },
+  {
+   "yaml": "k: 1.t\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.t"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5b8a47bc3575ed181d8d375620173033a346aacee7318008cf6bf5749a4d5eba"
+  },
+  {
+   "yaml": "k: 0000-0101\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0000-0101"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "544e4eac32d6a9b28186a1b2a93d338cb8c20e6c87f2326557e252fb97ee22f3"
+  },
+  {
+   "yaml": "k: 12:3yt0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "12:3yt0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "85013e42dec592a3180a60bd49cd3f6821fb7cec6a81f6d520d1361cc301108a"
+  },
+  {
+   "yaml": "k: 1b\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1b"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "44462ce013fcc3cde6e309e2ce20de85baf5b621cd351c8f6469671008c0311d"
+  },
+  {
+   "yaml": "k: 01.xb\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "01.xb"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3517869efdb3e69a8d647fce71c829bf2e20a593d0550783cd34708faeb2e5ca"
+  },
+  {
+   "yaml": "k: 0x7F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "127"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ab80bdc6cd753f9f868e1bba43c3fb89b353837e4d5b6445cc51701e04de655a"
+  },
+  {
+   "yaml": "k: 2f026-1-4 1:02:03\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2f026-1-4 1:02:03"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "099a407745fcaaa627330ad5073d43c36d5792db1780ad5900d799fe107f2b3d"
+  },
+  {
+   "yaml": "k: e0e+_5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "e0e+_5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "15f05d622d5f79cb94c6ece8c3e7fb11c9975382c3e61a8d640d7ef8238fa134"
+  },
+  {
+   "yaml": "k: y00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "y00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e70dfa695d1b2e6a34f122c6ee42f9e81c212f54cf02049967bf3f932a4b02e7"
+  },
+  {
+   "yaml": "k: YT6\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "YT6"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7ba7d3adabbbcae23396585fb8c94972c1cd86b72067653a7921b3a4b2218e12"
+  },
+  {
+   "yaml": "k: 014b2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "014b2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "28a955bc650dff2fe5255f031d6df7bd6b39479ad59472b174ae594eafed9cb6"
+  },
+  {
+   "yaml": "k: 018t\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "018t"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3ee8ff2933be44dee8d4f6765de8148106f2955ca5d30f3748db83fc672e8c97"
+  },
+  {
+   "yaml": "k: OfYf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "OfYf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "153a3e043f5279ca61f12501109267389479bb8fec766c01cce328d483ef0ff6"
+  },
+  {
+   "yaml": "k: X_1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "X_1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "840e7336856fa88a3f5e0cbdb3e13bd0c505e07a75e899daef9eb86aa0dce119"
+  },
+  {
+   "yaml": "k: EYS\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "EYS"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e3d12b1142fe4e76e9f672c2c861dfe1e12b02dc1f087f3257e9aa220df1829a"
+  },
+  {
+   "yaml": "k: 091F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "091F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8b4b9dc1a021be97c3b656d10874638ae32d7ebaf3218ce1af68862846c4a2cb"
+  },
+  {
+   "yaml": "k: n1l7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "n1l7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "387f8dbfdd3b1dd3bc964a6d355b6256d068715bc2c16c0f1530e6e9f195d69a"
+  },
+  {
+   "yaml": "k: +f.inf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "+f.inf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "886f0a2795de8a7962572109dd577878e91f0c4aa43952f937e3f52a7ebe17f7"
+  },
+  {
+   "yaml": "k: .n.n\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".n.n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1c7568c4cd1a6417d7b5ffef53afff5277234da99477e14526cc8f99a5e0a0a5"
+  },
+  {
+   "yaml": "k: 15\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "15"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a2b710ffcc728cf4a3050b83e7a29ac3bad9e5efcca843f3c809c66f35326250"
+  },
+  {
+   "yaml": "k: 12345678901234567890b1234567890\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "12345678901234567890b1234567890"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c21559ec689969ff10f31241d227067071dcdf792ab9477cca6edc1ef170cfe2"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:43.13456789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "datetime",
+       "v": "2001-12-14 21:59:43.134567+00:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0e26aca9ec98d1a4118f4c2da3571bccf71869286ae42149fd2be2398e7689e8"
+  },
+  {
+   "yaml": "k: 2001-128-14 21:59:43.1923456789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-128-14 21:59:43.1923456789 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4a147bd0d19b8bd44c9cbdae4fe67aa35a2fd9f1c904c69aff548236923c01f0"
+  },
+  {
+   "yaml": "k: n+LL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "n+LL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a12afc8dc98a1af6b179099ba77d913b966176b986a807f15b0752f3157ea1c8"
+  },
+  {
+   "yaml": "k: o\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "o"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "82011fa212f799c20dd7df669e6231638b37d0d97c249d403531f59780117c7d"
+  },
+  {
+   "yaml": "k: yf64s\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yf64s"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ab4a8b46da8f1c0398130c12ea6d074c1afb87f785db3f1accf50465f5c2bcbd"
+  },
+  {
+   "yaml": "k: 20226-0F-04\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "20226-0F-04"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "25e9dabb3935a681c5fe2bf63ceaabd00d59e2027bdba58eb44f29c0da3b01b8"
+  },
+  {
+   "yaml": "k: 1x3T0.57\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1x3T0.57"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "931f55f1d49595846e1749a18c5b033f3977e4790a888bd11486dab655c91074"
+  },
+  {
+   "yaml": "k: 51t5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "51t5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "eec7899d818ea5f9ca3b59ea46835f8741f45546efedf778f7f1bee8fd1984ca"
+  },
+  {
+   "yaml": "k: 91t8\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "91t8"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "057e8b9bde895a434441284b7ce1a39b9dfe0c592b86ceb4d4227d37baa233e8"
+  },
+  {
+   "yaml": "k: 9\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "9"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6c196e161a700e5a3427bc6a5fbce1764946a942d8ca8416cf0eb8ebcd0d2b12"
+  },
+  {
+   "yaml": "k: 2001-12-14 e1:599:43.12346789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14 e1:599:43.12346789 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4721deb35c90a000ec5dbbfbcdffb6a7838068f6a5f3df5b6a6a373f2f3dfe1e"
+  },
+  {
+   "yaml": "k: 202T-10t-44\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "202T-10t-44"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ebede7cc8f7bd48b5ef23fbab8092e23ff074b66aa724ae4ebdd60ba722d45da"
+  },
+  {
+   "yaml": "k: E\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "E"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ad3be3bf01050a123ca3ac20e48f24c0024932e97a9e3f5b6844f9aef761cdd4"
+  },
+  {
+   "yaml": "k: +1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4514a0c66d60ecfeb7170caceddfb3d012a7ede1afea4863ba8bcc490ccf63b8"
+  },
+  {
+   "yaml": "k: 4nUL7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "4nUL7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "371fb2cb60e8c3d71f37ce4db596252f08220aba551de17a8718d59c1a2941cf"
+  },
+  {
+   "yaml": "k: .e-3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".e-3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "758361ff9a27818d3905f33c93f76290f750c0f38c2c9ea432633839da16db7e"
+  },
+  {
+   "yaml": "k: Nl4\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Nl4"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c292414221e9a7a03303641b927188b9cec9e0b0149d9be179e3109b0926ff26"
+  },
+  {
+   "yaml": "k: 720o6-10-0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "720o6-10-0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0f48dd90bde6881f0ba550ee5b29fd2337139659e98cc5716c798874b7aec2ca"
+  },
+  {
+   "yaml": "k: 2026-10-o04x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-o04x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8d0b00da0dc38f8fd2ebaa94194aefc83eed54446af6bb5ca9ceb161a2c69442"
+  },
+  {
+   "yaml": "k: 8Fb2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "8Fb2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "540813c5ba7513adc8266244fb37fdf5b1fb1e6c58b3adbbc8725707b4a4a185"
+  },
+  {
+   "yaml": "k: 1:34T.:5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1:34T.:5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c8c3dec70cacc50be41668072dd5e08a0aea7cb6f883ebab7de86cab67d613df"
+  },
+  {
+   "yaml": "k: 0n\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8aa110d31e14085f7b376ba8eca01b5a2996ff82f5dea657b546fe23337638ca"
+  },
+  {
+   "yaml": "k: 03\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "da27e988aa2ab8811e6542dc00b5db4a5f973ad578899e3f7ca2ee00d33b01ca"
+  },
+  {
+   "yaml": "k: 0xfffffffffffffffffffffffffffff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "83076749736557242056487941267521535"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e795c026bd224738b328e112ed69a467cf03c2ff577e07d32929f3ab36934cde"
+  },
+  {
+   "yaml": "k: 1~.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1~.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "63072f2c93423b5445a656b985ab5e6c1d0cd6967e19f0b5f41ba60b24326f2e"
+  },
+  {
+   "yaml": "k: 1:x30.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1:x30.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a19127a13a5586a76b8df9c65ed705213ecc7abe23177da4dcbd4b1e692545eb"
+  },
+  {
+   "yaml": "k: F4SE\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F4SE"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "2f3fc5e5b8b0b00af3fa3bb33f63d77e8a1395446b3b88c521adf15af817fc54"
+  },
+  {
+   "yaml": "k: ys7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "ys7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ec71e0b2d17d04aaa3bf24494be235c5003ebdbf9a7e08c61a19e8626383c9dc"
+  },
+  {
+   "yaml": "k: 2001-12-18 4 :21:59:43 +5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-18 4 :21:59:43 +5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "eba1cd7f7495ce490cb9da6996d9fbe864b9e767176bacf7ad20db5bd1191421"
+  },
+  {
+   "yaml": "k: <\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "<"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e071112966b3cee3670862dd308b11acdb7acb7deb73163886777453be759057"
+  },
+  {
+   "yaml": "k: eys\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "eys"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d5b7700376be0d5a7cbd18ac57fe10c0aeafb3e707a47ea6349917cad3cdf246"
+  },
+  {
+   "yaml": "k: _00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "308aa0c992e980af2241d4834d473e02e9c1ae4581d8bd996dd207b6129a994b"
+  },
+  {
+   "yaml": "k: 81091\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "81091"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f7924219e49b775183448a603c0dddb5f6016ddfadbce279cbaeb8a8f7527fcf"
+  },
+  {
+   "yaml": "k: f-N.In\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "f-N.In"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "94616a26320f2f07dd0d8060630d6a8a6cc2edfd39ad329bd9bfef974b88123b"
+  },
+  {
+   "yaml": "k: 1:30.35\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "90.35"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "51e5a551bf9b830b8f041524ce7e93fb72aec0954e7bef626ae5c5c39ed88241"
+  },
+  {
+   "yaml": "k: .\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "."
+      }
+     ]
+    ]
+   },
+   "fingerprint": "cb2658fd3843f8c0d99d914a5ff1f768b548ff54a593428d28f0d862378fdfc7"
+  },
+  {
+   "yaml": "k: t u\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "t u"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "057b0f95cbd42aa0a5d9953a7ad699ff9b775d225c4af60a839b3e5d088f32b3"
+  },
+  {
+   "yaml": "k: 1.9Y5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.9Y5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8e511bc1d77931cb5b9e1e296335175b780e26d30ba610eb5293d35f2108f53d"
+  },
+  {
+   "yaml": "k: UL\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "UL"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "80d8f1ad3c0a1e83c0bcc5e38f474c5b823a49ba34728ece2cb7ba6eb9f96271"
+  },
+  {
+   "yaml": "k: 0xn1NF\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0xn1NF"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a947a67c453779df44122d5cfb66bd00a5e9df8ae392cd454c85c1963d4ec65e"
+  },
+  {
+   "yaml": "k: +.i~nnf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "+.i~nnf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e4642845186333e6caf9d9999ecc8f0c9d9ff7b6ec4f76ec7868a63ce253ef96"
+  },
+  {
+   "yaml": "k: 202n-6-10-04\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "202n-6-10-04"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bf3623e6cf9679e70a69994ef7b4d2b8a2c94c38afc911e6ea20589797b365a7"
+  },
+  {
+   "yaml": "k: .0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "0.0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e3c6798503168237a69c0cbef1600d9f7e93d3a051c19221b4163af0b0822af0"
+  },
+  {
+   "yaml": "k: _b8\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_b8"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "790981138c40e4c20b221ac675f6b4ca961334657353c89a21ecf0fc68756704"
+  },
+  {
+   "yaml": "k: 1.~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.~"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5ea01612f76bc6610b7bf3d2ff886a815c57d14fa060a100b75408c7c99326c8"
+  },
+  {
+   "yaml": "k: 1.e+5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "100000.0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d820681b6567307af17bfa53f4514cc11cae0491bad3a6ccb93f4701043a0c5c"
+  },
+  {
+   "yaml": "k: 3uNll\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "3uNll"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "36e55a59b925bf5cd67762e597aa2c3c441c92c552e853b36ce15b990bd3d03a"
+  },
+  {
+   "yaml": "k: 202t-02-30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "202t-02-30"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b74f79de17fb015e648e3d9513621b4ba655fa1cc6ae5e19c05a3d536d548eef"
+  },
+  {
+   "yaml": "k: 6es-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "6es-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "719d7dabfa4d2fe7199ca9e24eaa6a529468f0e2552195f28fcfff149115b2ea"
+  },
+  {
+   "yaml": "k: tru~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "tru~"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ffeb422623e8b5ce706eef3ed822cc505e49feaea6d8859d2eff0252ca669f65"
+  },
+  {
+   "yaml": "k: 1 e\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1 e"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e7cbbfb1e3f9739c38212d79e87eef481498ead72a2a5e9db2919e74df3a0016"
+  },
+  {
+   "yaml": "k: 0N72\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0N72"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "16cac41fd3879aff26599c9d36d196a0d8335055870528f3a59b23e0f2beae66"
+  },
+  {
+   "yaml": "k: .Na\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".Na"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0f87bc3943de3756c462297a07ebe60104170ba300f347f957b46cc5fbf93313"
+  },
+  {
+   "yaml": "k: 0x1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4514a0c66d60ecfeb7170caceddfb3d012a7ede1afea4863ba8bcc490ccf63b8"
+  },
+  {
+   "yaml": "k: Y\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Y"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "062c78e846e0a5e107d17e2ed79359132e586ec5b6c07431576b569cf98c8bd4"
+  },
+  {
+   "yaml": "k: 194:20:.3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "194:20:.3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ede741a45919c8da25a79aa985c91f2ec4157844265be8292f4c170f1e9d4fc0"
+  },
+  {
+   "yaml": "k: 1:305\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1:305"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "743c956ce0c4394852f1840e7f74a105ce4e234a334b2949252db76f097b8b83"
+  },
+  {
+   "yaml": "k: yEs4\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yEs4"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ffa0725d9a1c40f4f40886975f9ec0c94849b4dbf77dfb89bd08678ca3a0fb59"
+  },
+  {
+   "yaml": "k: 1:3055\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1:3055"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "26f71a1d69d8e87578ccb7fceac4a6d044de5007d8f3361b46113926d6345593"
+  },
+  {
+   "yaml": "k: 1.e-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.e-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a2f97027d7741b1c9e8f74d2e6efc5490702eb1583e589eedd2f0ca98b1a28eb"
+  },
+  {
+   "yaml": "k: 0NX1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0NX1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d0e5403ea212bd96b6e3bd002b0701d9ffb1b55a159dbeecea0dd70af7bfbde2"
+  },
+  {
+   "yaml": "k: 2026-103e4x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-103e4x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d977198bef4afc7a5fc99d16aea4063dc25c7468a5eac05f3701b0032d7f286f"
+  },
+  {
+   "yaml": "k: Ye_\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Ye_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0f068381693e952f8d60db08e37f75a50c3cd47378540fbde64f262cf695df9a"
+  },
+  {
+   "yaml": "k: 200n1-12-14 21:59:43 +5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "200n1-12-14 21:59:43 +5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7d96f3a3086b1710b537c77a9d60f22d66ebc052bbb244e3f5d77750e84605bb"
+  },
+  {
+   "yaml": "k: 190:2E0:t30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "190:2E0:t30"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6453abfeff79d927eb09ba85acaa4c923633651cc710f215b009f97cda8ffa7e"
+  },
+  {
+   "yaml": "k: 0bF2y5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0bF2y5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "003b2503adcf0319676077e56e265af9e5c05ec385cd7186ad48f3d90af2c882"
+  },
+  {
+   "yaml": "k: Fn\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Fn"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5e37dc1c8893c91e11025b1843744fb35b93bdcd950edea590b6f6ee9fbb8649"
+  },
+  {
+   "yaml": "k: Tff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Tff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "42a7560b0d6c2cde1483dce5508c52ca8a3a18a8e77efc280995dc7bc34e35d1"
+  },
+  {
+   "yaml": "k: u1tl\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "u1tl"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "315bee0aa391377c81627c39dc07cce422e582c32726b406b993ba02c9e226c3"
+  },
+  {
+   "yaml": "k: e3017\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "e3017"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bfc279abd61793ae5a3fcd22860f946c294f33751306fe640a2d43c32f222728"
+  },
+  {
+   "yaml": "k: 135\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "135"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b496a18cb219a290d53bfadb7906ee0ce6922c66d26d483d863791845256f30d"
+  },
+  {
+   "yaml": "k: 1:3.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "63.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "51ff7449873ba40cddea68bf9eec9b6df4d101b210824523d020dfc69895e9b0"
+  },
+  {
+   "yaml": "k: 0b1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0b1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ae56da980b8122d9c5a30601c15d15443e674c62df90a21bc884b8789ebbe34b"
+  },
+  {
+   "yaml": "k: yT\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "yT"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "538547ce511a1c86f74e17e36d1fa59c2da6b3514ebaa6bacf8e376984b5d9d0"
+  },
+  {
+   "yaml": "k: 1_3.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "float",
+       "v": "13.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8aed96eaa90755e9dd5bcc61d6fe0acbc419ba958786570ed0b61508b34c7c26"
+  },
+  {
+   "yaml": "k: NaN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "NaN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "41f80824038c5fd76507c2767f273cba3121b2163d3d814fa0a25fdf9336bbe7"
+  },
+  {
+   "yaml": "k: F1:30-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F1:30-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "883635f6e4e27269d0f6b0f309c7ee5feac35dc4b6a21fce79ffa938d75f001e"
+  },
+  {
+   "yaml": "k: 1860\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1860"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5656e8a586fa5a4e3d1d42e9b7363688f723b55543b0a3d7d44aedc83221922a"
+  },
+  {
+   "yaml": "k: 0b1011E\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0b1011E"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ab127de9a77f3ebda8495fd45889fb833e8df439109a65e1f3e10f3d198109cd"
+  },
+  {
+   "yaml": "k: 12\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "12"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "15c7932c2fbb6e752e18d3168f8c96a881820956761a34e25a33a34504a04949"
+  },
+  {
+   "yaml": "k: 8\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "8"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e112e31f0bf006271c9ef363b334224d47383737340b59882d32224d8324105c"
+  },
+  {
+   "yaml": "k: 5+182\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "5+182"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f3e2f7b623946667ae4eb80596e0eabbe79679d2a5c1d271887aa0bc19b8a2f7"
+  },
+  {
+   "yaml": "k: Y1+\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Y1+"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "96fc7fc861cc5d34c18a2f6afda306d356c5e2971cd18f7d07acfde5a4ec746d"
+  },
+  {
+   "yaml": "k: 1.et3.\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.et3."
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a2666ee75ac953071931591cd2688bbe746f261e49958917831396bdf4eb35f7"
+  },
+  {
+   "yaml": "k: 3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "3"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "da27e988aa2ab8811e6542dc00b5db4a5f973ad578899e3f7ca2ee00d33b01ca"
+  },
+  {
+   "yaml": "k: 2001-12xN14 21:59:43 +t5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12xN14 21:59:43 +t5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "584e10b70e552457958f5d3379548151a00d305a618a69ca44fe54d4a087b1d5"
+  },
+  {
+   "yaml": "k: 226-10404x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "226-10404x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "60c9f04ca7d1163f6cdab5f96af1c501fa017da38e31dbb92a1a374e0c028f07"
+  },
+  {
+   "yaml": "k: .na~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".na~"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b0f3bc7b24d285d8919eac9a3255168d0feabcbfdc119456e322626766daea1e"
+  },
+  {
+   "yaml": "k: <+7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "<+7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4095968155e57c3d705e5bd7d00fe4a74f9a6cc629728f2279091ebaf6de5b95"
+  },
+  {
+   "yaml": "k: 12345678y0123456801234567890\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "12345678y0123456801234567890"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ab241e76349ebe27a5381775359fc1a6a69850a1e744bf49a4b2ee2476898331"
+  },
+  {
+   "yaml": "k: 1-5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1-5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "11f6ebaed31e589c68ef6157c8944957242326eb10b603925889649f1ba2e4ad"
+  },
+  {
+   "yaml": "k: =t\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "=t"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8ddf06cbd45ec7a00bc790fda60ed338309be522cd9805e77a49950123008295"
+  },
+  {
+   "yaml": "k: IN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "IN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "81667b80a3de02b248d201f7cdfd11303b8670ba96cc06f8259409ea41389205"
+  },
+  {
+   "yaml": "k: Obff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Obff"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b8414cbed0958d42ac29faaf31c7fd682bdbd7c0358d77cc954c35a42afee791"
+  },
+  {
+   "yaml": "k: 190:08\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "11408"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "91eddaaf41f586d38a90183ed9041c1d6f6261d9ef612d89763fe17b6b5ccd95"
+  },
+  {
+   "yaml": "k: Of\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Of"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bf0089ecb8933410d1d1e0c04291088dffcc0ef28d3bd0fb901e4ded54b75974"
+  },
+  {
+   "yaml": "k: 000-01-01\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "000-01-01"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ebb83469f8610882c1a1ffb29a74c320f95338a2a117e2ac076e77fd4a8e7cdf"
+  },
+  {
+   "yaml": "k: 0+718\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0+718"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4218c5c577a2728aee404fa366c18cc389461ceaadbffc4c2df58ba12c95e306"
+  },
+  {
+   "yaml": "k: f2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "f2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "facfcc6f7c7778fd6cc2d7a7a9bda3f9c0005deab77701a8a4c83089968e70d4"
+  },
+  {
+   "yaml": "k: 202t-0-04x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "202t-0-04x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "627f411be84dec5a70d6ab5506b5d05406a52335e51d749259e27a68f47c3582"
+  },
+  {
+   "yaml": "k: Y9n\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Y9n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d8330aee06101dcf09815ac5dc6b38c091c48922606e9325b76a06a8e2b7686f"
+  },
+  {
+   "yaml": "k: F.trtue\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F.trtue"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "afeb3ebd00302b058f9e0f34c36b216df00b02dde2e3c0cbdb830a979cdf6b39"
+  },
+  {
+   "yaml": "k: 2001-12-14:21n59:43.10-05:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14:21n59:43.10-05:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "61f000a492cf1ec07006f89006a89d0a7b35729f1da200dff1e8d630ed3c920a"
+  },
+  {
+   "yaml": "k: 40o7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "40o7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c69dacb60966d3b38398fb72dc127c83992e21b1f922b091b28e066d9d10bc9a"
+  },
+  {
+   "yaml": "k: 0xffffffffffffffffffffffffffff\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "5192296858534827628530496329220095"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6fbbf3706a65c0fa2ad53837c0f4e3d0fabbbc21e85120838034e84ee6122145"
+  },
+  {
+   "yaml": "k: 71\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "71"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a2ebf6423c396dfd9a344c2da59fa4afbc7c8888e2be7ab864229c3f357d39d2"
+  },
+  {
+   "yaml": "k: F1.0e+5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F1.0e+5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f1b9e320aee2a57121ad51ad2bf3273869d84cd9929f470a2a387b3a87058662"
+  },
+  {
+   "yaml": "k: 2026-1-81:02:03\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-1-81:02:03"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0ea4a82d2c2d6666ae3fd10f245a116ca96621478a9731d645d35115c9166077"
+  },
+  {
+   "yaml": "k: 1tN:50.5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1tN:50.5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "2fe3c9225d1112e43ddb0f8692fbadd9fcb0e6071361db4285faf9f8d59dd771"
+  },
+  {
+   "yaml": "k: _t0_\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_t0_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "007aa50d9b1a4f73fbff1b8513a9ecc0aedfe99aa3aecc3de724c0248faecd73"
+  },
+  {
+   "yaml": "k: 080\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "080"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "752f90f25e933e72d430e78c83a7dfb2f99c3046edcce8515c95008fbc6e2140"
+  },
+  {
+   "yaml": "k: 0o\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0o"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5ba78eb08818350ec0a8629e41f39915802b5c77dd25f5b86870d99ee415e30c"
+  },
+  {
+   "yaml": "k: tru\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "tru"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "efb0d92469feac304bef18ebe8a14d67b6c87bf03bd7b8dd9c767a705200c6da"
+  },
+  {
+   "yaml": "k: rue\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "rue"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "01c53ed890153d23343b3d6539a96fc6a93dd86ad7ab44661e4cc124034ce54f"
+  },
+  {
+   "yaml": "k: E7o\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "E7o"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7673e42c01885c6a16d12009d11971ab3178c623b389da333e8a1230c1c8bfb9"
+  },
+  {
+   "yaml": "k: 1.E5E5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.E5E5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "422fbf4d5c4eb150e06ae2a25f66ebed62c21a70e0c3a8105bf7cc3792e75cdd"
+  },
+  {
+   "yaml": "k: 12345F6789012345678901234567890\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "12345F6789012345678901234567890"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "926b4f36948874b7f5e1a57aada37ad62fde3e36696e17ad950fb654b498e0e4"
+  },
+  {
+   "yaml": "k: nU7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nU7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7790e7a559988b6c2d6d0a3c2b85e3a9c912ac15b377e6f19df04ba19d8085d0"
+  },
+  {
+   "yaml": "k: n~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "n~"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f16306088cadd035ec580c15465292844134524b7059427c4b1d3a02726c0b77"
+  },
+  {
+   "yaml": "k: A-LS1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "A-LS1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3b1980d239184d24a86c5a071f15ec4892ec88221a12ca6677e4c67fd6c699c1"
+  },
+  {
+   "yaml": "k: 1F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "421ed48ddac7a07702d0fca78c8d49131bdbf4fb1dd37941e9509c82eb1970e3"
+  },
+  {
+   "yaml": "k: nu4fl\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nu4fl"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "828a7ebed324201b79179a71106c43660aa6a472df533c50728e4e554a48e5d0"
+  },
+  {
+   "yaml": "k: Ye5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Ye5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "11ac121de72bef2ab1aab2de4dc07302447c1435a64872b7ea13964460e801c2"
+  },
+  {
+   "yaml": "k: 0178\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0178"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4ffe7c57a8cbc1f35ced88c9e6f0b38e1dc6b3b2eb6f00d1c00a64eeca0fd336"
+  },
+  {
+   "yaml": "k: 01\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4514a0c66d60ecfeb7170caceddfb3d012a7ede1afea4863ba8bcc490ccf63b8"
+  },
+  {
+   "yaml": "k: _\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "590b16b5617d801b8967f9ec595f6f955ec5635445196faeecbe4d4225f6f5da"
+  },
+  {
+   "yaml": "k: bt0True\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "bt0True"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fdcde5b3ece10c787ad1f2356656f1bfc22569e5e72dc2ef7c10691ca2d81204"
+  },
+  {
+   "yaml": "k: .ul\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".ul"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f4b9be99ceeecb2b2666dff6ec61da2ba6c6147ba3d77d1c06eba048bc6b48f7"
+  },
+  {
+   "yaml": "k: e01F.\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "e01F."
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0f8f9cf0c37d9ebc8022209ef5d9439121de966028e1d202e503b12c0c5ed901"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:59:43.1b3456789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14 21:59:43.1b3456789 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7239588e51f0d632bd79df879cfa1f13516126c8f71e02a3ab470dc5134e23d4"
+  },
+  {
+   "yaml": "k: oN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "oN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b9e22d27c3b07981c55ca3c6d2e0c155436014c26cb0844f202129857bd741c2"
+  },
+  {
+   "yaml": "k: FfALSE\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "FfALSE"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d7cf001d75de15c64e1582aa8f67fdce57febb5541de68ac16c4d6f88e45bba3"
+  },
+  {
+   "yaml": "k: 1t\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1t"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f93f22678f70efe27015d0dddb8da7534ac02d0fc6c1116022c61473ec0c09f7"
+  },
+  {
+   "yaml": "k: 06\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "6"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b4ecc522279f013c774ef55f2c22fad7c525139e85c7c43360a3b04e39df71a2"
+  },
+  {
+   "yaml": "k: F+fALSE\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "F+fALSE"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8639ee203a8c33f7a333b3c9b1f968882b2dfe48bd6c1d03878b755cf7c29400"
+  },
+  {
+   "yaml": "k: 202-02-30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "202-02-30"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "9be116ac2bbf4efe460588db1ae7d8e711b91d595d1e25eebba56e290034c987"
+  },
+  {
+   "yaml": "k: 70000-1-01\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "70000-1-01"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "582327d82832726015d0040d0621fa7f681b1c5a92b35f713f7ab1b9b006b97e"
+  },
+  {
+   "yaml": "k: 6t00E\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "6t00E"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c1e4cdb22d4575ac9e8216fd0ee59474d19b661f5972a1cf99f79fa57110a223"
+  },
+  {
+   "yaml": "k: Y0F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Y0F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5b33d529a61414b1e69831f59192079a5aa2850f484241247fb35f9cd7ba7ef7"
+  },
+  {
+   "yaml": "k: 1.0+\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1.0+"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "01347ed9e7a15884b9ad72cd10ad74e52ae86942e18cf22277a728ab85d9124c"
+  },
+  {
+   "yaml": "k: 14\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "14"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5c43203afc10e740530935543859778c36aa5b7584b06908e04f4bf7a0e22145"
+  },
+  {
+   "yaml": "k: 000-0-01-0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "000-0-01-0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d52545d4fce836a5d9475fbc7c235d4a5a2e6e956a93e61f1cfc2f64218f6103"
+  },
+  {
+   "yaml": "k: nullnn\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nullnn"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5c47dd48c2972f4787c782b34fe24edb06fdfaead3af4fa37ac8d36df5fc4cb3"
+  },
+  {
+   "yaml": "k: y81n\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "y81n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a4000da386ad15b64ceb564bd1957316421cf6910e659b6c140f595f8a7dab86"
+  },
+  {
+   "yaml": "k: Y0_\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Y0_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7b3714f8864f0c9827cdb1f9cdbb76af80f2cc371753181422934e03e58713d9"
+  },
+  {
+   "yaml": "k: .oIN\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".oIN"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3cb45bc55ce2124c70dfe150b2cef8d896b5a10747b827881fabc45251a279b3"
+  },
+  {
+   "yaml": "k: 2001-12-14-21:59:43.10-05:00\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14-21:59:43.10-05:00"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fe5a0b27ee49a6f0cf5f15a084e82be4810e9c90ef390f3f4fcae0f0010eec9f"
+  },
+  {
+   "yaml": "k: Nul.\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "Nul."
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6008e2db2aa5a4eb25be2b1ba4c7f029cc7b1152501fa1b66795f7998c5366f7"
+  },
+  {
+   "yaml": "k: 12345678901234567901234-67890\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "12345678901234567901234-67890"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "03f9d4e4c3aee724f5a1fc2fa8221bb2cf075d3e308a22ded124dceaea3e44bd"
+  },
+  {
+   "yaml": "k: N1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "N1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "affacdc5d28cb78249a814afd246f02af2636000e0bc8bff649ce2dfa95fa889"
+  },
+  {
+   "yaml": "k: 09\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "09"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "dd515e837c9869f028daaa01861eb33a3b5b2daaa8ea72284841c0674102dcca"
+  },
+  {
+   "yaml": "k: nu4\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nu4"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0d2b32086072079bf717a2b00a311e3c62d8c1377ec7c2cb3e029343ae3e42a6"
+  },
+  {
+   "yaml": "k: 1_y000\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1_y000"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "23501dddd22b05cca737484e5a5a87777d7aca690d2bafeb2f7927ff9b5bd7d1"
+  },
+  {
+   "yaml": "k: 190:20:0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "685200"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "340330658cb557b2d8a53345f72aeb56b2c757d30ed59e5e56464a413045dd04"
+  },
+  {
+   "yaml": "k: 0180\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0180"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "163285bd497e5f6fd2fd7ee669e9be66efce3d1dc2e51dd562c9d043303929e5"
+  },
+  {
+   "yaml": "k: tll\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "tll"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4fa0d1362ab5720b43e82a190e722211545e62371880de44f263d4088f04e1b5"
+  },
+  {
+   "yaml": "k: 2f026-Yx-04x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2f026-Yx-04x"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1c7bbba0b1f85df3c387f43e912438c40cb831afc8c4c7877fc26dc8cec46a9c"
+  },
+  {
+   "yaml": "k: 1e6y\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1e6y"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "140696eb0a648268667eb6a294ec327e79bedef00956a0949433f327a25461ba"
+  },
+  {
+   "yaml": "k: 5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7b88004a9ffe7eb784e63f55c9db0db866dd06fe5417df9e86a2e4fa64befd63"
+  },
+  {
+   "yaml": "k: 0ot7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "0ot7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f29b76d4744c8cf04213a2f61cee8518804976092da4adcbe526bd1e08034b0e"
+  },
+  {
+   "yaml": "k: nulN4l\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "nulN4l"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6d9fb3a27fc55c40843602557a8418c3ebd2b95b6777282d2d69dc73e8580412"
+  },
+  {
+   "yaml": "k: 2026-10-04x9\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2026-10-04x9"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "4ddd9f7a9f0e83f7519a3cf8679d4546a828c473c0c318064408865ec504e8a4"
+  },
+  {
+   "yaml": "k: o0bE2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "o0bE2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6fd4c58024b0c957f4606e4488f749d11bb8cbda10322ac2402477f26715c927"
+  },
+  {
+   "yaml": "k: 2076-10-0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2076-10-0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "67effbfd9758d103a7fa8b4c611be2fab2f1d0580aef51b9bebce8e12b7766cb"
+  },
+  {
+   "yaml": "k: y~es\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "y~es"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "68fe1f351e355ffcfed7163c71914ba53c7f2d241bac4c422859941129483895"
+  },
+  {
+   "yaml": "k: 0110\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "int",
+       "v": "72"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1c73a672dbb26c1978add9421a5667832205847ad74355a3c18f3061d9cb084b"
+  },
+  {
+   "yaml": "k: o6\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "o6"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5a1a8f1027cefbb3892415c62ea7f1d6be67d70e01e06175e859290cbf38036d"
+  },
+  {
+   "yaml": "k: not\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "not"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "524aa74fa95b7448b85b64801deb8edeb35e61e92b75b3eb4c498873f32520f2"
+  },
+  {
+   "yaml": "k: 151x5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "151x5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6a00cb61e54f9d3be8f195b0b8a17073da539d4842ce4dc7866009e991e04b40"
+  },
+  {
+   "yaml": "k: 1 25F\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1 25F"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5d5eea52470111ed408848c8fc89ef81835c929a2b4aae98379860fec84a2178"
+  },
+  {
+   "yaml": "k: n_ULy\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "n_ULy"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "52a76b9396f37c1df4f38b9046b46d01bfecaf694133e4752ce9e050f55b7516"
+  },
+  {
+   "yaml": "k: 1e90:-20:30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1e90:-20:30"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "fdfe160d045340c234d6d5e483363deec57178075575e7b69ba63cb934e259cb"
+  },
+  {
+   "yaml": "k: .nab_\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".nab_"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "45ad0073c308f375f52fad0c1c32e81e4590dc8210778acc95ab03d28a9223bc"
+  },
+  {
+   "yaml": "k: r\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "r"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d975bc41d46cd6e8adb7c73e6c3d133f8912cd39f0caed2075deb8ddc36ec412"
+  },
+  {
+   "yaml": "k: E.6inf\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "E.6inf"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "eec3fbcd9b815594485d9664a23765d5b69bb4b352d1167cf7a496bc0f3b096d"
+  },
+  {
+   "yaml": "k: 2001-12-1421:5:43.12345789 Z\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-1421:5:43.12345789 Z"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f965a921916527f116045f76070ac0b02c7ceacefb590966603d2b5eff0573ae"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:T59:43 -00:0n0\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14 21:T59:43 -00:0n0"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "a9b42de33b93bc61eb65b20d90abacd3a861a7d36cb426ca41885c5c9ee0a497"
+  },
+  {
+   "yaml": "k: 1-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "32b2e5d8cd28621a7ee2550a4c2cf5e8956cabedf0e40a06d8b8cb92a0fe1a96"
+  },
+  {
+   "yaml": "k: 202-x1-4 1:02:0E\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "202-x1-4 1:02:0E"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bff4f47c2127265b5125c08bc89abb5e404ee78b60ffafd01a20fa599232f707"
+  },
+  {
+   "yaml": "k: 19Y0:20:30\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "19Y0:20:30"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "bdb5a992ef91366c91ebb71dbc97702e98d8f2e93c0e0b2f1eeeba44049ba2c6"
+  },
+  {
+   "yaml": "k: 1o_2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "1o_2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "b886e8801566c54b40bd9231de756fc8dae835d6360cbbbb3256f17822839520"
+  },
+  {
+   "yaml": "k: .+a-\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".+a-"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f41cc65d657886d477deec657247784a0600b1916f24a09c75b4390da2c9347c"
+  },
+  {
+   "yaml": "k: 2001-12-14 21:9:43 +N5\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "2001-12-14 21:9:43 +N5"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "f367c79f9dafd84aa7b2a8e912eeb79399bed6b61d4c9491044d6610626bfaac"
+  },
+  {
+   "yaml": "k: oT7\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "oT7"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7508d3d122345adf806b3874cd178a81a4c87a0bfc6d237b0bb8d4c980f648ed"
+  },
+  {
+   "yaml": "k: ~t\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "~t"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "c5a4ec65f5ccf47f40c5c3d6ffd1b58a563cff4e50710df07483a16b7cccc630"
+  },
+  {
+   "yaml": "k: y=\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "y="
+      }
+     ]
+    ]
+   },
+   "fingerprint": "19edfc1d0c2bb019549643c04b7be6e756fd58d9d865dff30ed4e5ccdd3315a5"
+  },
+  {
+   "yaml": "k: .N1a\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": ".N1a"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "d87a4c29608ba9aa5db294500fccc5bc55fe0c73b6a3b5e758d04c8dba7f3763"
+  },
+  {
+   "yaml": "k: x+12\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "k"
+      },
+      {
+       "t": "str",
+       "v": "x+12"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "6c72d03658f6c65d6f81a75fc710c91fb3e21cbda9f64c1403fd13d0b0594fdd"
+  },
+  {
+   "yaml": "",
+   "ok": true,
+   "value": {
+    "t": "none"
+   }
+  },
+  {
+   "yaml": "a: 1\n---\nb: 2\n",
+   "ok": false
+  },
+  {
+   "yaml": "- a\n- b\n",
+   "ok": true,
+   "value": {
+    "t": "list",
+    "v": [
+     {
+      "t": "str",
+      "v": "a"
+     },
+     {
+      "t": "str",
+      "v": "b"
+     }
+    ]
+   }
+  },
+  {
+   "yaml": "a: [1, '2', \"x\\ty\", yes]\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "list",
+       "v": [
+        {
+         "t": "int",
+         "v": "1"
+        },
+        {
+         "t": "str",
+         "v": "2"
+        },
+        {
+         "t": "str",
+         "v": "x\ty"
+        },
+        {
+         "t": "bool",
+         "v": true
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   "fingerprint": "5f32956d7c89e1509fe2afc4748eb69bf42c55d6e47d7171520e8cf83e32cf9e"
+  },
+  {
+   "yaml": "a: {b: 1, c: [on, off]}\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "b"
+         },
+         {
+          "t": "int",
+          "v": "1"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "c"
+         },
+         {
+          "t": "list",
+          "v": [
+           {
+            "t": "bool",
+            "v": true
+           },
+           {
+            "t": "bool",
+            "v": false
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   "fingerprint": "021c0f5393797364e645e4fb3a1f9386a40159db37dc79d3bc720fc357b506f1"
+  },
+  {
+   "yaml": "base: &b {x: 1, y: 2}\nm:\n  <<: *b\n  y: 3\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "base"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "x"
+         },
+         {
+          "t": "int",
+          "v": "1"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "y"
+         },
+         {
+          "t": "int",
+          "v": "2"
+         }
+        ]
+       ]
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "m"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "x"
+         },
+         {
+          "t": "int",
+          "v": "1"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "y"
+         },
+         {
+          "t": "int",
+          "v": "3"
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   "fingerprint": "7d2c8da52b324d536980d9317d2a0a6d6dee0704e8756ab33acf130bf96a15db"
+  },
+  {
+   "yaml": "m:\n  <<: [{x: 1}, {x: 2, z: 3}]\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "m"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "x"
+         },
+         {
+          "t": "int",
+          "v": "1"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "z"
+         },
+         {
+          "t": "int",
+          "v": "3"
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   "fingerprint": "3c825edba7a9fc08c85f45b5c1bcbbd989fe9da8802fede9a94573733e136cad"
+  },
+  {
+   "yaml": "a: |\n  line\n  two\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "str",
+       "v": "line\ntwo\n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "0a556bce58451bc7964bbdf329f667a550e56d0114d9c296a2e56e5a356448fe"
+  },
+  {
+   "yaml": "a: >\n  folded\n  text\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "str",
+       "v": "folded text\n"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "ecea6f0639ad6783ac1b528df793a0d5b792726f07ef076cecb2fb98c1a8e03b"
+  },
+  {
+   "yaml": "a: 1\na: 2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "int",
+       "v": "2"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e5a9d5b0300e0f50d372e5a9ddfa24208aac9a940ce9a36f247387221ae205fe"
+  },
+  {
+   "yaml": "1: a\n2: b\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "int",
+       "v": "1"
+      },
+      {
+       "t": "str",
+       "v": "a"
+      }
+     ],
+     [
+      {
+       "t": "int",
+       "v": "2"
+      },
+      {
+       "t": "str",
+       "v": "b"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "47bf474b90f62e12d73be5eaa50e31d9310e9cc38b1b03fa8285feeccc4b40b3"
+  },
+  {
+   "yaml": "a: !!str 1\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "str",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "452647e07c48d5e6dbdad452d4f4715de98ad66f3397952966e13ffa37b3523f"
+  },
+  {
+   "yaml": "a: 'it''s'\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "str",
+       "v": "it's"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "e1df8a141efd6b557fff86692fe501c8ccca73624332c2d312b319b576314008"
+  },
+  {
+   "yaml": "version: 3\nverified_at: 2026-10-03\nresults:\n  ready: '#r'\n  item: .x\n  fields:\n    url: {sel: a, attr: href}\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "version"
+      },
+      {
+       "t": "int",
+       "v": "3"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "verified_at"
+      },
+      {
+       "t": "date",
+       "v": "2026-10-03"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "results"
+      },
+      {
+       "t": "dict",
+       "v": [
+        [
+         {
+          "t": "str",
+          "v": "ready"
+         },
+         {
+          "t": "str",
+          "v": "#r"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "item"
+         },
+         {
+          "t": "str",
+          "v": ".x"
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "fields"
+         },
+         {
+          "t": "dict",
+          "v": [
+           [
+            {
+             "t": "str",
+             "v": "url"
+            },
+            {
+             "t": "dict",
+             "v": [
+              [
+               {
+                "t": "str",
+                "v": "sel"
+               },
+               {
+                "t": "str",
+                "v": "a"
+               }
+              ],
+              [
+               {
+                "t": "str",
+                "v": "attr"
+               },
+               {
+                "t": "str",
+                "v": "href"
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   "fingerprint": "09dd6c4a908d7749e9aaf267db515aa2b30c6cc298d3e3393310e97fb69e146c"
+  },
+  {
+   "yaml": "? complex\n: value\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "complex"
+      },
+      {
+       "t": "str",
+       "v": "value"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "919dc47dbd0ce71467be18490f4521318b09758fbf999f0ddc06580ab4e88623"
+  },
+  {
+   "yaml": "a: &x 1\nb: *x\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "b"
+      },
+      {
+       "t": "int",
+       "v": "1"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "1ba12041d7d105a07f63a62332dc1580f81d3a26c732f085843fe0cb9e7c5f44"
+  },
+  {
+   "yaml": "a:\n  - b: 1\n    c: 2\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "list",
+       "v": [
+        {
+         "t": "dict",
+         "v": [
+          [
+           {
+            "t": "str",
+            "v": "b"
+           },
+           {
+            "t": "int",
+            "v": "1"
+           }
+          ],
+          [
+           {
+            "t": "str",
+            "v": "c"
+           },
+           {
+            "t": "int",
+            "v": "2"
+           }
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   "fingerprint": "709e229f50cbe0ca3a9c8df8e4292c3f3a8b16feef17e51d67483fa8034879c0"
+  },
+  {
+   "yaml": "a: null\nb:\nc: ~\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "none"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "b"
+      },
+      {
+       "t": "none"
+      }
+     ],
+     [
+      {
+       "t": "str",
+       "v": "c"
+      },
+      {
+       "t": "none"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "8ec36549f836ddf84f70a280433b5d65243d0d60bd29aef757bb127d005e83c8"
+  },
+  {
+   "yaml": "a: 'é😀'\n",
+   "ok": true,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      {
+       "t": "str",
+       "v": "a"
+      },
+      {
+       "t": "str",
+       "v": "é😀"
+      }
+     ]
+    ]
+   },
+   "fingerprint": "9a6db64f784ebf3825db56d45811eb3ca20657f9a353e97b6344e0728254bb2c"
+  }
+ ],
+ "adapters": [
+  {
+   "name": "capture_page",
+   "yaml": "# Page capture (04 §5.2). Targets are arbitrary sites, so only generic challenge pages are listed;\n# a match hands the page to the operator once before the capture. archive.today's pages too.\nversion: 1\nverified_at: 2026-10-10\nchallenge:\n  - 'iframe[src*=\"challenges.cloudflare.com\"]'\n  - '#challenge-form'\n  - '#challenge-stage'\n  - 'iframe[src*=\"recaptcha\"]'\n  - 'iframe[src*=\"hcaptcha.com\"]'\n  - 'iframe[src*=\"captcha-delivery.com\"]'\nconsent: []\narchive_today:\n  # The finished snapshot page states when it was taken (not verified live yet; optional).\n  snapshot_time: 'time[itemprop=\"pubdate\"]'\n",
+   "lock": "{\n  \"version\": 1,\n  \"sha256\": \"74c1165fdf2a85614fcaa1e3016d587a8e7802bfca40c62735133b5f0d5cdcb3\"\n}\n"
+  },
+  {
+   "name": "geo_streetview",
+   "yaml": "# Web street-view viewers (04 §5.2, 13 §6). One section per source; a new viewer is a new section\n# plus a URL reader in parse.py.\n#\n# google: Google Maps Street View, opened through the documented Maps URLs form\n# (`/maps/@?api=1&map_action=pano`). Checked against the live page on 2026-12-18 (a view, a pinned\n# panorama, a position without one). Google's class names are generated, so the page is read by\n# role. The consent and challenge selectors are the ones the Lens adapter uses; neither page was\n# shown from the exit used for the check.\nversion: 1\nverified_at: 2026-12-18\nsources:\n  google:\n    # {lat} {lon} {heading} {pitch} {fov} are numbers the adapter fills in; nothing else is sent.\n    url: 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={lat},{lon}&heading={heading}&pitch={pitch}&fov={fov}&hl=en'\n    # The same panorama again at another heading (a sweep): pinned by the id the viewer showed.\n    pano_url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano={pano_id}&viewpoint={lat},{lon}&heading={heading}&pitch={pitch}&fov={fov}&hl=en'\n    # The picture is the largest canvas. Everything on the page that isn't it (or around it) is\n    # interface and is hidden for the screenshot; `hide` lists anything that must go besides.\n    picture: 'canvas'\n    hide: []\n    # Shown once the viewer knows the panorama: the title card and the footer line.\n    loaded: '[role=\"navigation\"], [role=\"contentinfo\"]'\n    # Where the capture date is shown: the footer (\"Image capture: Jul 2014\"), else the title card\n    # (\"Google Street View\" above \"Jul 2014\"). The whole page is the fallback, labelled dates only.\n    capture_date:\n      - '[role=\"contentinfo\"]'\n      - '[role=\"navigation\"]'\n    # Text that says there is no imagery here. Google shows none (an empty black view whose\n    # address has no panorama id, which parse.py reads); kept for viewers that do say so.\n    no_panorama: []\n    challenge:\n      # \"Our systems have detected unusual traffic\" (/sorry/ with reCAPTCHA), and sign-in walls.\n      - 'text=/detected unusual traffic/i'\n      - '#captcha-form'\n      - 'iframe[title=\"reCAPTCHA\"]'\n      - 'input#identifierId'\n    consent:\n      # Google's consent page (EU exits). Reject is enough to continue.\n      - 'button:has-text(\"Reject all\")'\n      - 'button:has-text(\"Accept all\")'\n",
+   "lock": "{\n  \"version\": 1,\n  \"sha256\": \"af52a327bfdbcbd0ef02c17e7d5b3b0f229986bf64152ea2396d4cc5e40f7aaa\"\n}\n"
+  },
+  {
+   "name": "revimg_google_lens",
+   "yaml": "# Google Lens, search by image → \"Exact matches\" (04 §5.2). Recorded from google.com on 2026-10-04.\n# Google's class names are generated and change often, so items are found by structure.\nversion: 1\nverified_at: 2026-10-04\nstart:\n  ready: '[aria-label=\"Search by image\"]'\n  camera_button: '[aria-label=\"Search by image\"]'\n  upload_link: 'text=/upload a file/i'\nresults:\n  ready: '#search, #rso'\n  exact_tab: 'a:has-text(\"Exact matches\")'\n  item: '#rso a[href^=\"/goto\"]'\n  fields:\n    goto: { sel: '', attr: 'href' }\n    page_title: { sel: 'div[style*=\"line-clamp\"]', text: true }\n  # Date and image size, e.g. \"3 Nov 2024\", \"1,079x1,438\" (either may be missing).\n  meta: 'span[style*=\"text-overflow\"]'\n  # The site name is the item's last line of text (e.g. \"Wikipedia\").\nchallenge:\n  # \"Our systems have detected unusual traffic\" (/sorry/ with reCAPTCHA).\n  - 'text=/detected unusual traffic/i'\n  - '#captcha-form'\n  - 'iframe[title=\"reCAPTCHA\"]'\nconsent:\n  # Google's consent page (EU exits). Reject is enough to continue.\n  - 'button:has-text(\"Reject all\")'\n  - 'button:has-text(\"Accept all\")'\n",
+   "lock": "{\n  \"version\": 1,\n  \"sha256\": \"1d6d7d650ce0de41343df442add9d3ce108b1b25cca68f88f7ddc8dccbebb50e\"\n}\n"
+  },
+  {
+   "name": "revimg_yandex",
+   "yaml": "# Yandex Images, search by image (04 §5.2). Recorded from yandex.com on 2026-10-04; see fixtures/.\nversion: 1\nverified_at: 2026-10-04\nstart:\n  ready: 'button[aria-label=\"Image search\"]'\n  file_input: 'input[type=file]'\nresults:\n  # The search-by-image page, then its \"Sites\" page (pages that contain the image).\n  ready: '.CbirSearchByImagePage'\n  sites_ready: '.CbirSitesPage'\n  # Placeholders while results load; the app can re-render into them after the page first appears.\n  loading: '[class*=\"Skeleton\"]'\n  item: 'li.CbirSites-Item'\n  fields:\n    page_url: { sel: '.CbirSites-ItemTitle a', attr: 'href' }\n    page_title: { sel: '.CbirSites-ItemTitle a', text: true }\n    site_name: { sel: '.CbirSites-ItemDomain', text: true }\n    description: { sel: '.CbirSites-ItemDescription', text: true }\n    image_url: { sel: '.CbirSites-ItemThumb a', attr: 'href' }\n    thumb_url: { sel: '.CbirSites-ItemThumb img', attr: 'src' }\n    size: { sel: '.Thumb-Mark', text: true }\nchallenge:\n  # Yandex SmartCaptcha (checkbox and image variants). Not yet seen live from this exit.\n  - '.CheckboxCaptcha'\n  - '.AdvancedCaptcha'\n  - 'form[action*=\"checkcaptcha\"]'\n  - 'iframe[src*=\"smartcaptcha\"]'\nconsent:\n  - 'button:has-text(\"Accept all\")'\n  - 'button:has-text(\"Allow all\")'\n",
+   "lock": "{\n  \"version\": 1,\n  \"sha256\": \"27c1389caf988b29ff292a65df449e45a241897f5fd57d8bc8c9765f17260947\"\n}\n"
+  },
+  {
+   "name": "web_search",
+   "yaml": "# DuckDuckGo's HTML results page, html.duckduckgo.com/html/ (04 §5.2): server-rendered, no scripts,\n# class names unchanged for years. Checked live on 2026-12-18 from a datacenter exit, which only gets\n# the challenge and the refusal page: those two are confirmed, the results markup comes from current\n# descriptions of the page and its fixtures are written by hand.\nversion: 1\nverified_at: 2026-12-18\nresults:\n  # A result, or the page's own \"no results\" notice. An empty list without the notice is not \"no\n  # results\": the wait times out and the run is retried.\n  ready: '#links .result, .no-results, a[href^=\"mailto:error-lite\"]'\n  # \"If this persists, please email us\": the engine refuses this exit outright (no challenge to solve).\n  blocked: 'a[href^=\"mailto:error-lite\"]'\n  empty: '.no-results'\n  item: '#links .result:not(.result--ad):not(.result--no-result)'\n  fields:\n    href: { sel: 'a.result__a', attr: 'href' }\n    title: { sel: 'a.result__a', text: true }\n    snippet: { sel: '.result__snippet', text: true }\n    shown_url: { sel: '.result__url', text: true }\nchallenge:\n  # \"Unfortunately, bots use DuckDuckGo too\": pick-the-images challenge.\n  - '.anomaly-modal__modal'\n  - 'form[action*=\"anomaly.js\"]'\nconsent: []\nread:\n  # Read mode opens arbitrary sites, so only generic challenge pages are listed (as capture_page).\n  # A page showing one is skipped, not handed over: reading is best effort.\n  challenge:\n    - 'iframe[src*=\"challenges.cloudflare.com\"]'\n    - '#challenge-form'\n    - '#challenge-stage'\n    - 'iframe[src*=\"recaptcha\"]'\n    - 'iframe[src*=\"hcaptcha.com\"]'\n    - 'iframe[src*=\"captcha-delivery.com\"]'\n",
+   "lock": "{\n  \"version\": 1,\n  \"sha256\": \"4e6382268edfb4877366f4f0c129c817c6aca88e97301eb5929a9d480ed19085\"\n}\n"
+  }
+ ]
+}
