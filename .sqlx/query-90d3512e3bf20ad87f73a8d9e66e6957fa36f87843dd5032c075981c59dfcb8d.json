@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ed.id, ed.case_id, ed.entity_id, ed.source_id, ed.target_id, ed.rel_entity_id, ed.schema, ed.prop,\n                  ed.directed\n           FROM graph.edge ed\n           WHERE ed.case_id = $1 AND ed.source_id = ANY($2::varchar[]) AND ed.target_id = ANY($2::varchar[])\n             AND (NOT $3 OR EXISTS (\n               SELECT 1 FROM graph.statement st WHERE st.entity_id = ed.entity_id AND st.retracted_at IS NULL\n                 AND (st.ai_status IS NULL OR st.ai_status = 'accepted')\n                 AND (cardinality($4::varchar[]) = 0 OR st.adapter = ANY($4::varchar[]) OR st.origin = ANY($4::varchar[]))\n                 AND ($5::timestamptz IS NULL OR st.last_seen >= $5)))\n           ORDER BY ed.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "source_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "target_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "target_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rel_entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "rel_entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "prop",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "prop"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "directed",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "directed"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray",
+        "Bool",
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "90d3512e3bf20ad87f73a8d9e66e6957fa36f87843dd5032c075981c59dfcb8d"
+}

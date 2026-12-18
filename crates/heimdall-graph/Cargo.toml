@@ -1,0 +1,38 @@
+[package]
+name = "heimdall-graph"
+description = "Layer 2: the entity graph. Statements and emit, edges, reads, entity resolution, AI proposals, cross-case matches, and their routes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+axum.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+speedate.workspace = true
+strum.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tracing.workspace = true
+unicode-properties.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+pretty_assertions.workspace = true
+regex.workspace = true
+tokio.workspace = true
+tower.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

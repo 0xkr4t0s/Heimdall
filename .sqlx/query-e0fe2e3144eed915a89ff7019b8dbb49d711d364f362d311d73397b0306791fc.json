@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE down(root, id) AS (\n                   SELECT e.id, e.id FROM graph.entity e WHERE e.id = ANY($1::varchar[])\n                 UNION\n                   SELECT down.root, e.id FROM graph.entity e JOIN down ON e.merged_into = down.id\n               )\n               SELECT root AS \"root!\", id AS \"id!\" FROM down",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "root!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "e0fe2e3144eed915a89ff7019b8dbb49d711d364f362d311d73397b0306791fc"
+}

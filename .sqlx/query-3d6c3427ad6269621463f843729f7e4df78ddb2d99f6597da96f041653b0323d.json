@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT min(st.last_seen) AS seen_from, max(st.last_seen) AS seen_to\n           FROM graph.statement st\n           WHERE st.case_id = $1 AND st.retracted_at IS NULL AND (st.ai_status IS NULL OR st.ai_status = 'accepted')\n             AND st.entity_id IN (SELECT e.id FROM graph.entity e WHERE e.case_id = $1 AND e.merged_into IS NULL\n                                  AND NOT (e.schema = ANY($2::varchar[])))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seen_from",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "seen_to",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "3d6c3427ad6269621463f843729f7e4df78ddb2d99f6597da96f041653b0323d"
+}
