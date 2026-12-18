@@ -95,6 +95,15 @@ class FusionSettings(BaseModel):
     phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
 
 
+class GeointSettings(BaseModel):
+    """Geolocation workbench (13 §4): each new investigation's default budget. The operator can
+    change it per investigation."""
+
+    max_rounds: int = 8
+    max_tool_calls: int = 30
+    max_input_tokens: int = 400_000
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="HEIMDALL_",
@@ -116,6 +125,7 @@ class Settings(BaseSettings):
     browser: BrowserSettings = BrowserSettings()
     ai: AiSettings = AiSettings()
     fusion: FusionSettings = FusionSettings()
+    geoint: GeointSettings = GeointSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},

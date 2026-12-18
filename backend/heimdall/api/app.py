@@ -25,6 +25,7 @@ from heimdall.api.routes import (
     cases,
     evidence,
     fusion,
+    geoint,
     graph,
     health,
     jobs,
@@ -105,7 +106,21 @@ def create_app(
     app.add_exception_handler(Problem, handle_problem)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.add_exception_handler(StarletteHTTPException, handle_http)
-    routers = (health, auth, cases, adapters, jobs, liveview, evidence, graph, resolution, ai, fusion, search)
+    routers = (
+        health,
+        auth,
+        cases,
+        adapters,
+        jobs,
+        liveview,
+        evidence,
+        graph,
+        resolution,
+        ai,
+        fusion,
+        search,
+        geoint,
+    )
     for module in routers:
         app.include_router(module.router, prefix="/api")
 

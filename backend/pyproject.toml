@@ -92,7 +92,7 @@ root_package = "heimdall"
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
-name = "Layers: cli > api | workers > jobs | ai_eval > browser > adapters > domains > audit > core (02 §5)"
+name = "Layers: cli > api | workers > jobs | ai_eval > browser > adapters > geoint > domains > audit > core (02 §5)"
 type = "layers"
 layers = [
     "heimdall.cli",
@@ -100,6 +100,7 @@ layers = [
     "heimdall.jobs | heimdall.ai_eval",
     "heimdall.browser",
     "heimdall.adapters",
+    "heimdall.geoint",
     "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search",
     "heimdall.graph",
     "heimdall.audit",
@@ -107,7 +108,7 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Adapters use only adapters.base, core and evidence types (02 §5, 04 §3)"
+name = "Adapters use only adapters.base, core, evidence types and geoint types (02 §5, 04 §3)"
 type = "forbidden"
 source_modules = ["heimdall.adapters"]
 forbidden_modules = [
@@ -123,6 +124,8 @@ forbidden_modules = [
     "heimdall.evidence.service",
     "heimdall.evidence.blobstore",
     "heimdall.evidence.models",
+    "heimdall.geoint.service",
+    "heimdall.geoint.models",
 ]
 
 [[tool.importlinter.contracts]]

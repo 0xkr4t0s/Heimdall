@@ -24,6 +24,7 @@ DOCUMENTED = {
     "HdOnionService": "Thing",
     "HdAreaOfInterest": "Thing",
     "HdConflictEvent": "Event",
+    "HdGeolocation": "Thing",
     "HdAirplane": "Airplane",
     "HdResolvesTo": "Interest",
     "HdUsesCertificate": "Interest",

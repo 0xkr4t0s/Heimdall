@@ -20,7 +20,7 @@ NAMING = {
     "pk": "pk_%(table_name)s",
 }
 
-SCHEMAS = ("core", "jobs", "evidence", "graph")
+SCHEMAS = ("core", "jobs", "evidence", "graph", "geoint")
 
 
 class Base(DeclarativeBase):

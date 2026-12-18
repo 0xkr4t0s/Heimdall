@@ -299,6 +299,56 @@ HdConflictEvent:
       label: "Fatalities"
       type: number
 
+HdGeolocation:
+  # A location the operator confirmed for an image, frame or video in the geolocation workbench
+  # (13 §7, GEO-012). One per (subject, investigation); only the operator writes it.
+  label: "Geolocation"
+  plural: "Geolocations"
+  extends:
+    - Thing
+  matchable: false
+  featured:
+    - subject
+    - latitude
+    - longitude
+    - accuracyM
+  required:
+    - subject
+    - latitude
+    - longitude
+    - investigation
+  caption:
+    - name
+  properties:
+    subject:
+      label: "Located media"
+      description: "The image, video frame or video this location is for"
+      type: entity
+      range: Document
+      reverse:
+        name: geolocations
+        label: "Geolocations"
+    latitude:
+      label: "Latitude"
+      type: number
+    longitude:
+      label: "Longitude"
+      type: number
+    accuracyM:
+      label: "Accuracy (m)"
+      description: "Radius around the point that the location is good to"
+      type: number
+    method:
+      label: "Method"
+      description: "agent-assisted or manual"
+    investigation:
+      label: "Investigation"
+      description: "The geolocation investigation (ULID) the location was confirmed in"
+      type: identifier
+    confirmedAt:
+      label: "Confirmed at"
+      type: date
+
 HdAirplane:
   # FtM's `Airplane.icaoCode` is the type designator (A320), not the transponder address.
   label: "Aircraft"

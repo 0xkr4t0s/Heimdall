@@ -78,6 +78,11 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
 
+### Geolocation workbench
+- GEO-010: an investigation opens only on a live image or video of its case, with the configured budget and an `open` step; clue types and constraint kinds match 13 §5.3/§5.4 exactly (`tests/unit/test_geoint_types.py` reads the doc), and malformed constraint values (country codes, unclosed rings, out-of-range bands and coordinates) are refused; trail `seq`s are gapless.
+- GEO-010/011: a scripted `ai` adapter writes clues, candidates (point and polygon through PostGIS), scores, eliminations, a step and usage through `ctx.geoint`; reading another case's investigation fails the run and writes nothing (`tests/integration/test_geoint.py`).
+- GEO-012: confirming writes an operator `HdGeolocation` (point and radius, or an area's centroid) on the subject's media entity, reusing it when the case has one, and makes the investigation refuse the agent's writes; a closed investigation refuses the operator's too.
+
 ### Security
 - Unauthenticated access to every non-public route → 401 (generated from the OpenAPI route list).
 - Secrets redaction: logging a settings object containing a SecretStr never prints its value.
