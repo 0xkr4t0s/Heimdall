@@ -26,7 +26,7 @@ backend/heimdall/adapters/revimg_yandex/
 └── test_adapter.py      # contract + parse tests (offline), canary test (marked live)
 ```
 
-Naming: `<area>_<source>` with areas `revimg`, `capture`, `media`, `ti`, `inv`, `geo`, `ai`, `fact`. Examples: `revimg_google_lens`, `ti_crtsh`, `inv_maigret`, `geo_adsblol`.
+Naming: `<area>_<source>` with areas `revimg`, `capture`, `media`, `ti`, `inv`, `geo`, `ai`, `fact`, `web`. Examples: `revimg_google_lens`, `ti_crtsh`, `inv_maigret`, `geo_adsblol`.
 
 ## 3. The contract
 
