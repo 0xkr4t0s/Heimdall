@@ -37,6 +37,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import difflib
+import itertools
 import json
 import os
 import random
@@ -1609,6 +1611,15 @@ def main() -> int:
         stale = [name for name, body in files.items() if (args.out / name).read_text() != body]
         for name in stale:
             sys.stderr.write(f"{args.out / name} differs from what the Python reference gives\n")
+            diff = difflib.unified_diff(
+                (args.out / name).read_text().splitlines(),
+                files[name].splitlines(),
+                "committed",
+                "python",
+                n=3,
+                lineterm="",
+            )
+            sys.stderr.write("\n".join(itertools.islice(diff, 120)) + "\n")
         return 1 if stale else 0
     args.out.mkdir(parents=True, exist_ok=True)
     for name, body in files.items():
