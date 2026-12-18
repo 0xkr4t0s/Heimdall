@@ -663,6 +663,14 @@ pub async fn recover_orphans(deps: &Deps, queues: &[String], grace_s: f64) -> Re
                 // worker that died before starting the run.
                 continue;
             }
+            // The dead worker's claim is taken back, so the enqueue below doesn't take it for a
+            // live claim of the same attempt.
+            sqlx::query!(
+                "UPDATE jobs.adapter_run SET claimed_by = NULL, claimed_at = NULL WHERE id = $1",
+                row.id
+            )
+            .execute(&mut *tx)
+            .await?;
             to_enqueue.push((row.id, row.queue, row.attempts + 1));
         }
         tx.commit().await?;

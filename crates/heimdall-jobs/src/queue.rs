@@ -68,7 +68,11 @@ impl Enqueuer for PgEnqueuer {
     }
 }
 
-/// Sets when the run may next be claimed, and which attempt that is.
+/// Sets when the run may next be claimed, and which attempt that is. A run a worker holds for
+/// this same attempt is left alone: arq deduplicated by job id `{run}:{attempt}`, and a run is
+/// claimable from its insert, so the job code's enqueue after its commit can find it already
+/// claimed. A claim that must be taken back (a dead worker's) is cleared first, as
+/// [`crate::runner::recover_orphans`] does.
 pub async fn make_claimable(
     conn: &mut PgConnection,
     run_id: &str,
@@ -78,7 +82,7 @@ pub async fn make_claimable(
     let defer = if defer_s.is_finite() && defer_s > 0.0 { defer_s } else { 0.0 };
     sqlx::query!(
         "UPDATE jobs.adapter_run SET available_at = now() + make_interval(secs => $2), claim_attempt = $3, \
-         claimed_by = NULL, claimed_at = NULL WHERE id = $1",
+         claimed_by = NULL, claimed_at = NULL WHERE id = $1 AND (claimed_at IS NULL OR claim_attempt <> $3)",
         run_id,
         defer,
         attempt,

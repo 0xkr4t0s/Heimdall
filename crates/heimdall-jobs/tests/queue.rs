@@ -173,5 +173,91 @@ async fn nfr003_recovery_leaves_a_fresh_claim_and_takes_back_a_stale_one() {
     let calls = enqueuer.take();
     assert_eq!(calls.len(), 1);
     assert_eq!((calls[0].run_id.as_str(), calls[0].queue.as_str(), calls[0].attempt), ("RUN1", "default", 1));
+    // The dead worker's claim is cleared, so the enqueue of the same attempt frees the run.
+    let (by,): (Option<String>,) =
+        sqlx::query_as("SELECT claimed_by FROM jobs.adapter_run WHERE id = 'RUN1'")
+            .fetch_one(db.owner().pool())
+            .await
+            .unwrap();
+    assert_eq!(by, None);
+    PgEnqueuer::new(pool.clone()).enqueue("RUN1", "default", 1, 0.0).await.unwrap();
+    let mut conn = pool.acquire().await.unwrap();
+    assert!(claim_next(&mut conn, &queues(&["default"]), "w2").await.unwrap().is_some());
+    drop(conn);
+    db.drop().await;
+}
+
+#[tokio::test]
+async fn core003_the_jobs_own_enqueue_does_not_free_a_run_already_claimed() {
+    // A run is claimable from its insert, and the job code enqueues it after its commit: a worker
+    // that polled in between has already claimed it. arq deduplicated by job id `{run}:{attempt}`,
+    // so that enqueue must not hand the run to a second worker.
+    let Some(db) = TestDatabase::migrated().await else { return };
+    seed(&db, &[("RUN1", "default")]).await;
+    let pool = db.runtime();
+    let mut conn = pool.acquire().await.unwrap();
+    let first = claim_next(&mut conn, &queues(&["default"]), "w1").await.unwrap().unwrap();
+    assert_eq!(first.run_id, "RUN1");
+    PgEnqueuer::new(pool.clone()).enqueue("RUN1", "default", 1, 0.0).await.unwrap();
+    assert!(claim_next(&mut conn, &queues(&["default"]), "w2").await.unwrap().is_none());
+    let (by,): (Option<String>,) =
+        sqlx::query_as("SELECT claimed_by FROM jobs.adapter_run WHERE id = 'RUN1'")
+            .fetch_one(db.owner().pool())
+            .await
+            .unwrap();
+    assert_eq!(by.as_deref(), Some("w1"));
+    drop(conn);
+    db.drop().await;
+}
+
+#[tokio::test]
+async fn core003_concurrent_workers_and_enqueues_claim_each_run_once() {
+    // Eight workers poll while the job code's enqueue of every run (attempt 1) lands in between.
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let ids: Vec<String> = (0..60).map(|i| format!("RUN{i:02}")).collect();
+    let runs: Vec<(&str, &str)> = ids.iter().map(|id| (id.as_str(), "default")).collect();
+    seed(&db, &runs).await;
+    let pool = db.runtime();
+    let enqueues = {
+        let pool = pool.clone();
+        let ids = ids.clone();
+        tokio::spawn(async move {
+            let enqueuer = PgEnqueuer::new(pool);
+            for _ in 0..3 {
+                for id in &ids {
+                    enqueuer.enqueue(id, "default", 1, 0.0).await.unwrap();
+                }
+            }
+        })
+    };
+    let mut workers = Vec::new();
+    for w in 0..8 {
+        let pool = pool.clone();
+        workers.push(tokio::spawn(async move {
+            let mut got = Vec::new();
+            let mut idle = 0;
+            while idle < 50 {
+                let mut conn = pool.acquire().await.unwrap();
+                match claim_next(&mut conn, &queues(&["default"]), &format!("w{w}")).await.unwrap() {
+                    Some(c) => {
+                        got.push(c.run_id);
+                        idle = 0;
+                    }
+                    None => {
+                        idle += 1;
+                        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+                    }
+                }
+            }
+            got
+        }));
+    }
+    enqueues.await.unwrap();
+    let mut claimed = Vec::new();
+    for w in workers {
+        claimed.extend(w.await.unwrap());
+    }
+    claimed.sort();
+    assert_eq!(claimed, ids);
     db.drop().await;
 }
