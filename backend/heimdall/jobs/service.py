@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import ValidationError
@@ -25,6 +26,7 @@ from heimdall.jobs.queue import Enqueuer
 from heimdall.jobs.status import job_status
 
 MAX_RUNS = 100  # adapters times items in one job
+TERMINAL_JOB = frozenset({"succeeded", "partial", "failed", "cancelled"})
 
 
 class JobRequestError(Exception):
@@ -33,6 +35,131 @@ class JobRequestError(Exception):
         self.detail = detail
         self.errors = errors or []
         self.status = status
+
+
+@dataclass
+class StagedJob:
+    """A job written in the caller's transaction; `launch_job` starts it once that has committed."""
+
+    job: Job
+    runs: list[AdapterRun]
+    event: RunEvent
+
+
+async def stage_job(
+    s: AsyncSession,
+    registry: Registry,
+    *,
+    case_id: str,
+    adapters: list[str],
+    input: dict[str, Any],
+    each: list[dict[str, Any]] | None = None,
+    recipe: str | None = None,
+    actor: str = "operator",
+    investigation_id: str | None = None,
+) -> StagedJob:
+    """One run per adapter, or with `each`, one run per adapter per item, each item's fields laid
+    over `input` (e.g. every chosen frame by every engine for a reverse video search, MV-001).
+    `investigation_id` makes it a round or a tool call of that geolocation investigation (13 §4)."""
+    if not adapters:
+        raise JobRequestError("choose at least one adapter")
+    items = list({canonical_json(i): i for i in each}.values()) if each else [{}]
+    names = list(dict.fromkeys(adapters))
+    if len(names) * len(items) > MAX_RUNS:
+        raise JobRequestError(f"a job runs at most {MAX_RUNS} adapter runs, not {len(names) * len(items)}")
+    case = await s.get(Case, case_id)
+    if case is None:
+        raise JobRequestError("case not found", status=404)
+    if case.status != "open":
+        raise JobRequestError("case is archived; reopen it to run jobs", status=409)
+    job_input = {**input, "each": items} if each else input
+    job = Job(
+        id=new_id(),
+        case_id=case_id,
+        recipe=recipe,
+        input=job_input,
+        status="queued",
+        investigation_id=investigation_id,
+    )
+    s.add(job)
+    await s.flush()
+    runs: list[AdapterRun] = []
+    for i, name in enumerate(names):
+        reg = registry.get(name)
+        if reg is None:
+            raise JobRequestError(
+                "unknown adapter", [{"loc": ["adapters", i], "msg": f"no adapter {name!r}"}]
+            )
+        state = await adapter_state(s, reg)
+        if not state.enabled:
+            raise JobRequestError(
+                "adapter is off", [{"loc": ["adapters", i], "msg": f"{name}: {state.reason}"}], status=409
+            )
+        for j, item in enumerate(items):
+            try:
+                validated = reg.adapter.Input.model_validate({**input, **item})
+            except ValidationError as exc:
+                raise JobRequestError(
+                    f"input rejected by {name}",
+                    [{"loc": _input_loc(e["loc"], item, j), "msg": e["msg"]} for e in exc.errors()],
+                ) from exc
+            if reg.adapter.noisy(validated) and not case.noisy_actions:
+                raise JobRequestError(
+                    "noisy actions are off for this case",
+                    [
+                        {
+                            "loc": ["input"],
+                            "msg": f"{name}: this input is visible to third parties (06 §4)",
+                        }
+                    ],
+                    status=409,
+                )
+            route = state.egress_route
+            borrowed = reg.adapter.browser_of(validated)
+            if borrowed is not None:
+                target = registry.get(borrowed)
+                if target is None or target.adapter.meta.kind != "browser":
+                    raise JobRequestError(
+                        f"input rejected by {name}",
+                        [{"loc": ["input"], "msg": f"no browser adapter {borrowed!r}"}],
+                    )
+                route = (await adapter_state(s, target)).egress_route  # its exit, its profile
+            run = AdapterRun(
+                id=new_id(),
+                job_id=job.id,
+                adapter=name,
+                adapter_version=reg.adapter.meta.version,
+                config_hash=reg.config_hash,
+                input=validated.model_dump(mode="json"),
+                queue=reg.adapter.meta.queue_name,
+                status="queued",
+                egress_route=route,
+            )
+            s.add(run)
+            runs.append(run)
+    await s.flush()
+    details: dict[str, Any] = {"recipe": recipe, "adapters": names, "input": job_input, "runs": len(runs)}
+    if investigation_id is not None:
+        details["investigation_id"] = investigation_id
+    await audit(
+        s,
+        actor=actor,
+        action="job.create",
+        case_id=case_id,
+        subject_type="job",
+        subject_id=job.id,
+        details=details,
+    )
+    event = await add_event(s, job_id=job.id, run_id=None, type_="job_status", payload={"status": "queued"})
+    return StagedJob(job, runs, event)
+
+
+async def launch_job(redis: Redis, enqueuer: Enqueuer, staged: StagedJob) -> None:
+    """After the staging transaction has committed: announce the job and queue its runs. A crash
+    in between leaves the runs `queued`, and a starting worker re-enqueues those (ADR-0006)."""
+    await publish(redis, staged.event, None)
+    for run in staged.runs:
+        await enqueuer.enqueue(run.id, run.queue, attempt=1)
 
 
 async def create_job(
@@ -47,95 +174,12 @@ async def create_job(
     each: list[dict[str, Any]] | None = None,
     recipe: str | None = None,
 ) -> Job:
-    """One run per adapter, or with `each`, one run per adapter per item, each item's fields laid
-    over `input` (e.g. every chosen frame by every engine for a reverse video search, MV-001)."""
-    if not adapters:
-        raise JobRequestError("choose at least one adapter")
-    items = list({canonical_json(i): i for i in each}.values()) if each else [{}]
-    names = list(dict.fromkeys(adapters))
-    if len(names) * len(items) > MAX_RUNS:
-        raise JobRequestError(f"a job runs at most {MAX_RUNS} adapter runs, not {len(names) * len(items)}")
     async with db.session() as s, s.begin():
-        case = await s.get(Case, case_id)
-        if case is None:
-            raise JobRequestError("case not found", status=404)
-        if case.status != "open":
-            raise JobRequestError("case is archived; reopen it to run jobs", status=409)
-        job_input = {**input, "each": items} if each else input
-        job = Job(id=new_id(), case_id=case_id, recipe=recipe, input=job_input, status="queued")
-        s.add(job)
-        await s.flush()
-        runs: list[AdapterRun] = []
-        for i, name in enumerate(names):
-            reg = registry.get(name)
-            if reg is None:
-                raise JobRequestError(
-                    "unknown adapter", [{"loc": ["adapters", i], "msg": f"no adapter {name!r}"}]
-                )
-            state = await adapter_state(s, reg)
-            if not state.enabled:
-                raise JobRequestError(
-                    "adapter is off", [{"loc": ["adapters", i], "msg": f"{name}: {state.reason}"}], status=409
-                )
-            for j, item in enumerate(items):
-                try:
-                    validated = reg.adapter.Input.model_validate({**input, **item})
-                except ValidationError as exc:
-                    raise JobRequestError(
-                        f"input rejected by {name}",
-                        [{"loc": _input_loc(e["loc"], item, j), "msg": e["msg"]} for e in exc.errors()],
-                    ) from exc
-                if reg.adapter.noisy(validated) and not case.noisy_actions:
-                    raise JobRequestError(
-                        "noisy actions are off for this case",
-                        [
-                            {
-                                "loc": ["input"],
-                                "msg": f"{name}: this input is visible to third parties (06 §4)",
-                            }
-                        ],
-                        status=409,
-                    )
-                route = state.egress_route
-                borrowed = reg.adapter.browser_of(validated)
-                if borrowed is not None:
-                    target = registry.get(borrowed)
-                    if target is None or target.adapter.meta.kind != "browser":
-                        raise JobRequestError(
-                            f"input rejected by {name}",
-                            [{"loc": ["input"], "msg": f"no browser adapter {borrowed!r}"}],
-                        )
-                    route = (await adapter_state(s, target)).egress_route  # its exit, its profile
-                run = AdapterRun(
-                    id=new_id(),
-                    job_id=job.id,
-                    adapter=name,
-                    adapter_version=reg.adapter.meta.version,
-                    config_hash=reg.config_hash,
-                    input=validated.model_dump(mode="json"),
-                    queue=reg.adapter.meta.queue_name,
-                    status="queued",
-                    egress_route=route,
-                )
-                s.add(run)
-                runs.append(run)
-        await s.flush()
-        await audit(
-            s,
-            actor="operator",
-            action="job.create",
-            case_id=case_id,
-            subject_type="job",
-            subject_id=job.id,
-            details={"recipe": recipe, "adapters": names, "input": job_input, "runs": len(runs)},
+        staged = await stage_job(
+            s, registry, case_id=case_id, adapters=adapters, input=input, each=each, recipe=recipe
         )
-        event = await add_event(
-            s, job_id=job.id, run_id=None, type_="job_status", payload={"status": "queued"}
-        )
-    await publish(redis, event, None)
-    for run in runs:
-        await enqueuer.enqueue(run.id, run.queue, attempt=1)
-    return job
+    await launch_job(redis, enqueuer, staged)
+    return staged.job
 
 
 def _input_loc(loc: tuple[int | str, ...], item: dict[str, Any], index: int) -> list[int | str]:
@@ -175,33 +219,53 @@ async def finalize_job(session: AsyncSession, job: Job) -> list[tuple[RunEvent, 
     return [(event, None)]
 
 
-async def cancel_job(db: Database, redis: Redis, job_id: str) -> Job:
+async def stage_cancel(
+    s: AsyncSession, job: Job, *, actor: str = "operator", details: dict[str, Any] | None = None
+) -> list[tuple[RunEvent, str | None]]:
+    """Cancel a job that isn't finished, in the caller's transaction (`job.runs` loaded): queued runs
+    end now, running ones when their worker sees the signal. Returns the events to publish after the
+    commit; the caller then also calls `signals.request_cancel`."""
     events: list[tuple[RunEvent, str | None]] = []
+    job.cancel_requested = True
+    now = utcnow()
+    for run in job.runs:
+        if run.status == "queued":
+            run.status = "cancelled"
+            run.finished_at = now
+            ev = await add_event(
+                s, job_id=job.id, run_id=run.id, type_="run_status", payload={"status": "cancelled"}
+            )
+            events.append((ev, run.adapter))
+    await audit(
+        s,
+        actor=actor,
+        action="job.cancel",
+        case_id=job.case_id,
+        subject_type="job",
+        subject_id=job.id,
+        details=details,
+    )
+    events += await finalize_job(s, job)
+    return events
+
+
+async def cancel_job(db: Database, redis: Redis, job_id: str) -> Job:
     async with db.session() as s, s.begin():
-        job = await load_job(s, job_id)
+        # Lock order: the job, then its runs, then (in stage_cancel) the audit log. The runner takes
+        # them the same way, so a cancel can't deadlock with a run that is ending.
+        job = await s.scalar(select(Job).where(Job.id == job_id).with_for_update(key_share=True))
         if job is None:
             raise JobRequestError("job not found", status=404)
-        if job.status in ("succeeded", "partial", "failed", "cancelled"):
+        if job.status in TERMINAL_JOB:
             raise JobRequestError(f"job already {job.status}", status=409)
-        job.cancel_requested = True
-        now = utcnow()
-        for run in job.runs:
-            if run.status == "queued":
-                run.status = "cancelled"
-                run.finished_at = now
-                ev = await add_event(
-                    s, job_id=job.id, run_id=run.id, type_="run_status", payload={"status": "cancelled"}
-                )
-                events.append((ev, run.adapter))
-        await audit(
-            s,
-            actor="operator",
-            action="job.cancel",
-            case_id=job.case_id,
-            subject_type="job",
-            subject_id=job.id,
+        await s.scalars(
+            select(AdapterRun)
+            .where(AdapterRun.job_id == job_id)
+            .order_by(AdapterRun.id)
+            .with_for_update(key_share=True)
         )
-        events += await finalize_job(s, job)
+        await s.refresh(job, ["runs"])
+        events = await stage_cancel(s, job)
     await signals.request_cancel(redis, job_id)  # running runs see this within a second
     for ev, adapter in events:
         await publish(redis, ev, adapter)

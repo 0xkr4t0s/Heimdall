@@ -1,6 +1,6 @@
 # 0030 — Agent-in-the-loop geolocation: rounds as runs, clues as constraints, skills as data
 
-- **Status:** Accepted (owner, 2026-12-18)
+- **Status:** Accepted (owner, 2026-12-18); amended by [ADR-0032](0032-overhaul-plan-leads-challenge-deferred-prior.md)
 - **Date:** 2026-12-18
 - **Related requirements:** GEO-010…GEO-021, AI-008, UI-006 (supersede MV-012, MV-013)
 
@@ -29,6 +29,6 @@ The owner wants geolocation of images and video in a case to be a headline capab
 - New code areas: `heimdall/geoint/` (schema, solver, skills registry, read/write services), adapters `ai_geolocate`, `geo_overpass`, `geo_nominatim`, `geo_suncalc`, `geo_tiles`, `geo_streetlevel`, `geo_prior`, later `geo_match`; frontend `features/map/` and `features/geolocate/`.
 - `RunContext` gains `read_geoint` and `geoint`, the way it gained `read_case` (ADR-0026). The adapter import contract is unchanged: `ai_geolocate` doesn't import `heimdall.geoint` services.
 - The AI worker image grows bundled open datasets (Natural Earth admin-0, an ecoregions layer) and, if GEO-018 is taken, a local location model.
-- M5 reuses the map, the tile service and the `geo` schema; GEO-003's case Map tab shows confirmed geolocations and evidence GPS from MG.8.
+- M5 reuses the map, the tile service and the `geo` schema; GEO-003's case Map tab shows confirmed geolocations and evidence GPS from MG.8a.
 - A geolocation eval (GEO-021) joins the AI eval as a gate for prompt, skill and model changes.
 - Parallel PRs: this ADR and migration `0010` are renumbered by whichever PR merges later (project rule).
