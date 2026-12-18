@@ -102,7 +102,11 @@ heimdall/
 │   │   ├── media/             # metadata, OCR, transcription helpers (pHash is core.imaging)
 │   │   ├── ai/                # LLM providers, prompts (versioned), policy, secret guard
 │   │   ├── ai_eval/           # extraction eval: corpus loader, scoring, merge gate (AI-007, 08 §6)
+│   │   ├── maps/              # the map (13 §8): basemap fetch and PMTiles extract, imagery tile service + cache
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
+│   │   ├── geoint/            # geolocation workbench: investigations, solver, skills registry (13, ADR-0030)
+│   │   │   ├── vocab.py       # closed lists: clue types, constraint kinds, tools, scene tags, ISO alpha-2
+│   │   │   └── registry.py    # loads the operator's skill pack: triage selection, progressive loading, lint, version lock (GEO-013, ADR-0029)
 │   │   ├── monitors/          # scheduled monitors + alerts
 │   │   ├── adapters/          # ONE DIRECTORY PER ADAPTER (see 04-adapter-spec)
 │   │   │   ├── base.py        # Adapter contract
@@ -121,7 +125,7 @@ heimdall/
 │       ├── index.css          # Tailwind + theme tokens (12-ui-design §3)
 │       ├── routes/            # file-based routes (TanStack Router); thin, import from features/
 │       ├── api/               # generated OpenAPI client (gen/) + setup, errors, infinite queries
-│       ├── features/          # cases, graph, map, evidence, jobs, media, ...
+│       ├── features/          # cases, graph, map, geolocate, evidence, jobs, media, ...
 │       ├── components/
 │       │   ├── ui/            # shadcn/ui generated components (owned code)
 │       │   └── ...            # Heimdall components: StatusBadge, DataTable, AppShell
@@ -135,7 +139,7 @@ heimdall/
 └── scripts/                   # dev helpers (seed, fixtures refresh, canary run)
 ```
 
-**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. `ai_eval` sits beside `jobs`: it drives the `ai_extract` parse code with a provider, the way the job runner would. This rule is enforced with an import-linter contract in CI.
+**Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. `ai_eval` sits beside `jobs`: it drives the `ai_extract` parse code with a provider, the way the job runner would. `geoint` (MG.2) sits between `adapters` and the other domains: its service uses cases, evidence and the graph (a confirmed location is an `HdGeolocation`), and adapters may import only `geoint.types`, never its service or models. This rule is enforced with an import-linter contract in CI.
 
 ## 6. Key runtime flows
 

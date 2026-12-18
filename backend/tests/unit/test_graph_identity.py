@@ -57,6 +57,8 @@ def test_graph_entity_without_strong_id_gets_a_ulid() -> None:
         ("HdWebResult", {"url": "https://Example.com/a?utm_source=x"}, ("https://example.com/a",)),
         ("HdMediaFrame", {"sourceMedia": "hd-v", "offsetMs": "1500.0"}, ("hd-v", "1500")),
         ("HdProfileLink", {"account": "hd-a", "page": "hd-p"}, ("hd-a", "hd-p")),
+        ("HdGeolocation", {"subject": "hd-img", "investigation": "01J", "latitude": "1"}, ("hd-img", "01J")),
+        ("HdGeolocation", {"subject": "hd-img", "latitude": "1"}, None),
         ("UserAccount", {"service": "GitHub", "username": "Alice_Dev"}, ("github", "alice_dev")),
         ("HdConflictEvent", {"source": "GDELT", "sourceEventId": "123"}, ("gdelt", "123")),
         ("HdAirplane", {"icao24": "4CA7B4"}, ("4ca7b4",)),

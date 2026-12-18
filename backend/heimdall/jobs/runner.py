@@ -38,6 +38,7 @@ from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job, RunEvent
 from heimdall.jobs.queue import Enqueuer
 from heimdall.jobs.service import finalize_job
 from heimdall.jobs.thumbs import add_thumbs_run
+from heimdall.maps.tiles import TileService
 
 log = get_logger(module="jobs.runner")
 
@@ -60,6 +61,7 @@ class Deps:
     browsers: BrowserRuntime | None = None  # only in the browser worker
     # LLMs for ai adapters; default: the settings, with the key stored in Settings (core.vault)
     providers: Callable[[], Awaitable[Providers]] | None = None
+    tiles: TileService | None = None  # imagery tile service (13 §8), for ctx.map_tile
 
 
 @dataclass(frozen=True)
@@ -159,6 +161,7 @@ def _context(
         limiter=RateLimiter(deps.redis, meta.source_key, meta.rate_limit.limit()),
         providers=deps.providers or (lambda: load_providers(deps.db, deps.settings)),
         registry=deps.registry,
+        tiles=deps.tiles,
     )
 
 

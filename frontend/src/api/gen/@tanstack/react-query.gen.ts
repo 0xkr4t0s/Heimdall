@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addToGraph, cancelJob, clearAnthropicKey, createCapture, createCase, createEntity, createJob, createNote, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getCase, getEntity, getEvidence, getFusion, getGraph, getGraphFacets, getJob, getThumb, health, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, login, logout, me, mergeEntities, type Options, rejectMergeSuggestion, rejectProposal, resumeRun, search, setAnthropicKey, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetJobData, GetJobError, GetJobResponse, GetThumbData, GetThumbError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addToGraph, cancelJob, clearAnthropicKey, confirmCandidate, createCapture, createCase, createEntity, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, evidenceContent, extractEntities, getAiStatus, getBasemap, getCase, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInvestigation, getJob, getMapConfig, getSprite, getThumb, getTile, health, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, type Options, rejectCandidate, rejectMergeSuggestion, rejectProposal, resumeRun, search, setAnthropicKey, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, uploadEvidence, verifyEvidence } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, CancelJobData, CancelJobError, CancelJobResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetBasemapData, GetBasemapResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, HealthData, HealthResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -618,6 +618,43 @@ export const uploadEvidenceMutation = (options?: Partial<Options<UploadEvidenceD
     return mutationOptions;
 };
 
+export const listInvestigationsQueryKey = (options: Options<ListInvestigationsData>) => createQueryKey('listInvestigations', options);
+
+/**
+ * List Investigations
+ *
+ * The case's investigations, most recently changed first; with `subject_sha256`, only those on it.
+ */
+export const listInvestigationsOptions = (options: Options<ListInvestigationsData>) => queryOptions<ListInvestigationsResponse, ListInvestigationsError, ListInvestigationsResponse, ReturnType<typeof listInvestigationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listInvestigations({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listInvestigationsQueryKey(options)
+});
+
+/**
+ * Create Investigation
+ */
+export const createInvestigationMutation = (options?: Partial<Options<CreateInvestigationData>>): UseMutationOptions<CreateInvestigationResponse, CreateInvestigationError, Options<CreateInvestigationData>> => {
+    const mutationOptions: UseMutationOptions<CreateInvestigationResponse, CreateInvestigationError, Options<CreateInvestigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createInvestigation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getGraphQueryKey = (options: Options<GetGraphData>) => createQueryKey('getGraph', options);
 
 /**
@@ -1097,6 +1134,174 @@ export const addToGraphMutation = (options?: Partial<Options<AddToGraphData>>): 
     return mutationOptions;
 };
 
+/**
+ * Confirm Candidate
+ *
+ * Confirm a location: it enters the graph as an `HdGeolocation` of the subject's media entity
+ * (`entity_id`), citing `evidence_sha256` or the subject (GEO-012).
+ */
+export const confirmCandidateMutation = (options?: Partial<Options<ConfirmCandidateData>>): UseMutationOptions<ConfirmCandidateResponse, ConfirmCandidateError, Options<ConfirmCandidateData>> => {
+    const mutationOptions: UseMutationOptions<ConfirmCandidateResponse, ConfirmCandidateError, Options<ConfirmCandidateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await confirmCandidate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reject Candidate
+ */
+export const rejectCandidateMutation = (options?: Partial<Options<RejectCandidateData>>): UseMutationOptions<RejectCandidateResponse, RejectCandidateError, Options<RejectCandidateData>> => {
+    const mutationOptions: UseMutationOptions<RejectCandidateResponse, RejectCandidateError, Options<RejectCandidateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await rejectCandidate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Decide Clue
+ */
+export const decideClueMutation = (options?: Partial<Options<DecideClueData>>): UseMutationOptions<DecideClueResponse, DecideClueError, Options<DecideClueData>> => {
+    const mutationOptions: UseMutationOptions<DecideClueResponse, DecideClueError, Options<DecideClueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await decideClue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getInvestigationQueryKey = (options: Options<GetInvestigationData>) => createQueryKey('getInvestigation', options);
+
+/**
+ * Get Investigation
+ *
+ * The investigation with all its clues and candidates and its newest `max_steps` steps.
+ */
+export const getInvestigationOptions = (options: Options<GetInvestigationData>) => queryOptions<GetInvestigationResponse, GetInvestigationError, GetInvestigationResponse, ReturnType<typeof getInvestigationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getInvestigation({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getInvestigationQueryKey(options)
+});
+
+/**
+ * Update Investigation
+ */
+export const updateInvestigationMutation = (options?: Partial<Options<UpdateInvestigationData>>): UseMutationOptions<UpdateInvestigationResponse, UpdateInvestigationError, Options<UpdateInvestigationData>> => {
+    const mutationOptions: UseMutationOptions<UpdateInvestigationResponse, UpdateInvestigationError, Options<UpdateInvestigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateInvestigation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add Candidate
+ *
+ * The operator's own candidate: a point (with `radius_m`) or an area, as GeoJSON.
+ */
+export const addCandidateMutation = (options?: Partial<Options<AddCandidateData>>): UseMutationOptions<AddCandidateResponse, AddCandidateError, Options<AddCandidateData>> => {
+    const mutationOptions: UseMutationOptions<AddCandidateResponse, AddCandidateError, Options<AddCandidateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addCandidate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add Clue
+ *
+ * The operator's own clue; it is accepted as it is added.
+ */
+export const addClueMutation = (options?: Partial<Options<AddClueData>>): UseMutationOptions<AddClueResponse, AddClueError, Options<AddClueData>> => {
+    const mutationOptions: UseMutationOptions<AddClueResponse, AddClueError, Options<AddClueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addClue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add Feedback
+ *
+ * A sentence for the agent's next round, kept in the trail.
+ */
+export const addFeedbackMutation = (options?: Partial<Options<AddFeedbackData>>): UseMutationOptions<AddFeedbackResponse, AddFeedbackError, Options<AddFeedbackData>> => {
+    const mutationOptions: UseMutationOptions<AddFeedbackResponse, AddFeedbackError, Options<AddFeedbackData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addFeedback({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listStepsQueryKey = (options: Options<ListStepsData>) => createQueryKey('listSteps', options);
+
+/**
+ * List Steps
+ *
+ * The trail, oldest first, from the step after `after_seq`.
+ */
+export const listStepsOptions = (options: Options<ListStepsData>) => queryOptions<ListStepsResponse, ListStepsError, ListStepsResponse, ReturnType<typeof listStepsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSteps({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listStepsQueryKey(options)
+});
+
 export const healthQueryKey = (options?: Options<HealthData>) => createQueryKey('health', options);
 
 /**
@@ -1168,6 +1373,96 @@ export const jobResultsOptions = (options: Options<JobResultsData>) => queryOpti
         return data;
     },
     queryKey: jobResultsQueryKey(options)
+});
+
+export const getBasemapQueryKey = (options?: Options<GetBasemapData>) => createQueryKey('getBasemap', options);
+
+/**
+ * Get Basemap
+ */
+export const getBasemapOptions = (options?: Options<GetBasemapData>) => queryOptions<GetBasemapResponse, DefaultError, GetBasemapResponse, ReturnType<typeof getBasemapQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getBasemap({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getBasemapQueryKey(options)
+});
+
+export const getMapConfigQueryKey = (options?: Options<GetMapConfigData>) => createQueryKey('getMapConfig', options);
+
+/**
+ * Get Map Config
+ */
+export const getMapConfigOptions = (options?: Options<GetMapConfigData>) => queryOptions<GetMapConfigResponse, DefaultError, GetMapConfigResponse, ReturnType<typeof getMapConfigQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getMapConfig({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getMapConfigQueryKey(options)
+});
+
+export const getGlyphsQueryKey = (options: Options<GetGlyphsData>) => createQueryKey('getGlyphs', options);
+
+/**
+ * Get Glyphs
+ */
+export const getGlyphsOptions = (options: Options<GetGlyphsData>) => queryOptions<unknown, GetGlyphsError, unknown, ReturnType<typeof getGlyphsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getGlyphs({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getGlyphsQueryKey(options)
+});
+
+export const getSpriteQueryKey = (options: Options<GetSpriteData>) => createQueryKey('getSprite', options);
+
+/**
+ * Get Sprite
+ */
+export const getSpriteOptions = (options: Options<GetSpriteData>) => queryOptions<unknown, GetSpriteError, unknown, ReturnType<typeof getSpriteQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSprite({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSpriteQueryKey(options)
+});
+
+export const getTileQueryKey = (options: Options<GetTileData>) => createQueryKey('getTile', options);
+
+/**
+ * Get Tile
+ */
+export const getTileOptions = (options: Options<GetTileData>) => queryOptions<unknown, GetTileError, unknown, ReturnType<typeof getTileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTileQueryKey(options)
 });
 
 /**

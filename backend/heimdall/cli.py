@@ -456,6 +456,144 @@ def search_reindex() -> None:
     typer.echo(f"done: {asyncio.run(go())} evidence items looked at")
 
 
+geoint_app = typer.Typer(help="Geolocation workbench (docs/13-geolocation.md).")
+app.add_typer(geoint_app, name="geoint")
+skills_app = typer.Typer(help="Geolocation skills (GEO-013, 13 §5).")
+geoint_app.add_typer(skills_app, name="skills")
+
+
+@skills_app.command("lint")
+def geoint_skills_lint(
+    extra: Annotated[
+        Path | None,
+        typer.Option(help="The skill pack to lint (default: HEIMDALL_GEOINT__EXTRA_SKILLS_DIR)"),
+    ] = None,
+    update_lock: Annotated[
+        bool, typer.Option("--update-lock", help="Pin the pack's versions and hashes in its skills.lock.json")
+    ] = False,
+) -> None:
+    """Check every skill package: format, closed lists, ISO codes, references, tools, secrets, versions.
+
+    Exit codes: 0 clean (warnings allowed), 1 errors."""
+    from heimdall.core.config import get_settings
+    from heimdall.geoint import registry
+
+    extra_dir = extra or get_settings().geoint.extra_skills_dir
+    loaded = registry.load(extra=extra_dir, locks=not update_lock)
+    if update_lock:
+        if any(i.level == "error" for i in loaded.issues):
+            for issue in loaded.issues:
+                typer.echo(str(issue))
+            typer.echo("FAIL fix the errors before updating the lock")
+            raise typer.Exit(code=1)
+        roots: list[tuple[Path, registry.Source]] = [(registry.BUILTIN_DIR, "builtin")]
+        if extra_dir is not None:
+            roots.append((extra_dir, "extra"))
+        for root, source in roots:
+            count = sum(s.source == source for s in loaded.catalogue())
+            if count:
+                (root / registry.LOCK_NAME).write_text(registry.render_lock(loaded, source), encoding="utf-8")
+                typer.echo(f"locked {count} skills in {root / registry.LOCK_NAME}")
+    for issue in loaded.issues:
+        typer.echo(str(issue))
+    errors = sum(i.level == "error" for i in loaded.issues)
+    typer.echo(f"{len(loaded.skills)} skills loaded, {errors} errors")
+    raise typer.Exit(code=1 if errors else 0)
+
+
+@skills_app.command("list")
+def geoint_skills_list() -> None:
+    """The skill catalogue as triage sees it."""
+    from heimdall.geoint.registry import get_registry
+
+    for skill in get_registry().catalogue():
+        tags = ",".join(skill.scene_tags) or "any"
+        typer.echo(f"{skill.ref:45} {skill.source:8} [{tags}] {', '.join(skill.clue_types)}")
+
+
+@skills_app.command("show")
+def geoint_skills_show(skill_id: str) -> None:
+    """A skill as a round prompt gets it."""
+    from heimdall.geoint.registry import SkillError, get_registry
+
+    try:
+        typer.echo(get_registry().render_skill(skill_id))
+    except SkillError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+map_app = typer.Typer(help="The map (13 §8): local basemap and imagery tile cache.")
+app.add_typer(map_app, name="map")
+
+
+@map_app.command("fetch-basemap")
+def map_fetch_basemap(
+    bbox: Annotated[
+        str | None,
+        typer.Option(help="Area to fetch to street level: west,south,east,north in degrees"),
+    ] = None,
+    url: Annotated[
+        str | None, typer.Option(help="PMTiles archive to cut from (default: the newest Protomaps build)")
+    ] = None,
+    world_zoom: Annotated[int | None, typer.Option(help="Whole world down to this zoom (default 6)")] = None,
+    max_zoom: Annotated[
+        int | None, typer.Option(help="Inside --bbox, down to this zoom (default 15)")
+    ] = None,
+    assets: Annotated[bool, typer.Option(help="Also fetch label fonts and sprites")] = True,
+) -> None:
+    """Fetch the basemap once through the egress route (`map.route`). Re-run to change area or update."""
+    from heimdall.core.config import get_settings
+    from heimdall.core.errors import AdapterError
+    from heimdall.core.tilemath import BBox
+    from heimdall.maps.basemap import fetch_basemap
+    from heimdall.maps.extract import ExtractError
+
+    try:
+        box = BBox.parse(bbox) if bbox else None
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--bbox") from None
+    try:
+        manifest = asyncio.run(
+            fetch_basemap(
+                get_settings(),
+                url=url,
+                bbox=box,
+                world_zoom=world_zoom,
+                max_zoom=max_zoom,
+                assets=assets,
+                progress=typer.echo,
+            )
+        )
+    except (AdapterError, ExtractError) as exc:
+        typer.echo(f"failed: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(
+        f"basemap {manifest['build']}: {manifest['tiles']:,} tiles, {manifest['bytes'] / 1e6:,.1f} MB, "
+        f"z{manifest['min_zoom']}-{manifest['max_zoom']}, sha256 {manifest['sha256'][:16]}…"
+    )
+
+
+@map_app.command("info")
+def map_info() -> None:
+    """Show the basemap that is installed and the imagery sources that are configured."""
+    from heimdall.core.config import get_settings
+    from heimdall.maps.basemap import MapPaths, basemap_info
+
+    settings = get_settings()
+    info = basemap_info(MapPaths.of(settings))
+    if info is None:
+        typer.echo(f"no basemap in {settings.map_dir}: run `heimdall map fetch-basemap`")
+    else:
+        typer.echo(
+            f"basemap {info.build or '?'} fetched {info.fetched_at or '?'}: "
+            f"z{info.min_zoom}-{info.max_zoom}, "
+            f"detail {info.detail_bbox or 'none'}, fonts {'yes' if info.fonts else 'no'}, "
+            f"sprites {', '.join(info.sprites) or 'none'}"
+        )
+    for name, source in settings.map.imagery.items():
+        typer.echo(f"imagery {name}: z{source.min_zoom}-{source.max_zoom} via route {source.route}")
+
+
 profiles_app = typer.Typer(help="Browser profiles (10-runbook §6). Run in the browser-worker container.")
 app.add_typer(profiles_app, name="profiles")
 

@@ -65,6 +65,13 @@ services:
   ai-worker:
     <<: *backend
     command: ["heimdall", "worker", "--queue", "ai"]
+    environment:
+      <<: *backend-env
+      HEIMDALL_GEOINT__EXTRA_SKILLS_DIR: /skills
+    volumes:
+      - evidence:/evidence
+      # The operator's private geolocation skill pack (ADR-0029); empty unless HEIMDALL_SKILLS_PATH is set.
+      - ${HEIMDALL_SKILLS_PATH:-./skills}:/skills:ro
 
   # Browser adapters (04 §5): Playwright's Chromium, headed in Xvfb, on persistent profiles.
   # Its display is served over VNC on the internal network for challenge hand-off; the API relays it

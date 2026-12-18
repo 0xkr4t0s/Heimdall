@@ -1,4 +1,5 @@
-"""The adapter contract (04 §3). Adapters import from here, core and the evidence types only.
+"""The adapter contract (04 §3). Adapters import from here, core, the evidence types and
+`heimdall.geoint.types` only.
 
 `RunContext` is a Protocol: the job runner provides the real implementation, tests provide fakes.
 """
@@ -8,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import tomllib
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +22,7 @@ from pydantic import BaseModel, Field
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.ratelimit import RateLimit
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
 
 AdapterKind = Literal["api", "tool", "browser", "collector", "ai"]
 QUEUES: dict[str, str] = {
@@ -128,6 +130,16 @@ class BrowserSession(Protocol):
 
 
 @dataclass(frozen=True)
+class LlmImage:
+    """A picture for `ctx.llm.structured(prompt, schema, images)` (AI-008): raw bytes of an evidence item or a
+    crop, and the label the prompt uses for it. The runner re-encodes it from pixels, so no
+    metadata (EXIF GPS, device, times) reaches the model."""
+
+    label: str
+    data: bytes
+
+
+@dataclass(frozen=True)
 class LlmReply[T: BaseModel]:
     """What `ctx.llm.structured` returns: the validated output and its provenance (AI-002)."""
 
@@ -149,12 +161,24 @@ class LlmSession(Protocol):
         policy allows no model."""
         ...
 
+    async def vision(self) -> bool:
+        """True when the case's model takes images (AI-008); raises when the policy allows none."""
+        ...
+
     async def structured[T: BaseModel](
-        self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str
+        self,
+        prompt: str,
+        schema: type[T],
+        images: Sequence[LlmImage] = (),
+        /,
+        *,
+        version: int | None = None,
+        **values: str,
     ) -> LlmReply[T]:
         """Render prompt file `prompt` (`heimdall/ai/prompts/<prompt>.v<N>.md`, the latest version
-        unless `version` is given) with `values`, and return output constrained to `schema`. Each
-        call takes a rate-limit token."""
+        unless `version` is given) with `values`, and return output constrained to `schema`.
+        `images` (positional) go before the prompt's user text, in order, each re-encoded without metadata;
+        a model without vision fails with NotConfigured. Each call takes a rate-limit token."""
         ...
 
 
@@ -224,6 +248,59 @@ class CaseFindings(BaseModel):
     pivots: list[PivotOption]
 
 
+class MapTile(BaseModel):
+    """One imagery tile from the tile service (13 §8): what `ctx.map_tile` returns."""
+
+    source: str
+    z: int
+    x: int
+    y: int
+    data: bytes
+    mime: str  # image/png | image/jpeg | image/webp
+    url: str  # the source URL it came from
+    fetched_at: datetime  # when the tile service fetched it (it may come from its cache)
+
+
+class GeointSession(Protocol):
+    """What `ai` adapters write to a geolocation investigation of their case (13 §4, GEO-010).
+
+    Clues and candidates are proposals for the operator (AI-001) and carry the model's provenance
+    (`ai` = the `LlmReply.provenance`, AI-002). A closed or confirmed investigation refuses writes
+    (`ParseError`). Each call streams a `geoint` event so the workspace refreshes."""
+
+    async def add_clues(
+        self, investigation_id: str, clues: Sequence[ClueIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        """Propose clues; returns their IDs, in order."""
+        ...
+
+    async def add_candidates(
+        self, investigation_id: str, candidates: Sequence[CandidateIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        """Propose candidate locations; `supports`/`contradicts` name clues of the investigation."""
+        ...
+
+    async def score_candidates(self, investigation_id: str, scores: Sequence[CandidateScore]) -> None:
+        """The solver's ranks, score breakdowns and eliminations (MG.6)."""
+        ...
+
+    async def add_step(self, investigation_id: str, kind: StepKind, payload: dict[str, Any]) -> int:
+        """Append to the trail (not `operator`); returns the step's `seq`."""
+        ...
+
+    async def update(
+        self,
+        investigation_id: str,
+        *,
+        status: Literal["open", "running", "waiting"] | None = None,
+        skills: Sequence[str] | None = None,
+        used: Usage | None = None,
+    ) -> None:
+        """Report progress: status, skills loaded (`id@version`, added to the list), budget used
+        (added to what was used before)."""
+        ...
+
+
 class RunContext(Protocol):
     @property
     def run_id(self) -> str: ...
@@ -275,6 +352,13 @@ class RunContext(Protocol):
         origin: str | None = None,
         original_name: str | None = None,
     ) -> EvidenceRef: ...
+    async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
+        """An XYZ tile of a configured imagery source (None: the first configured), through the
+        worker's tile service: cached on disk, fetched through `core.egress` under the source's own
+        route and rate limit. None when the source has no tile there; `NotConfigured` when no such
+        source is configured."""
+        ...
+
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         """An existing, non-deleted evidence item of this run's case, or None."""
         ...
@@ -293,6 +377,17 @@ class RunContext(Protocol):
         values left out) and notes. With `pivots`, also the enabled adapter runs that could start
         from those entities and haven't run in the case yet (noisy ones only when the case allows
         noisy actions)."""
+        ...
+
+    async def read_geoint(self, investigation_id: str, *, max_steps: int = 200) -> GeointState:
+        """`ai` adapters only (GEO-010): a geolocation investigation of this run's case with all its
+        clues and candidates and its newest `max_steps` trail steps. Raises `ParseError` for an
+        investigation of another case or none."""
+        ...
+
+    @property
+    def geoint(self) -> GeointSession:
+        """`ai` adapters only; anything else raises NotConfigured."""
         ...
 
     async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:

@@ -20,3 +20,6 @@ deploy/.backup-password
 .backup-stage.*/
 .restore-stage.*/
 deploy/.env.restored
+
+# Default mount point for the private geolocation skill pack (ADR-0029)
+deploy/skills/

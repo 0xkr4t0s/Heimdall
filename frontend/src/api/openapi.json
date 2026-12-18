@@ -335,6 +335,143 @@
         "title": "AnthropicKeyIn",
         "type": "object"
       },
+      "BasemapOut": {
+        "properties": {
+          "bounds": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bounds",
+            "type": "array"
+          },
+          "build": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build"
+          },
+          "center": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Center",
+            "type": "array"
+          },
+          "detail_bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail Bbox"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "glyphs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glyphs"
+          },
+          "max_zoom": {
+            "title": "Max Zoom",
+            "type": "integer"
+          },
+          "min_zoom": {
+            "title": "Min Zoom",
+            "type": "integer"
+          },
+          "sprite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sprite"
+          },
+          "sprites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sprites",
+            "type": "array"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "min_zoom",
+          "max_zoom",
+          "bounds",
+          "center",
+          "detail_bbox",
+          "build",
+          "fetched_at",
+          "glyphs",
+          "sprite",
+          "sprites"
+        ],
+        "title": "BasemapOut",
+        "type": "object"
+      },
+      "Biome": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "biome",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "items": {
+              "maximum": 14.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Value",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "Biome",
+        "type": "object"
+      },
       "Body_upload_evidence": {
         "properties": {
           "file": {
@@ -347,6 +484,37 @@
           "file"
         ],
         "title": "Body_upload_evidence",
+        "type": "object"
+      },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "Per-investigation limits (13 \u00a74); defaults from `HEIMDALL_GEOINT__*`.",
+        "properties": {
+          "max_input_tokens": {
+            "maximum": 20000000.0,
+            "minimum": 1000.0,
+            "title": "Max Input Tokens",
+            "type": "integer"
+          },
+          "max_rounds": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Max Rounds",
+            "type": "integer"
+          },
+          "max_tool_calls": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Max Tool Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_rounds",
+          "max_tool_calls",
+          "max_input_tokens"
+        ],
+        "title": "Budget",
         "type": "object"
       },
       "CanaryOut": {
@@ -425,6 +593,320 @@
           "message"
         ],
         "title": "CanaryOut",
+        "type": "object"
+      },
+      "CandidateConfirm": {
+        "additionalProperties": false,
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 5000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verification bundle (or other evidence) the location cites; defaults to the subject",
+            "title": "Evidence Sha256"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "title": "CandidateConfirm",
+        "type": "object"
+      },
+      "CandidateIn": {
+        "additionalProperties": false,
+        "description": "A proposed location (13 \u00a73): a point with an uncertainty radius, or an area.",
+        "properties": {
+          "confidence": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "contradicts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Contradicts",
+            "type": "array"
+          },
+          "geom": {
+            "discriminator": {
+              "mapping": {
+                "MultiPolygon": "#/components/schemas/MultiPolygon",
+                "Point": "#/components/schemas/Point",
+                "Polygon": "#/components/schemas/Polygon"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "$ref": "#/components/schemas/Polygon"
+              },
+              {
+                "$ref": "#/components/schemas/MultiPolygon"
+              }
+            ],
+            "title": "Geom"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Label",
+            "type": "string"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 5000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius M"
+          },
+          "reasoning": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Supports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "geom"
+        ],
+        "title": "CandidateIn",
+        "type": "object"
+      },
+      "CandidateReject": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "CandidateReject",
+        "type": "object"
+      },
+      "CandidateView": {
+        "properties": {
+          "ai_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Meta"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "contradicts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contradicts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "eliminated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eliminated By"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "geom": {
+            "additionalProperties": true,
+            "title": "Geom",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius M"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "score_parts": {
+            "additionalProperties": true,
+            "title": "Score Parts",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "investigation_id",
+          "geom",
+          "radius_m",
+          "label",
+          "reasoning",
+          "rank",
+          "score",
+          "score_parts",
+          "confidence",
+          "status",
+          "eliminated_by",
+          "supports",
+          "contradicts",
+          "origin",
+          "run_id",
+          "ai_meta",
+          "entity_id",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "CandidateView",
         "type": "object"
       },
       "CaptureIn": {
@@ -789,6 +1271,571 @@
         "title": "CasePatch",
         "type": "object"
       },
+      "ClueDecision": {
+        "additionalProperties": false,
+        "description": "Accept or reject a clue; the optional fields correct it first.",
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "constraints": {
+            "anyOf": [
+              {
+                "items": {
+                  "discriminator": {
+                    "mapping": {
+                      "biome": "#/components/schemas/Biome",
+                      "country_in": "#/components/schemas/CountryIn",
+                      "country_not_in": "#/components/schemas/CountryNotIn",
+                      "driving_side": "#/components/schemas/DrivingSide",
+                      "lat_band": "#/components/schemas/LatBand",
+                      "near_feature": "#/components/schemas/NearFeature",
+                      "not_within": "#/components/schemas/NotWithin",
+                      "sun": "#/components/schemas/Sun",
+                      "time_range": "#/components/schemas/TimeRange",
+                      "viewpoint": "#/components/schemas/Viewpoint",
+                      "within": "#/components/schemas/Within"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CountryIn"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CountryNotIn"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Within"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NotWithin"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LatBand"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Biome"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NearFeature"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Sun"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DrivingSide"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TimeRange"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Viewpoint"
+                    }
+                  ]
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constraints"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "script",
+                  "language",
+                  "text",
+                  "house_number_address",
+                  "phone_domain_currency",
+                  "driving_side",
+                  "road_marking",
+                  "road_surface",
+                  "bollard",
+                  "utility_pole",
+                  "street_sign",
+                  "traffic_light",
+                  "licence_plate",
+                  "vehicle",
+                  "architecture",
+                  "roof",
+                  "fence_wall",
+                  "vegetation",
+                  "crop_agriculture",
+                  "soil_terrain",
+                  "coastline_water",
+                  "mountain_skyline",
+                  "landmark",
+                  "brand_business",
+                  "infrastructure",
+                  "sun_shadow",
+                  "weather_season",
+                  "change_over_time",
+                  "clothing_people",
+                  "camera_media",
+                  "audio",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "ClueDecision",
+        "type": "object"
+      },
+      "ClueIn": {
+        "additionalProperties": false,
+        "description": "A clue to add (13 \u00a73). Operator clues come in through the API, AI clues through `ctx.geoint`.",
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "confidence": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "constraints": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "biome": "#/components/schemas/Biome",
+                  "country_in": "#/components/schemas/CountryIn",
+                  "country_not_in": "#/components/schemas/CountryNotIn",
+                  "driving_side": "#/components/schemas/DrivingSide",
+                  "lat_band": "#/components/schemas/LatBand",
+                  "near_feature": "#/components/schemas/NearFeature",
+                  "not_within": "#/components/schemas/NotWithin",
+                  "sun": "#/components/schemas/Sun",
+                  "time_range": "#/components/schemas/TimeRange",
+                  "viewpoint": "#/components/schemas/Viewpoint",
+                  "within": "#/components/schemas/Within"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CountryIn"
+                },
+                {
+                  "$ref": "#/components/schemas/CountryNotIn"
+                },
+                {
+                  "$ref": "#/components/schemas/Within"
+                },
+                {
+                  "$ref": "#/components/schemas/NotWithin"
+                },
+                {
+                  "$ref": "#/components/schemas/LatBand"
+                },
+                {
+                  "$ref": "#/components/schemas/Biome"
+                },
+                {
+                  "$ref": "#/components/schemas/NearFeature"
+                },
+                {
+                  "$ref": "#/components/schemas/Sun"
+                },
+                {
+                  "$ref": "#/components/schemas/DrivingSide"
+                },
+                {
+                  "$ref": "#/components/schemas/TimeRange"
+                },
+                {
+                  "$ref": "#/components/schemas/Viewpoint"
+                }
+              ]
+            },
+            "maxItems": 20,
+            "title": "Constraints",
+            "type": "array"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "frame_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Sha256"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Summary",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "script",
+              "language",
+              "text",
+              "house_number_address",
+              "phone_domain_currency",
+              "driving_side",
+              "road_marking",
+              "road_surface",
+              "bollard",
+              "utility_pole",
+              "street_sign",
+              "traffic_light",
+              "licence_plate",
+              "vehicle",
+              "architecture",
+              "roof",
+              "fence_wall",
+              "vegetation",
+              "crop_agriculture",
+              "soil_terrain",
+              "coastline_water",
+              "mountain_skyline",
+              "landmark",
+              "brand_business",
+              "infrastructure",
+              "sun_shadow",
+              "weather_season",
+              "change_over_time",
+              "clothing_people",
+              "camera_media",
+              "audio",
+              "other"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "additionalProperties": true,
+            "title": "Value",
+            "type": "object"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "ClueIn",
+        "type": "object"
+      },
+      "ClueView": {
+        "properties": {
+          "ai_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Meta"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "constraints": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "frame_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Sha256"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "additionalProperties": true,
+            "title": "Value",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "investigation_id",
+          "frame_sha256",
+          "type",
+          "value",
+          "summary",
+          "bbox",
+          "origin",
+          "status",
+          "confidence",
+          "constraints",
+          "skill",
+          "run_id",
+          "evidence_sha256",
+          "ai_meta",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "ClueView",
+        "type": "object"
+      },
+      "CountryIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "country_in",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 260,
+            "minItems": 1,
+            "title": "Value",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "CountryIn",
+        "type": "object"
+      },
+      "CountryNotIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "country_not_in",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 260,
+            "minItems": 1,
+            "title": "Value",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "CountryNotIn",
+        "type": "object"
+      },
       "CrossCaseEntity": {
         "properties": {
           "entity": {
@@ -880,6 +1927,30 @@
           "truncated"
         ],
         "title": "CrossCaseList",
+        "type": "object"
+      },
+      "DrivingSide": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "driving_side",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "DrivingSide",
         "type": "object"
       },
       "EntityDetail": {
@@ -1353,6 +2424,55 @@
           }
         },
         "title": "ExtractIn",
+        "type": "object"
+      },
+      "FeatureFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_m": {
+            "default": 200.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50000.0,
+            "title": "Distance M",
+            "type": "number"
+          },
+          "tags": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 10,
+            "minProperties": 1,
+            "title": "Tags",
+            "type": "object"
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "title": "FeatureFilter",
+        "type": "object"
+      },
+      "FeedbackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "FeedbackIn",
         "type": "object"
       },
       "FusedGroup": {
@@ -1863,6 +2983,48 @@
         "title": "GeneratedSummary",
         "type": "object"
       },
+      "GeointState": {
+        "description": "What `ctx.read_geoint` returns: one investigation with its clues and candidates (all of them,\noldest first) and its newest steps, oldest first.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateView"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "clues": {
+            "items": {
+              "$ref": "#/components/schemas/ClueView"
+            },
+            "title": "Clues",
+            "type": "array"
+          },
+          "investigation": {
+            "$ref": "#/components/schemas/InvestigationView"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepView"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "steps_total": {
+            "title": "Steps Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "investigation",
+          "clues",
+          "candidates",
+          "steps",
+          "steps_total"
+        ],
+        "title": "GeointState",
+        "type": "object"
+      },
       "GraphEdge": {
         "properties": {
           "directed": {
@@ -2288,6 +3450,255 @@
         "title": "HostedProviderStatus",
         "type": "object"
       },
+      "ImageryOut": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "max_zoom": {
+            "title": "Max Zoom",
+            "type": "integer"
+          },
+          "min_zoom": {
+            "title": "Min Zoom",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tiles": {
+            "title": "Tiles",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "attribution",
+          "min_zoom",
+          "max_zoom",
+          "tiles"
+        ],
+        "title": "ImageryOut",
+        "type": "object"
+      },
+      "InvestigationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Budget"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults from HEIMDALL_GEOINT__*"
+          },
+          "mode": {
+            "default": "step",
+            "enum": [
+              "step",
+              "autopilot"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "subject_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "image",
+                  "frame",
+                  "video"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Taken from the evidence item when left out (a keyframe is `frame`)",
+            "title": "Subject Kind"
+          },
+          "subject_sha256": {
+            "description": "An image or video of the case",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Subject Sha256",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_sha256"
+        ],
+        "title": "InvestigationIn",
+        "type": "object"
+      },
+      "InvestigationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InvestigationPage",
+        "type": "object"
+      },
+      "InvestigationPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Budget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "step",
+                  "autopilot"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Close, or reopen a closed one (it comes back confirmed if it was)",
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "InvestigationPatch",
+        "type": "object"
+      },
+      "InvestigationView": {
+        "properties": {
+          "budget": {
+            "additionalProperties": true,
+            "title": "Budget",
+            "type": "object"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_kind": {
+            "title": "Subject Kind",
+            "type": "string"
+          },
+          "subject_sha256": {
+            "title": "Subject Sha256",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "used": {
+            "additionalProperties": true,
+            "title": "Used",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "subject_sha256",
+          "subject_kind",
+          "title",
+          "status",
+          "mode",
+          "budget",
+          "used",
+          "skills",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "InvestigationView",
+        "type": "object"
+      },
       "JobAccepted": {
         "properties": {
           "job_id": {
@@ -2462,6 +3873,31 @@
         "title": "JobPage",
         "type": "object"
       },
+      "LatBand": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "lat_band",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Value",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "LatBand",
+        "type": "object"
+      },
       "LatestSuggestions": {
         "properties": {
           "latest": {
@@ -2583,6 +4019,38 @@
           "totp"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MapConfig": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "basemap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasemapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imagery": {
+            "items": {
+              "$ref": "#/components/schemas/ImageryOut"
+            },
+            "title": "Imagery",
+            "type": "array"
+          }
+        },
+        "required": [
+          "basemap",
+          "imagery",
+          "attribution"
+        ],
+        "title": "MapConfig",
         "type": "object"
       },
       "Me": {
@@ -2707,6 +4175,42 @@
         "title": "MergeOut",
         "type": "object"
       },
+      "MultiPolygon": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "MultiPolygon",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "MultiPolygon",
+        "type": "object"
+      },
       "NearDuplicateMatch": {
         "properties": {
           "captured_at": {
@@ -2799,6 +4303,67 @@
           "matches"
         ],
         "title": "NearDuplicatesOut",
+        "type": "object"
+      },
+      "NearFeature": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "near_feature",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/NearFeatureValue"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "NearFeature",
+        "type": "object"
+      },
+      "NearFeatureValue": {
+        "additionalProperties": false,
+        "properties": {
+          "co_occurs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FeatureFilter"
+            },
+            "maxItems": 5,
+            "title": "Co Occurs",
+            "type": "array"
+          },
+          "distance_m": {
+            "default": 200.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 50000.0,
+            "title": "Distance M",
+            "type": "number"
+          },
+          "tags": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 10,
+            "minProperties": 1,
+            "title": "Tags",
+            "type": "object"
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "title": "NearFeatureValue",
         "type": "object"
       },
       "NextStepOut": {
@@ -2912,6 +4477,40 @@
           "started_status"
         ],
         "title": "NextStepOut",
+        "type": "object"
+      },
+      "NotWithin": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "not_within",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "discriminator": {
+              "mapping": {
+                "MultiPolygon": "#/components/schemas/MultiPolygon",
+                "Polygon": "#/components/schemas/Polygon"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Polygon"
+              },
+              {
+                "$ref": "#/components/schemas/MultiPolygon"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "NotWithin",
         "type": "object"
       },
       "NoteIn": {
@@ -3086,6 +4685,64 @@
           "noisy"
         ],
         "title": "PivotOut",
+        "type": "object"
+      },
+      "Point": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Point",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Point",
+        "type": "object"
+      },
+      "Polygon": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Polygon",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Polygon",
         "type": "object"
       },
       "ProposalOut": {
@@ -3823,6 +5480,86 @@
         "title": "StatementOut",
         "type": "object"
       },
+      "StepPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StepView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StepPage",
+        "type": "object"
+      },
+      "StepView": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "investigation_id",
+          "seq",
+          "kind",
+          "payload",
+          "run_id",
+          "job_id",
+          "ts"
+        ],
+        "title": "StepView",
+        "type": "object"
+      },
       "SuggestionList": {
         "properties": {
           "items": {
@@ -3928,6 +5665,135 @@
         "title": "SummarySection",
         "type": "object"
       },
+      "Sun": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "sun",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SunValue"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "Sun",
+        "type": "object"
+      },
+      "SunValue": {
+        "additionalProperties": false,
+        "properties": {
+          "azimuth_deg": {
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Azimuth Deg",
+            "type": "number"
+          },
+          "elevation_deg": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Deg"
+          },
+          "time_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time From"
+          },
+          "time_to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To"
+          },
+          "tolerance_deg": {
+            "default": 10.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 90.0,
+            "title": "Tolerance Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "azimuth_deg"
+        ],
+        "title": "SunValue",
+        "type": "object"
+      },
+      "TimeRange": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "time_range",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/TimeRangeValue"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "TimeRange",
+        "type": "object"
+      },
+      "TimeRangeValue": {
+        "additionalProperties": false,
+        "properties": {
+          "earliest": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          }
+        },
+        "title": "TimeRangeValue",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -4010,6 +5876,71 @@
         "title": "VerifyOut",
         "type": "object"
       },
+      "Viewpoint": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "viewpoint",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ViewpointValue"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "Viewpoint",
+        "type": "object"
+      },
+      "ViewpointValue": {
+        "additionalProperties": false,
+        "properties": {
+          "fov_deg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 360.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fov Deg"
+          },
+          "heading_deg": {
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Heading Deg",
+            "type": "number"
+          },
+          "point": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Point",
+            "type": "array"
+          },
+          "tolerance_deg": {
+            "default": 15.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 180.0,
+            "title": "Tolerance Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "point",
+          "heading_deg"
+        ],
+        "title": "ViewpointValue",
+        "type": "object"
+      },
       "WebResultOut": {
         "properties": {
           "caption": {
@@ -4032,6 +5963,40 @@
           "created"
         ],
         "title": "WebResultOut",
+        "type": "object"
+      },
+      "Within": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "within",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "discriminator": {
+              "mapping": {
+                "MultiPolygon": "#/components/schemas/MultiPolygon",
+                "Polygon": "#/components/schemas/Polygon"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Polygon"
+              },
+              {
+                "$ref": "#/components/schemas/MultiPolygon"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "Within",
         "type": "object"
       }
     }
@@ -5252,6 +7217,116 @@
         "summary": "Upload Evidence",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/geoint/investigations": {
+      "get": {
+        "description": "The case's investigations, most recently changed first; with `subject_sha256`, only those on it.",
+        "operationId": "list_investigations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_sha256",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Sha256"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Investigations",
+        "tags": [
+          "geoint"
+        ]
+      },
+      "post": {
+        "operationId": "create_investigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestigationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Investigation",
+        "tags": [
+          "geoint"
         ]
       }
     },
@@ -6503,6 +8578,493 @@
         ]
       }
     },
+    "/api/geoint/candidates/{candidate_id}/confirm": {
+      "post": {
+        "description": "Confirm a location: it enters the graph as an `HdGeolocation` of the subject's media entity\n(`entity_id`), citing `evidence_sha256` or the subject (GEO-012).",
+        "operationId": "confirm_candidate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Candidate",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/candidates/{candidate_id}/reject": {
+      "post": {
+        "operationId": "reject_candidate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateReject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Candidate",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/clues/{clue_id}/decide": {
+      "post": {
+        "operationId": "decide_clue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clue_id",
+            "required": true,
+            "schema": {
+              "title": "Clue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClueDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClueView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Clue",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}": {
+      "get": {
+        "description": "The investigation with all its clues and candidates and its newest `max_steps` steps.",
+        "operationId": "get_investigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_steps",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 0,
+              "title": "Max Steps",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeointState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Investigation",
+        "tags": [
+          "geoint"
+        ]
+      },
+      "patch": {
+        "operationId": "update_investigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestigationPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Investigation",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/candidates": {
+      "post": {
+        "description": "The operator's own candidate: a point (with `radius_m`) or an area, as GeoJSON.",
+        "operationId": "add_candidate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Candidate",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/clues": {
+      "post": {
+        "description": "The operator's own clue; it is accepted as it is added.",
+        "operationId": "add_clue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClueIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClueView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Clue",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/feedback": {
+      "post": {
+        "description": "A sentence for the agent's next round, kept in the trail.",
+        "operationId": "add_feedback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Feedback",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/steps": {
+      "get": {
+        "description": "The trail, oldest first, from the step after `after_seq`.",
+        "operationId": "list_steps",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_seq",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After Seq",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Steps",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "description": "Liveness and dependency status (NFR-006). Public.",
@@ -6735,6 +9297,199 @@
         "summary": "Job Results",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/map/basemap.pmtiles": {
+      "get": {
+        "operationId": "get_basemap",
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "Partial content"
+          }
+        },
+        "summary": "Get Basemap",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/config": {
+      "get": {
+        "operationId": "get_map_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Map Config",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/fonts/{fontstack}/{glyph_range}.pbf": {
+      "get": {
+        "operationId": "get_glyphs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fontstack",
+            "required": true,
+            "schema": {
+              "title": "Fontstack",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "glyph_range",
+            "required": true,
+            "schema": {
+              "title": "Glyph Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Glyphs",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/sprites/{name}": {
+      "get": {
+        "operationId": "get_sprite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sprite",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/tiles/{source}/{z}/{x}/{y}": {
+      "get": {
+        "operationId": "get_tile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "z",
+            "required": true,
+            "schema": {
+              "maximum": 24,
+              "minimum": 0,
+              "title": "Z",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "x",
+            "required": true,
+            "schema": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "title": "X",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "y",
+            "required": true,
+            "schema": {
+              "maximum": 16777216,
+              "minimum": 0,
+              "title": "Y",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {},
+              "image/png": {},
+              "image/webp": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Tile",
+        "tags": [
+          "map"
         ]
       }
     },

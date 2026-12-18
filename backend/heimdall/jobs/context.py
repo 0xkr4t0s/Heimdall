@@ -6,6 +6,7 @@ import asyncio
 import shutil
 import time
 from collections.abc import Awaitable, Callable, Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,14 @@ import httpx
 from pydantic import BaseModel
 from redis.asyncio import Redis
 
-from heimdall.adapters.base import BrowserSession, CaseFindings, Citation, LlmSession
+from heimdall.adapters.base import (
+    BrowserSession,
+    CaseFindings,
+    Citation,
+    GeointSession,
+    LlmSession,
+    MapTile,
+)
 from heimdall.adapters.registry import RegisteredAdapter, Registry
 from heimdall.ai.policy import Providers
 from heimdall.core.db import Database
@@ -26,12 +34,16 @@ from heimdall.evidence.blobstore import FilesystemBlobStore, link_or_copy_into_t
 from heimdall.evidence.models import EvidenceItem
 from heimdall.evidence.service import Provenance, capture_bytes, capture_file, record_archive
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.geoint.service import GeointError, read_state
+from heimdall.geoint.types import GeointState
 from heimdall.graph.service import GraphError, Source, default_confidence, write_entity
 from heimdall.jobs import signals
 from heimdall.jobs.events import EventEmitter, add_event, publish
 from heimdall.jobs.findings import read_case
+from heimdall.jobs.geoint import WorkerGeoint
 from heimdall.jobs.llm import WorkerLlm
 from heimdall.jobs.models import AdapterRun, RunResult
+from heimdall.maps.tiles import TileService
 
 # 03 §6: scraped from a page 0.8, AI-extracted 0.7, structured API or tool output 1.0.
 _DEFAULT_ORIGIN = {"browser": "capture", "api": "api", "tool": "download", "ai": "api", "collector": "api"}
@@ -52,8 +64,10 @@ class WorkerRunContext:
         limiter: RateLimiter,
         providers: Callable[[], Awaitable[Providers]] | None = None,
         registry: Registry | None = None,
+        tiles: TileService | None = None,
     ) -> None:
         self._db = db
+        self._tiles = tiles
         self._registry = registry
         self._redis = redis
         self._store = store
@@ -63,6 +77,7 @@ class WorkerRunContext:
         self._browser: BrowserSession | None = None
         self._scratch: Path | None = None
         self._llm: WorkerLlm | None = None
+        self._geoint: WorkerGeoint | None = None
         if reg.adapter.meta.kind == "ai" and providers is not None:
             self._llm = WorkerLlm(db=db, case_id=case_id, rate=limiter, providers=providers)
         self.run_id = run_id
@@ -100,6 +115,21 @@ class WorkerRunContext:
             raise NotConfigured("only ai adapters get the case's LLM")
         return self._llm
 
+    @property
+    def geoint(self) -> GeointSession:
+        if self._reg.adapter.meta.kind != "ai":
+            raise NotConfigured("only ai adapters write to geolocation investigations")
+        if self._geoint is None:
+            self._geoint = WorkerGeoint(
+                db=self._db,
+                redis=self._redis,
+                adapter=self._reg.name,
+                case_id=self.case_id,
+                run_id=self.run_id,
+                job_id=self.job_id,
+            )
+        return self._geoint
+
     def attach_browser(self, session: BrowserSession) -> None:
         self._browser = session
 
@@ -114,6 +144,24 @@ class WorkerRunContext:
             self._scratch = self._store.root / "tmp" / f"run-{self.run_id}"
             self._scratch.mkdir(parents=True, exist_ok=True)
         return self._scratch
+
+    async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
+        if self._tiles is None:
+            raise NotConfigured("the imagery tile service runs only in the worker")
+        name = source or self._tiles.default_source()
+        tile = await self._tiles.get(name, z, x, y)
+        if tile is None:
+            return None
+        return MapTile(
+            source=name,
+            z=z,
+            x=x,
+            y=y,
+            data=tile.data,
+            mime=tile.mime,
+            url=tile.url,
+            fetched_at=datetime.fromtimestamp(tile.fetched_at, UTC),
+        )
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         if len(sha256) != 64:
@@ -156,6 +204,15 @@ class WorkerRunContext:
                 note_chars=note_chars,
                 pivots=pivots,
             )
+
+    async def read_geoint(self, investigation_id: str, *, max_steps: int = 200) -> GeointState:
+        if self._reg.adapter.meta.kind != "ai":
+            raise NotConfigured("only ai adapters read geolocation investigations")
+        async with self._db.session() as s:
+            try:
+                return await read_state(s, investigation_id, case_id=self.case_id, max_steps=max_steps)
+            except GeointError as exc:
+                raise ParseError(f"read_geoint({investigation_id}): {exc.detail}") from exc
 
     async def progress(self, pct: float, msg: str) -> None:
         await self.events.emit("progress", {"pct": round(max(0.0, min(100.0, pct)), 1), "msg": msg})

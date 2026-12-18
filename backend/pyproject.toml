@@ -2,6 +2,7 @@
 name = "heimdall"
 version = "0.1.0"
 description = "Private, self-hosted OSINT platform: API, workers and adapters."
+license = "PolyForm-Noncommercial-1.0.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20",
@@ -36,6 +37,7 @@ dependencies = [
     "yt-dlp[default,curl-cffi,deno]==2026.8.19",  # pinned; bump with scripts/update_tools.sh and run the canaries (06 §9)
     "dnspython>=2.7",
     "cryptography>=50.0.2",
+    "pmtiles>=3.8",
 ]
 
 [project.scripts]
@@ -93,7 +95,7 @@ root_package = "heimdall"
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
-name = "Layers: cli > api | workers > jobs | ai_eval > browser > adapters > domains > audit > core (02 §5)"
+name = "Layers: cli > api | workers > jobs | ai_eval > browser > adapters > geoint > domains > audit > core (02 §5)"
 type = "layers"
 layers = [
     "heimdall.cli",
@@ -101,14 +103,15 @@ layers = [
     "heimdall.jobs | heimdall.ai_eval",
     "heimdall.browser",
     "heimdall.adapters",
-    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search",
+    "heimdall.geoint",
+    "heimdall.cases | heimdall.evidence | heimdall.auth | heimdall.fusion | heimdall.ai | heimdall.search | heimdall.maps",
     "heimdall.graph",
     "heimdall.audit",
     "heimdall.core",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Adapters use only adapters.base, core and evidence types (02 §5, 04 §3)"
+name = "Adapters use only adapters.base, core, evidence types and geoint types (02 §5, 04 §3)"
 type = "forbidden"
 source_modules = ["heimdall.adapters"]
 forbidden_modules = [
@@ -124,6 +127,10 @@ forbidden_modules = [
     "heimdall.evidence.service",
     "heimdall.evidence.blobstore",
     "heimdall.evidence.models",
+    "heimdall.maps",
+    "heimdall.geoint.service",
+    "heimdall.geoint.models",
+    "heimdall.geoint.registry",  # adapters reach skills through the run context (13 §4)
 ]
 
 [[tool.importlinter.contracts]]
@@ -136,6 +143,7 @@ modules = [
     "heimdall.adapters.browser_warmup",
     "heimdall.adapters.capture_page",
     "heimdall.adapters.demo_echo",
+    "heimdall.adapters.geo_tiles",
     "heimdall.adapters.inv_username",
     "heimdall.adapters.media_ingest",
     "heimdall.adapters.media_keyframes",

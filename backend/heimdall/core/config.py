@@ -78,6 +78,9 @@ class AiSettings(BaseModel):
     ollama_url: str | None = None  # e.g. http://ollama:11434; unset = no local model
     ollama_model: str = "llama3.1:8b"
     ollama_embed_model: str = "nomic-embed-text"
+    # Local model for prompts with images (AI-008), e.g. "qwen2.5vl:7b"; unset = local cases can't
+    # send images, and vision tasks fail with NotConfigured under `local_only`.
+    ollama_vision_model: str | None = None
     ollama_timeout_s: float = 600.0
     # Context window asked of Ollama, prompt and output together. Ollama's own default is a few
     # thousand tokens and it silently cuts longer prompts, so it is always sent (ADR-0026).
@@ -93,6 +96,58 @@ class FusionSettings(BaseModel):
     frame_weight: float = 1.0
     exact_match_bonus: float = 2.0
     phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
+
+
+class GeointSettings(BaseModel):
+    """Geolocation workbench (docs/13-geolocation.md). Each new investigation's default budget (13 §4);
+    the operator can change it per investigation. Heimdall ships no skills: the operator's skill pack is
+    mounted into the AI worker at `extra_skills_dir` (ADR-0029), and can change without a release.
+    A package that fails the lint is skipped and logged."""
+
+    max_rounds: int = 8
+    max_tool_calls: int = 30
+    max_input_tokens: int = 400_000
+    extra_skills_dir: Path | None = None
+
+
+class ImagerySource(BaseModel):
+    """One XYZ imagery source for the map (13 §8). The worker's tile service fetches its tiles through
+    `route` and caches them; the API serves them from that cache and never calls out itself."""
+
+    url: str  # template with {z}, {x}, {y}, e.g. https://tiles.example.org/{z}/{y}/{x}.jpg
+    title: str = ""
+    attribution: str = ""
+    min_zoom: int = Field(default=0, ge=0, le=24)
+    max_zoom: int = Field(default=19, ge=0, le=24)
+    route: str = "vpn"
+    rate: float = 2.0  # requests per second, shared by every worker (NFR-005)
+    burst: int = 4
+    max_bytes: int = 2_000_000  # a tile bigger than this is refused (06 §8)
+    refresh_days: float = 30.0  # cached tiles older than this are fetched again
+
+
+class MapSettings(BaseModel):
+    """The map (13 §8, MG.4): a local Protomaps basemap and optional imagery sources.
+
+    `dir` defaults to `<evidence_dir>/map`. It holds `basemap.pmtiles`, `basemap.json` (what was
+    fetched), `assets/` (label fonts and sprites) and `tiles/` (the imagery cache); none of it is
+    evidence.
+    """
+
+    dir: Path | None = None
+    route: str = "vpn"  # egress route for `heimdall map fetch-basemap`
+    builds_url: str = "https://build-metadata.protomaps.dev/builds.json"
+    build_base_url: str = "https://build.protomaps.com/"
+    assets_url: str = "https://raw.githubusercontent.com/protomaps/basemaps-assets/main"
+    fontstacks: list[str] = Field(
+        default_factory=lambda: ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"]
+    )
+    sprites: list[str] = Field(default_factory=lambda: ["light", "dark"])
+    world_zoom: int = Field(default=6, ge=0, le=10)  # the whole world down to this zoom
+    max_zoom: int = Field(default=15, ge=0, le=15)  # inside --bbox, down to this zoom
+    max_tiles: int = 400_000  # an extract that would hold more tiles is refused
+    imagery: dict[str, ImagerySource] = Field(default_factory=dict)
+    tile_wait_s: float = 20.0  # how long the API waits for the tile service on a cache miss
 
 
 class Settings(BaseSettings):
@@ -118,6 +173,8 @@ class Settings(BaseSettings):
     browser: BrowserSettings = BrowserSettings()
     ai: AiSettings = AiSettings()
     fusion: FusionSettings = FusionSettings()
+    geoint: GeointSettings = GeointSettings()
+    map: MapSettings = MapSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},
@@ -126,6 +183,10 @@ class Settings(BaseSettings):
 
     upload_max_bytes_video: int = 4 * 1024**3
     upload_max_bytes_other: int = 100 * 1024**2
+
+    @property
+    def map_dir(self) -> Path:
+        return self.map.dir or self.evidence_dir / "map"
 
 
 @lru_cache(maxsize=1)

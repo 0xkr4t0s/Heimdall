@@ -9,10 +9,12 @@ from typing import Literal
 from pydantic import BaseModel
 
 from heimdall.ai.guard import check_prompt
+from heimdall.ai.images import assert_metadata_free
 from heimdall.ai.policy import Providers
 from heimdall.ai.prompts import RenderedPrompt
 from heimdall.ai.providers.base import LlmProvider
 from heimdall.ai.types import Completion, Provenance, Structured
+from heimdall.core.errors import NotConfigured
 
 
 @dataclass
@@ -21,6 +23,7 @@ class FakeProvider:
     model: str = "fake-model"
     hosted: bool = True
     input_chars: int | None = None
+    vision: bool = True
     replies: list[str] = field(default_factory=list[str])
     secrets: frozenset[str] = frozenset()
     prompts: list[RenderedPrompt] = field(default_factory=list[RenderedPrompt])
@@ -28,6 +31,10 @@ class FakeProvider:
 
     def _next(self, prompt: RenderedPrompt) -> str:
         check_prompt(prompt, self.secrets)
+        if prompt.images and not self.vision:
+            raise NotConfigured("fake provider without vision got images")
+        for image in prompt.images:
+            assert_metadata_free(image.data)
         self.prompts.append(prompt)
         return self.replies.pop(0)
 

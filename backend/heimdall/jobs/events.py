@@ -22,6 +22,7 @@ EVENT_TYPES = frozenset(
         "needs_human",
         "log",
         "waiting_for_input",
+        "geoint",
     }
 )
 

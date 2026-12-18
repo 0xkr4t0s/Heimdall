@@ -12,6 +12,7 @@ import heimdall.auth.models
 import heimdall.cases.models
 import heimdall.core.models
 import heimdall.evidence.models
+import heimdall.geoint.models
 import heimdall.graph.models
 import heimdall.jobs.models  # noqa: F401  (register every table on Base.metadata)
 from alembic import context

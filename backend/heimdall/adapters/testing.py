@@ -13,7 +13,7 @@ import functools
 import hashlib
 import http.server
 import threading
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -28,13 +28,17 @@ from heimdall.adapters.base import (
     BrowserSession,
     CaseFindings,
     Citation,
+    GeointSession,
+    LlmImage,
     LlmReply,
     LlmSession,
+    MapTile,
 )
 from heimdall.core.egress import ResolvedRoute
-from heimdall.core.errors import ParseError
+from heimdall.core.errors import NotConfigured, ParseError
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
 from heimdall.graph.identity import entity_id as graph_entity_id
 from heimdall.graph.normalize import NormalizationError
 from heimdall.graph.props import clean_props
@@ -81,6 +85,7 @@ class FakeLlm:
     provider: str = "anthropic"
     is_hosted: bool = True
     max_input_chars: int | None = None
+    has_vision: bool = True
     calls: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
     async def hosted(self) -> bool:
@@ -89,13 +94,79 @@ class FakeLlm:
     async def input_chars(self) -> int | None:
         return self.max_input_chars
 
+    async def vision(self) -> bool:
+        return self.has_vision
+
     async def structured[T: BaseModel](
-        self, prompt: str, schema: type[T], /, *, version: int | None = None, **values: str
+        self,
+        prompt: str,
+        schema: type[T],
+        images: Sequence[LlmImage] = (),
+        /,
+        *,
+        version: int | None = None,
+        **values: str,
     ) -> LlmReply[T]:
-        self.calls.append({"prompt": prompt, "version": version, "schema": schema, **values})
+        if images and not self.has_vision:
+            raise NotConfigured("the fake model can't take images")
+        call: dict[str, Any] = {"prompt": prompt, "version": version, "schema": schema, **values}
+        if images:
+            call["images"] = list(images)
+        self.calls.append(call)
         data = schema.model_validate_json(self.replies.pop(0))
         provenance = {"provider": self.provider, "model": self.model, "prompt": f"{prompt}.v{version or 1}"}
         return LlmReply(data=data, provenance=provenance)
+
+
+class FakeGeoint:
+    """Records what an adapter writes to geolocation investigations, in order, as
+    `(method, investigation_id, args)`. IDs handed back are `clue-1`, `cand-1`, ..."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str, dict[str, Any]]] = []
+        self._n = 0
+
+    def _ids(self, prefix: str, n: int) -> list[str]:
+        out = [f"{prefix}-{self._n + i + 1}" for i in range(n)]
+        self._n += n
+        return out
+
+    async def add_clues(
+        self, investigation_id: str, clues: Sequence[ClueIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        if not ai:
+            raise ParseError("ai adapters state the model and prompt of their output (AI-002): pass ai=")
+        self.calls.append(("add_clues", investigation_id, {"clues": list(clues), "ai": dict(ai)}))
+        return self._ids("clue", len(clues))
+
+    async def add_candidates(
+        self, investigation_id: str, candidates: Sequence[CandidateIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        if not ai:
+            raise ParseError("ai adapters state the model and prompt of their output (AI-002): pass ai=")
+        self.calls.append(
+            ("add_candidates", investigation_id, {"candidates": list(candidates), "ai": dict(ai)})
+        )
+        return self._ids("cand", len(candidates))
+
+    async def score_candidates(self, investigation_id: str, scores: Sequence[CandidateScore]) -> None:
+        self.calls.append(("score_candidates", investigation_id, {"scores": list(scores)}))
+
+    async def add_step(self, investigation_id: str, kind: StepKind, payload: dict[str, Any]) -> int:
+        if kind == "operator":
+            raise ParseError("geoint step: only the operator writes operator steps")
+        self.calls.append(("add_step", investigation_id, {"kind": kind, "payload": payload}))
+        return sum(1 for c in self.calls if c[0] == "add_step")
+
+    async def update(
+        self,
+        investigation_id: str,
+        *,
+        status: str | None = None,
+        skills: Sequence[str] | None = None,
+        used: Usage | None = None,
+    ) -> None:
+        self.calls.append(("update", investigation_id, {"status": status, "skills": skills, "used": used}))
 
 
 class FakeContext:
@@ -119,6 +190,8 @@ class FakeContext:
         on_handoff: Callable[[str], Awaitable[None]] | None = None,
         llm: FakeLlm | None = None,
         findings: CaseFindings | None = None,
+        tiles: Callable[[str | None, int, int, int], MapTile | None] | None = None,
+        geoint_state: GeointState | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
         self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
@@ -142,6 +215,10 @@ class FakeContext:
         self._llm = llm
         self.findings = findings
         self.case_reads: list[dict[str, Any]] = []
+        self._tiles = tiles
+        self.tile_requests: list[tuple[str | None, int, int, int]] = []
+        self.geoint_state = geoint_state
+        self.fake_geoint = FakeGeoint()
 
     @property
     def tokens(self) -> int:
@@ -164,6 +241,18 @@ class FakeContext:
         if self._llm is None:
             raise AssertionError("pass llm=FakeLlm(replies=[...]) to use the LLM")
         return self._llm
+
+    @property
+    def geoint(self) -> GeointSession:
+        return self.fake_geoint
+
+    async def read_geoint(self, investigation_id: str, *, max_steps: int = 200) -> GeointState:
+        """`geoint_state` as given, when its investigation is the one asked for."""
+        if self.geoint_state is None:
+            raise AssertionError("pass geoint_state=GeointState(...) to read an investigation")
+        if self.geoint_state.investigation.id != investigation_id:
+            raise ParseError(f"read_geoint({investigation_id}): investigation not found")
+        return self.geoint_state
 
     @property
     def egress(self) -> ResolvedRoute:
@@ -195,6 +284,13 @@ class FakeContext:
             mime=mime,
             phash=phash_or_none(raw) if mime.startswith("image/") else None,  # as the real store does
         )
+
+    async def map_tile(self, source: str | None, z: int, x: int, y: int) -> MapTile | None:
+        """From `tiles` (a function of source, z, x, y), recording each request."""
+        if self._tiles is None:
+            raise AssertionError("pass tiles=... to use the tile service")
+        self.tile_requests.append((source, z, x, y))
+        return self._tiles(source, z, x, y)
 
     async def read_evidence(self, sha256: str) -> EvidenceFile | None:
         return self.evidence_items.get(sha256)

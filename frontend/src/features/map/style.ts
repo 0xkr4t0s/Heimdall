@@ -1,0 +1,156 @@
+import { layers, namedFlavor, type Flavor } from "@protomaps/basemaps"
+import type {
+  LayerSpecification,
+  SourceSpecification,
+  StyleSpecification,
+} from "maplibre-gl"
+
+import type { MapConfig } from "@/api/gen/types.gen"
+
+// The MapLibre style for Heimdall's map (docs/13-geolocation.md §8). Everything it references comes
+// from the API: the PMTiles basemap, label glyphs, sprites and cached imagery tiles. The UI makes no
+// third-party request (docs/12-ui-design.md §10). Colours come from the theme tokens, so the map
+// follows light and dark like the graph does.
+
+export const BASEMAP_SOURCE = "protomaps"
+export const OVERLAY_SOURCE = "overlay"
+
+/** Theme colours the map uses, already resolved to rgb(). */
+export type MapTokens = {
+  dark: boolean
+  canvas: string
+  foreground: string
+  mutedForeground: string
+  border: string
+  muted: string
+  accent: string
+  selection: string
+}
+
+/** Protomaps' own light or dark flavour, with the surfaces and labels taken from the theme. */
+export function basemapFlavor(tokens: MapTokens): Flavor {
+  const base = namedFlavor(tokens.dark ? "dark" : "light")
+  return {
+    ...base,
+    background: tokens.canvas,
+    earth: tokens.canvas,
+    boundaries: tokens.border,
+    city_label: tokens.foreground,
+    city_label_halo: tokens.canvas,
+    subplace_label: tokens.mutedForeground,
+    subplace_label_halo: tokens.canvas,
+    state_label: tokens.mutedForeground,
+    state_label_halo: tokens.canvas,
+    country_label: tokens.mutedForeground,
+    roads_label_minor_halo: tokens.canvas,
+    roads_label_major_halo: tokens.canvas,
+    address_label_halo: tokens.canvas,
+  }
+}
+
+function absolute(origin: string, path: string): string {
+  return path.startsWith("http") ? path : `${origin}${path}`
+}
+
+export type StyleOptions = {
+  /** Name of the imagery source to show under the labels, or null for the vector basemap only. */
+  imagery: string | null
+  /** The page's origin, e.g. "https://heimdall.tailnet.ts.net": MapLibre wants absolute URLs. */
+  origin: string
+}
+
+export function buildStyle(
+  config: MapConfig,
+  tokens: MapTokens,
+  { imagery, origin }: StyleOptions
+): StyleSpecification {
+  const sources: Record<string, SourceSpecification> = {}
+  let style: LayerSpecification[] = [
+    {
+      id: "background",
+      type: "background",
+      paint: { "background-color": tokens.canvas },
+    },
+  ]
+  const bm = config.basemap
+  const flavorName = tokens.dark ? "dark" : "light"
+  if (bm) {
+    sources[BASEMAP_SOURCE] = {
+      type: "vector",
+      url: `pmtiles://${absolute(origin, bm.url)}`,
+      attribution: config.attribution,
+    }
+    style = layers(BASEMAP_SOURCE, basemapFlavor(tokens), { lang: "en" })
+    if (!bm.glyphs) style = style.filter((l) => l.type !== "symbol") // no fonts: no labels
+  }
+  const raster = config.imagery.find((s) => s.name === imagery)
+  if (raster) {
+    const id = `imagery-${raster.name}`
+    sources[id] = {
+      type: "raster",
+      tiles: [absolute(origin, raster.tiles)],
+      tileSize: 256,
+      minzoom: raster.min_zoom,
+      maxzoom: raster.max_zoom,
+      attribution: raster.attribution || raster.title,
+    }
+    const layer: LayerSpecification = {
+      id,
+      type: "raster",
+      source: id,
+      paint: { "raster-fade-duration": 0 },
+    }
+    // Imagery sits above the basemap's fills and lines and below its labels.
+    const firstLabel = style.findIndex((l) => l.type === "symbol")
+    if (firstLabel < 0) style = [...style, layer]
+    else
+      style = [...style.slice(0, firstLabel), layer, ...style.slice(firstLabel)]
+  }
+  sources[OVERLAY_SOURCE] = {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  }
+  style.push(
+    {
+      id: "overlay-points",
+      type: "circle",
+      source: OVERLAY_SOURCE,
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: {
+        "circle-radius": 6,
+        "circle-color": ["coalesce", ["get", "color"], tokens.accent],
+        "circle-stroke-color": tokens.canvas,
+        "circle-stroke-width": 2,
+      },
+    },
+    {
+      id: "overlay-areas",
+      type: "fill",
+      source: OVERLAY_SOURCE,
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": tokens.selection, "fill-opacity": 0.25 },
+    }
+  )
+  const spec: StyleSpecification = { version: 8, sources, layers: style }
+  if (bm?.glyphs) spec.glyphs = absolute(origin, bm.glyphs)
+  if (bm?.sprite && bm.sprites.includes(flavorName))
+    spec.sprite = absolute(origin, `${bm.sprite}${flavorName}`)
+  return spec
+}
+
+/** Where the map opens: the fetched detail area, else the archive's centre, else the whole world. */
+export function initialView(config: MapConfig): {
+  center: [number, number]
+  zoom: number
+} {
+  const bm = config.basemap
+  if (bm?.detail_bbox) {
+    const [w, s, e, n] = bm.detail_bbox
+    return {
+      center: [(w + e) / 2, (s + n) / 2],
+      zoom: Math.min(bm.max_zoom, 10),
+    }
+  }
+  if (bm) return { center: [bm.center[0], bm.center[1]], zoom: bm.center[2] }
+  return { center: [0, 20], zoom: 1.5 }
+}

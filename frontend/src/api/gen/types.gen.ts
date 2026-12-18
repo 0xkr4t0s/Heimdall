@@ -195,6 +195,70 @@ export type AnthropicKeyIn = {
 };
 
 /**
+ * BasemapOut
+ */
+export type BasemapOut = {
+    /**
+     * Bounds
+     */
+    bounds: Array<number>;
+    /**
+     * Build
+     */
+    build: string | null;
+    /**
+     * Center
+     */
+    center: Array<number>;
+    /**
+     * Detail Bbox
+     */
+    detail_bbox: Array<number> | null;
+    /**
+     * Fetched At
+     */
+    fetched_at: string | null;
+    /**
+     * Glyphs
+     */
+    glyphs: string | null;
+    /**
+     * Max Zoom
+     */
+    max_zoom: number;
+    /**
+     * Min Zoom
+     */
+    min_zoom: number;
+    /**
+     * Sprite
+     */
+    sprite: string | null;
+    /**
+     * Sprites
+     */
+    sprites: Array<string>;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * Biome
+ */
+export type Biome = {
+    /**
+     * Kind
+     */
+    kind: 'biome';
+    /**
+     * Value
+     */
+    value: Array<number>;
+};
+
+/**
  * Body_upload_evidence
  */
 export type BodyUploadEvidence = {
@@ -202,6 +266,26 @@ export type BodyUploadEvidence = {
      * File
      */
     file: Blob | File;
+};
+
+/**
+ * Budget
+ *
+ * Per-investigation limits (13 §4); defaults from `HEIMDALL_GEOINT__*`.
+ */
+export type Budget = {
+    /**
+     * Max Input Tokens
+     */
+    max_input_tokens: number;
+    /**
+     * Max Rounds
+     */
+    max_rounds: number;
+    /**
+     * Max Tool Calls
+     */
+    max_tool_calls: number;
 };
 
 /**
@@ -242,6 +326,170 @@ export type CanaryOut = {
      * Message
      */
     message: string | null;
+};
+
+/**
+ * CandidateConfirm
+ */
+export type CandidateConfirm = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m?: number | null;
+    /**
+     * Evidence Sha256
+     *
+     * The verification bundle (or other evidence) the location cites; defaults to the subject
+     */
+    evidence_sha256?: string | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+};
+
+/**
+ * CandidateIn
+ *
+ * A proposed location (13 §3): a point with an uncertainty radius, or an area.
+ */
+export type CandidateIn = {
+    /**
+     * Confidence
+     */
+    confidence?: number;
+    /**
+     * Contradicts
+     */
+    contradicts?: Array<string>;
+    /**
+     * Geom
+     */
+    geom: ({
+        type: 'Point';
+    } & Point) | ({
+        type: 'Polygon';
+    } & Polygon) | ({
+        type: 'MultiPolygon';
+    } & MultiPolygon);
+    /**
+     * Label
+     */
+    label?: string;
+    /**
+     * Radius M
+     */
+    radius_m?: number | null;
+    /**
+     * Reasoning
+     */
+    reasoning?: string;
+    /**
+     * Supports
+     */
+    supports?: Array<string>;
+};
+
+/**
+ * CandidateReject
+ */
+export type CandidateReject = {
+    /**
+     * Reason
+     */
+    reason?: string;
+};
+
+/**
+ * CandidateView
+ */
+export type CandidateView = {
+    /**
+     * Ai Meta
+     */
+    ai_meta: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Contradicts
+     */
+    contradicts: Array<string>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Decided At
+     */
+    decided_at: string | null;
+    /**
+     * Eliminated By
+     */
+    eliminated_by: string | null;
+    /**
+     * Entity Id
+     */
+    entity_id: string | null;
+    /**
+     * Geom
+     */
+    geom: {
+        [key: string]: unknown;
+    };
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Radius M
+     */
+    radius_m: number | null;
+    /**
+     * Rank
+     */
+    rank: number | null;
+    /**
+     * Reasoning
+     */
+    reasoning: string;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Score
+     */
+    score: number | null;
+    /**
+     * Score Parts
+     */
+    score_parts: {
+        [key: string]: unknown;
+    };
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Supports
+     */
+    supports: Array<string>;
 };
 
 /**
@@ -440,6 +688,208 @@ export type CasePatch = {
 };
 
 /**
+ * ClueDecision
+ *
+ * Accept or reject a clue; the optional fields correct it first.
+ */
+export type ClueDecision = {
+    /**
+     * Bbox
+     */
+    bbox?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+    /**
+     * Confidence
+     */
+    confidence?: number | null;
+    /**
+     * Constraints
+     */
+    constraints?: Array<CountryIn | CountryNotIn | Within | NotWithin | LatBand | Biome | NearFeature | Sun | DrivingSide | TimeRange | Viewpoint> | null;
+    /**
+     * Status
+     */
+    status: 'accepted' | 'rejected';
+    /**
+     * Summary
+     */
+    summary?: string | null;
+    /**
+     * Type
+     */
+    type?: 'script' | 'language' | 'text' | 'house_number_address' | 'phone_domain_currency' | 'driving_side' | 'road_marking' | 'road_surface' | 'bollard' | 'utility_pole' | 'street_sign' | 'traffic_light' | 'licence_plate' | 'vehicle' | 'architecture' | 'roof' | 'fence_wall' | 'vegetation' | 'crop_agriculture' | 'soil_terrain' | 'coastline_water' | 'mountain_skyline' | 'landmark' | 'brand_business' | 'infrastructure' | 'sun_shadow' | 'weather_season' | 'change_over_time' | 'clothing_people' | 'camera_media' | 'audio' | 'other' | null;
+    /**
+     * Value
+     */
+    value?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
+ * ClueIn
+ *
+ * A clue to add (13 §3). Operator clues come in through the API, AI clues through `ctx.geoint`.
+ */
+export type ClueIn = {
+    /**
+     * Bbox
+     */
+    bbox?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+    /**
+     * Confidence
+     */
+    confidence?: number;
+    /**
+     * Constraints
+     */
+    constraints?: Array<CountryIn | CountryNotIn | Within | NotWithin | LatBand | Biome | NearFeature | Sun | DrivingSide | TimeRange | Viewpoint>;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256?: string | null;
+    /**
+     * Frame Sha256
+     */
+    frame_sha256?: string | null;
+    /**
+     * Skill
+     */
+    skill?: string | null;
+    /**
+     * Summary
+     */
+    summary?: string;
+    /**
+     * Type
+     */
+    type: 'script' | 'language' | 'text' | 'house_number_address' | 'phone_domain_currency' | 'driving_side' | 'road_marking' | 'road_surface' | 'bollard' | 'utility_pole' | 'street_sign' | 'traffic_light' | 'licence_plate' | 'vehicle' | 'architecture' | 'roof' | 'fence_wall' | 'vegetation' | 'crop_agriculture' | 'soil_terrain' | 'coastline_water' | 'mountain_skyline' | 'landmark' | 'brand_business' | 'infrastructure' | 'sun_shadow' | 'weather_season' | 'change_over_time' | 'clothing_people' | 'camera_media' | 'audio' | 'other';
+    /**
+     * Value
+     */
+    value?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * ClueView
+ */
+export type ClueView = {
+    /**
+     * Ai Meta
+     */
+    ai_meta: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Bbox
+     */
+    bbox: Array<number> | null;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Constraints
+     */
+    constraints: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Decided At
+     */
+    decided_at: string | null;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Frame Sha256
+     */
+    frame_sha256: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Skill
+     */
+    skill: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Type
+     */
+    type: string;
+    /**
+     * Value
+     */
+    value: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * CountryIn
+ */
+export type CountryIn = {
+    /**
+     * Kind
+     */
+    kind: 'country_in';
+    /**
+     * Value
+     */
+    value: Array<string>;
+};
+
+/**
+ * CountryNotIn
+ */
+export type CountryNotIn = {
+    /**
+     * Kind
+     */
+    kind: 'country_not_in';
+    /**
+     * Value
+     */
+    value: Array<string>;
+};
+
+/**
  * CrossCaseEntity
  */
 export type CrossCaseEntity = {
@@ -504,6 +954,20 @@ export type CrossCaseList = {
      * More matches than the answer holds
      */
     truncated: boolean;
+};
+
+/**
+ * DrivingSide
+ */
+export type DrivingSide = {
+    /**
+     * Kind
+     */
+    kind: 'driving_side';
+    /**
+     * Value
+     */
+    value: 'left' | 'right';
 };
 
 /**
@@ -781,6 +1245,32 @@ export type ExtractIn = {
      * Note Id
      */
     note_id?: string | null;
+};
+
+/**
+ * FeatureFilter
+ */
+export type FeatureFilter = {
+    /**
+     * Distance M
+     */
+    distance_m?: number;
+    /**
+     * Tags
+     */
+    tags: {
+        [key: string]: string | null;
+    };
+};
+
+/**
+ * FeedbackIn
+ */
+export type FeedbackIn = {
+    /**
+     * Text
+     */
+    text: string;
 };
 
 /**
@@ -1080,6 +1570,32 @@ export type GeneratedSummary = {
 };
 
 /**
+ * GeointState
+ *
+ * What `ctx.read_geoint` returns: one investigation with its clues and candidates (all of them,
+ * oldest first) and its newest steps, oldest first.
+ */
+export type GeointState = {
+    /**
+     * Candidates
+     */
+    candidates: Array<CandidateView>;
+    /**
+     * Clues
+     */
+    clues: Array<ClueView>;
+    investigation: InvestigationView;
+    /**
+     * Steps
+     */
+    steps: Array<StepView>;
+    /**
+     * Steps Total
+     */
+    steps_total: number;
+};
+
+/**
  * GraphEdge
  */
 export type GraphEdge = {
@@ -1352,6 +1868,155 @@ export type HostedProviderStatus = {
 };
 
 /**
+ * ImageryOut
+ */
+export type ImageryOut = {
+    /**
+     * Attribution
+     */
+    attribution: string;
+    /**
+     * Max Zoom
+     */
+    max_zoom: number;
+    /**
+     * Min Zoom
+     */
+    min_zoom: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tiles
+     */
+    tiles: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InvestigationIn
+ */
+export type InvestigationIn = {
+    /**
+     * Defaults from HEIMDALL_GEOINT__*
+     */
+    budget?: Budget | null;
+    /**
+     * Mode
+     */
+    mode?: 'step' | 'autopilot';
+    /**
+     * Subject Kind
+     *
+     * Taken from the evidence item when left out (a keyframe is `frame`)
+     */
+    subject_kind?: 'image' | 'frame' | 'video' | null;
+    /**
+     * Subject Sha256
+     *
+     * An image or video of the case
+     */
+    subject_sha256: string;
+    /**
+     * Title
+     */
+    title?: string;
+};
+
+/**
+ * InvestigationPage
+ */
+export type InvestigationPage = {
+    /**
+     * Items
+     */
+    items: Array<InvestigationView>;
+};
+
+/**
+ * InvestigationPatch
+ */
+export type InvestigationPatch = {
+    budget?: Budget | null;
+    /**
+     * Mode
+     */
+    mode?: 'step' | 'autopilot' | null;
+    /**
+     * Status
+     *
+     * Close, or reopen a closed one (it comes back confirmed if it was)
+     */
+    status?: 'open' | 'closed' | null;
+    /**
+     * Title
+     */
+    title?: string | null;
+};
+
+/**
+ * InvestigationView
+ */
+export type InvestigationView = {
+    /**
+     * Budget
+     */
+    budget: {
+        [key: string]: unknown;
+    };
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Mode
+     */
+    mode: string;
+    /**
+     * Skills
+     */
+    skills: Array<string>;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Subject Kind
+     */
+    subject_kind: string;
+    /**
+     * Subject Sha256
+     */
+    subject_sha256: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Used
+     */
+    used: {
+        [key: string]: unknown;
+    };
+};
+
+/**
  * JobAccepted
  */
 export type JobAccepted = {
@@ -1446,6 +2111,23 @@ export type JobPage = {
 };
 
 /**
+ * LatBand
+ */
+export type LatBand = {
+    /**
+     * Kind
+     */
+    kind: 'lat_band';
+    /**
+     * Value
+     */
+    value: [
+        number,
+        number
+    ];
+};
+
+/**
  * LatestSuggestions
  */
 export type LatestSuggestions = {
@@ -1515,6 +2197,21 @@ export type LoginIn = {
      * Username
      */
     username: string;
+};
+
+/**
+ * MapConfig
+ */
+export type MapConfig = {
+    /**
+     * Attribution
+     */
+    attribution: string;
+    basemap: BasemapOut | null;
+    /**
+     * Imagery
+     */
+    imagery: Array<ImageryOut>;
 };
 
 /**
@@ -1599,6 +2296,20 @@ export type MergeOut = {
 };
 
 /**
+ * MultiPolygon
+ */
+export type MultiPolygon = {
+    /**
+     * Coordinates
+     */
+    coordinates: Array<Array<Array<Array<number>>>>;
+    /**
+     * Type
+     */
+    type: 'MultiPolygon';
+};
+
+/**
  * NearDuplicateMatch
  */
 export type NearDuplicateMatch = {
@@ -1656,6 +2367,37 @@ export type NearDuplicatesOut = {
      * Total
      */
     total: number;
+};
+
+/**
+ * NearFeature
+ */
+export type NearFeature = {
+    /**
+     * Kind
+     */
+    kind: 'near_feature';
+    value: NearFeatureValue;
+};
+
+/**
+ * NearFeatureValue
+ */
+export type NearFeatureValue = {
+    /**
+     * Co Occurs
+     */
+    co_occurs?: Array<FeatureFilter>;
+    /**
+     * Distance M
+     */
+    distance_m?: number;
+    /**
+     * Tags
+     */
+    tags: {
+        [key: string]: string | null;
+    };
 };
 
 /**
@@ -1726,6 +2468,24 @@ export type NextStepOut = {
      * Why
      */
     why: string;
+};
+
+/**
+ * NotWithin
+ */
+export type NotWithin = {
+    /**
+     * Kind
+     */
+    kind: 'not_within';
+    /**
+     * Value
+     */
+    value: ({
+        type: 'Polygon';
+    } & Polygon) | ({
+        type: 'MultiPolygon';
+    } & MultiPolygon);
 };
 
 /**
@@ -1840,6 +2600,34 @@ export type PivotOut = {
      * Value
      */
     value: string;
+};
+
+/**
+ * Point
+ */
+export type Point = {
+    /**
+     * Coordinates
+     */
+    coordinates: Array<number>;
+    /**
+     * Type
+     */
+    type: 'Point';
+};
+
+/**
+ * Polygon
+ */
+export type Polygon = {
+    /**
+     * Coordinates
+     */
+    coordinates: Array<Array<Array<number>>>;
+    /**
+     * Type
+     */
+    type: 'Polygon';
 };
 
 /**
@@ -2283,6 +3071,56 @@ export type StatementOut = {
 };
 
 /**
+ * StepPage
+ */
+export type StepPage = {
+    /**
+     * Items
+     */
+    items: Array<StepView>;
+};
+
+/**
+ * StepView
+ */
+export type StepView = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Job Id
+     */
+    job_id: string | null;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Payload
+     */
+    payload: {
+        [key: string]: unknown;
+    };
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Seq
+     */
+    seq: number;
+    /**
+     * Ts
+     */
+    ts: string;
+};
+
+/**
  * SuggestionList
  */
 export type SuggestionList = {
@@ -2353,6 +3191,68 @@ export type SummarySection = {
 };
 
 /**
+ * Sun
+ */
+export type Sun = {
+    /**
+     * Kind
+     */
+    kind: 'sun';
+    value: SunValue;
+};
+
+/**
+ * SunValue
+ */
+export type SunValue = {
+    /**
+     * Azimuth Deg
+     */
+    azimuth_deg: number;
+    /**
+     * Elevation Deg
+     */
+    elevation_deg?: number | null;
+    /**
+     * Time From
+     */
+    time_from?: string | null;
+    /**
+     * Time To
+     */
+    time_to?: string | null;
+    /**
+     * Tolerance Deg
+     */
+    tolerance_deg?: number;
+};
+
+/**
+ * TimeRange
+ */
+export type TimeRange = {
+    /**
+     * Kind
+     */
+    kind: 'time_range';
+    value: TimeRangeValue;
+};
+
+/**
+ * TimeRangeValue
+ */
+export type TimeRangeValue = {
+    /**
+     * Earliest
+     */
+    earliest?: string | null;
+    /**
+     * Latest
+     */
+    latest?: string | null;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -2403,6 +3303,39 @@ export type VerifyOut = {
 };
 
 /**
+ * Viewpoint
+ */
+export type Viewpoint = {
+    /**
+     * Kind
+     */
+    kind: 'viewpoint';
+    value: ViewpointValue;
+};
+
+/**
+ * ViewpointValue
+ */
+export type ViewpointValue = {
+    /**
+     * Fov Deg
+     */
+    fov_deg?: number | null;
+    /**
+     * Heading Deg
+     */
+    heading_deg: number;
+    /**
+     * Point
+     */
+    point: Array<number>;
+    /**
+     * Tolerance Deg
+     */
+    tolerance_deg?: number;
+};
+
+/**
  * WebResultOut
  */
 export type WebResultOut = {
@@ -2420,6 +3353,24 @@ export type WebResultOut = {
      * Id
      */
     id: string;
+};
+
+/**
+ * Within
+ */
+export type Within = {
+    /**
+     * Kind
+     */
+    kind: 'within';
+    /**
+     * Value
+     */
+    value: ({
+        type: 'Polygon';
+    } & Polygon) | ({
+        type: 'MultiPolygon';
+    } & MultiPolygon);
 };
 
 export type ListAdaptersData = {
@@ -3181,6 +4132,71 @@ export type UploadEvidenceResponses = {
 };
 
 export type UploadEvidenceResponse = UploadEvidenceResponses[keyof UploadEvidenceResponses];
+
+export type ListInvestigationsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Subject Sha256
+         */
+        subject_sha256?: string | null;
+    };
+    url: '/api/cases/{case_id}/geoint/investigations';
+};
+
+export type ListInvestigationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListInvestigationsError = ListInvestigationsErrors[keyof ListInvestigationsErrors];
+
+export type ListInvestigationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationPage;
+};
+
+export type ListInvestigationsResponse = ListInvestigationsResponses[keyof ListInvestigationsResponses];
+
+export type CreateInvestigationData = {
+    body: InvestigationIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/geoint/investigations';
+};
+
+export type CreateInvestigationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateInvestigationError = CreateInvestigationErrors[keyof CreateInvestigationErrors];
+
+export type CreateInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    201: InvestigationView;
+};
+
+export type CreateInvestigationResponse = CreateInvestigationResponses[keyof CreateInvestigationResponses];
 
 export type GetGraphData = {
     body?: never;
@@ -3953,6 +4969,290 @@ export type AddToGraphResponses = {
 
 export type AddToGraphResponse = AddToGraphResponses[keyof AddToGraphResponses];
 
+export type ConfirmCandidateData = {
+    body: CandidateConfirm;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/confirm';
+};
+
+export type ConfirmCandidateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmCandidateError = ConfirmCandidateErrors[keyof ConfirmCandidateErrors];
+
+export type ConfirmCandidateResponses = {
+    /**
+     * Successful Response
+     */
+    200: CandidateView;
+};
+
+export type ConfirmCandidateResponse = ConfirmCandidateResponses[keyof ConfirmCandidateResponses];
+
+export type RejectCandidateData = {
+    body: CandidateReject;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/reject';
+};
+
+export type RejectCandidateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RejectCandidateError = RejectCandidateErrors[keyof RejectCandidateErrors];
+
+export type RejectCandidateResponses = {
+    /**
+     * Successful Response
+     */
+    200: CandidateView;
+};
+
+export type RejectCandidateResponse = RejectCandidateResponses[keyof RejectCandidateResponses];
+
+export type DecideClueData = {
+    body: ClueDecision;
+    path: {
+        /**
+         * Clue Id
+         */
+        clue_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/clues/{clue_id}/decide';
+};
+
+export type DecideClueErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DecideClueError = DecideClueErrors[keyof DecideClueErrors];
+
+export type DecideClueResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClueView;
+};
+
+export type DecideClueResponse = DecideClueResponses[keyof DecideClueResponses];
+
+export type GetInvestigationData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: {
+        /**
+         * Max Steps
+         */
+        max_steps?: number;
+    };
+    url: '/api/geoint/investigations/{investigation_id}';
+};
+
+export type GetInvestigationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetInvestigationError = GetInvestigationErrors[keyof GetInvestigationErrors];
+
+export type GetInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    200: GeointState;
+};
+
+export type GetInvestigationResponse = GetInvestigationResponses[keyof GetInvestigationResponses];
+
+export type UpdateInvestigationData = {
+    body: InvestigationPatch;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}';
+};
+
+export type UpdateInvestigationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateInvestigationError = UpdateInvestigationErrors[keyof UpdateInvestigationErrors];
+
+export type UpdateInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type UpdateInvestigationResponse = UpdateInvestigationResponses[keyof UpdateInvestigationResponses];
+
+export type AddCandidateData = {
+    body: CandidateIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/candidates';
+};
+
+export type AddCandidateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddCandidateError = AddCandidateErrors[keyof AddCandidateErrors];
+
+export type AddCandidateResponses = {
+    /**
+     * Successful Response
+     */
+    201: CandidateView;
+};
+
+export type AddCandidateResponse = AddCandidateResponses[keyof AddCandidateResponses];
+
+export type AddClueData = {
+    body: ClueIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/clues';
+};
+
+export type AddClueErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddClueError = AddClueErrors[keyof AddClueErrors];
+
+export type AddClueResponses = {
+    /**
+     * Successful Response
+     */
+    201: ClueView;
+};
+
+export type AddClueResponse = AddClueResponses[keyof AddClueResponses];
+
+export type AddFeedbackData = {
+    body: FeedbackIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/feedback';
+};
+
+export type AddFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddFeedbackError = AddFeedbackErrors[keyof AddFeedbackErrors];
+
+export type AddFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    201: StepView;
+};
+
+export type AddFeedbackResponse = AddFeedbackResponses[keyof AddFeedbackResponses];
+
+export type ListStepsData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: {
+        /**
+         * After Seq
+         */
+        after_seq?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/geoint/investigations/{investigation_id}/steps';
+};
+
+export type ListStepsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListStepsError = ListStepsErrors[keyof ListStepsErrors];
+
+export type ListStepsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StepPage;
+};
+
+export type ListStepsResponse = ListStepsResponses[keyof ListStepsResponses];
+
 export type HealthData = {
     body?: never;
     path?: never;
@@ -4065,6 +5365,142 @@ export type JobResultsResponses = {
 };
 
 export type JobResultsResponse = JobResultsResponses[keyof JobResultsResponses];
+
+export type GetBasemapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/map/basemap.pmtiles';
+};
+
+export type GetBasemapResponses = {
+    /**
+     * Successful Response
+     */
+    200: Blob | File;
+    /**
+     * Partial content
+     */
+    206: unknown;
+};
+
+export type GetBasemapResponse = GetBasemapResponses[keyof GetBasemapResponses];
+
+export type GetMapConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/map/config';
+};
+
+export type GetMapConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: MapConfig;
+};
+
+export type GetMapConfigResponse = GetMapConfigResponses[keyof GetMapConfigResponses];
+
+export type GetGlyphsData = {
+    body?: never;
+    path: {
+        /**
+         * Fontstack
+         */
+        fontstack: string;
+        /**
+         * Glyph Range
+         */
+        glyph_range: string;
+    };
+    query?: never;
+    url: '/api/map/fonts/{fontstack}/{glyph_range}.pbf';
+};
+
+export type GetGlyphsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetGlyphsError = GetGlyphsErrors[keyof GetGlyphsErrors];
+
+export type GetGlyphsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type GetSpriteData = {
+    body?: never;
+    path: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/api/map/sprites/{name}';
+};
+
+export type GetSpriteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSpriteError = GetSpriteErrors[keyof GetSpriteErrors];
+
+export type GetSpriteResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type GetTileData = {
+    body?: never;
+    path: {
+        /**
+         * Source
+         */
+        source: string;
+        /**
+         * Z
+         */
+        z: number;
+        /**
+         * X
+         */
+        x: number;
+        /**
+         * Y
+         */
+        y: number;
+    };
+    query?: never;
+    url: '/api/map/tiles/{source}/{z}/{x}/{y}';
+};
+
+export type GetTileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetTileError = GetTileErrors[keyof GetTileErrors];
+
+export type GetTileResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type UndoMergeData = {
     body?: never;
