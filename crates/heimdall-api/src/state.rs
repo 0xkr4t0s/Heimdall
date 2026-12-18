@@ -3,9 +3,7 @@
 
 use std::io;
 use std::sync::Arc;
-use std::time::Duration;
 
-use async_trait::async_trait;
 use axum::extract::FromRef;
 use heimdall_adapter_sdk::Registry;
 use heimdall_auth::{CurrentOperator, PgSessions};
@@ -13,8 +11,9 @@ use heimdall_core::config::Settings;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_geoint::GeointRoutes;
 use heimdall_http::Sessions;
+use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Enqueuer, PgEnqueuer};
-use heimdall_maps::{TileRequestError, TileRequester};
+use heimdall_maps::TileRequester;
 use heimdall_store::Database;
 use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 
@@ -59,7 +58,8 @@ impl AppState {
     /// The state `create_app`'s lifespan builds: the runtime pool and Redis connection (both
     /// connect on first use, so the API starts, and reports itself degraded, while either is down),
     /// the blob store, every compiled-in adapter with its config read from `environ`, runs queued in
-    /// Postgres, and tile misses left to the worker ([`NoTileWorker`] until card R19).
+    /// Postgres, and tile misses asked of the default-queue worker through Redis
+    /// ([`RedisTileRequester`], as `ArqTileRequester` asked through arq).
     pub fn connect(settings: Settings, environ: &[(String, String)]) -> Result<Self, StartError> {
         let db = Database::runtime(&settings.db).map_err(|e| StartError::Database(e.to_string()))?;
         let client = redis::Client::open(settings.redis_url.expose())
@@ -70,7 +70,7 @@ impl AppState {
         let registry =
             heimdall_adapters::registry(environ).map_err(|e| StartError::Registry(e.to_string()))?;
         let enqueuer: Arc<dyn Enqueuer> = Arc::new(PgEnqueuer::new(db.clone()));
-        let tiles: Arc<dyn TileRequester> = Arc::new(NoTileWorker);
+        let tiles: Arc<dyn TileRequester> = Arc::new(RedisTileRequester::new(redis.clone()));
         Ok(Self::new(settings, db, redis, client, store, registry, enqueuer, tiles))
     }
 
@@ -123,31 +123,5 @@ impl FromRef<AppState> for GeointRoutes {
 impl FromRef<AppState> for Sessions<CurrentOperator> {
     fn from_ref(state: &AppState) -> Self {
         state.sessions.clone()
-    }
-}
-
-/// The map route's tile requester until a worker can fetch tiles for the API.
-///
-/// On a cache miss the Python API handed the tile to the default worker as an arq job
-/// (`ArqTileRequester`, one job per tile so concurrent misses shared a fetch) and waited up to
-/// `map.tile_wait_s`; the API itself makes no outbound request (docs/07, 13 §8, ADR-0030). arq is not
-/// ported (ADR-0044) and no Rust crate has a worker-side tile task yet, so this requester waits as
-/// long as Python waited for a worker that never answers and then reports the time-out (the route's
-/// 504). Card R19 (the worker) brings the tile task and the requester that reaches it.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct NoTileWorker;
-
-#[async_trait]
-impl TileRequester for NoTileWorker {
-    async fn request(
-        &self,
-        _source: &str,
-        _z: i64,
-        _x: i64,
-        _y: i64,
-        timeout: Duration,
-    ) -> Result<bool, TileRequestError> {
-        tokio::time::sleep(timeout).await;
-        Err(TileRequestError::Timeout)
     }
 }

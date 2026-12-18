@@ -8,11 +8,12 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
-use heimdall_api::{AppState, NoTileWorker};
+use heimdall_api::AppState;
 use heimdall_core::config::Settings;
 use heimdall_core::secret::Secret;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_jobs::RecordingEnqueuer;
+use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_store::Database;
 use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 use serde_json::Value;
@@ -36,12 +37,12 @@ pub fn unreachable_state(evidence: &Path, web_dist: Option<&Path>) -> AppState {
     AppState::new(
         settings,
         db,
-        redis,
+        redis.clone(),
         client,
         store,
         registry,
         Arc::new(RecordingEnqueuer::new()),
-        Arc::new(NoTileWorker),
+        Arc::new(RedisTileRequester::new(redis)),
     )
 }
 

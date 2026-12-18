@@ -5,7 +5,7 @@ Layer 6 (card R21, docs/02 §5.1): the axum application. Ports `create_app`, `Ap
 | Module | Holds | Python |
 |--------|-------|--------|
 | `lib` | `routes(state)` (the wiring list), `app(state)`, `wrap`, `serve`, `run` | `create_app`, `heimdall api` |
-| `state` | `AppState::connect(settings, environ)` / `AppState::new(..)`, `NoTileWorker` | `api/state.py`, the lifespan |
+| `state` | `AppState::connect(settings, environ)` / `AppState::new(..)` | `api/state.py`, the lifespan |
 | `health` | `GET /api/health` | `api/routes/health.py` |
 | `paths` | the canonical path, the catch-all, HEAD, wrong methods, Starlette's slash redirect | uvicorn's `unquote`, Starlette's router |
 | `spa` | `Spa::mount`, `last_resort` | `_mount_spa` |
@@ -54,7 +54,7 @@ axum routes on the raw path and lets a parameter be empty; uvicorn decodes the p
 
 ## Differences from Python
 
-- **Tile misses.** The Python API handed a missed imagery tile to the default worker as an arq job and waited `map.tile_wait_s`; the API makes no outbound request (docs/07, ADR-0030). No Rust crate has a worker-side tile task yet, so `NoTileWorker` waits the same time and answers the route's 504, as Python did when no worker answered. Card R19 brings the worker's tile task and the requester that reaches it. (`heimdall-maps`' README suggested handing the API a `TileService`, which would make the API fetch tiles itself; that contradicts ADR-0030, so it isn't done here.)
+- **Tile misses.** The Python API handed a missed imagery tile to the default worker as an arq job and waited `map.tile_wait_s`; the API makes no outbound request (docs/07, ADR-0030). arq isn't ported (ADR-0044): the API asks through Redis with `heimdall_jobs::tile_queue::RedisTileRequester`, which keeps arq's job id per tile, its wait and its kept answer, and the R19 worker answers. (`heimdall-maps`' README suggested handing the API a `TileService`, which would make the API fetch tiles itself; that contradicts ADR-0030, so it isn't done here.)
 - **Health checks time out.** asyncpg and redis-py fail at once on a refused connection; sqlx's pool and redis-rs's connection manager retry for 30 s and more. Each check therefore counts as down after 3 s (`health::CHECK_TIMEOUT`), and both run at once.
 - The OpenAPI document is written with its keys sorted, not in FastAPI's order; its content is the frozen document's.
 - A panic in a handler is the plain 500 (`CatchPanicLayer`), as an unhandled exception was in Python.

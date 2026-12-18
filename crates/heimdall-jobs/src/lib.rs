@@ -14,6 +14,8 @@
 //!   reverse-search jobs, pivots, `ctx.read_case`, live canary results, operator overrides.
 //! - [`routes`]: `router()` with the jobs, captures, adapters, pivots and extraction routes.
 //! - [`agent`]: the hook the geolocation agent runtime (R20) plugs into.
+//! - [`tile_queue`]: the API's imagery tile requests to the default-queue worker (13 §8), in place
+//!   of the reference's arq task `fetch_tile`.
 //!
 //! The crate README lists where the port differs from the reference and what in the reference
 //! looked wrong.
@@ -38,6 +40,7 @@ pub mod signals;
 pub mod skills;
 pub mod status;
 pub mod thumbs;
+pub mod tile_queue;
 
 pub use error::{JobError, Result};
 pub use queue::{Enqueuer, PgEnqueuer, RecordingEnqueuer};

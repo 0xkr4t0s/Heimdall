@@ -17,13 +17,14 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use heimdall_api::{AppState, NoTileWorker};
+use heimdall_api::AppState;
 use heimdall_contract::{Outcome, Recording, Replay};
 use heimdall_core::config::Settings;
 use heimdall_core::secret::Secret;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_jobs::agent::NoAgent;
 use heimdall_jobs::runner::{Deps, execute_run};
+use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Enqueuer, PgEnqueuer, queue};
 use heimdall_maps::TileService;
 use heimdall_store::testing::TestDatabase;
@@ -184,12 +185,12 @@ async fn replays_the_python_api_recording() {
     let state = AppState::new(
         settings.clone(),
         db.clone(),
-        lazy,
+        lazy.clone(),
         client,
         store.clone(),
         registry,
         enqueuer.clone(),
-        Arc::new(NoTileWorker),
+        Arc::new(RedisTileRequester::new(lazy)),
     );
     let worker = spawn_worker(Deps {
         db: db.clone(),

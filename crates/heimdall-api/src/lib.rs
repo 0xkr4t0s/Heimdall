@@ -54,7 +54,7 @@ use heimdall_maps::MapsState;
 use tower_http::catch_panic::CatchPanicLayer;
 
 pub use spa::Spa;
-pub use state::{AppState, NoTileWorker, StartError};
+pub use state::{AppState, StartError};
 
 /// Every router, merged, without fallbacks: the public ones at their full paths, the rest under
 /// `/api` behind the operator check. One line per domain crate (the wiring list).
