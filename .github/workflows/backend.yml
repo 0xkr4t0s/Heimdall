@@ -142,6 +142,9 @@ jobs:
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).
       - name: Rust API fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/api_fixtures.py --check
+      # The Rust command line's output, recorded from the Typer app over one scratch database.
+      - name: Rust CLI fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/cli_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
       - run: uv run playwright install --with-deps chromium
       - run: uv run pytest

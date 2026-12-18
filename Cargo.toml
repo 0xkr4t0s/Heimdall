@@ -163,6 +163,8 @@ zeroize = "1.9"
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env"] }
+# Reads a password without echo, as getpass did (heimdall-cli).
+rpassword = "7.5"
 
 # Tests
 tempfile = "3.27"
