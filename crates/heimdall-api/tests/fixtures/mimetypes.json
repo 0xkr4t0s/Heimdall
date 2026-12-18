@@ -1,0 +1,322 @@
+[
+ {
+  "name": "/srv/web/index.html",
+  "type": "text/html",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/assets/app-3f2a.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/assets/app.css",
+  "type": "text/css",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/favicon.ico",
+  "type": "image/vnd.microsoft.icon",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/logo.svg",
+  "type": "image/svg+xml",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/logo.svgz",
+  "type": "image/svg+xml",
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.png",
+  "type": "image/png",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.PNG",
+  "type": "image/png",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.Png",
+  "type": "image/png",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/font.woff",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/font.woff2",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/font.ttf",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/font.otf",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/manifest.webmanifest",
+  "type": "application/manifest+json",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/data.json",
+  "type": "application/json",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/app.js.map",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/robots.txt",
+  "type": "text/plain",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/noext",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/.hidden",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/.hidden.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/..js",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.b.c.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.js.gz",
+  "type": "text/javascript",
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.js.GZ",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.js.br",
+  "type": "text/javascript",
+  "encoding": "br"
+ },
+ {
+  "name": "/srv/web/a.css.bz2",
+  "type": "text/css",
+  "encoding": "bzip2"
+ },
+ {
+  "name": "/srv/web/a.tar.xz",
+  "type": "application/x-tar",
+  "encoding": "xz"
+ },
+ {
+  "name": "/srv/web/a.tgz",
+  "type": "application/x-tar",
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.TGZ",
+  "type": "application/x-tar",
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.taz",
+  "type": "application/x-tar",
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.tz",
+  "type": "application/x-tar",
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.tbz2",
+  "type": "application/x-tar",
+  "encoding": "bzip2"
+ },
+ {
+  "name": "/srv/web/a.txz",
+  "type": "application/x-tar",
+  "encoding": "xz"
+ },
+ {
+  "name": "/srv/web/a.gz",
+  "type": null,
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/dir.d/file",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.wasm",
+  "type": "application/wasm",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.mjs",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.webp",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.avif",
+  "type": "image/avif",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.mp4",
+  "type": "video/mp4",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.pdf",
+  "type": "application/pdf",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.xml",
+  "type": "text/xml",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.csv",
+  "type": "text/csv",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.md",
+  "type": "text/markdown",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.unknownext",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.JS",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/ünï.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a b.css",
+  "type": "text/css",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a:b.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/C:/x.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.html.Z",
+  "type": "text/html",
+  "encoding": "compress"
+ },
+ {
+  "name": "/srv/web/a.svg.gz",
+  "type": "image/svg+xml",
+  "encoding": "gzip"
+ },
+ {
+  "name": "relative/a.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": "a.js",
+  "type": "text/javascript",
+  "encoding": null
+ },
+ {
+  "name": ".js",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/",
+  "type": null,
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.json.gz.gz",
+  "type": null,
+  "encoding": "gzip"
+ },
+ {
+  "name": "/srv/web/a.zip",
+  "type": "application/zip",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.gif",
+  "type": "image/gif",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.jpg",
+  "type": "image/jpeg",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.jpeg",
+  "type": "image/jpeg",
+  "encoding": null
+ },
+ {
+  "name": "/srv/web/a.ico.gz",
+  "type": "image/vnd.microsoft.icon",
+  "encoding": "gzip"
+ }
+]

@@ -162,7 +162,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | done |
+| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | done (R21, 2026-12-18: the Rust API serves the built SPA as the Python one did) |
 | UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | done |
 | UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | done |
 | UI-004 | S | any | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
@@ -178,7 +178,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | NFR-003 | M | **Isolation of failures:** a crash or hang in one adapter run shall not affect other runs. Each run has a timeout (default 120 s for API adapters, 300 s for browser adapters). | done (R18, 2026-12-18: run supervision and timeouts ported as `heimdall-jobs`) |
 | NFR-004 | M | **Performance:** a reverse image search of one image across the M1 engines (3 since Bing was dropped) shall return first results in ≤ 30 s and finish in ≤ 3 min under normal conditions. Keyframe extraction for a 5-minute 1080p video shall finish in ≤ 60 s. | in-progress (keyframes: 16 s for 5 min 1080p in the image, 2026-10-04; reverse search timing not measured yet: needs a live run over the engines' route) |
 | NFR-005 | M | **Rate-limit compliance:** every adapter shall enforce its source's documented rate limit centrally (token bucket). It shall never exceed it, even when several jobs run in parallel. | done |
-| NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done |
+| NFR-006 | M | **Observability:** structured JSON logs with job/run IDs; a health endpoint per service; per-adapter success and latency metrics. | done (R21, 2026-12-18: the API's health endpoint ported to Rust as `heimdall-api`) |
 | NFR-007 | M | **Backups:** a documented backup of the database and evidence store, whose restore is verified by re-hashing evidence ([10-runbook.md](10-runbook.md)). | done |
 | NFR-008 | M | **Secrets:** API keys and credentials live only in environment/secret files that are excluded from git, except the Anthropic key, which can also be entered in Settings: write-only, encrypted at rest under a master key from the environment ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). They are never logged and never sent to the LLM. | done |
 | NFR-009 | M | **Egress control:** all outbound traffic from adapters goes through a configurable egress route (direct, VPN, SOCKS proxy, Tor), chosen per adapter ([06-security-opsec.md](06-security-opsec.md)). | done |
