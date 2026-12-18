@@ -316,6 +316,16 @@
             ],
             "title": "Done"
           },
+          "ledger_input_tokens": {
+            "default": 0,
+            "title": "Ledger Input Tokens",
+            "type": "integer"
+          },
+          "ledger_output_tokens": {
+            "default": 0,
+            "title": "Ledger Output Tokens",
+            "type": "integer"
+          },
           "once": {
             "default": false,
             "title": "Once",

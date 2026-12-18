@@ -70,9 +70,9 @@ class WorkerRunContext:
         providers: Callable[[], Awaitable[Providers]] | None = None,
         registry: Registry | None = None,
         tiles: TileService | None = None,
-        ai_settings: AiSettings | None = None,
         agent: AgentRuntime | None = None,
         skills: Callable[[], SkillRegistry] | None = None,
+        ai_settings: AiSettings | None = None,
     ) -> None:
         self._db = db
         self._tiles = tiles
