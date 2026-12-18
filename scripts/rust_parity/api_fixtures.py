@@ -224,8 +224,11 @@ def make_app(web_dist: Path | None) -> Any:
     from heimdall.core.config import Settings
 
     # Nothing here reaches a database or Redis: both connect on first use, and no request gets that far.
+    # The lifespan creates the evidence directory, so it gets a scratch one (the default `/evidence`
+    # isn't writable on CI).
     settings = Settings(
         web_dist=web_dist,
+        evidence_dir=Path(tempfile.mkdtemp(prefix="heimdall-api-fixtures-")),
         db={"url": "postgresql+asyncpg://nobody:nothing@127.0.0.1:1/none"},
         redis_url="redis://127.0.0.1:1/0",
     )
