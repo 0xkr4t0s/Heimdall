@@ -2,7 +2,9 @@
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 
-A private, self-hosted OSINT platform: multi-engine reverse video and image search, threat-intel pivoting, investigations, and geospatial monitoring, joined by one entity graph with evidence-grade capture.
+A self-hosted OSINT platform for one operator: multi-engine reverse video and image search, agent-assisted geolocation, threat-intel pivoting, investigations, and geospatial monitoring, joined by one entity graph with evidence-grade capture.
+
+This repository is public; each deployment is private to the one operator who runs it. There are no shared or hosted instances.
 
 - Documentation and specs: [docs/](docs/README.md)
 - Agent instructions: [CLAUDE.md](CLAUDE.md)
