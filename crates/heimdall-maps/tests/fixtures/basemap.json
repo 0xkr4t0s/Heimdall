@@ -2516,48 +2516,7 @@
      "ExtractError",
      "http://assets.example.org/main/sprites/v4/huge.png: asset larger than 5000000 bytes"
     ],
-    "files": [
-     [
-      "assets.part/fonts/Noto Sans Regular/0-255.pbf",
-      "521393cd06d0bed3aeae609d674d6c6b55df00c946e42e117d279d7a9ce02fec"
-     ],
-     [
-      "assets.part/fonts/Noto Sans Regular/256-511.pbf",
-      "187897ce0afcf20b50ba2b37dca84a951b7046f29ed5ab94f010619f69d6e189"
-     ],
-     [
-      "assets.part/sprites/dark.json",
-      "b93b57001071ea6f7b426ee4b393383569ce0e4b701e49a5fc9f460e11a38272"
-     ],
-     [
-      "assets.part/sprites/dark.png",
-      "d0afbaf740ad2d35e78e6238ae16b5b17bdfd8d2b26351fc66bc2dfdf8e59f9f"
-     ],
-     [
-      "assets.part/sprites/dark@2x.json",
-      "d0afbaf740ad2d35e78e6238ae16b5b17bdfd8d2b26351fc66bc2dfdf8e59f9f"
-     ],
-     [
-      "assets.part/sprites/dark@2x.png",
-      "d0afbaf740ad2d35e78e6238ae16b5b17bdfd8d2b26351fc66bc2dfdf8e59f9f"
-     ],
-     [
-      "assets.part/sprites/huge.json",
-      "d0afbaf740ad2d35e78e6238ae16b5b17bdfd8d2b26351fc66bc2dfdf8e59f9f"
-     ],
-     [
-      "assets.part/sprites/huge@2x.json",
-      "d0afbaf740ad2d35e78e6238ae16b5b17bdfd8d2b26351fc66bc2dfdf8e59f9f"
-     ],
-     [
-      "assets.part/sprites/huge@2x.png",
-      "d0afbaf740ad2d35e78e6238ae16b5b17bdfd8d2b26351fc66bc2dfdf8e59f9f"
-     ],
-     [
-      "basemap.pmtiles",
-      "2036b4163193ee4af9829e3d89b4bef107cea02fe647b1a2f051e560837dfaa2"
-     ]
-    ],
+    "files": [],
     "said": [
      "newest Protomaps build: 20261217.pmtiles",
      "reading directories for 21 tiles (world to z2, bbox to z2)",
@@ -4748,12 +4707,7 @@
      "ValueError",
      "unsafe font stack name 'Bad/Name'"
     ],
-    "files": [
-     [
-      "basemap.pmtiles",
-      "1729ea529b068e3b4154d4e337e5594b808eebb6ec4b52eccdf60bee64cf2918"
-     ]
-    ],
+    "files": [],
     "said": [
      "newest Protomaps build: 20261217.pmtiles",
      "reading directories for 5 tiles (world to z1, bbox to z1)",

@@ -2413,6 +2413,30 @@
       },
       "asked": []
      }
+    },
+    {
+     "path": "/api/map/fonts//0-255.pbf",
+     "expect": {
+      "status": 404,
+      "headers": [
+       [
+        "content-length",
+        "133"
+       ],
+       [
+        "content-type",
+        "application/problem+json"
+       ]
+      ],
+      "body": "eyJ0eXBlIjoiaHR0cHM6Ly9oZWltZGFsbC5sb2NhbC9lcnJvcnMvbm90LWZvdW5kIiwidGl0bGUiOiJOb3QgZm91bmQiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoibm8gQVBJIHJvdXRlIC9hcGkvbWFwL2ZvbnRzLy8wLTI1NS5wYmYifQ==",
+      "json": {
+       "type": "https://heimdall.local/errors/not-found",
+       "title": "Not found",
+       "status": 404,
+       "detail": "no API route /api/map/fonts//0-255.pbf"
+      },
+      "asked": []
+     }
     }
    ],
    "imagery": "{\"aerial\": {\"url\": \"https://tiles.example.org/{z}/{y}/{x}.jpg\", \"route\": \"direct\", \"max_zoom\": 18, \"min_zoom\": 2, \"title\": \"Aerial é\", \"attribution\": \"Example \\\"imagery\\\"\", \"refresh_days\": 1}, \"bad name\": {\"url\": \"https://x.example.org/{z}/{x}/{y}\"}, \"noxyz\": {\"url\": \"https://x.example.org/{z}/{x}\"}, \"sat\": {\"url\": \"https://tiles.example.org/{z}/{y}/{x}.jpg\", \"route\": \"direct\", \"max_zoom\": 18}, \"terrain\": {\"url\": \"https://dem.example.org/{z}/{x}/{y}.png\", \"max_zoom\": 15, \"encoding\": \"terrarium\"}}"
@@ -3250,6 +3274,54 @@
         7.5
        ]
       ]
+     }
+    },
+    {
+     "path": "/api/map/tiles/sat//1/2",
+     "expect": {
+      "status": 404,
+      "headers": [
+       [
+        "content-length",
+        "131"
+       ],
+       [
+        "content-type",
+        "application/problem+json"
+       ]
+      ],
+      "body": "eyJ0eXBlIjoiaHR0cHM6Ly9oZWltZGFsbC5sb2NhbC9lcnJvcnMvbm90LWZvdW5kIiwidGl0bGUiOiJOb3QgZm91bmQiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoibm8gQVBJIHJvdXRlIC9hcGkvbWFwL3RpbGVzL3NhdC8vMS8yIn0=",
+      "json": {
+       "type": "https://heimdall.local/errors/not-found",
+       "title": "Not found",
+       "status": 404,
+       "detail": "no API route /api/map/tiles/sat//1/2"
+      },
+      "asked": []
+     }
+    },
+    {
+     "path": "/api/map/tiles//3/1/2",
+     "expect": {
+      "status": 404,
+      "headers": [
+       [
+        "content-length",
+        "129"
+       ],
+       [
+        "content-type",
+        "application/problem+json"
+       ]
+      ],
+      "body": "eyJ0eXBlIjoiaHR0cHM6Ly9oZWltZGFsbC5sb2NhbC9lcnJvcnMvbm90LWZvdW5kIiwidGl0bGUiOiJOb3QgZm91bmQiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoibm8gQVBJIHJvdXRlIC9hcGkvbWFwL3RpbGVzLy8zLzEvMiJ9",
+      "json": {
+       "type": "https://heimdall.local/errors/not-found",
+       "title": "Not found",
+       "status": 404,
+       "detail": "no API route /api/map/tiles//3/1/2"
+      },
+      "asked": []
      }
     }
    ],

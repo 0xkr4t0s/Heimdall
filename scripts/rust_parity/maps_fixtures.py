@@ -575,7 +575,10 @@ def fetch_cases() -> list[dict[str, Any]]:
             except ValueError as exc:
                 expect["error"] = ["ValueError", str(exc)]
             root = MapPaths.of(settings).root
-            expect["files"] = sorted(
+            # What a failed run leaves behind depends on timing (gather raises while the other
+            # downloads still run), so only a finished run lists its files; the Rust test checks
+            # files only for those.
+            expect["files"] = [] if "error" in expect else sorted(
                 [str(p.relative_to(root)), sha(p.read_bytes()) if p.name != "basemap.json" else None]
                 for p in root.rglob("*")
                 if p.is_file()
@@ -748,6 +751,7 @@ def routes_fixture(small: dict[str, dict[str, Any]]) -> dict[str, Any]:
         {"path": "/api/map/sprites/light.png"},
         {"path": "/api/map/sprites/light.json"},
         {"path": "/api/map/sprites/dark@2x.json"},
+        {"path": "/api/map/fonts//0-255.pbf"},
     ]
     worlds.append({"layout": assets, "requests": asset_requests})
     tile_requests = [
@@ -780,6 +784,8 @@ def routes_fixture(small: dict[str, dict[str, Any]]) -> dict[str, Any]:
         {"path": "/api/map/tiles/sat%0A/2/0/0"},
         {"path": "/api/map/tiles/sat/2/0/1", "outcome": "garbage"},
         {"path": "/api/map/tiles/sat/3/7/7", "outcome": "stale-ok"},
+        {"path": "/api/map/tiles/sat//1/2"},
+        {"path": "/api/map/tiles//3/1/2"},
     ]
     worlds.append({"layout": [["file", "tiles/sat/2/0/1", b64(b"<html>not an image</html>")],
                               ["file", "tiles/sat/3/7/7", b64(PNG)]], "requests": tile_requests, "stale": ["tiles/sat/3/7/7"]})

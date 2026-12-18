@@ -101,8 +101,10 @@ async fn no_route(method: Method, OriginalUri(uri): OriginalUri) -> Response {
     heimdall_http::fallback::fallback(method, uri).await.into_response()
 }
 
+/// Whether Starlette's `[^/]+` for a parameter would fail on the decoded path: a `/` in it (from
+/// `%2F`), or nothing at all (`//`; axum matches an empty segment, Starlette doesn't).
 fn has_slash(path: &PathParams, names: &[&str]) -> bool {
-    names.iter().any(|n| path.get(n).is_some_and(|v| v.contains('/')))
+    names.iter().any(|n| path.get(n).is_some_and(|v| v.contains('/') || v.is_empty()))
 }
 
 async fn get_map_file(
