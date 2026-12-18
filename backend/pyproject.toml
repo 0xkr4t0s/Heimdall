@@ -157,6 +157,7 @@ modules = [
     "heimdall.adapters.ti_crtsh",
     "heimdall.adapters.ti_dns",
     "heimdall.adapters.ti_rdap",
+    "heimdall.adapters.web_search",
     "heimdall.adapters.registry",
 ]
 
