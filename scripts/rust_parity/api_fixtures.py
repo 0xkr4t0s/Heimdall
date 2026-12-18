@@ -118,7 +118,9 @@ def dumps(value: Any) -> str:
 
 def dumps_lines(items: list[Any]) -> str:
     """A list with one item per line (the exchange fixtures stay small and diff by request)."""
-    return "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False, separators=(",", ":")) for i in items) + "\n]\n"
+    return (
+        "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False, separators=(",", ":")) for i in items) + "\n]\n"
+    )
 
 
 # --- mimetypes ------------------------------------------------------------------------------------
@@ -134,19 +136,70 @@ def mime_tables() -> dict[str, Any]:
 
 
 MIME_NAMES = [
-    "/srv/web/index.html", "/srv/web/assets/app-3f2a.js", "/srv/web/assets/app.css", "/srv/web/favicon.ico",
-    "/srv/web/logo.svg", "/srv/web/logo.svgz", "/srv/web/a.png", "/srv/web/a.PNG", "/srv/web/a.Png",
-    "/srv/web/font.woff", "/srv/web/font.woff2", "/srv/web/font.ttf", "/srv/web/font.otf",
-    "/srv/web/manifest.webmanifest", "/srv/web/data.json", "/srv/web/app.js.map", "/srv/web/robots.txt",
-    "/srv/web/noext", "/srv/web/.hidden", "/srv/web/.hidden.js", "/srv/web/..js", "/srv/web/a.b.c.js",
-    "/srv/web/a.js.gz", "/srv/web/a.js.GZ", "/srv/web/a.js.br", "/srv/web/a.css.bz2", "/srv/web/a.tar.xz",
-    "/srv/web/a.tgz", "/srv/web/a.TGZ", "/srv/web/a.taz", "/srv/web/a.tz", "/srv/web/a.tbz2", "/srv/web/a.txz",
-    "/srv/web/a.gz", "/srv/web/dir.d/file", "/srv/web/a.wasm", "/srv/web/a.mjs", "/srv/web/a.webp",
-    "/srv/web/a.avif", "/srv/web/a.mp4", "/srv/web/a.pdf", "/srv/web/a.xml", "/srv/web/a.csv",
-    "/srv/web/a.md", "/srv/web/a.unknownext", "/srv/web/a.", "/srv/web/a.JS", "/srv/web/ünï.js",
-    "/srv/web/a b.css", "/srv/web/a:b.js", "/srv/web/C:/x.js", "/srv/web/a.html.Z", "/srv/web/a.svg.gz",
-    "relative/a.js", "a.js", ".js", "", "/", "/srv/web/a.json.gz.gz", "/srv/web/a.zip", "/srv/web/a.gif",
-    "/srv/web/a.jpg", "/srv/web/a.jpeg", "/srv/web/a.ico.gz",
+    "/srv/web/index.html",
+    "/srv/web/assets/app-3f2a.js",
+    "/srv/web/assets/app.css",
+    "/srv/web/favicon.ico",
+    "/srv/web/logo.svg",
+    "/srv/web/logo.svgz",
+    "/srv/web/a.png",
+    "/srv/web/a.PNG",
+    "/srv/web/a.Png",
+    "/srv/web/font.woff",
+    "/srv/web/font.woff2",
+    "/srv/web/font.ttf",
+    "/srv/web/font.otf",
+    "/srv/web/manifest.webmanifest",
+    "/srv/web/data.json",
+    "/srv/web/app.js.map",
+    "/srv/web/robots.txt",
+    "/srv/web/noext",
+    "/srv/web/.hidden",
+    "/srv/web/.hidden.js",
+    "/srv/web/..js",
+    "/srv/web/a.b.c.js",
+    "/srv/web/a.js.gz",
+    "/srv/web/a.js.GZ",
+    "/srv/web/a.js.br",
+    "/srv/web/a.css.bz2",
+    "/srv/web/a.tar.xz",
+    "/srv/web/a.tgz",
+    "/srv/web/a.TGZ",
+    "/srv/web/a.taz",
+    "/srv/web/a.tz",
+    "/srv/web/a.tbz2",
+    "/srv/web/a.txz",
+    "/srv/web/a.gz",
+    "/srv/web/dir.d/file",
+    "/srv/web/a.wasm",
+    "/srv/web/a.mjs",
+    "/srv/web/a.webp",
+    "/srv/web/a.avif",
+    "/srv/web/a.mp4",
+    "/srv/web/a.pdf",
+    "/srv/web/a.xml",
+    "/srv/web/a.csv",
+    "/srv/web/a.md",
+    "/srv/web/a.unknownext",
+    "/srv/web/a.",
+    "/srv/web/a.JS",
+    "/srv/web/ünï.js",
+    "/srv/web/a b.css",
+    "/srv/web/a:b.js",
+    "/srv/web/C:/x.js",
+    "/srv/web/a.html.Z",
+    "/srv/web/a.svg.gz",
+    "relative/a.js",
+    "a.js",
+    ".js",
+    "",
+    "/",
+    "/srv/web/a.json.gz.gz",
+    "/srv/web/a.zip",
+    "/srv/web/a.gif",
+    "/srv/web/a.jpg",
+    "/srv/web/a.jpeg",
+    "/srv/web/a.ico.gz",
 ]
 
 
@@ -232,7 +285,9 @@ def make_app(web_dist: Path | None) -> Any:
         db={"url": "postgresql+asyncpg://nobody:nothing@127.0.0.1:1/none"},
         redis_url="redis://127.0.0.1:1/0",
     )
-    return create_app(settings, registry=Registry.discover(environ={}), enqueuer=_NoEnqueue(), tiles=_NoTiles())
+    return create_app(
+        settings, registry=Registry.discover(environ={}), enqueuer=_NoEnqueue(), tiles=_NoTiles()
+    )
 
 
 def encode_body(body: bytes) -> dict[str, Any]:
@@ -346,12 +401,42 @@ def routing_requests() -> list[dict[str, Any]]:
             add(method, plain.replace("/" + seg, "/" + enc, 1))
             add(method, plain.replace("/" + seg, "/" + seg.upper(), 1))
         for i in params:
-            for value in ["", "a%2Fb", "%2F", "%2e%2e", "..", ".", "a%20b", "%C3%A9", "%FF", "%25", "a%3Fb", "a+b", "%00"]:
+            for value in [
+                "",
+                "a%2Fb",
+                "%2F",
+                "%2e%2e",
+                "..",
+                ".",
+                "a%20b",
+                "%C3%A9",
+                "%FF",
+                "%25",
+                "a%3Fb",
+                "a+b",
+                "%00",
+            ]:
                 add(method, fill({j: ("x1" if j != i else value) for j in params}))
     for method in ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]:
-        for path in ["/api", "/api/", "/api//", "/api/nope", "/api/nope/", "/api/%6Eope", "/nope", "/", "//",
-                     "/api/openapi.json", "/api/docs", "/docs/oauth2-redirect", "/api/openapi.json/",
-                     "/api/docs/", "/docs/oauth2-redirect/", "/api/%64ocs", "/%64ocs/oauth2-redirect"]:
+        for path in [
+            "/api",
+            "/api/",
+            "/api//",
+            "/api/nope",
+            "/api/nope/",
+            "/api/%6Eope",
+            "/nope",
+            "/",
+            "//",
+            "/api/openapi.json",
+            "/api/docs",
+            "/docs/oauth2-redirect",
+            "/api/openapi.json/",
+            "/api/docs/",
+            "/docs/oauth2-redirect/",
+            "/api/%64ocs",
+            "/%64ocs/oauth2-redirect",
+        ]:
             add(method, path)
     add("GET", "/api/n%C3%B6pe")
     add("GET", "/api/n%F6pe")
@@ -361,14 +446,14 @@ def routing_requests() -> list[dict[str, Any]]:
 
 
 SPA_FILES: list[tuple[str, bytes]] = [
-    ("web/index.html", b"<!doctype html><title>Heimdall</title><div id=\"root\"></div>\n"),
+    ("web/index.html", b'<!doctype html><title>Heimdall</title><div id="root"></div>\n'),
     ("web/assets/app-3f2a.js", b"console.log('heimdall');\n" * 40),
     ("web/assets/app.css", b"body{margin:0}\n"),
     ("web/assets/font.woff2", bytes(range(256)) * 4),
     ("web/favicon.ico", b"\x00\x00\x01\x00icon"),
-    ("web/logo.svg", b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n"),
-    ("web/manifest.webmanifest", b"{\"name\":\"Heimdall\"}\n"),
-    ("web/data.json", b"{\"a\":1}\n"),
+    ("web/logo.svg", b'<svg xmlns="http://www.w3.org/2000/svg"/>\n'),
+    ("web/manifest.webmanifest", b'{"name":"Heimdall"}\n'),
+    ("web/data.json", b'{"a":1}\n'),
     ("web/noext", b"plain\n"),
     ("web/UPPER.JS", b"x\n"),
     ("web/a.js.gz", b"\x1f\x8b\x08\x00fake"),
@@ -378,19 +463,59 @@ SPA_FILES: list[tuple[str, bytes]] = [
     ("web/sub/index.html", b"<p>sub</p>\n"),
     ("secret.txt", b"outside the build\n"),
 ]
-SPA_LINKS = [("web/link-out.txt", "../secret.txt"), ("web/link-in.js", "assets/app.css"), ("web/link-dir", "sub")]
+SPA_LINKS = [
+    ("web/link-out.txt", "../secret.txt"),
+    ("web/link-in.js", "assets/app.css"),
+    ("web/link-dir", "sub"),
+]
 
 
 def spa_requests() -> list[dict[str, Any]]:
     reqs: list[dict[str, Any]] = []
-    for path in ["/", "/index.html", "/assets/app-3f2a.js", "/assets/app.css", "/assets/font.woff2", "/favicon.ico",
-                 "/logo.svg", "/manifest.webmanifest", "/data.json", "/noext", "/UPPER.JS", "/upper.js",
-                 "/a.js.gz", "/.hidden", "/sp%20ace.txt", "/%C3%BCn%C3%AF.txt", "/sub", "/sub/", "/sub/index.html",
-                 "/assets", "/assets/", "/missing", "/deep/client/route", "/cases/01HZX/graph",
-                 "/%2e%2e/secret.txt", "/..%2Fsecret.txt", "/assets/..%2F..%2Fsecret.txt", "//etc/passwd",
-                 "/%2Fetc%2Fpasswd", "/link-out.txt", "/link-in.js", "/link-dir/index.html", "/api",
-                 "/apix", "/api/nope", "/api/", "/index.html/", "/%69ndex.html", "/x%00y", "/docs/oauth2-redirect",
-                 "/api/openapi.json?x=1", "/?q=1"]:
+    for path in [
+        "/",
+        "/index.html",
+        "/assets/app-3f2a.js",
+        "/assets/app.css",
+        "/assets/font.woff2",
+        "/favicon.ico",
+        "/logo.svg",
+        "/manifest.webmanifest",
+        "/data.json",
+        "/noext",
+        "/UPPER.JS",
+        "/upper.js",
+        "/a.js.gz",
+        "/.hidden",
+        "/sp%20ace.txt",
+        "/%C3%BCn%C3%AF.txt",
+        "/sub",
+        "/sub/",
+        "/sub/index.html",
+        "/assets",
+        "/assets/",
+        "/missing",
+        "/deep/client/route",
+        "/cases/01HZX/graph",
+        "/%2e%2e/secret.txt",
+        "/..%2Fsecret.txt",
+        "/assets/..%2F..%2Fsecret.txt",
+        "//etc/passwd",
+        "/%2Fetc%2Fpasswd",
+        "/link-out.txt",
+        "/link-in.js",
+        "/link-dir/index.html",
+        "/api",
+        "/apix",
+        "/api/nope",
+        "/api/",
+        "/index.html/",
+        "/%69ndex.html",
+        "/x%00y",
+        "/docs/oauth2-redirect",
+        "/api/openapi.json?x=1",
+        "/?q=1",
+    ]:
         reqs.append({"method": "GET", "path": path})
     for method in ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]:
         reqs.append({"method": method, "path": "/"})
@@ -399,7 +524,7 @@ def spa_requests() -> list[dict[str, Any]]:
     reqs.append({"method": "GET", "path": "/assets/app-3f2a.js", "headers": {"Range": "bytes=0-9"}})
     reqs.append({"method": "GET", "path": "/assets/app-3f2a.js", "headers": {"Range": "bytes=5000-"}})
     reqs.append({"method": "GET", "path": "/assets/app-3f2a.js", "headers": {"Range": "nonsense"}})
-    reqs.append({"method": "GET", "path": "/", "headers": {"Range": "bytes=0-4", "If-Range": "\"nope\""}})
+    reqs.append({"method": "GET", "path": "/", "headers": {"Range": "bytes=0-4", "If-Range": '"nope"'}})
     return reqs
 
 
@@ -418,7 +543,12 @@ async def spa_fixture() -> dict[str, Any]:
         app = make_app(base / "web")
         exchanges = await play(app, spa_requests())
     # The build directory's place differs between runs; it shows nowhere in the answers.
-    return {"mtime_ns": FIXED_MTIME_NS, "files": files, "links": [list(x) for x in SPA_LINKS], "exchanges": exchanges}
+    return {
+        "mtime_ns": FIXED_MTIME_NS,
+        "files": files,
+        "links": [list(x) for x in SPA_LINKS],
+        "exchanges": exchanges,
+    }
 
 
 def spa_text(fixture: dict[str, Any]) -> str:
@@ -460,17 +590,40 @@ def outputs() -> dict[Path, str]:
     }
 
 
+# The built-in `mimetypes` tables change between 3.12 patch releases (`.md`, `.markdown` and `.rst`
+# came in one), so the files taken from them are written and checked only on a Python that has those
+# entries, as the backend image's 3.12.15 does; an older 3.12 (CI's system Python) skips them.
+MIME_BOUND = (CRATE / "data" / "mimetypes.json", CRATE / "tests" / "fixtures" / "mimetypes.json")
+
+
+def _mime_tables_current() -> bool:
+    return mimetypes.types_map.get(".md") == "text/markdown"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed files differ")
     args = parser.parse_args()
     failed = False
-    for path, text in outputs().items():
+    files = outputs()
+    if not _mime_tables_current():
+        if not args.check:
+            sys.exit(
+                f"Python {sys.version.split()[0]} has old mimetypes tables; run this on 3.12.15, the backend image's"
+            )
+        print(
+            f"Python {sys.version.split()[0]} has old mimetypes tables: {len(MIME_BOUND)} files not checked",
+            file=sys.stderr,
+        )
+        files = {p: t for p, t in files.items() if p not in MIME_BOUND}
+    for path, text in files.items():
         if args.check:
             old = path.read_text() if path.exists() else ""
             if old != text:
                 failed = True
-                diff = difflib.unified_diff(old.splitlines(), text.splitlines(), str(path), "regenerated", lineterm="")
+                diff = difflib.unified_diff(
+                    old.splitlines(), text.splitlines(), str(path), "regenerated", lineterm=""
+                )
                 print("\n".join(list(diff)[:40]))
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
