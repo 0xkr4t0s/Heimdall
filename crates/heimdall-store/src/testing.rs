@@ -178,40 +178,65 @@ async fn close(conn: PgConnection) {
 /// The name of a migrated database to copy, built once per set of migrations. Copying it takes a
 /// fraction of the time that installing PostGIS and running the migrations does.
 async fn template(admin: &mut PgConnection) -> String {
-    let checksums: Vec<u8> =
-        MIGRATOR.iter().flat_map(|migration| migration.checksum.iter().copied()).collect();
-    let name = format!("{TEMPLATE_PREFIX}{}", &sha256_hex(checksums)[..12]);
+    let name = template_name();
     execute(admin, &format!("SELECT pg_advisory_lock({TEMPLATE_LOCK})")).await;
-    if !exists(admin, &name).await {
-        drop_stale(admin).await;
-        // Built under another name and renamed when complete, so a half-built one is never copied.
-        let building = format!("{name}_building");
-        execute(admin, &format!("DROP DATABASE IF EXISTS {} WITH (FORCE)", ident(&building))).await;
-        create(admin, &building, None).await;
-        let owner = Database::with_options(options(OWNER_URL).database(&building), 1);
-        if let Err(err) = MIGRATOR.run(owner.pool()).await {
-            panic!("the migrations don't apply to a new database: {err}");
+    match accepts_connections(admin, &name).await {
+        Some(false) => {}
+        // One an earlier version of this kit built: close it as a new one is closed.
+        Some(true) => close_to_connections(admin, &name).await,
+        None => {
+            drop_stale(admin).await;
+            // Built under another name and renamed when complete, so a half-built one is never copied.
+            let building = format!("{name}_building");
+            execute(admin, &format!("DROP DATABASE IF EXISTS {} WITH (FORCE)", ident(&building))).await;
+            create(admin, &building, None).await;
+            let owner = Database::with_options(options(OWNER_URL).database(&building), 1);
+            if let Err(err) = MIGRATOR.run(owner.pool()).await {
+                panic!("the migrations don't apply to a new database: {err}");
+            }
+            owner.close().await;
+            close_to_connections(admin, &building).await;
+            execute(admin, &format!("ALTER DATABASE {} RENAME TO {}", ident(&building), ident(&name))).await;
         }
-        owner.close().await;
-        execute(admin, &format!("ALTER DATABASE {} RENAME TO {}", ident(&building), ident(&name))).await;
     }
     execute(admin, &format!("SELECT pg_advisory_unlock({TEMPLATE_LOCK})")).await;
     name
 }
 
-async fn exists(admin: &mut PgConnection, name: &str) -> bool {
-    let found: Result<Option<i32>, sqlx::Error> =
-        sqlx::query_scalar("SELECT 1 FROM pg_database WHERE datname = $1")
+fn template_name() -> String {
+    let checksums: Vec<u8> =
+        MIGRATOR.iter().flat_map(|migration| migration.checksum.iter().copied()).collect();
+    format!("{TEMPLATE_PREFIX}{}", &sha256_hex(checksums)[..12])
+}
+
+/// Stops the server from letting anything into `name`, and ends what is in it. Postgres refuses to
+/// copy a database while a session is connected to it, and sessions arrive unasked: autovacuum,
+/// and on the test image TimescaleDB, which starts a background worker in every database that
+/// accepts connections. A database that accepts none can always be copied.
+async fn close_to_connections(admin: &mut PgConnection, name: &str) {
+    execute(admin, &format!("ALTER DATABASE {} WITH ALLOW_CONNECTIONS false", ident(name))).await;
+    let ended = sqlx::query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1")
+        .bind(name)
+        .execute(&mut *admin)
+        .await;
+    if let Err(err) = ended {
+        panic!("can't end the sessions in the test database {name}: {err}");
+    }
+}
+
+/// Whether `name` accepts connections; `None` when there is no such database.
+async fn accepts_connections(admin: &mut PgConnection, name: &str) -> Option<bool> {
+    let found: Result<Option<bool>, sqlx::Error> =
+        sqlx::query_scalar("SELECT datallowconn FROM pg_database WHERE datname = $1")
             .bind(name)
             .fetch_optional(admin)
             .await;
     match found {
-        Ok(found) => found.is_some(),
+        Ok(found) => found,
         Err(err) => panic!("can't list the test server's databases: {err}"),
     }
 }
 
-/// Drops scratch databases that tests which crashed left behind. Templates are kept.
 async fn drop_stale(admin: &mut PgConnection) {
     let names: Vec<String> = sqlx::query_scalar("SELECT datname FROM pg_database WHERE datname LIKE $1")
         .bind(format!("{PREFIX}%"))
@@ -244,6 +269,18 @@ mod tests {
         assert_ne!(name, scratch_name());
         // A template is never mistaken for a stale scratch database: its "time" is not a number.
         assert!("template_0123456789ab".split('_').next().unwrap().parse::<u64>().is_err());
+    }
+
+    /// A session in the template made every copy of it fail, and on the test image TimescaleDB
+    /// keeps a background worker in each database that lets it in.
+    #[tokio::test]
+    async fn the_template_takes_no_connections_and_still_copies() {
+        let Some(first) = TestDatabase::migrated().await else { return };
+        let refused = options(SUPER_URL).database(&template_name()).connect().await;
+        assert!(refused.is_err(), "the template let a session in");
+        let Some(second) = TestDatabase::migrated().await else { return };
+        first.drop().await;
+        second.drop().await;
     }
 
     #[test]
