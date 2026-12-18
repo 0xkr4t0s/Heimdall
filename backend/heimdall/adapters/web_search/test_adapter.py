@@ -1,6 +1,6 @@
 """web_search tests (04 §8, 08 §2): parse tests on saved results pages, offline contract tests with
 the saved pages answering the engine's and the result sites' URLs, and a live canary (marked `live`,
-never in CI). The fixtures are written by hand (see fixtures/README.md)."""
+never in CI). See fixtures/README.md for where the saved pages come from."""
 
 from __future__ import annotations
 
@@ -23,11 +23,13 @@ from heimdall.adapters.web_search.parse import (
     search_url,
     target_url,
 )
+from heimdall.core.errors import Blocked
 
 FIXTURES = Path(__file__).parent / "fixtures"
 RESULTS = (FIXTURES / "2026-12-18_results_cafe_sperl.html").read_text()
 NO_RESULTS = (FIXTURES / "2026-12-18_no_results.html").read_text()
 ANOMALY = (FIXTURES / "2026-12-18_anomaly.html").read_text()
+REFUSED = (FIXTURES / "2026-12-18_refused.html").read_text()
 CAFE_PAGE = (FIXTURES / "page_cafe_sperl.html").read_text()
 QUERY = '"Café Sperl" Gumpendorfer'
 BASE = "https://html.duckduckgo.com/html/?q=x"
@@ -172,6 +174,16 @@ async def test_ui003_challenge_is_handed_to_the_operator() -> None:
     assert len(ctx.handoffs) == 1 and "Challenge" in ctx.handoffs[0]
     assert summary.results == 2
     assert len(ctx.captures) == 2  # only the real results page became evidence, not the challenge
+
+
+async def test_an_outright_refusal_is_blocked_not_zero_results() -> None:
+    """Seen live from a datacenter exit: a bare "If this persists, please email us" page."""
+    async with fixture_browser() as browser:
+        await browser.page.route(ENGINE, site_routes({"https://": REFUSED}))
+        ctx = FakeContext(ADAPTER, browser=browser)
+        with pytest.raises(Blocked, match="refused this exit"):
+            await ADAPTER.run(ctx, WebSearchInput(query=QUERY))
+    assert ctx.results == [] and ctx.captures == [] and ctx.handoffs == []
 
 
 async def test_read_mode_keeps_the_visible_text_of_result_pages_as_text_evidence() -> None:

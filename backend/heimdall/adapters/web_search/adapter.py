@@ -1,6 +1,7 @@
 """web_search: search the open web for a name, a phrase or a shop sign (GEO-023, MG.5e, 13 §6).
 
-Flow: open the engine's results page for the terms (a challenge is handed to the operator) → capture
+Flow: open the engine's results page for the terms (a challenge is handed to the operator; an outright
+refusal fails the run as Blocked) → capture
 it as evidence → parse the ranked results from that same HTML. In read mode, the first N result
 pages are then opened one by one and the text each shows is kept as text evidence, so it is
 searchable and can go to entity extraction; a page that can't be read is reported and skipped.
@@ -33,7 +34,7 @@ from heimdall.adapters.web_search.parse import (
     search_url,
 )
 from heimdall.core.egress import check_public_url
-from heimdall.core.errors import InvalidInput
+from heimdall.core.errors import Blocked, InvalidInput
 from heimdall.core.timeutil import utcnow
 from heimdall.evidence.types import EvidenceRef
 from heimdall.fusion.fuse import domain_of
@@ -90,6 +91,8 @@ class WebSearch(Adapter):
         await ctx.progress(5, "Searching the web")
         await page.goto(url, wait_until="domcontentloaded")
         await wait_for_ready(ctx, SEL, SEL.at("results.ready"))
+        if await first_match(page, [SEL.at("results.blocked")]) is not None:
+            raise Blocked("the search engine refused this exit; try another egress route or profile")
         await pause()
 
         await ctx.progress(40, "Capturing the results page")

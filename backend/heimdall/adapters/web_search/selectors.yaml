@@ -1,12 +1,15 @@
 # DuckDuckGo's HTML results page, html.duckduckgo.com/html/ (04 §5.2): server-rendered, no scripts,
-# class names unchanged for years. Not recorded live yet: the build sandbox can't reach the host, so
-# these come from the page's documented markup (checked 2026-12-18) and fixtures/ is written by hand.
+# class names unchanged for years. Checked live on 2026-12-18 from a datacenter exit, which only gets
+# the challenge and the refusal page: those two are confirmed, the results markup comes from current
+# descriptions of the page and its fixtures are written by hand.
 version: 1
 verified_at: 2026-12-18
 results:
   # A result, or the page's own "no results" notice. An empty list without the notice is not "no
   # results": the wait times out and the run is retried.
-  ready: '#links .result, .no-results'
+  ready: '#links .result, .no-results, a[href^="mailto:error-lite"]'
+  # "If this persists, please email us": the engine refuses this exit outright (no challenge to solve).
+  blocked: 'a[href^="mailto:error-lite"]'
   empty: '.no-results'
   item: '#links .result:not(.result--ad):not(.result--no-result)'
   fields:
@@ -17,8 +20,7 @@ results:
 challenge:
   # "Unfortunately, bots use DuckDuckGo too": pick-the-images challenge.
   - '.anomaly-modal__modal'
-  - '#challenge-form'
-  - 'form[action*="anomaly"]'
+  - 'form[action*="anomaly.js"]'
 consent: []
 read:
   # Read mode opens arbitrary sites, so only generic challenge pages are listed (as capture_page).
