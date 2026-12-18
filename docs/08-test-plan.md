@@ -168,3 +168,10 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 - Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
 - `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.
+
+### Critical test cases, `heimdall-geoint-types` (card R6)
+
+- GEO-010: the clue types and constraint kinds equal doc 13 §5.3 and §5.4 (`tests/geoint_types.rs` reads the doc, as the Python test does); the Python test's accepted and refused constraints, clues and candidates come across unchanged.
+- Parity (`tests/parity.rs`, fixtures from `scripts/rust_parity/geoint_types_fixtures.py`): for every model and union of `geoint/types.py`, hand-written inputs plus seeded random mutations of them (about 2,200 cases) are accepted or refused as pydantic accepts or refuses them, and what is accepted is written back as `model_dump(mode="json")` writes it. The vocabulary lists equal `vocab.py`'s, the ISO list included.
+- Lax scalars: a float, int, bool and datetime field read about 180 raw values (numbers, bools, number strings with underscores and spaces, ISO 8601 spellings, Unix timestamps in seconds and milliseconds) as pydantic's lax mode does, quirks included, and write them back the same (`Z` for UTC, microseconds only when not zero, no zone kept as no zone).
+- A model refuses anything but a JSON object (serde would otherwise take a sequence of the fields).
