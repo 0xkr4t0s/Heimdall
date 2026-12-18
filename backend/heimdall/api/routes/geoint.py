@@ -25,6 +25,7 @@ from heimdall.geoint.types import (
     GeointState,
     InvestigationView,
     Mode,
+    SolverSummary,
     StepView,
     SubjectKind,
 )
@@ -90,6 +91,14 @@ class CandidateConfirm(BaseModel):
 class CandidateReject(BaseModel):
     model_config = ConfigDict(extra="forbid")
     reason: str = Field(default="", max_length=2000)
+
+
+class SpaceOut(BaseModel):
+    solver: SolverSummary
+    geometry: dict[str, Any] | None = Field(
+        description="The candidate space as a GeoJSON MultiPolygon (no polygons when nothing is left); "
+        "null while no constraint narrows it"
+    )
 
 
 class FeedbackIn(BaseModel):
@@ -177,6 +186,17 @@ async def list_steps(
         raise _problem(exc) from exc
     rows = await service.list_steps(s, investigation_id, after_seq=after_seq, limit=limit)
     return StepPage(items=[service.step_view(st) for st in rows])
+
+
+@router.get("/geoint/investigations/{investigation_id}/space", response_model=SpaceOut)
+async def get_space(investigation_id: str, s: DbSession) -> SpaceOut:
+    """The solver's current pass with the candidate space drawn (13 §4.1, GEO-012): what is left of
+    the world once every enforced constraint is applied, generalised for the map."""
+    try:
+        summary, geometry = await service.candidate_space(s, investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+    return SpaceOut(solver=summary, geometry=geometry)
 
 
 @router.post("/geoint/investigations/{investigation_id}/feedback", response_model=StepView, status_code=201)

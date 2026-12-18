@@ -1585,6 +1585,7 @@ export type GeointState = {
      */
     clues: Array<ClueView>;
     investigation: InvestigationView;
+    solver?: SolverSummary | null;
     /**
      * Steps
      */
@@ -2982,6 +2983,215 @@ export type SnippetPart = {
      * Text
      */
     text: string;
+};
+
+/**
+ * SolverConflict
+ *
+ * Two constraints that leave nowhere (or no time) when combined.
+ */
+export type SolverConflict = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Pairwise
+     */
+    pairwise: boolean;
+    /**
+     * What
+     */
+    what: 'space' | 'time';
+};
+
+/**
+ * SolverConstraint
+ *
+ * How the solver used one constraint of one clue.
+ */
+export type SolverConstraint = {
+    /**
+     * Clue Id
+     */
+    clue_id: string;
+    /**
+     * Index
+     */
+    index: number;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Role
+     */
+    role: 'enforced' | 'soft' | 'set_aside' | 'unresolved' | 'invalid';
+    /**
+     * Weight
+     */
+    weight: number;
+};
+
+/**
+ * SolverElimination
+ */
+export type SolverElimination = {
+    /**
+     * By
+     */
+    by: string;
+    /**
+     * Clue Id
+     */
+    clue_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: string;
+};
+
+/**
+ * SolverRanked
+ */
+export type SolverRanked = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Rank
+     */
+    rank: number;
+    /**
+     * Score
+     */
+    score: number;
+};
+
+/**
+ * SolverSpace
+ */
+export type SolverSpace = {
+    /**
+     * Area Km2
+     */
+    area_km2?: number | null;
+    /**
+     * Bbox
+     */
+    bbox?: Array<number> | null;
+    /**
+     * Constrained
+     */
+    constrained: boolean;
+    /**
+     * Countries
+     */
+    countries?: Array<string> | null;
+    /**
+     * Country Count
+     */
+    country_count?: number | null;
+    /**
+     * Empty
+     */
+    empty: boolean;
+};
+
+/**
+ * SolverSummary
+ *
+ * One solver pass (13 §4.1): the payload of a `solver` step and `GeointState.solver`.
+ */
+export type SolverSummary = {
+    /**
+     * Candidates
+     */
+    candidates: number;
+    /**
+     * Conflicts
+     */
+    conflicts: Array<SolverConflict>;
+    /**
+     * Constraints
+     */
+    constraints: Array<SolverConstraint>;
+    /**
+     * Digest
+     */
+    digest: string;
+    /**
+     * Eliminated
+     */
+    eliminated: Array<SolverElimination>;
+    /**
+     * Newly Eliminated
+     */
+    newly_eliminated?: Array<string>;
+    /**
+     * Ranked
+     */
+    ranked: Array<SolverRanked>;
+    /**
+     * Restored
+     */
+    restored?: Array<string>;
+    space: SolverSpace;
+    /**
+     * Text
+     */
+    text: string;
+    time?: SolverTime | null;
+};
+
+/**
+ * SolverTime
+ */
+export type SolverTime = {
+    /**
+     * Earliest
+     */
+    earliest?: string | null;
+    /**
+     * Empty
+     */
+    empty?: boolean;
+    /**
+     * Latest
+     */
+    latest?: string | null;
+};
+
+/**
+ * SpaceOut
+ */
+export type SpaceOut = {
+    /**
+     * Geometry
+     *
+     * The candidate space as a GeoJSON MultiPolygon (no polygons when nothing is left); null while no constraint narrows it
+     */
+    geometry: {
+        [key: string]: unknown;
+    } | null;
+    solver: SolverSummary;
 };
 
 /**
@@ -5215,6 +5425,36 @@ export type AddFeedbackResponses = {
 };
 
 export type AddFeedbackResponse = AddFeedbackResponses[keyof AddFeedbackResponses];
+
+export type GetSpaceData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/space';
+};
+
+export type GetSpaceErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSpaceError = GetSpaceErrors[keyof GetSpaceErrors];
+
+export type GetSpaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: SpaceOut;
+};
+
+export type GetSpaceResponse = GetSpaceResponses[keyof GetSpaceResponses];
 
 export type ListStepsData = {
     body?: never;

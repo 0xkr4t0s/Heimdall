@@ -110,7 +110,23 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Protomaps basemap assets (fonts, sprites) | `heimdall map fetch-basemap` (MG.4) | `github.com/protomaps/basemaps-assets` over `raw.githubusercontent.com`: Noto Sans glyph ranges (256 per font, 404 for ranges a font lacks) and the v4 sprites; 8 at a time. Checked 2026-12-18 (paths answer). | ✅ |
 | XYZ imagery (operator-configured) | tile service, `geo_tiles` (MG.4) | Whatever the operator sets in `HEIMDALL_MAP__IMAGERY`; each source has its own `rate` (default 2 / s, burst 4, bucket `tiles:<name>`), `route` (default `vpn`) and tile size cap (2 MB). Tiles are cached for `refresh_days` (30); 404 is cached as "no tile". | — |
 | GeoCLIP (`geoclip` on PyPI) | `geo_prior` | Open-source image geolocalisation model (NeurIPS 2023); licence and model size unverified | ❓ |
-| Natural Earth admin-0, an ecoregions layer | solver data | Public-domain / open datasets bundled into the AI worker image | ◐ |
+| Natural Earth admin-0, RESOLVE Ecoregions 2017 | solver data | Bundled in the backend package; see [Geolocation solver layers](#geolocation-solver-layers-bundled) | ✅ |
+
+### Geolocation solver layers (bundled)
+
+The solver (GEO-012, [13 §4.1](13-geolocation.md#41-the-solver-geo-012-mg6)) works offline from files in `backend/heimdall/geoint/data/` (about 10 MB, part of the backend package and so of every backend image). Checked 2026-12-18.
+
+| Dataset | Used for | Source, version and licence | Conf. |
+|---------|----------|-----------------------------|-------|
+| Natural Earth, Admin 0 – Countries, 1:10m | Country units with ISO 3166-1 alpha-2 codes (`country_in`, `country_not_in`, `driving_side`) | v5.1.2, `ne_10m_admin_0_countries.geojson` from `github.com/nvkelso/natural-earth-vector` at tag `v5.1.2`. Public domain | ✅ |
+| Natural Earth, Admin 0 – Map Subunits, 1:10m | Territories that carry an ISO code of their own but are filed under another country (French Guiana, Réunion, Svalbard, …) | v5.1.2, `ne_10m_admin_0_map_subunits.geojson`, same repository. Public domain | ✅ |
+| Natural Earth, Admin 0 – Breakaway, Disputed Areas, 1:10m | Areas that count for more than one country code | v5.1.2, `ne_10m_admin_0_disputed_areas.geojson`, same repository. Public domain | ✅ |
+| RESOLVE Ecoregions 2017 | The 14 terrestrial biomes (`biome`) | `Ecoregions2017.zip` from `storage.googleapis.com/teow2016/` (ecoregions.appspot.com). CC BY 4.0. Credit: Dinerstein et al. (2017), "An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm", BioScience 67(6), doi:10.1093/biosci/bix014; Ecoregions 2017 © Resolve | ✅ |
+| Left-driving countries | `driving_side` | `driving_side.json`: 75 ISO codes compiled by hand, cross-checked against worldstandards.eu's list on 2026-12-18 | ◐ |
+
+- **Files.** `countries.wkb.gz` (4,290 polygons, 4.0 MB) and `biomes.wkb.gz` (the ecoregions dissolved to biomes, 32,179 polygons, 4.0 MB) are what candidates are tested against. `countries_coarse.wkb.gz` (0.5 MB, generalised to about 5 km) and `biomes_coarse.wkb.gz` (1.8 MB, about 10 km, without patches under about 100 km²) are what the candidate space is drawn from. `layers.json` records each source's URL, licence, credit and SHA-256, the country codes of every polygon, the biome of every polygon, and the SHA-256 of each layer file, which the solver checks when it loads them.
+- **Build.** `scripts/build_geoint_data.py`, run from `backend/` on downloaded copies of the four sources (it does no network itself and takes about six minutes). The tables that decide codes (features without an ISO code, subunits, overlaps) are in the script. Rebuilding changes the hashes in `layers.json` and may change the solver's golden results, so a rebuild goes with a rerun of `tests/unit/test_geoint_solver.py`.
+- **Country codes.** A unit can carry more than one code and units can overlap: a place counts for every code of every unit it lies in. Every ISO code Natural Earth assigns is covered.
 
 ### Conflict events
 
