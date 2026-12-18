@@ -158,7 +158,7 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 5. **A changed query or migration refreshes `.sqlx/`.** With a database of the test Postgres that the owner role owns and that has PostGIS installed: `export DATABASE_URL=postgres://heimdall:test-owner@127.0.0.1:55432/<database>`, `cargo sqlx migrate run`, `cargo sqlx prepare --workspace` (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`). Tests and the test kit use the unchecked `sqlx::query`, so `.sqlx/` holds library queries only.
 6. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
 
-**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check`, `evidence_fixtures.py --check`, `graph_fixtures.py --check`, `cases_fixtures.py --check`, `auth_fixtures.py --check`, `ai_fixtures.py --check`, `fusion_fixtures.py --check`, `maps_fixtures.py --check`, `adapters_fixtures.py --check` and `demo_echo_fixtures.py --check`, so the store's, the evidence, graph, cases, auth, AI, fusion and maps crates', the catalogue's and the adapters' fixtures can't drift from the Python reference.
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. `backend.yml` keeps guarding the frozen Python until G3, and reruns `scripts/rust_parity/store_fixtures.py --check`, `evidence_fixtures.py --check`, `graph_fixtures.py --check`, `cases_fixtures.py --check`, `auth_fixtures.py --check`, `ai_fixtures.py --check`, `fusion_fixtures.py --check`, `maps_fixtures.py --check`, `adapters_fixtures.py --check` and `demo_echo_fixtures.py --check`, `worker_fixtures.py --check`, so the store's, the evidence, graph, cases, auth, AI, fusion and maps crates', the catalogue's and the adapters' fixtures can't drift from the Python reference.
 
 ### Critical test cases, `heimdall-core` (card R0)
 
@@ -341,6 +341,16 @@ Fixtures from `scripts/rust_parity/jobs_fixtures.py` on Python 3.12 (`--check` i
 - CORE-012, GRAPH-007, AI-001 (same test): adapter list with overrides and metrics, `PATCH /adapters/{name}`, pivots of four entity kinds, extraction from evidence and notes with every refusal, case findings with and without pivots and limits.
 - Pure parts (`tests/parity.rs`): job status from run statuses (420 cases), the retry rule (216), error locations, `covers` (300), the canary state machine (36 sequences), events as the stream writes them.
 - ADR-0044 (`tests/queue.rs`): runs are claimed in order and once, a claim held by an open transaction is skipped, a retry waits for its delay and carries its attempt, `NOTIFY` wakes a listener, and recovery leaves a fresh claim alone but takes back a stale one.
+
+### Critical test cases, `heimdall-worker` (card R19)
+
+Fixtures from `scripts/rust_parity/worker_fixtures.py` on Python 3.12 (`--check` in `backend.yml`; no database needed): `worker_settings(queue)` for the four queues and arq's `next_cron`. The integration tests need the test Postgres and Redis and run the compiled-in `demo_echo`.
+
+- Queues (`tests/parity.rs`): each queue's concurrency, job timeout, tile requests and cron jobs (every option arq stored) equal the reference's; an unknown queue is refused with its message. Cron: 1,085 ticks of the worker's two jobs and five other schedules fall where arq put them.
+- CORE-003, CORE-004, ADR-0044 (`tests/worker.rs`): a queued job runs to its end; `NOTIFY` wakes an idle worker long before its poll; two workers share a queue and run 16 runs once each; `max_jobs = 1` runs never overlap; a worker leaves other queues' runs alone; a run claimed by a dead worker an hour ago runs when a worker starts; a stopping worker lets its run finish.
+- GEO-003, 13 §8 (from `test_api_asks_the_worker_through_arq`): two API misses for one tile share one worker fetch through a loopback imagery server behind the route's proxy; the kept answer serves a third ask without a fetch; an absent tile is `false`, a source error comes back as its adapter error, and with no worker the wait runs out.
+- ADR-0033: only the ai worker sweeps at start; a cron tick runs once across two workers of the queue.
+- EVD-005, CORE-006: the integrity check reports a missing blob and a forged audit row. Also the health line in arq's format, written at start with its TTL, and the collector's heartbeat with `int(30 * 4)` seconds to live.
 
 ### Critical test cases, `heimdall-agent` (card R20)
 

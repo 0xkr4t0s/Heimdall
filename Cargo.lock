@@ -1682,6 +1682,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-worker"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-adapters",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-geoint",
+ "heimdall-jobs",
+ "heimdall-maps",
+ "heimdall-store",
+ "pretty_assertions",
+ "redis",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
