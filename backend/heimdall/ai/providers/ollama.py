@@ -6,6 +6,7 @@ comes from `core.egress` on a direct route with no proxy.
 
 from __future__ import annotations
 
+import base64
 import json
 from typing import Any, Literal
 
@@ -14,6 +15,7 @@ import pydantic
 from pydantic import BaseModel
 
 from heimdall.ai.guard import check_prompt
+from heimdall.ai.images import assert_metadata_free
 from heimdall.ai.prompts import RenderedPrompt
 from heimdall.ai.types import Completion, Provenance, Structured, Usage
 from heimdall.core.egress import ResolvedRoute, build_http_client
@@ -34,6 +36,7 @@ class OllamaProvider:
         model: str,
         embed_model: str,
         secrets: frozenset[str],
+        vision_model: str | None = None,
         max_tokens: int = 16000,
         num_ctx: int = 32768,
         timeout_s: float = 600.0,
@@ -41,11 +44,16 @@ class OllamaProvider:
     ) -> None:
         self.model = model
         self.embed_model = embed_model
+        self.vision_model = vision_model
         self._url = url.rstrip("/")
         self._secrets = secrets
         self._max_tokens = max_tokens
         self._num_ctx = num_ctx
         self._client = client or build_http_client(LOCAL_ROUTE, timeout_s=timeout_s, user_agent="heimdall")
+
+    @property
+    def vision(self) -> bool:
+        return self.vision_model is not None
 
     @property
     def input_chars(self) -> int:
@@ -91,18 +99,34 @@ class OllamaProvider:
                 f"{prompt.id}: the prompt ({size} characters) is longer than the local model's "
                 f"context leaves room for ({self.input_chars}); raise HEIMDALL_AI__OLLAMA_NUM_CTX"
             )
-        messages = [{"role": "user", "content": prompt.user}]
+        model = self.model
+        user: dict[str, Any] = {"role": "user", "content": prompt.user}
+        if prompt.images:
+            if self.vision_model is None:
+                raise NotConfigured(
+                    "this prompt has images and no local vision model is set; "
+                    "set HEIMDALL_AI__OLLAMA_VISION_MODEL (10-runbook)"
+                )
+            model = self.vision_model
+            labels: list[str] = []
+            images: list[str] = []
+            for n, image in enumerate(prompt.images, 1):
+                assert_metadata_free(image.data)
+                labels.append(f"Image {n}: {image.label}")
+                images.append(base64.b64encode(image.data).decode("ascii"))
+            user = {"role": "user", "content": "\n".join(labels) + "\n\n" + prompt.user, "images": images}
+        messages: list[dict[str, Any]] = [user]
         if prompt.system:
             messages.insert(0, {"role": "system", "content": prompt.system})
         payload: dict[str, Any] = {
-            "model": self.model,
+            "model": model,
             "messages": messages,
             "stream": False,
             "options": {"num_predict": max_tokens or self._max_tokens, "num_ctx": self._num_ctx},
         }
         if fmt is not None:
             payload["format"] = fmt
-        body = await self._post("/api/chat", payload, self.model)
+        body = await self._post("/api/chat", payload, model)
         if body.get("done_reason") == "length":
             raise ParseError("the output hit max_tokens before it was complete")
         if not isinstance(body.get("message"), dict) or not isinstance(body["message"].get("content"), str):

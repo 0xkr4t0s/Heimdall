@@ -95,6 +95,32 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
 
+## MG — Geolocation workbench
+
+Approved by the owner on 2026-12-18 to run before the rest of M3–M6 ([13-geolocation.md](13-geolocation.md), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)). It pulls the map forward from M5 and absorbs M6's chronolocation and Overpass helpers.
+
+| WP | Work | Reqs | Depends |
+|----|------|------|---------|
+| MG.0 | Design: doc 13, ADR-0030, requirements and this table (this PR) | — | — |
+| MG.1 ∥ | Vision input: image parts in `RenderedPrompt`, Claude image blocks, Ollama vision model setting, pixel re-encode without metadata, image token accounting, fake provider support | AI-008 | — |
+| MG.2 ∥ | `geoint` schema (migration `0010`), `HdGeolocation` in `heimdall.yml`, services, `ctx.read_geoint` / `ctx.geoint`, investigation/clue/candidate/step API, audit | GEO-010 | — |
+| MG.3 ∥ | Skills registry: loader, `skill.toml` schema, triage selection, progressive loading, `heimdall geoint skills lint`, seed skills; MG.3b imports the study's skills | GEO-013 | — |
+| MG.4 ∥ | Map foundation: `features/map/` (MapLibre, theme tokens), Protomaps basemap served by the API (`heimdall map fetch-basemap`), tile service in the worker through `core.egress` with disk cache, `geo_tiles` | GEO-003 (part) | — |
+| MG.5a ∥ | `geo_overpass` + `geo_nominatim` (rate limits per 11) | GEO-015 | MG.2 |
+| MG.5b ∥ | `geo_suncalc` (local) | GEO-016 | MG.2 |
+| MG.5c ∥ | `geo_streetlevel` (Mapillary, key-gated) | GEO-017 | MG.2 |
+| MG.6 | Solver: constraint vocabulary, country/biome geometries (bundled Natural Earth + ecoregions), elimination with reasons, ranking with score parts, golden tests | GEO-012 | MG.2 |
+| MG.7 | `ai_geolocate`: triage and round prompts (`geolocate_triage.v1`, `geolocate_round.v1`), structured replies, tool calls → child jobs with the auto-run/gated split, step and autopilot modes, budget | GEO-011, GEO-014 | MG.1, MG.2, MG.3, MG.6 |
+| MG.8 | Geolocate workspace UI (media, map, trail panes), confirm dialog with verification bundle, `HdGeolocation` on confirm, case Map tab showing confirmed geolocations and evidence GPS | UI-006, GEO-012, GEO-003 (part) | MG.4, MG.7 |
+| MG.9 | Video investigations across keyframes; transcript and OCR as clues | GEO-019 | MG.8 |
+| MG.10 ∥ | `geo_prior` (local GeoCLIP-family model) as a heatmap and solver input | GEO-018 | MG.6 |
+| MG.11 | Geolocation eval corpus and harness (`heimdall geoint-eval`) and baseline | GEO-021 | MG.7 |
+| MG.12 | `geo_match` local feature matcher (could); `geo_terrain`, `geo_satellite_history`, `web_search` tools (later) | GEO-020 | MG.8 |
+
+**Status (2026-12-18), MG.1:** done (AI-008). `RenderedPrompt.images` holds `ImagePart`s that only `heimdall.ai.images.prepare_image` builds: decoded, turned upright, fitted inside 1568 px and re-encoded as bare JPEG (PNG with transparency), with no EXIF, XMP, ICC or comments; both providers check each part again (`assert_metadata_free`). Claude gets a labelled image block per picture before the text; Ollama sends prompts with images to `HEIMDALL_AI__OLLAMA_VISION_MODEL` and refuses them before sending when none is set. `ai` adapters pass `LlmImage`s as the third positional argument of `ctx.llm.structured` and can ask `ctx.llm.vision()` first; providers expose `vision`. The secret guard also reads image labels. No prompt uses images yet (MG.7).
+
+**Exit criteria:** on a test photo with no metadata, step mode reaches a correct candidate within the default budget with every clue linked to its skill and region, every tool call a job with evidence, and every eliminated candidate showing the constraint that removed it; the operator confirms it, an `HdGeolocation` with a verification bundle appears in the graph and on the Map tab; with the case on `local_only`, no image leaves the machine; the geolocation eval has a stored baseline.
+
 ## M3 — Investigations
 
 `inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
@@ -118,8 +144,8 @@ Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vess
 
 ## M6 — Monitoring, forensics, reporting
 
-Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · chronolocation · geolocation (Overpass) helper · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
-Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010…013, EVD-006, GRAPH-008.
+Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
+Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010/011 (chronolocation and the Overpass helper moved to MG as GEO-015/016), EVD-006, GRAPH-008.
 
 ## M6+ — Later / could
 

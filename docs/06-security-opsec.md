@@ -59,6 +59,7 @@ These actions are visible to third parties and are **off by default**. They're s
 - Secrets live in `deploy/.env` (git-ignored) or Docker secrets files. `deploy/.env.example` lists every key with an empty value.
 - Settings marked `SecretStr` are redacted by the structlog filter and never serialised into `run.input`, events, audit details or evidence.
 - **Never send secrets to the LLM.** The AI module builds prompts only from evidence text, entities and notes, and refuses to send any prompt that contains a configured secret value (SecretStr settings, proxy passwords, secret-named `HEIMDALL_*` variables) to either provider.
+- **Images sent to a model carry pixels only** (AI-008). `heimdall.ai.images.prepare_image` decodes each picture, applies its orientation, downscales it and encodes a new JPEG or PNG with no EXIF (GPS, device, times), XMP, IPTC, ICC profile or comments; both providers check every image again before sending and refuse one that has metadata. The case's `llm_policy` governs images as it does text.
 - Cases whose material must not leave the host use `llm_policy = local_only` (or `disabled`); see [ADR-0010](adr/0010-llm-provider-abstraction.md).
 - A pre-commit hook (gitleaks) blocks committed secrets.
 
