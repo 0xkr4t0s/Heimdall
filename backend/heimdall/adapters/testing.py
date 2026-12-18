@@ -33,12 +33,24 @@ from heimdall.adapters.base import (
     LlmReply,
     LlmSession,
     MapTile,
+    SkillChoice,
+    SkillInfo,
+    SkillSession,
 )
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.errors import NotConfigured, ParseError
 from heimdall.core.imaging import phash_or_none
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
-from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
+from heimdall.geoint.types import (
+    CandidateIn,
+    CandidateScore,
+    ClueIn,
+    GeointState,
+    StepKind,
+    ToolBox,
+    ToolRequest,
+    Usage,
+)
 from heimdall.graph.identity import entity_id as graph_entity_id
 from heimdall.graph.normalize import NormalizationError
 from heimdall.graph.props import clean_props
@@ -120,11 +132,31 @@ class FakeLlm:
 
 class FakeGeoint:
     """Records what an adapter writes to geolocation investigations, in order, as
-    `(method, investigation_id, args)`. IDs handed back are `clue-1`, `cand-1`, ..."""
+    `(method, investigation_id, args)`. IDs handed back are `clue-1`, `cand-1`, ...
+    `toolbox` is what `tools()` answers (default: round 1, autopilot, no tools, plenty of budget)."""
 
-    def __init__(self) -> None:
+    def __init__(self, toolbox: ToolBox | None = None) -> None:
         self.calls: list[tuple[str, str, dict[str, Any]]] = []
         self._n = 0
+        self.toolbox = toolbox or ToolBox(
+            round=1,
+            mode="autopilot",
+            tools=[],
+            outside_tools="ask",
+            rounds_left=8,
+            tool_calls_left=30,
+            input_tokens_left=400_000,
+        )
+
+    async def tools(self, investigation_id: str) -> ToolBox:
+        return self.toolbox
+
+    async def finish_round(
+        self, investigation_id: str, *, tool_calls: Sequence[ToolRequest] = (), done: str | None = None
+    ) -> None:
+        if done is not None and tool_calls:
+            raise ParseError("geoint finish_round: a round that is done asks for no more tools")
+        self.calls.append(("finish_round", investigation_id, {"tool_calls": list(tool_calls), "done": done}))
 
     def _ids(self, prefix: str, n: int) -> list[str]:
         out = [f"{prefix}-{self._n + i + 1}" for i in range(n)]
@@ -169,6 +201,74 @@ class FakeGeoint:
         self.calls.append(("update", investigation_id, {"status": status, "skills": skills, "used": used}))
 
 
+@dataclass
+class FakeSkill:
+    """A skill for `FakeSkills`: its catalogue entry, its instructions and its reference files."""
+
+    info: SkillInfo
+    body: str = ""
+    references: dict[str, str] = field(default_factory=dict[str, str])
+
+
+class FakeSkills:
+    """`ctx.skills` for `ai` adapter tests: an in-memory pack that selects the way the registry does
+    (requested first, then always-offered and scene matches, regions dropping out)."""
+
+    def __init__(self, skills: Sequence[FakeSkill] = ()) -> None:
+        self._skills = {s.info.id: s for s in skills}
+
+    def _get(self, skill_id: str) -> FakeSkill:
+        if skill_id not in self._skills:
+            raise ParseError(f"skills: no skill named {skill_id!r}")
+        return self._skills[skill_id]
+
+    async def catalogue(self) -> list[SkillInfo]:
+        return [self._skills[k].info for k in sorted(self._skills)]
+
+    async def catalogue_text(self) -> str:
+        return "\n".join(f"- {s.ref}: {s.description}" for s in await self.catalogue())
+
+    async def select(
+        self,
+        scene_tags: Sequence[str],
+        *,
+        requested: Sequence[str] = (),
+        countries: Sequence[str] | None = None,
+    ) -> list[SkillChoice]:
+        tags = set(scene_tags)
+        wanted = [r for r in dict.fromkeys(requested) if r in self._skills]
+        allowed = None if countries is None else {c.upper() for c in countries}
+        ordered = [self._skills[r].info for r in wanted]
+        ordered += [s for s in await self.catalogue() if s.id not in wanted]
+        out: list[SkillChoice] = []
+        for info in ordered:
+            if allowed is not None and "*" not in info.regions and not allowed & set(info.regions):
+                continue
+            always = not info.scene_tags or "any" in info.scene_tags
+            if info.id in wanted:
+                reason = "requested"
+            elif always:
+                reason = "always"
+            elif tags & set(info.scene_tags):
+                reason = "scene"
+            else:
+                continue
+            down = "streetview_meta" in info.scene_tags and "streetview_meta" not in tags
+            out.append(SkillChoice(skill=info, reason=reason, downweighted=down))  # type: ignore[arg-type]
+        return out
+
+    async def render(self, skill_id: str) -> str:
+        skill = self._get(skill_id)
+        return f"## Skill {skill.info.ref}\n\n{skill.body.strip()}\n"
+
+    async def reference(self, skill_id: str, name: str) -> str:
+        skill = self._get(skill_id)
+        wanted = name if name.startswith("references/") else f"references/{name}"
+        if wanted not in skill.references:
+            raise ParseError(f"skills: {skill_id} has no reference {name!r}")
+        return skill.references[wanted]
+
+
 class FakeContext:
     """Records everything an adapter sends through the context.
 
@@ -192,6 +292,8 @@ class FakeContext:
         findings: CaseFindings | None = None,
         tiles: Callable[[str | None, int, int, int], MapTile | None] | None = None,
         geoint_state: GeointState | None = None,
+        toolbox: ToolBox | None = None,
+        skills: FakeSkills | None = None,
     ) -> None:
         self.run_id, self.case_id, self.job_id = "run", "case", "job"
         self.config: dict[str, Any] = dict(adapter.meta.config) if config is None else config
@@ -218,7 +320,8 @@ class FakeContext:
         self._tiles = tiles
         self.tile_requests: list[tuple[str | None, int, int, int]] = []
         self.geoint_state = geoint_state
-        self.fake_geoint = FakeGeoint()
+        self.fake_geoint = FakeGeoint(toolbox)
+        self.fake_skills = skills or FakeSkills()
 
     @property
     def tokens(self) -> int:
@@ -245,6 +348,11 @@ class FakeContext:
     @property
     def geoint(self) -> GeointSession:
         return self.fake_geoint
+
+    @property
+    def skills(self) -> SkillSession:
+        """`skills=FakeSkills([...])`; an empty pack when none is passed."""
+        return self.fake_skills
 
     async def read_geoint(self, investigation_id: str, *, max_steps: int = 200) -> GeointState:
         """`geoint_state` as given, when its investigation is the one asked for."""

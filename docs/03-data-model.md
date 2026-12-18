@@ -94,13 +94,16 @@ A case can be hard-deleted only while it has no jobs or evidence (the foreign ke
 
 ### `jobs`
 ```
-job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, created_at, started_at, finished_at)
+job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, created_at, started_at, finished_at,
+    investigation_id null)   -- → geoint.investigation, SET NULL; partial index where not null
 adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb, queue,
             status, error_class, error_message, egress_route, started_at, finished_at, attempts)
 run_event(id bigserial, job_id, run_id null, ts, type, payload jsonb)   -- SSE log; run_id null for job-level events
 run_result(id ulid, run_id, kind, payload jsonb,                 -- normalised adapter results (e.g. RevImgHit)
            search_tsv tsvector generated)                       -- every string in payload; not for OcrText/Transcript
 ```
+
+`job.investigation_id` (migration `0012`, MG.7a) is set on the jobs the geolocation agent runtime starts, one per agent round (recipe `geolocate_round`) and one per tool call (`geolocate_tool`); every other job has null ([13 §4.2](13-geolocation.md), [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md)). Code that locks job and run rows takes them in the order job, run, then the audit log's lock, with `FOR NO KEY UPDATE`, so inserts that refer to a job (events, results) never wait for it.
 
 ### `evidence`
 ```
@@ -155,11 +158,11 @@ imagery_scene(id, provider, collection, scene_id, datetime, cloud_cover, footpri
 Positions aren't entities. A track becomes evidence (a GeoJSON export, hashed) only when the operator saves it to a case, and the `Airplane`/`Vessel` entity links to that evidence.
 
 ### `geoint` (geolocation workbench)
-Migration `0010` (MG.2, [13 §7](13-geolocation.md#7-data-model), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)).
+Migration `0010` (MG.2, [13 §7](13-geolocation.md#7-data-model), [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)). Migration `0012` (MG.7a, [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md)) adds `investigation.agent` and the `runtime` step kind.
 ```
 investigation(id ulid pk, case_id, subject_sha256, subject_kind ['image'|'frame'|'video'], title,
               status ['open'|'running'|'waiting'|'confirmed'|'closed'], mode ['step'|'autopilot'],
-              budget jsonb, used jsonb, skills text[], created_at, updated_at)
+              budget jsonb, used jsonb, skills text[], agent jsonb default '{}', created_at, updated_at)
               -- (subject_sha256, case_id) → evidence.item, RESTRICT
 clue(id ulid pk, investigation_id, frame_sha256 null, type, value jsonb, summary text, bbox real[4] null,
      origin ['ai'|'operator'], status ['proposed'|'accepted'|'rejected'], confidence real,
@@ -170,13 +173,15 @@ candidate(id ulid pk, investigation_id, geom geometry(Geometry,4326) gist, radiu
           status ['proposed'|'confirmed'|'rejected'|'eliminated'], eliminated_by null,
           supports text[], contradicts text[], origin ['ai'|'operator'|'solver'|'tool'], run_id null,
           ai_meta jsonb null, entity_id null, created_at, decided_at null)
-step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'tool_result'|'operator'|'solver'],
-     payload jsonb, run_id null, job_id null, ts)
+step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'tool_result'|'operator'|'solver'|
+     'runtime'], payload jsonb, run_id null, job_id null, ts)
 ```
 - `bbox` is `[x0, y0, x1, y1]` normalised to the subject's width and height. `skill` is `id@version`. `constraints` is a list of `{kind, value}` in the vocabulary of 13 §5.4, validated by `heimdall.geoint.types` (country codes upper-cased and sorted, GeoJSON ranges and closed rings checked). `summary` is the one line the trail shows.
 - `budget` is `{max_rounds, max_tool_calls, max_input_tokens}` (defaults `HEIMDALL_GEOINT__*`), `used` is `{rounds, tool_calls, input_tokens, output_tokens}`, which runs add to. `skills` lists the `id@version`s loaded so far.
 - `geom` is PostGIS (WGS 84), exchanged as GeoJSON (`Point`, `Polygon`, `MultiPolygon`) through `ST_GeomFromGeoJSON`/`ST_AsGeoJSON`; the database layer uses no GIS library in Python (the solver does its own geometry with Shapely, on that GeoJSON). `confidence` is the proposer's own. `score`, `rank`, `score_parts`, `eliminated_by` and the `proposed`/`eliminated` status are the solver's (13 §4.1), rewritten on every pass: `score_parts` is `{support, contradict, soft_constraints, confidence, prior}` and sums to `score`; `rank` counts from 1 among the candidates still in play and is null for the rest; `eliminated_by` is `<clue id>#<position>:<kind>`, the one constraint of one clue that rules the candidate out. A candidate the operator confirmed or rejected keeps its status and score and has no rank. `entity_id` is the `HdGeolocation` once confirmed.
-- `step.seq` counts from 1 per investigation, gapless (writers lock the investigation row). Operator steps carry `{"action": "open" | "update" | "feedback" | "clue.add" | "clue.accept" | "clue.reject" | "candidate.add" | "candidate.confirm" | "candidate.reject", ...}`; adapter runs write the other kinds, except `solver`, which the service adds itself (with the `run_id` and `job_id` of the write that caused it, if any) whenever a solver pass gives a different outcome than the last one. A `solver` step's payload is the pass summary of 13 §4.1 (`digest`, `text`, `constraints`, `conflicts`, `space`, `time`, `candidates`, `ranked`, `eliminated`, `newly_eliminated`, `restored`). A `tool_result` step may carry a `solver` object (`{near_feature: [{value, searched, points, truncated}]}`, validated on write): the feature hits the solver uses for `near_feature` constraints. The solver stores nothing else: the candidate space is computed from the clues, the candidates and those steps.
+- `step.seq` counts from 1 per investigation, gapless (writers lock the investigation row). Operator steps carry `{"action": "open" | "update" | "feedback" | "clue.add" | "clue.accept" | "clue.reject" | "candidate.add" | "candidate.confirm" | "candidate.reject" | "agent.start" | "agent.next" | "agent.pause" | "agent.resume" | "agent.cancel" | "outside_tools.allow" | "outside_tools.withdraw", ...}`; adapter runs write `triage` and `round` steps and the agent runtime writes `tool_call`, `tool_result` and `runtime` (13 §4.2); `solver` steps the service adds itself (with the `run_id` and `job_id` of the write that caused it, if any) whenever a solver pass gives a different outcome than the last one. A `solver` step's payload is the pass summary of 13 §4.1 (`digest`, `text`, `constraints`, `conflicts`, `space`, `time`, `candidates`, `ranked`, `eliminated`, `newly_eliminated`, `restored`). A `tool_result` step may carry a `solver` object (`{near_feature: [{value, searched, points, truncated}]}`, validated on write): the feature hits the solver uses for `near_feature` constraints. The solver stores nothing else: the candidate space is computed from the clues, the candidates and those steps.
+- `agent` is the runtime's state (13 §4.2), written only by the runtime with the investigation row locked: `{round, phase ['idle'|'round'|'tools'], round_job_id, once, paused, calls [{id "<round>.<n>", round, tool, input, reason, outside, state ['requested'|'held'|'running'], job_id, requested_by}], budget_stop, done, wait {reason, detail, tools, since} | null, outside_tools ['ask'|'allowed'|'declined'], outside_tools_allowed_at}`. `{}` reads as idle, round 0, `ask`. The runtime adds to `used.rounds` and `used.tool_calls` as it starts them; rounds add only tokens.
+- A `tool_call` step is `{call_id, round, tool, input, reason, outside, requested_by}` with the call's `job_id` and `run_id`. A `tool_result` step is how the call ended, for the trail and for the next round: `{call_id, round, tool, input, reason, status ['succeeded'|'failed'|'cancelled'|'refused'], detail, error_class, summary, results [{kind, payload} | {kind, truncated, text}], results_total, evidence [{sha256, mime, size}], evidence_total, job_id, run_id}`; a refused call has no job. A `runtime` step is `{event: 'waiting', reason, round, detail?, tools?, calls?}`, `{event: 'round_failed', round, status, error_class?, error?}` or `{event: 'stopped', reason, jobs}`.
 - Operator clues are `accepted` as they are added; AI clues and candidates are `proposed` and carry `ai_meta`. A `closed` investigation refuses every write until reopened; a `confirmed` one refuses the agent's writes.
 - Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the verification bundle (13 §7), or the subject itself until MG.8b builds bundles.
 

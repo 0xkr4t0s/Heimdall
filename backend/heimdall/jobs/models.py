@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Computed, ForeignKey, Identity, Index, Integer, String, Text
+from sqlalchemy import BigInteger, Computed, ForeignKey, Identity, Index, Integer, String, Text, text
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,10 +25,22 @@ RESULT_SEARCH_TSV = (
 
 class Job(Base):
     __tablename__ = "job"
-    __table_args__ = {"schema": "jobs"}
+    __table_args__ = (
+        Index(
+            "ix_jobs_job_investigation_id",
+            "investigation_id",
+            postgresql_where=text("investigation_id IS NOT NULL"),
+        ),
+        {"schema": "jobs"},
+    )
 
     id: Mapped[str] = ulid_pk()
     case_id: Mapped[str] = mapped_column(ForeignKey("core.case.id", ondelete="RESTRICT"), index=True)
+    # Set on the rounds and tool calls of a geolocation investigation (13 §4, ADR-0033): when such a
+    # job finishes, the worker advances the investigation.
+    investigation_id: Mapped[str | None] = mapped_column(
+        ForeignKey("geoint.investigation.id", ondelete="SET NULL")
+    )
     recipe: Mapped[str | None] = mapped_column(String(80))
     input: Mapped[dict[str, Any]]
     status: Mapped[str] = mapped_column(String(20), default="queued", server_default="queued")

@@ -1,7 +1,7 @@
 """MG.13: core.ai_usage, the AI spend ledger behind the caps per case and per day (AI-011).
 
 Revision ID: 0011
-Revises: 0010
+Revises: 0012
 Create Date: 2026-12-18 14:40:00
 
 """
@@ -11,9 +11,10 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-# revision identifiers, used by Alembic.
+# revision identifiers, used by Alembic. 0012 (MG.7a) merged first, so this one, though numbered
+# lower, comes after it.
 revision: str = "0011"
-down_revision: Union[str, Sequence[str], None] = "0010"
+down_revision: Union[str, Sequence[str], None] = "0012"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

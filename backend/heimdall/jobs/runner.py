@@ -17,6 +17,7 @@ from typing import Any
 
 from redis.asyncio import Redis
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from heimdall.adapters.base import RunSummary
 from heimdall.adapters.registry import RegisteredAdapter, Registry
@@ -31,12 +32,14 @@ from heimdall.core.logging import get_logger
 from heimdall.core.ratelimit import ConcurrencyLimiter, RateLimiter
 from heimdall.core.timeutil import utcnow
 from heimdall.evidence.blobstore import FilesystemBlobStore
+from heimdall.geoint.registry import SkillRegistry
 from heimdall.jobs import signals
+from heimdall.jobs.agent import AgentRuntime
 from heimdall.jobs.context import WorkerRunContext
 from heimdall.jobs.events import add_event, publish
 from heimdall.jobs.models import TERMINAL_RUN, AdapterRun, Job, RunEvent
 from heimdall.jobs.queue import Enqueuer
-from heimdall.jobs.service import finalize_job
+from heimdall.jobs.service import TERMINAL_JOB, finalize_job
 from heimdall.jobs.thumbs import add_thumbs_run
 from heimdall.maps.tiles import TileService
 
@@ -62,6 +65,13 @@ class Deps:
     # LLMs for ai adapters; default: the settings, with the key stored in Settings (core.vault)
     providers: Callable[[], Awaitable[Providers]] | None = None
     tiles: TileService | None = None  # imagery tile service (13 §8), for ctx.map_tile
+    # Geolocation skills for ctx.skills (13 §5); default: the pack at HEIMDALL_GEOINT__EXTRA_SKILLS_DIR
+    skills: Callable[[], SkillRegistry] | None = None
+
+    @property
+    def agent(self) -> AgentRuntime:
+        """The geolocation agent runtime (13 §4), on this process's resources."""
+        return AgentRuntime(self.db, self.redis, self.enqueuer, self.registry, self.settings)
 
 
 @dataclass(frozen=True)
@@ -163,23 +173,26 @@ def _context(
         registry=deps.registry,
         tiles=deps.tiles,
         ai_settings=deps.settings.ai,
+        agent=deps.agent,
+        skills=deps.skills,
     )
 
 
 async def _start(deps: Deps, run_id: str) -> tuple[AdapterRun, str, str, RegisteredAdapter | None] | None:
     events: list[tuple[RunEvent, str | None]] = []
+    settled: str | None = None
     async with deps.db.session() as s, s.begin():
-        run = await s.scalar(select(AdapterRun).where(AdapterRun.id == run_id).with_for_update())
-        if run is None or run.status in TERMINAL_RUN:
+        locked = await _lock_job_and_run(s, run_id)
+        if locked is None or locked[1].status in TERMINAL_RUN:
             return None
-        job = await s.get(Job, run.job_id)
-        assert job is not None
+        job, run = locked
         reg = deps.registry.get(run.adapter)
         if job.cancel_requested:
             run.status, run.finished_at = "cancelled", utcnow()
             events.append((await _status_event(s, run, "cancelled"), run.adapter))
             events += await finalize_job(s, job)
             started = None
+            settled = _investigation_to_advance(job)
         else:
             run.status = "running"
             run.started_at = utcnow()
@@ -205,7 +218,39 @@ async def _start(deps: Deps, run_id: str) -> tuple[AdapterRun, str, str, Registe
             started = (run, job.id, job.case_id, reg)
     for ev, adapter in events:
         await publish(deps.redis, ev, adapter)
+    await _advance_investigation(deps, settled)
     return started
+
+
+async def _lock_job_and_run(s: AsyncSession, run_id: str) -> tuple[Job, AdapterRun] | None:
+    """The run and its job, both row-locked, the job first: every transaction that locks both takes
+    them in that order (and the audit log's lock after), so a cancel and a finishing run can't
+    deadlock. The locks are `FOR NO KEY UPDATE`: they serialise status changes without blocking a
+    sibling run that inserts an event or evidence referring to the job while it holds the audit lock."""
+    job_id = await s.scalar(select(AdapterRun.job_id).where(AdapterRun.id == run_id))
+    if job_id is None:
+        return None
+    job = await s.scalar(select(Job).where(Job.id == job_id).with_for_update(key_share=True))
+    run = await s.scalar(select(AdapterRun).where(AdapterRun.id == run_id).with_for_update(key_share=True))
+    if job is None or run is None:
+        return None
+    return job, run
+
+
+def _investigation_to_advance(job: Job) -> str | None:
+    """The job's investigation, once the job has ended: its runtime decides what happens next."""
+    return job.investigation_id if job.status in TERMINAL_JOB else None
+
+
+async def _advance_investigation(deps: Deps, investigation_id: str | None) -> None:
+    """ADR-0033: the worker that ends an investigation's job moves the investigation along. A
+    failure here is logged, not raised: the run itself is done, and the sweep tries again."""
+    if investigation_id is None:
+        return
+    try:
+        await deps.agent.advance(investigation_id)
+    except Exception:
+        log.exception("investigation.advance_failed", investigation_id=investigation_id)
 
 
 async def _supervise(redis: Redis, ctx: WorkerRunContext, coro: Any, job_id: str, run_s: float) -> RunSummary:
@@ -254,10 +299,9 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
     events: list[tuple[RunEvent, str | None]] = []
     thumbs: AdapterRun | None = None
     async with deps.db.session() as s, s.begin():
-        run = await s.scalar(select(AdapterRun).where(AdapterRun.id == run_id).with_for_update())
-        assert run is not None
-        job = await s.get(Job, run.job_id)
-        assert job is not None
+        locked = await _lock_job_and_run(s, run_id)
+        assert locked is not None
+        job, run = locked
         run.error_class, run.error_message = outcome.error_class, outcome.error_message
         if outcome.summary and outcome.summary.tool_version:
             run.tool_version = outcome.summary.tool_version
@@ -296,12 +340,14 @@ async def _finish(deps: Deps, run_id: str, outcome: Outcome, reg: RegisteredAdap
         events += await finalize_job(s, job)
         requeue = run.status == "queued"
         attempt, queue = run.attempts + 1, run.queue
+        settled = _investigation_to_advance(job)
     for ev, adapter in events:
         await publish(deps.redis, ev, adapter)
     if requeue:
         await deps.enqueuer.enqueue(run_id, queue, attempt=attempt, defer_s=outcome.retry_in_s)
     if thumbs is not None:
         await deps.enqueuer.enqueue(thumbs.id, thumbs.queue, attempt=1)
+    await _advance_investigation(deps, settled)
     log.info(
         "run.finished",
         run_id=run_id,
