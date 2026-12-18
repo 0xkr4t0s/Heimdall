@@ -11,8 +11,9 @@ Nothing here opens a connection: the route check is run with `asyncio.open_conne
 a recorder, so the fixture holds the host and port Python would have connected to. Every host,
 proxy and credential is made up, and a rerun writes the same file.
 
-IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) are left out of the URL cases: Python 3.12, which the
-backend image runs, refuses all of them, and 3.13 answers for the embedded address.
+IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) are left out of the URL cases, because the answer
+depends on the Python patch release: 3.12.13 and later and 3.13 answer for the embedded address,
+older 3.12 releases refused all of them. The crate follows the newer answer (tests/egress.rs).
 """
 
 from __future__ import annotations

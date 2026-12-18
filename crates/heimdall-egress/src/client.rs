@@ -36,6 +36,9 @@ fn builder_for(route: &ResolvedRoute) -> Result<ClientBuilder, AdapterError> {
     // The one allowed constructor: every HTTP client in the workspace starts here (06 §2).
     #[allow(clippy::disallowed_methods)]
     let builder = Client::builder().no_proxy();
+    // As httpx does: a client keeps the cookies it is sent for its lifetime (one run), and speaks
+    // HTTP/1.1 only.
+    let builder = builder.cookie_store(true).http1_only();
     let Some(proxy) = route.proxy.as_deref() else {
         return Ok(builder);
     };

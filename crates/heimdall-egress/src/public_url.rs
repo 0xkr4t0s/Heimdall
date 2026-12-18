@@ -10,7 +10,7 @@ use crate::pyurl::{parse_ipv4, parse_ipv6, py_repr, urlsplit};
 ///
 /// Ported as written: a host that is neither an IPv4 nor an IPv6 address counts as a name, and a
 /// name with a dot that doesn't end in `.local`, `.internal` or `.localhost` is public. "Public
-/// address" is Python 3.12's `ipaddress.ip_address(host).is_global`.
+/// address" is `ipaddress.ip_address(host).is_global` of Python 3.12.13 and later.
 pub fn check_public_url(url: &str) -> Result<(), AdapterError> {
     // Python raises ValueError on such a URL; here it is refused like a URL without a host.
     let no_host = || AdapterError::invalid_input("URL has no host");
@@ -38,11 +38,17 @@ pub fn check_public_url(url: &str) -> Result<(), AdapterError> {
     }
 }
 
-/// `ipaddress.ip_address(x).is_global` of Python 3.12 (the IANA special-purpose registries).
+/// `ipaddress.ip_address(x).is_global` of Python 3.12.13 and later (the IANA special-purpose
+/// registries).
 pub(crate) fn is_global(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(ip) => !in_v4(ip, [100, 64, 0, 0], 10) && !is_private_v4(ip),
-        IpAddr::V6(ip) => !is_private_v6(ip),
+        // An IPv4-mapped address (`::ffff:a.b.c.d`) answers for the address it holds, as current
+        // Python 3.12 and 3.13 releases do (3.12.13 checked; the image runs 3.12.15).
+        IpAddr::V6(ip) => match ip.to_ipv4_mapped() {
+            Some(embedded) => is_global(IpAddr::V4(embedded)),
+            None => !is_private_v6(ip),
+        },
     }
 }
 
@@ -100,8 +106,8 @@ fn is_private_v6(ip: Ipv6Addr) -> bool {
         ([0x2001, 0x20, 0, 0, 0, 0, 0, 0], 28),
         ([0x2001, 0x30, 0, 0, 0, 0, 0, 0], 28),
     ];
-    // `::ffff:0:0/96` is in the list: Python 3.12, which the backend image runs, refuses every
-    // IPv4-mapped address. (3.13 answers for the embedded IPv4 address instead.)
+    // `::ffff:0:0/96` is in Python's list, but `is_global` never reaches it: mapped addresses are
+    // answered for above.
     PRIVATE.iter().any(|(net, prefix)| in_v6(ip, *net, *prefix))
         && !EXCEPTIONS.iter().any(|(net, prefix)| in_v6(ip, *net, *prefix))
 }

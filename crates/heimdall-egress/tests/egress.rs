@@ -50,7 +50,7 @@ async fn read_head(stream: &mut TcpStream) -> String {
     String::from_utf8_lossy(&head).into_owned()
 }
 
-/// A tiny origin server: `/start` redirects to `/end`, which answers with the request head.
+/// A tiny origin server: `/start` sets a cookie and redirects to `/end`, which answers with the request head.
 async fn origin() -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -59,7 +59,7 @@ async fn origin() -> u16 {
             tokio::spawn(async move {
                 let head = read_head(&mut stream).await;
                 let response = if head.starts_with("GET /start") {
-                    "HTTP/1.1 302 Found\r\nlocation: /end\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+                    "HTTP/1.1 302 Found\r\nlocation: /end\r\nset-cookie: seen=1\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
                         .to_owned()
                 } else {
                     format!(
@@ -203,6 +203,24 @@ async fn direct_client_follows_redirects_with_the_default_user_agent() {
 }
 
 #[tokio::test]
+async fn client_keeps_cookies_for_its_lifetime_as_httpx_does() {
+    let port = origin().await;
+    let client =
+        build_http_client(&ResolvedRoute::new("direct", None), &HttpClientOptions::default()).unwrap();
+    // Set on the redirect, sent on the request that follows it and on later ones.
+    let head =
+        client.get(format!("http://127.0.0.1:{port}/start")).send().await.unwrap().text().await.unwrap();
+    assert!(head.to_lowercase().contains("cookie: seen=1"), "{head}");
+    let head = client.get(format!("http://127.0.0.1:{port}/end")).send().await.unwrap().text().await.unwrap();
+    assert!(head.to_lowercase().contains("cookie: seen=1"), "{head}");
+    // Another client starts without them.
+    let other =
+        build_http_client(&ResolvedRoute::new("direct", None), &HttpClientOptions::default()).unwrap();
+    let head = other.get(format!("http://127.0.0.1:{port}/end")).send().await.unwrap().text().await.unwrap();
+    assert!(!head.to_lowercase().contains("cookie:"), "{head}");
+}
+
+#[tokio::test]
 async fn client_options_set_the_user_agent() {
     let port = origin().await;
     let options =
@@ -320,10 +338,18 @@ fn check_public_url_refuses_internal_names_and_private_addresses() {
 }
 
 #[test]
-fn check_public_url_refuses_every_ipv4_mapped_address() {
-    // Python 3.12 (the backend image) calls all of `::ffff:0:0/96` non-global, the public ones
-    // too. 3.13 would let the first through; the stricter answer is the one ported.
-    for url in ["http://[::ffff:8.8.8.8]/", "http://[::ffff:10.0.0.1]/", "http://[::ffff:127.0.0.1]/"] {
+fn check_public_url_answers_for_the_address_an_ipv4_mapped_one_holds() {
+    // Python 3.12.13 and 3.13 (checked against both on generated URLs): `::ffff:a.b.c.d` is public
+    // exactly when `a.b.c.d` is. Older 3.12 releases refused them all.
+    assert!(check_public_url("http://[::ffff:8.8.8.8]/").is_ok());
+    assert!(check_public_url("http://[::FFFF:808:808]/").is_ok());
+    for url in [
+        "http://[::ffff:10.0.0.1]/",
+        "http://[::ffff:127.0.0.1]/",
+        "http://[::ffff:169.254.169.254]/",
+        "http://[::ffff:100.64.0.1]/",
+        "http://[::ffff:c0a8:101]/",
+    ] {
         let err = check_public_url(url).unwrap_err();
         assert!(err.message.starts_with("refusing non-public address ::ffff:"), "{}", err.message);
     }
