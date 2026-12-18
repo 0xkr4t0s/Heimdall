@@ -1,4 +1,5 @@
-"""The adapter contract (04 §3). Adapters import from here, core and the evidence types only.
+"""The adapter contract (04 §3). Adapters import from here, core, the evidence types and
+`heimdall.geoint.types` only.
 
 `RunContext` is a Protocol: the job runner provides the real implementation, tests provide fakes.
 """
@@ -21,6 +22,7 @@ from pydantic import BaseModel, Field
 from heimdall.core.egress import ResolvedRoute
 from heimdall.core.ratelimit import RateLimit
 from heimdall.evidence.types import EvidenceFile, EvidenceRef
+from heimdall.geoint.types import CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, Usage
 
 AdapterKind = Literal["api", "tool", "browser", "collector", "ai"]
 QUEUES: dict[str, str] = {
@@ -259,6 +261,46 @@ class MapTile(BaseModel):
     fetched_at: datetime  # when the tile service fetched it (it may come from its cache)
 
 
+class GeointSession(Protocol):
+    """What `ai` adapters write to a geolocation investigation of their case (13 §4, GEO-010).
+
+    Clues and candidates are proposals for the operator (AI-001) and carry the model's provenance
+    (`ai` = the `LlmReply.provenance`, AI-002). A closed or confirmed investigation refuses writes
+    (`ParseError`). Each call streams a `geoint` event so the workspace refreshes."""
+
+    async def add_clues(
+        self, investigation_id: str, clues: Sequence[ClueIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        """Propose clues; returns their IDs, in order."""
+        ...
+
+    async def add_candidates(
+        self, investigation_id: str, candidates: Sequence[CandidateIn], *, ai: Mapping[str, str]
+    ) -> list[str]:
+        """Propose candidate locations; `supports`/`contradicts` name clues of the investigation."""
+        ...
+
+    async def score_candidates(self, investigation_id: str, scores: Sequence[CandidateScore]) -> None:
+        """The solver's ranks, score breakdowns and eliminations (MG.6)."""
+        ...
+
+    async def add_step(self, investigation_id: str, kind: StepKind, payload: dict[str, Any]) -> int:
+        """Append to the trail (not `operator`); returns the step's `seq`."""
+        ...
+
+    async def update(
+        self,
+        investigation_id: str,
+        *,
+        status: Literal["open", "running", "waiting"] | None = None,
+        skills: Sequence[str] | None = None,
+        used: Usage | None = None,
+    ) -> None:
+        """Report progress: status, skills loaded (`id@version`, added to the list), budget used
+        (added to what was used before)."""
+        ...
+
+
 class RunContext(Protocol):
     @property
     def run_id(self) -> str: ...
@@ -335,6 +377,17 @@ class RunContext(Protocol):
         values left out) and notes. With `pivots`, also the enabled adapter runs that could start
         from those entities and haven't run in the case yet (noisy ones only when the case allows
         noisy actions)."""
+        ...
+
+    async def read_geoint(self, investigation_id: str, *, max_steps: int = 200) -> GeointState:
+        """`ai` adapters only (GEO-010): a geolocation investigation of this run's case with all its
+        clues and candidates and its newest `max_steps` trail steps. Raises `ParseError` for an
+        investigation of another case or none."""
+        ...
+
+    @property
+    def geoint(self) -> GeointSession:
+        """`ai` adapters only; anything else raises NotConfigured."""
         ...
 
     async def record_archive(self, sha256: str, service: str, entry: dict[str, Any]) -> None:

@@ -107,7 +107,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `ai-eval`, `search reindex`, `map fetch-basemap`, `map info`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `ai-check`, `ai-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -120,6 +120,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6); `scripts/ai_eval.py` runs it from the repo root |
+| `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a built-in skill, bump its version and record it with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. Operator skills go in `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR` (mounted into the AI worker); one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
 | `heimdall map info` | The installed basemap and the configured imagery sources |

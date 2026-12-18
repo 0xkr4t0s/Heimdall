@@ -25,6 +25,7 @@ from heimdall.api.routes import (
     cases,
     evidence,
     fusion,
+    geoint,
     graph,
     health,
     jobs,
@@ -122,6 +123,7 @@ def create_app(
         ai,
         fusion,
         search,
+        geoint,
         mapping,
     )
     for module in routers:

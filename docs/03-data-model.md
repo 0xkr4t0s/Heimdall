@@ -38,7 +38,7 @@ Defined in `backend/heimdall/graph/schema/heimdall.yml` and loaded with FtM's ow
 | `HdOnionService` | `Thing` | `onionAddress` (v3 onion), `title` | `onionAddress` |
 | `HdAreaOfInterest` | `Thing` | `name`, `geometry` (GeoJSON) | ULID |
 | `HdConflictEvent` | `Event` | `source` (gdelt/acled), `sourceEventId`, `eventType`, `fatalities`, `location` | (source, sourceEventId) |
-| `HdGeolocation` | `Thing` | `subject` → the media entity (`Image`/`Video`/`HdMediaFrame`), `latitude`, `longitude`, `accuracyM`, `method`, `investigation` (ULID), `confirmedAt` | (subject, investigation) |
+| `HdGeolocation` | `Thing` | `name`, `subject` → the media entity (`Image`/`Video`/`HdMediaFrame`, any `Document`), `latitude`, `longitude`, `accuracyM`, `method` (`agent-assisted`, `manual`), `investigation` (ULID), `confirmedAt` | (subject, investigation) |
 | `HdAirplane` | `Airplane` | `icao24` (FtM's `icaoCode` is the type designator, e.g. A320), plus `Airplane`'s `registrationNumber`, `type` | `icao24` |
 
 Relationship extensions (interval schemata extending `Interest`, each with an FtM `edge`): `HdResolvesTo` (`domain` HdDomain → `ipAddress` HdIpAddress; strong identifier (domain, ipAddress), so a repeated lookup adds statements to the same link), `HdUsesCertificate` (`domain` HdDomain → `certificate` HdCertificate; keyed by that pair, so re-runs don't duplicate it), `HdSameAvatar` (`subject` UserAccount ↔ `object` UserAccount, undirected, with `phashDistance`; from INV-003), `HdProfileLink` (`account` UserAccount → `page` HdWebResult, a link shown on a profile; strong identifier (account, page), so a re-run doesn't repeat it; from INV-001), `HdAppearsIn` (`subject` any `Thing` → `document` Image/Video/HyperText, i.e. "seen in this evidence", with an optional `offsetMs`).
@@ -49,7 +49,7 @@ If a needed concept is missing, add an `Hd*` schema to the YAML and to this tabl
 
 - **Entity ID:** `hd-` + SHA-1 of `(case_id, schema, strong identifier normalised)` for entities with a strong identifier, so the same thing emitted twice in a case gets the same ID. For entities without one, use a ULID-based ID (`hd-u-<ulid>`).
 - **Fingerprint (cross-case):** SHA-1 of `(schema-family, strong identifier normalised)` without the case. It's stored on the entity and indexed, and used for GRAPH-006. It follows the entity's own live statements: an entity created from AI proposals gets it when one is accepted, and retracting or splitting off the strong identifier clears it (`graph.service.recompute_fingerprint`).
-- The strong identifier per schema (the last column of §2.2, plus `HdProfileLink`, `UserAccount`, `Vessel`, `LegalEntity`/`Company`/`Organization`/`PublicBody`, `HdResolvesTo` (domain, ipAddress) and `UnknownLink` with a `role` (subject, object, role case-folded)) is read by `graph/identity.py`, which computes both. A malformed strong identifier raises instead of falling back to a ULID. The schema family for the fingerprint is the schema itself, except that the four legal-entity schemata share `LegalEntity`. Identifiers that reference another entity (`HdDnsRecord`'s domain, `HdMediaFrame`'s video, `HdUsesCertificate`'s domain and certificate, both ends of `HdResolvesTo` and `UnknownLink`, `HdProfileLink`'s account and page) use that entity's case-scoped ID, so their fingerprints only match within a case.
+- The strong identifier per schema (the last column of §2.2, plus `HdProfileLink`, `UserAccount`, `Vessel`, `LegalEntity`/`Company`/`Organization`/`PublicBody`, `HdResolvesTo` (domain, ipAddress) and `UnknownLink` with a `role` (subject, object, role case-folded)) is read by `graph/identity.py`, which computes both. A malformed strong identifier raises instead of falling back to a ULID. The schema family for the fingerprint is the schema itself, except that the four legal-entity schemata share `LegalEntity`. Identifiers that reference another entity (`HdDnsRecord`'s domain, `HdMediaFrame`'s video, `HdUsesCertificate`'s domain and certificate, both ends of `HdResolvesTo` and `UnknownLink`, `HdProfileLink`'s account and page, `HdGeolocation`'s subject) use that entity's case-scoped ID, so their fingerprints only match within a case.
 - **Normalisation rules** live in `graph/normalize.py` and are tested (a rule raises `NormalizationError` on input that can't be that identifier):
 
 | Type | Rule |
@@ -150,20 +150,26 @@ Migration `0010` (MG.2, [13 §7](13-geolocation.md#7-data-model), [ADR-0030](adr
 ```
 investigation(id ulid pk, case_id, subject_sha256, subject_kind ['image'|'frame'|'video'], title,
               status ['open'|'running'|'waiting'|'confirmed'|'closed'], mode ['step'|'autopilot'],
-              budget jsonb, used jsonb, skills jsonb, created_at, updated_at)
-clue(id ulid pk, investigation_id, frame_sha256 null, type, value jsonb, bbox real[4] null,
+              budget jsonb, used jsonb, skills text[], created_at, updated_at)
+              -- (subject_sha256, case_id) → evidence.item, RESTRICT
+clue(id ulid pk, investigation_id, frame_sha256 null, type, value jsonb, summary text, bbox real[4] null,
      origin ['ai'|'operator'], status ['proposed'|'accepted'|'rejected'], confidence real,
      constraints jsonb, skill text null, run_id null, evidence_sha256 null, ai_meta jsonb null,
      created_at, decided_at null)
-candidate(id ulid pk, investigation_id, geom geometry(Geometry,4326), radius_m null, label, rank, score,
-          score_parts jsonb, status ['proposed'|'confirmed'|'rejected'|'eliminated'], eliminated_by null,
+candidate(id ulid pk, investigation_id, geom geometry(Geometry,4326) gist, radius_m null, label, reasoning,
+          rank null, score null, score_parts jsonb, confidence real,
+          status ['proposed'|'confirmed'|'rejected'|'eliminated'], eliminated_by null,
           supports text[], contradicts text[], origin ['ai'|'operator'|'solver'|'tool'], run_id null,
-          ai_meta jsonb null, created_at, decided_at null)
+          ai_meta jsonb null, entity_id null, created_at, decided_at null)
 step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'tool_result'|'operator'|'solver'],
      payload jsonb, run_id null, job_id null, ts)
 ```
-- `bbox` is `[x0, y0, x1, y1]` normalised to the subject's width and height. `skill` is `id@version`. `constraints` is a list in the vocabulary of 13 §5.4.
-- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the verification bundle (13 §7).
+- `bbox` is `[x0, y0, x1, y1]` normalised to the subject's width and height. `skill` is `id@version`. `constraints` is a list of `{kind, value}` in the vocabulary of 13 §5.4, validated by `heimdall.geoint.types` (country codes upper-cased and sorted, GeoJSON ranges and closed rings checked). `summary` is the one line the trail shows.
+- `budget` is `{max_rounds, max_tool_calls, max_input_tokens}` (defaults `HEIMDALL_GEOINT__*`), `used` is `{rounds, tool_calls, input_tokens, output_tokens}`, which runs add to. `skills` lists the `id@version`s loaded so far.
+- `geom` is PostGIS (WGS 84), exchanged as GeoJSON (`Point`, `Polygon`, `MultiPolygon`) through `ST_GeomFromGeoJSON`/`ST_AsGeoJSON`; there is no GIS library in Python. `confidence` is the proposer's own; `score`, `rank` and `score_parts` are the solver's (MG.6). `entity_id` is the `HdGeolocation` once confirmed.
+- `step.seq` counts from 1 per investigation, gapless (writers lock the investigation row). Operator steps carry `{"action": "open" | "update" | "feedback" | "clue.add" | "clue.accept" | "clue.reject" | "candidate.add" | "candidate.confirm" | "candidate.reject", ...}`; adapter runs write the other kinds.
+- Operator clues are `accepted` as they are added; AI clues and candidates are `proposed` and carry `ai_meta`. A `closed` investigation refuses every write until reopened; a `confirmed` one refuses the agent's writes.
+- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the verification bundle (13 §7), or the subject itself until MG.8 builds bundles.
 
 ### `monitors`
 ```
