@@ -1,6 +1,7 @@
 //! Pillow's Lanczos resize for 8-bit images (`Image.resize(..., Image.Resampling.LANCZOS)`), ported
 //! from `libImaging/Resample.c` so the pixels come out the same: the same support, coefficient
-//! rounding to 22-bit fixed point, horizontal pass first, and the same clipping.
+//! rounding to 22-bit fixed point, horizontal pass first (height first for very tall, narrow images, as
+//! `Image.resize` orders it), and the same clipping.
 //!
 //! [`reduce`] is Pillow's `Image.reduce` (`libImaging/Reduce.c`), which `thumbnail` runs first when
 //! it shrinks by more than twice its `reducing_gap`.
@@ -89,7 +90,29 @@ pub(crate) fn lanczos_u8(
 }
 
 /// [`lanczos_u8`] reading only the box `[x0, y0, x1, y1]` of the input (Pillow's `box` argument).
+///
+/// As `Image.resize` does since Pillow 12: an image more than 100 times as tall as it is wide that
+/// gets shorter is resized in height first and in width after, as two separate resizes. Every other
+/// image goes through one resize, horizontal pass first.
 pub(crate) fn lanczos_u8_box(
+    src: &[u8],
+    w: usize,
+    h: usize,
+    channels: usize,
+    out_w: usize,
+    out_h: usize,
+    region: [f64; 4],
+) -> Vec<u8> {
+    if h > w * 100 && out_h < h {
+        let [x0, y0, x1, y1] = region;
+        let shorter = resize_once(src, w, h, channels, w, out_h, [0.0, y0, w as f64, y1]);
+        return resize_once(&shorter, w, out_h, channels, out_w, out_h, [x0, 0.0, x1, out_h as f64]);
+    }
+    resize_once(src, w, h, channels, out_w, out_h, region)
+}
+
+/// Pillow's `ImagingResample`: horizontal pass, then vertical pass.
+fn resize_once(
     src: &[u8],
     w: usize,
     h: usize,
@@ -198,6 +221,24 @@ pub(crate) fn reduce(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Values from Pillow 12.3 (`Image.frombytes("L", (2, h), ...).resize((3, 5), LANCZOS)`).
+    #[test]
+    fn an_image_over_100_times_taller_than_wide_is_resized_in_height_first() {
+        let picture = |h: usize| -> Vec<u8> {
+            (0..h).flat_map(|y| (0..2).map(move |x| ((x * 91 + y * y * 37) % 256) as u8)).collect()
+        };
+        // 201 rows: over the limit, height first.
+        assert_eq!(
+            lanczos_u8(&picture(201), 2, 201, 1, 3, 5),
+            [117, 122, 126, 128, 119, 109, 119, 121, 123, 110, 124, 138, 125, 118, 111]
+        );
+        // 200 rows: one resize, horizontal pass first.
+        assert_eq!(
+            lanczos_u8(&picture(200), 2, 200, 1, 3, 5),
+            [117, 122, 126, 127, 119, 111, 119, 122, 124, 110, 125, 139, 126, 119, 111]
+        );
+    }
 
     #[test]
     fn same_size_is_a_copy() {
