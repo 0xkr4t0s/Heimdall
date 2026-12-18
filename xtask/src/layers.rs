@@ -1,13 +1,13 @@
 //! The crate layering rule (docs/02 §5, ADR-0043): a platform crate depends only on platform crates
 //! in lower layers, an adapter crate only on the few crates the adapter SDK allows, and only the
-//! worker depends on adapter crates. Dev-dependencies follow the same rule, so a crate's tests
-//! build without anything above it.
+//! adapter catalogue depends on adapter crates. Dev-dependencies follow the same rule, so a crate's
+//! tests build without anything above it.
 
 use std::collections::BTreeMap;
 
 /// The platform crates under `crates/` and their layers. A new crate is added here and to the
 /// table in docs/02 §5 in the same change.
-pub const PLATFORM: [(&str, u8); 25] = [
+pub const PLATFORM: [(&str, u8); 26] = [
     ("heimdall-core", 0),
     ("heimdall-store", 1),
     ("heimdall-egress", 1),
@@ -28,19 +28,21 @@ pub const PLATFORM: [(&str, u8); 25] = [
     ("heimdall-maps", 3),
     ("heimdall-browser", 3),
     ("heimdall-jobs", 4),
+    ("heimdall-adapters", 4),
     ("heimdall-agent", 5),
-    ("heimdall-worker", 5),
-    ("heimdall-api", 5),
-    ("heimdall-ai-eval", 5),
-    ("heimdall-cli", 6),
+    ("heimdall-worker", 6),
+    ("heimdall-api", 6),
+    ("heimdall-ai-eval", 6),
+    ("heimdall-cli", 7),
 ];
 
 /// The only platform crates an adapter crate may depend on.
 pub const ADAPTER_MAY_USE: [&str; 5] =
     ["heimdall-adapter-sdk", "heimdall-core", "heimdall-imaging", "heimdall-ftm", "heimdall-geoint-types"];
 
-/// The only crate that depends on adapter crates: it holds the list of compiled-in adapters.
-pub const ADAPTER_HOST: &str = "heimdall-worker";
+/// The only crate that depends on adapter crates: the catalogue, which holds the list of compiled-in
+/// adapters and re-exports each one. The worker, the API and the eval take adapters from it.
+pub const ADAPTER_HOST: &str = "heimdall-adapters";
 
 const ADAPTER_PREFIX: &str = "heimdall-adapter-";
 
@@ -182,7 +184,12 @@ mod tests {
             package("crates/heimdall-adapter-sdk", &["heimdall-core", "heimdall-ftm"]),
             package("crates/heimdall-ftm", &["heimdall-core"]),
             package("crates/heimdall-jobs", &["heimdall-store", "heimdall-adapter-sdk"]),
-            package("crates/heimdall-worker", &["heimdall-jobs", "heimdall-adapter-geo-suncalc"]),
+            package("crates/heimdall-adapters", &["heimdall-adapter-sdk", "heimdall-adapter-geo-suncalc"]),
+            package("crates/heimdall-agent", &["heimdall-jobs"]),
+            package("crates/heimdall-worker", &["heimdall-jobs", "heimdall-agent", "heimdall-adapters"]),
+            package("crates/heimdall-api", &["heimdall-agent", "heimdall-adapters"]),
+            package("crates/heimdall-ai-eval", &["heimdall-agent", "heimdall-adapters"]),
+            package("crates/heimdall-cli", &["heimdall-worker", "heimdall-api", "heimdall-ai-eval"]),
             package("adapters/heimdall-adapter-geo-suncalc", &["heimdall-adapter-sdk", "heimdall-core"]),
             package("xtask", &["serde_json"]),
         ];
@@ -221,15 +228,31 @@ mod tests {
     }
 
     #[test]
-    fn only_the_worker_depends_on_adapters() {
+    fn only_the_catalogue_depends_on_adapters() {
         let workspace = [
             package("crates/heimdall-api", &["heimdall-adapter-geo-overpass"]),
             package("crates/heimdall-worker", &["heimdall-adapter-geo-overpass"]),
+            package("crates/heimdall-ai-eval", &["heimdall-adapter-geo-overpass"]),
+            package("crates/heimdall-adapters", &["heimdall-adapter-geo-overpass"]),
             package("adapters/heimdall-adapter-geo-overpass", &[]),
         ];
         let found = problems(&workspace);
-        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found.len(), 3, "{found:?}");
         assert!(found[0].starts_with("heimdall-api depends on the adapter"));
+        assert!(found[1].starts_with("heimdall-worker depends on the adapter"));
+        assert!(found[2].starts_with("heimdall-ai-eval depends on the adapter"));
+    }
+
+    #[test]
+    fn the_processes_sit_above_the_agent_and_beside_each_other() {
+        // The API mounts the agent's routes and the worker registers its hook; neither uses the other.
+        let sideways =
+            [package("crates/heimdall-api", &["heimdall-worker"]), package("crates/heimdall-worker", &[])];
+        assert_eq!(problems(&sideways).len(), 1);
+        // The agent is handed its registry; it doesn't reach for the catalogue's processes.
+        let upward =
+            [package("crates/heimdall-agent", &["heimdall-api"]), package("crates/heimdall-api", &[])];
+        assert_eq!(problems(&upward).len(), 1);
     }
 
     #[test]

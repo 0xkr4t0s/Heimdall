@@ -167,7 +167,7 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 - Vault (ADR-0028): values Python sealed open here, and with Python's nonce this crate seals to the same bytes, so each side opens the other's; a value doesn't open under another name or key; damaged values and bad master keys are refused without naming a value.
 - Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
 - EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
-- `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.
+- `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, adapter-used-outside-the-catalogue, unknown, misnamed and lint-less crates.
 
 ### Critical test cases, `heimdall-http` (card R5)
 
