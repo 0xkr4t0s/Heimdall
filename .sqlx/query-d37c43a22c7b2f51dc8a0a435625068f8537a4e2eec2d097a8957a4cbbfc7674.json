@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE walk(id, depth) AS (\n               SELECT CAST($1 AS varchar), 0\n             UNION\n               SELECT n.id, w.depth + 1\n               FROM walk w\n               JOIN graph.edge e ON e.case_id = $2 AND (e.source_id = w.id OR e.target_id = w.id)\n                AND (NOT $6 OR EXISTS (\n                   SELECT 1 FROM graph.statement st\n                   WHERE st.entity_id = e.entity_id\n                     AND st.retracted_at IS NULL\n                     AND (st.ai_status IS NULL OR st.ai_status = 'accepted')\n                     AND (cardinality($7::varchar[]) = 0 OR st.adapter = ANY($7::varchar[]) OR st.origin = ANY($7::varchar[]))\n                     AND (CAST($8 AS timestamptz) IS NULL OR st.last_seen >= $8)\n                ))\n               JOIN graph.entity n\n                 ON n.id = CASE WHEN e.source_id = w.id THEN e.target_id ELSE e.source_id END\n                AND n.case_id = $2\n                AND n.merged_into IS NULL\n                AND (cardinality($3::varchar[]) = 0 OR n.schema = ANY($3::varchar[]))\n                AND (NOT $6 OR EXISTS (\n                   SELECT 1 FROM graph.statement st\n                   WHERE st.entity_id = n.id\n                     AND st.retracted_at IS NULL\n                     AND (st.ai_status IS NULL OR st.ai_status = 'accepted')\n                     AND (cardinality($7::varchar[]) = 0 OR st.adapter = ANY($7::varchar[]) OR st.origin = ANY($7::varchar[]))\n                     AND (CAST($8 AS timestamptz) IS NULL OR st.last_seen >= $8)\n                ))\n               WHERE w.depth < $4::int4\n           )\n           SELECT id AS \"id!\", min(depth) AS \"depth!\" FROM walk GROUP BY id ORDER BY min(depth), id LIMIT $5::int4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "depth!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text",
+        "VarcharArray",
+        "Int4",
+        "Int4",
+        "Bool",
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "d37c43a22c7b2f51dc8a0a435625068f8537a4e2eec2d097a8957a4cbbfc7674"
+}

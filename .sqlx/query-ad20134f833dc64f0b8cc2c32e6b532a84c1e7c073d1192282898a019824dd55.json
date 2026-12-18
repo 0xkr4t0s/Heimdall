@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM graph.statement WHERE entity_id = ANY($1::varchar[]) AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ad20134f833dc64f0b8cc2c32e6b532a84c1e7c073d1192282898a019824dd55"
+}
