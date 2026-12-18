@@ -52,15 +52,17 @@ def ok(name: str) -> httpx.Response:
 
 
 def test_parse_search_places() -> None:
-    places = parse_search(json.loads(fixture("search.json")))
-    assert len(places) == 2
-    first = places[0]
-    assert (first.osm_type, first.osm_id, first.lat, first.lon) == ("node", 1000001, 50.0541203, 19.9352461)
-    assert (first.category, first.type, first.place_rank) == ("railway", "station", 30)
-    assert first.bbox == [19.9302461, 50.0491203, 19.9402461, 50.0591203]  # west, south, east, north
-    assert first.address["country_code"] == "pl"
-    assert first.url == "https://www.openstreetmap.org/node/1000001"
-    assert parse_search([]) == []
+    places = parse_search(json.loads(fixture("2026-12-18_search_wawel.json")))
+    assert len(places) == 1
+    [castle] = places
+    assert (castle.osm_type, castle.osm_id) == ("relation", 2270819)
+    assert (castle.lat, castle.lon) == (50.0544051, 19.9360223)
+    assert (castle.category, castle.type, castle.place_rank) == ("building", "castle", 30)
+    assert castle.name == "Zamek Królewski na Wawelu"
+    assert castle.bbox == [19.9356345, 50.0538207, 19.9374935, 50.0550047]  # west, south, east, north
+    assert castle.address["country_code"] == "pl" and castle.address["city"] == "Kraków"
+    assert castle.url == "https://www.openstreetmap.org/relation/2270819"
+    assert parse_search(json.loads(fixture("2026-12-18_search_empty.json"))) == []
     with pytest.raises(ParseError):
         parse_search({"error": "x"})
     with pytest.raises(ParseError):
@@ -68,10 +70,12 @@ def test_parse_search_places() -> None:
 
 
 def test_parse_reverse_place_and_nothing_there() -> None:
-    place = parse_reverse(json.loads(fixture("reverse.json")))
-    assert place is not None and place.name is None
-    assert place.address["house_number"] == "12"
-    assert parse_reverse(json.loads(fixture("reverse_nothing.json"))) is None
+    place = parse_reverse(json.loads(fixture("2026-12-18_reverse_wawel.json")))
+    assert place is not None
+    assert place.name is None  # Nominatim sends "" for an unnamed feature
+    assert (place.category, place.type) == ("amenity", "bench")
+    assert place.address["road"] == "Zamek Wawel" and place.address["postcode"] == "31-003"
+    assert parse_reverse(json.loads(fixture("2026-12-18_reverse_ocean.json"))) is None
 
 
 def test_request_urls_are_stable() -> None:
@@ -112,47 +116,49 @@ def test_input_refused(value: dict[str, object]) -> None:
 
 async def test_geo015_forward_geocoding_returns_places_with_evidence() -> None:
     seen: list[httpx.Request] = []
-    ctx = ctx_with(ok("search.json"), seen)
-    summary = await ADAPTER.run(ctx, NominatimInput(query="Example Central", country_codes=["pl"]))
+    ctx = ctx_with(ok("2026-12-18_search_wawel.json"), seen)
+    summary = await ADAPTER.run(ctx, NominatimInput(query="Wawel Castle, Kraków", country_codes=["pl"]))
 
     [req] = seen
-    assert req.url.path == "/search" and req.url.params["q"] == "Example Central"
+    assert req.url.path == "/search" and req.url.params["q"] == "Wawel Castle, Kraków"
     assert req.url.params["countrycodes"] == "pl" and req.url.params["format"] == "jsonv2"
     assert req.headers["User-Agent"] == "Heimdall-geolocation/1.0"  # names the application (policy)
     [cap] = ctx.captures
-    assert cap["source_url"] == str(req.url) and ctx.blobs[cap["sha256"]] == fixture("search.json")
-    assert [type(r) for r in ctx.results] == [NominatimPlace, NominatimPlace]
+    assert cap["source_url"] == str(req.url) and ctx.blobs[cap["sha256"]] == fixture(
+        "2026-12-18_search_wawel.json"
+    )
+    assert [type(r) for r in ctx.results] == [NominatimPlace]
     assert not ctx.entities and not ctx.emits  # run results only, no graph writes
-    assert summary.results == 2 and summary.evidence == 1
-    assert summary.message.startswith("2 places; first: Example Central, Main Street")
+    assert summary.results == 1 and summary.evidence == 1
+    assert summary.message.startswith("1 place; first: Zamek Królewski na Wawelu")
 
 
 async def test_reverse_geocoding_names_the_address() -> None:
     seen: list[httpx.Request] = []
-    ctx = ctx_with(ok("reverse.json"), seen)
-    summary = await ADAPTER.run(ctx, NominatimInput(latitude=50.0612, longitude=19.9373))
+    ctx = ctx_with(ok("2026-12-18_reverse_wawel.json"), seen)
+    summary = await ADAPTER.run(ctx, NominatimInput(latitude=50.054, longitude=19.9354))
     assert seen[0].url.path == "/reverse" and seen[0].url.params["zoom"] == "18"
-    assert summary.results == 1 and summary.message.startswith("12, Market Square")
+    assert summary.results == 1 and summary.message.startswith("Zamek Wawel, Stare Miasto, Kraków")
 
 
 async def test_nothing_found_is_not_an_error() -> None:
-    ctx = ctx_with(ok("reverse_nothing.json"))
+    ctx = ctx_with(ok("2026-12-18_reverse_ocean.json"))
     summary = await ADAPTER.run(ctx, NominatimInput(latitude=0.0, longitude=-30.0))
     assert summary.results == 0 and summary.evidence == 1 and summary.message == "no address at this point"
-    ctx = ctx_with(ok("search_empty.json"))
+    ctx = ctx_with(ok("2026-12-18_search_empty.json"))
     summary = await ADAPTER.run(ctx, NominatimInput(query="Nowhere at all"))
     assert summary.results == 0 and "no place matches" in summary.message
 
 
 async def test_a_repeated_request_is_answered_from_the_cache() -> None:
     seen: list[httpx.Request] = []
-    first = ctx_with(ok("search.json"), seen)
+    first = ctx_with(ok("2026-12-18_search_wawel.json"), seen)
     await ADAPTER.run(first, NominatimInput(query="Example Central"))
-    again = ctx_with(ok("search.json"), seen)
+    again = ctx_with(ok("2026-12-18_search_wawel.json"), seen)
     summary = await ADAPTER.run(again, NominatimInput(query=" Example  Central"))  # same after cleaning
     assert len(seen) == 1  # the policy blocks clients that repeat a query
-    assert summary.results == 2 and len(again.captures) == 1  # still evidence of what it relied on
-    other = ctx_with(ok("search.json"), seen)
+    assert summary.results == 1 and len(again.captures) == 1  # still evidence of what it relied on
+    other = ctx_with(ok("2026-12-18_search_wawel.json"), seen)
     await ADAPTER.run(other, NominatimInput(query="Example Central", limit=3))
     assert len(seen) == 2
 
