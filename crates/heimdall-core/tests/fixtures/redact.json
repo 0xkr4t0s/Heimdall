@@ -1,0 +1,101 @@
+{
+ "keys": {
+  "API_KEY": true,
+  "Authorization": true,
+  "access_token": true,
+  "api-key": true,
+  "api_key": true,
+  "apikey": true,
+  "author": false,
+  "case_id": false,
+  "client_secret": true,
+  "compass": true,
+  "cookie": true,
+  "db_pass": true,
+  "key": false,
+  "keys": false,
+  "name": false,
+  "passphrase": true,
+  "password": true,
+  "query": false,
+  "secret": true,
+  "session_id": true,
+  "sessions": true,
+  "set-cookie": true,
+  "tok": false,
+  "token": true,
+  "totp": true,
+  "url": false,
+  "user": false
+ },
+ "values": [
+  {
+   "redacted": {
+    "nested": {
+     "api_key": "[redacted]",
+     "list": [
+      {
+       "token": "[redacted]"
+      },
+      2
+     ],
+     "ok": 1
+    },
+    "password": "[redacted]",
+    "user": "ana"
+   },
+   "value": {
+    "nested": {
+     "api_key": "y",
+     "list": [
+      {
+       "token": "z"
+      },
+      2
+     ],
+     "ok": 1
+    },
+    "password": "x",
+    "user": "ana"
+   }
+  },
+  {
+   "redacted": [
+    {
+     "cookie": "[redacted]"
+    },
+    "plain",
+    3
+   ],
+   "value": [
+    {
+     "cookie": "c"
+    },
+    "plain",
+    3
+   ]
+  },
+  {
+   "redacted": "just a string",
+   "value": "just a string"
+  },
+  {
+   "redacted": {
+    "headers": {
+     "Accept": "*/*",
+     "Authorization": "[redacted]"
+    },
+    "session": "[redacted]"
+   },
+   "value": {
+    "headers": {
+     "Accept": "*/*",
+     "Authorization": "Bearer x"
+    },
+    "session": {
+     "id": 1
+    }
+   }
+  }
+ ]
+}

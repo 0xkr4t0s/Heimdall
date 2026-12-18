@@ -1,6 +1,6 @@
 # 0007 — A modular monolith with separate worker processes
 
-- **Status:** Proposed
+- **Status:** Proposed. Amended by [0043](0043-rust-backend-rewritten-bottom-up-switched-once.md) (2026-12-18): still one codebase deployed as several processes, as one Rust binary from one cargo workspace.
 - **Date:** 2026-10-03
 
 ## Context

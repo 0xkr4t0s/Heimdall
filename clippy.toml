@@ -1,0 +1,21 @@
+# Workspace-wide clippy settings. The lint levels are in Cargo.toml ([workspace.lints]).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+
+# CLAUDE.md hard rules, enforced at build time.
+#   All outbound traffic goes through heimdall-egress: nothing else builds an HTTP client.
+#   External tools run through the adapter SDK's tool kit: nothing else starts a process.
+# The one crate that owns each rule allows the lint on the line that does it, with the reason.
+disallowed-methods = [
+    { path = "reqwest::Client::new", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "reqwest::Client::builder", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "reqwest::ClientBuilder::new", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "reqwest::get", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "std::process::Command::new", reason = "start external tools with the adapter SDK tool kit (docs/04)" },
+    { path = "tokio::process::Command::new", reason = "start external tools with the adapter SDK tool kit (docs/04)", allow-invalid = true },
+]
+disallowed-types = [
+    { path = "reqwest::blocking::Client", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
+]

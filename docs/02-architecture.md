@@ -6,6 +6,8 @@ Version 0.1 · 2026-10-03. The decisions referenced here live in [adr/](adr/).
 
 Heimdall is a **modular monolith with separate worker processes** ([ADR-0007](adr/0007-modular-monolith.md)). The Python codebase is a single package (`heimdall`) that is deployed as several processes (API, worker, browser worker, collector) from the same image or closely related images. It is not split into microservices: one operator, one machine, and agent-built code all favour one codebase with clear module boundaries.
 
+**The backend is being rewritten in Rust** ([ADR-0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), 2026-12-18): one cargo workspace built bottom-up beside the Python package, which is frozen as the reference and replaced in one switch (gate G3 in [09](09-roadmap.md)). Until a port card rewrites a section of this document, what it says about Python describes the reference the Rust crates must match. The Rust stack is in §4.1 and the workspace, its layers and its rules in §5.1.
+
 ## 2. System context
 
 ```mermaid
@@ -80,6 +82,24 @@ flowchart TB
 | Map | MapLibre GL JS + deck.gl (tracks, heatmaps) | 0003 |
 | Lint / types / tests | ruff, pyright, pytest; eslint, tsc, vitest, Playwright Test | [08](08-test-plan.md) |
 
+### 4.1 Rust backend (ADR-0043)
+
+What replaces the backend rows above, crate by crate. Everything else in the table (database, evidence store, media tools, frontend) stays.
+
+| Layer | Choice | Decided in |
+|-------|--------|------------|
+| Language and build | Rust (toolchain pinned in `rust-toolchain.toml`), one cargo workspace, dependency versions declared once in the root `Cargo.toml` | [0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md) |
+| API | axum, with the OpenAPI document generated from the route declarations (utoipa); the frozen `frontend/src/api/openapi.json` is the contract | 0043 |
+| Database access / migrations | sqlx: queries checked against the schema at build time, SQL migrations under `migrations/`, no ORM | ADR-0045 (reserved, card R1) |
+| Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | ADR-0044 (reserved, card R18) |
+| HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
+| Browser automation | Decided by a spike on the operator's machine: a Rust Playwright binding, or the browser worker stays Python | ADR-0046 (reserved, card R25) |
+| Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |
+| LLM | The provider trait of ADR-0010; Claude through the official `anthropic` crate, pinned to an exact version | card R10 |
+| Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
+| Python that remains | Separate programs under `tools/py/`, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper | 0043, card R24 |
+| Lint / types / tests | rustfmt, clippy (warnings are errors), `cargo test`, `cargo deny`, `cargo xtask check-layers` | [08 §8](08-test-plan.md) |
+
 ## 5. Repository layout
 
 ```
@@ -144,6 +164,65 @@ heimdall/
 
 **Module dependency rule:** `api` → domain modules (`cases`, `jobs`, `graph`, `evidence`, …) → `core`. `jobs` → `browser` → `adapters`: the runner opens browser sessions for browser adapters, and adapters only see the `BrowserSession` protocol from `adapters.base`. Adapters depend only on `adapters.base`, the shared `adapters.browser_kit` helpers, `core`, and the domain *interfaces* (`evidence.capture`, `graph.emit`). Adapters never import `api` or `browser`, and never import each other. `ai_eval` sits beside `jobs`: it drives the `ai_extract` parse code with a provider, the way the job runner would. `geoint` (MG.2) sits between `adapters` and the other domains: its service uses cases, evidence and the graph (a confirmed location is an `HdGeolocation`), and adapters may import only `geoint.types`, never its service or models. The geolocation agent runtime (MG.7a, [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md)) therefore lives in `jobs` (`jobs/agent.py`): it turns rounds and tool calls into jobs, which `geoint` can't reach, and keeps only its database-free rules in `geoint/agent.py`. This rule is enforced with an import-linter contract in CI.
 
+### 5.1 Rust workspace (ADR-0043)
+
+```
+heimdall/
+├── Cargo.toml                 # the workspace: members, shared dependency versions, lints
+├── Cargo.lock
+├── rust-toolchain.toml        # pinned toolchain
+├── clippy.toml                # the two build-time rules below
+├── deny.toml                  # cargo-deny: licences, sources, advisories
+├── crates/                    # platform crates, ONE DIRECTORY PER CRATE (table below)
+│   └── heimdall-core/
+├── adapters/                  # ONE CRATE PER ADAPTER: heimdall-adapter-<area>-<source>
+├── migrations/                # SQL migrations run by sqlx (from card R1)
+├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
+├── xtask/                     # `cargo xtask check-layers`
+├── scripts/rust_parity/       # fixture generators: the Python reference writes what the crates must match
+└── backend/                   # the Python reference, frozen; deleted at gate G3
+```
+
+**Crate layers.** A crate depends only on crates in lower layers, in its dependencies and its dev-dependencies alike, so each crate builds and tests without anything above it. One card builds one crate.
+
+| Layer | Crate | Holds | Replaces in Python |
+|-------|-------|-------|--------------------|
+| 0 | `heimdall-core` | Settings from the same `HEIMDALL_` variables, typed adapter errors, ULIDs, canonical JSON, logging with secret redaction, the vault, evidence reference types | `core/` config, errors, ids, canonical, logging, vault; `evidence/types.py` |
+| 1 | `heimdall-store` | Postgres pool, migrations and their runner, transactions, the audit log and its hash chain | `alembic/`, `audit/`, session setup |
+| 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
+| 1 | `heimdall-ftm` | FollowTheMoney schema loaded from its YAML, the `Hd*` extension, property cleaning, entity ids, captions | the `followthemoney` library, `graph/model.py`, `props.py`, `normalize.py` |
+| 1 | `heimdall-imaging` | Perceptual hash, crops, re-encode without metadata, thumbnails, tile maths, sun position | `core/imaging.py`, `solar.py`, `tilemath.py`, `ai/images.py` |
+| 1 | `heimdall-http` | Problem responses, pagination, session and CSRF extractors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py` |
+| 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
+| 1 | `heimdall-contract` | Test harness that replays the recorded API exchanges against any base URL | new |
+| 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, routes | `evidence/` |
+| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, routes | `graph/` (rest) |
+| 2 | `heimdall-ai` | Provider trait, Claude, Ollama, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
+| 2 | `heimdall-auth` | Argon2id, TOTP, server-side sessions, CSRF, routes | `auth/` |
+| 2 | `heimdall-solver` | The constraint solver and its bundled layers, pure and offline | `geoint/solver.py`, `geoint/data/` |
+| 2 | `heimdall-adapter-sdk` | The `Adapter` trait, the run context traits, manifest, events, the tool kit for external programs, browser, case and reverse-image kits, the test kit | `adapters/base.py`, `testing.py`, `*_kit.py`, `registry.py` |
+| 3 | `heimdall-geoint` | Investigations, clues, candidates, steps, skills registry and lint, routes | `geoint/` (rest) |
+| 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
+| 3 | `heimdall-fusion` | Cross-engine result fusion, routes | `fusion/` |
+| 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
+| 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
+| 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
+| 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget | `jobs/agent.py`, `geoint/agent.py` |
+| 5 | `heimdall-worker` | Worker process: queues, the list of compiled-in adapters | `workers/` |
+| 5 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
+| 5 | `heimdall-ai-eval` | Extraction eval and, later, the geolocation eval | `ai_eval/` |
+| 6 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval | `cli.py` |
+
+**Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. `heimdall-worker` is the only crate that depends on adapter crates.
+
+**Rules the workspace enforces:**
+1. **Layers.** `cargo xtask check-layers` (in CI and pre-commit) reads `cargo metadata` and fails when a crate depends upward or sideways, an adapter depends on anything outside its set, a crate is missing from the table above, or a crate doesn't take the workspace lints. The table lives twice, here and in `xtask/src/layers.rs`; a new crate is added to both in the same change.
+2. **Only `heimdall-egress` builds an HTTP client, and only the adapter SDK's tool kit starts a process.** `clippy.toml` disallows the constructors everywhere else, so the build fails. The one crate that owns each rule allows the lint on the line that does it.
+3. **Routes live with their domain.** Each domain crate exports a `router()` and its OpenAPI paths; `heimdall-api` only mounts them. That keeps one card inside one crate.
+4. **Adapters never see the database.** They hold a run context, as today.
+5. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
+6. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 25 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
+
 ## 6. Key runtime flows
 
 ### 6.1 Job lifecycle
@@ -188,6 +267,7 @@ The collector reads the active AOIs and watches from Postgres every 60 s. The AI
 
 ## 7. Cross-cutting concerns
 
+- **Rust (ADR-0043):** `heimdall-core` carries these concerns over unchanged in behaviour: the same `HEIMDALL_` variables and defaults (a value is read by the type of its field; maps, lists and whole sections take JSON), the same error classes and retry policy, ULIDs, the same canonical JSON and timestamp text for hashes, JSON log lines with the same keys and the same redaction rule, and the vault's sealed format. Parity with the Python code is tested against fixtures it wrote (`scripts/rust_parity/core_fixtures.py`, [08 §8](08-test-plan.md)).
 - **Configuration:** `pydantic-settings`. Environment variables are prefixed `HEIMDALL_`. Per-adapter config is under `HEIMDALL_ADAPTER__<NAME>__<KEY>`. Defaults live in each adapter's `adapter.toml`.
 - **IDs:** ULIDs for all internal records. Entity IDs follow the FtM convention (stable hashed IDs; see [03](03-data-model.md)).
 - **Time:** all timestamps are stored as UTC `timestamptz`. The UI shows local time with UTC on hover.

@@ -7,6 +7,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 | Layer | Tooling | Runs | Scope |
 |-------|---------|------|-------|
 | Static | ruff, pyright (strict on `core`, `graph`, `evidence`, `fusion`), import-linter, eslint, tsc, gitleaks | pre-commit + CI | Style, types, module boundaries, secrets |
+| Static, Rust ([§8](#8-rust-backend-adr-0043)) | rustfmt, clippy with warnings as errors, `cargo xtask check-layers`, `cargo deny` | pre-commit + CI | Style, the two build-time rules, crate layers, dependency licences and advisories |
 | Unit | pytest, vitest (+ Testing Library, with the API mocked by MSW and SSE by a fake `EventSource`) | CI | Pure logic: normalisation, parse.py, fusion scoring, phash grouping, hash chain, rate limiter |
 | Contract (adapter) | pytest + fixtures (respx for HTTP; local static server + Playwright for browser fixtures) | CI | Each adapter against recorded responses / saved pages |
 | Integration | pytest + docker compose test profile (Postgres/Timescale/PostGIS, Redis) | CI | Job lifecycle, evidence capture, statement writes, entity resolution, SSE |
@@ -19,7 +20,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 1. **Every bug fix adds a regression test** that fails before the fix.
 2. **Every adapter** needs offline parse tests (≥2 fixtures), a contract test, and a live canary ([04 §8](04-adapter-spec.md)).
 3. **Name tests after requirement IDs** when they cover one: `test_mv004_groups_by_canonical_url`.
-4. **No network in CI.** Tests that need the network are marked `live`. A pytest plugin blocks sockets outside localhost in non-live runs.
+4. **No network in CI.** Tests that need the network are marked `live`. A pytest plugin blocks sockets outside localhost in non-live runs. Rust tests run in CI with every address but loopback refused ([§8](#8-rust-backend-adr-0043)); a live Rust test is `#[ignore = "live: …"]` and runs only when asked for.
 5. **Fixtures are real.** Record them from real responses, and run saved pages through `scripts/sanitize_fixture.py` (scripts, app state, session/request IDs and named elements such as a location footer are removed; it reports what still looks like a token, IP or place). Strip secrets and personal tokens. Date fixtures in their filenames (`2026-10-03_results.html`). When a live canary catches a new page state (e.g. results stuck on loading placeholders), keep that page as a fixture with a regression test.
 6. **Integration tests use real Postgres**, not SQLite. Extensions (PostGIS, Timescale) matter.
 
@@ -131,3 +132,39 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 ## 7. CI pipeline
 
 `lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. Coverage target: 80% lines on `core`, `evidence`, `graph`, `fusion`; adapters are covered by contract tests rather than a percentage.
+
+## 8. Rust backend (ADR-0043)
+
+The Rust tree is tested the same way, with the Python backend as the reference until gate G3 ([09](09-roadmap.md)). Fixtures move across unchanged: they are JSON, HTML and image files.
+
+| Purpose | Python (the reference) | Rust |
+|---------|------------------------|------|
+| Format and lint | ruff | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` |
+| Types | pyright | the compiler |
+| Module boundaries | import-linter | the crate graph, plus `cargo xtask check-layers` ([02 §5.1](02-architecture.md)) |
+| Unit and integration tests | pytest, with Postgres and Redis from `docker-compose.test.yml` | `cargo test --workspace`, same services |
+| HTTP fakes | respx | a local mock server on loopback; fixtures replayed by the SDK test kit (card R13) |
+| No network in tests | pytest-socket | `scripts/ci/offline.sh` runs the test step with every address but loopback refused, after proving the block holds |
+| Database drift | `alembic check` | `cargo sqlx prepare --check` and a comparison of the baseline migration with Alembic's head (card R1) |
+| Dependency licences | review in the PR body | `cargo deny check` (`deny.toml`), which also checks sources, yanked crates and advisories |
+| API contract | — | a diff against the frozen `frontend/src/api/openapi.json` and the replay of recorded exchanges (cards R7, R21) |
+| Golden files | fusion and solver JSON | the same files, read by the Rust tests |
+
+**Rules for port cards**, on top of §2:
+1. **The Python tests come across.** A port card is done when the tests of the Python module it replaces exist in Rust and pass, under names that keep the requirement IDs (`nfr008_logging_never_prints_secrets`).
+2. **Parity is tested against what Python wrote.** Wherever bytes must match (hashes, ids, sealed values, stored text), a generator in `scripts/rust_parity/` runs the Python code and writes fixtures into the crate's `tests/fixtures/`; a `tests/parity.rs` reads them. The generator is committed and rerunnable, its values are made up, and a rerun writes the same files.
+3. **A behaviour the port finds wrong is ported as it is** and listed in the PR, unless it exists only because of Python.
+4. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
+
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline`, and `cargo deny` beside them. `backend.yml` keeps guarding the frozen Python until G3.
+
+### Critical test cases, `heimdall-core` (card R0)
+
+- Settings: the defaults equal the Python defaults, and 29 sets of environment variables read as Python reads them (scalars, bool and number spellings, JSON for maps, lists and whole sections, one field inside a map, names in any case, ignored variables) or are refused where Python refuses them (`tests/parity.rs`, fixtures from `core_fixtures.py`). An error names the variable and never repeats the value.
+- NFR-008: a `Secret` prints and serialises as `[redacted]`; settings never print their secrets; a log field whose name looks like a secret is written as `[redacted]` (the name rule matches Python's on 27 names); the vault's `Debug` shows only the key id.
+- NFR-006: a log line is one JSON object with `event`, `level`, `timestamp` (UTC) and the fields of the spans it is in (`job_id`, `run_id`, `adapter`); the level filters; an error is logged with its causes.
+- Canonical JSON and SHA-256 equal Python's on 25 values, including the float forms Python prints (`1e+16`, `1e-05`, `-0.0`) and non-ASCII text; timestamps equal `datetime.isoformat()`.
+- Vault (ADR-0028): values Python sealed open here, and with Python's nonce this crate seals to the same bytes, so each side opens the other's; a value doesn't open under another name or key; damaged values and bad master keys are refused without naming a value.
+- Errors: the eight classes keep their stored names; `RateLimited`, `SourceUnavailable` and `Timeout` retry, the rest don't.
+- EVD-001 (types only): a digest is 64 lowercase hex digits; `EvidenceRef` keeps the API's JSON shape.
+- `xtask`: the layer check passes downward dependencies and reports upward, sideways, adapter-to-adapter, adapter-outside-its-set, non-worker-on-adapter, unknown, misnamed and lint-less crates.

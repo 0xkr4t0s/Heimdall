@@ -1,6 +1,6 @@
 # 0003 — Technology stack
 
-- **Status:** Proposed
+- **Status:** Superseded by [0043](0043-rust-backend-rewritten-bottom-up-switched-once.md) for the backend (2026-12-18). The frontend choices stand, and the Python backend described here is the frozen reference until the switch.
 - **Date:** 2026-10-03
 
 ## Context

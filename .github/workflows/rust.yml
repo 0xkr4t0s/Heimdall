@@ -1,0 +1,56 @@
+name: rust
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "crates/**"
+      - "adapters/**"
+      - "xtask/**"
+      - "migrations/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "rustfmt.toml"
+      - "clippy.toml"
+      - "deny.toml"
+      - ".cargo/**"
+      - "scripts/ci/**"
+      - ".github/workflows/rust.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # Installs the toolchain rust-toolchain.toml pins, with clippy and rustfmt.
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      # Crate layers (docs/02 §5): no crate depends upward, adapters stay independent.
+      - run: cargo xtask check-layers
+      # Includes the two build-time rules in clippy.toml: only heimdall-egress builds an HTTP client,
+      # only the adapter SDK's tool kit starts a process.
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked --no-run
+      # No network in CI tests (docs/08 §2 rule 4): only loopback is reachable while they run.
+      - run: scripts/ci/offline.sh cargo test --workspace --locked --offline
+
+  deny:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # Licences, sources, yanked crates and advisories (deny.toml).
+      - uses: EmbarkStudios/cargo-deny-action@v2

@@ -11,6 +11,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Rust (ADR-0043)
+/target/
+
 # Local tooling
 .DS_Store
 .claude/launch.json
