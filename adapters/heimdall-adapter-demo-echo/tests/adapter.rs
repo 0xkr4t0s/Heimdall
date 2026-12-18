@@ -122,6 +122,16 @@ async fn core012_the_delay_is_slept_after_each_line() {
 fn core012_input_defaults_and_schema() {
     let inp = input(json!({"message": "hi"}));
     assert_eq!(inp, EchoInput::new("hi"));
+    // The runner stores the dump, so the run's input shows the defaults (as Python stores them).
+    let dumped = heimdall_adapter_sdk::DynAdapter::dump_input(
+        &adapter(),
+        &heimdall_adapter_sdk::DynAdapter::validate_input(&adapter(), &json!({"message": "hi"})).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        dumped,
+        json!({"message": "hi", "steps": 3, "delay_s": 0.2, "fail_with": null, "fail_after_step": 0, "hang": false, "ask_human": false})
+    );
     assert_eq!(EchoInput::json_schema()["required"], json!(["message"]));
 }
 

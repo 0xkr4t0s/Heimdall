@@ -16,18 +16,6 @@ fn fixture(name: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(format!("{dir}/{name}")).unwrap()).unwrap()
 }
 
-fn dump(input: &EchoInput) -> Value {
-    json!({
-        "message": input.message,
-        "steps": input.steps,
-        "delay_s": input.delay_s,
-        "fail_with": input.fail_with.map(|c| c.as_str()),
-        "fail_after_step": input.fail_after_step,
-        "hang": input.hang,
-        "ask_human": input.ask_human,
-    })
-}
-
 fn errors(errors: &[InputError]) -> Value {
     serde_json::to_value(errors).unwrap()
 }
@@ -52,7 +40,7 @@ fn core012_inputs_are_accepted_and_refused_as_pydantic_does() {
                     "{raw}: accepted, pydantic refused with {}",
                     case["errors"]
                 );
-                assert_eq!(dump(&input), case["ok"], "{raw}");
+                assert_eq!(input.dump(), Some(case["ok"].clone()), "{raw}");
             }
             Err(found) => assert_eq!(errors(&found), case["errors"], "{raw}"),
         }
