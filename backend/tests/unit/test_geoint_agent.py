@@ -41,8 +41,11 @@ def test_auto_tools_default_is_the_runs_without_asking_column_of_doc_13() -> Non
     auto = Settings().geoint.auto_tools
     assert auto == list(DEFAULT_AUTO_TOOLS)
     table = DOC[DOC.index("| Tool | Adapter |") : DOC.index('The "runs without asking" set')]
-    rows = [[c.strip() for c in line.strip("|").split("|")] for line in table.splitlines()[2:] if line]
-    asks = {row[1].strip("`"): row[3].startswith("yes") for row in rows}
+    lines = [line for line in table.splitlines()[2:] if line.startswith("|")]
+    rows = [[c.strip() for c in line.strip("|").split("|")] for line in lines]
+    # Columns: Tool, Adapter, Card, Runs without asking, Notes. A deferred tool's row has a dash.
+    asks = {row[1].strip("`"): row[3].startswith("yes") for row in rows if row[3] != "—"}
+    assert "geo_prior" not in asks  # deferred (GEO-018, ADR-0032): its row comes back with the tool
     assert {tool for tool, yes in asks.items() if yes} == set(auto)
     assert {tool for tool, yes in asks.items() if not yes} == {"revimg_*", "web_search"}
     # A default that names a tool the list doesn't have yet (its adapter's card adds it) offers nothing.

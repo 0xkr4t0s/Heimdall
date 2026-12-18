@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -229,6 +229,12 @@ class SunValue(BaseModel):
     time_from: datetime | None = None
     time_to: datetime | None = None
 
+    @model_validator(mode="after")
+    def _window(self) -> SunValue:
+        if self.time_from and self.time_to and _as_utc(self.time_from) > _as_utc(self.time_to):
+            raise ValueError("sun: time_from is after time_to")
+        return self
+
 
 class Sun(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -242,6 +248,11 @@ class DrivingSide(BaseModel):
     value: Literal["left", "right"]
 
 
+def _as_utc(t: datetime) -> datetime:
+    """A time without a zone is read as UTC."""
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
+
+
 class TimeRangeValue(BaseModel):
     model_config = ConfigDict(extra="forbid")
     earliest: datetime | None = None
@@ -251,7 +262,7 @@ class TimeRangeValue(BaseModel):
     def _one(self) -> TimeRangeValue:
         if self.earliest is None and self.latest is None:
             raise ValueError("time_range needs earliest, latest or both")
-        if self.earliest and self.latest and self.earliest > self.latest:
+        if self.earliest and self.latest and _as_utc(self.earliest) > _as_utc(self.latest):
             raise ValueError("time_range: earliest is after latest")
         return self
 
@@ -381,7 +392,8 @@ class CandidateScore(BaseModel):
     score: float | None = None
     score_parts: dict[str, float] = Field(default_factory=dict)
     eliminated_by: str | None = Field(default=None, max_length=300)
-    """Set to eliminate the candidate: the clue ID or constraint that ruled it out."""
+    """Set to eliminate the candidate: the constraint that ruled it out, as the solver writes it,
+    `<clue id>#<position in the clue's constraints>:<kind>`."""
 
 
 class Usage(BaseModel):
@@ -546,6 +558,124 @@ def tool_results(steps: Iterable[StepView], *, round: int | None = None) -> list
     return out
 
 
+# ---------- solver (13 §4.1, MG.6) ----------
+
+
+class FeatureHits(BaseModel):
+    """What a feature search (`geo_overpass`) found for one `near_feature` constraint. The solver
+    keeps a candidate that is within the constraint's distance of a hit, or outside `searched`."""
+
+    model_config = ConfigDict(extra="forbid")
+    value: NearFeatureValue
+    """The constraint's value as searched; hits belong to every constraint with the same value."""
+    searched: Area
+    """The area the search covered. Nothing is known outside it."""
+    points: Annotated[list[Position], Field(max_length=10_000)] = []
+    """Where the feature (with its co-occurring features) was found, as lon/lat."""
+    truncated: bool = False
+    """The search hit its result cap: the hits aren't complete, so they rule nothing out."""
+
+    @field_validator("points")
+    @classmethod
+    def _range(cls, v: list[list[float]]) -> list[list[float]]:
+        for p in v:
+            _check_position(p)
+        return v
+
+
+class SolverFacts(BaseModel):
+    """Tool output the solver needs, carried as `solver` in a `tool_result` step's payload."""
+
+    model_config = ConfigDict(extra="forbid")
+    near_feature: Annotated[list[FeatureHits], Field(max_length=50)] = []
+
+
+ConstraintRole = Literal["enforced", "soft", "set_aside", "unresolved", "invalid"]
+
+
+class SolverConstraint(BaseModel):
+    """How the solver used one constraint of one clue."""
+
+    ref: str
+    """`<clue id>#<position in the clue's constraints>`."""
+    clue_id: str
+    index: int
+    kind: str
+    role: ConstraintRole
+    """`enforced` shapes the space and eliminates; `soft` only lowers scores; `set_aside` lost a
+    conflict; `unresolved` waits for tool output or a time window; `invalid` could not be read."""
+    weight: float
+    note: str = ""
+
+
+class SolverConflict(BaseModel):
+    """Two constraints that leave nowhere (or no time) when combined."""
+
+    a: str
+    b: str
+    """Constraint refs: `b` could not be combined with what stood before it; `a` is what it clashes with."""
+    what: Literal["space", "time"]
+    pairwise: bool
+    """True when the two exclude each other on their own; false when it takes the constraints
+    applied before `a` as well."""
+
+
+class SolverSpace(BaseModel):
+    constrained: bool
+    """False while no enforced constraint narrows the space (it is the whole world)."""
+    empty: bool
+    bbox: list[float] | None = None
+    """West, south, east, north in degrees; west > east crosses the antimeridian."""
+    area_km2: float | None = None
+    country_count: int | None = None
+    """How many ISO codes the space still touches; None while unconstrained."""
+    countries: list[str] | None = None
+    """Those codes, when there are at most 100 of them."""
+
+
+class SolverTime(BaseModel):
+    earliest: datetime | None = None
+    latest: datetime | None = None
+    empty: bool = False
+
+
+class SolverElimination(BaseModel):
+    id: str
+    """The candidate."""
+    by: str
+    """The constraint ref that ruled it out."""
+    clue_id: str
+    kind: str
+
+
+class SolverRanked(BaseModel):
+    id: str
+    rank: int
+    score: float
+
+
+class SolverSummary(BaseModel):
+    """One solver pass (13 §4.1): the payload of a `solver` step and `GeointState.solver`."""
+
+    digest: str
+    """SHA-256 of the outcome; equal digests mean nothing changed."""
+    text: str
+    """One line for the trail."""
+    constraints: list[SolverConstraint]
+    conflicts: list[SolverConflict]
+    space: SolverSpace
+    time: SolverTime | None = None
+    candidates: int
+    """Candidates in play: all but those the operator rejected or confirmed."""
+    ranked: list[SolverRanked]
+    """Best first; at most 50."""
+    eliminated: list[SolverElimination]
+    """Every candidate currently ruled out; at most 500."""
+    newly_eliminated: list[str] = []
+    restored: list[str] = []
+    """Candidates this pass ruled out, and candidates it brought back (set when the pass is stored)."""
+
+
 # ---------- reads ----------
 
 
@@ -628,3 +758,5 @@ class GeointState(BaseModel):
     candidates: list[CandidateView]
     steps: list[StepView]
     steps_total: int
+    solver: SolverSummary | None = None
+    """The newest solver pass (13 §4.1); None before the first."""

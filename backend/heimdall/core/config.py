@@ -101,8 +101,8 @@ class FusionSettings(BaseModel):
 # 13 §6: the tools that send nothing about the case to a third party. A trailing `*` matches a prefix.
 DEFAULT_AUTO_TOOLS = (
     "media_crop", "media_ocr", "media_metadata", "media_keyframes", "media_transcribe", "geo_overpass",
-    "geo_nominatim", "geo_suncalc", "geo_prior", "geo_streetlevel", "geo_streetview", "geo_tiles",
-    "geo_terrain", "geo_satellite_history", "geo_match",
+    "geo_nominatim", "geo_suncalc", "geo_streetlevel", "geo_streetview", "geo_tiles", "geo_terrain",
+    "geo_satellite_history", "geo_match",
 )  # fmt: skip
 
 

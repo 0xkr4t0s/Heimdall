@@ -105,6 +105,8 @@ heimdall/
 │   │   ├── maps/              # the map (13 §8): basemap fetch and PMTiles extract, imagery tile service + cache
 │   │   ├── geo/               # AOIs, tracks, imagery, collectors
 │   │   ├── geoint/            # geolocation workbench: investigations, solver, skills registry (13, ADR-0030)
+│   │   │   ├── solver.py      # constraint solver: candidate space, eliminations, ranking (GEO-012, 13 §4.1); Shapely, offline
+│   │   │   ├── data/          # the solver's bundled layers: countries, biomes, left-driving list (11)
 │   │   │   ├── vocab.py       # closed lists: clue types, constraint kinds, tools, scene tags, ISO alpha-2
 │   │   │   └── registry.py    # loads the operator's skill pack: triage selection, progressive loading, lint, version lock (GEO-013, ADR-0029)
 │   │   ├── monitors/          # scheduled monitors + alerts
