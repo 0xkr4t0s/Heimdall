@@ -30,6 +30,7 @@ pub mod mimetypes;
 pub mod openapi;
 pub mod paths;
 pub mod spa;
+pub mod starlette;
 pub mod state;
 
 use std::future::Future;
@@ -133,8 +134,7 @@ pub fn app(state: AppState) -> Router {
 pub fn wrap(inner: Router, spa_mounted: bool) -> Router {
     Router::new()
         .fallback_service(inner)
-        .layer(from_fn(paths::normalize))
-        .layer(from_fn(move |req: Request, next: Next| paths::refuse_head(spa_mounted, req, next)))
+        .layer(from_fn(move |req: Request, next: Next| paths::normalize(spa_mounted, req, next)))
         .layer(from_fn(headers))
         .layer(CatchPanicLayer::custom(|_| plain_500()))
 }

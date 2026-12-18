@@ -346,6 +346,55 @@ async def play(app: Any, requests: list[dict[str, Any]]) -> list[dict[str, Any]]
     async with app.router.lifespan_context(app):
         return [await asgi(app, req) for req in requests]
 
+# A newline in the path (from `%0A`): a route's `{param}` (`[^/]+`) takes it, the catch-all's
+# `{path:path}` (`.*`) doesn't, and `$` matches before one final newline. Hand-picked, plus what a
+# 6,000-request random walk over the route table found different before these were matched.
+NEWLINE_REQUESTS = [
+    ("GET", "/api/cases/%0A"),
+    ("GET", "/api/cases/x%0A"),
+    ("GET", "/api/cases/x/evidence%0A"),
+    ("POST", "/api/cases%0A"),
+    ("GET", "/api/cases%0A/"),
+    ("GET", "/api/nothing%0A"),
+    ("OPTIONS", "/api/nothing%0A"),
+    ("HEAD", "/api/nothing%0A"),
+    ("GET", "/api/%0A"),
+    ("GET", "/api/%0A%0A"),
+    ("GET", "/api/%0Ax"),
+    ("GET", "/api%0A"),
+    ("GET", "/api/openapi.json%0A"),
+    ("HEAD", "/api/docs%0A"),
+    ("GET", "/docs/oauth2-redirect%0A"),
+    ("GET", "/docs/oauth2-redirect/%0A"),
+    ("GET", "/x%0Ay"),
+    ("GET", "/x%0Ay/"),
+    ("GET", "/api/map/config%0A"),
+    ("GET", "/api/map/CONFIG"),
+    ("GET", "/api/map/BASEMAP.PMTILES"),
+    ("GET", "/api/map/fonts"),
+    ("GET", "/api/map/x"),
+    ("POST", "/api/map/x"),
+    ("GET", "/api/map/fonts/Noto/0-255.pbf%0A"),
+    ("GET", "/api/map/fonts/Noto/%0A.pbf"),
+    ("PATCH", "/api/jobs/%0A/events"),
+    ("DELETE", "/api/CASES/%0Ax1/ai/usage"),
+    ("POST", "/api/geoint/candidates/%0A/confirm/"),
+    ("HEAD", "/api/cases/%0A/entities/"),
+    ("GET", "/api/cases/%0A/ENTITIES"),
+    ("POST", "/api/cases/%0A/notes/"),
+    ("GET", "/api/jobs/-1%0A/"),
+    ("PUT", "/api/jobs/%0A/events"),
+    ("GET", "/api/entities/%0A/cross-case-matches/"),
+    ("POST", "/api/evidence/a+b%0A/verify/"),
+    ("GET", "/api/map/tiles/-1%E2%80%8B//%0Aa+b/a+b"),
+    ("DELETE", "/api/map/tiles/%0A/a+b/@01HZZZZZZZZZZZZZZZZZZZZZZZ/a%20b%3B/"),
+    ("PATCH", "/api/geoint/investigations/%0A%2F"),
+    ("POST", "/api/geoint/CANDIDATES/.%0A/confirm"),
+    ("POST", "/api/cases/%0A/merge-suggestions/a%2Fba%2Fb/reject"),
+    ("GET", "/api/geoint/investigations/%0A/space/%09"),
+    ("GET", "/api/cases/%0A/graph?x=%0A"),
+]
+
 
 def routing_requests() -> list[dict[str, Any]]:
     doc = json.loads(FROZEN.read_text())
@@ -434,6 +483,8 @@ def routing_requests() -> list[dict[str, Any]]:
     add("GET", "/api/n%F6pe")
     add("GET", "/api/a%2Fb")
     add("GET", "/api/cases%3Fx")
+    for method, path in NEWLINE_REQUESTS:
+        add(method, path)
     return reqs
 
 
@@ -507,6 +558,12 @@ def spa_requests() -> list[dict[str, Any]]:
         "/docs/oauth2-redirect",
         "/api/openapi.json?x=1",
         "/?q=1",
+        "/missing%0A",
+        "/a.js%0A",
+        "/x%0Ay",
+        "/x%0Ay/",
+        "/api/x%0Ay",
+        "/%0A",
     ]:
         reqs.append({"method": "GET", "path": path})
     for method in ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]:
