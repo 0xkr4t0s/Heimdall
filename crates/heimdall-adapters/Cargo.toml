@@ -1,0 +1,21 @@
+[package]
+name = "heimdall-adapters"
+description = "Layer 4: the adapter catalogue. The one list of compiled-in adapters (`registry()`), each adapter crate re-exported under its adapter name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+# Adapter crates, one line per adapter card, in the order of `catalogue!` in src/lib.rs.
+
+[dev-dependencies]
+async-trait.workspace = true
+pretty_assertions.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
