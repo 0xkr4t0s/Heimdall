@@ -26,6 +26,24 @@ repos:
         language: system
         files: ^backend/heimdall/
         pass_filenames: false
+      - id: rustfmt
+        name: rustfmt
+        entry: cargo fmt --all --check
+        language: system
+        files: \.rs$
+        pass_filenames: false
+      - id: clippy
+        name: clippy
+        entry: cargo clippy --workspace --all-targets --locked -- -D warnings
+        language: system
+        files: (\.rs|Cargo\.toml|Cargo\.lock|clippy\.toml)$
+        pass_filenames: false
+      - id: check-layers
+        name: crate layers
+        entry: cargo xtask check-layers
+        language: system
+        files: Cargo\.toml$
+        pass_filenames: false
       - id: frontend-lint
         name: eslint
         entry: bash -c 'cd frontend && npm run lint'

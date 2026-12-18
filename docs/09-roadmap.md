@@ -1,6 +1,6 @@
 # 09 — Roadmap & Milestones
 
-Version 0.2 · 2026-10-03, overhaul plan landed 2026-12-18 (P0, [ADR-0032](adr/0032-overhaul-plan-leads-challenge-deferred-prior.md)). Milestones run in order; each builds on the last. Inside a milestone, the **work packages (WPs)** are sized so one agent can complete each in one focused session. WPs without dependencies on each other can run in parallel (marked ∥).
+Version 0.2 · 2026-10-03, overhaul plan landed 2026-12-18 (P0, [ADR-0032](adr/0032-overhaul-plan-leads-challenge-deferred-prior.md)). From 2026-12-18 the backend is rewritten in Rust first ([ADR-0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md)): the port cards in [section R](#r--rust-backend-rewrite) come before every unbuilt backend card, and no new card is built in Python. Milestones run in order; each builds on the last. Inside a milestone, the **work packages (WPs)** are sized so one agent can complete each in one focused session. WPs without dependencies on each other can run in parallel (marked ∥).
 
 A milestone is done when every **M** requirement assigned to it is `done` in [01-requirements.md](01-requirements.md) and its exit criteria pass.
 
@@ -94,6 +94,110 @@ Goal: a running, empty platform with cases, jobs, evidence and auth, so that eve
 **Status (2026-10-12), M2.11:** done for the corpus and harness. `backend/tests/ai_eval/corpus/` holds 30 fictional documents and `expected.jsonl`; `heimdall.ai_eval` sends each one to the model as `ai_extract` would, scores entity and relation precision and recall per schema and citation validity, and checks the gate in 08 §6 (`heimdall ai-eval`, `scripts/ai_eval.py`). No baseline is stored yet: the first run against the real model with `--update-baseline` stores it, and from then on a prompt or model change has to hold it.
 
 **Exit criteria:** a username or domain found in a captured page can be extracted (AI), accepted, and pivoted on from the graph; merge and undo work; the AI eval meets its thresholds.
+
+## R — Rust backend rewrite
+
+Decided by the owner on 2026-12-18 ([ADR-0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md)): the backend is rewritten in Rust, bottom-up, and switched once. The Python backend is frozen as the reference from card R0 and is deleted at gate G3. The crates, their layers and the workspace rules are in [02 §5.1](02-architecture.md); how a port card is tested is in [08 §8](08-test-plan.md).
+
+One row is one crate, one thread and one pull request. **Model** follows the rule of the MG table: Fable 5.2 high for foundations, Fable 5.2 medium by default, Opus 5.5 medium for mechanical ports with a working reference and fixtures; an Opus medium card that fails review reruns on Fable medium.
+
+**Gates.** Each is a check, not a date.
+- **G1, Rust runs end to end:** on a fresh database the Rust binary serves the app, the operator signs in, opens a case and runs `demo_echo` with live events. Needs 20 cards: R0–R6, R8–R15, R18, R19, R21, R22, A1.
+- **G2, the geolocation path runs in Rust:** media is ingested and cropped, the map and tiles work, the offline and OpenStreetMap tools run, and the agent runtime starts rounds. Adds 10 cards: R17, R20, A5, A7, A10, A12–A16. MG.7b starts here.
+- **G3, the switch:** the recorded API exchanges replay cleanly against the Rust API on every route, every adapter passes its fixtures, and the frontend's end-to-end tests pass against Rust. Card R26 then moves the deployment to the Rust image and deletes `backend/`, arq, Alembic and the Python CI job. Waves W2 and W3 start after G3.
+
+**Rules for port cards.** Port the behaviour as it is and list in the PR what looked wrong; write the parity fixtures from the Python code first (`scripts/rust_parity/`); touch only your crate, its row here, its tests in 08 and the doc sections the Notes column names; Python takes no change except a fix the API recording (R7) needs. Live canaries of ported adapters go on the operator's list, since CI can't reach real sources.
+
+### Platform crates
+
+| WP | Crate or work | Depends | Model | Notes and reserved numbers |
+|----|---------------|---------|-------|----------------------------|
+| R0 | Workspace and `heimdall-core` | — | Fable 5.2 high | Shared dependency set and lints, `rust.yml`, `xtask check-layers`, CLAUDE.md, docs 02, 08 and this section. ADR-0043. **Done** |
+| R1 ∥ | `heimdall-store` | R0 | Fable 5.2 high | One baseline migration equal to Alembic's head, `heimdall db adopt`, the audit hash chain; doc 03. ADR-0045 |
+| R2 ∥ | `heimdall-egress` | R0 | Fable 5.2 medium | Fails closed when the route is down; the Redis token bucket |
+| R3 ∥ | `heimdall-ftm` | R0 | Fable 5.2 high | Parity fixtures from the `followthemoney` version in `backend/uv.lock` |
+| R4 ∥ | `heimdall-imaging` | R0 | Opus 5.5 medium | Hash parity against hashes the Python code computed |
+| R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | |
+| R6 ∥ | `heimdall-geoint-types` | R0 | Opus 5.5 medium | |
+| R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL |
+| R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | |
+| R9 | `heimdall-graph` | R1, R3, R5 | Fable 5.2 high | Entity ids and resolution must match Python exactly |
+| R10 | `heimdall-ai` | R1, R2, R4 | Fable 5.2 medium | Includes the spend ledger and caps (AI-011) |
+| R11 | `heimdall-auth` | R1, R5 | Fable 5.2 medium | Reads today's password hashes, TOTP secrets and sessions |
+| R12 | `heimdall-solver` | R6 | Fable 5.2 medium | The solver golden file is the gate |
+| R13 | `heimdall-adapter-sdk` | R2, R3, R4, R6 | Fable 5.2 high | Rewrites doc 04 for the Rust trait |
+| R14 | `heimdall-geoint` | R8, R9, R12 | Fable 5.2 medium | |
+| R15 | `heimdall-cases` | R1, R5 | Opus 5.5 medium | |
+| R16 | `heimdall-fusion` | R4, R9 | Opus 5.5 medium | The fusion golden file is the gate |
+| R17 | `heimdall-maps` | R2, R5 | Fable 5.2 medium | |
+| R18 | `heimdall-jobs` | R8, R9, R10, R13, R14 | Fable 5.2 high | Runs claimed from Postgres; arq is not ported. ADR-0044 (supersedes ADR-0006), migration 0021 |
+| R19 | `heimdall-worker` | R18, A1 | Fable 5.2 medium | Gate G1 |
+| R20 | `heimdall-agent` | R18 | Fable 5.2 high | Unblocks MG.7b |
+| R21 | `heimdall-api` | R5, R7, R11 | Fable 5.2 high | Serves the SPA, mounts every router, merges the OpenAPI document |
+| R22 | `heimdall-cli` | R19, R21 | Opus 5.5 medium | |
+| R23 | `heimdall-ai-eval` | R10, A19 | Opus 5.5 medium | |
+| R24 | `tools/py` | R13 | Opus 5.5 medium | Tools image, the transcription CLI |
+| R25 | `heimdall-browser` | R13 | Fable 5.2 medium | Starts with the Playwright spike on the operator's machine. ADR-0046 |
+| R26 | Remove Python | all R and A cards | Fable 5.2 medium | Gate G3; doc 10 |
+
+### Adapter crates
+
+Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and its own thread. All start after G1 unless the row says otherwise.
+
+| WP | Adapter | Model | Notes |
+|----|---------|-------|-------|
+| A1 | `demo_echo` | Fable 5.2 medium | Starts after R13. The reference every later adapter card copies |
+| A2–A4 | `ti_dns`, `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
+| A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
+| A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
+| A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
+| A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
+| A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
+| A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
+| A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
+| A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
+| A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
+| A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
+
+### Where the unbuilt cards land
+
+The cards of the tables below keep their IDs, requirements, models and reserved numbers. They are written in Rust, in the crate named here, and start no earlier than the gate or card named here. Cards that share a crate run one after another, never in parallel. The reserved migration numbers 0013–0020 become sqlx file numbers.
+
+| WP | Lands in | Starts after |
+|----|----------|--------------|
+| H1 | fixtures | the owner's approval |
+| MG.14, MG.11b | the operator's private skills repository | now |
+| MG.5c | a new adapter crate | G1 |
+| MG.7b | a new adapter crate (`ai_geolocate`) | G2 |
+| MG.8b | frontend, plus `heimdall-geoint` | MG.7b |
+| MG.7c | `heimdall-agent` | MG.7b, A13, A27 |
+| MG.9 | `heimdall-agent` | MG.7b, MG.8b |
+| MG.11a | `heimdall-ai-eval` | MG.7b, R23 |
+| MG.12a | a new adapter crate | MG.7b, MG.8b, MG.5c, A26 |
+| W1.1, W1.2 | a new crate, `heimdall-report` | MG.8b; W1.2 after W1.1 |
+| W1.3 | a new adapter crate | MG.7b, A15 |
+| W1.4, W1.12 | a new crate, `heimdall-timeline` | G1; W1.12 after W1.4 |
+| W1.5, W1.6, W1.7, W1.8, W1.11 | a new adapter crate each | G1 |
+| W1.9 | a new adapter crate | W1.8 |
+| W1.10 | `heimdall-agent` | MG.7c |
+| W2.1 | docs | MG done |
+| W2.2 | a new crate, `heimdall-investigate` | G3, W2.1, W2.4 |
+| W2.3 | frontend | W2.2 |
+| W2.4 | a new crate, `heimdall-recipes` | G3 |
+| W2.6 | a new crate, `heimdall-mcp` | W2.4 |
+| W2.5, W2.7, W2.8, W2.9, W2.10, W2.12, W2.16 | a new adapter crate each (W2.8 runs holehe under `tools/py`) | G3 |
+| W2.11 | a new crate, `heimdall-sanctions` | G3 |
+| W2.13 | `heimdall-fusion` | G3 |
+| W2.14, W2.15 | two adapter crates each, one thread per crate | G3 |
+| W3.1, W3.2, W3.7, W3.8 | a new crate, `heimdall-monitors` | G3; W3.2 and W3.8 after W3.1; W3.7 after W3.1 and W3.4 |
+| W3.3, W3.4 | a new crate, `heimdall-collector` | G3; W3.4 after W3.3 |
+| W3.5 | frontend | W3.3 |
+| W3.6 | a new adapter crate | G3 |
+| X.1 | frontend | now |
+| X.2 | `heimdall-graph` | R9 |
+| X.3 | `heimdall-evidence` | R8 |
+
+---
 
 ## MG — Geolocation workbench
 
@@ -246,7 +350,7 @@ The investigation agent, and the people and infrastructure lookups.
 | WP | Work | Reqs | Depends | Model | Reserved |
 |----|------|------|---------|-------|----------|
 | X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case | UI-004 | — | Opus 5.5 medium | — |
-| X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | — | Opus 5.5 medium | — |
+| X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
 | X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script | EVD-006 | — | Opus 5.5 medium | — |
 
 ### Deferred
@@ -261,6 +365,6 @@ Deepfake detection (MV-015) · 1:1 face comparison (INV-008) · commercial image
 
 ## Working agreement for agent tasks
 
-- Pick the next card in the start order that isn't blocked (MG, then the waves). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
+- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG and the waves from the gate their row in "Where the unbuilt cards land" names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
 - One WP per PR. Each PR updates requirement statuses, its row's status note here and any doc it affects. Use the migration and ADR numbers reserved in the WP's row.
 - If a WP turns out bigger than one session, split it in this file first, then build.

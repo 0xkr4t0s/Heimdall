@@ -1,0 +1,78 @@
+{
+ "hints": {
+  "": "",
+  "12345678": "",
+  "123456789": "6789",
+  "abcdefghijkl": "ijkl",
+  "日本語日本語日本語": "語日本語"
+ },
+ "id": "505c4faaea98a73a",
+ "other_id": "ad021639040da02e",
+ "other_phrase": "another key",
+ "phrase": "heimdall parity fixture",
+ "sealed": [
+  {
+   "hint": "0001",
+   "name": "anthropic_api_key",
+   "sealed": "AQEBAQEBAQEBAQEBLC/hjYOA3OuywLQIXL7b/ebpQ23RMKTev+Y2yrU54+6UFw==",
+   "value": "made-up-value-0001"
+  },
+  {
+   "hint": "",
+   "name": "anthropic_api_key",
+   "sealed": "AgICAgICAgICAgICmZOUBH4k2aa/4ZcCHF9CPQ==",
+   "value": ""
+  },
+  {
+   "hint": "",
+   "name": "anthropic_api_key",
+   "sealed": "AwMDAwMDAwMDAwMDa0MPuBRCHsRzWbshtGWXKedky7m5",
+   "value": "short"
+  },
+  {
+   "hint": "alue",
+   "name": "anthropic_api_key",
+   "sealed": "BAQEBAQEBAQEBAQEO8KSPj9De7SC8XsBFsGegfI7DyH/lp3NrPkGY+6oyEYKzrY=",
+   "value": "ünïcode ✓ value"
+  },
+  {
+   "hint": "xxxx",
+   "name": "anthropic_api_key",
+   "sealed": "BQUFBQUFBQUFBQUF7z3PyOCecKc59y7E7/3foxSkP4tw7OKsYeWbU0LRTL9RZ+z2AR93L3lkux79/FDj2kSPGGs33QjR8IC48hvaDnHYvKZDHv+jpEKqJvs0Z3axdqoYG6ar5mFm42eI3AvtqIlVWPERsO4ryRgTD3xfBoiQfT/P3jzjaS9yuECEOimZ3MEXUOCiRXCm67vKY5u6049xAqUMH6npHuNZM05DAKIu5l8Rm/EqclMZBCWlpjuSD9VIkcsrBKYIV3qN66BBxpGaRbW5cTO+p44U2ayodt8qiN1YXVXo6K7gdFM8bB2Gg+KA4BMmn+oOTDTR5FTGlXRMREan04wPZvbs8vM/U0+VGP045w/nKTFno0DG/YFIxm+/I5PSDD1Gtc1/Dr17CvF/NQVFrSTS+TQnAhhDeqpIt6GMahxMppMGpA==",
+   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "hint": "0001",
+   "name": "mapillary_token",
+   "sealed": "BgYGBgYGBgYGBgYGywGHQbaGu0wwXlwlC/sDy+O9Bq9AdpFeuXZM6jJRHJvskg==",
+   "value": "made-up-value-0001"
+  },
+  {
+   "hint": "",
+   "name": "mapillary_token",
+   "sealed": "BwcHBwcHBwcHBwcH2z770aWXgkQU6SpHfGUYaw==",
+   "value": ""
+  },
+  {
+   "hint": "",
+   "name": "mapillary_token",
+   "sealed": "CAgICAgICAgICAgIL+O03VXdsH/Frddw03170wNEuAyy",
+   "value": "short"
+  },
+  {
+   "hint": "alue",
+   "name": "mapillary_token",
+   "sealed": "CQkJCQkJCQkJCQkJObuf0G9ZMkNb42C6OCUJlVD8U9azMD2Xem97acwPUe5VRzI=",
+   "value": "ünïcode ✓ value"
+  },
+  {
+   "hint": "xxxx",
+   "name": "mapillary_token",
+   "sealed": "CgoKCgoKCgoKCgoKhHNscw6X8ilTCYab4Xtb0b4O8LM+q0HQuJCpg37hc6oVzgMVuxb53FKir3iT9StBEtl2KChQmTe6FDK6rQKaYJu3MhM3323IqQi4nYrd9vPFqmk/BWD1dRXs0olY1FAGIgQlRB6Yu9IPWFaAxiv99y5kCLSqVVavccVoAw9tNmD7NdpRBjBvUG8YrdwSTnI1Wbr3vIshYec7eLSPVjmc4nOxaR+JIob4E8jFKyh2Aa+cjzwBXLJKZWDNxMcfb0voFEKbOQHEXXdRTY/DYB3cFMS22WFaSSY7D7NyuTzbx9vYY/J8J2Ztk7PAjy+Q9dm4zsTACf7KVl80nj886X+r2eiWAauGWrIwS85RlOVc5/hWDMODW3ljhRtcB46aBM1UX7oSxfMQbQAZoPYfaBk0hKPVbvVuiFCw5Myi9A==",
+   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ ],
+ "setting_names": {
+  "anthropic_api_key": "secret:anthropic_api_key"
+ }
+}

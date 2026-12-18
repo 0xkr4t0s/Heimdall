@@ -1,0 +1,141 @@
+# Heimdall's Rust backend (ADR-0043). One crate per work card: platform crates in crates/, one crate
+# per adapter in adapters/. The layer each crate belongs to is checked by `cargo xtask check-layers`.
+[workspace]
+resolver = "3"
+members = ["crates/*", "adapters/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "PolyForm-Noncommercial-1.0.0"
+repository = "https://github.com/0xkr4t0s/Heimdall"
+publish = false
+
+# One version of each dependency for the whole workspace. A card that needs a new dependency adds it
+# here and uses `dep.workspace = true` in its crate; it never pins a version in a crate manifest.
+[workspace.dependencies]
+# Heimdall crates
+heimdall-core = { path = "crates/heimdall-core" }
+heimdall-store = { path = "crates/heimdall-store" }
+heimdall-egress = { path = "crates/heimdall-egress" }
+heimdall-ftm = { path = "crates/heimdall-ftm" }
+heimdall-imaging = { path = "crates/heimdall-imaging" }
+heimdall-http = { path = "crates/heimdall-http" }
+heimdall-geoint-types = { path = "crates/heimdall-geoint-types" }
+heimdall-contract = { path = "crates/heimdall-contract" }
+heimdall-evidence = { path = "crates/heimdall-evidence" }
+heimdall-graph = { path = "crates/heimdall-graph" }
+heimdall-ai = { path = "crates/heimdall-ai" }
+heimdall-auth = { path = "crates/heimdall-auth" }
+heimdall-solver = { path = "crates/heimdall-solver" }
+heimdall-adapter-sdk = { path = "crates/heimdall-adapter-sdk" }
+heimdall-geoint = { path = "crates/heimdall-geoint" }
+heimdall-cases = { path = "crates/heimdall-cases" }
+heimdall-fusion = { path = "crates/heimdall-fusion" }
+heimdall-maps = { path = "crates/heimdall-maps" }
+heimdall-browser = { path = "crates/heimdall-browser" }
+heimdall-jobs = { path = "crates/heimdall-jobs" }
+heimdall-agent = { path = "crates/heimdall-agent" }
+heimdall-worker = { path = "crates/heimdall-worker" }
+heimdall-api = { path = "crates/heimdall-api" }
+heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
+heimdall-cli = { path = "crates/heimdall-cli" }
+
+# Async runtime
+tokio = { version = "1.54", features = ["full"] }
+futures = "0.3.34"
+async-trait = "0.1.92"
+
+# HTTP server and OpenAPI
+axum = { version = "0.8.9", features = ["macros", "multipart", "ws"] }
+tower = "0.5.3"
+tower-http = { version = "0.7.1", features = ["fs", "limit", "timeout", "trace"] }
+utoipa = { version = "6.0", features = ["axum_extras", "time", "ulid"] }
+utoipa-axum = "0.3.0"
+
+# HTTP client. Only heimdall-egress may build one (clippy.toml).
+reqwest = { version = "0.13.5", default-features = false, features = [
+    "brotli",
+    "charset",
+    "gzip",
+    "http2",
+    "json",
+    "rustls",
+    "socks",
+    "stream",
+] }
+
+# Postgres and Redis
+sqlx = { version = "0.9.1", default-features = false, features = [
+    "json",
+    "macros",
+    "migrate",
+    "postgres",
+    "runtime-tokio",
+    "time",
+    "tls-rustls",
+] }
+redis = { version = "1.8", features = ["connection-manager", "tokio-comp"] }
+
+# Data and errors
+serde = { version = "1.0.230", features = ["derive"] }
+# float_roundtrip: floats parse to the exact value, which canonical JSON hashes depend on.
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+toml = "1.2"
+thiserror = "2.0.21"
+anyhow = "1.0.105"
+bytes = "1.12"
+url = "2.5.9"
+regex = "1.13"
+time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
+ulid = { version = "3.0", features = ["serde"] }
+
+# Logging
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["registry", "std"] }
+
+# Crypto
+aes-gcm = "0.11.1"
+sha2 = "0.11.3"
+rand = "0.10.5"
+base64 = "0.23.1"
+hex = "0.4.3"
+zeroize = "1.9"
+
+# CLI
+clap = { version = "4.6", features = ["derive", "env"] }
+
+# LLM. Pre-1.0: pinned exactly; a bump is its own change and reruns the AI eval.
+anthropic = "=0.2.0"
+
+# Tests
+tempfile = "3.27"
+wiremock = "0.6.5"
+insta = { version = "1.49", features = ["json"] }
+pretty_assertions = "1.4.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+# Output goes through tracing; only the CLI prints.
+print_stdout = "deny"
+print_stderr = "deny"
+# The two hard rules (clippy.toml): HTTP clients come from heimdall-egress, processes from the tool kit.
+disallowed_methods = "deny"
+disallowed_types = "deny"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+strip = "debuginfo"

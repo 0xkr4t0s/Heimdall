@@ -1,0 +1,2323 @@
+{
+ "cases": [
+  {
+   "env": {
+    "HEIMDALL_AI__ANTHROPIC_API_KEY": "made-up-value",
+    "HEIMDALL_AI__CAP_CASE_TOKENS": "2000000",
+    "HEIMDALL_AI__CAP_DAY_USD": "12.5",
+    "HEIMDALL_AI__EFFORT": "medium",
+    "HEIMDALL_AI__OLLAMA_URL": "http://ollama:11434",
+    "HEIMDALL_AI__TIMEOUT_S": "120",
+    "HEIMDALL_AUTH__COOKIE_SECURE": "true",
+    "HEIMDALL_AUTH__SESSION_IDLE_HOURS": "4",
+    "HEIMDALL_BROWSER__HEADLESS": "1",
+    "HEIMDALL_BROWSER__LEASE_WAIT_S": "2.5",
+    "HEIMDALL_BROWSER__LIVE_VIEW_HOST": "worker-browser",
+    "HEIMDALL_DB__MIGRATION_URL": "postgresql+asyncpg://owner:made-up@db:5432/heimdall",
+    "HEIMDALL_DB__POOL_SIZE": "20",
+    "HEIMDALL_DB__URL": "postgresql+asyncpg://app:made-up@db:5432/heimdall",
+    "HEIMDALL_ENV": "prod",
+    "HEIMDALL_EVIDENCE_DIR": "/data/evidence",
+    "HEIMDALL_FUSION__ENGINE_WEIGHT": "3",
+    "HEIMDALL_GEOINT__EXTRA_SKILLS_DIR": "/skills",
+    "HEIMDALL_GEOINT__MAX_ROUNDS": "3",
+    "HEIMDALL_LOG_JSON": "false",
+    "HEIMDALL_LOG_LEVEL": "debug",
+    "HEIMDALL_REDIS_URL": "redis://redis:6379/1",
+    "HEIMDALL_UPLOAD_MAX_BYTES_OTHER": "5000",
+    "HEIMDALL_WEB_DIST": "/app/web"
+   },
+   "map_dir": "/data/evidence/map",
+   "name": "scalars",
+   "secrets": {
+    "ai.anthropic_api_key": "made-up-value",
+    "db.migration_url": "postgresql+asyncpg://owner:made-up@db:5432/heimdall",
+    "db.url": "postgresql+asyncpg://app:made-up@db:5432/heimdall",
+    "redis_url": "redis://redis:6379/1",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": "[redacted]",
+     "cap_case_tokens": 2000000,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": 12.5,
+     "effort": "medium",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": "http://ollama:11434",
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 120.0
+    },
+    "auth": {
+     "cookie_secure": true,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 4
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": true,
+     "lease_wait_s": 2.5,
+     "live_view_host": "worker-browser",
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": "[redacted]",
+     "pool_size": 20,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "prod",
+    "evidence_dir": "/data/evidence",
+    "fusion": {
+     "engine_weight": 3.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": "/skills",
+     "max_input_tokens": 400000,
+     "max_rounds": 3,
+     "max_tool_calls": 30
+    },
+    "log_json": false,
+    "log_level": "debug",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 5000,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": "/app/web"
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES": "{\"claude-opus-5-5\": {\"input\": 5, \"output\": 25}}",
+    "HEIMDALL_EGRESS__ROUTES": "{\"direct\":{}, \"vpn\":{\"proxy\":\"http://gluetun:8888\",\"locale\":\"de-DE\",\"timezone\":\"Europe/Berlin\"}, \"tor\":{\"proxy\":\"socks5h://tor:9050\"}}",
+    "HEIMDALL_GEOINT__AUTO_TOOLS": "[\"media_crop\", \"geo_*\"]",
+    "HEIMDALL_MAP__DIR": "/data/map",
+    "HEIMDALL_MAP__FONTSTACKS": "[\"Noto Sans Regular\"]",
+    "HEIMDALL_MAP__IMAGERY": "{\"aerial\": {\"url\": \"https://tiles.example.org/{z}/{y}/{x}.jpg\", \"max_zoom\": 18, \"rate\": 1}, \"heights\": {\"url\": \"https://dem.example.org/{z}/{x}/{y}.png\", \"encoding\": \"terrarium\"}}"
+   },
+   "map_dir": "/data/map",
+   "name": "json_values",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {
+      "claude-opus-5-5": {
+       "input": 5.0,
+       "output": 25.0
+      }
+     },
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     },
+     "tor": {
+      "locale": null,
+      "proxy": "socks5h://tor:9050",
+      "timezone": null
+     },
+     "vpn": {
+      "locale": "de-DE",
+      "proxy": "http://gluetun:8888",
+      "timezone": "Europe/Berlin"
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "geo_*"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": "/data/map",
+     "fontstacks": [
+      "Noto Sans Regular"
+     ],
+     "imagery": {
+      "aerial": {
+       "attribution": "",
+       "burst": 4,
+       "encoding": "image",
+       "max_bytes": 2000000,
+       "max_zoom": 18,
+       "min_zoom": 0,
+       "rate": 1.0,
+       "refresh_days": 30.0,
+       "route": "vpn",
+       "title": "",
+       "url": "https://tiles.example.org/{z}/{y}/{x}.jpg"
+      },
+      "heights": {
+       "attribution": "",
+       "burst": 4,
+       "encoding": "terrarium",
+       "max_bytes": 2000000,
+       "max_zoom": 19,
+       "min_zoom": 0,
+       "rate": 2.0,
+       "refresh_days": 30.0,
+       "route": "vpn",
+       "title": "",
+       "url": "https://dem.example.org/{z}/{x}/{y}.png"
+      }
+     },
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI": "{\"model\": \"some-model\", \"max_tokens\": 100, \"refusal_fallback\": false}",
+    "HEIMDALL_AI__EFFORT": "low",
+    "HEIMDALL_DB": "{\"pool_size\": 3}"
+   },
+   "map_dir": "/evidence/map",
+   "name": "whole_section_as_json_then_one_field",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "low",
+     "max_tokens": 100,
+     "model": "some-model",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": false,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 3,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI": "{\"effort\": \"low\", \"model\": \"some-model\"}",
+    "HEIMDALL_AI__EFFORT": "max"
+   },
+   "map_dir": "/evidence/map",
+   "name": "section_as_json_and_a_field_for_the_same_key",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "max",
+     "max_tokens": 16000,
+     "model": "some-model",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES__SOME-MODEL__INPUT": "3",
+    "HEIMDALL_AI__PRICES__SOME-MODEL__OUTPUT": "15",
+    "HEIMDALL_MAP__IMAGERY__AERIAL__MAX_ZOOM": "18",
+    "HEIMDALL_MAP__IMAGERY__AERIAL__URL": "https://tiles.example.org/{z}/{y}/{x}.jpg"
+   },
+   "map_dir": "/evidence/map",
+   "name": "fields_inside_a_map",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {
+      "some-model": {
+       "input": 3.0,
+       "output": 15.0
+      }
+     },
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {
+      "aerial": {
+       "attribution": "",
+       "burst": 4,
+       "encoding": "image",
+       "max_bytes": 2000000,
+       "max_zoom": 18,
+       "min_zoom": 0,
+       "rate": 2.0,
+       "refresh_days": 30.0,
+       "route": "vpn",
+       "title": "",
+       "url": "https://tiles.example.org/{z}/{y}/{x}.jpg"
+      }
+     },
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES": "{\"a\": {\"input\": 1, \"output\": 2}}",
+    "HEIMDALL_AI__PRICES__B__INPUT": "3",
+    "HEIMDALL_AI__PRICES__B__OUTPUT": "4"
+   },
+   "map_dir": "/evidence/map",
+   "name": "json_map_then_a_field_inside_it",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {
+      "a": {
+       "input": 1.0,
+       "output": 2.0
+      },
+      "b": {
+       "input": 3.0,
+       "output": 4.0
+      }
+     },
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_ai__EFFORT": "max",
+    "Heimdall_Db__Pool_Size": "3",
+    "heimdall_env": "lower"
+   },
+   "map_dir": "/evidence/map",
+   "name": "names_in_any_case",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "max",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 3,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "lower",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_ADAPTER__GEO_OVERPASS__URL": "https://overpass.example.org/api/interpreter",
+    "HEIMDALL_AI__NOPE": "1",
+    "HEIMDALL_ENV": "x",
+    "HEIMDALL_NOPE": "1",
+    "OTHER_ENV": "y"
+   },
+   "map_dir": "/evidence/map",
+   "name": "unknown_and_adapter_variables_are_ignored",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "x",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_EGRESS__ROUTES__VPN__PROXY": "http://gluetun:8888"
+   },
+   "map_dir": "/evidence/map",
+   "name": "egress_route_fields_one_by_one",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "vpn": {
+      "locale": null,
+      "proxy": "http://gluetun:8888",
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__REFUSAL_FALLBACK": "0",
+    "HEIMDALL_AUTH__COOKIE_SECURE": "YES",
+    "HEIMDALL_BROWSER__HEADLESS": "on",
+    "HEIMDALL_BROWSER__SANDBOX": "f",
+    "HEIMDALL_LOG_JSON": "no"
+   },
+   "map_dir": "/evidence/map",
+   "name": "bool_spellings",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": false,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": true,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": true,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": false,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": false,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__REFUSAL_FALLBACK": "True",
+    "HEIMDALL_AUTH__COOKIE_SECURE": "T",
+    "HEIMDALL_BROWSER__HEADLESS": "y",
+    "HEIMDALL_BROWSER__SANDBOX": "N",
+    "HEIMDALL_LOG_JSON": "Off"
+   },
+   "map_dir": "/evidence/map",
+   "name": "bool_spellings_2",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": true,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": true,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": false,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": false,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__OLLAMA_URL": "",
+    "HEIMDALL_ENV": "",
+    "HEIMDALL_SECRETS_KEY": ""
+   },
+   "map_dir": "/evidence/map",
+   "name": "empty_values",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": ""
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": "",
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": "",
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__CAP_DAY_USD": "1e2",
+    "HEIMDALL_AI__MAX_TOKENS": "+8000",
+    "HEIMDALL_AI__TIMEOUT_S": "5",
+    "HEIMDALL_AUTH__LOGIN_WINDOW_S": "60.0",
+    "HEIMDALL_DB__POOL_SIZE": " 7 ",
+    "HEIMDALL_UPLOAD_MAX_BYTES_VIDEO": "1_000"
+   },
+   "map_dir": "/evidence/map",
+   "name": "number_spellings",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": 100.0,
+     "effort": "high",
+     "max_tokens": 8000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 5.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 60,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 7,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 1000,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI": "{\"max_tokens\": \"100\", \"refusal_fallback\": \"no\", \"cap_case_usd\": null}",
+    "HEIMDALL_MAP__IMAGERY": "{\"a\": {\"url\": \"u\", \"max_zoom\": 18.0, \"rate\": \"3\", \"burst\": \"8\", \"refresh_days\": 7}}"
+   },
+   "map_dir": "/evidence/map",
+   "name": "numbers_inside_json",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 100,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": false,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "dev",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {
+      "a": {
+       "attribution": "",
+       "burst": 8,
+       "encoding": "image",
+       "max_bytes": 2000000,
+       "max_zoom": 18,
+       "min_zoom": 0,
+       "rate": 3.0,
+       "refresh_days": 7.0,
+       "route": "vpn",
+       "title": "",
+       "url": "u"
+      }
+     },
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_ENV": "prod",
+    "HEIMDALL_ENV__X": "1"
+   },
+   "map_dir": "/evidence/map",
+   "name": "a_field_under_a_plain_value_is_ignored",
+   "secrets": {
+    "ai.anthropic_api_key": null,
+    "db.migration_url": null,
+    "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+    "redis_url": "redis://127.0.0.1:6379/0",
+    "secrets_key": null
+   },
+   "settings": {
+    "ai": {
+     "anthropic_api_key": null,
+     "cap_case_tokens": null,
+     "cap_case_usd": null,
+     "cap_day_tokens": null,
+     "cap_day_usd": null,
+     "effort": "high",
+     "max_tokens": 16000,
+     "model": "claude-opus-5-5",
+     "ollama_embed_model": "nomic-embed-text",
+     "ollama_model": "llama3.1:8b",
+     "ollama_num_ctx": 32768,
+     "ollama_timeout_s": 600.0,
+     "ollama_url": null,
+     "ollama_vision_model": null,
+     "prices": {},
+     "refusal_fallback": true,
+     "route": "direct",
+     "timeout_s": 300.0
+    },
+    "auth": {
+     "cookie_secure": false,
+     "login_max_failures": 5,
+     "login_window_s": 900,
+     "session_idle_hours": 12
+    },
+    "browser": {
+     "archive_keep_days": 7,
+     "headless": false,
+     "lease_wait_s": 30.0,
+     "live_view_host": null,
+     "locale": "en-US",
+     "profiles_dir": "/profiles",
+     "recycle_after_failures": 3,
+     "recycle_every_runs": 200,
+     "sandbox": true,
+     "timezone": "UTC",
+     "viewport_height": 900,
+     "viewport_width": 1440,
+     "vnc_port": 5900
+    },
+    "db": {
+     "app_role": "heimdall_app",
+     "migration_url": null,
+     "pool_size": 10,
+     "url": "[redacted]"
+    },
+    "egress_routes": {
+     "direct": {
+      "locale": null,
+      "proxy": null,
+      "timezone": null
+     }
+    },
+    "env": "prod",
+    "evidence_dir": "/evidence",
+    "fusion": {
+     "engine_weight": 2.0,
+     "exact_match_bonus": 2.0,
+     "frame_weight": 1.0,
+     "phash_max_distance": 6
+    },
+    "geoint": {
+     "agent_adapter": "ai_geolocate",
+     "auto_tools": [
+      "media_crop",
+      "media_ocr",
+      "media_metadata",
+      "media_keyframes",
+      "media_transcribe",
+      "geo_overpass",
+      "geo_nominatim",
+      "geo_suncalc",
+      "geo_streetlevel",
+      "geo_streetview",
+      "geo_tiles",
+      "geo_terrain",
+      "geo_satellite_history",
+      "geo_match"
+     ],
+     "extra_skills_dir": null,
+     "max_input_tokens": 400000,
+     "max_rounds": 8,
+     "max_tool_calls": 30
+    },
+    "log_json": true,
+    "log_level": "INFO",
+    "map": {
+     "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+     "build_base_url": "https://build.protomaps.com/",
+     "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+     "dir": null,
+     "fontstacks": [
+      "Noto Sans Regular",
+      "Noto Sans Medium",
+      "Noto Sans Italic"
+     ],
+     "imagery": {},
+     "max_tiles": 400000,
+     "max_zoom": 15,
+     "route": "vpn",
+     "sprites": [
+      "light",
+      "dark"
+     ],
+     "tile_wait_s": 20.0,
+     "world_zoom": 6
+    },
+    "redis_url": "[redacted]",
+    "secrets_key": null,
+    "upload_max_bytes_other": 104857600,
+    "upload_max_bytes_video": 4294967296,
+    "web_dist": null
+   }
+  },
+  {
+   "env": {
+    "HEIMDALL_AI": "not json",
+    "HEIMDALL_AI__EFFORT": "low"
+   },
+   "error": true,
+   "name": "error_bad_json_section_with_a_field"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI": "[1]",
+    "HEIMDALL_AI__EFFORT": "low"
+   },
+   "error": true,
+   "name": "error_list_for_a_section_with_a_field"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES": "not json",
+    "HEIMDALL_AI__PRICES__B__INPUT": "3",
+    "HEIMDALL_AI__PRICES__B__OUTPUT": "4"
+   },
+   "error": true,
+   "name": "error_bad_json_map_with_a_field_inside_it"
+  },
+  {
+   "env": {
+    "HEIMDALL_DB__POOL_SIZE": "ten"
+   },
+   "error": true,
+   "name": "error_bad_int"
+  },
+  {
+   "env": {
+    "HEIMDALL_DB__POOL_SIZE": "7.5"
+   },
+   "error": true,
+   "name": "error_fraction_for_int"
+  },
+  {
+   "env": {
+    "HEIMDALL_LOG_JSON": "maybe"
+   },
+   "error": true,
+   "name": "error_bad_bool"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__EFFORT": "extreme"
+   },
+   "error": true,
+   "name": "error_bad_choice"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__EFFORT": "High"
+   },
+   "error": true,
+   "name": "error_choice_case"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__CAP_DAY_TOKENS": "-1"
+   },
+   "error": true,
+   "name": "error_negative_cap"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES": "{\"m\": {\"input\": -1, \"output\": 1}}"
+   },
+   "error": true,
+   "name": "error_negative_price"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES": "{\"m\": {\"input\": 1}}"
+   },
+   "error": true,
+   "name": "error_price_without_output"
+  },
+  {
+   "env": {
+    "HEIMDALL_MAP__WORLD_ZOOM": "11"
+   },
+   "error": true,
+   "name": "error_zoom_out_of_range"
+  },
+  {
+   "env": {
+    "HEIMDALL_MAP__IMAGERY": "{\"a\": {\"url\": \"u\", \"max_zoom\": 25}}"
+   },
+   "error": true,
+   "name": "error_imagery_zoom_out_of_range"
+  },
+  {
+   "env": {
+    "HEIMDALL_AI__PRICES": "not json"
+   },
+   "error": true,
+   "name": "error_bad_json_for_a_map"
+  },
+  {
+   "env": {
+    "HEIMDALL_GEOINT__AUTO_TOOLS": "media_crop,geo_*"
+   },
+   "error": true,
+   "name": "error_bad_json_for_a_list"
+  },
+  {
+   "env": {
+    "HEIMDALL_MAP__IMAGERY": "{\"a\": {\"title\": \"A\"}}"
+   },
+   "error": true,
+   "name": "error_imagery_without_url"
+  },
+  {
+   "env": {
+    "HEIMDALL_DB__POOL_SIZE": ""
+   },
+   "error": true,
+   "name": "error_empty_for_int"
+  },
+  {
+   "env": {
+    "HEIMDALL_MAP__IMAGERY": "{\"a\": {\"url\": \"u\", \"encoding\": \"png\"}}"
+   },
+   "error": true,
+   "name": "error_bad_encoding"
+  }
+ ],
+ "defaults": {
+  "map_dir": "/evidence/map",
+  "secrets": {
+   "ai.anthropic_api_key": null,
+   "db.migration_url": null,
+   "db.url": "postgresql+asyncpg://heimdall_app:heimdall_app@127.0.0.1:5432/heimdall",
+   "redis_url": "redis://127.0.0.1:6379/0",
+   "secrets_key": null
+  },
+  "settings": {
+   "ai": {
+    "anthropic_api_key": null,
+    "cap_case_tokens": null,
+    "cap_case_usd": null,
+    "cap_day_tokens": null,
+    "cap_day_usd": null,
+    "effort": "high",
+    "max_tokens": 16000,
+    "model": "claude-opus-5-5",
+    "ollama_embed_model": "nomic-embed-text",
+    "ollama_model": "llama3.1:8b",
+    "ollama_num_ctx": 32768,
+    "ollama_timeout_s": 600.0,
+    "ollama_url": null,
+    "ollama_vision_model": null,
+    "prices": {},
+    "refusal_fallback": true,
+    "route": "direct",
+    "timeout_s": 300.0
+   },
+   "auth": {
+    "cookie_secure": false,
+    "login_max_failures": 5,
+    "login_window_s": 900,
+    "session_idle_hours": 12
+   },
+   "browser": {
+    "archive_keep_days": 7,
+    "headless": false,
+    "lease_wait_s": 30.0,
+    "live_view_host": null,
+    "locale": "en-US",
+    "profiles_dir": "/profiles",
+    "recycle_after_failures": 3,
+    "recycle_every_runs": 200,
+    "sandbox": true,
+    "timezone": "UTC",
+    "viewport_height": 900,
+    "viewport_width": 1440,
+    "vnc_port": 5900
+   },
+   "db": {
+    "app_role": "heimdall_app",
+    "migration_url": null,
+    "pool_size": 10,
+    "url": "[redacted]"
+   },
+   "egress_routes": {
+    "direct": {
+     "locale": null,
+     "proxy": null,
+     "timezone": null
+    }
+   },
+   "env": "dev",
+   "evidence_dir": "/evidence",
+   "fusion": {
+    "engine_weight": 2.0,
+    "exact_match_bonus": 2.0,
+    "frame_weight": 1.0,
+    "phash_max_distance": 6
+   },
+   "geoint": {
+    "agent_adapter": "ai_geolocate",
+    "auto_tools": [
+     "media_crop",
+     "media_ocr",
+     "media_metadata",
+     "media_keyframes",
+     "media_transcribe",
+     "geo_overpass",
+     "geo_nominatim",
+     "geo_suncalc",
+     "geo_streetlevel",
+     "geo_streetview",
+     "geo_tiles",
+     "geo_terrain",
+     "geo_satellite_history",
+     "geo_match"
+    ],
+    "extra_skills_dir": null,
+    "max_input_tokens": 400000,
+    "max_rounds": 8,
+    "max_tool_calls": 30
+   },
+   "log_json": true,
+   "log_level": "INFO",
+   "map": {
+    "assets_url": "https://raw.githubusercontent.com/protomaps/basemaps-assets/main",
+    "build_base_url": "https://build.protomaps.com/",
+    "builds_url": "https://build-metadata.protomaps.dev/builds.json",
+    "dir": null,
+    "fontstacks": [
+     "Noto Sans Regular",
+     "Noto Sans Medium",
+     "Noto Sans Italic"
+    ],
+    "imagery": {},
+    "max_tiles": 400000,
+    "max_zoom": 15,
+    "route": "vpn",
+    "sprites": [
+     "light",
+     "dark"
+    ],
+    "tile_wait_s": 20.0,
+    "world_zoom": 6
+   },
+   "redis_url": "[redacted]",
+   "secrets_key": null,
+   "upload_max_bytes_other": 104857600,
+   "upload_max_bytes_video": 4294967296,
+   "web_dist": null
+  }
+ }
+}
