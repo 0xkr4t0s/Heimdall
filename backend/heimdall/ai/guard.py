@@ -48,7 +48,7 @@ def secret_values(settings: Settings, environ: Mapping[str, str] | None = None) 
 
 
 def check_prompt(prompt: RenderedPrompt, secrets: frozenset[str]) -> None:
-    text = prompt.system + "\n" + prompt.user
+    text = "\n".join([prompt.system, prompt.user, *(image.label for image in prompt.images)])
     if any(secret in text for secret in secrets):
         # Never say which secret, not even in the error.
         raise InvalidInput(f"{prompt.id}: the prompt contains a configured secret; it was not sent")
