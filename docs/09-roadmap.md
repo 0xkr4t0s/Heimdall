@@ -102,11 +102,11 @@ Decided by the owner on 2026-12-18 ([ADR-0043](adr/0043-rust-backend-rewritten-b
 One row is one crate, one thread and one pull request. **Model** follows the rule of the MG table: Fable 5.2 high for foundations, Fable 5.2 medium by default, Opus 5.5 medium for mechanical ports with a working reference and fixtures; an Opus medium card that fails review reruns on Fable medium.
 
 **Gates.** Each is a check, not a date.
-- **G1, Rust runs end to end:** on a fresh database the Rust binary serves the app, the operator signs in, opens a case and runs `demo_echo` with live events. Needs 20 cards: R0–R6, R8–R15, R18, R19, R21, R22, A1.
+- **G1, Rust runs end to end:** on a fresh database the Rust binary serves the app, the operator signs in, opens a case and runs `demo_echo` with live events. Needs 21 cards: R0–R6, R8–R15, R18, R19, R21, R22, R27, A1.
 - **G2, the geolocation path runs in Rust:** media is ingested and cropped, the map and tiles work, the offline and OpenStreetMap tools run, and the agent runtime starts rounds. Adds 10 cards: R17, R20, A5, A7, A10, A12–A16. MG.7b starts here.
 - **G3, the switch:** the recorded API exchanges replay cleanly against the Rust API on every route, every adapter passes its fixtures, and the frontend's end-to-end tests pass against Rust. Card R26 then moves the deployment to the Rust image and deletes `backend/`, arq, Alembic and the Python CI job. Waves W2 and W3 start after G3.
 
-**Rules for port cards.** Port the behaviour as it is and list in the PR what looked wrong; write the parity fixtures from the Python code first (`scripts/rust_parity/`); touch only your crate, its row here, its tests in 08 and the doc sections the Notes column names; Python takes no change except a fix the API recording (R7) needs. Live canaries of ported adapters go on the operator's list, since CI can't reach real sources.
+**Rules for port cards.** Port the behaviour as it is and list in the PR what looked wrong; write the parity fixtures from the Python code first (`scripts/rust_parity/`); touch only your crate, your one wiring line ([02 §5.1](02-architecture.md) rule 4), its row here, its tests in 08 and the doc sections the Notes column names; Python takes no change except a fix the API recording (R7) needs. Live canaries of ported adapters go on the operator's list, since CI can't reach real sources.
 
 ### Platform crates
 
@@ -131,22 +131,23 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R16 | `heimdall-fusion` | R4, R9 | Opus 5.5 medium | The fusion golden file is the gate |
 | R17 | `heimdall-maps` | R2, R5 | Fable 5.2 medium | |
 | R18 | `heimdall-jobs` | R8, R9, R10, R13, R14 | Fable 5.2 high | Runs claimed from Postgres; arq is not ported. ADR-0044 (supersedes ADR-0006), migration 0021 |
-| R19 | `heimdall-worker` | R18, A1 | Fable 5.2 medium | Gate G1 |
-| R20 | `heimdall-agent` | R18 | Fable 5.2 high | Unblocks MG.7b |
-| R21 | `heimdall-api` | R5, R7, R11 | Fable 5.2 high | Serves the SPA, mounts every router, merges the OpenAPI document |
+| R19 | `heimdall-worker` | R18, R27, A1 | Fable 5.2 medium | Gate G1. Takes its adapters from the catalogue |
+| R20 | `heimdall-agent` | R18 | Fable 5.2 high | Unblocks MG.7b. Exports its control routes and its post-run hook; one wiring line each in `heimdall-api` and `heimdall-worker` |
+| R21 | `heimdall-api` | R5, R7, R11 | Fable 5.2 high | Serves the SPA, mounts every router on `main` (later domain cards add their own line), merges the OpenAPI document. Holds the AI summary and suggestion routes once R18, R27, A20 and A21 are in |
 | R22 | `heimdall-cli` | R19, R21 | Opus 5.5 medium | |
-| R23 | `heimdall-ai-eval` | R10, A19 | Opus 5.5 medium | |
+| R23 | `heimdall-ai-eval` | R10, R27, A19 | Opus 5.5 medium | Reads `ai_extract` through the catalogue |
 | R24 | `tools/py` | R13 | Opus 5.5 medium | Tools image, the transcription CLI |
 | R25 | `heimdall-browser` | R13 | Fable 5.2 medium | Starts with the Playwright spike on the operator's machine. ADR-0046 |
 | R26 | Remove Python | all R and A cards | Fable 5.2 medium | Gate G3; doc 10 |
+| R27 | `heimdall-adapters` | R13 | Opus 5.5 medium | The adapter catalogue ([02 §5.1](02-architecture.md)): `registry()` and one re-export per adapter. Starts empty; each adapter card adds its line. Added on 2026-12-18 after the review of R0 |
 
 ### Adapter crates
 
-Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and its own thread. All start after G1 unless the row says otherwise.
+Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and its own thread, and adds one line to the catalogue `heimdall-adapters`. All start after G1 unless the row says otherwise.
 
 | WP | Adapter | Model | Notes |
 |----|---------|-------|-------|
-| A1 | `demo_echo` | Fable 5.2 medium | Starts after R13. The reference every later adapter card copies |
+| A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies |
 | A2–A4 | `ti_dns`, `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
 | A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
