@@ -30,6 +30,7 @@ from heimdall.evidence.models import EvidenceItem
 from heimdall.geoint import solver
 from heimdall.geoint.models import Candidate, Clue, Investigation, Step
 from heimdall.geoint.types import (
+    AgentState,
     Budget,
     CandidateIn,
     CandidateScore,
@@ -90,6 +91,7 @@ def investigation_view(inv: Investigation) -> InvestigationView:
         budget=dict(inv.budget),
         used=dict(inv.used),
         skills=list(inv.skills),
+        agent=AgentState.model_validate(inv.agent or {}),
         created_at=inv.created_at,
         updated_at=inv.updated_at,
     )
@@ -179,12 +181,21 @@ async def _audit(
     )
 
 
-async def _locked(s: AsyncSession, investigation_id: str) -> Investigation:
-    """The investigation, row-locked until the transaction ends, so steps get gapless `seq`s."""
-    inv = await s.scalar(select(Investigation).where(Investigation.id == investigation_id).with_for_update())
+async def locked(s: AsyncSession, investigation_id: str) -> Investigation:
+    """The investigation, row-locked until the transaction ends, so steps get gapless `seq`s and the
+    agent runtime (heimdall.jobs.agent) changes its state one transaction at a time."""
+    inv = await s.scalar(
+        select(Investigation)
+        .where(Investigation.id == investigation_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if inv is None:
         raise GeointError("investigation not found", status=404)
     return inv
+
+
+_locked = locked
 
 
 def _writable(inv: Investigation, w: Writer) -> None:

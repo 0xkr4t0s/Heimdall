@@ -1,6 +1,7 @@
 """Geolocation investigations (GEO-010, 13 §3, §7): open one on an image, keyframe or video, read
-its clues, candidates and trail, and make the operator's decisions. The agent's rounds (MG.7) write
-through `ctx.geoint`; everything here acts as the operator."""
+its clues, candidates and trail, and make the operator's decisions. The agent's rounds write through
+`ctx.geoint`; everything here acts as the operator, including running, pausing and cancelling the
+agent and the one approval for outside tools (GEO-011, GEO-014; 13 §4, §6)."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
+from heimdall.api.state import AppState
 from heimdall.geoint import service
 from heimdall.geoint.service import OPERATOR_WRITER, GeointError
 from heimdall.geoint.types import (
@@ -28,7 +30,9 @@ from heimdall.geoint.types import (
     SolverSummary,
     StepView,
     SubjectKind,
+    ToolBox,
 )
+from heimdall.jobs.agent import AgentRuntime
 
 router = APIRouter(tags=["geoint"], dependencies=[RequireOperator])
 
@@ -110,6 +114,10 @@ def _problem(exc: GeointError) -> Problem:
     return Problem(exc.status, exc.detail)
 
 
+def _agent(state: AppState) -> AgentRuntime:
+    return AgentRuntime(state.db, state.redis, state.enqueuer, state.registry, state.settings)
+
+
 @router.post("/cases/{case_id}/geoint/investigations", response_model=InvestigationView, status_code=201)
 async def create_investigation(
     case_id: str, body: InvestigationIn, s: DbSession, state: State
@@ -161,15 +169,23 @@ async def get_investigation(
 
 @router.patch("/geoint/investigations/{investigation_id}", response_model=InvestigationView)
 async def update_investigation(
-    investigation_id: str, body: InvestigationPatch, s: DbSession
+    investigation_id: str, body: InvestigationPatch, state: State
 ) -> InvestigationView:
+    """Rename, switch mode, change the budget, close or reopen. Closing stops the agent: its jobs in
+    flight are cancelled."""
     try:
-        inv = await service.update_investigation(
-            s, investigation_id, body.model_dump(exclude_unset=True, exclude_none=True)
-        )
+        async with state.db.session() as s, s.begin():
+            inv = await service.update_investigation(
+                s, investigation_id, body.model_dump(exclude_unset=True, exclude_none=True)
+            )
+            view = service.investigation_view(inv)
+        if view.status == "closed" and view.agent.phase != "idle":
+            await _agent(state).advance(investigation_id)
+            async with state.db.session() as s:
+                view = service.investigation_view(await service.get_investigation(s, investigation_id))
     except GeointError as exc:
         raise _problem(exc) from exc
-    return service.investigation_view(inv)
+    return view
 
 
 @router.get("/geoint/investigations/{investigation_id}/steps", response_model=StepPage)
@@ -241,20 +257,24 @@ async def add_candidate(investigation_id: str, body: CandidateIn, s: DbSession) 
 
 
 @router.post("/geoint/candidates/{candidate_id}/confirm", response_model=CandidateView)
-async def confirm_candidate(candidate_id: str, body: CandidateConfirm, s: DbSession) -> CandidateView:
+async def confirm_candidate(candidate_id: str, body: CandidateConfirm, state: State) -> CandidateView:
     """Confirm a location: it enters the graph as an `HdGeolocation` of the subject's media entity
-    (`entity_id`), citing `evidence_sha256` or the subject (GEO-012)."""
+    (`entity_id`), citing `evidence_sha256` or the subject (GEO-012). The agent stops: its jobs in
+    flight are cancelled."""
     try:
-        cand = await service.confirm_candidate(
-            s,
-            candidate_id,
-            evidence_sha256=body.evidence_sha256,
-            accuracy_m=body.accuracy_m,
-            label=body.label,
-        )
+        async with state.db.session() as s, s.begin():
+            cand = await service.confirm_candidate(
+                s,
+                candidate_id,
+                evidence_sha256=body.evidence_sha256,
+                accuracy_m=body.accuracy_m,
+                label=body.label,
+            )
+            view = service.candidate_view(cand)
+        await _agent(state).advance(view.investigation_id)  # does nothing unless the agent was running
     except GeointError as exc:
         raise _problem(exc) from exc
-    return service.candidate_view(cand)
+    return view
 
 
 @router.post("/geoint/candidates/{candidate_id}/reject", response_model=CandidateView)
@@ -264,3 +284,91 @@ async def reject_candidate(candidate_id: str, body: CandidateReject, s: DbSessio
     except GeointError as exc:
         raise _problem(exc) from exc
     return service.candidate_view(cand)
+
+
+# ---------- the agent (GEO-011, GEO-014; 13 §4, §6) ----------
+
+
+@router.post("/geoint/investigations/{investigation_id}/run", response_model=InvestigationView)
+async def run_agent(investigation_id: str, state: State) -> InvestigationView:
+    """Start the agent in the investigation's mode: on autopilot it runs rounds and tool calls on
+    its own until it has a shortlist, a budget limit is reached or it needs you; in step mode it
+    runs one round. Follow `agent.round_job_id` and the running calls' jobs for progress. 409 when
+    it is already running, a budget is used up, or AI is off for the case."""
+    try:
+        return await _agent(state).start(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.post("/geoint/investigations/{investigation_id}/next", response_model=InvestigationView)
+async def next_round(investigation_id: str, state: State) -> InvestigationView:
+    """Run exactly one more round, then wait, whatever the mode. Calls held for the outside-tool
+    approval are dropped (their result says so)."""
+    try:
+        return await _agent(state).next_round(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.post("/geoint/investigations/{investigation_id}/pause", response_model=InvestigationView)
+async def pause_agent(investigation_id: str, state: State) -> InvestigationView:
+    """Start nothing new; jobs in flight finish and their results are kept."""
+    try:
+        return await _agent(state).pause(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.post("/geoint/investigations/{investigation_id}/resume", response_model=InvestigationView)
+async def resume_agent(investigation_id: str, state: State) -> InvestigationView:
+    """Carry on after a pause or a wait, in the investigation's mode. Resuming while calls are held
+    for the outside-tool approval goes on without outside tools."""
+    try:
+        return await _agent(state).resume(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.post("/geoint/investigations/{investigation_id}/cancel", response_model=InvestigationView)
+async def cancel_agent(investigation_id: str, state: State) -> InvestigationView:
+    """Stop now: the round and tool jobs in flight are cancelled (within 10 s, CORE-005) and the
+    investigation is `open` again."""
+    try:
+        return await _agent(state).cancel(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.post(
+    "/geoint/investigations/{investigation_id}/outside-tools/allow", response_model=InvestigationView
+)
+async def allow_outside_tools(investigation_id: str, state: State) -> InvestigationView:
+    """The one approval per investigation for tools that leave a trace outside the machine (13 §6):
+    held calls start, and later ones run without asking. 409 when the case's noisy actions are off."""
+    try:
+        return await _agent(state).allow_outside_tools(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.post(
+    "/geoint/investigations/{investigation_id}/outside-tools/withdraw", response_model=InvestigationView
+)
+async def withdraw_outside_tools(investigation_id: str, state: State) -> InvestigationView:
+    """Take the approval back: outside tool jobs in flight are cancelled and the next outside call
+    waits for you again."""
+    try:
+        return await _agent(state).withdraw_outside_tools(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
+
+
+@router.get("/geoint/investigations/{investigation_id}/tools", response_model=ToolBox)
+async def agent_tools(investigation_id: str, state: State) -> ToolBox:
+    """What the agent is offered now: the installed tools that are on, each with whether it runs
+    without asking, and what is left of the budget."""
+    try:
+        return await _agent(state).tools(investigation_id)
+    except GeointError as exc:
+        raise _problem(exc) from exc
