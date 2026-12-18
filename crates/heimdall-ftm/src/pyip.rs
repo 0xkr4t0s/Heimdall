@@ -1,5 +1,5 @@
 //! Python's `ipaddress.ip_address`: what it accepts and how it prints. Rust's parser and printer
-//! differ at the edges (an IPv4-mapped address prints dotted, a scope id isn't parsed), and the
+//! differ at the edges (a scope id isn't parsed), and the
 //! printed form is what the graph stores and pivots on.
 
 /// An address as `ipaddress.ip_address` parsed it.
@@ -34,7 +34,14 @@ impl PyIp {
                 format!("{a}.{b}.{c}.{d}")
             }
             Self::V6 { bits, scope } => {
-                let text = compress_v6(*bits);
+                // Python 3.12.13 and later (and 3.13) print an IPv4-mapped address with its last
+                // 32 bits dotted; older 3.12 releases printed them as two hex groups.
+                let text = if bits >> 32 == 0xffff {
+                    let [a, b, c, d] = (*bits as u32).to_be_bytes();
+                    format!("::ffff:{a}.{b}.{c}.{d}")
+                } else {
+                    compress_v6(*bits)
+                };
                 match scope {
                     Some(scope) => format!("{text}%{scope}"),
                     None => text,
@@ -186,7 +193,10 @@ mod tests {
         assert_eq!(text("192.0.2.1").as_deref(), Some("192.0.2.1"));
         assert_eq!(text("192.0.2.01"), None);
         assert_eq!(text("2001:0DB8:0000:0000:0000:0000:0000:0001").as_deref(), Some("2001:db8::1"));
-        assert_eq!(text("::ffff:192.0.2.1").as_deref(), Some("::ffff:c000:201"));
+        assert_eq!(text("::ffff:192.0.2.1").as_deref(), Some("::ffff:192.0.2.1"));
+        assert_eq!(text("0:0:0:0:0:ffff:c000:201").as_deref(), Some("::ffff:192.0.2.1"));
+        assert_eq!(text("::ffff:0:1%eth0").as_deref(), Some("::ffff:0.0.0.1%eth0"));
+        assert_eq!(text("::fffe:1.2.3.4").as_deref(), Some("::fffe:102:304"));
         assert_eq!(text("2001:db8:0:0:1:0:0:1").as_deref(), Some("2001:db8::1:0:0:1"));
         assert_eq!(text("fe80::1%eth0").as_deref(), Some("fe80::1%eth0"));
         assert_eq!(text("::").as_deref(), Some("::"));
