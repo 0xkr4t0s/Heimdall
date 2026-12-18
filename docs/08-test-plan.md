@@ -77,7 +77,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
-- GEO-013 (`tests/unit/test_geoint_skills.py`): every geolocation skill package has `SKILL.md` frontmatter whose `name` is its directory, the body sections (find it, read it, what it implies, confusions, when not to trust it, sources), a `skill.toml` with only the agreed keys, clue types, scene tags, tools and ISO alpha-2 regions from the closed lists, existing reference files, no tool in the body that `skill.toml` does not declare, and JSON reference tables whose values map to unique ISO alpha-2 country sets; the README lists every skill.
+- GEO-013 (`tests/unit/test_geoint_skills.py`, `tests/unit/test_geoint_registry.py`): every built-in skill passes the registry lint (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text), is listed in the skills README and is pinned in `skills.lock.json` at its current version and hash; the lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; `heimdall geoint skills lint` exits 1 on errors.
 
 ### Security
 - Unauthenticated access to every non-public route → 401 (generated from the OpenAPI route list).

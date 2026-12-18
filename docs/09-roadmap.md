@@ -117,6 +117,8 @@ Approved by the owner on 2026-12-18 to run before the rest of M3–M6 ([13-geolo
 | MG.11 | Geolocation eval corpus and harness (`heimdall geoint-eval`) and baseline | GEO-021 | MG.7 |
 | MG.12 | `geo_match` local feature matcher (could); `geo_terrain`, `geo_satellite_history`, `web_search` tools (later) | GEO-020 | MG.8 |
 
+**Status (2026-12-18), MG.3 and MG.3b:** done. `heimdall.geoint.registry` loads the built-in skills and `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, gives triage the catalogue, selects skills by scene tag, request and region, renders a picked skill's body and serves its declared references on demand. `heimdall geoint skills lint` checks packages against the closed lists in `heimdall.geoint.vocab` and pins built-ins by version and hash in `skills.lock.json`. The study's 18 skills (PR #36) are the seed set and pass as shipped. Recording `skill@version` on clues waits for MG.2's tables and MG.7's rounds.
+
 **Exit criteria:** on a test photo with no metadata, step mode reaches a correct candidate within the default budget with every clue linked to its skill and region, every tool call a job with evidence, and every eliminated candidate showing the constraint that removed it; the operator confirms it, an `HdGeolocation` with a verification bundle appears in the graph and on the Map tab; with the case on `local_only`, no image leaves the machine; the geolocation eval has a stored baseline.
 
 ## M3 — Investigations

@@ -95,6 +95,14 @@ class FusionSettings(BaseModel):
     phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
 
 
+class GeointSettings(BaseModel):
+    """Geolocation workbench (docs/13-geolocation.md). Built-in skills ship in heimdall/geoint/skills/;
+    the operator can add skill packages in `extra_skills_dir` (mounted into the AI worker) without a
+    release. A package that fails the lint is skipped and logged."""
+
+    extra_skills_dir: Path | None = None
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="HEIMDALL_",
@@ -116,6 +124,7 @@ class Settings(BaseSettings):
     browser: BrowserSettings = BrowserSettings()
     ai: AiSettings = AiSettings()
     fusion: FusionSettings = FusionSettings()
+    geoint: GeointSettings = GeointSettings()
 
     egress_routes: dict[str, EgressRoute] = Field(
         default_factory=lambda: {"direct": EgressRoute()},
