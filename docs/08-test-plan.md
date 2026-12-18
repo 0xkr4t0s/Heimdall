@@ -147,7 +147,7 @@ The Rust tree is tested the same way, with the Python backend as the reference u
 | No network in tests | pytest-socket | `scripts/ci/offline.sh` runs the test step with every address but loopback refused, after proving the block holds |
 | Database drift | `alembic check` | `cargo sqlx prepare --check` and a comparison of the baseline migration with Alembic's head (card R1) |
 | Dependency licences | review in the PR body | `cargo deny check` (`deny.toml`), which also checks sources, yanked crates and advisories |
-| API contract | — | a diff against the frozen `frontend/src/api/openapi.json` and the replay of recorded exchanges (cards R7, R21) |
+| API contract | — | a diff against the frozen `frontend/src/api/openapi.json` (card R21) and the replay of the recorded exchanges: `heimdall-contract` holds the recording and the harness (card R7), `heimdall-api` replays it against itself (card R21) |
 | Golden files | fusion and solver JSON | the same files, read by the Rust tests |
 
 **Rules for port cards**, on top of §2:
@@ -182,3 +182,16 @@ Fixtures from `scripts/rust_parity/egress_fixtures.py`, which runs `core/egress.
 - Tool environment (04 §6): built from scratch on 5 cases; the worker's variables and ambient proxy variables never reach it, the route's proxy is set under all six names, and `extra` wins.
 - NFR-005: four workers sharing a bucket of 2 tokens per second get grants at least 0.5 s apart; separate sources have separate buckets; a bucket saves up at most its burst; a wait that would pass the deadline is `Timeout` at once. The two Lua scripts, the key names, the capacity and the TTL sent to Redis equal Python's, so both backends can share a Redis.
 - Concurrency leases: a slot is held, renewed by its holder without taking a second one, released, and freed by itself after the lease when its holder is gone.
+
+### Critical test cases, `heimdall-contract` (card R7)
+
+The recording, `crates/heimdall-contract/recording/api.json`, is written by `scripts/rust_parity/contract_api.py record`: it drives `contract_scenario.py` through the real Python application twice, each time on a database migrated from nothing, with adapters run inline and only `demo_echo` and the AI adapters started (no network). What differs between the two runs is a variable and is written as `{{kind:n}}` (ULIDs, timestamps, tokens, derived ids, cursors, database serials); a value that only depends on the day of the run or measures it is written as `{{any-…}}`; everything else must be equal in both runs or the recording is refused. A rerun writes the same file. It needs Postgres and Redis from `docker-compose.test.yml` and Python 3.12.
+
+- The recording is whole: each of the 91 operations of `frontend/src/api/openapi.json` has an exchange, 76 of them with a 2xx answer; the statuses 200, 201, 202, 204, 400, 401, 403, 404, 409 and 422 all occur; a request only uses variables an earlier answer gave; exchange names are unique (`tests/recording.rs`).
+- Numbers keep the form Python wrote: `0.00001` from a response model and `1e-05` from `json.dumps` are both in the file, and a float32 search rank keeps every digit.
+- NFR-008: the recording holds no credential. The operator's password is the made-up one of the integration tests, session and CSRF tokens are variables, and the key sent to the settings route says it is made up.
+- The harness against a stand-in server on loopback that answers the recording back with ids, times and tokens of its own and refuses any request that is not the recorded one (`tests/replay.rs`): the whole recording replays cleanly; an exchange that waits for a job is asked again until the answer is the recorded one, and is a difference when the wait runs out; without the TOTP secret the sign-in is skipped with the reason, as is every exchange that needs a value no answer gave; a server that isn't there is reported, not raised.
+- Each kind of difference is found and named, with no other exchange touched: a status, a missing or changed header, a cookie nobody recorded, a missing and an unexpected key, a body that isn't JSON, a number written another way (`1e-5` for `0.00001`, `5` for `5.0`), an id that changes between two answers, a time in `+00:00` where Python wrote `Z`, a missing event of a stream, a stored file whose bytes changed.
+- JSON is read with numbers as written and keys in order, and what isn't JSON is refused, nesting deeper than 200 included. Objects are compared by key, lists in order, text exactly.
+- Sign-in codes equal the RFC 6238 test vectors; a time step is never used twice, and a third code inside one step waits for the clock.
+- The proof of the harness itself, run by hand since it needs the Python API (`#[ignore]`): `contract_api.py serve` puts the application on a loopback port in the state the recording starts from, and `cargo test -p heimdall-contract --test python_reference -- --ignored` replays all 348 exchanges against it with no difference. The same test, pointed at a Rust API set up the same way, is the replay gate G3 asks for.

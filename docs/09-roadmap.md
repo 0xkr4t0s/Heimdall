@@ -119,7 +119,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R4 ∥ | `heimdall-imaging` | R0 | Opus 5.5 medium | Hash parity against hashes the Python code computed |
 | R5 ∥ | `heimdall-http` | R0 | Fable 5.2 medium | |
 | R6 ∥ | `heimdall-geoint-types` | R0 | Opus 5.5 medium | |
-| R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL |
+| R7 ∥ | `heimdall-contract` | R0 | Fable 5.2 medium | Records every route of the Python API, ids and timestamps masked, and replays the recording against any base URL. **Done**: 348 exchanges over the 91 routes; the 15 routes whose success needs an LLM, a browser, a search run or map files are recorded with the answers they give without one, and their success is tested by the crate that ports them ([08 §8](08-test-plan.md)) |
 | R8 | `heimdall-evidence` | R1, R5 | Fable 5.2 medium | |
 | R9 | `heimdall-graph` | R1, R3, R5 | Fable 5.2 high | Entity ids and resolution must match Python exactly |
 | R10 | `heimdall-ai` | R1, R2, R4 | Fable 5.2 medium | Includes the spend ledger and caps (AI-011) |
