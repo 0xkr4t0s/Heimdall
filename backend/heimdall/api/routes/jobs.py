@@ -13,6 +13,7 @@ from sqlalchemy import select
 from heimdall.api.deps import DbSession, RequireOperator, State
 from heimdall.api.problems import Problem
 from heimdall.jobs import service
+from heimdall.jobs.agent import AgentRuntime
 from heimdall.jobs.events import channel, to_wire
 from heimdall.jobs.models import AdapterRun, Job, RunEvent, RunResult
 from heimdall.jobs.service import JobRequestError
@@ -56,6 +57,8 @@ class JobOut(BaseModel):
     id: str
     case_id: str
     recipe: str | None
+    # Set on a geolocation investigation's rounds (`geolocate_round`) and tool calls (`geolocate_tool`).
+    investigation_id: str | None
     input: dict[str, Any]
     status: str
     created_at: datetime
@@ -162,9 +165,14 @@ async def get_job(job_id: str, s: DbSession) -> JobOut:
 @router.post("/jobs/{job_id}/cancel", response_model=JobOut)
 async def cancel_job(job_id: str, state: State, s: DbSession) -> JobOut:
     try:
-        await service.cancel_job(state.db, state.redis, job_id)
+        cancelled = await service.cancel_job(state.db, state.redis, job_id)
     except JobRequestError as exc:
         raise _problem(exc) from exc
+    if cancelled.investigation_id is not None and cancelled.status in service.TERMINAL_JOB:
+        # No run was in flight, so no worker will see this job end: tell its investigation (ADR-0033).
+        await AgentRuntime(state.db, state.redis, state.enqueuer, state.registry, state.settings).advance(
+            cancelled.investigation_id
+        )
     job = await service.load_job(s, job_id)
     assert job is not None
     return JobOut.model_validate(job)

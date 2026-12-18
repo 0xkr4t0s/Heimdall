@@ -98,16 +98,31 @@ class FusionSettings(BaseModel):
     phash_max_distance: int = 6  # thumbnails this close (Hamming bits) are the same picture
 
 
+# 13 §6: the tools that send nothing about the case to a third party. A trailing `*` matches a prefix.
+DEFAULT_AUTO_TOOLS = (
+    "media_crop", "media_ocr", "media_metadata", "media_keyframes", "media_transcribe", "geo_overpass",
+    "geo_nominatim", "geo_suncalc", "geo_streetlevel", "geo_streetview", "geo_tiles", "geo_terrain",
+    "geo_satellite_history", "geo_match",
+)  # fmt: skip
+
+
 class GeointSettings(BaseModel):
     """Geolocation workbench (docs/13-geolocation.md). Each new investigation's default budget (13 §4);
     the operator can change it per investigation. Heimdall ships no skills: the operator's skill pack is
     mounted into the AI worker at `extra_skills_dir` (ADR-0029), and can change without a release.
-    A package that fails the lint is skipped and logged."""
+    A package that fails the lint is skipped and logged.
+
+    `auto_tools` are the tools the agent runs without asking (13 §6); every other tool on offer is an
+    outside tool and needs the operator's one approval per investigation. Set it as a JSON list, e.g.
+    `HEIMDALL_GEOINT__AUTO_TOOLS='["media_crop", "geo_*"]'`. `agent_adapter` is the `ai` adapter that
+    runs a round."""
 
     max_rounds: int = 8
     max_tool_calls: int = 30
     max_input_tokens: int = 400_000
     extra_skills_dir: Path | None = None
+    auto_tools: list[str] = Field(default_factory=lambda: list(DEFAULT_AUTO_TOOLS))
+    agent_adapter: str = "ai_geolocate"
 
 
 class ImagerySource(BaseModel):
