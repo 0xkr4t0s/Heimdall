@@ -1,0 +1,576 @@
+[
+ {
+  "argv": [
+   "--version"
+  ],
+  "calls": [],
+  "exit": 0,
+  "name": "version",
+  "stdout": [
+   "faster-whisper 1.2.1 (ctranslate2 4.8.2)"
+  ]
+ },
+ {
+  "argv": [
+   "--version",
+   "--model",
+   "x",
+   "a.wav"
+  ],
+  "calls": [],
+  "exit": 0,
+  "name": "version_with_other_args",
+  "stdout": [
+   "faster-whisper 1.2.1 (ctranslate2 4.8.2)"
+  ]
+ },
+ {
+  "argv": [],
+  "calls": [],
+  "exit": 2,
+  "name": "no_arguments",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "no_audio",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "speech.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "no_model",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--task",
+   "summarise",
+   "speech.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "bad_task",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--vad",
+   "yes",
+   "speech.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "bad_vad",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--threads",
+   "four",
+   "speech.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "bad_threads",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--language",
+   "xx",
+   "speech.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "unknown_language",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"language\", \"message\": \"Whisper has no language 'xx'\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--language",
+   "klingon",
+   "missing.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "unknown_language_before_audio_check",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"language\", \"message\": \"Whisper has no language 'klingon'\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "missing.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "missing_audio",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"[Errno 2] No such file or directory: 'missing.wav'\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "audio.ogg"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "ogg_not_wav",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"file does not start with RIFF id\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "empty.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "empty_file",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "truncated.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "truncated_wav",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "stereo.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "stereo",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"expected 16 kHz mono 16-bit WAV\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "8k.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "eight_khz",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"expected 16 kHz mono 16-bit WAV\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "8bit.wav"
+  ],
+  "calls": [],
+  "exit": 2,
+  "name": "eight_bit",
+  "stdout": [
+   "{\"type\": \"error\", \"kind\": \"audio\", \"message\": \"expected 16 kHz mono 16-bit WAV\"}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "speech.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 116800,
+    "audio_sum": "1.92974853515625",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": null,
+    "task": "transcribe",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "defaults",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"en\", \"language_probability\": 0.9877, \"duration\": 7.3}",
+   "{\"type\": \"segment\", \"start\": 0.0, \"end\": 1.235, \"text\": \" Piece 0 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.1235, \"no_speech_prob\": 0.0}",
+   "{\"type\": \"segment\", \"start\": 1.5, \"end\": 2.735, \"text\": \" \", \"avg_logprob\": -0.2469, \"no_speech_prob\": 0.0123}",
+   "{\"type\": \"segment\", \"start\": 3.0, \"end\": 4.235, \"text\": \" Piece 2 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.3704, \"no_speech_prob\": 0.0247}",
+   "{\"type\": \"segment\", \"start\": 4.5, \"end\": 5.735, \"text\": \" Piece 3 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.4938, \"no_speech_prob\": 0.037}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--language",
+   "ru",
+   "speech.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 116800,
+    "audio_sum": "1.92974853515625",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": "ru",
+    "task": "transcribe",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "language_given",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"ru\", \"language_probability\": 1.0, \"duration\": 7.3}",
+   "{\"type\": \"segment\", \"start\": 0.0, \"end\": 1.235, \"text\": \" Piece 0 at 0.36618, «ru» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.1235, \"no_speech_prob\": 0.0}",
+   "{\"type\": \"segment\", \"start\": 1.5, \"end\": 2.735, \"text\": \" \", \"avg_logprob\": -0.2469, \"no_speech_prob\": 0.0123}",
+   "{\"type\": \"segment\", \"start\": 3.0, \"end\": 4.235, \"text\": \" Piece 2 at 0.36618, «ru» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.3704, \"no_speech_prob\": 0.0247}",
+   "{\"type\": \"segment\", \"start\": 4.5, \"end\": 5.735, \"text\": \" Piece 3 at 0.36618, «ru» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.4938, \"no_speech_prob\": 0.037}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--task",
+   "translate",
+   "--language",
+   "ar",
+   "speech.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 116800,
+    "audio_sum": "1.92974853515625",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": "ar",
+    "task": "translate",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "translate",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"ar\", \"language_probability\": 1.0, \"duration\": 7.3}",
+   "{\"type\": \"segment\", \"start\": 0.0, \"end\": 1.235, \"text\": \" Translated piece 0.\", \"avg_logprob\": -0.1235, \"no_speech_prob\": 0.0}",
+   "{\"type\": \"segment\", \"start\": 1.5, \"end\": 2.735, \"text\": \" \", \"avg_logprob\": -0.2469, \"no_speech_prob\": 0.0123}",
+   "{\"type\": \"segment\", \"start\": 3.0, \"end\": 4.235, \"text\": \" Translated piece 2.\", \"avg_logprob\": -0.3704, \"no_speech_prob\": 0.0247}",
+   "{\"type\": \"segment\", \"start\": 4.5, \"end\": 5.735, \"text\": \" Translated piece 3.\", \"avg_logprob\": -0.4938, \"no_speech_prob\": 0.037}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--vad",
+   "off",
+   "speech.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 116800,
+    "audio_sum": "1.92974853515625",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": null,
+    "task": "transcribe",
+    "vad_filter": false
+   }
+  ],
+  "exit": 0,
+  "name": "vad_off",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"en\", \"language_probability\": 0.9877, \"duration\": 7.3}",
+   "{\"type\": \"segment\", \"start\": 0.012, \"end\": 1.247, \"text\": \" Piece 0 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.1235, \"no_speech_prob\": 0.0}",
+   "{\"type\": \"segment\", \"start\": 1.512, \"end\": 2.747, \"text\": \" \", \"avg_logprob\": -0.2469, \"no_speech_prob\": 0.0123}",
+   "{\"type\": \"segment\", \"start\": 3.012, \"end\": 4.247, \"text\": \" Piece 2 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.3704, \"no_speech_prob\": 0.0247}",
+   "{\"type\": \"segment\", \"start\": 4.512, \"end\": 5.747, \"text\": \" Piece 3 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.4938, \"no_speech_prob\": 0.037}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "/models/whisper/medium",
+   "--task",
+   "transcribe",
+   "--compute-type",
+   "float32",
+   "--threads",
+   "2",
+   "--beam-size",
+   "1",
+   "--vad",
+   "on",
+   "--language",
+   "de",
+   "long.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "float32",
+    "cpu_threads": 2,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "/models/whisper/medium"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 496000,
+    "audio_sum": "0.043609619140625",
+    "beam_size": 1,
+    "call": "transcribe",
+    "language": "de",
+    "task": "transcribe",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "all_options",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"de\", \"language_probability\": 1.0, \"duration\": 31.0}",
+   "{\"type\": \"segment\", \"start\": 0.0, \"end\": 1.235, \"text\": \" Piece 0 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.1235, \"no_speech_prob\": 0.0}",
+   "{\"type\": \"segment\", \"start\": 1.5, \"end\": 2.735, \"text\": \" \", \"avg_logprob\": -0.2469, \"no_speech_prob\": 0.0123}",
+   "{\"type\": \"segment\", \"start\": 3.0, \"end\": 4.235, \"text\": \" Piece 2 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.3704, \"no_speech_prob\": 0.0247}",
+   "{\"type\": \"segment\", \"start\": 4.5, \"end\": 5.735, \"text\": \" Piece 3 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.4938, \"no_speech_prob\": 0.037}",
+   "{\"type\": \"segment\", \"start\": 6.0, \"end\": 7.235, \"text\": \" Piece 4 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.6173, \"no_speech_prob\": 0.0494}",
+   "{\"type\": \"segment\", \"start\": 7.5, \"end\": 8.735, \"text\": \" Piece 5 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.7407, \"no_speech_prob\": 0.0617}",
+   "{\"type\": \"segment\", \"start\": 9.0, \"end\": 10.235, \"text\": \" Piece 6 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.8642, \"no_speech_prob\": 0.0741}",
+   "{\"type\": \"segment\", \"start\": 10.5, \"end\": 11.735, \"text\": \" Piece 7 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.9877, \"no_speech_prob\": 0.0864}",
+   "{\"type\": \"segment\", \"start\": 12.0, \"end\": 13.235, \"text\": \" Piece 8 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.1111, \"no_speech_prob\": 0.0988}",
+   "{\"type\": \"segment\", \"start\": 13.5, \"end\": 14.735, \"text\": \" Piece 9 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.2346, \"no_speech_prob\": 0.1111}",
+   "{\"type\": \"segment\", \"start\": 15.0, \"end\": 16.235, \"text\": \" Piece 10 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.358, \"no_speech_prob\": 0.1235}",
+   "{\"type\": \"segment\", \"start\": 16.5, \"end\": 17.735, \"text\": \" Piece 11 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.4815, \"no_speech_prob\": 0.1358}",
+   "{\"type\": \"segment\", \"start\": 18.0, \"end\": 19.235, \"text\": \" Piece 12 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.6049, \"no_speech_prob\": 0.1481}",
+   "{\"type\": \"segment\", \"start\": 19.5, \"end\": 20.735, \"text\": \" Piece 13 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.7284, \"no_speech_prob\": 0.1605}",
+   "{\"type\": \"segment\", \"start\": 21.0, \"end\": 22.235, \"text\": \" Piece 14 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.8519, \"no_speech_prob\": 0.1728}",
+   "{\"type\": \"segment\", \"start\": 22.5, \"end\": 23.735, \"text\": \" Piece 15 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.9753, \"no_speech_prob\": 0.1852}",
+   "{\"type\": \"segment\", \"start\": 24.0, \"end\": 25.235, \"text\": \" Piece 16 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.0988, \"no_speech_prob\": 0.1975}",
+   "{\"type\": \"segment\", \"start\": 25.5, \"end\": 26.735, \"text\": \" Piece 17 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.2222, \"no_speech_prob\": 0.2099}",
+   "{\"type\": \"segment\", \"start\": 27.0, \"end\": 28.235, \"text\": \" Piece 18 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.3457, \"no_speech_prob\": 0.2222}",
+   "{\"type\": \"segment\", \"start\": 28.5, \"end\": 29.735, \"text\": \" Piece 19 at 0.36618, «de» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.4691, \"no_speech_prob\": 0.2346}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "--task",
+   "transcribe",
+   "--compute-type",
+   "int8",
+   "--threads",
+   "4",
+   "--beam-size",
+   "5",
+   "--vad",
+   "on",
+   "long.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 496000,
+    "audio_sum": "0.043609619140625",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": null,
+    "task": "transcribe",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "adapter_order",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"en\", \"language_probability\": 0.9877, \"duration\": 31.0}",
+   "{\"type\": \"segment\", \"start\": 0.0, \"end\": 1.235, \"text\": \" Piece 0 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.1235, \"no_speech_prob\": 0.0}",
+   "{\"type\": \"segment\", \"start\": 1.5, \"end\": 2.735, \"text\": \" \", \"avg_logprob\": -0.2469, \"no_speech_prob\": 0.0123}",
+   "{\"type\": \"segment\", \"start\": 3.0, \"end\": 4.235, \"text\": \" Piece 2 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.3704, \"no_speech_prob\": 0.0247}",
+   "{\"type\": \"segment\", \"start\": 4.5, \"end\": 5.735, \"text\": \" Piece 3 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.4938, \"no_speech_prob\": 0.037}",
+   "{\"type\": \"segment\", \"start\": 6.0, \"end\": 7.235, \"text\": \" Piece 4 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.6173, \"no_speech_prob\": 0.0494}",
+   "{\"type\": \"segment\", \"start\": 7.5, \"end\": 8.735, \"text\": \" Piece 5 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.7407, \"no_speech_prob\": 0.0617}",
+   "{\"type\": \"segment\", \"start\": 9.0, \"end\": 10.235, \"text\": \" Piece 6 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.8642, \"no_speech_prob\": 0.0741}",
+   "{\"type\": \"segment\", \"start\": 10.5, \"end\": 11.735, \"text\": \" Piece 7 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -0.9877, \"no_speech_prob\": 0.0864}",
+   "{\"type\": \"segment\", \"start\": 12.0, \"end\": 13.235, \"text\": \" Piece 8 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.1111, \"no_speech_prob\": 0.0988}",
+   "{\"type\": \"segment\", \"start\": 13.5, \"end\": 14.735, \"text\": \" Piece 9 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.2346, \"no_speech_prob\": 0.1111}",
+   "{\"type\": \"segment\", \"start\": 15.0, \"end\": 16.235, \"text\": \" Piece 10 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.358, \"no_speech_prob\": 0.1235}",
+   "{\"type\": \"segment\", \"start\": 16.5, \"end\": 17.735, \"text\": \" Piece 11 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.4815, \"no_speech_prob\": 0.1358}",
+   "{\"type\": \"segment\", \"start\": 18.0, \"end\": 19.235, \"text\": \" Piece 12 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.6049, \"no_speech_prob\": 0.1481}",
+   "{\"type\": \"segment\", \"start\": 19.5, \"end\": 20.735, \"text\": \" Piece 13 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.7284, \"no_speech_prob\": 0.1605}",
+   "{\"type\": \"segment\", \"start\": 21.0, \"end\": 22.235, \"text\": \" Piece 14 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.8519, \"no_speech_prob\": 0.1728}",
+   "{\"type\": \"segment\", \"start\": 22.5, \"end\": 23.735, \"text\": \" Piece 15 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -1.9753, \"no_speech_prob\": 0.1852}",
+   "{\"type\": \"segment\", \"start\": 24.0, \"end\": 25.235, \"text\": \" Piece 16 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.0988, \"no_speech_prob\": 0.1975}",
+   "{\"type\": \"segment\", \"start\": 25.5, \"end\": 26.735, \"text\": \" Piece 17 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.2222, \"no_speech_prob\": 0.2099}",
+   "{\"type\": \"segment\", \"start\": 27.0, \"end\": 28.235, \"text\": \" Piece 18 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.3457, \"no_speech_prob\": 0.2222}",
+   "{\"type\": \"segment\", \"start\": 28.5, \"end\": 29.735, \"text\": \" Piece 19 at 0.36618, «auto» ünïcode 港口 \\\"quoted\\\"\\n\", \"avg_logprob\": -2.4691, \"no_speech_prob\": 0.2346}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "short.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 6400,
+    "audio_sum": "2.1717529296875",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": null,
+    "task": "transcribe",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "short_audio_no_segments",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"en\", \"language_probability\": 0.9877, \"duration\": 0.4}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "silence.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   },
+   {
+    "audio_dtype": "float32",
+    "audio_len": 0,
+    "audio_sum": "0.0",
+    "beam_size": 5,
+    "call": "transcribe",
+    "language": null,
+    "task": "transcribe",
+    "vad_filter": true
+   }
+  ],
+  "exit": 0,
+  "name": "no_frames",
+  "stdout": [
+   "{\"type\": \"info\", \"language\": \"en\", \"language_probability\": 0.9877, \"duration\": 0.0}"
+  ]
+ },
+ {
+  "argv": [
+   "--model",
+   "models/small",
+   "speech.wav"
+  ],
+  "calls": [
+   {
+    "call": "WhisperModel",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "device": "cpu",
+    "local_files_only": true,
+    "model": "models/small"
+   }
+  ],
+  "exit": 1,
+  "name": "model_load_fails",
+  "raised": "RuntimeError: Unable to open file 'model.bin' in model 'models/small'",
+  "stdout": []
+ }
+]
