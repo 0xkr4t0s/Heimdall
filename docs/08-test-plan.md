@@ -269,6 +269,15 @@ Fixtures from `scripts/rust_parity/graph_fixtures.py`, which runs `heimdall.grap
 - Request input: 448 bodies through `EntityIn`, `EntityPatch`, `MergeIn`, `SplitIn` and `AcceptIn` are read or refused as pydantic does, with every error's `loc` and `msg` (dict order kept, a key sent twice, lax integers, list and string bounds, integer dict keys); `since` reads 32 values as pydantic's `datetime` does (pydantic's own parser); floats are written in pydantic's form (`0.00001`, `1e-6`, `1.5e+16`).
 - The Python API tests come across (`tests/routes.rs`): `graph002_operator_entities_statements_graph`, `graph005_graph_view_filters`, `graph005_source_values_are_capped`, `graph003_graph004_merge_suggestions_merge_split_undo`, `graph006_cross_case_matches_over_api`, `ai001_ai002_review_accept_edit_and_reject`, `ai001_bad_accept_requests`; added: a failed request leaves no change (one transaction per request), and `GET`/`PATCH /entities/merge` reach the entity routes as in Starlette.
 
+### Critical test cases, `heimdall-fusion` (card R16)
+
+Fixtures from `scripts/rust_parity/fusion_fixtures.py`, which runs `heimdall.fusion` and the fusion route functions on a scratch database of the test Postgres (`--check` in `backend.yml`). `FUSION_PARITY_DIR` points the tests at a bigger generated set (`--random N --scenarios M --seed S --out DIR`). The crate's README lists where it knowingly differs and the Python behaviour it ports as it is.
+
+- MV-004/005 gate (`tests/parity.rs`): the golden set (`backend/tests/unit/fusion_golden.json`) gives Python's groups, scores, breakdowns and order; so do 25 further cases (URL variants, the pHash threshold, transitive merges, unfetched and unhashable thumbnails, weights, ties, dates with and without zones, hints, domains) and 60 seeded random ones, compared field by field with `model_dump(mode="json")`.
+- Stored hits: 1,058 payloads, among them URLs built from awkward parts, are read or refused as `RevImgHit.model_validate` reads them (lax integers and datetimes, `HttpUrl` as pydantic-core parses and writes it). `domain_of` equals Python's on 83 URLs.
+- MV-004, MV-009, 06 §5 (`tests/parity.rs`, scenarios): the integration test's search end to end, thumbnail lookups (newest fetch, same bytes at two URLs, SVG and non-image copies, a missing blob, a tombstoned copy, another case's copy), two cases with the same pages, and 40 seeded random scenarios run `GET /fusion/{job_id}`, `POST /fusion/{job_id}/graph` and `GET /thumbs` on a database with Python's answers (thumbnail headers and bytes included) and leave Python's entities, statements, edges and audit rows after every write.
+- Routes against the Python API (`tests/contract.rs`): the 7 fusion exchanges of the `heimdall-contract` recording replay on `router()` with the recorded status, headers and body.
+
 ### Critical test cases, `heimdall-solver` (card R12)
 
 - GEO-012 gate: the Python solver's golden file (`tests/fixtures/geoint_solver_golden.json`, a copy of `backend/tests/unit/geoint_solver_golden.json`, checked equal while the backend exists) comes out with the same summary, digest, scores and countries.

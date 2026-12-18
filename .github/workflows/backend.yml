@@ -86,6 +86,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/evidence_fixtures.py --check
       - name: Rust graph fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/graph_fixtures.py --check
+      - name: Rust fusion fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/fusion_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
       - run: uv run playwright install --with-deps chromium
       - run: uv run pytest

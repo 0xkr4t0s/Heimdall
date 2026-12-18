@@ -128,7 +128,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R13 | `heimdall-adapter-sdk` | R2, R3, R4, R6 | Fable 5.2 high | Rewrites doc 04 for the Rust trait. **Done**: the trait, run context, registry, kits (tool, browser, OSM, reverse-image, case) and test kit; `selectors.yaml` read as PyYAML reads it and saved pages parsed as selectolax parses them, proven on Python-written fixtures; the Playwright page driver and `fixture_browser` are R25's |
 | R14 | `heimdall-geoint` | R8, R9, R12 | Fable 5.2 medium | |
 | R15 | `heimdall-cases` | R1, R5 | Opus 5.5 medium | |
-| R16 | `heimdall-fusion` | R4, R9 | Opus 5.5 medium | The fusion golden file is the gate |
+| R16 | `heimdall-fusion` | R4, R9 | Opus 5.5 medium | The fusion golden file is the gate. **Done**: hit reading, fusion, add to graph, the thumbnail lookup and the 3 routes; the golden set, 85 more fusion cases, 1,058 stored hits and 43 database scenarios match Python, and the 7 recorded fusion exchanges replay. Queuing thumbnail runs (`add_thumbs_run`) stays with R18 |
 | R17 | `heimdall-maps` | R2, R5 | Fable 5.2 medium | |
 | R18 | `heimdall-jobs` | R8, R9, R10, R13, R14 | Fable 5.2 high | Runs claimed from Postgres; arq is not ported. ADR-0044 (supersedes ADR-0006), migration 0021 |
 | R19 | `heimdall-worker` | R18, R27, A1 | Fable 5.2 medium | Gate G1. Takes its adapters from the catalogue |
