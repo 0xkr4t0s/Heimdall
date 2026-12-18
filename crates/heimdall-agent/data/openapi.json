@@ -1,0 +1,791 @@
+{
+  "components": {
+    "schemas": {
+      "AgentState": {
+        "description": "`investigation.agent`: where the agent runtime is (13 \u00a74). Only the runtime writes it, with the\ninvestigation row locked; clients read it to show what is running and why it stopped.",
+        "properties": {
+          "budget_stop": {
+            "default": false,
+            "title": "Budget Stop",
+            "type": "boolean"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/ToolCall"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "ledger_input_tokens": {
+            "default": 0,
+            "title": "Ledger Input Tokens",
+            "type": "integer"
+          },
+          "ledger_output_tokens": {
+            "default": 0,
+            "title": "Ledger Output Tokens",
+            "type": "integer"
+          },
+          "once": {
+            "default": false,
+            "title": "Once",
+            "type": "boolean"
+          },
+          "outside_tools": {
+            "default": "ask",
+            "enum": [
+              "ask",
+              "allowed",
+              "declined"
+            ],
+            "title": "Outside Tools",
+            "type": "string"
+          },
+          "outside_tools_allowed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outside Tools Allowed At"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "phase": {
+            "default": "idle",
+            "enum": [
+              "idle",
+              "round",
+              "tools"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "round": {
+            "default": 0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "round_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Job Id"
+          },
+          "wait": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Wait"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "AgentState",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InvestigationView": {
+        "properties": {
+          "agent": {
+            "$ref": "#/components/schemas/AgentState"
+          },
+          "budget": {
+            "additionalProperties": true,
+            "title": "Budget",
+            "type": "object"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_kind": {
+            "title": "Subject Kind",
+            "type": "string"
+          },
+          "subject_sha256": {
+            "title": "Subject Sha256",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "used": {
+            "additionalProperties": true,
+            "title": "Used",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "subject_sha256",
+          "subject_kind",
+          "title",
+          "status",
+          "mode",
+          "budget",
+          "used",
+          "skills",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "InvestigationView",
+        "type": "object"
+      },
+      "ToolBox": {
+        "description": "What `ctx.geoint.tools` returns: the tools on offer and what is left of the budget.",
+        "properties": {
+          "input_tokens_left": {
+            "title": "Input Tokens Left",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "outside_tools": {
+            "enum": [
+              "ask",
+              "allowed",
+              "declined"
+            ],
+            "title": "Outside Tools",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "rounds_left": {
+            "title": "Rounds Left",
+            "type": "integer"
+          },
+          "tool_calls_left": {
+            "title": "Tool Calls Left",
+            "type": "integer"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ToolOffer"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "round",
+          "mode",
+          "tools",
+          "outside_tools",
+          "rounds_left",
+          "tool_calls_left",
+          "input_tokens_left"
+        ],
+        "title": "ToolBox",
+        "type": "object"
+      },
+      "ToolCall": {
+        "description": "A call of the current round that isn't finished yet (finished ones are `tool_result` steps).",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "outside": {
+            "default": false,
+            "title": "Outside",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "state": {
+            "default": "requested",
+            "enum": [
+              "requested",
+              "held",
+              "running"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "tool",
+          "input"
+        ],
+        "title": "ToolCall",
+        "type": "object"
+      },
+      "ToolOffer": {
+        "description": "A tool the agent may ask for now: an installed adapter that is on and in the tool list (13 \u00a76).",
+        "properties": {
+          "approval": {
+            "enum": [
+              "auto",
+              "allowed",
+              "needed"
+            ],
+            "title": "Approval",
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "title",
+          "approval",
+          "input_schema"
+        ],
+        "title": "ToolOffer",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "Wait": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "step",
+              "done",
+              "paused",
+              "outside_tools",
+              "budget.rounds",
+              "budget.tool_calls",
+              "budget.input_tokens",
+              "round_failed"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reason",
+          "since"
+        ],
+        "title": "Wait",
+        "type": "object"
+      }
+    }
+  },
+  "paths": {
+    "/api/geoint/investigations/{investigation_id}/cancel": {
+      "post": {
+        "description": "Stop now: the round and tool jobs in flight are cancelled (within 10 s, CORE-005) and the\ninvestigation is `open` again.",
+        "operationId": "cancel_agent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Agent",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/next": {
+      "post": {
+        "description": "Run exactly one more round, then wait, whatever the mode. Calls held for the outside-tool\napproval are dropped (their result says so).",
+        "operationId": "next_round",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Next Round",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/outside-tools/allow": {
+      "post": {
+        "description": "The one approval per investigation for tools that leave a trace outside the machine (13 \u00a76):\nheld calls start, and later ones run without asking. 409 when the case's noisy actions are off.",
+        "operationId": "allow_outside_tools",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Allow Outside Tools",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/outside-tools/withdraw": {
+      "post": {
+        "description": "Take the approval back: outside tool jobs in flight are cancelled and the next outside call\nwaits for you again.",
+        "operationId": "withdraw_outside_tools",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Outside Tools",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/pause": {
+      "post": {
+        "description": "Start nothing new; jobs in flight finish and their results are kept.",
+        "operationId": "pause_agent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause Agent",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/resume": {
+      "post": {
+        "description": "Carry on after a pause or a wait, in the investigation's mode. Resuming while calls are held\nfor the outside-tool approval goes on without outside tools.",
+        "operationId": "resume_agent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume Agent",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/run": {
+      "post": {
+        "description": "Start the agent in the investigation's mode: on autopilot it runs rounds and tool calls on\nits own until it has a shortlist, a budget limit is reached or it needs you; in step mode it\nruns one round. Follow `agent.round_job_id` and the running calls' jobs for progress. 409 when\nit is already running, a budget is used up, or AI is off for the case.",
+        "operationId": "run_agent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Agent",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/tools": {
+      "get": {
+        "description": "What the agent is offered now: the installed tools that are on, each with whether it runs\nwithout asking, and what is left of the budget.",
+        "operationId": "agent_tools",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolBox"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Tools",
+        "tags": [
+          "geoint"
+        ]
+      }
+    }
+  }
+}

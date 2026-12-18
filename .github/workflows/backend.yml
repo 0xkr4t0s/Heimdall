@@ -37,6 +37,9 @@ on:
       # And the Rust maps crate's (card R17).
       - "scripts/rust_parity/maps_fixtures.py"
       - "crates/heimdall-maps/tests/fixtures/**"
+      # And the Rust agent runtime's: rules and a route + runner scenario (card R20).
+      - "scripts/rust_parity/agent_fixtures.py"
+      - "crates/heimdall-agent/tests/fixtures/**"
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
@@ -130,6 +133,10 @@ jobs:
       # The jobs scenario runs the Python routes and runner twice, each in a scratch database.
       - name: Rust jobs fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/jobs_fixtures.py --check
+      # The agent scenario runs the Python runtime, its routes and the runner twice, each in a
+      # scratch database.
+      - name: Rust agent fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/agent_fixtures.py --check
       - name: Rust demo_echo fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
       # Browser runtime and browser_kit tests drive a real headless Chromium against local fixtures.
