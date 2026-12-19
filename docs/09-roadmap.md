@@ -161,7 +161,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A12–A14 | `geo_tiles`, `geo_overpass`, `geo_nominatim` | Opus 5.5 medium | `geo_tiles` after R17 |
 | A15 | `geo_suncalc` | Opus 5.5 medium | **Done**: in the catalogue; NOAA's solar algorithm ported operation for operation, so positions, subsolar points, solar noons, inputs (speedate's datetime texts), results and runs in the three modes match Python bit for bit on fixtures from `geo_suncalc_fixtures.py` |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
-| A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
+| A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | A17 **Done**: in the catalogue; Maigret and Sherlock through the tool kit on the egress route, the report read with the SDK's `pyjson`, the CSV with CPython's `csv` reader ported; inputs, parsing, merges and 60 runs against a scripted Maigret and Sherlock match Python on fixtures from `inv_username_fixtures.py`; the Python tests pass on the reference's fake tools |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
