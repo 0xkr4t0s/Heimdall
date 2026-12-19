@@ -1,0 +1,8743 @@
+{
+ "schema": {
+  "properties": {
+   "video_sha256": {
+    "description": "A video in this case",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Video",
+    "type": "string"
+   },
+   "interval_s": {
+    "anyOf": [
+     {
+      "exclusiveMinimum": 0,
+      "maximum": 600,
+      "type": "number"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Interval (s)"
+   },
+   "scene_threshold": {
+    "anyOf": [
+     {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Scene threshold"
+   },
+   "max_distance": {
+    "anyOf": [
+     {
+      "maximum": 32,
+      "minimum": 0,
+      "type": "integer"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Duplicate distance"
+   }
+  },
+  "required": [
+   "video_sha256"
+  ],
+  "title": "KeyframesInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of KeyframesInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of KeyframesInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of KeyframesInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of KeyframesInput"
+    }
+   ]
+  },
+  {
+   "raw": true,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of KeyframesInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "extra": 1
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1e-09
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1e-09,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.3
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.3,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.5
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.5,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1.0
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.999999
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.999999,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 2
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 2.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 5
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 5.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 600
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 600.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 600.0
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 600.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 600.0001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "2"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 2.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": " 3 "
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 3.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "0.5"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.5,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "1e1"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 10.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "1_0"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 10.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "-inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": true
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 1e-09
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": 1e-09,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 0.3
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": 0.3,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 0.5
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": 0.5,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 1.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 0.999999
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": 0.999999,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 600
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 600.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 600.0001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": " 3 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "0.5"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": 0.5,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "1e1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "-inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": null
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 0
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 1
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 6
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 6
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 32
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 32
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 33
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 6.0
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 6
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": -0.0
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": "6"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 6
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": " 6 "
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 6
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": "6.0"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 6
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": "1_0"
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 10
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": true
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": false
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "max_distance": null
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": "inf",
+    "scene_threshold": 0.5,
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": "1_0",
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": -1,
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": "",
+    "scene_threshold": "2",
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": null,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": "0.5",
+    "scene_threshold": -0.0,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": true,
+    "scene_threshold": "0.5",
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": "nan",
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": 2,
+    "scene_threshold": 600.0,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "2",
+    "scene_threshold": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": -0.0,
+    "scene_threshold": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": 600,
+    "scene_threshold": 1.0,
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 0.3,
+    "scene_threshold": "",
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": -0.0,
+    "scene_threshold": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "scene_threshold": 600
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": 1.0,
+    "scene_threshold": null,
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 1,
+    "scene_threshold": "",
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600.0,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": "2",
+    "scene_threshold": "1_0",
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": [],
+    "scene_threshold": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 1,
+    "scene_threshold": "1e1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": -1,
+    "scene_threshold": {},
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 1.0,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": 0.999999,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": "",
+    "scene_threshold": 600,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.0,
+    "scene_threshold": "nan",
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": -1,
+    "scene_threshold": 0.3,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": -1,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 0,
+    "scene_threshold": true,
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "scene_threshold": 0.999999,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "",
+    "scene_threshold": "1e1",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": [],
+    "scene_threshold": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "scene_threshold": 0.999999
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 0.0,
+    "scene_threshold": 0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 0.0,
+    "scene_threshold": " 3 ",
+    "max_distance": 33
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 1.0,
+    "scene_threshold": "1_0",
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": -1,
+    "scene_threshold": 0.3,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600.0001,
+    "scene_threshold": [],
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 0,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 1,
+    "scene_threshold": -1,
+    "max_distance": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": 1,
+    "scene_threshold": 1.0,
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": -0.0,
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": null,
+    "scene_threshold": false,
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "1_0",
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1e-09,
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "-inf",
+    "scene_threshold": "2",
+    "max_distance": 6.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "1_0",
+    "scene_threshold": [],
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": "nan",
+    "scene_threshold": "",
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": true,
+    "scene_threshold": 0.999999,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": -0.0,
+    "scene_threshold": 0.0,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 600
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": "2",
+    "scene_threshold": 5,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": 0,
+    "scene_threshold": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": "1e1",
+    "scene_threshold": 0.0,
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": 0.999999,
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": 600.0,
+    "scene_threshold": 0.3,
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "scene_threshold": 1.0,
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": 0.999999,
+    "scene_threshold": 1,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": 1,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 600.0001,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "scene_threshold": 0.999999
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": 5,
+    "scene_threshold": 0.5,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "scene_threshold": "0.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "-inf",
+    "scene_threshold": false,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": false,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": 600.0001,
+    "scene_threshold": "-inf",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": -0.0,
+    "scene_threshold": "abc",
+    "max_distance": "6"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "0.5",
+    "scene_threshold": 1.0,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": -1,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600,
+    "scene_threshold": true,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "scene_threshold": 1e-09,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": true,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "abc",
+    "scene_threshold": 0.0,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": [],
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "scene_threshold": "inf",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "1_0",
+    "scene_threshold": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": 600.0001,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": [],
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 0,
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": {},
+    "scene_threshold": 1.0,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "1_0",
+    "scene_threshold": 600,
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 1e-09,
+    "scene_threshold": 0.999999
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 5,
+    "max_distance": null
+   },
+   "ok": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 5.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "nan",
+    "scene_threshold": 5,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "abc",
+    "scene_threshold": 600,
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": {},
+    "scene_threshold": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": false,
+    "scene_threshold": 5,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "",
+    "scene_threshold": 600.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 0.999999,
+    "scene_threshold": 0.5,
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": "-inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1e-09,
+    "scene_threshold": 0.3,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "scene_threshold": 0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "scene_threshold": 600.0,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 2,
+    "scene_threshold": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": "",
+    "scene_threshold": {},
+    "max_distance": 6.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": [],
+    "scene_threshold": "",
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": null,
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "1e1",
+    "scene_threshold": "inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "inf",
+    "scene_threshold": null,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "",
+    "scene_threshold": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "1_0",
+    "scene_threshold": -1,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "abc",
+    "scene_threshold": 9223372036854775807,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": false,
+    "scene_threshold": -0.0,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": null,
+    "scene_threshold": {},
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": "-inf",
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 0.999999,
+    "scene_threshold": "-inf",
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": -0.0,
+    "scene_threshold": "inf",
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": 1.0,
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": 600,
+    "scene_threshold": "nan",
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "scene_threshold": "inf",
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "-inf",
+    "scene_threshold": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": 600.0001,
+    "scene_threshold": false,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 0.0,
+    "scene_threshold": 0.0,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600.0001,
+    "scene_threshold": " 3 ",
+    "max_distance": "6"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 1e-09,
+    "scene_threshold": "",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": 0.0,
+    "scene_threshold": -0.0,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1.0,
+    "scene_threshold": false,
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 5,
+    "scene_threshold": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": "-inf",
+    "scene_threshold": {},
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": null,
+    "scene_threshold": "1_0",
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1.0,
+    "scene_threshold": 600,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 1.0,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "scene_threshold": "1e1",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "scene_threshold": 600,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "0.5",
+    "scene_threshold": 9223372036854775807,
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "",
+    "scene_threshold": " 3 ",
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": 1e-09,
+    "scene_threshold": "0.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "scene_threshold": "",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 0.5,
+    "scene_threshold": 1.0,
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": true,
+    "scene_threshold": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": 2,
+    "scene_threshold": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": false,
+    "scene_threshold": "1e1",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": true,
+    "scene_threshold": 600.0001,
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": "1e1",
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": "2",
+    "scene_threshold": 2,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600,
+    "scene_threshold": -1,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": -0.0,
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "scene_threshold": "1e1",
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "2",
+    "scene_threshold": "2",
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 9223372036854775807,
+    "scene_threshold": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 600.0,
+    "scene_threshold": 0.3,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": "0.5",
+    "scene_threshold": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": 2,
+    "scene_threshold": "-inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": 600.0001,
+    "scene_threshold": 600.0,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": -1,
+    "scene_threshold": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 1,
+    "scene_threshold": "nan",
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "1e1",
+    "scene_threshold": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": 0.5,
+    "scene_threshold": 0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": 1.0,
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "scene_threshold": -1,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": 0,
+    "max_distance": 6.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 1.0,
+    "scene_threshold": 600.0001,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": -1,
+    "scene_threshold": 0.5,
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "scene_threshold": 2,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": -1,
+    "scene_threshold": 2,
+    "max_distance": 33
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 600.0001,
+    "scene_threshold": 600,
+    "max_distance": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 0.5,
+    "scene_threshold": null,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": null,
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 0.999999,
+    "scene_threshold": -1,
+    "max_distance": "6"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 5,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 0.5,
+    "scene_threshold": 0.0,
+    "max_distance": "6"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "0.5",
+    "scene_threshold": 600.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": "1_0",
+    "scene_threshold": "inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": [],
+    "scene_threshold": -0.0,
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": 1e-09,
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600,
+    "scene_threshold": -1,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "inf",
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": "abc",
+    "scene_threshold": "1_0",
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "scene_threshold": 0,
+    "max_distance": 33
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "scene_threshold": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "nan",
+    "scene_threshold": "-inf",
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": null,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "scene_threshold": 0.3,
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": " 3 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 5,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": "1e1",
+    "scene_threshold": 0.5,
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1,
+    "max_distance": " 6 "
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1.0,
+    "scene_threshold": null,
+    "max_distance": 6
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": 0.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": false,
+    "scene_threshold": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": -1,
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 5,
+    "scene_threshold": "abc",
+    "max_distance": "6"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 1.0,
+    "scene_threshold": "-inf",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": -0.0,
+    "scene_threshold": "nan",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": false,
+    "scene_threshold": "2",
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 1.0,
+    "scene_threshold": 1e-09,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": null,
+    "scene_threshold": true,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 2,
+    "scene_threshold": "nan",
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": "nan",
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 600.0,
+    "scene_threshold": 2,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600,
+    "scene_threshold": 2,
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": {},
+    "scene_threshold": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": "0.5",
+    "scene_threshold": "nan",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": 0.5,
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": 1.0,
+    "scene_threshold": "1e1",
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1e-09,
+    "scene_threshold": 0.0,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 5,
+    "scene_threshold": {},
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "nan",
+    "scene_threshold": "abc",
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "scene_threshold": 1e-09,
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": {},
+    "scene_threshold": 0.999999,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 5,
+    "scene_threshold": "1_0",
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": -1,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": 1e-09,
+    "scene_threshold": 9223372036854775807,
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": {},
+    "scene_threshold": false,
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": "1e1",
+    "scene_threshold": 600.0,
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": 600.0001,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600,
+    "scene_threshold": "inf",
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": null,
+    "scene_threshold": 0.0,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "1e1",
+    "scene_threshold": true,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "-inf",
+    "scene_threshold": null,
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "scene_threshold": 5,
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 1e-09,
+    "scene_threshold": -0.0,
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 0,
+    "scene_threshold": false,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "scene_threshold": 0,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": "inf",
+    "scene_threshold": 1.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "1e1",
+    "scene_threshold": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "0.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "scene_threshold": -1,
+    "max_distance": "6"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 1.0,
+    "max_distance": null
+   },
+   "ok": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 1.0,
+    "scene_threshold": null,
+    "max_distance": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": "",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": "",
+    "max_distance": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "inf",
+    "scene_threshold": 1.0,
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1e-09,
+    "scene_threshold": 0.5,
+    "max_distance": 32
+   },
+   "ok": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1e-09,
+    "scene_threshold": 0.5,
+    "max_distance": 32
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "scene_threshold": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 600.0,
+    "scene_threshold": "0.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": 600,
+    "scene_threshold": 0,
+    "max_distance": 6.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": {},
+    "scene_threshold": "",
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": 9223372036854775807,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "",
+    "scene_threshold": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 9223372036854775807,
+    "scene_threshold": "",
+    "max_distance": " 6 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "scene_threshold": 2,
+    "max_distance": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "interval_s": 0.3,
+    "scene_threshold": 0.999999
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": 0.3,
+    "scene_threshold": false,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": [],
+    "scene_threshold": {},
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": 0.0,
+    "scene_threshold": "1_0",
+    "max_distance": 33
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "inf",
+    "scene_threshold": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 600.0001,
+    "scene_threshold": 1.0,
+    "max_distance": 6.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "abc",
+    "scene_threshold": false,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": 1.0,
+    "scene_threshold": 0.5,
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1e-09,
+    "scene_threshold": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "inf",
+    "scene_threshold": [],
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 1e-09,
+    "max_distance": 0
+   },
+   "ok": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 1e-09,
+    "scene_threshold": null,
+    "max_distance": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": " 3 ",
+    "scene_threshold": "nan",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": 1e-09,
+    "scene_threshold": 0,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1.0,
+    "scene_threshold": "0.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "inf",
+    "scene_threshold": 1,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": "",
+    "scene_threshold": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 0.3,
+    "scene_threshold": 1,
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "2",
+    "scene_threshold": 600.0001,
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "1_0",
+    "scene_threshold": -1,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": "1_0",
+    "scene_threshold": {},
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "inf",
+    "scene_threshold": 1e-09
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "-inf",
+    "scene_threshold": true,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 600.0,
+    "scene_threshold": "0.5",
+    "max_distance": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": "inf",
+    "scene_threshold": 9223372036854775807,
+    "max_distance": 33
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "",
+    "interval_s": -1,
+    "max_distance": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": false,
+    "scene_threshold": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interval_s": 5,
+    "scene_threshold": 0,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 5,
+    "max_distance": 6
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": null,
+    "scene_threshold": " 3 ",
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": 9223372036854775807,
+    "scene_threshold": "2",
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1.0,
+    "scene_threshold": 1.0,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "interval_s": 1.0,
+    "scene_threshold": "0.5",
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1e-09,
+    "scene_threshold": 600.0,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "interval_s": 2,
+    "scene_threshold": -0.0,
+    "max_distance": 6.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": -1,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": " 000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": "1e1",
+    "scene_threshold": "nan",
+    "max_distance": "6.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": [],
+    "interval_s": 0.3,
+    "scene_threshold": 600,
+    "max_distance": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": "abc",
+    "scene_threshold": "nan",
+    "max_distance": "6.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": 600
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "1e1",
+    "scene_threshold": [],
+    "max_distance": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "max_distance": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": "0.5",
+    "scene_threshold": 1e-09
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": "abc",
+    "scene_threshold": false,
+    "max_distance": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": true,
+    "interval_s": 600.0001,
+    "scene_threshold": 0.0,
+    "max_distance": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "interval_s": 1e-09,
+    "scene_threshold": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 5,
+    "scene_threshold": -1,
+    "max_distance": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be greater than 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 600.0001,
+    "scene_threshold": 0.999999,
+    "max_distance": 6.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": null,
+    "interval_s": {},
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "interval_s": {},
+    "scene_threshold": null,
+    "max_distance": 32
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "6f32e13115e7ede4f234a0281721e75dbb7019818080d25cf3fd2dc8ccbf1db9",
+    "interval_s": 1.0,
+    "scene_threshold": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": 1,
+    "interval_s": "1e1",
+    "scene_threshold": 1e-09,
+    "max_distance": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scene_threshold": 600.0001,
+    "max_distance": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠٠",
+    "interval_s": 9223372036854775807,
+    "scene_threshold": "1_0",
+    "max_distance": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "interval_s"
+     ],
+     "msg": "Input should be less than or equal to 600"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": {},
+    "interval_s": 600.0,
+    "scene_threshold": "2",
+    "max_distance": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "scene_threshold"
+     ],
+     "msg": "Input should be less than 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "video_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "scene_threshold": 0.3,
+    "max_distance": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "video_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "max_distance"
+     ],
+     "msg": "Input should be less than or equal to 32"
+    }
+   ]
+  }
+ ]
+}

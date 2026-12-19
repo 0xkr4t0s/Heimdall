@@ -1316,6 +1316,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-keyframes"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1374,6 +1392,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-media-keyframes",
  "heimdall-adapter-sdk",
  "heimdall-adapter-ti-dns",
  "pretty_assertions",
