@@ -1,0 +1,27 @@
+[package]
+name = "heimdall-adapter-revimg-google-lens"
+description = "Adapter revimg_google_lens (card A25): reverse image search on Google Lens through its web UI. Upload, the \"Exact matches\" tab, the page captured as evidence, each match's /goto link resolved from its redirect."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+regex.workspace = true
+serde_json.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

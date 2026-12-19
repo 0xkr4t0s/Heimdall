@@ -1,0 +1,3 @@
+username,name,url_main,url_user,exists,http_status,response_time_s
+alice-dev,Codeberg,https://codeberg.org/,https://codeberg.org/alice-dev,Claimed,200,0.33
+alice-dev,GitHub,https://www.github.com/,https://www.github.com/alice-dev,Available,404,0.21

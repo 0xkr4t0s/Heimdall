@@ -18,6 +18,11 @@ use playwright_rs::protocol::{
     ScreenshotType, Viewport,
 };
 use serde_json::Value;
+// Card A25's page calls.
+use heimdall_adapter_sdk::browser_kit::RequestAnswer;
+use heimdall_core::ErrorClass;
+use playwright_rs::protocol::{FetchOptions, WaitForOptions, WaitForState};
+use std::time::Duration;
 
 /// The first line of a Playwright error, as the reference quotes `str(exc).splitlines()[0]`.
 fn first_line(e: &playwright_rs::Error) -> String {
@@ -118,6 +123,61 @@ impl BrowserPage for PlaywrightPage {
 
     async fn mouse_wheel(&self, delta_x: f64, delta_y: f64) -> Result<(), AdapterError> {
         self.page.mouse().wheel(delta_x, delta_y).await.map_err(|e| page_error(&e))
+    }
+
+    async fn wait_for_visible(&self, selector: &str, timeout: Duration) -> Result<bool, AdapterError> {
+        let options = WaitForOptions::builder()
+            .state(WaitForState::Visible)
+            .timeout(timeout.as_secs_f64() * 1000.0)
+            .build();
+        match self.page.locator(selector).first().wait_for(options).await {
+            Ok(()) => Ok(true),
+            Err(e) if page_error(&e).class == ErrorClass::Timeout => Ok(false),
+            Err(e) => Err(page_error(&e)),
+        }
+    }
+
+    async fn wait_for_load_state(&self, state: WaitUntil) -> Result<(), AdapterError> {
+        let state = match state {
+            WaitUntil::Load => playwright_rs::protocol::WaitUntil::Load,
+            WaitUntil::DomContentLoaded => playwright_rs::protocol::WaitUntil::DomContentLoaded,
+        };
+        self.page.wait_for_load_state(Some(state)).await.map_err(|e| page_error(&e))
+    }
+
+    async fn upload_via_file_chooser(
+        &self,
+        click: &str,
+        path: &Path,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let waiter = self
+            .page
+            .expect_file_chooser(Some(timeout.as_secs_f64() * 1000.0))
+            .await
+            .map_err(|e| page_error(&e))?;
+        self.page.locator(click).first().click(None).await.map_err(|e| page_error(&e))?;
+        let chooser = waiter.wait().await.map_err(|e| page_error(&e))?;
+        chooser.set_files(&[path.to_path_buf()]).await.map_err(|e| page_error(&e))
+    }
+
+    async fn request_without_redirects(
+        &self,
+        url: &str,
+        timeout: Duration,
+    ) -> Result<RequestAnswer, AdapterError> {
+        let context = self.page.context().map_err(|e| page_error(&e))?;
+        let request = context.request().await.map_err(|e| page_error(&e))?;
+        let mut options = FetchOptions::default();
+        options.max_redirects = Some(0);
+        options.timeout = Some(timeout.as_secs_f64() * 1000.0);
+        let response = request.get(url, options).await.map_err(|e| page_error(&e))?;
+        let location = response
+            .headers()
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("location"))
+            .map(|(_, v)| v.clone());
+        Ok(RequestAnswer { status: response.status(), location })
     }
 
     async fn all_inner_texts(&self, selector: &str) -> Result<Vec<String>, AdapterError> {

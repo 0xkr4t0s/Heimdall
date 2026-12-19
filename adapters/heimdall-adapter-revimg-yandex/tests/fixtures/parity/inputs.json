@@ -1,0 +1,705 @@
+{
+ "schema": {
+  "properties": {
+   "image_sha256": {
+    "description": "SHA-256 of an image in this case's evidence (an upload or a keyframe)",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Image",
+    "type": "string"
+   },
+   "max_results": {
+    "default": 50,
+    "maximum": 200,
+    "minimum": 1,
+    "title": "Max results",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "image_sha256"
+  ],
+  "title": "RevImgInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 50
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 1
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 1
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 200
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 200
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 201
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be less than or equal to 200"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": "7"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 7
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 0
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": [],
+   "errors": [
+    [
+     [],
+     "Input should be a valid dictionary or instance of RevImgInput"
+    ]
+   ]
+  },
+  {
+   "input": "x",
+   "errors": [
+    [
+     [],
+     "Input should be a valid dictionary or instance of RevImgInput"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": 5,
+    "max_results": 200
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": null
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "max_results": 50
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": "x"
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": "9"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_results": 50
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": null,
+    "max_results": 1
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": "x"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": true
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 1
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": null,
+    "max_results": 0
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_results": null
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "max_results": -3
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {},
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "max_results": 200
+   },
+   "ok": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "max_results": 200
+   }
+  },
+  {
+   "input": {
+    "image_sha256": null,
+    "max_results": 0
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_results": 3.5
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_results": 200
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "max_results": 0
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 3.5
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "max_results": 50
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": 5,
+    "max_results": "9"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_results": 201
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be less than or equal to 200"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 50
+   }
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 50
+   }
+  },
+  {
+   "input": {
+    "max_results": null
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": null,
+    "max_results": -3
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": null,
+    "max_results": 1
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 0
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": 5
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "max_results": 1
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "String should match pattern '^[0-9a-f]{64}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 1
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "max_results": 1
+   }
+  },
+  {
+   "input": {
+    "image_sha256": null,
+    "max_results": 200
+   },
+   "errors": [
+    [
+     [
+      "image_sha256"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  }
+ ]
+}

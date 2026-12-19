@@ -1,0 +1,799 @@
+{
+ "subject": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "cases": [
+  {
+   "value": [],
+   "last_evidence": null,
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": {
+    "a": {},
+    "c": {
+     "b": 2.5,
+     "$subject": true
+    }
+   },
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {
+    "a": {},
+    "c": {
+     "b": 2.5,
+     "$subject": true
+    }
+   },
+   "error": null
+  },
+  {
+   "value": [
+    null,
+    {
+     "a": null,
+     "b": 1
+    },
+    "$subject "
+   ],
+   "last_evidence": "e",
+   "ok": [
+    null,
+    {
+     "a": null,
+     "b": 1
+    },
+    "$subject "
+   ],
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": null,
+   "ok": null,
+   "error": {
+    "class": "ParseError",
+    "message": "the script uses $last_evidence, but the last round's tools captured nothing"
+   }
+  },
+  {
+   "value": {},
+   "last_evidence": "e",
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": [],
+   "last_evidence": null,
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": {},
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": {
+    "$subject": 2.5,
+    "b": 1
+   },
+   "last_evidence": "e",
+   "ok": {
+    "$subject": 2.5,
+    "b": 1
+   },
+   "error": null
+  },
+  {
+   "value": {
+    "$subject": {
+     "c": "x",
+     "$subject": 2.5
+    }
+   },
+   "last_evidence": "e",
+   "ok": {
+    "$subject": {
+     "c": "x",
+     "$subject": 2.5
+    }
+   },
+   "error": null
+  },
+  {
+   "value": {
+    "a": "subject",
+    "b": [
+     "subject",
+     "$clues",
+     "$last_evidence"
+    ]
+   },
+   "last_evidence": null,
+   "ok": null,
+   "error": {
+    "class": "ParseError",
+    "message": "the script uses $last_evidence, but the last round's tools captured nothing"
+   }
+  },
+  {
+   "value": [
+    ""
+   ],
+   "last_evidence": null,
+   "ok": [
+    ""
+   ],
+   "error": null
+  },
+  {
+   "value": [
+    {
+     "a": true,
+     "c": "$subject "
+    },
+    {
+     "a": "x",
+     "$subject": [
+      "",
+      "$clues"
+     ]
+    },
+    [
+     {},
+     "$last_evidence"
+    ]
+   ],
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": [
+    {
+     "a": true,
+     "c": "$subject "
+    },
+    {
+     "a": "x",
+     "$subject": [
+      "",
+      "$clues"
+     ]
+    },
+    [
+     {},
+     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "value": [
+    {
+     "a": "$subject",
+     "$subject": true
+    }
+   ],
+   "last_evidence": null,
+   "ok": [
+    {
+     "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "$subject": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "value": [
+    {
+     "$subject": [
+      null,
+      "$SUBJECT"
+     ],
+     "a": {
+      "a": "$clues"
+     }
+    },
+    {}
+   ],
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": [
+    {
+     "$subject": [
+      null,
+      "$SUBJECT"
+     ],
+     "a": {
+      "a": "$clues"
+     }
+    },
+    {}
+   ],
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": null,
+   "ok": null,
+   "error": {
+    "class": "ParseError",
+    "message": "the script uses $last_evidence, but the last round's tools captured nothing"
+   }
+  },
+  {
+   "value": [],
+   "last_evidence": "e",
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": {
+    "b": null
+   },
+   "last_evidence": "e",
+   "ok": {
+    "b": null
+   },
+   "error": null
+  },
+  {
+   "value": "$SUBJECT",
+   "last_evidence": null,
+   "ok": "$SUBJECT",
+   "error": null
+  },
+  {
+   "value": "$subject ",
+   "last_evidence": "e",
+   "ok": "$subject ",
+   "error": null
+  },
+  {
+   "value": {
+    "b": {
+     "a": {
+      "$subject": 2.5
+     },
+     "$subject": {
+      "c": ""
+     }
+    },
+    "c": "$last_evidence"
+   },
+   "last_evidence": null,
+   "ok": null,
+   "error": {
+    "class": "ParseError",
+    "message": "the script uses $last_evidence, but the last round's tools captured nothing"
+   }
+  },
+  {
+   "value": {},
+   "last_evidence": null,
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": 1,
+   "last_evidence": "e",
+   "ok": 1,
+   "error": null
+  },
+  {
+   "value": "x",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "x",
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "error": null
+  },
+  {
+   "value": null,
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": null,
+   "error": null
+  },
+  {
+   "value": null,
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": null,
+   "error": null
+  },
+  {
+   "value": "",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "",
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": "e",
+   "ok": "e",
+   "error": null
+  },
+  {
+   "value": null,
+   "last_evidence": null,
+   "ok": null,
+   "error": null
+  },
+  {
+   "value": "subject",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "subject",
+   "error": null
+  },
+  {
+   "value": "x",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "x",
+   "error": null
+  },
+  {
+   "value": {
+    "b": "x"
+   },
+   "last_evidence": "e",
+   "ok": {
+    "b": "x"
+   },
+   "error": null
+  },
+  {
+   "value": {},
+   "last_evidence": "e",
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": [
+    [
+     [],
+     1,
+     []
+    ],
+    "$clues",
+    {
+     "c": [
+      true,
+      "$SUBJECT"
+     ],
+     "$subject": {
+      "$subject": null
+     }
+    }
+   ],
+   "last_evidence": "e",
+   "ok": [
+    [
+     [],
+     1,
+     []
+    ],
+    "$clues",
+    {
+     "c": [
+      true,
+      "$SUBJECT"
+     ],
+     "$subject": {
+      "$subject": null
+     }
+    }
+   ],
+   "error": null
+  },
+  {
+   "value": [
+    "x"
+   ],
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": [
+    "x"
+   ],
+   "error": null
+  },
+  {
+   "value": {
+    "$subject": [
+     "$clues"
+    ],
+    "a": true
+   },
+   "last_evidence": "e",
+   "ok": {
+    "$subject": [
+     "$clues"
+    ],
+    "a": true
+   },
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "error": null
+  },
+  {
+   "value": {
+    "c": ""
+   },
+   "last_evidence": null,
+   "ok": {
+    "c": ""
+   },
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "error": null
+  },
+  {
+   "value": {
+    "$subject": "$clues",
+    "c": "$subject"
+   },
+   "last_evidence": null,
+   "ok": {
+    "$subject": "$clues",
+    "c": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "error": null
+  },
+  {
+   "value": true,
+   "last_evidence": "e",
+   "ok": true,
+   "error": null
+  },
+  {
+   "value": "$subject",
+   "last_evidence": null,
+   "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "error": null
+  },
+  {
+   "value": 1,
+   "last_evidence": null,
+   "ok": 1,
+   "error": null
+  },
+  {
+   "value": "$clues",
+   "last_evidence": null,
+   "ok": "$clues",
+   "error": null
+  },
+  {
+   "value": [
+    [
+     true,
+     "$SUBJECT",
+     "x"
+    ],
+    ""
+   ],
+   "last_evidence": "e",
+   "ok": [
+    [
+     true,
+     "$SUBJECT",
+     "x"
+    ],
+    ""
+   ],
+   "error": null
+  },
+  {
+   "value": "",
+   "last_evidence": null,
+   "ok": "",
+   "error": null
+  },
+  {
+   "value": "x",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "x",
+   "error": null
+  },
+  {
+   "value": 2.5,
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": 2.5,
+   "error": null
+  },
+  {
+   "value": [],
+   "last_evidence": null,
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": 1,
+   "last_evidence": "e",
+   "ok": 1,
+   "error": null
+  },
+  {
+   "value": true,
+   "last_evidence": "e",
+   "ok": true,
+   "error": null
+  },
+  {
+   "value": {
+    "$subject": "$subject ",
+    "b": "subject"
+   },
+   "last_evidence": "e",
+   "ok": {
+    "$subject": "$subject ",
+    "b": "subject"
+   },
+   "error": null
+  },
+  {
+   "value": {
+    "c": {
+     "$subject": "subject",
+     "b": {
+      "c": "",
+      "a": ""
+     }
+    },
+    "$subject": {
+     "a": "x"
+    }
+   },
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {
+    "c": {
+     "$subject": "subject",
+     "b": {
+      "c": "",
+      "a": ""
+     }
+    },
+    "$subject": {
+     "a": "x"
+    }
+   },
+   "error": null
+  },
+  {
+   "value": {
+    "b": {
+     "b": {
+      "a": "x",
+      "b": null
+     },
+     "$subject": "x",
+     "c": "$SUBJECT"
+    }
+   },
+   "last_evidence": "e",
+   "ok": {
+    "b": {
+     "b": {
+      "a": "x",
+      "b": null
+     },
+     "$subject": "x",
+     "c": "$SUBJECT"
+    }
+   },
+   "error": null
+  },
+  {
+   "value": {},
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": [],
+   "last_evidence": "e",
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": "",
+   "last_evidence": null,
+   "ok": "",
+   "error": null
+  },
+  {
+   "value": "$SUBJECT",
+   "last_evidence": null,
+   "ok": "$SUBJECT",
+   "error": null
+  },
+  {
+   "value": 1,
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": 1,
+   "error": null
+  },
+  {
+   "value": {},
+   "last_evidence": "e",
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": "",
+   "last_evidence": null,
+   "ok": "",
+   "error": null
+  },
+  {
+   "value": null,
+   "last_evidence": "e",
+   "ok": null,
+   "error": null
+  },
+  {
+   "value": "$SUBJECT",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "$SUBJECT",
+   "error": null
+  },
+  {
+   "value": "$clues",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "$clues",
+   "error": null
+  },
+  {
+   "value": [],
+   "last_evidence": "e",
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": "x",
+   "last_evidence": null,
+   "ok": "x",
+   "error": null
+  },
+  {
+   "value": "subject",
+   "last_evidence": null,
+   "ok": "subject",
+   "error": null
+  },
+  {
+   "value": "$subject ",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "$subject ",
+   "error": null
+  },
+  {
+   "value": [
+    "subject",
+    {
+     "$subject": {
+      "$subject": 2.5,
+      "c": 2.5
+     },
+     "a": 1,
+     "b": {
+      "b": true,
+      "c": "$last_evidence"
+     }
+    }
+   ],
+   "last_evidence": null,
+   "ok": null,
+   "error": {
+    "class": "ParseError",
+    "message": "the script uses $last_evidence, but the last round's tools captured nothing"
+   }
+  },
+  {
+   "value": "",
+   "last_evidence": null,
+   "ok": "",
+   "error": null
+  },
+  {
+   "value": {
+    "a": "$last_evidence"
+   },
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {
+    "a": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "error": null
+  },
+  {
+   "value": {
+    "a": {
+     "b": ""
+    },
+    "c": [
+     []
+    ]
+   },
+   "last_evidence": null,
+   "ok": {
+    "a": {
+     "b": ""
+    },
+    "c": [
+     []
+    ]
+   },
+   "error": null
+  },
+  {
+   "value": {},
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {},
+   "error": null
+  },
+  {
+   "value": {
+    "b": {},
+    "a": []
+   },
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {
+    "b": {},
+    "a": []
+   },
+   "error": null
+  },
+  {
+   "value": [],
+   "last_evidence": null,
+   "ok": [],
+   "error": null
+  },
+  {
+   "value": "$last_evidence",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "error": null
+  },
+  {
+   "value": "$subject ",
+   "last_evidence": null,
+   "ok": "$subject ",
+   "error": null
+  },
+  {
+   "value": [
+    2.5,
+    "$last_evidence",
+    "x"
+   ],
+   "last_evidence": null,
+   "ok": null,
+   "error": {
+    "class": "ParseError",
+    "message": "the script uses $last_evidence, but the last round's tools captured nothing"
+   }
+  },
+  {
+   "value": "",
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": "",
+   "error": null
+  },
+  {
+   "value": {
+    "a": "x"
+   },
+   "last_evidence": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "ok": {
+    "a": "x"
+   },
+   "error": null
+  }
+ ]
+}

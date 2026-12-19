@@ -1,0 +1,10909 @@
+{
+ "schema": {
+  "properties": {
+   "query": {
+    "anyOf": [
+     {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Forward geocoding",
+    "title": "Place name"
+   },
+   "latitude": {
+    "anyOf": [
+     {
+      "maximum": 90,
+      "minimum": -90,
+      "type": "number"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Reverse geocoding",
+    "title": "Latitude"
+   },
+   "longitude": {
+    "anyOf": [
+     {
+      "maximum": 180,
+      "minimum": -180,
+      "type": "number"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Longitude"
+   },
+   "country_codes": {
+    "description": "ISO 3166-1 alpha-2 (forward only)",
+    "items": {
+     "type": "string"
+    },
+    "maxItems": 50,
+    "title": "Countries",
+    "type": "array"
+   },
+   "viewbox": {
+    "anyOf": [
+     {
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "[west, south, east, north]; only places inside it (forward only)",
+    "title": "Box"
+   },
+   "limit": {
+    "default": 10,
+    "maximum": 40,
+    "minimum": 1,
+    "title": "Max places",
+    "type": "integer"
+   },
+   "zoom": {
+    "default": 18,
+    "description": "Reverse: 3 country … 18 building",
+    "maximum": 18,
+    "minimum": 3,
+    "title": "Detail",
+    "type": "integer"
+   },
+   "language": {
+    "anyOf": [
+     {
+      "maxLength": 40,
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$",
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Preferred name languages, e.g. en or pl,en",
+    "title": "Language"
+   }
+  },
+  "title": "NominatimInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1,
+    "longitude": 2,
+    "query": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "   "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "POL"
+    ],
+    "query": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['pol']"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "x",
+    "viewbox": [
+     10,
+     0,
+     5,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en; DROP",
+    "query": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 91,
+    "longitude": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "de",
+     "pl"
+    ],
+    "limit": 5,
+    "query": "  Example   Central ",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "Example Central",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "pl"
+    ],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 5,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "latitude": 50.0612,
+    "longitude": 19.9373,
+    "zoom": 17
+   },
+   "ok": {
+    "query": null,
+    "latitude": 50.0612,
+    "longitude": 19.9373,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 17,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": null,
+    "query": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": null,
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 86.59881897028939,
+    "longitude": 89.9999999
+   },
+   "ok": {
+    "query": null,
+    "latitude": 86.59881897028939,
+    "longitude": 89.9999999,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 0,
+    "query": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 10,
+    "query": "Wawel Castle, Kraków",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 50.0612,
+    "longitude": 50.0612,
+    "zoom": 5
+   },
+   "ok": {
+    "query": null,
+    "latitude": 50.0612,
+    "longitude": 50.0612,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 5,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -179.99,
+    "longitude": 59.89616465172037,
+    "query": "😀 tower",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": 17
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 10,
+    "query": "~tilde_and*star-."
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "nan",
+    "longitude": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 89.9999999,
+    "longitude": 0,
+    "query": 5,
+    "zoom": "99999999999999999999"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     " de "
+    ],
+    "limit": 1,
+    "query": "tab\there\nnew",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "pl"
+    ],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "café   line",
+    "viewbox": [
+     92.01,
+     -22.701,
+     92.54191361158203,
+     -22.57262284174936
+    ]
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     92.01,
+     -22.701,
+     92.54191361158203,
+     -22.57262284174936
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "zh-Hant",
+    "query": "tab\there\nnew",
+    "viewbox": null
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "zh-Hant"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "pt-br,es,en",
+    "latitude": -10.88207046229823,
+    "longitude": 180
+   },
+   "ok": {
+    "query": null,
+    "latitude": -10.88207046229823,
+    "longitude": 180.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "longitude": "nan",
+    "query": "　wide　space　",
+    "viewbox": [
+     -181,
+     0,
+     0,
+     1
+    ],
+    "zoom": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1.5661245659498064,
+    "longitude": 90,
+    "zoom": 3
+   },
+   "ok": {
+    "query": null,
+    "latitude": 1.5661245659498064,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 3,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.413831657272027,
+    "longitude": 50.0612
+   },
+   "ok": {
+    "query": null,
+    "latitude": 10.413831657272027,
+    "longitude": 50.0612,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -32.30726307121899,
+    "limit": 18,
+    "longitude": 155.30715115393645
+   },
+   "ok": {
+    "query": null,
+    "latitude": -32.30726307121899,
+    "longitude": 155.30715115393645,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 18,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "fr",
+     "Us",
+     " de ",
+     "pl",
+     "pl",
+     "gb",
+     "PL",
+     " de ",
+     "fr",
+     "fr",
+     "Us",
+     "fr",
+     "pl",
+     "gb",
+     " de ",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "PL",
+     " de ",
+     "gb",
+     "pl",
+     " de ",
+     " de ",
+     "Us",
+     " de ",
+     "PL",
+     "pl",
+     "PL",
+     "gb",
+     "Us",
+     "pl",
+     "PL",
+     "fr",
+     "Us",
+     "PL",
+     "fr",
+     "PL",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "fr",
+     "pl",
+     "Us",
+     "PL"
+    ],
+    "language": "EN",
+    "query": "x",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 80.17371581112116,
+    "longitude": 77.89003776621428,
+    "query": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     " de ",
+     "Us",
+     " de ",
+     "gb",
+     "gb",
+     "PL",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     "Us",
+     " de ",
+     "fr",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     "fr",
+     "Us",
+     "gb",
+     " de ",
+     "pl",
+     "PL",
+     "gb",
+     "PL",
+     "pl",
+     " de ",
+     "gb",
+     "pl",
+     "Us",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     "pl",
+     "fr",
+     " de ",
+     "Us",
+     " de ",
+     "Us",
+     "pl"
+    ],
+    "language": "pt-br,es,en",
+    "query": "a & b = c?"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl",
+     "fr",
+     " de ",
+     "Us",
+     "fr",
+     "pl",
+     "fr",
+     "Us",
+     "Us",
+     "PL",
+     "pl",
+     "Us",
+     " de ",
+     "Us",
+     " de ",
+     "Us",
+     "Us",
+     "pl",
+     " de ",
+     "gb",
+     "pl",
+     "pl",
+     "PL",
+     "fr",
+     "p",
+     "fr",
+     "pl",
+     "Us",
+     "gb",
+     "pl",
+     "pl",
+     "fr",
+     " de ",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "gb",
+     "PL",
+     "Us",
+     "PL",
+     "pl",
+     "gb",
+     "pl",
+     "PL",
+     "pl"
+    ],
+    "query": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['p']"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "country_codes": [
+     "fr",
+     "gb",
+     "pl",
+     "gb",
+     " de ",
+     "gb",
+     "fr",
+     "PL",
+     "gb",
+     "fr",
+     "pl",
+     "fr",
+     "fr",
+     "fr",
+     "pl",
+     " de ",
+     " de ",
+     "Us",
+     " de ",
+     "pl",
+     "pl",
+     "fr",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     "pl",
+     "PL",
+     "fr",
+     " de ",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     "fr",
+     "PL",
+     "fr",
+     "Us",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     "Us",
+     "pl",
+     "fr",
+     " de ",
+     "gb",
+     "PL"
+    ],
+    "language": "en-abcdefghi",
+    "latitude": 180,
+    "longitude": 151.2,
+    "zoom": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": "",
+    "query": null,
+    "viewbox": [
+     0,
+     null,
+     1,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "viewbox",
+      1
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb",
+     "gb",
+     "pl",
+     "gb",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "fr",
+     "pl",
+     "fr",
+     "PL",
+     "pl",
+     " de ",
+     " de ",
+     " de ",
+     "PL",
+     "Us",
+     "Us",
+     " de ",
+     "fr",
+     "pl",
+     " de ",
+     "Us",
+     "gb",
+     "pl",
+     "pl",
+     "gb",
+     "gb",
+     "pl",
+     "pl",
+     "PL",
+     " de ",
+     "PL",
+     "PL",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     " de ",
+     "fr",
+     "Us",
+     "Us",
+     "pl",
+     "PL",
+     "fr",
+     "pl",
+     "PL",
+     "PL"
+    ],
+    "limit": true,
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "",
+     "pl"
+    ],
+    "language": "en-",
+    "latitude": "nan",
+    "longitude": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['']"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "fr",
+     " de ",
+     "pl",
+     "Us",
+     " de ",
+     "fr",
+     "pl",
+     "Us",
+     "Us",
+     "pl",
+     "PL",
+     " de ",
+     "pl",
+     "Us",
+     "pl",
+     "Us",
+     "fr",
+     "gb",
+     "gb",
+     "Us",
+     " de ",
+     "Us",
+     " de ",
+     "Us",
+     "fr",
+     "pl",
+     "fr",
+     " de ",
+     "gb",
+     "pl",
+     "pl",
+     "Us",
+     "pl",
+     "Us",
+     "pl",
+     "Us",
+     "PL",
+     "PL",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "fr",
+     " de ",
+     " de ",
+     " de ",
+     "fr"
+    ],
+    "language": "en-GB,fr",
+    "query": "😀 tower",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "Us",
+     "Us",
+     "PL",
+     "Us",
+     "pl",
+     " de ",
+     "gb",
+     "gb",
+     "PL",
+     "PL",
+     "pl",
+     " de ",
+     "gb",
+     "pl",
+     "Us",
+     "fr",
+     "pl",
+     " de ",
+     " de ",
+     "pl",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "Us",
+     "PL",
+     " de ",
+     " de ",
+     "Us",
+     "gb",
+     "Us",
+     "gb",
+     "gb",
+     " de ",
+     " de ",
+     "gb",
+     "gb",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "fr",
+     "gb",
+     "PL",
+     "Us",
+     "pl"
+    ],
+    "query": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -83.9121408602962,
+    "longitude": -90.0000001,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "fr",
+     " de ",
+     "pl",
+     "Us",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "Us",
+     "pl",
+     "PL",
+     "PL",
+     "Us",
+     "PL",
+     "PL",
+     "PL",
+     "pl",
+     "pl",
+     "fr",
+     " de ",
+     "fr",
+     "gb",
+     "Us",
+     "Us",
+     "pl",
+     " de ",
+     "gb",
+     " de ",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     "PL",
+     "gb",
+     "PL",
+     "gb",
+     "PL",
+     "pl",
+     "fr",
+     "pl",
+     " de ",
+     " de ",
+     "Us",
+     "Us"
+    ],
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "latitude": 180,
+    "longitude": 112.68377373654226
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Straße 5/7 #3",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": 10
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "latitude": -19.280298582755492,
+    "limit": 10,
+    "longitude": -180,
+    "zoom": 17
+   },
+   "ok": {
+    "query": null,
+    "latitude": -19.280298582755492,
+    "longitude": -180.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 17,
+    "language": "en-GB,fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl",
+     "fr",
+     " de ",
+     "fr",
+     " de ",
+     "PL",
+     "Us",
+     "PL",
+     "Us",
+     "pl",
+     "Us",
+     "fr",
+     "Us",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     "fr",
+     "PL",
+     "pl",
+     "Us",
+     "PL",
+     "pl",
+     " de ",
+     "fr",
+     "PL",
+     "Us",
+     "Us",
+     "pl",
+     " de ",
+     "fr",
+     " de ",
+     "pl",
+     "Us",
+     "Us",
+     "gb",
+     "Us",
+     "pl",
+     " de ",
+     "pl",
+     " de ",
+     "fr",
+     " de ",
+     " de ",
+     " de ",
+     "pl",
+     "gb",
+     "Us",
+     "pl"
+    ],
+    "latitude": 58.1457322604177,
+    "longitude": 0,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 58.1457322604177,
+    "longitude": 0.0,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -4.255897092401582,
+    "limit": 5,
+    "longitude": 89.9999999,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -4.255897092401582,
+    "longitude": 89.9999999,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 5,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-",
+    "latitude": "",
+    "limit": true,
+    "longitude": 91,
+    "zoom": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 3"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 70.9704019447064,
+    "longitude": -46.21673021392007,
+    "zoom": "1_0"
+   },
+   "ok": {
+    "query": null,
+    "latitude": 70.9704019447064,
+    "longitude": -46.21673021392007,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "language": "en-a",
+    "longitude": 50.0612,
+    "query": "Straße 5/7 #3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": "7.5",
+    "query": "😀 tower",
+    "zoom": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en",
+    "query": "😀 tower",
+    "viewbox": [
+     67.290456,
+     -43.086,
+     67.64677449573635,
+     -42.92473621273637
+    ]
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     67.290456,
+     -43.086,
+     67.64677449573635,
+     -42.92473621273637
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "limit": 18,
+    "query": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -1,
+    "longitude": -90,
+    "zoom": 9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "query": "  Example   Central ",
+    "zoom": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 151.2,
+    "longitude": 179.48564247742075,
+    "note": "ignored"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -21.968982371959612,
+    "limit": "7.0",
+    "longitude": 151.2,
+    "zoom": "7.0"
+   },
+   "ok": {
+    "query": null,
+    "latitude": -21.968982371959612,
+    "longitude": 151.2,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 7,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -90,
+    "limit": 18,
+    "longitude": 127.38760278758434
+   },
+   "ok": {
+    "query": null,
+    "latitude": -90.0,
+    "longitude": 127.38760278758434,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 18,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de "
+    ],
+    "latitude": 90,
+    "longitude": -1,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "zoom": 5
+   },
+   "ok": {
+    "query": null,
+    "latitude": 90.0,
+    "longitude": -1.0,
+    "country_codes": [
+     "de"
+    ],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 5,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "Us",
+     "gb",
+     "fr",
+     "pl",
+     "Us",
+     "Us",
+     "pl",
+     "gb",
+     "gb",
+     " de ",
+     "PL",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "PL",
+     "pl",
+     "Us",
+     "pl",
+     "gb",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "Us",
+     "fr",
+     " de ",
+     "pl",
+     "gb",
+     "PL",
+     "PL",
+     "gb",
+     "pl",
+     "pl",
+     "fr",
+     "gb",
+     "pl",
+     "PL",
+     "pl",
+     "PL",
+     "pl",
+     "fr"
+    ],
+    "limit": 5,
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 5,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 1,
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 18,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "zoom": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "note": "ignored",
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "pl",
+     "Us"
+    ],
+    "limit": 3,
+    "query": "\u001cseparator\u001f",
+    "viewbox": [
+     -13.58,
+     -9.042,
+     -13.243371783897826,
+     -8.900383433970452
+    ]
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "pl",
+     "us"
+    ],
+    "viewbox": [
+     -13.58,
+     -9.042,
+     -13.243371783897826,
+     -8.900383433970452
+    ],
+    "limit": 3,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     " de ",
+     "pl",
+     " de ",
+     "PL",
+     " de ",
+     "pl",
+     "pl",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     " de ",
+     "PL",
+     "fr",
+     "Us",
+     "Us",
+     "pl",
+     " de ",
+     "PL",
+     "pl",
+     "pl",
+     "fr",
+     "fr",
+     "pol",
+     "fr",
+     "Us",
+     "pl",
+     "fr",
+     "gb",
+     "gb",
+     "Us",
+     "PL",
+     "fr",
+     " de ",
+     "Us",
+     "pl",
+     "Us",
+     "fr",
+     "Us",
+     "gb",
+     " de ",
+     "Us",
+     "pl",
+     "Us",
+     "gb",
+     "PL",
+     "Us",
+     "PL",
+     "PL"
+    ],
+    "language": "en-",
+    "latitude": -77.27241740305645
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['pol']"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": 5,
+    "query": "　wide　space　"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1,
+    "longitude": 180,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 1.0,
+    "longitude": 180.0,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "limit": 5,
+    "note": "ignored",
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 5,
+    "zoom": 18,
+    "language": "en-GB,fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 3,
+    "query": "tab\there\nnew"
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 3,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 74.30115679258307,
+    "longitude": -146.43906083279276
+   },
+   "ok": {
+    "query": null,
+    "latitude": 74.30115679258307,
+    "longitude": -146.43906083279276,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "latitude": 151.2,
+    "longitude": -175.6430167709158,
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 40,
+    "query": "\u001cseparator\u001f",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 40,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb"
+    ],
+    "language": "en-abcdefghi",
+    "query": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en",
+    "latitude": 151.2,
+    "longitude": 170.21521240894754,
+    "zoom": 17
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en",
+    "query": "😀 tower",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -1.2724360693896841,
+    "longitude": 90
+   },
+   "ok": {
+    "query": null,
+    "latitude": -1.2724360693896841,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "english",
+    "latitude": 55.41276789944044,
+    "longitude": 119.85933680280095,
+    "note": "ignored",
+    "query": "   ",
+    "viewbox": [
+     0,
+     0,
+     181,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "query": "Straße 5/7 #3",
+    "zoom": 5
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 5,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "50.5",
+    "limit": true,
+    "longitude": "1e1"
+   },
+   "ok": {
+    "query": null,
+    "latitude": 50.5,
+    "longitude": 10.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "~tilde_and*star-."
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "longitude": {},
+    "query": "😀 tower"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "　wide　space　",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "zh-Hant",
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "zh-Hant"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "language": "zh-Hant",
+    "latitude": -48.827205382304875,
+    "longitude": 0
+   },
+   "ok": {
+    "query": null,
+    "latitude": -48.827205382304875,
+    "longitude": 0.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "zh-Hant"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "Us",
+     "Us",
+     "Us",
+     " de ",
+     "pl",
+     "Us",
+     "fr",
+     " de ",
+     "fr",
+     "pl",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     " de ",
+     " de ",
+     "fr",
+     " de ",
+     "pl",
+     "PL",
+     "PL",
+     "fr",
+     "Us",
+     "PL",
+     " de ",
+     "gb",
+     "gb",
+     "Us",
+     "gb",
+     "PL",
+     " de ",
+     "PL",
+     "PL",
+     " de ",
+     "Us",
+     "gb",
+     "fr",
+     "gb",
+     "pl",
+     " de ",
+     "gb",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     "fr",
+     "PL",
+     "PL",
+     "gb"
+    ],
+    "language": "pt-br,es,en",
+    "limit": 10,
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -65.78088674682178,
+    "limit": "7",
+    "longitude": 89.9999999
+   },
+   "ok": {
+    "query": null,
+    "latitude": -65.78088674682178,
+    "longitude": 89.9999999,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 7,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": " 12 ",
+    "query": "Dworzec Centralny"
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 12,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "limit": "1_0",
+    "query": "　wide　space　",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en; DROP",
+    "latitude": 58.045435561483,
+    "longitude": 151.2,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": -180,
+    "limit": 17,
+    "longitude": 180,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": 17
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "e",
+    "latitude": 46.56796243661921,
+    "longitude": 49.70091320652185,
+    "query": "   "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "note": "ignored",
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "~tilde_and*star-.",
+    "zoom": "1_0"
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 40,
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 40,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "latitude": "1_0",
+    "longitude": "1e1",
+    "query": "x",
+    "zoom": 9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "latitude": -73.48425505287845,
+    "longitude": 1,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -73.48425505287845,
+    "longitude": 1.0,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "de-AT"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 9223372036854775808,
+    "query": null,
+    "viewbox": [
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 89.9999999,
+    "longitude": -90
+   },
+   "ok": {
+    "query": null,
+    "latitude": 89.9999999,
+    "longitude": -90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "😀 tower"
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "pl",
+     " de "
+    ],
+    "limit": 40,
+    "query": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -60.79227228769273,
+    "longitude": 19.9373,
+    "viewbox": [
+     -75.43,
+     31.399,
+     -74.56867649283694,
+     31.870826771638203
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -60.79227228769273,
+    "longitude": 19.9373,
+    "country_codes": [],
+    "viewbox": [
+     -75.43,
+     31.399,
+     -74.56867649283694,
+     31.870826771638203
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "pt-br,es,en",
+    "longitude": 138.69048096839026,
+    "viewbox": [
+     true,
+     0,
+     2,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 12 ",
+    "limit": 17,
+    "longitude": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "country_codes": [
+     "pl"
+    ],
+    "query": true,
+    "viewbox": [
+     -36.0,
+     -6.777,
+     -35.28241237135037,
+     -6.680356907937993
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "limit": 1,
+    "query": "café   line"
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "note": "ignored",
+    "query": "café   line"
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 4.056083048373509,
+    "limit": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": -90.0000001,
+    "viewbox": null,
+    "zoom": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "gb"
+    ],
+    "latitude": 31.02356692803913,
+    "limit": 17,
+    "longitude": 113.47569490337179
+   },
+   "ok": {
+    "query": null,
+    "latitude": 31.02356692803913,
+    "longitude": 113.47569490337179,
+    "country_codes": [
+     "gb",
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 17,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 3,
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 3,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "language": "en-",
+    "latitude": "50.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "latitude": -73.87035438339913,
+    "longitude": 99.72666035143055
+   },
+   "ok": {
+    "query": null,
+    "latitude": -73.87035438339913,
+    "longitude": 99.72666035143055,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "latitude": 21.859115175612843,
+    "limit": true,
+    "longitude": 180
+   },
+   "ok": {
+    "query": null,
+    "latitude": 21.859115175612843,
+    "longitude": 180.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "latitude": -34.002371463993015,
+    "limit": 7.0,
+    "longitude": 90
+   },
+   "ok": {
+    "query": null,
+    "latitude": -34.002371463993015,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 7,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -64.7418884568448,
+    "limit": 1,
+    "longitude": -179.8389860218189,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -64.7418884568448,
+    "longitude": -179.8389860218189,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "latitude": 51.48071147404136,
+    "limit": 1e+20,
+    "longitude": -90.0000001,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "zoom": "7"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb"
+    ],
+    "note": "ignored",
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "gb"
+    ],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en\n",
+    "limit": 3,
+    "query": "😀 tower"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "limit": 7.0,
+    "query": true,
+    "zoom": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "e",
+    "limit": "99999999999999999999",
+    "query": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 37.79604587454503,
+    "longitude": -0.0,
+    "zoom": 7.0
+   },
+   "ok": {
+    "query": null,
+    "latitude": 37.79604587454503,
+    "longitude": -0.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 17,
+    "query": "x",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 17,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "  Example   Central "
+   },
+   "ok": {
+    "query": "Example Central",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 9223372036854775808,
+    "query": "tab\there\nnew"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "tab\there\nnew",
+    "viewbox": [
+     0,
+     0,
+     181,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 40.23914128091846,
+    "longitude": 1,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "zoom": 10
+   },
+   "ok": {
+    "query": null,
+    "latitude": 40.23914128091846,
+    "longitude": 1.0,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -84.99538923253382,
+    "longitude": 19.9373
+   },
+   "ok": {
+    "query": null,
+    "latitude": -84.99538923253382,
+    "longitude": 19.9373,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "limit": "x",
+    "query": "  Example   Central "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 0,
+    "longitude": 74.812122463755
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL"
+    ],
+    "format": "ignored",
+    "language": "zh-Hant",
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "zh-Hant"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "gb"
+    ],
+    "latitude": -1,
+    "longitude": 151.2
+   },
+   "ok": {
+    "query": null,
+    "latitude": -1.0,
+    "longitude": 151.2,
+    "country_codes": [
+     "gb",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     " de ",
+     "gb",
+     "fr",
+     " de ",
+     "pl",
+     "PL",
+     "fr",
+     "pl",
+     "pl",
+     "gb",
+     "Us",
+     "pl",
+     " de ",
+     " de ",
+     "fr",
+     [],
+     "pl",
+     "fr",
+     "fr",
+     "PL",
+     "gb",
+     "Us",
+     "pl",
+     "PL",
+     "Us",
+     " de ",
+     "pl",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     "pl",
+     "fr",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "Us",
+     " de ",
+     "pl",
+     "Us",
+     "fr",
+     "pl",
+     "fr",
+     "Us"
+    ],
+    "language": 5,
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes",
+      16
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": "7.0",
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 7,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb",
+     " de ",
+     "fr"
+    ],
+    "latitude": 15.993362450248469,
+    "longitude": 50.0612
+   },
+   "ok": {
+    "query": null,
+    "latitude": 15.993362450248469,
+    "longitude": 50.0612,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "limit": 10,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": "1_0",
+    "query": [],
+    "zoom": 17
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "Us"
+    ],
+    "limit": true,
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "limit": 40,
+    "query": "Dworzec Centralny"
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 40,
+    "zoom": 18,
+    "language": "de-AT"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "latitude": -31.819181410653997,
+    "longitude": 180,
+    "viewbox": [
+     119.96,
+     21.219,
+     120.20390376615462,
+     21.289753703170206
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -31.819181410653997,
+    "longitude": 180.0,
+    "country_codes": [],
+    "viewbox": [
+     119.96,
+     21.219,
+     120.20390376615462,
+     21.289753703170206
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb",
+     "pl",
+     " de "
+    ],
+    "latitude": -4.663500564388897,
+    "longitude": 89.9999999,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -4.663500564388897,
+    "longitude": 89.9999999,
+    "country_codes": [
+     "de",
+     "gb",
+     "pl"
+    ],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 42.172039417750085,
+    "longitude": 53.60336872491749,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 42.172039417750085,
+    "longitude": 53.60336872491749,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "pl"
+    ],
+    "language": "pl,en",
+    "latitude": 89.9999999,
+    "limit": 18,
+    "longitude": -180,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 89.9999999,
+    "longitude": -180.0,
+    "country_codes": [
+     "pl",
+     "us"
+    ],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 18,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "latitude": 89.58163280119516,
+    "limit": 40,
+    "longitude": 90
+   },
+   "ok": {
+    "query": null,
+    "latitude": 89.58163280119516,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 40,
+    "zoom": 18,
+    "language": "en-GB,fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     "fr",
+     "fr",
+     "gb",
+     "Us",
+     "pl",
+     "pl",
+     "Us",
+     "fr",
+     "pl",
+     "fr",
+     "Us",
+     "gb",
+     "pl",
+     "gb",
+     " de ",
+     "gb",
+     "pl",
+     "PL",
+     "fr",
+     "Us",
+     "pl",
+     "gb",
+     "gb",
+     "fr",
+     "fr",
+     "gb",
+     "gb",
+     " de ",
+     " de ",
+     " de ",
+     " de ",
+     "PL",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "fr",
+     "PL",
+     "pl",
+     "PL",
+     "fr",
+     "fr",
+     "fr",
+     "PL",
+     "gb",
+     "gb",
+     "pl"
+    ],
+    "query": "😀 tower",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "fil",
+    "limit": 40,
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 40,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "latitude": -48.74331813846216,
+    "longitude": -35.344970824881784
+   },
+   "ok": {
+    "query": null,
+    "latitude": -48.74331813846216,
+    "longitude": -35.344970824881784,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": 5,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "én",
+    "latitude": 6.990065505185498,
+    "limit": true,
+    "longitude": -161.4883293098437,
+    "zoom": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": "",
+    "viewbox": [
+     -181,
+     0,
+     0,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "zz"
+    ],
+    "latitude": [],
+    "longitude": 91,
+    "viewbox": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -2.748846462243989,
+    "longitude": 60.72859692182314,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -2.748846462243989,
+    "longitude": 60.72859692182314,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "en-abcdefghi",
+    "query": "  Example   Central "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -76.93402114418097,
+    "longitude": -148.84328518656028
+   },
+   "ok": {
+    "query": null,
+    "latitude": -76.93402114418097,
+    "longitude": -148.84328518656028,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "Us",
+     "PL",
+     "Us",
+     "fr",
+     "pl",
+     " de ",
+     "pl",
+     "fr",
+     "pl",
+     " de ",
+     "gb",
+     " de ",
+     "pl",
+     "PL",
+     "gb",
+     "gb",
+     "fr",
+     " de ",
+     "Us",
+     "pl",
+     " de ",
+     "pl",
+     "fr",
+     "pl",
+     "gb",
+     "PL",
+     "Us",
+     "pl",
+     "pl",
+     "fr",
+     "PL",
+     "gb",
+     "Us",
+     "pl",
+     "pl",
+     "Us",
+     "gb",
+     "PL",
+     "gb",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     "PL",
+     "Us",
+     "pl",
+     "fr"
+    ],
+    "query": "   "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "én",
+    "latitude": " 12 ",
+    "query": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "viewbox": [
+     -181,
+     0,
+     0,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 46.66014716505089,
+    "limit": 7.0,
+    "longitude": -33.86785,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 46.66014716505089,
+    "longitude": -33.86785,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 7,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": "1_0",
+    "query": "　wide　space　",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 5,
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 5,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "en,de,fr,it,es,pt,nl,sv,da,fi,no,pl,cs,sk",
+    "latitude": 37.048585765372565
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should have at most 40 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 40,
+    "query": "Dworzec Centralny"
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 40,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "query": "café   line",
+    "zoom": "99999999999999999999"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "",
+    "viewbox": [
+     -117.0,
+     -69.022,
+     -116.19369002562725,
+     -68.33859371378249
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at least 1 character"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "Us",
+     "gb",
+     "fr",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "PL",
+     "gb",
+     "pl",
+     "gb",
+     "pl",
+     "PL",
+     "Us",
+     " de ",
+     "gb",
+     "pl",
+     "gb",
+     "pl",
+     "gb",
+     "PL",
+     " de ",
+     " de ",
+     "Us",
+     "pl",
+     "Us",
+     "gb",
+     " de ",
+     " de ",
+     "pl",
+     "Us",
+     "fr",
+     "PL",
+     "Us",
+     " de ",
+     "PL",
+     " de ",
+     " de ",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "fr",
+     "PL",
+     " de ",
+     "pl"
+    ],
+    "language": "zh-Hant",
+    "query": "Wawel Castle, Kraków",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "fr",
+     "Us",
+     " de ",
+     "pl",
+     "fr",
+     " de ",
+     "fr",
+     "fr",
+     "PL",
+     "fr",
+     "pl",
+     "Us",
+     " de ",
+     "pl",
+     "pl",
+     "Us",
+     "gb",
+     "pl",
+     "PL",
+     " de ",
+     "gb",
+     "Us",
+     "pl",
+     "gb",
+     "gb",
+     " de ",
+     " de ",
+     "fr",
+     "pl",
+     "gb",
+     "pl",
+     "PL",
+     "pl",
+     "gb",
+     "PL",
+     "Us",
+     "gb",
+     " de ",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "PL",
+     "PL"
+    ],
+    "latitude": -90,
+    "limit": 7.0,
+    "longitude": 180
+   },
+   "ok": {
+    "query": null,
+    "latitude": -90.0,
+    "longitude": 180.0,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 7,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en,de,fr,it,es,pt,nl,sv,da,fi,no,pl,cs,sk",
+    "limit": 2.5,
+    "longitude": "nan",
+    "viewbox": [
+     -141.369393245,
+     59.085,
+     -140.49686701293368,
+     59.679732218418025
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should have at most 40 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl",
+     "pl",
+     "PL",
+     "Us",
+     "Us",
+     "Us",
+     "fr",
+     "PL",
+     "pl",
+     "gb",
+     "fr",
+     "Us",
+     "fr",
+     " de ",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     "PL",
+     "Us",
+     " de ",
+     "fr",
+     "pl",
+     "gb",
+     " de ",
+     "PL",
+     "gb",
+     "PL",
+     "gb",
+     "PL",
+     "gb",
+     "pl",
+     " de ",
+     " de ",
+     " de ",
+     " de ",
+     "pl",
+     "PL",
+     "PL",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     "pl",
+     "fr",
+     "pl",
+     "pl",
+     "fr",
+     "PL",
+     "fr"
+    ],
+    "query": "  Example   Central "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     null,
+     " de "
+    ],
+    "language": 5,
+    "latitude": "inf",
+    "limit": 2,
+    "query": "Straße 5/7 #3",
+    "viewbox": "0,0,1,1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    },
+    {
+     "loc": [
+      "country_codes",
+      0
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Input should be a valid list"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": "x",
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "zz",
+     "gb"
+    ],
+    "limit": " 12 ",
+    "query": 5,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl"
+    ],
+    "query": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "EN",
+    "latitude": -90,
+    "longitude": -180
+   },
+   "ok": {
+    "query": null,
+    "latitude": -90.0,
+    "longitude": -180.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "language": "pl,en",
+    "limit": true,
+    "query": "tab\there\nnew",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "limit": 10,
+    "query": "café   line"
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Dworzec Centralny",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "country_codes": [],
+    "query": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "",
+    "latitude": -29.320269045666578,
+    "longitude": 127.13160354904409,
+    "query": 5,
+    "zoom": 17
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "Us",
+     "pl",
+     "PL",
+     " de ",
+     "PL",
+     " de ",
+     "gb",
+     "pl",
+     " de ",
+     "Us",
+     "Us",
+     "pl",
+     "Us",
+     "PL",
+     "Us",
+     " de ",
+     "pl",
+     "gb",
+     "PL",
+     "gb",
+     "gb",
+     " de ",
+     "fr",
+     "pl",
+     "pl",
+     "gb",
+     " de ",
+     "pl",
+     "ｐｌ",
+     "Us",
+     "PL",
+     "fr",
+     "fr",
+     "PL",
+     "pl",
+     "PL",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "fr",
+     " de ",
+     "PL",
+     " de ",
+     "fr",
+     "Us",
+     "Us"
+    ],
+    "latitude": {},
+    "longitude": null,
+    "zoom": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "limit": true,
+    "query": "~tilde_and*star-."
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "zh-Hant",
+    "latitude": -90,
+    "limit": 18,
+    "longitude": 0,
+    "query": "a & b = c?"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": 1e-09,
+    "query": "Dworzec Centralny"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl",
+     " de ",
+     "PL",
+     "pl",
+     "PL",
+     "gb",
+     "gb",
+     "pl",
+     "fr",
+     "PL",
+     "gb",
+     "pl",
+     "PL",
+     "fr",
+     "PL",
+     "fr",
+     "gb",
+     "fr",
+     "Us",
+     "PL",
+     "fr",
+     "pl",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "gb",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "fr",
+     "pl",
+     "pl",
+     "Us",
+     "PL",
+     "Us",
+     " de ",
+     "fr",
+     "fr",
+     " de ",
+     "pl",
+     "gb",
+     "Us"
+    ],
+    "latitude": "1e1",
+    "longitude": -150.86479536731417,
+    "zoom": 2.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Straße 5/7 #3",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "limit": 1,
+    "query": "  Example   Central ",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "zoom": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en; DROP",
+    "latitude": 47.9177362925964,
+    "longitude": 56.11530549880641,
+    "viewbox": "0,0,1,1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Input should be a valid list"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Dworzec Centralny",
+    "zoom": 10
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "language": "en",
+    "query": "Dworzec Centralny",
+    "viewbox": [
+     -163.024249609,
+     -66.504,
+     -162.77920519874496,
+     -65.9123214451195
+    ]
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -163.024249609,
+     -66.504,
+     -162.77920519874496,
+     -65.9123214451195
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 37.32980735726147,
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "fr",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     "pl",
+     " de ",
+     "PL",
+     "Us",
+     "fr",
+     "PL",
+     "Us",
+     "pl",
+     " de ",
+     "pl",
+     "PL",
+     "Us",
+     " de ",
+     "PL",
+     "Us",
+     "fr",
+     "fr",
+     "gb",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     " de ",
+     "Us",
+     "pl",
+     "gb",
+     "PL",
+     "fr",
+     "PL",
+     " de ",
+     "gb",
+     "Us",
+     " de ",
+     "Us",
+     "PL",
+     "fr",
+     "fr",
+     "pl",
+     "Us",
+     "fr",
+     "PL",
+     " de "
+    ],
+    "language": "EN",
+    "query": "tab\there\nnew"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pol"
+    ],
+    "language": "english",
+    "limit": 41,
+    "query": "  Example   Central "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['pol']"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL"
+    ],
+    "language": "EN",
+    "limit": 10,
+    "query": "　",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "café   line",
+    "viewbox": [
+     178.543555,
+     76.97,
+     179.06824829702282,
+     77.01435886923554
+    ],
+    "zoom": 18
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     178.543555,
+     76.97,
+     179.06824829702282,
+     77.01435886923554
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 40,
+    "query": true,
+    "viewbox": [
+     20.781665198,
+     -7.055,
+     21.5495985861878,
+     -6.434177405584424
+    ],
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "language": "de-AT",
+    "latitude": "x",
+    "longitude": -109.74689913064476,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": 19
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "PL",
+     "gb",
+     "PL",
+     "pl",
+     "fr",
+     "gb",
+     "Us",
+     "PL",
+     " de ",
+     "Us",
+     "fr",
+     "fr",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "Us",
+     " de ",
+     "pl",
+     "gb",
+     " de ",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "Us",
+     "Us",
+     "Us",
+     "Us",
+     "Us",
+     " de ",
+     "pl",
+     " de ",
+     "PL",
+     "Us",
+     "pl",
+     "gb",
+     "Us",
+     "pl",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     " de ",
+     " de ",
+     "pl",
+     "gb"
+    ],
+    "language": "pt-br,es,en",
+    "latitude": 0,
+    "longitude": 58.03393635517105
+   },
+   "ok": {
+    "query": null,
+    "latitude": 0.0,
+    "longitude": 58.03393635517105,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": [
+     -43.971024312,
+     17.895,
+     -43.248117700168365,
+     18.745377936899224
+    ]
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -43.971024312,
+     17.895,
+     -43.248117700168365,
+     18.745377936899224
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": "x",
+    "query": "~tilde_and*star-."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90,
+    "limit": "7",
+    "longitude": -90,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 90.0,
+    "longitude": -90.0,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 7,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 91,
+    "longitude": 49.36648416561118,
+    "viewbox": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en",
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "latitude": -40.84625775464254,
+    "longitude": 0,
+    "note": "ignored"
+   },
+   "ok": {
+    "query": null,
+    "latitude": -40.84625775464254,
+    "longitude": 0.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us"
+    ],
+    "latitude": 70.38893738361293,
+    "limit": 7.0,
+    "longitude": -178.98263448341012,
+    "viewbox": [
+     69.1,
+     -8.17,
+     69.33388548991695,
+     -7.909339016772042
+    ],
+    "zoom": 18
+   },
+   "ok": {
+    "query": null,
+    "latitude": 70.38893738361293,
+    "longitude": -178.98263448341012,
+    "country_codes": [
+     "us"
+    ],
+    "viewbox": [
+     69.1,
+     -8.17,
+     69.33388548991695,
+     -7.909339016772042
+    ],
+    "limit": 7,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "query": "tab\there\nnew"
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "en-GB,fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "english",
+    "query": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "Us"
+    ],
+    "query": "a & b = c?",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -83.60806681198113,
+    "longitude": 50.0612
+   },
+   "ok": {
+    "query": null,
+    "latitude": -83.60806681198113,
+    "longitude": 50.0612,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": -179.99,
+    "longitude": -179.99,
+    "note": "ignored"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "gb",
+     " de ",
+     "PL",
+     "fr",
+     "PL",
+     "gb",
+     " de ",
+     " de ",
+     "pl",
+     "pl",
+     "gb",
+     "gb",
+     "pl",
+     "pl",
+     " de ",
+     "PL",
+     " de ",
+     "gb",
+     "Us",
+     "Us",
+     " de ",
+     "pl",
+     "PL",
+     "Us",
+     "fr",
+     "Us",
+     " de ",
+     "fr",
+     "pl",
+     "pl",
+     "Us",
+     "Us",
+     "fr",
+     "fr",
+     " de ",
+     "pl",
+     "fr",
+     "gb",
+     "Us",
+     " de ",
+     " de ",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "fr",
+     "fr",
+     "pl",
+     "fr",
+     "gb"
+    ],
+    "note": "ignored",
+    "query": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -31.302819774729727,
+    "longitude": 167.61114047078456,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -31.302819774729727,
+    "longitude": 167.61114047078456,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "limit": 2,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "limit": 17,
+    "query": "😀 tower"
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 17,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "latitude": -180,
+    "limit": "7",
+    "longitude": -121.18344962021862,
+    "zoom": 17
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -10.73526397259701,
+    "longitude": 1,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -10.73526397259701,
+    "longitude": 1.0,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Dworzec Centralny"
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -73.23795173045585,
+    "limit": 9223372036854775808,
+    "longitude": "50.5",
+    "query": "   "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 2,
+    "query": "　wide　space　"
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 2,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Straße 5/7 #3",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 29.993383566673174,
+    "limit": "1_0",
+    "longitude": 90
+   },
+   "ok": {
+    "query": null,
+    "latitude": 29.993383566673174,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "latitude": -2.0136367773406505,
+    "limit": "1_0",
+    "longitude": 49.555244876069196
+   },
+   "ok": {
+    "query": null,
+    "latitude": -2.0136367773406505,
+    "longitude": 49.555244876069196,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "gb",
+     "pl"
+    ],
+    "language": "en-GB,fr",
+    "limit": true,
+    "query": "x",
+    "zoom": 5
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 1,
+    "zoom": 5,
+    "language": "en-GB,fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": null,
+    "query": "　",
+    "zoom": "99999999999999999999"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 12 ",
+    "limit": 17,
+    "longitude": 1e-09,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 12.0,
+    "longitude": 1e-09,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 17,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 5,
+    "query": "café   line",
+    "zoom": "1_0"
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 5,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     "gb",
+     "Us",
+     "PL",
+     " de ",
+     "fr",
+     "pl",
+     "PL",
+     "fr",
+     "Us",
+     " de ",
+     " de ",
+     "pl",
+     "gb",
+     "pl",
+     "fr",
+     "gb",
+     "gb",
+     "gb",
+     "gb",
+     "gb",
+     "Us",
+     "PL",
+     "pl",
+     " de ",
+     "gb",
+     "gb",
+     "pl",
+     "fr",
+     "Us",
+     "pl",
+     "Us",
+     "fr",
+     "fr",
+     " de ",
+     "pl",
+     "pl",
+     "Us",
+     "pl",
+     "Us",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "Us",
+     "pl",
+     "PL",
+     "Us",
+     "pl"
+    ],
+    "query": "tab\there\nnew",
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "latitude": -72.49237631590223,
+    "longitude": 19.9373,
+    "query": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb",
+     "fr",
+     "Us"
+    ],
+    "latitude": -0.936914679921685,
+    "longitude": 94.19409712950159,
+    "note": "ignored",
+    "viewbox": [
+     -94.809642483,
+     -73.845,
+     -93.90678966651731,
+     -73.18166947784698
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -0.936914679921685,
+    "longitude": 94.19409712950159,
+    "country_codes": [
+     "fr",
+     "gb",
+     "us"
+    ],
+    "viewbox": [
+     -94.809642483,
+     -73.845,
+     -93.90678966651731,
+     -73.18166947784698
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 9.629045678836292,
+    "longitude": 0,
+    "zoom": "7"
+   },
+   "ok": {
+    "query": null,
+    "latitude": 9.629045678836292,
+    "longitude": 0.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "note": "ignored",
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "gb",
+     "Us",
+     "Us",
+     "gb",
+     " de ",
+     "pl",
+     " de ",
+     "fr",
+     "fr",
+     "gb",
+     "pl",
+     "PL",
+     "PL",
+     "pl",
+     "fr",
+     "fr",
+     "Us",
+     "pl",
+     "PL",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     " de ",
+     "pl",
+     "pl",
+     "fr",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     "PL",
+     "gb",
+     "PL",
+     "gb",
+     "gb",
+     "gb",
+     "pl",
+     "pl",
+     "fr",
+     "Us",
+     "pl",
+     "pl"
+    ],
+    "latitude": "1_0",
+    "longitude": "1e1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -24.57510765155527,
+    "limit": 40,
+    "longitude": -1,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": 5
+   },
+   "ok": {
+    "query": null,
+    "latitude": -24.57510765155527,
+    "longitude": -1.0,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 40,
+    "zoom": 5,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": null,
+    "query": [],
+    "zoom": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "és"
+    ],
+    "latitude": 38.812968014416725,
+    "limit": 3,
+    "longitude": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['és']"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "pl",
+     " de ",
+     "fr",
+     "PL",
+     " de ",
+     "PL",
+     "Us",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "fr",
+     "gb",
+     "fr",
+     "Us",
+     "pl",
+     "fr",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "PL",
+     "PL",
+     " de ",
+     "Us",
+     "Us",
+     "gb",
+     "pl",
+     "Us",
+     "fr",
+     " de ",
+     "gb",
+     "Us",
+     "pl",
+     "fr",
+     "gb",
+     "PL",
+     "pl",
+     "Us",
+     "PL",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     " de ",
+     " de ",
+     " de ",
+     " de "
+    ],
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     " de ",
+     "  ",
+     " de ",
+     "gb",
+     " de ",
+     " de ",
+     "fr",
+     "pl",
+     " de ",
+     "gb",
+     "fr",
+     "Us",
+     "pl",
+     " de ",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "fr",
+     "Us",
+     " de ",
+     "PL",
+     "pl",
+     " de ",
+     "PL",
+     "fr",
+     "PL",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "fr",
+     "gb",
+     "gb",
+     "PL",
+     " de ",
+     "Us",
+     "gb",
+     "gb",
+     " de ",
+     "gb",
+     " de ",
+     "gb",
+     "Us",
+     "fr",
+     "fr",
+     "Us"
+    ],
+    "query": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['']"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "latitude": 89.9999999,
+    "longitude": -33.86785,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 89.9999999,
+    "longitude": -33.86785,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl"
+    ],
+    "limit": "1_0",
+    "query": "a & b = c?",
+    "zoom": 5
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 5,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 48.214738882794705,
+    "longitude": "50.5",
+    "query": "tab\there\nnew"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Dworzec Centralny",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": "x",
+    "viewbox": [
+     133.785986683,
+     8.67,
+     134.01539154187662,
+     9.473254168787749
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "language": "pt-br,es,en",
+    "query": "　wide　space　",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 89.9999999,
+    "longitude": -154.77152607601917,
+    "zoom": 7.0
+   },
+   "ok": {
+    "query": null,
+    "latitude": 89.9999999,
+    "longitude": -154.77152607601917,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 41,
+    "query": "\u001cseparator\u001f",
+    "viewbox": [
+     true,
+     0,
+     2,
+     1
+    ],
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1e1",
+    "viewbox": [
+     [
+      0
+     ],
+     0,
+     1,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox",
+      0
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": 31.52048229096968,
+    "longitude": 90
+   },
+   "ok": {
+    "query": null,
+    "latitude": 31.52048229096968,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 25.787814352006222,
+    "longitude": -1
+   },
+   "ok": {
+    "query": null,
+    "latitude": 25.787814352006222,
+    "longitude": -1.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     "İt"
+    ],
+    "query": "café   line",
+    "zoom": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['i̇t']"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": false,
+    "longitude": -33.86785
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "latitude": -81.56854469546869,
+    "longitude": 25.99842021107463,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -81.56854469546869,
+    "longitude": 25.99842021107463,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "fr",
+     "fr",
+     "PL",
+     "fr",
+     "PL",
+     "PL",
+     "PL",
+     "PL",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     " de ",
+     "pl",
+     "gb",
+     "fr",
+     "fr",
+     "Us",
+     "fr",
+     "pl",
+     "gb",
+     "gb",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "gb",
+     "fr",
+     "gb",
+     "pl",
+     "fr",
+     "pl",
+     " de ",
+     "gb",
+     "PL",
+     "PL",
+     "fr",
+     "gb",
+     "gb",
+     "PL",
+     " de ",
+     "PL",
+     "Us"
+    ],
+    "latitude": -90,
+    "longitude": -179.99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "café   line",
+    "zoom": 5
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 5,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en",
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": {},
+    "limit": "7.5",
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Input should be a valid list"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": -1,
+    "longitude": -179.99,
+    "viewbox": [
+     -36.90694,
+     -53.252,
+     -36.887521611482185,
+     -52.93850799823725
+    ],
+    "zoom": 18
+   },
+   "ok": {
+    "query": null,
+    "latitude": -1.0,
+    "longitude": -179.99,
+    "country_codes": [],
+    "viewbox": [
+     -36.90694,
+     -53.252,
+     -36.887521611482185,
+     -52.93850799823725
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "Us",
+     "pl"
+    ],
+    "latitude": 90,
+    "longitude": 19.9373,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": 17
+   },
+   "ok": {
+    "query": null,
+    "latitude": 90.0,
+    "longitude": 19.9373,
+    "country_codes": [
+     "pl",
+     "us"
+    ],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 17,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de "
+    ],
+    "latitude": -33.86785,
+    "longitude": 50.0612,
+    "query": "\u001cseparator\u001f",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 74.03812939276142,
+    "longitude": 151.2
+   },
+   "ok": {
+    "query": null,
+    "latitude": 74.03812939276142,
+    "longitude": 151.2,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "latitude": -180,
+    "longitude": -179.99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "country_codes": [],
+    "latitude": [],
+    "longitude": "x",
+    "viewbox": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "gb"
+    ],
+    "query": "~tilde_and*star-."
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "gb",
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     " de ",
+     5
+    ],
+    "query": "",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at least 1 character"
+    },
+    {
+     "loc": [
+      "country_codes",
+      2
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "country_codes": [
+     "pl",
+     "Us"
+    ],
+    "latitude": -180,
+    "limit": "1_0",
+    "longitude": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "latitude": -50.136494239989865,
+    "longitude": -114.86051261220747,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "fr",
+     "pol"
+    ],
+    "query": "\u001cseparator\u001f",
+    "viewbox": [
+     0,
+     null,
+     1,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['pol']"
+    },
+    {
+     "loc": [
+      "viewbox",
+      1
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -55.73426564759434,
+    "longitude": 53.19051862224856,
+    "query": true,
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "gb",
+     "gb"
+    ],
+    "latitude": 151.2,
+    "longitude": 151.2,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb"
+    ],
+    "query": "\u001cseparator\u001f",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "gb"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "pl",
+     []
+    ],
+    "language": "pt-br,es,en",
+    "latitude": 0.6618362622851492,
+    "longitude": 181
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "country_codes",
+      2
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "café   line",
+    "zoom": "7"
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": "99999999999999999999",
+    "query": null,
+    "zoom": "7.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": "pl",
+    "note": "ignored",
+    "query": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "~tilde_and*star-.",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "zoom": "1_0"
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl"
+    ],
+    "longitude": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": "pl",
+    "longitude": 24.313162977273407
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "latitude": 34.64666297597606,
+    "longitude": 50.0612,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": "99999999999999999999"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -90.0000001,
+    "longitude": -90.0000001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "pl",
+     "gb",
+     "pl",
+     "gb",
+     "Us",
+     "PL",
+     "pl",
+     "gb",
+     "PL",
+     "Us",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "PL",
+     "gb",
+     " de ",
+     " de ",
+     "PL",
+     "Us",
+     " de ",
+     "fr",
+     "gb",
+     "gb",
+     "pl",
+     "fr",
+     " de ",
+     "fr",
+     "Us",
+     "Us",
+     "pl",
+     " de ",
+     " de ",
+     "PL",
+     "pl",
+     " de ",
+     "PL",
+     "PL",
+     "pl",
+     "pl",
+     "PL",
+     "PL",
+     "Us",
+     "fr",
+     "fr",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     "pl"
+    ],
+    "latitude": -48.18198851147509,
+    "longitude": -179.99,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -58.476827793338586,
+    "longitude": 116.73055592300346,
+    "zoom": 18
+   },
+   "ok": {
+    "query": null,
+    "latitude": -58.476827793338586,
+    "longitude": 116.73055592300346,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -1,
+    "limit": false,
+    "longitude": 134.12269534222526
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "Us",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "PL",
+     "fr",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "Us",
+     "pl",
+     "Us",
+     " de ",
+     "pl",
+     " de ",
+     " de ",
+     "fr",
+     "gb",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "gb",
+     " de ",
+     "PL",
+     "PL",
+     "fr",
+     "PL",
+     "Us",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "pl"
+    ],
+    "query": "tab\there\nnew",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -180,
+    "limit": "",
+    "longitude": -153.19044903643487,
+    "zoom": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    },
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     " de ",
+     "fr",
+     "PL",
+     " de ",
+     "pl",
+     "fr",
+     " de ",
+     "PL",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "fr",
+     "Us",
+     "gb",
+     [],
+     "pl",
+     "fr",
+     "Us",
+     "pl",
+     "Us",
+     " de ",
+     "PL",
+     "PL",
+     "fr",
+     "fr",
+     "PL",
+     " de ",
+     "pl",
+     "pl",
+     "pl",
+     "fr",
+     "PL",
+     "PL",
+     "PL",
+     "PL",
+     " de ",
+     "gb",
+     "pl",
+     "gb",
+     "fr",
+     "PL",
+     "pl",
+     "gb",
+     "gb",
+     "PL",
+     "PL",
+     "gb",
+     "pl",
+     "pl"
+    ],
+    "latitude": 70.91853860262535,
+    "query": "   ",
+    "viewbox": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "List should have at most 4 items after validation, not 5"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -90,
+    "longitude": 45.62455095423084
+   },
+   "ok": {
+    "query": null,
+    "latitude": -90.0,
+    "longitude": 45.62455095423084,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "café   line",
+    "zoom": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -3.3510816192271307,
+    "longitude": 180,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -3.3510816192271307,
+    "longitude": 180.0,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "latitude": 75.89026818062842,
+    "longitude": -54.61567741069713
+   },
+   "ok": {
+    "query": null,
+    "latitude": 75.89026818062842,
+    "longitude": -54.61567741069713,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "én",
+    "latitude": -179.99,
+    "longitude": -33.86785,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": 50.0612,
+    "viewbox": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "latitude": -179.99,
+    "longitude": 65.8376077022431
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "limit": " 12 ",
+    "query": "   "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "query": "a & b = c?"
+   },
+   "ok": {
+    "query": "a & b = c?",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "pl",
+     "İt"
+    ],
+    "language": "en",
+    "latitude": 33.66693077673328,
+    "longitude": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['i̇t']"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl",
+     "fr",
+     "pl",
+     "fr",
+     "PL",
+     "pl",
+     "PL",
+     "gb",
+     "fr",
+     "gb",
+     "fr",
+     "fr",
+     "PL",
+     " de ",
+     "fr",
+     "Us",
+     "Us",
+     "pl",
+     "PL",
+     "Us",
+     "Us",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "fr",
+     "pl",
+     " de ",
+     "PL",
+     "pl",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     " de ",
+     "pl",
+     "gb",
+     "Us",
+     "fr",
+     "pl",
+     "pl",
+     "PL",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "fr"
+    ],
+    "limit": 1,
+    "query": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 40,
+    "query": "~tilde_and*star-.",
+    "zoom": "1_0"
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 40,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "1e1",
+    "limit": 0,
+    "longitude": -22.766664844902266,
+    "zoom": "99999999999999999999"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     "PL",
+     "pl",
+     "gb",
+     "gb",
+     "pl",
+     "Us",
+     "Us",
+     " de ",
+     "fr",
+     "PL",
+     "gb",
+     "Us",
+     "PL",
+     "pl",
+     "gb",
+     "pl",
+     "pl",
+     "gb",
+     "PL",
+     "pl",
+     "Us",
+     "PL",
+     "PL",
+     "fr",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     "gb",
+     "Us",
+     "pl",
+     "pl",
+     "gb",
+     " de ",
+     "gb",
+     "gb",
+     "pl",
+     "Us",
+     "PL",
+     "pl",
+     "gb",
+     "pl",
+     "Us",
+     "pl",
+     "pl",
+     "PL",
+     "PL",
+     "pl",
+     "pl"
+    ],
+    "latitude": 180,
+    "limit": 10,
+    "longitude": -179.99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     "PL",
+     "PL",
+     " de ",
+     "gb",
+     "fr",
+     "fr",
+     "pl",
+     "gb",
+     "fr",
+     "Us",
+     "gb",
+     "gb",
+     "pl",
+     "gb",
+     "Us",
+     "gb",
+     "pl",
+     "PL",
+     " de ",
+     "gb",
+     "pl",
+     "gb",
+     "gb",
+     " de ",
+     "PL",
+     "Us",
+     "gb",
+     "gb",
+     "fr",
+     "pl",
+     "fr",
+     "gb",
+     "gb",
+     "gb",
+     "PL",
+     "pl",
+     "fr",
+     " de ",
+     "PL",
+     "fr",
+     "Us",
+     "PL",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     "gb",
+     "gb",
+     "gb"
+    ],
+    "latitude": -42.405644123876705,
+    "longitude": -1
+   },
+   "ok": {
+    "query": null,
+    "latitude": -42.405644123876705,
+    "longitude": -1.0,
+    "country_codes": [
+     "de",
+     "fr",
+     "gb",
+     "pl",
+     "us"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en-GB,fr",
+    "latitude": 53.38903269891301,
+    "limit": 10,
+    "longitude": -75.15129083871211
+   },
+   "ok": {
+    "query": null,
+    "latitude": 53.38903269891301,
+    "longitude": -75.15129083871211,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "en-GB,fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "en; DROP",
+    "latitude": 77.31364941841196,
+    "limit": 17,
+    "longitude": -180,
+    "zoom": 19
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "pl",
+     "fr"
+    ],
+    "language": "pl,en",
+    "query": "Dworzec Centralny"
+   },
+   "ok": {
+    "query": "Dworzec Centralny",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "fr",
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pl,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -26.247716218749837,
+    "longitude": 151.2,
+    "zoom": " 12 "
+   },
+   "ok": {
+    "query": null,
+    "latitude": -26.247716218749837,
+    "longitude": 151.2,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 12,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of NominatimInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "gb",
+     " de ",
+     "gb",
+     "pl",
+     "pl",
+     "pl",
+     "fr",
+     "Us",
+     "gb",
+     " de ",
+     "fr",
+     "fr",
+     "fr",
+     "gb",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "PL",
+     "Us",
+     "pl",
+     "fr",
+     " de ",
+     "fr",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "Us",
+     "pl",
+     "gb",
+     "PL",
+     "fr",
+     " de ",
+     "pl",
+     "pl",
+     "Us",
+     "PL",
+     "fr",
+     "gb",
+     " de ",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "PL",
+     "pl",
+     "gb"
+    ],
+    "query": "\u001cseparator\u001f"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "latitude": 75.38662196362688,
+    "longitude": -179.99,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": "nan",
+    "note": "ignored",
+    "zoom": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": -33.86785,
+    "longitude": -1,
+    "query": "Straße 5/7 #3",
+    "viewbox": [
+     -179.0,
+     60.374,
+     -178.56044228220566,
+     61.20129191320489
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "latitude": 70.78176341036195,
+    "longitude": 42.068776238239025
+   },
+   "ok": {
+    "query": null,
+    "latitude": 70.78176341036195,
+    "longitude": 42.068776238239025,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "fr",
+     " de "
+    ],
+    "format": "ignored",
+    "latitude": -83.59783848428867,
+    "limit": 7.0,
+    "longitude": 90,
+    "query": "a & b = c?"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "EN",
+    "limit": "1_0",
+    "query": "Straße 5/7 #3",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": " 12 "
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 12,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 5.713274796905864,
+    "longitude": 108.52339019031274,
+    "zoom": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "　wide　space　",
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 3,
+    "longitude": 82.58593905331543,
+    "zoom": 19
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 18"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     " de ",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     " de ",
+     "gb",
+     "pl",
+     "fr",
+     "pl",
+     "Us",
+     "pl",
+     "gb",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "PL",
+     "gb",
+     "gb",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "pl",
+     "gb",
+     "Us",
+     "pl",
+     "pl",
+     " de ",
+     "fr",
+     "pl",
+     "Us",
+     " de ",
+     "pl",
+     " de ",
+     "gb",
+     "gb",
+     "pl",
+     "Us",
+     " de ",
+     "pl",
+     "fr",
+     "PL",
+     " de ",
+     "Us",
+     " de "
+    ],
+    "latitude": -86.58359929232441,
+    "limit": "1_0",
+    "longitude": 90,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": 7.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1,
+    "longitude": -179.99,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 1.0,
+    "longitude": -179.99,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "zh-Hant",
+    "limit": "1_0",
+    "query": "Wawel Castle, Kraków"
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "zh-Hant"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 7.0,
+    "query": "café   line",
+    "zoom": 17
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 7,
+    "zoom": 17,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 19,
+    "longitude": 50.0612,
+    "zoom": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "café   line"
+   },
+   "ok": {
+    "query": "café line",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "language": "en-GB,fr",
+    "query": 1.5,
+    "viewbox": [
+     0,
+     -91,
+     1,
+     0
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "Value error, viewbox is [west, south, east, north] with west < east and south < north"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "PL",
+     "fr",
+     " de ",
+     "gb",
+     "fr",
+     "Us",
+     "Us",
+     "gb",
+     " de ",
+     "gb",
+     "gb",
+     "PL",
+     "pl",
+     " de ",
+     "Us",
+     "PL",
+     " de ",
+     " de ",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "PL",
+     "fr",
+     "pl",
+     "PL",
+     "gb",
+     "fr",
+     "gb",
+     "Us",
+     "Us",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "Us",
+     "gb",
+     "pl",
+     "Us",
+     "Us",
+     "PL",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     "PL",
+     "gb",
+     "Us",
+     " de "
+    ],
+    "latitude": 14.98776641988482,
+    "longitude": -90,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 1,
+    "query": "~tilde_and*star-.",
+    "viewbox": [
+     0,
+     null,
+     1,
+     1
+    ],
+    "zoom": "7.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox",
+      1
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 151.2,
+    "longitude": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 151.2,
+    "longitude": 63.75803352059364
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": -51.66346533995474,
+    "query": true,
+    "zoom": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": "",
+    "query": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "limit": "1_0",
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": [
+     -166.0,
+     67.124,
+     -165.89870346283644,
+     67.92583756652695
+    ],
+    "zoom": 10
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -166.0,
+     67.124,
+     -165.89870346283644,
+     67.92583756652695
+    ],
+    "limit": 10,
+    "zoom": 10,
+    "language": "de-AT"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "　wide　space　"
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "de-AT",
+    "query": "  Example   Central "
+   },
+   "ok": {
+    "query": "Example Central",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "de-AT"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "en",
+    "limit": 10,
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": [
+     121.870005049,
+     -6.567,
+     122.31202629016705,
+     -6.139727605954633
+    ]
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     121.870005049,
+     -6.567,
+     122.31202629016705,
+     -6.139727605954633
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "fr"
+    ],
+    "latitude": -180,
+    "longitude": -174.1153024322275
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "Us",
+     "PL",
+     " de ",
+     "Us",
+     " de ",
+     "gb",
+     "Us",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "fr",
+     "fr",
+     "Us",
+     "PL",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     " de ",
+     " de ",
+     "pl",
+     "Us",
+     "fr",
+     "PL",
+     "gb",
+     "Us",
+     "Us",
+     "fr",
+     "pl",
+     "pl",
+     "PL",
+     "pl",
+     "Us",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "pl",
+     "p1",
+     "pl",
+     "pl",
+     "fr",
+     "gb"
+    ],
+    "query": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 0.37190400100924137,
+    "limit": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     " de ",
+     "İt",
+     "PL"
+    ],
+    "language": "en",
+    "latitude": 90,
+    "limit": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "Value error, not ISO 3166-1 alpha-2 codes: ['i̇t']"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90,
+    "longitude": -180,
+    "viewbox": [
+     -169.921090591,
+     -57.893,
+     -169.61742240722918,
+     -57.70477950749843
+    ],
+    "zoom": 10
+   },
+   "ok": {
+    "query": null,
+    "latitude": 90.0,
+    "longitude": -180.0,
+    "country_codes": [],
+    "viewbox": [
+     -169.921090591,
+     -57.893,
+     -169.61742240722918,
+     -57.70477950749843
+    ],
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "latitude": -89.64221642389808,
+    "limit": 10,
+    "longitude": -78.4908611067936
+   },
+   "ok": {
+    "query": null,
+    "latitude": -89.64221642389808,
+    "longitude": -78.4908611067936,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "   ",
+    "viewbox": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "query": "　wide　space　"
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "Straße 5/7 #3"
+   },
+   "ok": {
+    "query": "Straße 5/7 #3",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "pl",
+     "fr"
+    ],
+    "language": "zh-Hant",
+    "query": "　wide　space　"
+   },
+   "ok": {
+    "query": "wide space",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "fr",
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "zh-Hant"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "EN",
+    "query": "tab\there\nnew",
+    "zoom": 18
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "　"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, query is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -90,
+    "longitude": -73.97576247795955,
+    "viewbox": [
+     -85.0,
+     23.472,
+     -84.73616420925232,
+     24.42668370131633
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": -90.0,
+    "longitude": -73.97576247795955,
+    "country_codes": [],
+    "viewbox": [
+     -85.0,
+     23.472,
+     -84.73616420925232,
+     24.42668370131633
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "query": "😀 tower",
+    "zoom": "1_0"
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 10,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "pl,en",
+    "query": null,
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "PL",
+     "Us",
+     "pl",
+     "pl",
+     "pl",
+     "Us",
+     "gb",
+     "PL",
+     "Us",
+     "Us",
+     "fr",
+     "pl",
+     "pl",
+     "pl",
+     "fr",
+     "fr",
+     "Us",
+     "fr",
+     "fr",
+     "gb",
+     "fr",
+     "gb",
+     "PL",
+     "pl",
+     "PL",
+     "PL",
+     "pl",
+     "PL",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "fr",
+     "pl",
+     " de ",
+     "gb",
+     "Us",
+     "pl",
+     "gb",
+     "fr",
+     "gb",
+     " de ",
+     "gb",
+     "fr",
+     "fr",
+     "pl",
+     "Us",
+     "fr",
+     " de ",
+     "pl"
+    ],
+    "limit": " 12 ",
+    "query": "a & b = c?"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "~tilde_and*star-.",
+    "zoom": 7.0
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "PL",
+     "PL",
+     "fr",
+     "PL",
+     "Us",
+     "PL",
+     "PL",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     " de ",
+     "pl",
+     "PL",
+     "PL",
+     "gb",
+     "pl",
+     "Us",
+     "gb",
+     "pl",
+     "PL",
+     "pl",
+     "pl",
+     "Us",
+     "Us",
+     " de ",
+     "pl",
+     "gb",
+     "PL",
+     "Us",
+     "PL",
+     "Us",
+     " de ",
+     "pl",
+     " de ",
+     "pl",
+     " de ",
+     "pl",
+     "PL",
+     "Us",
+     "PL",
+     "pl",
+     "fr",
+     " de ",
+     "PL",
+     "Us",
+     "gb",
+     "pl",
+     "Us",
+     " de "
+    ],
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     " de ",
+     "pl",
+     "pl",
+     "Us",
+     "gb",
+     "gb",
+     " de ",
+     "fr",
+     "fr",
+     "pl",
+     "pl",
+     "pl",
+     "fr",
+     "pl",
+     "pl",
+     "Us",
+     "Us",
+     "pl",
+     "PL",
+     "PL",
+     "Us",
+     "gb",
+     "pl",
+     "PL",
+     "Us",
+     " de ",
+     "fr",
+     " de ",
+     "pl",
+     "fr",
+     " de ",
+     "fr",
+     "pl",
+     "PL",
+     "Us",
+     "Us",
+     "pl",
+     "pl",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     "fr",
+     "pl",
+     " de ",
+     "gb",
+     "gb",
+     "pl",
+     "gb",
+     " de "
+    ],
+    "language": "en-GB,fr",
+    "query": "café   line"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "country_codes"
+     ],
+     "msg": "List should have at most 50 items after validation, not 51"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": -60.83571149355557,
+    "longitude": "",
+    "query": "tab\there\nnew",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "query": "😀 tower",
+    "viewbox": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "viewbox"
+     ],
+     "msg": "List should have at most 4 items after validation, not 5"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en",
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "latitude": -90,
+    "longitude": -180,
+    "query": "  Example   Central ",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.86785,
+    "longitude": 30.053447896257808,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": 3
+   },
+   "ok": {
+    "query": null,
+    "latitude": -33.86785,
+    "longitude": 30.053447896257808,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 3,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "PL",
+     "pl",
+     "pl"
+    ],
+    "format": "ignored",
+    "query": "tab\there\nnew"
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [
+     "pl"
+    ],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "latitude": 14.285338250727051,
+    "longitude": 19.9373,
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 14.285338250727051,
+    "longitude": 19.9373,
+    "country_codes": [],
+    "viewbox": [
+     -0.5,
+     51.3,
+     0.3,
+     51.7
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -80.96685150944424,
+    "longitude": 90
+   },
+   "ok": {
+    "query": null,
+    "latitude": -80.96685150944424,
+    "longitude": 90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -64.53017329862108,
+    "limit": "99999999999999999999",
+    "longitude": 1,
+    "query": "　wide　space　"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 40"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 50.62769010111006,
+    "longitude": -90,
+    "zoom": 10
+   },
+   "ok": {
+    "query": null,
+    "latitude": 50.62769010111006,
+    "longitude": -90.0,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "PL",
+     "Us",
+     "Us",
+     "Us",
+     "pl",
+     "PL",
+     "gb",
+     " de ",
+     "pl",
+     "fr",
+     "Us",
+     " de ",
+     "PL",
+     " de ",
+     "pl",
+     " de ",
+     "gb",
+     "fr",
+     "pl",
+     "fr",
+     "Us",
+     "gb",
+     "pl",
+     "gb",
+     " de ",
+     "pl",
+     "gb",
+     "gb",
+     "PL",
+     "pl",
+     "pl",
+     "Us",
+     "fr",
+     " de ",
+     "pl",
+     "fr",
+     "Us",
+     "gb",
+     "fr",
+     "pl",
+     "pl",
+     "Us",
+     "fr",
+     " de ",
+     "fr",
+     "pl",
+     "Us",
+     "fr",
+     "Us"
+    ],
+    "latitude": -179.99,
+    "longitude": -90,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "pl"
+    ],
+    "language": "EN",
+    "latitude": 90,
+    "longitude": -1,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 90.0,
+    "longitude": -1.0,
+    "country_codes": [
+     "pl"
+    ],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": "EN"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "pl,en",
+    "latitude": -179.99,
+    "longitude": 50.0612,
+    "query": 1.5,
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ]
+   },
+   "ok": {
+    "query": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "language": "fil",
+    "latitude": "1_0",
+    "query": "café   line",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "tab\there\nnew",
+    "zoom": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "Wawel Castle, Kraków",
+    "viewbox": [
+     -157.86,
+     -85.685,
+     -157.01743740910365,
+     -85.33210694983687
+    ],
+    "zoom": 10
+   },
+   "ok": {
+    "query": "Wawel Castle, Kraków",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -157.86,
+     -85.685,
+     -157.01743740910365,
+     -85.33210694983687
+    ],
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": -90.0000001
+   },
+   "ok": {
+    "query": null,
+    "latitude": 10.0,
+    "longitude": -90.0000001,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "limit": 5,
+    "longitude": 89.9999999,
+    "query": "tab\there\nnew",
+    "zoom": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, reverse geocoding needs both latitude and longitude"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "limit": 1,
+    "query": "\u001cseparator\u001f",
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": 18
+   },
+   "ok": {
+    "query": "separator",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 1,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "fr",
+     "PL",
+     "gb",
+     "fr",
+     "fr",
+     "gb",
+     "pl",
+     "PL",
+     "fr",
+     "fr",
+     "Us",
+     "Us",
+     "Us",
+     "pl",
+     "gb",
+     "PL",
+     "PL",
+     "pl",
+     " de ",
+     "gb",
+     "pl",
+     "fr",
+     "gb",
+     " de ",
+     "fr",
+     "fr",
+     "gb",
+     "gb",
+     "pl",
+     "PL",
+     "PL",
+     "pl",
+     " de ",
+     "pl",
+     "gb",
+     "gb",
+     "gb",
+     " de ",
+     "pl",
+     "pl",
+     " de ",
+     "PL",
+     "pl",
+     "PL",
+     "PL",
+     "Us",
+     "Us",
+     "Us",
+     " de ",
+     "pl"
+    ],
+    "latitude": 50.71371750482473,
+    "limit": 1,
+    "longitude": 75.54190537922071,
+    "query": "tab\there\nnew",
+    "viewbox": [
+     true,
+     0,
+     2,
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give either a query (forward) or latitude and longitude (reverse)"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "format": "ignored",
+    "longitude": "1_0",
+    "zoom": "7.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "pt-br,es,en",
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "pt-br,es,en"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "😀 tower",
+    "zoom": 10
+   },
+   "ok": {
+    "query": "😀 tower",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 10,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [],
+    "language": "en",
+    "query": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "String should have at most 300 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -179.99,
+    "longitude": 0,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": "7.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "bounded": "ignored",
+    "language": "fil",
+    "query": "  Example   Central "
+   },
+   "ok": {
+    "query": "Example Central",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": "fil"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 1,
+    "longitude": 1,
+    "viewbox": [
+     -117.26,
+     2.068,
+     -117.12255715856453,
+     3.0113134313392895
+    ]
+   },
+   "ok": {
+    "query": null,
+    "latitude": 1.0,
+    "longitude": 1.0,
+    "country_codes": [],
+    "viewbox": [
+     -117.26,
+     2.068,
+     -117.12255715856453,
+     3.0113134313392895
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "country_codes": [
+     "pl",
+     "fr",
+     "Us"
+    ],
+    "latitude": 89.9999999,
+    "longitude": 151.2,
+    "viewbox": [
+     -180,
+     -90,
+     180,
+     90
+    ],
+    "zoom": 5
+   },
+   "ok": {
+    "query": null,
+    "latitude": 89.9999999,
+    "longitude": 151.2,
+    "country_codes": [
+     "fr",
+     "pl",
+     "us"
+    ],
+    "viewbox": [
+     -180.0,
+     -90.0,
+     180.0,
+     90.0
+    ],
+    "limit": 10,
+    "zoom": 5,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -69.99013410548324,
+    "longitude": 1.3459299575337695,
+    "zoom": 7.0
+   },
+   "ok": {
+    "query": null,
+    "latitude": -69.99013410548324,
+    "longitude": 1.3459299575337695,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 60.40895655052543,
+    "longitude": -150.8921609174474
+   },
+   "ok": {
+    "query": null,
+    "latitude": 60.40895655052543,
+    "longitude": -150.8921609174474,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 25.17178865752274,
+    "limit": "1_0",
+    "longitude": -179.99,
+    "viewbox": [
+     19,
+     49,
+     21,
+     51
+    ],
+    "zoom": 18
+   },
+   "ok": {
+    "query": null,
+    "latitude": 25.17178865752274,
+    "longitude": -179.99,
+    "country_codes": [],
+    "viewbox": [
+     19.0,
+     49.0,
+     21.0,
+     51.0
+    ],
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "x",
+    "zoom": 7.0
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 7,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "~tilde_and*star-."
+   },
+   "ok": {
+    "query": "~tilde_and*star-.",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": "tab\there\nnew"
+   },
+   "ok": {
+    "query": "tab here new",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "query": 1.5,
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "latitude": null,
+    "longitude": null,
+    "country_codes": [],
+    "viewbox": null,
+    "limit": 10,
+    "zoom": 18,
+    "language": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -179.99,
+    "longitude": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -90"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 50.0612,
+    "longitude": 90,
+    "query": {},
+    "zoom": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "query"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  }
+ ]
+}

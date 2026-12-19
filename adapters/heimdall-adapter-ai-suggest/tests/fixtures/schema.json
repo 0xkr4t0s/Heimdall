@@ -1,0 +1,321 @@
+{
+ "draft": {
+  "$defs": {
+   "DraftSuggestion": {
+    "properties": {
+     "option": {
+      "title": "Option",
+      "type": "string"
+     },
+     "why": {
+      "title": "Why",
+      "type": "string"
+     },
+     "facts": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Facts",
+      "type": "array"
+     }
+    },
+    "required": [
+     "option",
+     "why",
+     "facts"
+    ],
+    "title": "DraftSuggestion",
+    "type": "object"
+   }
+  },
+  "properties": {
+   "suggestions": {
+    "items": {
+     "$ref": "#/$defs/DraftSuggestion"
+    },
+    "title": "Suggestions",
+    "type": "array"
+   }
+  },
+  "required": [
+   "suggestions"
+  ],
+  "title": "SuggestionDraft",
+  "type": "object"
+ },
+ "result": {
+  "$defs": {
+   "CaseCitation": {
+    "description": "What one cited reference stands for (AI-002): a statement of an entity, with the evidence\nitem it came from when it has one, or a note.",
+    "properties": {
+     "ref": {
+      "description": "The briefing reference the model cited (F12, N3)",
+      "title": "Ref",
+      "type": "string"
+     },
+     "text": {
+      "description": "The fact as the model read it",
+      "title": "Text",
+      "type": "string"
+     },
+     "entity_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity Id"
+     },
+     "caption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caption"
+     },
+     "statement_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Statement Id"
+     },
+     "note_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Id"
+     },
+     "evidence_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Sha256"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The adapter, `operator`, or `ai` for accepted AI values",
+      "title": "Source"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Accepted AI values: the passage of the evidence they cite",
+      "title": "Quote"
+     }
+    },
+    "required": [
+     "ref",
+     "text",
+     "entity_id",
+     "caption",
+     "statement_id",
+     "note_id",
+     "evidence_sha256",
+     "source",
+     "quote"
+    ],
+    "title": "CaseCitation",
+    "type": "object"
+   },
+   "Suggestion": {
+    "properties": {
+     "adapter": {
+      "title": "Adapter",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     },
+     "input": {
+      "additionalProperties": true,
+      "description": "The job input that starts it",
+      "title": "Input",
+      "type": "object"
+     },
+     "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+     },
+     "caption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caption"
+     },
+     "noisy": {
+      "title": "Noisy",
+      "type": "boolean"
+     },
+     "why": {
+      "title": "Why",
+      "type": "string"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/$defs/CaseCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     }
+    },
+    "required": [
+     "adapter",
+     "title",
+     "kind",
+     "value",
+     "input",
+     "entity_id",
+     "caption",
+     "noisy",
+     "why",
+     "citations"
+    ],
+    "title": "Suggestion",
+    "type": "object"
+   }
+  },
+  "properties": {
+   "provider": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Provider"
+   },
+   "model": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Model"
+   },
+   "prompt": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Prompt"
+   },
+   "focus": {
+    "title": "Focus",
+    "type": "string"
+   },
+   "options": {
+    "description": "Runs on offer the model chose from",
+    "title": "Options",
+    "type": "integer"
+   },
+   "entities": {
+    "title": "Entities",
+    "type": "integer"
+   },
+   "entities_total": {
+    "title": "Entities Total",
+    "type": "integer"
+   },
+   "notes": {
+    "title": "Notes",
+    "type": "integer"
+   },
+   "notes_total": {
+    "title": "Notes Total",
+    "type": "integer"
+   },
+   "truncated": {
+    "title": "Truncated",
+    "type": "boolean"
+   },
+   "suggestions": {
+    "items": {
+     "$ref": "#/$defs/Suggestion"
+    },
+    "title": "Suggestions",
+    "type": "array"
+   },
+   "dropped": {
+    "items": {
+     "type": "string"
+    },
+    "title": "Dropped",
+    "type": "array"
+   }
+  },
+  "required": [
+   "provider",
+   "model",
+   "prompt",
+   "focus",
+   "options",
+   "entities",
+   "entities_total",
+   "notes",
+   "notes_total",
+   "truncated",
+   "suggestions",
+   "dropped"
+  ],
+  "title": "PivotSuggestions",
+  "type": "object"
+ }
+}
