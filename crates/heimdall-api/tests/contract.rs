@@ -33,11 +33,6 @@ use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 /// The recording's exchanges that can't be answered as recorded until another card lands, by name,
 /// with why. Exchanges that only differ because an earlier listed one did are listed with it.
 const STILL_TO_COME: &[(&str, &str)] = &[
-    // Entity extraction runs ai_extract (A19); the job list after it shows that job.
-    ("ai/extract-start", "A19 ai_extract: not in the catalogue"),
-    ("ai/extract-job", "A19 ai_extract: not in the catalogue"),
-    ("fusion/a-job", "A19 ai_extract: the extraction job is the case's latest"),
-    ("fusion/of-a-job-without-engines", "A19 ai_extract: fusion of the extraction job"),
     // Pivots list the adapters that take an entity (a domain's are all in since A4).
     ("graph/pivots-image", "adapter cards A5–A27: pivots come from the catalogue"),
     // The adapter catalogue holds only demo_echo (each adapter card A2–A27 adds its own).

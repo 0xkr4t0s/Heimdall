@@ -1,0 +1,213 @@
+{
+ "input": {
+  "properties": {
+   "evidence_sha256": {
+    "description": "A text item of this case: OCR text, a transcript, a page capture or a note",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Text",
+    "type": "string"
+   }
+  },
+  "required": [
+   "evidence_sha256"
+  ],
+  "title": "ExtractInput",
+  "type": "object"
+ },
+ "extraction": {
+  "$defs": {
+   "ExtractedEntity": {
+    "properties": {
+     "ref": {
+      "title": "Ref",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     },
+     "properties": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/ExtractedValue"
+      },
+      "title": "Properties"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/$defs/ExtractedLink"
+      },
+      "title": "Links",
+      "type": "array"
+     }
+    },
+    "required": [
+     "ref",
+     "type",
+     "properties",
+     "links"
+    ],
+    "title": "ExtractedEntity",
+    "type": "object"
+   },
+   "ExtractedLink": {
+    "properties": {
+     "prop": {
+      "title": "Prop",
+      "type": "string"
+     },
+     "ref": {
+      "title": "Ref",
+      "type": "string"
+     },
+     "quote": {
+      "title": "Quote",
+      "type": "string"
+     }
+    },
+    "required": [
+     "prop",
+     "ref",
+     "quote"
+    ],
+    "title": "ExtractedLink",
+    "type": "object"
+   },
+   "ExtractedValue": {
+    "properties": {
+     "prop": {
+      "title": "Prop",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     },
+     "quote": {
+      "title": "Quote",
+      "type": "string"
+     }
+    },
+    "required": [
+     "prop",
+     "value",
+     "quote"
+    ],
+    "title": "ExtractedValue",
+    "type": "object"
+   }
+  },
+  "properties": {
+   "entities": {
+    "items": {
+     "$ref": "#/$defs/ExtractedEntity"
+    },
+    "title": "Entities",
+    "type": "array"
+   }
+  },
+  "required": [
+   "entities"
+  ],
+  "title": "Extraction",
+  "type": "object"
+ },
+ "result": {
+  "$defs": {
+   "ExtractedItem": {
+    "properties": {
+     "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+     },
+     "entity_schema": {
+      "title": "Entity Schema",
+      "type": "string"
+     },
+     "caption_hint": {
+      "title": "Caption Hint",
+      "type": "string"
+     },
+     "values": {
+      "title": "Values",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "entity_id",
+     "entity_schema",
+     "caption_hint",
+     "values"
+    ],
+    "title": "ExtractedItem",
+    "type": "object"
+   }
+  },
+  "properties": {
+   "evidence_sha256": {
+    "title": "Evidence Sha256",
+    "type": "string"
+   },
+   "model": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Model"
+   },
+   "prompt": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Prompt"
+   },
+   "chunks": {
+    "title": "Chunks",
+    "type": "integer"
+   },
+   "chars": {
+    "title": "Chars",
+    "type": "integer"
+   },
+   "truncated": {
+    "title": "Truncated",
+    "type": "boolean"
+   },
+   "entities": {
+    "items": {
+     "$ref": "#/$defs/ExtractedItem"
+    },
+    "title": "Entities",
+    "type": "array"
+   },
+   "dropped": {
+    "items": {
+     "type": "string"
+    },
+    "title": "Dropped",
+    "type": "array"
+   }
+  },
+  "required": [
+   "evidence_sha256",
+   "model",
+   "prompt",
+   "chunks",
+   "chars",
+   "truncated",
+   "entities",
+   "dropped"
+  ],
+  "title": "ExtractionResult",
+  "type": "object"
+ }
+}
