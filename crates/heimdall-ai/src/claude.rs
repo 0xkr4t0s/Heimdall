@@ -33,6 +33,11 @@ pub const API_URL: &str = "https://api.anthropic.com";
 /// On a policy decline, re-run the request on Anthropic's recommended fallback model in the same call.
 pub const FALLBACK_BETA: &str = "server-side-fallback-2026-07-01";
 pub const API_VERSION: &str = "2023-06-01";
+/// How long a prompt-cache entry lives. One hour, so the system prompt of a versioned prompt stays
+/// cached across an investigation's gaps (an operator reading results between extractions, agent
+/// rounds minutes apart). The API prices a 1-hour write at 2x input and a read at a fraction of it;
+/// see [`usage`] for how the spend ledger counts both. Generally available: no beta header.
+pub const CACHE_TTL: &str = "1h";
 /// The SDK's defaults: two retries, backoff from half a second up to eight.
 pub const MAX_RETRIES: u32 = 2;
 const INITIAL_RETRY_DELAY: f64 = 0.5;
@@ -134,7 +139,7 @@ impl ClaudeProvider {
         }
         body.insert("output_config".to_owned(), output_config);
         if !prompt.system.is_empty() {
-            body.insert("system".to_owned(), json!(prompt.system));
+            body.insert("system".to_owned(), system_blocks(&prompt.system));
         }
         Ok(Value::Object(body))
     }
@@ -227,6 +232,15 @@ fn unexpected_body() -> AiError {
     AiError::parse_error("Claude API returned an unexpected body")
 }
 
+/// The system prompt as one text block with a cache breakpoint. A prompt's system text is fixed per
+/// version while the user turn varies, so this is the prefix later calls share; the breakpoint sits on
+/// it rather than on the request's last block, where a single-turn call would write a cache entry no
+/// other call reads. Below the model's minimum cacheable length the API caches nothing and bills
+/// nothing extra.
+fn system_blocks(system: &str) -> Value {
+    json!([{"type": "text", "text": system, "cache_control": {"type": "ephemeral", "ttl": CACHE_TTL}}])
+}
+
 /// The user turn: plain text, or each image (labelled) followed by the text (AI-008).
 fn content(prompt: &RenderedPrompt) -> Result<Value, AiError> {
     if prompt.images.is_empty() {
@@ -311,15 +325,19 @@ fn status_error(status: u16, headers: &HeaderMap) -> AiError {
     }
 }
 
-/// Everything billed as input: cache writes and reads are counted apart by the API.
+/// Everything billed as input, in tokens at the plain input rate: the API counts cache writes and
+/// reads apart from `input_tokens`. A 1-hour cache write ([`CACHE_TTL`]) bills at twice the input
+/// rate, so its tokens count twice; a read bills at a fraction of it but counts once. The spend
+/// ledger only knows an input and an output price, so this keeps its cost and caps from ever falling
+/// short of the bill (they run high on reads). Python counted every cache token once.
 fn usage(msg: &Value) -> Result<Usage, AiError> {
     let u = msg.get("usage").filter(|u| u.is_object()).ok_or_else(unexpected_body)?;
     let count = |name: &str| u.get(name).and_then(Value::as_i64);
     let input = count("input_tokens").ok_or_else(unexpected_body)?;
     let output = count("output_tokens").ok_or_else(unexpected_body)?;
-    let cached =
-        count("cache_creation_input_tokens").unwrap_or(0) + count("cache_read_input_tokens").unwrap_or(0);
-    Ok(Usage { input_tokens: Some(input + cached), output_tokens: Some(output) })
+    let written = count("cache_creation_input_tokens").unwrap_or(0);
+    let read = count("cache_read_input_tokens").unwrap_or(0);
+    Ok(Usage { input_tokens: Some(input + 2 * written + read), output_tokens: Some(output) })
 }
 
 /// The text blocks of a reply, in order.
