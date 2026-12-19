@@ -239,7 +239,7 @@ async fn core005_cancelled_run_stops_cleanly() {
 
 // ---- the tool cache and health check, on the fake Tesseract ----
 
-/// A context whose `tesseract_bin` is a copy of the fake under its own path (the cache is keyed by
+/// A context whose `tesseract_bin` is a link to the fake under its own path (the cache is keyed by
 /// the binary, so each test has its own).
 fn fake_context(tmp: &Path, version: Option<&str>, langs: &str) -> FakeContext {
     let scratch = tmp.join("scratch");
@@ -251,7 +251,9 @@ fn fake_context(tmp: &Path, version: Option<&str>, langs: &str) -> FakeContext {
     }
     std::fs::write(scratch.join("fake/langs"), langs).unwrap();
     let bin = tmp.join("tesseract");
-    std::fs::copy(fixtures().join("fake-tesseract"), &bin).unwrap();
+    // A link, not a copy: running a file just written races with other tests forking (a child holds
+    // the write handle until its exec), which fails with ETXTBSY ("executable file busy").
+    std::os::unix::fs::symlink(fixtures().join("fake-tesseract"), &bin).unwrap();
     let mut config = adapter().meta().config.clone();
     config.insert("tesseract_bin".to_owned(), json!(bin.to_string_lossy()));
     FakeContext::new(&adapter()).with_scratch(scratch).with_config(config)
