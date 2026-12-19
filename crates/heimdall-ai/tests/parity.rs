@@ -456,8 +456,9 @@ async fn claude_provider_matches_python() {
                 |c| json!({"data": c.data, "provenance": provenance(&c.provenance), "usage": [c.usage.input_tokens, c.usage.output_tokens]}),
             )
         };
+        let expected_outcome = with_cache_writes_counted_twice(&case["outcome"], &case["responses"]);
         assert!(
-            same_outcome(&got, &case["outcome"], "Claude API returned an unexpected body"),
+            same_outcome(&got, &expected_outcome, "Claude API returned an unexpected body"),
             "{name}: got {got}, Python {}",
             case["outcome"]
         );
@@ -474,12 +475,46 @@ async fn claude_provider_matches_python() {
                 .collect();
             assert_eq!(Value::Object(headers), want["headers"], "{name}");
             let mut body: Value = serde_json::from_slice(&req.body).unwrap();
-            let mut want = want["json"].clone();
+            let mut want = with_cached_system(&want["json"]);
             mask_images(&mut body);
             mask_images(&mut want);
             assert_eq!(body, want, "{name}");
         }
     }
+}
+
+/// The listed difference in the request: Python sends `system` as a string, the crate as one text
+/// block with a 1-hour cache breakpoint.
+fn with_cached_system(body: &Value) -> Value {
+    let mut body = body.clone();
+    if let Some(system) = body.get("system").and_then(Value::as_str).map(str::to_owned) {
+        body["system"] = json!([{
+            "type": "text",
+            "text": system,
+            "cache_control": {"type": "ephemeral", "ttl": heimdall_ai::claude::CACHE_TTL},
+        }]);
+    }
+    body
+}
+
+/// The listed difference in usage: the crate counts the answer's cache-write tokens twice (a
+/// 1-hour write bills at 2x input), Python once.
+fn with_cache_writes_counted_twice(outcome: &Value, responses: &Value) -> Value {
+    let written = responses
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .filter_map(|r| serde_json::from_str::<Value>(s(&r["body"])).ok())
+        .find_map(|b| b["usage"]["cache_creation_input_tokens"].as_i64())
+        .unwrap_or(0);
+    let mut outcome = outcome.clone();
+    for side in ["ok", "error"] {
+        if let Some(input) = outcome[side]["usage"][0].as_i64() {
+            outcome[side]["usage"][0] = json!(input + written);
+        }
+    }
+    outcome
 }
 
 /// Image bytes come from different encoders (Pillow and the image crate): the same pixels, other
