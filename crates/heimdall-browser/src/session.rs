@@ -6,23 +6,23 @@
 //! stops it on close, as the reference starts and stops `async_playwright()` per session.
 
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::BrowserSession;
-use heimdall_adapter_sdk::browser_kit::{BrowserPage, WaitUntil};
-use heimdall_core::AdapterError;
+use heimdall_adapter_sdk::browser_kit::{BrowserPage, RefusedUrls, RequestFilter, WaitUntil};
 use heimdall_core::config::BrowserSettings;
+use heimdall_core::{AdapterError, ErrorClass};
 use heimdall_egress::{BrowserLaunchOptions, ResolvedRoute, browser_launch_options};
 use playwright_rs::protocol::{
-    BrowserContext, BrowserContextOptions, GotoOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
-    ScreenshotType, Viewport,
+    BrowserContext, BrowserContextOptions, CDPSession, GotoOptions, Page, Playwright, ProxySettings, Route,
+    ScreenshotOptions, ScreenshotType, Viewport,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 // Card A25's page calls.
 use heimdall_adapter_sdk::browser_kit::RequestAnswer;
-use heimdall_core::ErrorClass;
 use playwright_rs::protocol::{FetchOptions, WaitForOptions, WaitForState};
-use std::time::Duration;
 
 /// The first line of a Playwright error, as the reference quotes `str(exc).splitlines()[0]`.
 fn first_line(e: &playwright_rs::Error) -> String {
@@ -53,11 +53,13 @@ pub fn page_error(e: &playwright_rs::Error) -> AdapterError {
 #[derive(Clone)]
 pub struct PlaywrightPage {
     page: Page,
+    /// The DevTools session of [`BrowserPage::refuse_requests`] while it is on.
+    guard: Arc<Mutex<Option<CDPSession>>>,
 }
 
 impl PlaywrightPage {
     pub fn new(page: Page) -> Self {
-        Self { page }
+        Self { page, guard: Arc::default() }
     }
 
     /// The Playwright page itself, for what the SDK's trait doesn't carry yet (tests, and the
@@ -197,6 +199,115 @@ impl BrowserPage for PlaywrightPage {
             ScreenshotOptions::builder().screenshot_type(ScreenshotType::Jpeg).quality(quality).build();
         self.page.screenshot(options).await.map_err(|e| page_error(&e))
     }
+
+    async fn goto_status(
+        &self,
+        url: &str,
+        wait_until: WaitUntil,
+        timeout: Duration,
+    ) -> Result<Option<u16>, AdapterError> {
+        let mut options = goto_options(wait_until);
+        options.timeout = Some(timeout);
+        match self.page.goto(url, Some(options)).await {
+            Ok(response) => Ok(response.map(|r| r.status())),
+            Err(e) => Err(match page_error(&e) {
+                timeout if timeout.class == ErrorClass::Timeout => timeout,
+                _ => AdapterError::source_unavailable(error_text(&e)),
+            }),
+        }
+    }
+
+    async fn title(&self) -> Result<String, AdapterError> {
+        self.page.title().await.map_err(|e| page_error(&e))
+    }
+
+    async fn evaluate(&self, expression: &str) -> Result<Value, AdapterError> {
+        PlaywrightPage::evaluate(self, expression).await
+    }
+
+    async fn wait_for_load_state_within(
+        &self,
+        state: WaitUntil,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let state = goto_options(state).wait_until;
+        match tokio::time::timeout(timeout, self.page.wait_for_load_state(state)).await {
+            Ok(done) => done.map_err(|e| page_error(&e)),
+            Err(_) => Err(AdapterError::timeout(format!(
+                "TimeoutError: page.wait_for_load_state: Timeout {}ms exceeded.",
+                timeout.as_millis()
+            ))),
+        }
+    }
+
+    async fn refuse_requests(&self, refuse: RequestFilter, refused: RefusedUrls) -> Result<(), AdapterError> {
+        // Two hooks, because neither sees everything: Playwright's routing covers every frame but
+        // not redirect hops; the page's own DevTools session pauses those too.
+        let context = self.page.context().map_err(|e| page_error(&e))?;
+        let cdp = context.new_cdp_session(&self.page).await.map_err(|e| page_error(&e))?;
+        let (filter, seen, session) = (refuse.clone(), refused.clone(), cdp.clone());
+        cdp.on("Fetch.requestPaused", move |event: Value| {
+            let (filter, seen, session) = (filter.clone(), seen.clone(), session.clone());
+            async move {
+                let id = event["requestId"].clone();
+                let url = event["request"]["url"].as_str().unwrap_or_default().to_owned();
+                let _ = if filter(&url) {
+                    push(&seen, url);
+                    let params = json!({"requestId": id, "errorReason": "BlockedByClient"});
+                    session.send("Fetch.failRequest", Some(params)).await
+                } else {
+                    session.send("Fetch.continueRequest", Some(json!({"requestId": id}))).await
+                };
+                Ok(())
+            }
+        });
+        let patterns = json!({"patterns": [{"urlPattern": "*", "requestStage": "Request"}]});
+        cdp.send("Fetch.enable", Some(patterns)).await.map_err(|e| page_error(&e))?;
+        *self.guard.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(cdp);
+        self.page
+            .route(GUARD_PATTERN, move |route: Route| {
+                let (filter, seen) = (refuse.clone(), refused.clone());
+                async move {
+                    let url = route.request().url().to_owned();
+                    if filter(&url) {
+                        push(&seen, url);
+                        route.abort(Some("blockedbyclient")).await
+                    } else {
+                        route.fallback(None).await
+                    }
+                }
+            })
+            .await
+            .map_err(|e| page_error(&e))
+    }
+
+    async fn allow_requests(&self) {
+        let _ = self.page.unroute(GUARD_PATTERN).await;
+        let cdp = self.guard.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take();
+        if let Some(cdp) = cdp {
+            let _ = cdp.send("Fetch.disable", None).await;
+            let _ = cdp.detach().await;
+        }
+    }
+}
+
+/// The route [`BrowserPage::refuse_requests`] adds. `unroute` removes every handler of a pattern,
+/// so a test's own handlers should use another pattern (a host's).
+const GUARD_PATTERN: &str = "**/*";
+
+fn push(refused: &RefusedUrls, url: String) {
+    refused.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(url);
+}
+
+/// The first line of Playwright's own message, as Python's `str(exc).splitlines()[0]` reads it:
+/// without the binding's prefix (`Protocol error: `).
+pub fn error_text(e: &playwright_rs::Error) -> String {
+    let text = match e {
+        playwright_rs::Error::ProtocolError(message) => message.clone(),
+        playwright_rs::Error::Context(_, inner) => return error_text(inner),
+        other => other.to_string(),
+    };
+    text.lines().next().unwrap_or_default().to_owned()
 }
 
 fn goto_options(wait_until: WaitUntil) -> GotoOptions {

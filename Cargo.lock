@@ -1764,6 +1764,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-web-search"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapters"
 version = "0.1.0"
 dependencies = [
@@ -1795,6 +1811,7 @@ dependencies = [
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
  "heimdall-adapter-ti-rdap",
+ "heimdall-adapter-web-search",
  "heimdall-browser",
  "hex",
  "playwright-rs",

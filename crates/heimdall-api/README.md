@@ -39,7 +39,7 @@ axum routes on the raw path and lets a parameter be empty; uvicorn decodes the p
 
 `tests/openapi.rs` holds the merged document to the frozen `frontend/src/api/openapi.json` without the not-yet-mounted paths (and the schemas only they use), and checks that every listed operation but sign-in and health needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
 
-`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 327 of the 348 exchanges are answered as recorded. The other 21 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
+`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 330 of the 348 exchanges are answered as recorded. The other 18 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
 
 - R21 again after A20 and A21: the AI summary and suggestion routes read those adapters' results.
 - A23 (`capture_page`) and the other adapter cards: the adapter list, pivots, the agent's tool box and the capture input check depend on the catalogue (the extraction exchanges pass since A19).
