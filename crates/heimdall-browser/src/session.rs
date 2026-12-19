@@ -179,6 +179,24 @@ impl BrowserPage for PlaywrightPage {
             .map(|(_, v)| v.clone());
         Ok(RequestAnswer { status: response.status(), location })
     }
+
+    async fn all_inner_texts(&self, selector: &str) -> Result<Vec<String>, AdapterError> {
+        self.page.locator(selector).all_inner_texts().await.map_err(|e| page_error(&e))
+    }
+
+    async fn inner_text(&self, selector: &str) -> Result<String, AdapterError> {
+        self.page.locator(selector).inner_text().await.map_err(|e| page_error(&e))
+    }
+
+    async fn evaluate_with(&self, script: &str, arg: Value) -> Result<Value, AdapterError> {
+        self.page.evaluate::<Value>(script, arg).await.map_err(|e| page_error(&e))
+    }
+
+    async fn screenshot_jpeg(&self, quality: u8) -> Result<Vec<u8>, AdapterError> {
+        let options =
+            ScreenshotOptions::builder().screenshot_type(ScreenshotType::Jpeg).quality(quality).build();
+        self.page.screenshot(options).await.map_err(|e| page_error(&e))
+    }
 }
 
 fn goto_options(wait_until: WaitUntil) -> GotoOptions {
