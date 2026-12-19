@@ -91,6 +91,8 @@ on:
       - "adapters/heimdall-adapter-ai-summary/tests/fixtures/**"
       - "scripts/rust_parity/inv_username_fixtures.py"
       - "adapters/heimdall-adapter-inv-username/tests/fixtures/**"
+      - "scripts/rust_parity/revimg_yandex_fixtures.py"
+      - "adapters/heimdall-adapter-revimg-yandex/tests/fixtures/**"
       - "scripts/rust_parity/ai_extract_fixtures.py"
       - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
       - "adapters/heimdall-adapter-ai-extract/data/**"
@@ -236,6 +238,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/inv_username_fixtures.py --check
       - name: Rust browser_warmup fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/browser_warmup_fixtures.py --check
+      - name: Rust revimg_yandex fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/revimg_yandex_fixtures.py --check
       # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
       - name: Rust ai_extract fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check
