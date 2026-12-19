@@ -1,0 +1,1410 @@
+{
+ "schema": {
+  "properties": {
+   "url": {
+    "anyOf": [
+     {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Url"
+   },
+   "evidence_sha256": {
+    "anyOf": [
+     {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Evidence Sha256"
+   }
+  },
+  "title": "IngestInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of IngestInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of IngestInput"
+    }
+   ]
+  },
+  {
+   "raw": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of IngestInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of IngestInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://x.com/SpaceX/status/1732824684683784516"
+   },
+   "ok": {
+    "url": "https://x.com/SpaceX/status/1732824684683784516",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "http://example.org"
+   },
+   "ok": {
+    "url": "http://example.org/",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "https://EXAMPLE.org:443/a/../b?q=1#f"
+   },
+   "ok": {
+    "url": "https://example.org/b?q=1#f",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "https://x.com/a b^c"
+   },
+   "ok": {
+    "url": "https://x.com/a%20b^c",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "https://éx.com/é"
+   },
+   "ok": {
+    "url": "https://xn--x-9fa.com/%C3%A9",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "ftp://example.org/x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "file:///etc/passwd"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "not a url"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "http://[::1]/"
+   },
+   "ok": {
+    "url": "http://[::1]/",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "http://127.0.0.1:8080/x"
+   },
+   "ok": {
+    "url": "http://127.0.0.1:8080/x",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": 5
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": null
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": [
+     "https://x.com"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": {
+     "u": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "raw": {
+    "evidence_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": null
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": 7
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   }
+  },
+  {
+   "raw": {
+    "url": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "ftp://example.org/x",
+    "evidence_sha256": 7,
+    "extra": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://x.com/a b^c",
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "extra": "x"
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": 5
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "raw": {
+    "evidence_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "extra": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": [
+     "https://x.com"
+    ],
+    "evidence_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": {
+     "u": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": 5,
+    "extra": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "http://example.org"
+   },
+   "ok": {
+    "url": "http://example.org/",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "http://example.org",
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": 7
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evidence_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "extra": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": true,
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": {
+     "u": 1
+    },
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://x.com/SpaceX/status/1732824684683784516"
+   },
+   "ok": {
+    "url": "https://x.com/SpaceX/status/1732824684683784516",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": null,
+    "extra": "x"
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": {
+     "u": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "extra": null
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "raw": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "extra": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "file:///etc/passwd"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": null,
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   }
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": null,
+    "extra": 1
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": {
+     "u": 1
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": 5,
+    "evidence_sha256": 7
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "http://127.0.0.1:8080/x",
+    "evidence_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "not a url",
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "raw": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "extra": 1
+   },
+   "ok": {
+    "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "https://éx.com/é"
+   },
+   "ok": {
+    "url": "https://xn--x-9fa.com/%C3%A9",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "evidence_sha256": 7
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "not a url",
+    "evidence_sha256": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "file:///etc/passwd",
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "ftp://example.org/x",
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "not a url",
+    "extra": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "not a url",
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "ftp://example.org/x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "",
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "not a url"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "extra": "x"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "raw": {
+    "url": "http://[::1]/",
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://éx.com/é"
+   },
+   "ok": {
+    "url": "https://xn--x-9fa.com/%C3%A9",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "http://example.org"
+   },
+   "ok": {
+    "url": "http://example.org/",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": null
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "",
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "ftp://example.org/x",
+    "evidence_sha256": 7
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    },
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://éx.com/é",
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://x.com/a b^c",
+    "evidence_sha256": null
+   },
+   "ok": {
+    "url": "https://x.com/a%20b^c",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "extra": 1
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "extra": null
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   }
+  },
+  {
+   "raw": {
+    "url": "http://[::1]/",
+    "evidence_sha256": "",
+    "extra": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   }
+  },
+  {
+   "raw": {
+    "evidence_sha256": 7
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "extra": 1
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://EXAMPLE.org:443/a/../b?q=1#f",
+    "evidence_sha256": null
+   },
+   "ok": {
+    "url": "https://example.org/b?q=1#f",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "http://[::1]/"
+   },
+   "ok": {
+    "url": "http://[::1]/",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "url": "https://éx.com/é",
+    "evidence_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "https://EXAMPLE.org:443/a/../b?q=1#f",
+    "extra": 1
+   },
+   "ok": {
+    "url": "https://example.org/b?q=1#f",
+    "evidence_sha256": null
+   }
+  },
+  {
+   "raw": {
+    "evidence_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "errors": [
+    {
+     "loc": [
+      "evidence_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "file:///etc/passwd",
+    "evidence_sha256": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "url": "http://[::1]/",
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Value error, give exactly one of url or evidence_sha256"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "url": null,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  }
+ ]
+}

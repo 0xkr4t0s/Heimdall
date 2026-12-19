@@ -48,6 +48,8 @@ on:
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
+      - "scripts/rust_parity/media_ingest_fixtures.py"
+      - "adapters/heimdall-adapter-media-ingest/tests/fixtures/**"
       - "scripts/rust_parity/ti_dns_fixtures.py"
       - "adapters/heimdall-adapter-ti-dns/tests/fixtures/**"
 
@@ -148,6 +150,9 @@ jobs:
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
       - name: Rust ti_dns fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ti_dns_fixtures.py --check
+      # The runs start the crate's scripted yt-dlp (a Python script) as a real process.
+      - name: Rust media_ingest fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_ingest_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

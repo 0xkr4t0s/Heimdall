@@ -1,0 +1,942 @@
+{
+ "s0": {
+  "stdout": [
+   "HDPROGRESS 0 2860 NA",
+   "HDPROGRESS 1024 2860 NA",
+   "HDPROGRESS 2860 2860 NA"
+  ],
+  "stderr": "",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"cookies\": \"S\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s1": {
+  "stdout": [],
+  "stderr": "ERROR: Unsupported URL: x\n",
+  "files": {},
+  "exit": 1
+ },
+ "s2": {
+  "stdout": [
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting."
+  ],
+  "stderr": "ERROR: [x] y: HTTP Error 503: Service Unavailable\r\nerror: lower-case prefixERROR: Private video. RATE LIMIT. captcha\rERROR: [x] Unable to extract title\r\n",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"title\": \"\\ud83d\\udd25\", \"upload_date\": \"20231307\", \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s3": {
+  "stdout": [
+   "[info] ok",
+   "",
+   "HDPROGRESS 999999 123456789 5000.5",
+   "HDPROGRESS 0 0 NA",
+   "HDPROGRESS NA 1048576 0"
+  ],
+  "stderr": "",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [\"format\", \"ext\"], \"set\": {\"extractor\": \"\\ud83d\\udd25\", \"upload_date\": \"20231207\", \"timestamp\": 1701972573, \"view_count\": 1920, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s4": {
+  "stdout": [
+   "HDPROGRESS 2860 1048576 NA",
+   "HDPROGRESS NA 0 0"
+  ],
+  "stderr": "WARNING: [youtube] something\u001cERROR: [generic] x: Unable to download webpage: HTTP Error 429: TOO MANY REQUESTS\r\n",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "info": "archiveorg",
+    "patch": "{\"del\": [], \"set\": {\"tags\": \"x\", \"fps\": 1e+19, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s5": {
+  "stdout": [
+   "HDPROGRESS 2860 123456789 NA",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "HDPROGRESS 0 2860 0",
+   "HDPROGRESS 2860 1048576 5000.5",
+   "HDPROGRESS 1024 123456789 NA",
+   "HDPROGRESS 5e6 123456789 0"
+  ],
+  "stderr": "ERROR: [vimeo] 1: The web client only works when logged-in.  ERROR:\u000bERROR: İstanbul LOG INERROR: Unable to connect to proxy http://gluetun:8888: refused\n",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"title\": \"\\u3000y\\u3000\", \"like_count\": 18446744073709551615, \"timestamp\": -1, \"fps\": \"5\", \"fulltitle\": [], \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 2
+ },
+ "s6": {
+  "stdout": [
+   "HDPROGRESS 5e6 NA 0"
+  ],
+  "stderr": "ERROR: Unable to connect to proxy http://u:p@h:1: refused ERROR: Unsupported URL: https://example.com/\u000b",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 0
+ },
+ "s7": {
+  "stdout": [
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "[info] ok"
+  ],
+  "stderr": "",
+  "files": {},
+  "exit": 2
+ },
+ "s8": {
+  "stdout": [
+   "HDPROGRESS 2860 0 0"
+  ],
+  "stderr": "ERROR: [youtube] id: Sign in to confirm you’re not a bot.\rERROR: [x] y: HTTP Error 401",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "archiveorg",
+    "patch": "{\"del\": [\"_version\", \"thumbnail\"], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s9": {
+  "stdout": [],
+  "stderr": "ERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\nERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s10": {
+  "stdout": [],
+  "stderr": " ERROR: leading space\nERROR: JSONDecodeError at 1[download] 10%\r\nERROR: 🔥ERROR: 🔥ERROR: 🔥ERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [\"url\"], \"set\": {\"tags\": [\" pad \"], \"channel\": [\"\\u001cx\\u001f\", 2.5], \"uploader_url\": \"a\\nb\", \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s11": {
+  "stdout": [
+   "",
+   "HDPROGRESS 0 2860 0"
+  ],
+  "stderr": "[download] 10%ERROR: [x] Unable to extract title ERROR: something oddERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {
+   "media.f1.mp4": {
+    "b64": "dg=="
+   },
+   "media.f2.m4a": {
+    "b64": "YQ=="
+   }
+  },
+  "exit": 0
+ },
+ "s12": {
+  "stdout": [
+   "HDPROGRESS 5e6 123456789 5000.5",
+   "HDPROGRESS 999999 123456789 5000.5",
+   "HDPROGRESS NA 1048576 5000.5"
+  ],
+  "stderr": "",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [\"abr\", \"repost_count\"], \"set\": {\"fulltitle\": \"\\u3000y\\u3000\", \"timestamp\": 1180591620717411303424, \"tags\": null, \"channel_url\": \"a\\nb\", \"thumbnail\": [], \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s13": {
+  "stdout": [],
+  "stderr": "",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s14": {
+  "stdout": [
+   "HDPROGRESS 0 NA 0",
+   "",
+   "[download]   larger than max-filesize  ",
+   "[info] ok"
+  ],
+  "stderr": "[download] 10%\rERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [\"tags\"], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s15": {
+  "stdout": [
+   "HDPROGRESS 999999 1048576 5000.5",
+   "HDPROGRESS 999999 1048576 0"
+  ],
+  "stderr": "error: lower-case prefix\rERROR: Unsupported URL: whatever\n",
+  "files": {},
+  "exit": 1
+ },
+ "s16": {
+  "stdout": [
+   "[download]   larger than max-filesize  ",
+   "[info] ok",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "HDPROGRESS 5e6 1048576 5000.5"
+  ],
+  "stderr": "ERROR: [x] y: HTTP Error 404: Not Found\u001cERROR: [dailymotion] x: Not found.\r\nERROR: File is larger than max-filesize ERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {},
+  "exit": 0
+ },
+ "s17": {
+  "stdout": [
+   "HDPROGRESS 999999 1048576 5000.5"
+  ],
+  "stderr": "ERROR: [x] Unable to extract title\r\nERROR: something odd\nERROR: [youtube] id: Sign in to confirm you’re not a bot. ERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.png": {
+    "b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [\"_old_archive_ids\"], \"set\": {\"like_count\": 1e-07, \"tags\": \"x\", \"uploader_url\": 1e+19, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s18": {
+  "stdout": [
+   "HDPROGRESS 0 123456789 NA",
+   "HDPROGRESS 1024 0 0",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "HDPROGRESS 5e6 123456789 0"
+  ],
+  "stderr": " ERROR: leading space\rERROR: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\u001cERROR: something odd\r\nERROR: 🔥ERROR: 🔥ERROR: 🔥",
+  "files": {
+   "media.f1.mp4": {
+    "b64": "dg=="
+   },
+   "media.f2.m4a": {
+    "b64": "YQ=="
+   }
+  },
+  "exit": 0
+ },
+ "s19": {
+  "stdout": [
+   "HDPROGRESS 5e6 0 NA",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "HDPROGRESS 1024 NA 5000.5",
+   "[info] ok",
+   "[info] ok",
+   "HDPROGRESS 999999 1048576 0"
+  ],
+  "stderr": "\n",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"extractor_key\": 18446744073709551615, \"fulltitle\": \"\\u001cx\\u001f\", \"vcodec\": \"  padded  \", \"upload_date\": \"2023120\", \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s20": {
+  "stdout": [],
+  "stderr": " ERROR: İstanbul LOG IN\nerror: lower-case prefix\rERROR:    \t spaced\u001cout",
+  "files": {
+   "media.png": {
+    "b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [\"epoch\", \"_version\", \"_type\", \"uploader\"], \"set\": {\"channel_url\": true, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 2
+ },
+ "s21": {
+  "stdout": [
+   "HDPROGRESS 999999 1048576 NA",
+   "HDPROGRESS 2860 2860 5000.5"
+  ],
+  "stderr": "",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "b64": "ICAg"
+   }
+  },
+  "exit": 1
+ },
+ "s22": {
+  "stdout": [
+   "HDPROGRESS 1024 0 5000.5",
+   "HDPROGRESS 999999 123456789 0",
+   "HDPROGRESS 999999 1048576 0",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting."
+  ],
+  "stderr": "ERROR:\rERROR: Unsupported URL: https://example.com/\rERROR: İstanbul LOG IN",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 0
+ },
+ "s23": {
+  "stdout": [],
+  "stderr": "WARNING: [youtube] something\u001cERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {},
+  "exit": 0
+ },
+ "s24": {
+  "stdout": [
+   "HDPROGRESS NA 2860 0",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting."
+  ],
+  "stderr": "ERROR: JSONDecodeError at 1",
+  "files": {
+   "media.f1.mp4": {
+    "b64": "dg=="
+   },
+   "media.f2.m4a": {
+    "b64": "YQ=="
+   }
+  },
+  "exit": 1
+ },
+ "s25": {
+  "stdout": [
+   "HDPROGRESS NA 123456789 0",
+   "[info] ok"
+  ],
+  "stderr": "ERROR: Geo-restricted, rate-limit\nERROR: 🔥ERROR: 🔥ERROR: 🔥ERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [\"url\"], \"set\": {\"like_count\": -1, \"width\": 1920, \"timestamp\": 1.0000015, \"original_url\": \"\\u3000y\\u3000\", \"description\": -9223372036854775808, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s26": {
+  "stdout": [
+   "",
+   "HDPROGRESS 0 0 NA"
+  ],
+  "stderr": "[download] 10%\u001cERROR: Geo-restricted, rate-limit\nERROR: [x] y: HTTP Error 503: Service Unavailable\rERROR: Private video. RATE LIMIT. captcha\u000bERROR: Unable to connect to proxy http://gluetun:8888: refused\nERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"title\": [], \"upload_date\": null, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s27": {
+  "stdout": [],
+  "stderr": "ERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {},
+  "exit": 2
+ },
+ "s28": {
+  "stdout": [
+   "HDPROGRESS 2860 2860 5000.5",
+   "HDPROGRESS NA 2860 NA",
+   "HDPROGRESS 5e6 NA NA",
+   "[info] ok"
+  ],
+  "stderr": "ERROR:\r   \r\nERROR: 🔥ERROR: 🔥ERROR: 🔥\u001cERROR: File is larger than max-filesize\u001c",
+  "files": {
+   "media.png": {
+    "b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"fps\": 2147483648, \"creator\": \" \", \"like_count\": 1000000000000000.0, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 2
+ },
+ "s29": {
+  "stdout": [
+   "HDPROGRESS 1024 NA 0",
+   "HDPROGRESS NA NA 5000.5",
+   ""
+  ],
+  "stderr": "ERROR: [generic] x: Unable to download webpage: HTTP Error 429: TOO MANY REQUESTSERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 1
+ },
+ "s30": {
+  "stdout": [
+   "HDPROGRESS 5e6 0 NA",
+   "HDPROGRESS 999999 1048576 NA",
+   "HDPROGRESS NA 2860 NA",
+   "HDPROGRESS NA 0 NA",
+   "HDPROGRESS 1024 NA 0"
+  ],
+  "stderr": "ERROR: Geo-restricted, rate-limitERROR: Unable to connect to proxy http://gluetun:8888: refused\n",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"tags\": [\" pad \"], \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s31": {
+  "stdout": [],
+  "stderr": "ERROR: [generic] x: Unable to download webpage: HTTP Error 429: TOO MANY REQUESTS\nERROR: [vimeo] 1: The web client only works when logged-in.ERROR: İstanbul LOG IN\u001c",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s32": {
+  "stdout": [],
+  "stderr": "[download] 10%",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"original_url\": 1e-07, \"width\": 9223372036854775807, \"uploader_url\": \"\\u3000y\\u3000\", \"height\": 1, \"upload_date\": null, \"timestamp\": Infinity, \"acodec\": [], \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s33": {
+  "stdout": [],
+  "stderr": "plain text failure\rERROR: Unable to connect to proxy http://gluetun:8888: refused\nERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"timestamp\": -0.5, \"extractor\": \"x\", \"tags\": [\" pad \"], \"extractor_key\": \"\\u001cx\\u001f\", \"channel_url\": \"a\\nb\", \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s34": {
+  "stdout": [
+   "[info] ok",
+   "HDPROGRESS NA 123456789 0",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "HDPROGRESS 2860 123456789 5000.5",
+   ""
+  ],
+  "stderr": "ERROR: [dailymotion] x: Not found.ERROR: [youtube] id: Sign in to confirm you’re not a bot. ERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 2
+ },
+ "s35": {
+  "stdout": [
+   "HDPROGRESS 999999 123456789 5000.5"
+  ],
+  "stderr": "WARNING: [youtube] something\nERROR: something odd\u001cERROR: [vimeo] 1: The web client only works when logged-in.\u001cERROR: İstanbul LOG IN",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [\"duration\"], \"set\": {\"tags\": null, \"width\": 2147483648, \"upload_date\": \"2023120\", \"height\": Infinity, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s36": {
+  "stdout": [
+   "[download]   larger than max-filesize  ",
+   "HDPROGRESS 999999 NA 0",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "HDPROGRESS 0 2860 5000.5",
+   "HDPROGRESS 0 NA NA",
+   "HDPROGRESS 999999 0 0"
+  ],
+  "stderr": "ERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"tags\": [\" pad \"], \"comment_count\": 3e+18, \"upload_date\": null, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s37": {
+  "stdout": [
+   "HDPROGRESS 1024 NA NA",
+   "HDPROGRESS 1024 2860 0",
+   "",
+   ""
+  ],
+  "stderr": "ERROR: Geo-restricted, rate-limit\u000bERROR: File is larger than max-filesize\nERROR: [vimeo] 1: The web client only works when logged-in.\n",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 1
+ },
+ "s38": {
+  "stdout": [
+   "HDPROGRESS 2860 2860 5000.5",
+   "HDPROGRESS 0 2860 5000.5",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "stderr": "ERROR: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\u001cERROR: Unable to connect to proxy http://u:p@h:1: refusedERROR: Unable to connect to proxy http://gluetun:8888: refused\nERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   }
+  },
+  "exit": 1
+ },
+ "s39": {
+  "stdout": [
+   "HDPROGRESS 0 2860 NA",
+   "HDPROGRESS 0 1048576 0",
+   "HDPROGRESS 5e6 0 0",
+   "[download]   larger than max-filesize  ",
+   "HDPROGRESS 999999 1048576 NA"
+  ],
+  "stderr": "ERROR: File is larger than max-filesizeERROR: [x] y: HTTP Error 503: Service Unavailable ERROR: İstanbul LOG IN ERROR: Private video. RATE LIMIT. captcha\u000bERROR: Unsupported URL: whatever\n",
+  "files": {},
+  "exit": 1
+ },
+ "s40": {
+  "stdout": [
+   "[download]   larger than max-filesize  ",
+   "HDPROGRESS 5e6 NA 5000.5",
+   "HDPROGRESS NA 2860 0"
+  ],
+  "stderr": "",
+  "files": {},
+  "exit": 2
+ },
+ "s41": {
+  "stdout": [
+   "HDPROGRESS NA 1048576 5000.5"
+  ],
+  "stderr": "WARNING: [youtube] something\rERROR: File is larger than max-filesize\u001cERROR: [x] y: HTTP Error 401\u000b",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 0
+ },
+ "s42": {
+  "stdout": [
+   "",
+   "HDPROGRESS 5e6 123456789 NA",
+   "HDPROGRESS 5e6 123456789 0",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "HDPROGRESS 999999 NA 0",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting."
+  ],
+  "stderr": "ERROR: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\r\nERROR:\u001cERROR: timed out\r",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "archiveorg",
+    "patch": "{\"del\": [\"format_id\"], \"set\": {\"view_count\": 1e+19, \"channel_id\": 2147483648, \"timestamp\": -0.5, \"acodec\": 1e+19, \"repost_count\": -0.0, \"upload_date\": null, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 2
+ },
+ "s43": {
+  "stdout": [
+   "HDPROGRESS 2860 2860 NA",
+   "[download]   larger than max-filesize  ",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "stderr": "ERROR: Unable to connect to proxy http://u:p@h:1: refused\r\nERROR: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz ERROR: 🔥ERROR: 🔥ERROR: 🔥\nWARNING: [youtube] something",
+  "files": {
+   "media.f1.mp4": {
+    "b64": "dg=="
+   },
+   "media.f2.m4a": {
+    "b64": "YQ=="
+   }
+  },
+  "exit": 0
+ },
+ "s44": {
+  "stdout": [
+   "HDPROGRESS 0 2860 5000.5",
+   "HDPROGRESS 0 0 5000.5",
+   "[download]   larger than max-filesize  "
+  ],
+  "stderr": "ERROR:\rERROR: [x] Unable to extract title\u001cERROR: Unable to connect to proxy http://u:p@h:1: refused\r",
+  "files": {},
+  "exit": 0
+ },
+ "s45": {
+  "stdout": [
+   "HDPROGRESS 1024 123456789 0",
+   "HDPROGRESS 2860 2860 0",
+   "HDPROGRESS 1024 0 5000.5",
+   "HDPROGRESS NA 2860 NA"
+  ],
+  "stderr": "   ERROR:    \t spaced\u001cout   ERROR: Unsupported URL: https://example.com/\u000bERROR: Unable to connect to proxy http://gluetun:8888: refused\nERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.png": {
+    "b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"height\": \"5\", \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s46": {
+  "stdout": [
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "HDPROGRESS 999999 123456789 NA",
+   ""
+  ],
+  "stderr": "ERROR: [x] y: HTTP Error 401 ERROR: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\u000bERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.png": {
+    "b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+   },
+   "media.info.json": {
+    "b64": "eyJhIjogdHJ1fQ=="
+   }
+  },
+  "exit": 1
+ },
+ "s47": {
+  "stdout": [
+   "HDPROGRESS 999999 2860 5000.5",
+   "[info] ok",
+   "[info] ok",
+   "HDPROGRESS 999999 1048576 NA",
+   "[info] ok"
+  ],
+  "stderr": " ERROR: something oddplain text failureERROR:    \t spaced\u001cout",
+  "files": {},
+  "exit": 0
+ },
+ "s48": {
+  "stdout": [
+   "HDPROGRESS 999999 2860 NA",
+   "HDPROGRESS 0 0 5000.5",
+   "HDPROGRESS 999999 1048576 5000.5",
+   "",
+   "HDPROGRESS 5e6 1048576 NA",
+   "[download]   larger than max-filesize  "
+  ],
+  "stderr": "ERROR: [x] y: HTTP Error 403: Forbidden\rplain text failure\r\nERROR: [x] y: HTTP Error 401\nERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.f1.mp4": {
+    "b64": "dg=="
+   },
+   "media.f2.m4a": {
+    "b64": "YQ=="
+   }
+  },
+  "exit": 1
+ },
+ "s49": {
+  "stdout": [
+   "HDPROGRESS 0 1048576 NA",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "[info] ok"
+  ],
+  "stderr": "ERROR: [x] y: HTTP Error 404: Not Found\u001c   ERROR: İstanbul LOG IN\nTraceback (most recent call last):",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s50": {
+  "stdout": [
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "[download]   larger than max-filesize  ",
+   "HDPROGRESS 999999 0 NA",
+   ""
+  ],
+  "stderr": "[download] 10%\r\nERROR: İstanbul LOG IN\nERROR: İstanbul LOG INERROR: Unable to connect to proxy http://user:pass@gluetun:8888: refused\n",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "archiveorg",
+    "patch": "{\"del\": [\"height\"], \"set\": {\"uploader_url\": -9223372036854775808, \"upload_date\": \"1999 1231\", \"timestamp\": 1701972573, \"duration\": 2147483648, \"original_url\": \"\\u3000y\\u3000\", \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s51": {
+  "stdout": [],
+  "stderr": "ERROR: timed out\u000bERROR: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   }
+  },
+  "exit": 0
+ },
+ "s52": {
+  "stdout": [],
+  "stderr": "ERROR: Unsupported URL: whatever\n",
+  "files": {
+   "media.gif": {
+    "b64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s53": {
+  "stdout": [
+   "HDPROGRESS 0 0 NA",
+   "",
+   "HDPROGRESS 2860 1048576 5000.5"
+  ],
+  "stderr": "Traceback (most recent call last):\u000b",
+  "files": {
+   "media.txt": {
+    "b64": "aGVsbG8gdGV4dAo="
+   },
+   "media.info.json": {
+    "info": "archiveorg",
+    "patch": "{\"del\": [], \"set\": {\"webpage_url\": -9223372036854775808, \"repost_count\": null, \"tags\": [], \"duration\": true, \"like_count\": 3e+18, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 0
+ },
+ "s54": {
+  "stdout": [],
+  "stderr": "   \rWARNING: [youtube] something\nERROR: [x] y: HTTP Error 401ERROR: something odd",
+  "files": {
+   "media.mp4.part": {
+    "b64": "cA=="
+   }
+  },
+  "exit": 0
+ },
+ "s55": {
+  "stdout": [
+   "HDPROGRESS NA 0 5000.5",
+   "HDPROGRESS 2860 1048576 0",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting."
+  ],
+  "stderr": "ERROR: İstanbul LOG IN",
+  "files": {},
+  "exit": 0
+ },
+ "s56": {
+  "stdout": [
+   "HDPROGRESS 5e6 NA 0",
+   "HDPROGRESS 5e6 123456789 5000.5",
+   "[info] ok",
+   "HDPROGRESS 2860 NA 5000.5"
+  ],
+  "stderr": "ERROR: Unable to connect to proxy http://u:p@h:1: refused ERROR: Unsupported URL: https://example.com/ ERROR: Unable to connect to proxy http://gluetun:8888: refused\n",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "twitter",
+    "patch": "{\"del\": [], \"set\": {\"uploader\": 1, \"upload_date\": 20231207, \"timestamp\": -0.5, \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 1
+ },
+ "s57": {
+  "stdout": [
+   "HDPROGRESS 0 0 5000.5"
+  ],
+  "stderr": "   \nERROR:    \t spaced\u001cout   WARNING: [youtube] somethingERROR: Private video. RATE LIMIT. captcha\u000b",
+  "files": {
+   "media.f1.mp4": {
+    "b64": "dg=="
+   },
+   "media.f2.m4a": {
+    "b64": "YQ=="
+   }
+  },
+  "exit": 0
+ },
+ "s58": {
+  "stdout": [
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "HDPROGRESS 2860 NA 0",
+   "HDPROGRESS 2860 123456789 NA",
+   "HDPROGRESS NA 123456789 0",
+   ""
+  ],
+  "stderr": "ERROR: [x] y: HTTP Error 410ERROR: Unsupported URL: whatever\n",
+  "files": {},
+  "exit": 1
+ },
+ "s59": {
+  "stdout": [
+   "HDPROGRESS 2860 1048576 NA",
+   "HDPROGRESS 5e6 123456789 0",
+   "HDPROGRESS 2860 0 NA",
+   "HDPROGRESS 999999 2860 5000.5",
+   "HDPROGRESS NA 0 NA",
+   "HDPROGRESS 1024 NA 5000.5"
+  ],
+  "stderr": "ERROR: [generic] x: Unable to download webpage: HTTP Error 429: TOO MANY REQUESTS\rERROR: [x] y: HTTP Error 403: Forbidden\nplain text failure",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "b64": "e30="
+   }
+  },
+  "exit": 0
+ },
+ "s60": {
+  "stdout": [
+   "[download]   larger than max-filesize  ",
+   "[download]   larger than max-filesize  ",
+   "",
+   "HDPROGRESS 5e6 123456789 5000.5",
+   "HDPROGRESS 0 123456789 5000.5",
+   "HDPROGRESS 0 NA 0"
+  ],
+  "stderr": "ERROR: 🔥ERROR: 🔥ERROR: 🔥\u000bERROR: [x] y: HTTP Error 410\rERROR:    \t spaced\u001cout    ERROR: 🔥ERROR: 🔥ERROR: 🔥",
+  "files": {
+   "media.mp4": {
+    "fixture": "2026-10-03_tiny.mp4"
+   },
+   "media.info.json": {
+    "info": "dailymotion",
+    "patch": "{\"del\": [\"webpage_url_basename\", \"age_limit\"], \"set\": {\"repost_count\": 1000000000000000.0, \"vcodec\": \"a\\nb\", \"uploader_id\": 1, \"tags\": [[\"n\"]], \"cookies\": \"auth=SECRET\"}}"
+   }
+  },
+  "exit": 2
+ },
+ "s61": {
+  "stdout": [
+   "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "HDPROGRESS 2860 2860 5000.5",
+   "[download] File is larger than max-filesize (5000000000 bytes > 4294967296 bytes). Aborting.",
+   "HDPROGRESS 999999 NA 5000.5",
+   "HDPROGRESS 999999 123456789 0"
+  ],
+  "stderr": "",
+  "files": {},
+  "exit": 0
+ }
+}
