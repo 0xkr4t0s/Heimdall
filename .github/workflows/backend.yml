@@ -85,6 +85,8 @@ on:
       - "adapters/heimdall-adapter-geo-nominatim/tests/fixtures/**"
       - "scripts/rust_parity/ai_suggest_fixtures.py"
       - "adapters/heimdall-adapter-ai-suggest/tests/fixtures/**"
+      - "scripts/rust_parity/ai_summary_fixtures.py"
+      - "adapters/heimdall-adapter-ai-summary/tests/fixtures/**"
       - "scripts/rust_parity/ai_extract_fixtures.py"
       - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
       - "adapters/heimdall-adapter-ai-extract/data/**"
@@ -223,6 +225,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/geo_nominatim_fixtures.py --check
       - name: Rust ai_suggest fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ai_suggest_fixtures.py --check
+      - name: Rust ai_summary fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_summary_fixtures.py --check
       # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
       - name: Rust ai_extract fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check

@@ -1332,6 +1332,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-summary"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-demo-echo"
 version = "0.1.0"
 dependencies = [
@@ -1678,6 +1690,7 @@ dependencies = [
  "async-trait",
  "heimdall-adapter-ai-extract",
  "heimdall-adapter-ai-suggest",
+ "heimdall-adapter-ai-summary",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-geo-nominatim",
