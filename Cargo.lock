@@ -1447,6 +1447,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-inv-username"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "unicode-properties",
+]
+
+[[package]]
 name = "heimdall-adapter-media-crop"
 version = "0.1.0"
 dependencies = [
@@ -1680,6 +1699,7 @@ dependencies = [
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
+ "heimdall-adapter-inv-username",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",

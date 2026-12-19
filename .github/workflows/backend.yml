@@ -87,6 +87,8 @@ on:
       - "adapters/heimdall-adapter-ai-suggest/tests/fixtures/**"
       - "scripts/rust_parity/ai_summary_fixtures.py"
       - "adapters/heimdall-adapter-ai-summary/tests/fixtures/**"
+      - "scripts/rust_parity/inv_username_fixtures.py"
+      - "adapters/heimdall-adapter-inv-username/tests/fixtures/**"
 
 permissions:
   contents: read
@@ -224,6 +226,9 @@ jobs:
         run: uv run python ../scripts/rust_parity/ai_suggest_fixtures.py --check
       - name: Rust ai_summary fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ai_summary_fixtures.py --check
+      # The runs start the crate's scripted Maigret and Sherlock (a Python script) as real processes.
+      - name: Rust inv_username fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/inv_username_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).
