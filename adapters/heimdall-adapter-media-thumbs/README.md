@@ -35,7 +35,9 @@ refused formats, non-images, broken files, headers claiming huge sizes, 20 files
 every kind including to internal hosts, connection errors, configs as numbers and as strings,
 cancellation, random mixes): the URLs requested, results, progress, captures, log lines, and the
 summary or error. Checked also on two seeds of `--fuzz 20` (4,064 inputs, 465 images of which 400 cut
-short, 1,273 runs each).
+short, 1,273 runs each). Review rerun on 2026-12-19: two more seeds at `--fuzz 20`, and
+`image_kind` on media_crop's 119 fixture images (every format, mode, orientation and oversized
+header) under the six limits, all matching.
 
 A skip's log reason is compared exactly, except where the text is a Python library's own: why Pillow
 refused an image (`not an image: …` or `not a supported image (…)`, compared as one kind) and an
