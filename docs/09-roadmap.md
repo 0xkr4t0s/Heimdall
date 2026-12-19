@@ -168,7 +168,9 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
-| A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
+| A24 | `revimg_yandex` | Opus 5.5 medium | After R25 |
+| A25 | `revimg_google_lens` | Opus 5.5 medium | After R25 |
+| A26, A27 | `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
 
 ### Where the unbuilt cards land
 
