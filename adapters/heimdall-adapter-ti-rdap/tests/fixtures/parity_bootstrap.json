@@ -285,11 +285,15 @@
   }
  },
  {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": 1, \"version\": \"1.0\"}",
-  "error": "not an RDAP bootstrap file: 'int' object is not iterable"
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]], [[]], [[\"uk\"], [\"https://rdap.nominet.uk/uk/\"]]], \"version\": \"1.0\"}",
+  "error": "not an RDAP bootstrap file: list index out of range"
  },
  {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"uk\"], [\"https://rdap.nominet.uk/uk/\"]], [[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]]], \"version\": \"1.0\"}",
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [true, [[\"org\"], null], [[\"uk\"], [\"https://rdap.nominet.uk/uk/\"]]], \"version\": \"1.0\"}",
+  "error": "not an RDAP bootstrap file: 'bool' object is not subscriptable"
+ },
+ {
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"uk\"], [\"https://rdap.nominet.uk/uk/\"]], [[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]], [[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]]], \"version\": \"1.0\"}",
   "services": {
    "uk": [
     "https://rdap.nominet.uk/uk/"
@@ -297,11 +301,21 @@
    "org": [
     "https://rdap.publicinterestregistry.org/rdap/",
     "http://rdap.publicinterestregistry.org/rdap/"
+   ],
+   "com": [
+    "https://rdap.verisign.com/com/v1/"
+   ],
+   "net": [
+    "https://rdap.verisign.com/com/v1/"
    ]
   },
   "bases": {
-   "example.com": [],
-   "www.example.com": [],
+   "example.com": [
+    "https://rdap.verisign.com/com/v1/"
+   ],
+   "www.example.com": [
+    "https://rdap.verisign.com/com/v1/"
+   ],
    "example.org": [
     "https://rdap.publicinterestregistry.org/rdap/",
     "http://rdap.publicinterestregistry.org/rdap/"
@@ -315,42 +329,6 @@
    "x.true": [],
    "x.1.5": [],
    "x.none": [],
-   "com": [],
-   "example.net": []
-  }
- },
- {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]], [[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]]], \"version\": \"1.0\"}",
-  "services": {
-   "org": [
-    "https://rdap.publicinterestregistry.org/rdap/",
-    "http://rdap.publicinterestregistry.org/rdap/"
-   ],
-   "com": [
-    "https://rdap.verisign.com/com/v1/"
-   ],
-   "net": [
-    "https://rdap.verisign.com/com/v1/"
-   ]
-  },
-  "bases": {
-   "example.com": [
-    "https://rdap.verisign.com/com/v1/"
-   ],
-   "www.example.com": [
-    "https://rdap.verisign.com/com/v1/"
-   ],
-   "example.org": [
-    "https://rdap.publicinterestregistry.org/rdap/",
-    "http://rdap.publicinterestregistry.org/rdap/"
-   ],
-   "example.de": [],
-   "a.co.uk": [],
-   "x.io": [],
-   "none": [],
-   "x.true": [],
-   "x.1.5": [],
-   "x.none": [],
    "com": [
     "https://rdap.verisign.com/com/v1/"
    ],
@@ -360,38 +338,24 @@
   }
  },
  {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [], \"version\": \"1.0\"}",
-  "services": {},
-  "bases": {
-   "example.com": [],
-   "www.example.com": [],
-   "example.org": [],
-   "example.de": [],
-   "a.co.uk": [],
-   "x.io": [],
-   "none": [],
-   "x.true": [],
-   "x.1.5": [],
-   "x.none": [],
-   "com": [],
-   "example.net": []
-  }
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]], \"x\"], \"version\": \"1.0\"}",
+  "error": "not an RDAP bootstrap file: string index out of range"
  },
  {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]], [[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]], [[[]], [\"https://rdap.nominet.uk/uk/\"]]], \"version\": \"1.0\"}",
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"uk\"], [\"https://rdap.nominet.uk/uk/\"]], [[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]], [[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]]], \"version\": \"1.0\"}",
   "services": {
-   "com": [
-    "https://rdap.verisign.com/com/v1/"
-   ],
-   "net": [
-    "https://rdap.verisign.com/com/v1/"
-   ],
-   "org": [
-    "https://rdap.publicinterestregistry.org/rdap/",
-    "http://rdap.publicinterestregistry.org/rdap/"
-   ],
-   "[]": [
+   "uk": [
     "https://rdap.nominet.uk/uk/"
+   ],
+   "org": [
+    "https://rdap.publicinterestregistry.org/rdap/",
+    "http://rdap.publicinterestregistry.org/rdap/"
+   ],
+   "com": [
+    "https://rdap.verisign.com/com/v1/"
+   ],
+   "net": [
+    "https://rdap.verisign.com/com/v1/"
    ]
   },
   "bases": {
@@ -406,7 +370,9 @@
     "http://rdap.publicinterestregistry.org/rdap/"
    ],
    "example.de": [],
-   "a.co.uk": [],
+   "a.co.uk": [
+    "https://rdap.nominet.uk/uk/"
+   ],
    "x.io": [],
    "none": [],
    "x.true": [],
@@ -419,6 +385,14 @@
     "https://rdap.verisign.com/com/v1/"
    ]
   }
+ },
+ {
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\".net.\"], [\"ftp://c/\"]], [[\"uk\"], -0.0], [[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]], [[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]]], \"version\": \"1.0\"}",
+  "error": "not an RDAP bootstrap file: 'float' object is not iterable"
+ },
+ {
+  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": \"x\", \"version\": \"1.0\"}",
+  "error": "not an RDAP bootstrap file: string index out of range"
  },
  {
   "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [[[\"com\", \"net\"], [\"https://rdap.verisign.com/com/v1/\"]], [[\"org\"], [\"http://rdap.publicinterestregistry.org/rdap/\", \"https://rdap.publicinterestregistry.org/rdap/\"]], [[\"uk\"], [\"https://rdap.nominet.uk/uk/\"]], [[\"Org.\"], [\"http://b.example/\", \"ftp://c/\"]]], \"version\": \"1.0\"}",
@@ -3368,41 +3342,5 @@
  {
   "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": \"com\", \"version\": \"1.0\"}",
   "error": "not an RDAP bootstrap file: string index out of range"
- },
- {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": {}, \"version\": \"1.0\"}",
-  "services": {},
-  "bases": {
-   "example.com": [],
-   "www.example.com": [],
-   "example.org": [],
-   "example.de": [],
-   "a.co.uk": [],
-   "x.io": [],
-   "none": [],
-   "x.true": [],
-   "x.1.5": [],
-   "x.none": [],
-   "com": [],
-   "example.net": []
-  }
- },
- {
-  "doc": "{\"description\": \"RDAP bootstrap file for Domain Name System registrations (trimmed)\", \"publication\": \"2026-10-01T18:00:01Z\", \"services\": [], \"version\": \"1.0\"}",
-  "services": {},
-  "bases": {
-   "example.com": [],
-   "www.example.com": [],
-   "example.org": [],
-   "example.de": [],
-   "a.co.uk": [],
-   "x.io": [],
-   "none": [],
-   "x.true": [],
-   "x.1.5": [],
-   "x.none": [],
-   "com": [],
-   "example.net": []
-  }
  }
 ]

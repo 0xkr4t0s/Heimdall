@@ -183,6 +183,9 @@ def input_cases(rng: random.Random, n: int) -> list[Any]:
 
 JSON_DOCS = [
     b"",
+    b"9" * 4300,  # CPython's int() digit limit: 4,300 reads, 4,301 is a ValueError
+    b"-" + b"9" * 4301,
+    b'{"a": [1, ' + b"1" * 5000 + b"]}",
     b" ",
     b"<html>",
     b'{"a":1,}',
@@ -335,6 +338,8 @@ def json_cases(rng: random.Random, n: int) -> list[Any]:
             out.append({"hex": raw.hex(), "error": ["decode", str(exc)]})
         except RecursionError:
             out.append({"hex": raw.hex(), "error": ["recursion", ""]})
+        except ValueError as exc:  # an int of more than 4,300 digits
+            out.append({"hex": raw.hex(), "error": ["value", str(exc)]})
     return out
 
 
@@ -861,6 +866,10 @@ def fixed_scenarios(bodies: Bodies) -> list[dict[str, Any]]:
         {"routes": default, "runs": [run("co.uk")]},
         {"routes": {BOOTSTRAP: {"fail": "ConnectError"}}, "runs": [run("example.com")]},
         {"routes": default, "runs": [run("example.com", cancelled=True)]},
+        {  # an int past CPython's 4,300-digit limit: json.loads raises ValueError, uncaught
+            "routes": {**default, REGISTRAR: answer(bodies, 200, b'{"port43": ' + b"7" * 4301 + b"}")},
+            "runs": [run("example.com")],
+        },
     ]
 
 

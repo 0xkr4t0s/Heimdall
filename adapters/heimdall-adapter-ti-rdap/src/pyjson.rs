@@ -40,7 +40,16 @@ pub enum LoadError {
     /// `RecursionError`, which the reference doesn't catch (an internal error there).
     #[error("maximum recursion depth exceeded while decoding a JSON document")]
     Recursion,
+    /// `ValueError` from `int()` on an integer of more than 4,300 digits (CPython's
+    /// `sys.get_int_max_str_digits()`), which the reference doesn't catch either. Holds the count.
+    #[error(
+        "Exceeds the limit (4300 digits) for integer string conversion: value has {0} digits; use sys.set_int_max_str_digits() to increase the limit"
+    )]
+    IntTooLong(usize),
 }
+
+/// CPython's default `sys.get_int_max_str_digits()`.
+pub const MAX_INT_DIGITS: usize = 4300;
 
 /// How deep a document may nest. CPython's limit depends on the C stack left to the scanner; this
 /// one is fixed.
@@ -401,6 +410,9 @@ impl Scanner<'_> {
             Py::Float(numstr.parse::<f64>().unwrap_or(f64::NAN))
         } else {
             let digits = numstr.strip_prefix('-').unwrap_or(&numstr);
+            if digits.len() > MAX_INT_DIGITS {
+                return Err(LoadError::IntTooLong(digits.len()));
+            }
             if digits == "0" { Py::Int("0".to_owned()) } else { Py::Int(numstr) }
         };
         Ok((value, i))
@@ -580,5 +592,11 @@ mod tests {
         assert_eq!(loads(b"1e400").unwrap_or(Py::None).py_str(), "inf");
         assert_eq!(Py::Str("ab".into()).iterate(), Ok(vec![Py::Str("a".into()), Py::Str("b".into())]));
         assert_eq!(Py::Int("3".into()).iterate(), Err("'int' object is not iterable".to_owned()));
+    }
+
+    #[test]
+    fn ints_past_cpythons_digit_limit_are_a_value_error() {
+        assert!(loads("9".repeat(4300).as_bytes()).is_ok());
+        assert_eq!(loads(format!("-{}", "9".repeat(4301)).as_bytes()), Err(LoadError::IntTooLong(4301)));
     }
 }

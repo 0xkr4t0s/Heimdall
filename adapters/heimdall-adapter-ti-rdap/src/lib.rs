@@ -439,6 +439,7 @@ impl TiRdap {
             Err(LoadError::Recursion) => {
                 return Err(Stop::Crash(format!("RecursionError: {}", LoadError::Recursion)));
             }
+            Err(e @ LoadError::IntTooLong(_)) => return Err(Stop::Crash(format!("ValueError: {e}"))),
             Err(e) => {
                 return Err(AdapterError::parse_error(format!("RDAP bootstrap file is not JSON: {e}")).into());
             }
@@ -543,6 +544,7 @@ async fn take(
         Err(LoadError::Recursion) => {
             return Err(Stop::Crash(format!("RecursionError: {}", LoadError::Recursion)));
         }
+        Err(e @ LoadError::IntTooLong(_)) => return Err(Stop::Crash(format!("ValueError: {e}"))),
         Err(e) => return Err(AdapterError::parse_error(format!("RDAP answer is not JSON: {e}")).into()),
     };
     let record = match parse_domain(&data, url) {

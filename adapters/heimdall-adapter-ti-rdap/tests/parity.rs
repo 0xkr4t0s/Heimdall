@@ -69,6 +69,7 @@ fn ti001_answers_read_as_json_loads_reads_them() {
             Err(LoadError::Json(m)) => json!({"error": ["json", m]}),
             Err(LoadError::Decode(m)) => json!({"error": ["decode", m]}),
             Err(LoadError::Recursion) => json!({"error": ["recursion", ""]}),
+            Err(e @ LoadError::IntTooLong(_)) => json!({"error": ["value", e.to_string()]}),
         };
         let mut expected = case.clone();
         expected.as_object_mut().unwrap().remove("hex");

@@ -75,3 +75,6 @@ records and 2,000 scenarios of about 3,170 runs each).
 - A 300 or 304 with a `Location` is not followed and fails as `ParseError` ("HTTP 300").
 - The cancel flag is looked at only before the registrar request.
 - `follow_registrar` defaults to true, but an override it can't read (`"maybe"`) turns it off.
+- An integer of more than 4,300 digits anywhere in an answer or the bootstrap file fails the run as
+  an internal error: `json.loads` raises CPython's `int()` digit-limit `ValueError`, which nothing
+  catches (found in review; the port raises the same).
