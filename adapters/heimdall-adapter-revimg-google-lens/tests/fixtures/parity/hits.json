@@ -1,0 +1,1333 @@
+[
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 0,
+   "height": null
+  },
+  "page_url": "https://www.trip.com/moments/detail/x/?utm_source=g",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://www.trip.com/moments/detail/x/?utm_source=g",
+   "canonical_url": "https://www.trip.com/moments/detail/x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 0,
+   "height": null,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "https://example.org/page-1",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "https://example.org/page-1",
+   "canonical_url": "https://example.org/page-1",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": 0,
+   "height": 1438,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "http://",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, empty host [type=url_parsing, input_value='http://', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, empty host [type=url_parsing, input_value='https://', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": null,
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "http://[abc/",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": null,
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://exa mple.com/",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": null,
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "https://ex.com/a^b",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://ex.com/a^b",
+   "canonical_url": "https://ex.com/a^b",
+   "page_title": "",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 0,
+   "height": 1438,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "http://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  URL should have at most 2083 characters [type=url_too_long, input_value='http://abbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_too_long"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://例え.テスト/パス?q=値#f",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://xn--r8jz45g.xn--zckzah/%E3%83%91%E3%82%B9?q=%E5%80%A4#f",
+   "canonical_url": "https://xn--r8jz45g.xn--zckzah/パス?q=%E5%80%A4",
+   "page_title": "Title",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 1079,
+   "height": null,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "http://user:pw@Host.COM:80/x/",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "http://user:pw@host.com/x/",
+   "canonical_url": "http://user:pw@host.com/x",
+   "page_title": "Title",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": null,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "https://[::1]:443/",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://[::1]/",
+   "canonical_url": "https://[::1]/",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "2024-11-03T00:00:00Z",
+   "width": null,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "http:/x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "http://x/",
+   "canonical_url": "http:/x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "2024-11-03T00:00:00Z",
+   "width": 0,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "https://host:99999/",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid port number [type=url_parsing, input_value='https://host:99999/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "https://xn--zz/",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://xn--zz/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "HTTPS://WWW.EXAMPLE.COM/?b=2&a=1&utm_medium=x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://www.example.com/?b=2&a=1&utm_medium=x",
+   "canonical_url": "https://www.example.com/?a=1&b=2",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": 1079,
+   "height": 1438,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://xn--zz/",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://xn--zz/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, empty host [type=url_parsing, input_value='https://', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": null,
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "HTTPS://WWW.EXAMPLE.COM/?b=2&a=1&utm_medium=x/x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 2,
+   "page_url": "https://www.example.com/?b=2&a=1&utm_medium=x/x",
+   "canonical_url": "https://www.example.com/?a=1&b=2",
+   "page_title": null,
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 0,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "HTTPS://WWW.EXAMPLE.COM/?b=2&a=1&utm_medium=x?a=1",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 2,
+   "page_url": "https://www.example.com/?b=2&a=1&utm_medium=x?a=1",
+   "canonical_url": "https://www.example.com/?a=1&b=2",
+   "page_title": "Title",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "2024-11-03T00:00:00Z",
+   "width": 1079,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": null,
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "http:/x/x",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "http://x/x",
+   "canonical_url": "http:/x/x",
+   "page_title": "Ünï",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": 1079,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "https://exa mple.com/?a=1",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com/?a=1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": null,
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://[::1]:443/",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://[::1]/",
+   "canonical_url": "https://[::1]/",
+   "page_title": null,
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "2024-11-03T00:00:00Z",
+   "width": 1079,
+   "height": null,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://exa mple.com//x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://exa mple.com//x",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "http://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  URL should have at most 2083 characters [type=url_too_long, input_value='http://abbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbb/x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_too_long"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "http://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  URL should have at most 2083 characters [type=url_too_long, input_value='http://abbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbb/x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_too_long"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://example.org/page-1/x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 2,
+   "page_url": "https://example.org/page-1/x",
+   "canonical_url": "https://example.org/page-1/x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": 1079,
+   "height": null,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": null,
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "https://?a=1",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, empty host [type=url_parsing, input_value='https://?a=1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://xn--zz//x",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://xn--zz//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": null,
+   "published": null,
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://host:99999/?a=1",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid port number [type=url_parsing, input_value='https://host:99999/?a=1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": null,
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://ex.com/a^b/x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://ex.com/a^b/x",
+   "canonical_url": "https://ex.com/a^b/x",
+   "page_title": null,
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": null,
+   "height": null,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "https://例え.テスト/パス?q=値#f/x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 2,
+   "page_url": "https://xn--r8jz45g.xn--zckzah/%E3%83%91%E3%82%B9?q=%E5%80%A4#f/x",
+   "canonical_url": "https://xn--r8jz45g.xn--zckzah/パス?q=%E5%80%A4",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "2024-11-03T00:00:00Z",
+   "width": 0,
+   "height": 1438,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "http://user:pw@Host.COM:80/x//x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "http://user:pw@host.com/x//x",
+   "canonical_url": "http://user:pw@host.com/x//x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 1079,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "https://www.trip.com/moments/detail/x/?utm_source=g/x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://www.trip.com/moments/detail/x/?utm_source=g/x",
+   "canonical_url": "https://www.trip.com/moments/detail/x",
+   "page_title": "Title",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": 1079,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "https://example.org/page-1?a=1",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "https://example.org/page-1?a=1",
+   "canonical_url": "https://example.org/page-1?a=1",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": null,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://例え.テスト/パス?q=値#f?a=1",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "https://xn--r8jz45g.xn--zckzah/%E3%83%91%E3%82%B9?q=%E5%80%A4#f?a=1",
+   "canonical_url": "https://xn--r8jz45g.xn--zckzah/パス?q=%E5%80%A4",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "2024-11-03T00:00:00Z",
+   "width": 1079,
+   "height": null,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": null,
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "https://xn--zz/",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://xn--zz/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "https://example.org/page-1?a=1",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "https://example.org/page-1?a=1",
+   "canonical_url": "https://example.org/page-1?a=1",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 1079,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://[::1]:443//x",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "https://[::1]//x",
+   "canonical_url": "https://[::1]//x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": null,
+   "height": null,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": null,
+   "published": null,
+   "width": 0,
+   "height": null
+  },
+  "page_url": "HTTPS://WWW.EXAMPLE.COM/?b=2&a=1&utm_medium=x?a=1",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 7,
+   "page_url": "https://www.example.com/?b=2&a=1&utm_medium=x?a=1",
+   "canonical_url": "https://www.example.com/?a=1&b=2",
+   "page_title": "Ünï",
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": 0,
+   "height": null,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": null,
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "https://exa mple.com//x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "https://xn--zz/",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://xn--zz/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "https://exa mple.com/",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "https://xn--zz/",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://xn--zz/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": null,
+   "height": null
+  },
+  "page_url": "http:///x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 2,
+   "page_url": "http://x/",
+   "canonical_url": "http:///x",
+   "page_title": "",
+   "site_name": "Wikipedia",
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": null,
+   "height": null,
+   "extra": {
+    "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "",
+   "site_name": null,
+   "published": null,
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "https://host:99999//x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid port number [type=url_parsing, input_value='https://host:99999//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "http://[abc//x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": null,
+   "published": null,
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "http:///x",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "http://x/",
+   "canonical_url": "http:///x",
+   "page_title": null,
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": null,
+   "width": null,
+   "height": 1438,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "http://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  URL should have at most 2083 characters [type=url_too_long, input_value='http://abbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbb/x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_too_long"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "2024-11-03T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://host:99999/",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid port number [type=url_parsing, input_value='https://host:99999/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": 1079,
+   "height": 1438
+  },
+  "page_url": "http://abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/x",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  URL should have at most 2083 characters [type=url_too_long, input_value='http://abbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbb/x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_too_long"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": "Wikipedia",
+   "published": null,
+   "width": null,
+   "height": 1438
+  },
+  "page_url": "http://[abc/",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": null,
+   "site_name": null,
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": 1079,
+   "height": null
+  },
+  "page_url": "https://例え.テスト/パス?q=値#f?a=1",
+  "rank": 1,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": null,
+  "hit": {
+   "engine": "google_lens",
+   "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "rank": 1,
+   "page_url": "https://xn--r8jz45g.xn--zckzah/%E3%83%91%E3%82%B9?q=%E5%80%A4#f?a=1",
+   "canonical_url": "https://xn--r8jz45g.xn--zckzah/パス?q=%E5%80%A4",
+   "page_title": null,
+   "site_name": null,
+   "image_url": null,
+   "thumb_url": null,
+   "thumb_phash": null,
+   "match_type": "exact",
+   "first_seen": "0005-01-31T00:00:00Z",
+   "width": 1079,
+   "height": null,
+   "extra": {}
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Ünï",
+   "site_name": "Wikipedia",
+   "published": "0005-01-31T00:00:00+00:00",
+   "width": null,
+   "height": null
+  },
+  "page_url": "https://exa mple.com//x",
+  "rank": 2,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ },
+ {
+  "match": {
+   "goto": "https://www.google.com/goto?url=x",
+   "page_title": "Title",
+   "site_name": null,
+   "published": null,
+   "width": 0,
+   "height": 1438
+  },
+  "page_url": "https://exa mple.com//x",
+  "rank": 7,
+  "frame_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "evidence_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "error": {
+   "type": "ValidationError",
+   "message": "1 validation error for RevImgHit\npage_url\n  Input should be a valid URL, invalid international domain name [type=url_parsing, input_value='https://exa mple.com//x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing"
+  }
+ }
+]

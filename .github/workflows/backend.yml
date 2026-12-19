@@ -74,6 +74,8 @@ on:
       - "adapters/heimdall-adapter-media-transcribe/tests/fixtures/**"
       - "scripts/rust_parity/browser_warmup_fixtures.py"
       - "adapters/heimdall-adapter-browser-warmup/tests/fixtures/**"
+      - "scripts/rust_parity/revimg_google_lens_fixtures.py"
+      - "adapters/heimdall-adapter-revimg-google-lens/tests/fixtures/**"
       - "scripts/rust_parity/geo_overpass_fixtures.py"
       - "adapters/heimdall-adapter-geo-overpass/tests/fixtures/**"
       - "scripts/rust_parity/sdk_pyjson_fixtures.py"
@@ -214,6 +216,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/media_metadata_fixtures.py --check
       - name: Rust media_transcribe fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_transcribe_fixtures.py --check
+      - name: Rust revimg_google_lens fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/revimg_google_lens_fixtures.py --check
       - name: Rust geo_overpass fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_overpass_fixtures.py --check
       - name: Rust SDK pyjson fixtures match CPython's json module
