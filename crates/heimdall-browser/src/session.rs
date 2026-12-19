@@ -1,0 +1,265 @@
+//! Browser sessions for browser adapters (04 §5, 06 §2-3). Port of `browser/session.py`.
+//!
+//! One Chromium per run, launched on the run's leased profile with the run's egress route, so
+//! cookies and consent state persist between runs while a crash or a hang never outlives its run
+//! (NFR-003). Each session starts its own Playwright driver (a Node process the binding runs) and
+//! stops it on close, as the reference starts and stops `async_playwright()` per session.
+
+use std::path::{Path, PathBuf};
+
+use async_trait::async_trait;
+use heimdall_adapter_sdk::BrowserSession;
+use heimdall_adapter_sdk::browser_kit::BrowserPage;
+use heimdall_core::AdapterError;
+use heimdall_core::config::BrowserSettings;
+use heimdall_egress::{BrowserLaunchOptions, ResolvedRoute, browser_launch_options};
+use playwright_rs::protocol::{
+    BrowserContext, BrowserContextOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
+    ScreenshotType, Viewport,
+};
+use serde_json::Value;
+
+/// The first line of a Playwright error, as the reference quotes `str(exc).splitlines()[0]`.
+fn first_line(e: &playwright_rs::Error) -> String {
+    e.to_string().lines().next().unwrap_or_default().to_owned()
+}
+
+fn failed_to_start(e: &playwright_rs::Error) -> AdapterError {
+    AdapterError::source_unavailable(format!("browser failed to start: {}", first_line(e)))
+}
+
+/// A Playwright error on a page call. The reference lets Playwright's own exception through, and
+/// its run ends as `InternalError` (`Error: …` / `TimeoutError: …`). Rust adapters return an
+/// [`AdapterError`], so a Playwright timeout is `Timeout` and anything else `SourceUnavailable`,
+/// with the reference's message.
+pub fn page_error(e: &playwright_rs::Error) -> AdapterError {
+    match e {
+        playwright_rs::Error::Timeout(_) | playwright_rs::Error::AssertionTimeout(_) => {
+            AdapterError::timeout(format!("TimeoutError: {}", first_line(e)))
+        }
+        playwright_rs::Error::Context(_, inner) if matches!(**inner, playwright_rs::Error::Timeout(_)) => {
+            AdapterError::timeout(format!("TimeoutError: {}", first_line(e)))
+        }
+        _ => AdapterError::source_unavailable(format!("Error: {}", first_line(e))),
+    }
+}
+
+/// The page of a session: the SDK's [`BrowserPage`] over Playwright's `Page`.
+#[derive(Clone)]
+pub struct PlaywrightPage {
+    page: Page,
+}
+
+impl PlaywrightPage {
+    pub fn new(page: Page) -> Self {
+        Self { page }
+    }
+
+    /// The Playwright page itself, for what the SDK's trait doesn't carry yet (tests, and the
+    /// browser adapter cards that widen the trait, ADR-0046).
+    pub fn inner(&self) -> &Page {
+        &self.page
+    }
+
+    /// `page.evaluate(expression)`: a JavaScript expression or function, its JSON value back.
+    pub async fn evaluate(&self, expression: &str) -> Result<Value, AdapterError> {
+        self.page.evaluate::<Value>(expression, ()).await.map_err(|e| page_error(&e))
+    }
+}
+
+#[async_trait]
+impl BrowserPage for PlaywrightPage {
+    fn url(&self) -> String {
+        self.page.url()
+    }
+
+    async fn goto(&self, url: &str) -> Result<(), AdapterError> {
+        self.page.goto(url, None).await.map(|_| ()).map_err(|e| page_error(&e))
+    }
+
+    async fn is_visible(&self, selector: &str) -> Result<bool, AdapterError> {
+        self.page.locator(selector).first().is_visible().await.map_err(|e| page_error(&e))
+    }
+
+    async fn click(&self, selector: &str) -> Result<(), AdapterError> {
+        self.page.locator(selector).first().click(None).await.map_err(|e| page_error(&e))
+    }
+
+    async fn screenshot_png(&self) -> Result<Vec<u8>, AdapterError> {
+        let options =
+            ScreenshotOptions::builder().full_page(true).screenshot_type(ScreenshotType::Png).build();
+        self.page.screenshot(options).await.map_err(|e| page_error(&e))
+    }
+
+    async fn content(&self) -> Result<String, AdapterError> {
+        self.page.content().await.map_err(|e| page_error(&e))
+    }
+}
+
+/// What a browser adapter gets as `ctx.browser`.
+pub struct PlaywrightSession {
+    page: PlaywrightPage,
+    context: BrowserContext,
+    profile: String,
+    browser_version: Option<String>,
+    playwright: Option<Playwright>,
+}
+
+impl PlaywrightSession {
+    /// A session over a page someone else launched (the test kit).
+    pub(crate) fn from_parts(
+        page: Page,
+        context: BrowserContext,
+        profile: String,
+        browser_version: Option<String>,
+        playwright: Option<Playwright>,
+    ) -> Self {
+        Self { page: PlaywrightPage::new(page), context, profile, browser_version, playwright }
+    }
+
+    pub fn playwright_page(&self) -> &PlaywrightPage {
+        &self.page
+    }
+
+    pub fn context(&self) -> &BrowserContext {
+        &self.context
+    }
+
+    /// Closes the browser and stops the driver; errors on the way are ignored, as in the reference.
+    pub async fn close(&self) {
+        let _ = self.context.close().await;
+        if let Some(pw) = &self.playwright {
+            let _ = pw.shutdown().await;
+        }
+    }
+}
+
+impl BrowserSession for PlaywrightSession {
+    fn page(&self) -> &dyn BrowserPage {
+        &self.page
+    }
+
+    fn profile(&self) -> &str {
+        &self.profile
+    }
+
+    fn browser_version(&self) -> Option<&str> {
+        self.browser_version.as_deref()
+    }
+}
+
+/// Playwright's `launch_persistent_context` keyword arguments from the egress crate's options.
+pub fn context_options(launch: &BrowserLaunchOptions, executable: Option<&Path>) -> BrowserContextOptions {
+    let mut b = BrowserContextOptions::builder()
+        .headless(launch.headless)
+        .chromium_sandbox(launch.chromium_sandbox)
+        .args(launch.args.clone())
+        .locale(launch.locale.clone())
+        .timezone_id(launch.timezone_id.clone())
+        .viewport(Viewport { width: launch.viewport.width, height: launch.viewport.height })
+        .accept_downloads(launch.accept_downloads)
+        .timeout(f64::from(launch.timeout))
+        .service_workers(launch.service_workers.clone());
+    if let Some(proxy) = &launch.proxy {
+        let mut p = ProxySettings::new(proxy.server.clone());
+        p.bypass = Some(proxy.bypass.clone());
+        p.username.clone_from(&proxy.username);
+        p.password.clone_from(&proxy.password);
+        b = b.proxy(p);
+    }
+    if let Some(path) = executable {
+        b = b.executable_path(path.to_string_lossy().into_owned());
+    }
+    b.build()
+}
+
+/// Opens Chromium on the profile directory with the route's options. `executable` overrides the
+/// Chromium the driver installed (tests on machines with another Chromium); production passes none.
+pub async fn open_session(
+    profile_dir: &Path,
+    profile_label: &str,
+    route: &ResolvedRoute,
+    settings: &BrowserSettings,
+    executable: Option<&PathBuf>,
+) -> Result<PlaywrightSession, AdapterError> {
+    let options =
+        context_options(&browser_launch_options(route, settings)?, executable.map(PathBuf::as_path));
+    let pw = Playwright::launch().await.map_err(|e| failed_to_start(&e))?;
+    let context = match pw
+        .chromium()
+        .launch_persistent_context_with_options(profile_dir.to_string_lossy().into_owned(), options)
+        .await
+    {
+        Ok(c) => c,
+        Err(e) => {
+            let _ = pw.shutdown().await;
+            return Err(failed_to_start(&e));
+        }
+    };
+    let started = async {
+        let page = match context.pages().into_iter().next() {
+            Some(p) => p,
+            None => context.new_page().await?,
+        };
+        let version = version(&context, &page).await?;
+        Ok::<_, playwright_rs::Error>((page, version))
+    }
+    .await;
+    match started {
+        Ok((page, version)) => {
+            Ok(PlaywrightSession::from_parts(page, context, profile_label.to_owned(), version, Some(pw)))
+        }
+        Err(e) => {
+            let _ = context.close().await;
+            let _ = pw.shutdown().await;
+            Err(failed_to_start(&e))
+        }
+    }
+}
+
+/// e.g. `chromium 153.0.8010.12` (NFR-012). A persistent context has no Browser object, so ask CDP.
+pub(crate) async fn version(
+    context: &BrowserContext,
+    page: &Page,
+) -> Result<Option<String>, playwright_rs::Error> {
+    let cdp = context.new_cdp_session(page).await?;
+    let answer = cdp.send("Browser.getVersion", None).await;
+    let _ = cdp.detach().await;
+    Ok(product_version(&answer?))
+}
+
+/// `Browser.getVersion`'s `product` ("Chrome/153.0.8010.12") as `chromium <number>`. playwright-rs
+/// 0.22 hands back the CDP answer inside `result`; both shapes are read.
+fn product_version(answer: &Value) -> Option<String> {
+    let product = answer
+        .get("product")
+        .or_else(|| answer.get("result").and_then(|r| r.get("product")))
+        .map(|p| match p {
+            Value::String(s) => s.clone(),
+            other => other.to_string(),
+        })
+        .unwrap_or_default();
+    let (_, number) = product.split_once('/')?;
+    (!number.is_empty()).then(|| format!("chromium {number}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn nfr012_version_is_read_from_the_cdp_product() {
+        assert_eq!(
+            product_version(&json!({"product": "Chrome/153.0.8010.12"})).as_deref(),
+            Some("chromium 153.0.8010.12")
+        );
+        assert_eq!(
+            product_version(&json!({"result": {"product": "HeadlessChrome/158.0.8127.88"}})).as_deref(),
+            Some("chromium 158.0.8127.88")
+        );
+        assert_eq!(product_version(&json!({"product": "Chrome"})), None);
+        assert_eq!(product_version(&json!({"product": "Chrome/"})), None);
+        assert_eq!(product_version(&json!({})), None);
+    }
+}
