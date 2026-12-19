@@ -73,6 +73,7 @@ Version 0.1 · 2026-10-03. Purpose: let AI agents prove their work is correct wi
 - Challenge detection: a fixture page containing the challenge selector → `needs_human` emitted; after the fixture switches to results, the run resumes.
 - Consent dismissal fixture.
 - Selector version bump: changing `selectors.yaml` without bumping `version` fails a lint test. (`tests/unit/test_browser.py`, against each adapter's `selectors.lock`)
+- Rust: a browser adapter's tests that need no browser stay in its crate; its contract tests on headless Chromium need `heimdall-browser`, which an adapter crate may not use, so they live in the catalogue as `crates/heimdall-adapters/tests/<adapter>.rs` (first: `revimg_yandex.rs`).
 - Runtime (`tests/integration/test_browser.py`, real runner and headless Chromium): a profile is leased to one run at a time and keeps its state between runs; `Blocked` and repeated failures recycle it; a challenge sets the run to `needs_human` and it succeeds after resume; the Chromium version is the run's `tool_version`. CI installs Chromium with `playwright install --with-deps chromium`.
 
 ### Geo
