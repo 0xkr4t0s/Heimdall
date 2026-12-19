@@ -1,0 +1,3586 @@
+{
+ "frame_logs": [
+  {
+   "text": "frame:0    pts:0       pts_time:0\nlavfi.scene_score=0.000000\nframe:1    pts:20480   pts_time:2\nlavfi.scene_score=0.000000\nframe:2    pts:40960   pts_time:4\nlavfi.scene_score=0.000000\nframe:3    pts:61440   pts_time:6\nlavfi.scene_score=0.000000\nframe:4    pts:81920   pts_time:8\nlavfi.scene_score=0.000000\nframe:5    pts:102400  pts_time:10\nlavfi.scene_score=0.000000\nframe:6    pts:122880  pts_time:12\nlavfi.scene_score=0.000000\nframe:7    pts:143360  pts_time:14\nlavfi.scene_score=0.000000\nframe:8    pts:153600  pts_time:15\nlavfi.scene_score=0.755811\nframe:9    pts:174080  pts_time:17\nlavfi.scene_score=0.003273\nframe:10   pts:194560  pts_time:19\nlavfi.scene_score=0.001088\nframe:11   pts:215040  pts_time:21\nlavfi.scene_score=0.001956\nframe:12   pts:235520  pts_time:23\nlavfi.scene_score=0.000475\nframe:13   pts:256000  pts_time:25\nlavfi.scene_score=0.005185\nframe:14   pts:276480  pts_time:27\nlavfi.scene_score=0.000173\nframe:15   pts:296960  pts_time:29\nlavfi.scene_score=0.002102\nframe:16   pts:307200  pts_time:30\nlavfi.scene_score=0.713449\nframe:17   pts:327680  pts_time:32\nlavfi.scene_score=0.000000\nframe:18   pts:348160  pts_time:34\nlavfi.scene_score=0.000000\nframe:19   pts:368640  pts_time:36\nlavfi.scene_score=0.000000\nframe:20   pts:389120  pts_time:38\nlavfi.scene_score=0.000000\nframe:21   pts:409600  pts_time:40\nlavfi.scene_score=0.000000\nframe:22   pts:430080  pts_time:42\nlavfi.scene_score=0.000000\nframe:23   pts:450560  pts_time:44\nlavfi.scene_score=0.000000\nframe:24   pts:460800  pts_time:45\nlavfi.scene_score=0.953769\nframe:25   pts:481280  pts_time:47\nlavfi.scene_score=0.000027\nframe:26   pts:501760  pts_time:49\nlavfi.scene_score=0.000431\nframe:27   pts:522240  pts_time:51\nlavfi.scene_score=0.000908\nframe:28   pts:542720  pts_time:53\nlavfi.scene_score=0.000934\nframe:29   pts:563200  pts_time:55\nlavfi.scene_score=0.001033\nframe:30   pts:583680  pts_time:57\nlavfi.scene_score=0.002573\nframe:31   pts:604160  pts_time:59\nlavfi.scene_score=0.000525\n",
+   "frames": [
+    [
+     1,
+     0.0,
+     0.0
+    ],
+    [
+     2,
+     2.0,
+     0.0
+    ],
+    [
+     3,
+     4.0,
+     0.0
+    ],
+    [
+     4,
+     6.0,
+     0.0
+    ],
+    [
+     5,
+     8.0,
+     0.0
+    ],
+    [
+     6,
+     10.0,
+     0.0
+    ],
+    [
+     7,
+     12.0,
+     0.0
+    ],
+    [
+     8,
+     14.0,
+     0.0
+    ],
+    [
+     9,
+     15.0,
+     0.755811
+    ],
+    [
+     10,
+     17.0,
+     0.003273
+    ],
+    [
+     11,
+     19.0,
+     0.001088
+    ],
+    [
+     12,
+     21.0,
+     0.001956
+    ],
+    [
+     13,
+     23.0,
+     0.000475
+    ],
+    [
+     14,
+     25.0,
+     0.005185
+    ],
+    [
+     15,
+     27.0,
+     0.000173
+    ],
+    [
+     16,
+     29.0,
+     0.002102
+    ],
+    [
+     17,
+     30.0,
+     0.713449
+    ],
+    [
+     18,
+     32.0,
+     0.0
+    ],
+    [
+     19,
+     34.0,
+     0.0
+    ],
+    [
+     20,
+     36.0,
+     0.0
+    ],
+    [
+     21,
+     38.0,
+     0.0
+    ],
+    [
+     22,
+     40.0,
+     0.0
+    ],
+    [
+     23,
+     42.0,
+     0.0
+    ],
+    [
+     24,
+     44.0,
+     0.0
+    ],
+    [
+     25,
+     45.0,
+     0.953769
+    ],
+    [
+     26,
+     47.0,
+     2.7e-05
+    ],
+    [
+     27,
+     49.0,
+     0.000431
+    ],
+    [
+     28,
+     51.0,
+     0.000908
+    ],
+    [
+     29,
+     53.0,
+     0.000934
+    ],
+    [
+     30,
+     55.0,
+     0.001033
+    ],
+    [
+     31,
+     57.0,
+     0.002573
+    ],
+    [
+     32,
+     59.0,
+     0.000525
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "\n",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.5\nframe:0 pts:0 pts_time:0\n",
+   "frames": [
+    [
+     1,
+     0.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:0    pts:0       pts_time:0",
+   "frames": [
+    [
+     1,
+     0.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:1    pts:20480   pts_time:2",
+   "frames": [
+    [
+     1,
+     2.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:12   pts:-512    pts_time:-0.04",
+   "frames": [
+    [
+     1,
+     -0.04,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "  frame:3 pts:3 pts_time:3.5  ",
+   "frames": [
+    [
+     1,
+     3.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:4\tpts:4\tpts_time:4.25",
+   "frames": [
+    [
+     1,
+     4.25,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:5 pts:5 pts_time:5.",
+   "frames": [
+    [
+     1,
+     5.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:6 pts:6 pts_time:.5",
+   "frames": [
+    [
+     1,
+     0.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:7 pts:7 pts_time:١٢.5",
+   "frames": [
+    [
+     1,
+     12.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:8 pts:8 pts_time:1e3",
+   "frames": [
+    [
+     1,
+     1.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:9 pts:9 pts_time:N/A",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:10 pts:NOPTS pts_time:1",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:x pts:1 pts_time:1",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:11pts:1 pts_time:1",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame: 13 pts: 13 pts_time: 13",
+   "frames": [
+    [
+     1,
+     13.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "\u001cframe:14 pts:14 pts_time:14\u001f",
+   "frames": [
+    [
+     1,
+     14.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "　frame:15　pts:15　pts_time:15",
+   "frames": [
+    [
+     1,
+     15.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:16 pts:16 pts_time:16 extra",
+   "frames": [
+    [
+     1,
+     16.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "Frame:17 pts:17 pts_time:17",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:20 pts:20 pts_time:-",
+   "frames": null,
+   "error": "could not convert string to float: '-'"
+  },
+  {
+   "text": "frame:21 pts:21 pts_time:.",
+   "frames": null,
+   "error": "could not convert string to float: '.'"
+  },
+  {
+   "text": "frame:22 pts:22 pts_time:1.2.3",
+   "frames": null,
+   "error": "could not convert string to float: '1.2.3'"
+  },
+  {
+   "text": "frame:23 pts:23 pts_time:1-2",
+   "frames": null,
+   "error": "could not convert string to float: '1-2'"
+  },
+  {
+   "text": "lavfi.scene_score=0.000000",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.755811",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=1.000000",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.3",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=.5",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=-0.5",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=٠.٩",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "  lavfi.scene_score=0.42  ",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi_scene_score=0.9",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.9 trailing",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=1.2.3\nframe:0 pts:0 pts_time:0",
+   "frames": [
+    [
+     1,
+     0.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:11pts:1 pts_time:1\nlavfi.scene_score=1.000000\r\n   \n\rlavfi.scene_score=1.000000 lavfi.scene_score=1.000000\nlavfi.scene_score=\nlavfi.scene_score=1.000000\nframe:4\tpts:4\tpts_time:4.25\n",
+   "frames": [
+    [
+     1,
+     4.25,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:8 pts:8 pts_time:1e3\nFrame:17 pts:17 pts_time:17\r\u001cframe:14 pts:14 pts_time:14\u001f\n  lavfi.scene_score=0.42  \n",
+   "frames": [
+    [
+     1,
+     1.0,
+     null
+    ],
+    [
+     2,
+     14.0,
+     0.42
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:5 pts:5 pts_time:5.\nlavfi.scene_score=0.3\nframe:12   pts:-512    pts_time:-0.04\nlavfi.scene_score=.5\nframe:4\tpts:4\tpts_time:4.25\nframe:x pts:1 pts_time:1\n\u001cframe:14 pts:14 pts_time:14\u001f\n",
+   "frames": [
+    [
+     1,
+     5.0,
+     0.3
+    ],
+    [
+     2,
+     -0.04,
+     0.5
+    ],
+    [
+     3,
+     4.25,
+     null
+    ],
+    [
+     4,
+     14.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.000000\u000blavfi.other=1\rframe:11pts:1 pts_time:1\nframe:1    pts:20480   pts_time:2\n   \nframe:10 pts:NOPTS pts_time:1\nframe:6 pts:6 pts_time:.5\n　frame:15　pts:15　pts_time:15\n\u001eframe:1    pts:20480   pts_time:2\nlavfi_scene_score=0.9\r\nframe:10 pts:NOPTS pts_time:1 ",
+   "frames": [
+    [
+     1,
+     2.0,
+     null
+    ],
+    [
+     2,
+     0.5,
+     null
+    ],
+    [
+     3,
+     15.0,
+     null
+    ],
+    [
+     4,
+     2.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.other=1\n\u001cframe:14 pts:14 pts_time:14\u001f    frame:3 pts:3 pts_time:3.5  \nlavfi.scene_score=-0.5\nframe:x pts:1 pts_time:1\rlavfi.scene_score=0.3\r  lavfi.scene_score=0.42  \nframe:16 pts:16 pts_time:16 extra\n",
+   "frames": [
+    [
+     1,
+     14.0,
+     null
+    ],
+    [
+     2,
+     3.5,
+     0.42
+    ],
+    [
+     3,
+     16.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:6 pts:6 pts_time:.5out_time_us=1\nframe:0    pts:0       pts_time:0\nFrame:17 pts:17 pts_time:17\n",
+   "frames": [
+    [
+     1,
+     0.5,
+     null
+    ],
+    [
+     2,
+     0.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.000000\nFrame:17 pts:17 pts_time:17\nlavfi.other=1\nframe:23 pts:23 pts_time:1-2\nlavfi.scene_score=.5\nlavfi_scene_score=0.9\nout_time_us=1\nlavfi.other=1\nlavfi.scene_score=0.000000  lavfi.scene_score=0.42  \nframe:5 pts:5 pts_time:5.\r\n",
+   "frames": null,
+   "error": "could not convert string to float: '1-2'"
+  },
+  {
+   "text": "noise\nlavfi.scene_score= lavfi.scene_score=-0.5\nframe:6 pts:6 pts_time:.5\n  lavfi.scene_score=0.42  \nframe:0    pts:0       pts_time:0\nframe:5 pts:5 pts_time:5.\r\nout_time_us=1\u000bout_time_us=1\n",
+   "frames": [
+    [
+     1,
+     0.5,
+     0.42
+    ],
+    [
+     2,
+     0.0,
+     null
+    ],
+    [
+     3,
+     5.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:6 pts:6 pts_time:.5\nframe:6 pts:6 pts_time:.5\nframe:11pts:1 pts_time:1\nframe:6 pts:6 pts_time:.5\nframe:16 pts:16 pts_time:16 extra\nframe:4\tpts:4\tpts_time:4.25\n",
+   "frames": [
+    [
+     1,
+     0.5,
+     null
+    ],
+    [
+     2,
+     0.5,
+     null
+    ],
+    [
+     3,
+     0.5,
+     null
+    ],
+    [
+     4,
+     16.0,
+     null
+    ],
+    [
+     5,
+     4.25,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=\nlavfi.scene_score=-0.5\n  lavfi.scene_score=0.42  \n",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:16 pts:16 pts_time:16 extra\nlavfi.other=1\nlavfi.scene_score=0.3\u000b",
+   "frames": [
+    [
+     1,
+     16.0,
+     0.3
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:12   pts:-512    pts_time:-0.04\nlavfi.other=1\nlavfi.scene_score=.5\nlavfi.scene_score=\rframe:5 pts:5 pts_time:5.\n   \nout_time_us=1\u000bframe:11pts:1 pts_time:1\n",
+   "frames": [
+    [
+     1,
+     -0.04,
+     0.5
+    ],
+    [
+     2,
+     5.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame=10 fps=0.0\u001eframe: 13 pts: 13 pts_time: 13\nframe:1    pts:20480   pts_time:2\nframe:11pts:1 pts_time:1\nframe:1    pts:20480   pts_time:2\nlavfi.scene_score=\nlavfi.scene_score=٠.٩\n   \n  frame:3 pts:3 pts_time:3.5  \n   \n",
+   "frames": [
+    [
+     1,
+     13.0,
+     null
+    ],
+    [
+     2,
+     2.0,
+     null
+    ],
+    [
+     3,
+     2.0,
+     0.9
+    ],
+    [
+     4,
+     3.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "  frame:3 pts:3 pts_time:3.5  \n   frame:6 pts:6 pts_time:.5\nlavfi_scene_score=0.9\rframe:1    pts:20480   pts_time:2\n  lavfi.scene_score=0.42  \n",
+   "frames": [
+    [
+     1,
+     3.5,
+     null
+    ],
+    [
+     2,
+     0.5,
+     null
+    ],
+    [
+     3,
+     2.0,
+     0.42
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:9 pts:9 pts_time:N/A\n\u001cframe:14 pts:14 pts_time:14\u001f\n　frame:15　pts:15　pts_time:15 out_time_us=1\n",
+   "frames": [
+    [
+     1,
+     14.0,
+     null
+    ],
+    [
+     2,
+     15.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=.5\nlavfi.scene_score=\n\u001cframe:14 pts:14 pts_time:14\u001f\nframe:10 pts:NOPTS pts_time:1\n\u001eframe:10 pts:NOPTS pts_time:1 ",
+   "frames": [
+    [
+     1,
+     14.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=\r\nframe=10 fps=0.0\u000blavfi.scene_score=0.9 trailing\n  lavfi.scene_score=0.42  \u000blavfi.scene_score=0.000000\nframe:9 pts:9 pts_time:N/A\nframe:7 pts:7 pts_time:١٢.5\nout_time_us=1\n  lavfi.scene_score=0.42  \nlavfi.scene_score=0.000000\n",
+   "frames": [
+    [
+     1,
+     12.5,
+     0.0
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "　frame:15　pts:15　pts_time:15\nframe:x pts:1 pts_time:1\nframe:x pts:1 pts_time:1\nlavfi.scene_score=0.9 trailing\rnoise\rframe:7 pts:7 pts_time:١٢.5noise\nframe:x pts:1 pts_time:1\u001e\u001eout_time_us=1 ",
+   "frames": [
+    [
+     1,
+     15.0,
+     0.9
+    ],
+    [
+     2,
+     12.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "out_time_us=1\nframe:1    pts:20480   pts_time:2\nframe:1    pts:20480   pts_time:2\nlavfi.scene_score=0.9 trailing\u000blavfi.scene_score=-0.5\u000bFrame:17 pts:17 pts_time:17\r\n",
+   "frames": [
+    [
+     1,
+     2.0,
+     null
+    ],
+    [
+     2,
+     2.0,
+     0.9
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "  lavfi.scene_score=0.42  \nframe:12   pts:-512    pts_time:-0.04\n",
+   "frames": [
+    [
+     1,
+     -0.04,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "lavfi_scene_score=0.9\rlavfi_scene_score=0.9\nframe:11pts:1 pts_time:1\nlavfi.scene_score=0.000000\nframe:4\tpts:4\tpts_time:4.25\u000bframe:8 pts:8 pts_time:1e3\nlavfi.scene_score=0.3\n  lavfi.scene_score=0.42  \n",
+   "frames": [
+    [
+     1,
+     4.25,
+     null
+    ],
+    [
+     2,
+     1.0,
+     0.42
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:7 pts:7 pts_time:١٢.5\nlavfi.scene_score=0.3\nFrame:17 pts:17 pts_time:17\u001eframe=10 fps=0.0\n",
+   "frames": [
+    [
+     1,
+     12.5,
+     0.3
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=٠.٩\n  lavfi.scene_score=0.42  \nframe:5 pts:5 pts_time:5.\nlavfi_scene_score=0.9\n  frame:3 pts:3 pts_time:3.5  \nframe:1    pts:20480   pts_time:2\u001e  lavfi.scene_score=0.42  \n",
+   "frames": [
+    [
+     1,
+     5.0,
+     null
+    ],
+    [
+     2,
+     3.5,
+     null
+    ],
+    [
+     3,
+     2.0,
+     0.42
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:6 pts:6 pts_time:.5\n\u000b",
+   "frames": [
+    [
+     1,
+     0.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:9 pts:9 pts_time:N/A\nframe:0    pts:0       pts_time:0\nframe:22 pts:22 pts_time:1.2.3 frame=10 fps=0.0\nnoise\nlavfi.scene_score=.\rlavfi.scene_score=-0.5\nframe:23 pts:23 pts_time:1-2\nlavfi.scene_score=1.000000\nframe:20 pts:20 pts_time:-\nlavfi_scene_score=0.9\nlavfi.scene_score=0.9 trailing\n",
+   "frames": null,
+   "error": "could not convert string to float: '1.2.3'"
+  },
+  {
+   "text": "\u001cframe:14 pts:14 pts_time:14\u001f\nout_time_us=1\nlavfi.scene_score=.5\nframe:x pts:1 pts_time:1\nFrame:17 pts:17 pts_time:17\nframe:0    pts:0       pts_time:0\nlavfi.scene_score=0.3\nnoise\n\nlavfi.scene_score=0.3\u000bframe:6 pts:6 pts_time:.5\u001e",
+   "frames": [
+    [
+     1,
+     14.0,
+     0.5
+    ],
+    [
+     2,
+     0.0,
+     0.3
+    ],
+    [
+     3,
+     0.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.3\n\nframe: 13 pts: 13 pts_time: 13\u000blavfi.scene_score=1.000000\nlavfi.scene_score=0.3\nlavfi.scene_score=٠.٩\n  frame:3 pts:3 pts_time:3.5  \nFrame:17 pts:17 pts_time:17\nFrame:17 pts:17 pts_time:17\nlavfi_scene_score=0.9\nlavfi.scene_score=\n　frame:15　pts:15　pts_time:15\n",
+   "frames": [
+    [
+     1,
+     13.0,
+     0.9
+    ],
+    [
+     2,
+     3.5,
+     null
+    ],
+    [
+     3,
+     15.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "  lavfi.scene_score=0.42  lavfi.scene_score=1.000000\nnoise\nnoise\nframe=10 fps=0.0\nframe=10 fps=0.0\nframe:10 pts:NOPTS pts_time:1\n\nout_time_us=1\nlavfi.scene_score=1.000000\n",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "\n  lavfi.scene_score=0.42  \nframe=10 fps=0.0\nlavfi.scene_score=0.755811\nlavfi.scene_score=-0.5\n  lavfi.scene_score=0.42  \r\n",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:1    pts:20480   pts_time:2\n",
+   "frames": [
+    [
+     1,
+     2.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=٠.٩\nlavfi.scene_score=.5\r\nlavfi.scene_score=\nframe=10 fps=0.0\n",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "frame:12   pts:-512    pts_time:-0.04\nframe=10 fps=0.0\u000blavfi.scene_score=0.9 trailing\nframe:x pts:1 pts_time:1\n   \nlavfi.scene_score=1.000000\nframe:6 pts:6 pts_time:.5\nframe:4\tpts:4\tpts_time:4.25\nframe:6 pts:6 pts_time:.5\n",
+   "frames": [
+    [
+     1,
+     -0.04,
+     1.0
+    ],
+    [
+     2,
+     0.5,
+     null
+    ],
+    [
+     3,
+     4.25,
+     null
+    ],
+    [
+     4,
+     0.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:6 pts:6 pts_time:.5\nlavfi.scene_score=.5\u001eframe:4\tpts:4\tpts_time:4.25\n",
+   "frames": [
+    [
+     1,
+     0.5,
+     0.5
+    ],
+    [
+     2,
+     4.25,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.000000\nout_time_us=1 lavfi.scene_score=0.3\nFrame:17 pts:17 pts_time:17\nFrame:17 pts:17 pts_time:17\n　frame:15　pts:15　pts_time:15\nframe=10 fps=0.0\r\n\r\n",
+   "frames": [
+    [
+     1,
+     15.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=0.3\rframe:0    pts:0       pts_time:0\nFrame:17 pts:17 pts_time:17\nout_time_us=1 frame:0    pts:0       pts_time:0\nframe:12   pts:-512    pts_time:-0.04\r\nframe:16 pts:16 pts_time:16 extra\rlavfi.other=1\n",
+   "frames": [
+    [
+     1,
+     0.0,
+     null
+    ],
+    [
+     2,
+     0.0,
+     null
+    ],
+    [
+     3,
+     -0.04,
+     null
+    ],
+    [
+     4,
+     16.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "　frame:15　pts:15　pts_time:15\u000b",
+   "frames": [
+    [
+     1,
+     15.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame=10 fps=0.0 \nframe=10 fps=0.0\nframe:16 pts:16 pts_time:16 extra\nlavfi.scene_score=-0.5\rout_time_us=1\n",
+   "frames": [
+    [
+     1,
+     16.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "\n\n  lavfi.scene_score=0.42  \rlavfi.scene_score=0.000000\r\nlavfi.scene_score=٠.٩\u001elavfi.scene_score=0.9 trailing\nlavfi.scene_score=0.000000\nframe:0    pts:0       pts_time:0　frame:15　pts:15　pts_time:15\n",
+   "frames": [
+    [
+     1,
+     0.0,
+     null
+    ],
+    [
+     2,
+     15.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame=10 fps=0.0\nframe:12   pts:-512    pts_time:-0.04\nframe=10 fps=0.0\nlavfi.scene_score=0.000000\u001eframe:1    pts:20480   pts_time:2\nframe:6 pts:6 pts_time:.5\nframe:23 pts:23 pts_time:1-2\nlavfi_scene_score=0.9\n  frame:3 pts:3 pts_time:3.5  \nlavfi.other=1\n",
+   "frames": null,
+   "error": "could not convert string to float: '1-2'"
+  },
+  {
+   "text": "frame:10 pts:NOPTS pts_time:1\nlavfi_scene_score=0.9\nlavfi.scene_score=\n\r\nframe:8 pts:8 pts_time:1e3 lavfi.scene_score=1.2.3\n\n　frame:15　pts:15　pts_time:15\n",
+   "frames": null,
+   "error": "could not convert string to float: '1.2.3'"
+  },
+  {
+   "text": "frame:1    pts:20480   pts_time:2\n  lavfi.scene_score=0.42  \r  lavfi.scene_score=0.42  \nlavfi.scene_score=\r\nlavfi_scene_score=0.9\u001elavfi.scene_score=0.9 trailing\n",
+   "frames": [
+    [
+     1,
+     2.0,
+     0.9
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=.\nlavfi.scene_score=1.000000\nframe:5 pts:5 pts_time:5.\nlavfi.scene_score=-0.5\nframe=10 fps=0.0\n",
+   "frames": [
+    [
+     1,
+     5.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=\nframe:5 pts:5 pts_time:5.\nlavfi.scene_score=.\n   \nlavfi_scene_score=0.9out_time_us=1\u001e",
+   "frames": null,
+   "error": "could not convert string to float: '.'"
+  },
+  {
+   "text": "out_time_us=1\n　frame:15　pts:15　pts_time:15\nlavfi.scene_score=0.000000\n　frame:15　pts:15　pts_time:15\nframe:0    pts:0       pts_time:0\nlavfi_scene_score=0.9\n  frame:3 pts:3 pts_time:3.5   lavfi.scene_score=lavfi.scene_score=٠.٩\rframe: 13 pts: 13 pts_time: 13\nlavfi.scene_score=0.9 trailing\nlavfi_scene_score=0.9\n",
+   "frames": [
+    [
+     1,
+     15.0,
+     0.0
+    ],
+    [
+     2,
+     15.0,
+     null
+    ],
+    [
+     3,
+     0.0,
+     null
+    ],
+    [
+     4,
+     3.5,
+     0.9
+    ],
+    [
+     5,
+     13.0,
+     0.9
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "\u001cframe:14 pts:14 pts_time:14\u001f\nlavfi.scene_score=0.3lavfi.other=1\n\u001cframe:14 pts:14 pts_time:14\u001f\nlavfi.scene_score=0.755811\u000b",
+   "frames": [
+    [
+     1,
+     14.0,
+     0.3
+    ],
+    [
+     2,
+     14.0,
+     0.755811
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:4\tpts:4\tpts_time:4.25 lavfi.scene_score=0.9 trailing\n",
+   "frames": [
+    [
+     1,
+     4.25,
+     0.9
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:16 pts:16 pts_time:16 extra\nlavfi.scene_score=-0.5lavfi_scene_score=0.9lavfi_scene_score=0.9\nlavfi.scene_score=-0.5\n\u001cframe:14 pts:14 pts_time:14\u001f\nframe:10 pts:NOPTS pts_time:1\nframe:4\tpts:4\tpts_time:4.25\n\nframe=10 fps=0.0\nlavfi.scene_score=0.3\nlavfi.scene_score=-0.5\r\n",
+   "frames": [
+    [
+     1,
+     16.0,
+     null
+    ],
+    [
+     2,
+     14.0,
+     null
+    ],
+    [
+     3,
+     4.25,
+     0.3
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "  frame:3 pts:3 pts_time:3.5  \r\u001cframe:14 pts:14 pts_time:14\u001f\nframe:8 pts:8 pts_time:1e3\nlavfi.scene_score=-0.5\nlavfi.scene_score=0.3\nframe:1    pts:20480   pts_time:2 lavfi.scene_score=0.3\nlavfi.other=1\nlavfi.scene_score=1.2.3\n",
+   "frames": null,
+   "error": "could not convert string to float: '1.2.3'"
+  },
+  {
+   "text": "   \n",
+   "frames": [],
+   "error": null
+  },
+  {
+   "text": "noise\nlavfi.scene_score=\n　frame:15　pts:15　pts_time:15\nlavfi.scene_score=٠.٩\nlavfi.scene_score=\n",
+   "frames": [
+    [
+     1,
+     15.0,
+     0.9
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "　frame:15　pts:15　pts_time:15\nframe:4\tpts:4\tpts_time:4.25\r\n\n   \rframe:11pts:1 pts_time:1\nframe=10 fps=0.0\nlavfi.scene_score=0.000000\nlavfi.other=1\rframe:x pts:1 pts_time:1\r\n   out_time_us=1\n",
+   "frames": [
+    [
+     1,
+     15.0,
+     null
+    ],
+    [
+     2,
+     4.25,
+     0.0
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=1.000000\nframe:7 pts:7 pts_time:١٢.5\nframe:6 pts:6 pts_time:.5\nnoiselavfi.scene_score=.5\nframe:7 pts:7 pts_time:١٢.5\nnoise\n",
+   "frames": [
+    [
+     1,
+     12.5,
+     null
+    ],
+    [
+     2,
+     0.5,
+     0.5
+    ],
+    [
+     3,
+     12.5,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "lavfi.scene_score=-0.5\u000blavfi.scene_score=0.000000\nlavfi.scene_score=0.9 trailinglavfi.scene_score=0.000000\nframe:12   pts:-512    pts_time:-0.04\nlavfi.scene_score=\u001eframe:6 pts:6 pts_time:.5lavfi.scene_score=1.000000\nlavfi.scene_score=٠.٩\nframe:12   pts:-512    pts_time:-0.04\nlavfi.scene_score=\nlavfi.scene_score=\r\n",
+   "frames": [
+    [
+     1,
+     -0.04,
+     null
+    ],
+    [
+     2,
+     0.5,
+     0.9
+    ],
+    [
+     3,
+     -0.04,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "frame:0    pts:0       pts_time:0\u000blavfi.scene_score=0.3\nframe:7 pts:7 pts_time:١٢.5\nframe:6 pts:6 pts_time:.5\nlavfi.scene_score=0.3\nframe:5 pts:5 pts_time:5.\n",
+   "frames": [
+    [
+     1,
+     0.0,
+     0.3
+    ],
+    [
+     2,
+     12.5,
+     null
+    ],
+    [
+     3,
+     0.5,
+     0.3
+    ],
+    [
+     4,
+     5.0,
+     null
+    ]
+   ],
+   "error": null
+  },
+  {
+   "text": "  lavfi.scene_score=0.42  \nlavfi.scene_score=.\nframe:12   pts:-512    pts_time:-0.04\nframe:9 pts:9 pts_time:N/A\nframe:7 pts:7 pts_time:١٢.5\nframe=10 fps=0.0\nframe=10 fps=0.0\nframe:10 pts:NOPTS pts_time:1\r\nlavfi.scene_score=0.9 trailing　frame:15　pts:15　pts_time:15\u001elavfi.scene_score=1.2.3\n",
+   "frames": null,
+   "error": "could not convert string to float: '1.2.3'"
+  },
+  {
+   "text": "frame:22 pts:22 pts_time:1.2.3\nframe:x pts:1 pts_time:1\u000blavfi.scene_score=\nframe:4\tpts:4\tpts_time:4.25\rlavfi.scene_score=0.9 trailingframe:9 pts:9 pts_time:N/A\nlavfi.scene_score=\r\nlavfi.scene_score=0.3\n",
+   "frames": null,
+   "error": "could not convert string to float: '1.2.3'"
+  },
+  {
+   "text": "lavfi.scene_score=0.755811\n",
+   "frames": [],
+   "error": null
+  }
+ ],
+ "out_time": [
+  {
+   "line": "out_time_us=15000000",
+   "seconds": 15.0
+  },
+  {
+   "line": "out_time_us=0",
+   "seconds": 0.0
+  },
+  {
+   "line": "out_time_us=1",
+   "seconds": 1e-06
+  },
+  {
+   "line": "out_time_us=123456789",
+   "seconds": 123.456789
+  },
+  {
+   "line": "out_time_us=-5",
+   "seconds": null
+  },
+  {
+   "line": "out_time_us=N/A",
+   "seconds": null
+  },
+  {
+   "line": "out_time_us=",
+   "seconds": null
+  },
+  {
+   "line": " out_time_us=5",
+   "seconds": null
+  },
+  {
+   "line": "out_time_us=5 trailing",
+   "seconds": 5e-06
+  },
+  {
+   "line": "out_time_us=١٠٠",
+   "seconds": 0.0001
+  },
+  {
+   "line": "out_time_ms=15000000",
+   "seconds": null
+  },
+  {
+   "line": "frame=10",
+   "seconds": null
+  },
+  {
+   "line": "progress=end",
+   "seconds": null
+  },
+  {
+   "line": "",
+   "seconds": null
+  },
+  {
+   "line": "out_time_us=9007199254740993",
+   "seconds": 9007199254.740993
+  }
+ ],
+ "select_expr": [
+  {
+   "interval_s": 0.42458838171606395,
+   "scene_threshold": 0.21447405966427402,
+   "expr": "eq(n\\,0)+gt(scene\\,0.214474)+gte(t-prev_selected_t\\,0.424588)"
+  },
+  {
+   "interval_s": 0.8189367702523267,
+   "scene_threshold": 0.17450555911071108,
+   "expr": "eq(n\\,0)+gt(scene\\,0.174506)+gte(t-prev_selected_t\\,0.818937)"
+  },
+  {
+   "interval_s": 600.0,
+   "scene_threshold": 359.0536531680508,
+   "expr": "eq(n\\,0)+gt(scene\\,359.054)+gte(t-prev_selected_t\\,600)"
+  },
+  {
+   "interval_s": 0.3605857677909159,
+   "scene_threshold": 59.99,
+   "expr": "eq(n\\,0)+gt(scene\\,59.99)+gte(t-prev_selected_t\\,0.360586)"
+  },
+  {
+   "interval_s": 0.1364883372928628,
+   "scene_threshold": 0.5382416213318145,
+   "expr": "eq(n\\,0)+gt(scene\\,0.538242)+gte(t-prev_selected_t\\,0.136488)"
+  },
+  {
+   "interval_s": 139.2606240261614,
+   "scene_threshold": 100.0,
+   "expr": "eq(n\\,0)+gt(scene\\,100)+gte(t-prev_selected_t\\,139.261)"
+  },
+  {
+   "interval_s": 0.5,
+   "scene_threshold": 0.5913239515832776,
+   "expr": "eq(n\\,0)+gt(scene\\,0.591324)+gte(t-prev_selected_t\\,0.5)"
+  },
+  {
+   "interval_s": 2.5,
+   "scene_threshold": 440.6149649898209,
+   "expr": "eq(n\\,0)+gt(scene\\,440.615)+gte(t-prev_selected_t\\,2.5)"
+  },
+  {
+   "interval_s": 0.03603007524531221,
+   "scene_threshold": 1e-09,
+   "expr": "eq(n\\,0)+gt(scene\\,1e-09)+gte(t-prev_selected_t\\,0.0360301)"
+  },
+  {
+   "interval_s": 0.34488609444229334,
+   "scene_threshold": 10.0,
+   "expr": "eq(n\\,0)+gt(scene\\,10)+gte(t-prev_selected_t\\,0.344886)"
+  },
+  {
+   "interval_s": 0.04229500032275435,
+   "scene_threshold": 0.30000000000000004,
+   "expr": "eq(n\\,0)+gt(scene\\,0.3)+gte(t-prev_selected_t\\,0.042295)"
+  },
+  {
+   "interval_s": 600.0,
+   "scene_threshold": 0.04941263731570211,
+   "expr": "eq(n\\,0)+gt(scene\\,0.0494126)+gte(t-prev_selected_t\\,600)"
+  },
+  {
+   "interval_s": 0.5382416213318145,
+   "scene_threshold": 100.0,
+   "expr": "eq(n\\,0)+gt(scene\\,100)+gte(t-prev_selected_t\\,0.538242)"
+  },
+  {
+   "interval_s": 5.0,
+   "scene_threshold": 0.5802414713483375,
+   "expr": "eq(n\\,0)+gt(scene\\,0.580241)+gte(t-prev_selected_t\\,5)"
+  },
+  {
+   "interval_s": 562.2721713987493,
+   "scene_threshold": 600.0,
+   "expr": "eq(n\\,0)+gt(scene\\,600)+gte(t-prev_selected_t\\,562.272)"
+  },
+  {
+   "interval_s": 66.06737935713667,
+   "scene_threshold": 256.53758819519857,
+   "expr": "eq(n\\,0)+gt(scene\\,256.538)+gte(t-prev_selected_t\\,66.0674)"
+  },
+  {
+   "interval_s": 304.36801112361,
+   "scene_threshold": 1.0,
+   "expr": "eq(n\\,0)+gt(scene\\,1)+gte(t-prev_selected_t\\,304.368)"
+  },
+  {
+   "interval_s": 0.5,
+   "scene_threshold": 0.33798260062819596,
+   "expr": "eq(n\\,0)+gt(scene\\,0.337983)+gte(t-prev_selected_t\\,0.5)"
+  },
+  {
+   "interval_s": 0.3,
+   "scene_threshold": 249.84341112651066,
+   "expr": "eq(n\\,0)+gt(scene\\,249.843)+gte(t-prev_selected_t\\,0.3)"
+  },
+  {
+   "interval_s": 115.57126292932325,
+   "scene_threshold": 2.0,
+   "expr": "eq(n\\,0)+gt(scene\\,2)+gte(t-prev_selected_t\\,115.571)"
+  },
+  {
+   "interval_s": 10.0,
+   "scene_threshold": 0.8189367702523267,
+   "expr": "eq(n\\,0)+gt(scene\\,0.818937)+gte(t-prev_selected_t\\,10)"
+  },
+  {
+   "interval_s": 100.0,
+   "scene_threshold": 562.2721713987493,
+   "expr": "eq(n\\,0)+gt(scene\\,562.272)+gte(t-prev_selected_t\\,100)"
+  },
+  {
+   "interval_s": 304.36801112361,
+   "scene_threshold": 0.3605857677909159,
+   "expr": "eq(n\\,0)+gt(scene\\,0.360586)+gte(t-prev_selected_t\\,304.368)"
+  },
+  {
+   "interval_s": 0.3333333333333333,
+   "scene_threshold": 0.1364883372928628,
+   "expr": "eq(n\\,0)+gt(scene\\,0.136488)+gte(t-prev_selected_t\\,0.333333)"
+  },
+  {
+   "interval_s": 290.6471633337626,
+   "scene_threshold": 0.03603007524531221,
+   "expr": "eq(n\\,0)+gt(scene\\,0.0360301)+gte(t-prev_selected_t\\,290.647)"
+  },
+  {
+   "interval_s": 0.03603007524531221,
+   "scene_threshold": 256.53758819519857,
+   "expr": "eq(n\\,0)+gt(scene\\,256.538)+gte(t-prev_selected_t\\,0.0360301)"
+  },
+  {
+   "interval_s": 0.1364883372928628,
+   "scene_threshold": 2.0,
+   "expr": "eq(n\\,0)+gt(scene\\,2)+gte(t-prev_selected_t\\,0.136488)"
+  },
+  {
+   "interval_s": 554.8423686602845,
+   "scene_threshold": 1234567.0,
+   "expr": "eq(n\\,0)+gt(scene\\,1.23457e+06)+gte(t-prev_selected_t\\,554.842)"
+  },
+  {
+   "interval_s": 10.0,
+   "scene_threshold": 0.4731692067061636,
+   "expr": "eq(n\\,0)+gt(scene\\,0.473169)+gte(t-prev_selected_t\\,10)"
+  },
+  {
+   "interval_s": 0.5,
+   "scene_threshold": 216.24254288254417,
+   "expr": "eq(n\\,0)+gt(scene\\,216.243)+gte(t-prev_selected_t\\,0.5)"
+  },
+  {
+   "interval_s": 131.6341137942029,
+   "scene_threshold": 0.5,
+   "expr": "eq(n\\,0)+gt(scene\\,0.5)+gte(t-prev_selected_t\\,131.634)"
+  },
+  {
+   "interval_s": 0.00012345678,
+   "scene_threshold": 1e+16,
+   "expr": "eq(n\\,0)+gt(scene\\,1e+16)+gte(t-prev_selected_t\\,0.000123457)"
+  },
+  {
+   "interval_s": 0.3333333333333333,
+   "scene_threshold": 1e-09,
+   "expr": "eq(n\\,0)+gt(scene\\,1e-09)+gte(t-prev_selected_t\\,0.333333)"
+  },
+  {
+   "interval_s": 440.6149649898209,
+   "scene_threshold": 10.0,
+   "expr": "eq(n\\,0)+gt(scene\\,10)+gte(t-prev_selected_t\\,440.615)"
+  },
+  {
+   "interval_s": 600.0,
+   "scene_threshold": 454.8290688685007,
+   "expr": "eq(n\\,0)+gt(scene\\,454.829)+gte(t-prev_selected_t\\,600)"
+  },
+  {
+   "interval_s": 216.24254288254417,
+   "scene_threshold": 0.1364883372928628,
+   "expr": "eq(n\\,0)+gt(scene\\,0.136488)+gte(t-prev_selected_t\\,216.243)"
+  },
+  {
+   "interval_s": 2.0,
+   "scene_threshold": 562.2721713987493,
+   "expr": "eq(n\\,0)+gt(scene\\,562.272)+gte(t-prev_selected_t\\,2)"
+  },
+  {
+   "interval_s": 0.7279031266455,
+   "scene_threshold": 131.6341137942029,
+   "expr": "eq(n\\,0)+gt(scene\\,131.634)+gte(t-prev_selected_t\\,0.727903)"
+  },
+  {
+   "interval_s": 139.2606240261614,
+   "scene_threshold": 440.6149649898209,
+   "expr": "eq(n\\,0)+gt(scene\\,440.615)+gte(t-prev_selected_t\\,139.261)"
+  },
+  {
+   "interval_s": 12345.678,
+   "scene_threshold": 0.1364883372928628,
+   "expr": "eq(n\\,0)+gt(scene\\,0.136488)+gte(t-prev_selected_t\\,12345.7)"
+  },
+  {
+   "interval_s": 216.24254288254417,
+   "scene_threshold": 359.0536531680508,
+   "expr": "eq(n\\,0)+gt(scene\\,359.054)+gte(t-prev_selected_t\\,216.243)"
+  },
+  {
+   "interval_s": 0.0001,
+   "scene_threshold": 41.06303951180239,
+   "expr": "eq(n\\,0)+gt(scene\\,41.063)+gte(t-prev_selected_t\\,0.0001)"
+  },
+  {
+   "interval_s": 0.17450555911071108,
+   "scene_threshold": 290.6471633337626,
+   "expr": "eq(n\\,0)+gt(scene\\,290.647)+gte(t-prev_selected_t\\,0.174506)"
+  },
+  {
+   "interval_s": 0.04941263731570211,
+   "scene_threshold": 426.16810849713625,
+   "expr": "eq(n\\,0)+gt(scene\\,426.168)+gte(t-prev_selected_t\\,0.0494126)"
+  },
+  {
+   "interval_s": 66.06737935713667,
+   "scene_threshold": 216.24254288254417,
+   "expr": "eq(n\\,0)+gt(scene\\,216.243)+gte(t-prev_selected_t\\,66.0674)"
+  },
+  {
+   "interval_s": 2.5,
+   "scene_threshold": 304.36801112361,
+   "expr": "eq(n\\,0)+gt(scene\\,304.368)+gte(t-prev_selected_t\\,2.5)"
+  },
+  {
+   "interval_s": 131.6341137942029,
+   "scene_threshold": 0.528938389248046,
+   "expr": "eq(n\\,0)+gt(scene\\,0.528938)+gte(t-prev_selected_t\\,131.634)"
+  },
+  {
+   "interval_s": 249.84341112651066,
+   "scene_threshold": 0.04229500032275435,
+   "expr": "eq(n\\,0)+gt(scene\\,0.042295)+gte(t-prev_selected_t\\,249.843)"
+  },
+  {
+   "interval_s": 216.24254288254417,
+   "scene_threshold": 2.0,
+   "expr": "eq(n\\,0)+gt(scene\\,2)+gte(t-prev_selected_t\\,216.243)"
+  },
+  {
+   "interval_s": 0.21447405966427402,
+   "scene_threshold": 2.0,
+   "expr": "eq(n\\,0)+gt(scene\\,2)+gte(t-prev_selected_t\\,0.214474)"
+  },
+  {
+   "interval_s": 1e-05,
+   "scene_threshold": 2.5,
+   "expr": "eq(n\\,0)+gt(scene\\,2.5)+gte(t-prev_selected_t\\,1e-05)"
+  },
+  {
+   "interval_s": 359.0536531680508,
+   "scene_threshold": 115.57126292932325,
+   "expr": "eq(n\\,0)+gt(scene\\,115.571)+gte(t-prev_selected_t\\,359.054)"
+  },
+  {
+   "interval_s": 554.8423686602845,
+   "scene_threshold": 0.0001,
+   "expr": "eq(n\\,0)+gt(scene\\,0.0001)+gte(t-prev_selected_t\\,554.842)"
+  },
+  {
+   "interval_s": 2.5,
+   "scene_threshold": 249.84341112651066,
+   "expr": "eq(n\\,0)+gt(scene\\,249.843)+gte(t-prev_selected_t\\,2.5)"
+  },
+  {
+   "interval_s": 1e-05,
+   "scene_threshold": 0.0001,
+   "expr": "eq(n\\,0)+gt(scene\\,0.0001)+gte(t-prev_selected_t\\,1e-05)"
+  },
+  {
+   "interval_s": 0.7279031266455,
+   "scene_threshold": 304.36801112361,
+   "expr": "eq(n\\,0)+gt(scene\\,304.368)+gte(t-prev_selected_t\\,0.727903)"
+  },
+  {
+   "interval_s": 10.0,
+   "scene_threshold": 0.7279031266455,
+   "expr": "eq(n\\,0)+gt(scene\\,0.727903)+gte(t-prev_selected_t\\,10)"
+  },
+  {
+   "interval_s": 0.510110044742124,
+   "scene_threshold": 66.06737935713667,
+   "expr": "eq(n\\,0)+gt(scene\\,66.0674)+gte(t-prev_selected_t\\,0.51011)"
+  },
+  {
+   "interval_s": 123456.0,
+   "scene_threshold": 0.21447405966427402,
+   "expr": "eq(n\\,0)+gt(scene\\,0.214474)+gte(t-prev_selected_t\\,123456)"
+  },
+  {
+   "interval_s": 2.5,
+   "scene_threshold": 10.0,
+   "expr": "eq(n\\,0)+gt(scene\\,10)+gte(t-prev_selected_t\\,2.5)"
+  }
+ ],
+ "argv": [
+  {
+   "args": [
+    "/x/v.mp4",
+    "my ffmpeg",
+    "/x/v.mp4",
+    "ffmpeg"
+   ],
+   "interval_s": 0.1364883372928628,
+   "scene_threshold": 2.5,
+   "quality": 11,
+   "extract": [
+    "/x/v.mp4",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "my ffmpeg",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,2.5)+gte(t-prev_selected_t\\,0.136488)',metadata=print:file=ffmpeg",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "11",
+    "-progress",
+    "pipe:1",
+    "/x/v.mp4/frame_%06d.jpg"
+   ],
+   "probe": [
+    "/x/v.mp4",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "my ffmpeg"
+   ]
+  },
+  {
+   "args": [
+    "/scratch/frames",
+    "fé",
+    "my ffmpeg",
+    "fé"
+   ],
+   "interval_s": 554.8423686602845,
+   "scene_threshold": 0.03603007524531221,
+   "quality": 1,
+   "extract": [
+    "/scratch/frames",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "fé",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,0.0360301)+gte(t-prev_selected_t\\,554.842)',metadata=print:file=fé",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "1",
+    "-progress",
+    "pipe:1",
+    "my ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "/scratch/frames",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "fé"
+   ]
+  },
+  {
+   "args": [
+    "ffmpeg",
+    "/scratch/frames",
+    "/x/v.mp4",
+    "ffmpeg"
+   ],
+   "interval_s": 12345.678,
+   "scene_threshold": 454.8290688685007,
+   "quality": 28,
+   "extract": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "/scratch/frames",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,454.829)+gte(t-prev_selected_t\\,12345.7)',metadata=print:file=ffmpeg",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "28",
+    "-progress",
+    "pipe:1",
+    "/x/v.mp4/frame_%06d.jpg"
+   ],
+   "probe": [
+    "ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "/scratch/frames"
+   ]
+  },
+  {
+   "args": [
+    "ffmpeg",
+    "/x/v.mp4",
+    "ffmpeg",
+    "/x/v.mp4"
+   ],
+   "interval_s": 139.2606240261614,
+   "scene_threshold": 10.0,
+   "quality": 37,
+   "extract": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "/x/v.mp4",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,10)+gte(t-prev_selected_t\\,139.261)',metadata=print:file=/x/v.mp4",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "37",
+    "-progress",
+    "pipe:1",
+    "ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "/x/v.mp4"
+   ]
+  },
+  {
+   "args": [
+    "fé",
+    "fé",
+    "/usr/bin/ffmpeg",
+    "/scratch/frames"
+   ],
+   "interval_s": 0.5802414713483375,
+   "scene_threshold": 0.510110044742124,
+   "quality": 0,
+   "extract": [
+    "fé",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "fé",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,0.51011)+gte(t-prev_selected_t\\,0.580241)',metadata=print:file=/scratch/frames",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "0",
+    "-progress",
+    "pipe:1",
+    "/usr/bin/ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "fé",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "fé"
+   ]
+  },
+  {
+   "args": [
+    "my ffmpeg",
+    "/x/v.mp4",
+    "fé",
+    "/usr/bin/ffmpeg"
+   ],
+   "interval_s": 454.8290688685007,
+   "scene_threshold": 2.865226458272052,
+   "quality": 24,
+   "extract": [
+    "my ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "/x/v.mp4",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,2.86523)+gte(t-prev_selected_t\\,454.829)',metadata=print:file=/usr/bin/ffmpeg",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "24",
+    "-progress",
+    "pipe:1",
+    "fé/frame_%06d.jpg"
+   ],
+   "probe": [
+    "my ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "/x/v.mp4"
+   ]
+  },
+  {
+   "args": [
+    "my ffmpeg",
+    "my ffmpeg",
+    "/usr/bin/ffmpeg",
+    "my ffmpeg"
+   ],
+   "interval_s": 0.04229500032275435,
+   "scene_threshold": 0.34488609444229334,
+   "quality": 16,
+   "extract": [
+    "my ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "my ffmpeg",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,0.344886)+gte(t-prev_selected_t\\,0.042295)',metadata=print:file=my ffmpeg",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "16",
+    "-progress",
+    "pipe:1",
+    "/usr/bin/ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "my ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "my ffmpeg"
+   ]
+  },
+  {
+   "args": [
+    "/usr/bin/ffmpeg",
+    "my ffmpeg",
+    "my ffmpeg",
+    "fé"
+   ],
+   "interval_s": 2.5,
+   "scene_threshold": 0.3333333333333333,
+   "quality": -2,
+   "extract": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "my ffmpeg",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,0.333333)+gte(t-prev_selected_t\\,2.5)',metadata=print:file=fé",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "-2",
+    "-progress",
+    "pipe:1",
+    "my ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "/usr/bin/ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "my ffmpeg"
+   ]
+  },
+  {
+   "args": [
+    "ffmpeg",
+    "fé",
+    "/usr/bin/ffmpeg",
+    "ffmpeg"
+   ],
+   "interval_s": 0.5913239515832776,
+   "scene_threshold": 0.1364883372928628,
+   "quality": 8,
+   "extract": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "fé",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,0.136488)+gte(t-prev_selected_t\\,0.591324)',metadata=print:file=ffmpeg",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "8",
+    "-progress",
+    "pipe:1",
+    "/usr/bin/ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "fé"
+   ]
+  },
+  {
+   "args": [
+    "my ffmpeg",
+    "ffmpeg",
+    "my ffmpeg",
+    "/usr/bin/ffmpeg"
+   ],
+   "interval_s": 12345.678,
+   "scene_threshold": 139.2606240261614,
+   "quality": 20,
+   "extract": [
+    "my ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    "ffmpeg",
+    "-vf",
+    "select='eq(n\\,0)+gt(scene\\,139.261)+gte(t-prev_selected_t\\,12345.7)',metadata=print:file=/usr/bin/ffmpeg",
+    "-fps_mode",
+    "passthrough",
+    "-q:v",
+    "20",
+    "-progress",
+    "pipe:1",
+    "my ffmpeg/frame_%06d.jpg"
+   ],
+   "probe": [
+    "my ffmpeg",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,codec_name:format=duration",
+    "-of",
+    "json",
+    "ffmpeg"
+   ]
+  }
+ ],
+ "reason": [
+  {
+   "index": 1,
+   "scene_score": null,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": null,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": null,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": null,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.0,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.0,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.0,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.0,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.3,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.3,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.3,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.3,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.30000000000000004,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.29999,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.29999,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.29999,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.29999,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.9,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.9,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.9,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 0.9,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 1.0,
+   "threshold": 0.3,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 1.0,
+   "threshold": 0.0,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 1.0,
+   "threshold": 0.9,
+   "reason": "first"
+  },
+  {
+   "index": 1,
+   "scene_score": 1.0,
+   "threshold": 1.0,
+   "reason": "first"
+  },
+  {
+   "index": 2,
+   "scene_score": null,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": null,
+   "threshold": 0.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": null,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": null,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.0,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.0,
+   "threshold": 0.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.0,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.0,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.3,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.3,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.3,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.3,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.30000000000000004,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.29999,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.29999,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.29999,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.29999,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.9,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.9,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.9,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 0.9,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 2,
+   "scene_score": 1.0,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 1.0,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 1.0,
+   "threshold": 0.9,
+   "reason": "scene"
+  },
+  {
+   "index": 2,
+   "scene_score": 1.0,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": null,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": null,
+   "threshold": 0.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": null,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": null,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.0,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.0,
+   "threshold": 0.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.0,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.0,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.3,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.3,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.3,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.3,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.30000000000000004,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.29999,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.29999,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.29999,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.29999,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.9,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.9,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.9,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 0.9,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 3,
+   "scene_score": 1.0,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 1.0,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 1.0,
+   "threshold": 0.9,
+   "reason": "scene"
+  },
+  {
+   "index": 3,
+   "scene_score": 1.0,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": null,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": null,
+   "threshold": 0.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": null,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": null,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.0,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.0,
+   "threshold": 0.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.0,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.0,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.3,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.3,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.3,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.3,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.30000000000000004,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.30000000000000004,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.29999,
+   "threshold": 0.3,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.29999,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.29999,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.29999,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.9,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.9,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.9,
+   "threshold": 0.9,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 0.9,
+   "threshold": 1.0,
+   "reason": "interval"
+  },
+  {
+   "index": 50,
+   "scene_score": 1.0,
+   "threshold": 0.3,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 1.0,
+   "threshold": 0.0,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 1.0,
+   "threshold": 0.9,
+   "reason": "scene"
+  },
+  {
+   "index": 50,
+   "scene_score": 1.0,
+   "threshold": 1.0,
+   "reason": "interval"
+  }
+ ],
+ "keep_distinct": [
+  {
+   "hashes": [
+    "0000000000000000",
+    "0000000000000003",
+    "ffffffffffffffff",
+    "000000000000003f",
+    "0000000000000001"
+   ],
+   "max_distance": 6,
+   "kept": [
+    0,
+    2
+   ]
+  },
+  {
+   "hashes": [],
+   "max_distance": 6,
+   "kept": []
+  },
+  {
+   "hashes": [
+    "0123456789abcdef"
+   ],
+   "max_distance": 0,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "0000000000000000",
+    "0000000000000000"
+   ],
+   "max_distance": 0,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "0000000000000000",
+    "0000000000000000"
+   ],
+   "max_distance": -1,
+   "kept": [
+    0,
+    1
+   ]
+  },
+  {
+   "hashes": [
+    "0000000000000000",
+    "ffffffffffffffff"
+   ],
+   "max_distance": 64,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "0000000000000000",
+    "ffffffffffffffff"
+   ],
+   "max_distance": 63,
+   "kept": [
+    0,
+    1
+   ]
+  },
+  {
+   "hashes": [
+    "14b845aa3c723763",
+    "95aa4528344076e3",
+    "04e945a06cc03467",
+    "10a945a03c413665",
+    "548a45a81440366b",
+    "d98feb4180189167",
+    "14a845a83c403667",
+    "14a845a83cc03667",
+    "14a845a83c403667"
+   ],
+   "max_distance": 5,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ]
+  },
+  {
+   "hashes": [
+    "6798053d3521121b",
+    "63d9012d17240f1d",
+    "e3bb070935241311",
+    "6399042d3534931d"
+   ],
+   "max_distance": 30,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "18cf29933adc84e1",
+    "1acb29db3adc84c1",
+    "1acb299b3aec8da1",
+    "0df97a747820827c",
+    "9acfa88f3bcc84e1",
+    "f2203d16bd20d392",
+    "abe1e9024e367322"
+   ],
+   "max_distance": 10,
+   "kept": [
+    0,
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "hashes": [
+    "75299d80df0dd577",
+    "8625e3ab33a75df0",
+    "60484b2fbf61d632",
+    "aea62e2ddb87a9f4",
+    "6ac61e29db86e9d4",
+    "78c53e0dbbe7a9f6",
+    "7ae71e0ddb87a0f5",
+    "63e73f8dd38ea974",
+    "6ae73e0ddb87a9fc"
+   ],
+   "max_distance": 36,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "aa92e650571c5509",
+    "bb87f660136c5509",
+    "aab7d740165c5509",
+    "aa97f640161c5509"
+   ],
+   "max_distance": 22,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "b574d8f41dac9c74",
+    "b574d8d51dbc9c74",
+    "b554d8d51dbc9c74",
+    "b57558f51d845954",
+    "bd64d8d51fba9c74"
+   ],
+   "max_distance": 7,
+   "kept": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "hashes": [
+    "f8d3305032726527",
+    "7c565c963fb22567",
+    "7c50385037b22523",
+    "7c5e387027b32507",
+    "3dd3295037322d25",
+    "7072385025b20527"
+   ],
+   "max_distance": 37,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "b05fe72f5eac5cc7",
+    "79d2938e422f29d4",
+    "ece1eb11053f4e40",
+    "358d5a3cfcb63b08",
+    "db84de83e399f704",
+    "359d5a3cb8f4330a",
+    "b58f4a3cfcb63b08",
+    "2de97d705cb858eb",
+    "158f1235bcb43318"
+   ],
+   "max_distance": 24,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ]
+  },
+  {
+   "hashes": [
+    "f511b978e16b05bf",
+    "ec12b8b825ca453f",
+    "d41bb87e25cb00b7",
+    "d611aa7ce3cb04bb",
+    "f411a060e5ca44ed",
+    "f413b9dce7cb06be",
+    "f250b078e5db443f",
+    "b419bc48e5cb14d3",
+    "f411b878e5cb04bf",
+    "f411b838e5cb24bf",
+    "050d5e2edaf00638",
+    "f413a85ce7cb04bf",
+    "b425987ce5cf409f",
+    "f8119878e5c324be",
+    "f411b858e5cb84bf"
+   ],
+   "max_distance": 32,
+   "kept": [
+    0,
+    10
+   ]
+  },
+  {
+   "hashes": [
+    "2c8c7afa088a81b0",
+    "05ac72b84b0a05b0",
+    "0e8cf8b242ca85a8",
+    "0c8c7af84a8a85b0",
+    "0ccc7bc94aa88530"
+   ],
+   "max_distance": 36,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "a2518eaa68049a4c",
+    "b2494ea86900b20c",
+    "b251eea86900b00c",
+    "b312e6a82b00b20c",
+    "32d1ee28e900a01c",
+    "b251eeac6980b008",
+    "b251ee886900a304",
+    "b251eea86900b00c"
+   ],
+   "max_distance": 39,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "f7f522fce9d3feb9",
+    "665746444ea05371",
+    "e75756c542e85373",
+    "e35366c552ec53a3",
+    "7757448542e85273",
+    "a655474440e85b77",
+    "e35746c442e85373",
+    "b75344c042ec5371",
+    "e55754c44ae87373",
+    "c75746c442e85777",
+    "e75747c442ea5f73",
+    "e7df06c46568c353",
+    "e74747dc42e85173",
+    "91c81a5a1cc3dadf",
+    "e75740c44af8d37b"
+   ],
+   "max_distance": 15,
+   "kept": [
+    0,
+    1,
+    3,
+    11,
+    13
+   ]
+  },
+  {
+   "hashes": [
+    "c966f2d8a435218e",
+    "c966f2d0a615a18e",
+    "c947f3c8a615218e",
+    "93516e7a1ea52346",
+    "92ad1866456a8a00",
+    "c94692d8a615b38e",
+    "7f6ebb1cfdea6747",
+    "c966e2d8ac15a18e"
+   ],
+   "max_distance": 27,
+   "kept": [
+    0,
+    4,
+    6
+   ]
+  },
+  {
+   "hashes": [
+    "3ab8672c7420d21c",
+    "3ab8672c34309a5c",
+    "3aba672c7424921d",
+    "1ab847aa3024b21c",
+    "3ab8632c7420921c",
+    "3ab8672c7420d21c"
+   ],
+   "max_distance": 0,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "hashes": [
+    "6427d5701d1f528f",
+    "7924dd31cc1bf289",
+    "2416d5705d5f54af",
+    "6405f4508c1f428f",
+    "6507d570bf1f4a8d",
+    "6427d5709d1f528f"
+   ],
+   "max_distance": 18,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "13f4b85c010f6973",
+    "17b0b81d211f7462",
+    "11f4ba1c619e6d72",
+    "13b4fa18611f6d33",
+    "91b4fa0ca11e2cf3",
+    "5334b81d231f6d73",
+    "13b4bb1ca1556df3",
+    "13b4ba0c211f6573",
+    "15b0ba25351f2d77",
+    "8217007bb8f361d3",
+    "57a4fa0c2114ed53",
+    "13f4ba18311f4573",
+    "729c27bf8c4b47ce",
+    "3384ba1c255f6c73",
+    "d291ab0c210f2d73"
+   ],
+   "max_distance": 15,
+   "kept": [
+    0,
+    8,
+    9,
+    10,
+    12
+   ]
+  },
+  {
+   "hashes": [
+    "c61dc9830b71dd9c",
+    "ac20726c35634004",
+    "2f307225254350a4",
+    "6e30726d256350a4",
+    "6e28727d656311e4",
+    "6e3a7a6d24235094",
+    "6cb2726d206350a0"
+   ],
+   "max_distance": 8,
+   "kept": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "hashes": [
+    "70e889196dc81ee1",
+    "54a8899926cebf62",
+    "74f8c8516ed63ee2",
+    "7ce898590ece3ee2",
+    "74b888497eceb623"
+   ],
+   "max_distance": 24,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "2160e4a085c7cf8b",
+    "64006dab29ac1167",
+    "7500ec6fe9f6c126",
+    "7400686f01f61126",
+    "74806c6f29b61126",
+    "74006c6f29f63026",
+    "5500446f29f61936"
+   ],
+   "max_distance": 40,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "9fccd73b0bc23172",
+    "1be4173f1fc2a19a",
+    "14179e5f8d24aaeb",
+    "9be01d3b1f4eb1ba",
+    "9be4377d1f8a30a2",
+    "92e681331fe2913a",
+    "9bf4173b1dc2b1ba",
+    "a24e32066eb4027a",
+    "5bf4962f1bdab19a",
+    "9ae557bb1fc2b1b2",
+    "9fa4153b1fc2b1ba",
+    "9a4417ba9fe3b99a",
+    "9be4177b9fc0b5be",
+    "1b3cc4ebe9799220",
+    "9be4173b1fc2b1b8"
+   ],
+   "max_distance": 38,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "7b557ff709395f96",
+    "5f55776a09315f97",
+    "4d457d7f0b305397",
+    "0cbef39dc4927362",
+    "5b55767b0b6a5d97",
+    "5b557f7f8b315f97",
+    "5b557f6f0aa15f90",
+    "5b11ff4f0b31df97",
+    "839c075185eb0919",
+    "5bd57f7d0b317f97",
+    "5b546f3f2d315f55",
+    "5b956f7f3f355f9c",
+    "e037757097aa1d1b",
+    "53757d7f0b3147d5"
+   ],
+   "max_distance": 0,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "hashes": [
+    "deec132d39f0b416",
+    "ceec01ad11f0f416",
+    "ceec062d13e0b516",
+    "ceec032d11f2f456",
+    "ceec032d11f0b416",
+    "342e47816a834b68",
+    "118241baf1534a16"
+   ],
+   "max_distance": -1,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "hashes": [
+    "e0ead4f8dd3fff94",
+    "a08ad478db7ffe94",
+    "84ead4f0993fff84",
+    "a4ead4f8d93fff94",
+    "a5eaccf8d93fbf94",
+    "a4a8f0f859bfde9c",
+    "a4ead4f8d93f7d94"
+   ],
+   "max_distance": 26,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "5c723f92881861ef",
+    "7dc0fe196a522da2",
+    "700b5041536d35b0",
+    "5cb63f83481861ef"
+   ],
+   "max_distance": 36,
+   "kept": [
+    0,
+    2
+   ]
+  },
+  {
+   "hashes": [
+    "75ef452c823ba978",
+    "67fd0d0e823ba1a8",
+    "e7f54d1c8e2badca",
+    "67fd4d0c4e3bade8",
+    "66dd8d0c842fadf8",
+    "67e14d0c96fafd68",
+    "ce8d416619fc89c1",
+    "67b84f0c863bbdfa",
+    "65ec4c0e827fafe8"
+   ],
+   "max_distance": 17,
+   "kept": [
+    0,
+    6
+   ]
+  },
+  {
+   "hashes": [
+    "fd4c44ebd9ba9f14",
+    "fd44decbd9abef14"
+   ],
+   "max_distance": 39,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "321cdf3d7db65f65",
+    "1d83fc712f3371df",
+    "b3eefb026f22c10e",
+    "0c8afef3273375da"
+   ],
+   "max_distance": 32,
+   "kept": [
+    0,
+    3
+   ]
+  },
+  {
+   "hashes": [
+    "6ccb5d6fc9792658",
+    "658d1964cb594658",
+    "7dcb5c67c9790658",
+    "a1eeff39d3dd657a",
+    "ae92dfb5021274e7",
+    "6dcb1dd7c96b0658",
+    "6d8b5d47c97986fa"
+   ],
+   "max_distance": 28,
+   "kept": [
+    0,
+    4
+   ]
+  },
+  {
+   "hashes": [
+    "f2ebbd384c54be2b",
+    "f2eead384c54be6f",
+    "f2efaf384c54be2f",
+    "d2afad796c503e0f",
+    "f2efad384c54be2f",
+    "f2efbd384c54bd2f",
+    "d2ef87184c74be2f",
+    "f2efad384c54be2f",
+    "f2efad384c143e2f",
+    "f2efa9284954be2b",
+    "72efaf384c50be2f",
+    "f2ffa5380c44be2f"
+   ],
+   "max_distance": 0,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "hashes": [
+    "4e040901e87f7a70",
+    "4e040801487f7670",
+    "4c050921e07f7a50",
+    "5e040803f87af860",
+    "61dc77d0f998575f",
+    "4e060901c85f7a44",
+    "4613edd2c6eaf455",
+    "4093244c2b8fe289",
+    "6e040801e86f6e70",
+    "50588b527f565f22"
+   ],
+   "max_distance": -1,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "hashes": [
+    "e94eb4fdc9f9ed32",
+    "cd46b4bccdb9ef3a",
+    "ca27a48ed2a6a482",
+    "61ad6b7956f7bb94",
+    "cd46b4bcedb9ef3a",
+    "c546b498cdb9aaba",
+    "0f46a5bccfbb6f3a"
+   ],
+   "max_distance": 36,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "3ca9f61b010fd95f",
+    "f888f6b7138d595f",
+    "6c88f6bb138fa84f",
+    "7c2972fb120f90d7",
+    "6c89f2ab938f995f",
+    "fc8976bb328f995f",
+    "833e560ae8c5bb33",
+    "dd24e6b524dbc817",
+    "7c89f6ba138f994f",
+    "7c89f6bb138f895f",
+    "aa6320f73a167672",
+    "1000d7fc1d2132fe"
+   ],
+   "max_distance": 25,
+   "kept": [
+    0,
+    6,
+    10,
+    11
+   ]
+  },
+  {
+   "hashes": [
+    "c65e232ecd37ba8c",
+    "d65c232acd35ba88",
+    "0e7cacdf2fa85e2a",
+    "d65e23eecd33ba8c",
+    "9e5a25aac537ba8c",
+    "4656234e4d34bb8c",
+    "d75e022ecd37b78c",
+    "d65e232fdf17ba8c"
+   ],
+   "max_distance": 24,
+   "kept": [
+    0,
+    2
+   ]
+  },
+  {
+   "hashes": [
+    "dc77ca3ce6f69888"
+   ],
+   "max_distance": 9,
+   "kept": [
+    0
+   ]
+  },
+  {
+   "hashes": [
+    "af20c17314648e9e",
+    "af23f567046ccc96",
+    "af23f567046ccc96",
+    "ab27f567846cc836",
+    "af22f527c16dccf6",
+    "ac22f147046cccd6",
+    "1dc947300ed1fe1b",
+    "ef2b27634464ec96",
+    "af63fd67046ccc96",
+    "8ac57aefedb34423",
+    "af21f567046ccc96"
+   ],
+   "max_distance": 25,
+   "kept": [
+    0,
+    6,
+    9
+   ]
+  },
+  {
+   "hashes": [
+    "ea4e79c42c82ed73",
+    "6f8f79c40cd2ed73",
+    "b8502cf60d261a67",
+    "ea4e79c40c82ed73",
+    "ca4af9c40c82ed33",
+    "b93c900e3b744fbe",
+    "eace59c60c80ed73",
+    "ca4f35e42cc6ec73",
+    "ea4e79c40482ed73",
+    "ea4e79c40c826d73",
+    "ea4f79cc0c82ed33",
+    "e24f79e00c82ecf1"
+   ],
+   "max_distance": 18,
+   "kept": [
+    0,
+    2,
+    5
+   ]
+  },
+  {
+   "hashes": [
+    "370223fba82465da",
+    "bf0223bb8864645a",
+    "370223fb882474da",
+    "770423f28804259e",
+    "170a23fa80ac24da",
+    "17e646888a5fc6b3",
+    "370223f3882424da",
+    "270223db882026da",
+    "370223fb882464da",
+    "2afca2e881c1c925"
+   ],
+   "max_distance": 1,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9
+   ]
+  },
+  {
+   "hashes": [],
+   "max_distance": 29,
+   "kept": []
+  },
+  {
+   "hashes": [
+    "74f821eb9a1a6c5a",
+    "22c3eb653ceba0de",
+    "b4e7055d4993119c",
+    "b4e405654112118c",
+    "8f9a4bb116d292d7",
+    "b4e4057541131198",
+    "b5e4057349311198",
+    "b4e4a5754993519d"
+   ],
+   "max_distance": 31,
+   "kept": [
+    0,
+    1
+   ]
+  },
+  {
+   "hashes": [
+    "399100356ac1fe08",
+    "5c51dfb1b37df1c9",
+    "5450ffb0baf1f1e4",
+    "dc517fb1b171f5c9",
+    "5e51f7b9b370f1c1",
+    "5cd1bff1b375f0c9",
+    "5c71fd31b371f149",
+    "5c11fba1b769f1e9",
+    "5c51ffb1b371f1c9",
+    "5c51ffb1b371f1c9",
+    "3c21ffb1937591c9",
+    "5c11ebf1b361f1c9",
+    "e8b6423c84aacc3a"
+   ],
+   "max_distance": 0,
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12
+   ]
+  }
+ ]
+}
