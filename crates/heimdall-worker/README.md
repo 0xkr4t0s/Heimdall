@@ -9,7 +9,7 @@ Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backe
 - `queues::spec(queue)`: `worker_settings(queue)` as data (`max_jobs` 1 for `browser` else 10, the 4 h job timeout, tile requests on `default`, the cron jobs). An unknown queue is refused with the reference's message.
 - `cron::next_cron`: arq's schedule, ported line by line.
 - `integrity::verify_integrity`: the weekly check (EVD-005, CORE-006) in one transaction.
-- `wiring`: the worker's wiring list (docs/02 §5.1 rule 4). `agent()` returns the agent runtime (`heimdall-agent`) as the hook and the sweep; `browsers()` returns the browser runtime for the browser queue (none until card R25).
+- `wiring`: the worker's wiring list (docs/02 §5.1 rule 4). `agent()` returns the agent runtime (`heimdall-agent`) as the hook and the sweep; `browsers()` returns the browser runtime (`heimdall-browser`, card R25) for the browser queue and none elsewhere; `wiring::Runtime` adapts it to the runner's `Browsers` and `BrowserLease` traits.
 
 ## What a running worker does
 

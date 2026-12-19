@@ -44,6 +44,7 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
 
 # Async runtime
@@ -57,6 +58,13 @@ tower = "0.5.3"
 tower-http = { version = "0.7.1", features = ["catch-panic", "fs", "limit", "timeout", "trace"] }
 utoipa = { version = "6.0", features = ["axum_extras", "time", "ulid"] }
 utoipa-axum = "0.3.0"
+
+# Browser automation (ADR-0046): Microsoft Playwright's own Node driver, driven over its protocol, so
+# selectors and browser behaviour are the ones the Python reference had. Only heimdall-browser uses it.
+# `ring` is the TLS backend of its build script, which assembles the driver (npm's playwright-core and
+# a pinned Node). The WebSocket TLS and route-service features are for remote browsers and serving
+# routes from a tower service, which Heimdall doesn't do.
+playwright-rs = { version = "0.22.0", default-features = false, features = ["ring"] }
 
 # HTTP client. Only heimdall-egress may build one (clippy.toml).
 reqwest = { version = "0.13.5", default-features = false, features = [
@@ -170,6 +178,8 @@ rpassword = "7.5"
 # Tests
 tempfile = "3.27"
 wiremock = "0.6.5"
+# A WebSocket client for the live-view tests (heimdall-api), the version axum serves with.
+tokio-tungstenite = "0.29.0"
 insta = { version = "1.49", features = ["json"] }
 pretty_assertions = "1.4.1"
 

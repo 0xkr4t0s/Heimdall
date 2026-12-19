@@ -24,6 +24,12 @@ allow = [
 confidence-threshold = 0.9
 unused-allowed-license = "allow"
 
+# Owner decision (card R25, ADR-0046): option-ext, a few lines pulled in by playwright-rs through
+# `dirs`, is MPL-2.0 (file-level copyleft). Only this crate may carry it.
+[[licenses.exceptions]]
+name = "option-ext"
+allow = ["MPL-2.0"]
+
 [licenses.private]
 # The workspace's own crates are never published.
 ignore = true

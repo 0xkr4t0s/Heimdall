@@ -82,6 +82,9 @@ jobs:
       # only the adapter SDK's tool kit starts a process.
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked --no-run
+      # heimdall-browser's tests drive Chromium through Playwright's driver (ADR-0046). The build
+      # above assembled the driver playwright-rs pins; this installs the Chromium of that version.
+      - run: npx --yes playwright-core@1.65.2 install --with-deps chromium chromium-headless-shell
       # No network in CI tests (docs/08 §2 rule 4): only loopback is reachable while they run.
       - run: scripts/ci/offline.sh cargo test --workspace --locked --offline
 
