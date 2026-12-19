@@ -118,6 +118,17 @@ static ROUTES: LazyLock<Vec<Route>> = LazyLock::new(|| {
     routes
 });
 
+/// The WebSocket routes. Starlette tries them only for a WebSocket request (uvicorn's `websocket`
+/// scope), and an HTTP route never matches one: the catch-all included.
+static WEBSOCKET_ROUTES: LazyLock<Vec<Route>> =
+    LazyLock::new(|| vec![Route::new(heimdall_browser::routes::LIVE_VIEW_PATH, vec![Method::GET])]);
+
+/// Where a WebSocket request goes: `Some` (as [`Routed::Pass`]) when a WebSocket route matches,
+/// `None` when none does, which Starlette answers by closing before accepting (HTTP 403).
+pub fn route_websocket(path: &str) -> Option<Option<String>> {
+    WEBSOCKET_ROUTES.iter().find_map(|r| r.matches(path)).map(|stripped| shortened(path, stripped))
+}
+
 /// Where a request goes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Routed {
@@ -210,5 +221,13 @@ mod tests {
         assert_eq!(r("/x", Method::GET), Routed::NotFound);
         assert_eq!(route("/x", &Method::GET, true), Routed::Pass(None));
         assert_eq!(route("/x", &Method::POST, true), Routed::MethodNotAllowed);
+    }
+
+    #[test]
+    fn websocket_requests_only_reach_websocket_routes() {
+        assert_eq!(route_websocket("/api/runs/r1/live-view"), Some(None));
+        assert_eq!(route_websocket("/api/runs/r1/live-view\n"), Some(Some("/api/runs/r1/live-view".into())));
+        assert_eq!(route_websocket("/api/runs//live-view"), None);
+        assert_eq!(route_websocket("/api/cases"), None);
     }
 }

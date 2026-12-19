@@ -1,5 +1,4 @@
 {
- "/api/runs/{run_id}/handoff": "R25",
  "/api/cases/{case_id}/ai/summary": "R21 after A20",
  "/api/cases/{case_id}/ai/suggestions": "R21 after A21"
 }

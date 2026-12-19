@@ -20,7 +20,8 @@ Layer 7 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/he
 | `geoint skills lint\|list\|show` | the operator's skill pack (GEO-013) | `heimdall_geoint::registry` |
 | `map fetch-basemap`, `map info` | the basemap and imagery sources (13 §8) | `heimdall_maps::basemap` |
 | `selectors-lock ADAPTER [--adapters-dir]` | records an adapter's `selectors.yaml` in its lock | `heimdall_adapter_sdk::browser_kit::write_lock` |
-| `ai-eval`, `profiles` | held: they answer which card brings them (R23, R25) and exit 2 | |
+| `profiles list\|add\|recycle [--index] [--force]` | browser profiles, their runs, failures and leases (10 §6) | `heimdall_browser::{ProfileStore, ProfilePool}` |
+| `ai-eval` | held: it answers which card brings it (R23) and exits 2 | |
 
 Every command writes through a `Console` (stdout, stderr, stdin, whether stdin is a terminal), so the tests run them in-process. Exit codes are Typer's: 0 done, 1 failed, 2 a usage error, written as Click writes it without Rich (`Error: Invalid value: ...`). A failure Python left to an uncaught exception is one line, `error: <message>`, instead of a traceback.
 

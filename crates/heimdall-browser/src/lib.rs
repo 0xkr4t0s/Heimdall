@@ -10,11 +10,14 @@
 //! - [`liveview`]: where a run's VNC server is, and the one-time live-view tokens (UI-003).
 //! - [`testing`]: `fixture_browser`, `serve_fixtures` and `live_browser`.
 //!
-//! The worker hands the runtime to the runner (`heimdall-worker`'s `wiring::browsers`). The live
-//! view's HTTP routes come with the API (they are `heimdall-api`'s to mount).
+//! - [`routes`]: the hand-off and live-view routes (`POST /api/runs/{id}/handoff`, the WebSocket
+//!   relay to the worker's VNC server), mounted by `heimdall-api`.
+//!
+//! The worker hands the runtime to the runner (`heimdall-worker`'s `wiring::browsers`).
 
 pub mod liveview;
 pub mod profiles;
+pub mod routes;
 pub mod runtime;
 pub mod session;
 pub mod testing;
