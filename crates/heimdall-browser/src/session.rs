@@ -6,18 +6,25 @@
 //! stops it on close, as the reference starts and stops `async_playwright()` per session.
 
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::BrowserSession;
-use heimdall_adapter_sdk::browser_kit::{BrowserPage, WaitUntil};
-use heimdall_core::AdapterError;
+use heimdall_adapter_sdk::browser_kit::{
+    BrowserPage, DevTools, LoadState, PageResponse, RedirectHop, ResponseHandler, WaitUntil,
+};
 use heimdall_core::config::BrowserSettings;
+use heimdall_core::{AdapterError, ErrorClass};
 use heimdall_egress::{BrowserLaunchOptions, ResolvedRoute, browser_launch_options};
+use playwright_rs::protocol::response::HeaderEntry;
 use playwright_rs::protocol::{
     BrowserContext, BrowserContextOptions, GotoOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
     ScreenshotType, Viewport,
 };
-use serde_json::Value;
+use playwright_rs::protocol::{CDPSession, Request, ResponseObject};
+use playwright_rs::server::channel_owner::ChannelOwner;
+use serde_json::{Map, Value};
 
 /// The first line of a Playwright error, as the reference quotes `str(exc).splitlines()[0]`.
 fn first_line(e: &playwright_rs::Error) -> String {
@@ -48,11 +55,20 @@ pub fn page_error(e: &playwright_rs::Error) -> AdapterError {
 #[derive(Clone)]
 pub struct PlaywrightPage {
     page: Page,
+    /// The listener of [`BrowserPage::on_response`]; None while there is none. Playwright's page
+    /// hears responses through one handler, added once, that calls whatever is here.
+    responses: Arc<ResponseListener>,
+}
+
+#[derive(Default)]
+struct ResponseListener {
+    handler: Mutex<Option<ResponseHandler>>,
+    subscribed: tokio::sync::Mutex<bool>,
 }
 
 impl PlaywrightPage {
     pub fn new(page: Page) -> Self {
-        Self { page }
+        Self { page, responses: Arc::default() }
     }
 
     /// The Playwright page itself, for what the SDK's trait doesn't carry yet (tests, and the
@@ -136,6 +152,283 @@ impl BrowserPage for PlaywrightPage {
         let options =
             ScreenshotOptions::builder().screenshot_type(ScreenshotType::Jpeg).quality(quality).build();
         self.page.screenshot(options).await.map_err(|e| page_error(&e))
+    }
+
+    async fn title(&self) -> Result<String, AdapterError> {
+        self.page.title().await.map_err(|e| page_error(&e))
+    }
+
+    async fn goto_response(
+        &self,
+        url: &str,
+        wait_until: WaitUntil,
+        timeout: Duration,
+    ) -> Result<Option<Arc<dyn PageResponse>>, AdapterError> {
+        let mut options = goto_options(wait_until);
+        options.timeout = Some(timeout);
+        match self.page.goto(url, Some(options)).await {
+            Ok(None) => Ok(None),
+            Ok(Some(response)) => {
+                let main_frame = self.main_frame_guid().await;
+                Ok(Some(Arc::new(PlaywrightResponse { inner: Inner::Navigation(response), main_frame })))
+            }
+            Err(e) => Err(match page_error(&e) {
+                timeout if timeout.class == ErrorClass::Timeout => timeout,
+                _ => AdapterError::source_unavailable(error_text(&e)),
+            }),
+        }
+    }
+
+    async fn wait_for_state(&self, state: LoadState, timeout: Duration) -> Result<(), AdapterError> {
+        let wait_until = match state {
+            LoadState::Load => playwright_rs::protocol::WaitUntil::Load,
+            LoadState::DomContentLoaded => playwright_rs::protocol::WaitUntil::DomContentLoaded,
+            LoadState::NetworkIdle => playwright_rs::protocol::WaitUntil::NetworkIdle,
+        };
+        // The binding's call takes no timeout of its own.
+        match tokio::time::timeout(timeout, self.page.wait_for_load_state(Some(wait_until))).await {
+            Ok(done) => done.map_err(|e| page_error(&e)),
+            Err(_) => Err(AdapterError::timeout(format!(
+                "TimeoutError: Timeout {}ms exceeded.",
+                timeout.as_millis()
+            ))),
+        }
+    }
+
+    async fn on_response(&self, handler: ResponseHandler) -> Result<(), AdapterError> {
+        let main_frame = self.main_frame_guid().await;
+        *self.responses.handler.lock().unwrap_or_else(PoisonError::into_inner) = Some(handler);
+        let mut subscribed = self.responses.subscribed.lock().await;
+        if *subscribed {
+            return Ok(());
+        }
+        // The binding has no way to take a handler off again, so this one stays for the page's
+        // life and does nothing while no listener is set.
+        let listener = Arc::clone(&self.responses);
+        self.page
+            .on_response(move |response| {
+                let handler = listener.handler.lock().unwrap_or_else(PoisonError::into_inner).clone();
+                if let Some(handler) = handler {
+                    let main_frame = main_frame.clone();
+                    handler(Arc::new(PlaywrightResponse { inner: Inner::Event(response), main_frame }));
+                }
+                async { Ok(()) }
+            })
+            .await
+            .map_err(|e| page_error(&e))?;
+        *subscribed = true;
+        Ok(())
+    }
+
+    fn remove_response_listener(&self) {
+        *self.responses.handler.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+
+    async fn devtools(&self) -> Result<Box<dyn DevTools>, AdapterError> {
+        let context = self.page.context().map_err(|e| page_error(&e))?;
+        let session = context.new_cdp_session(&self.page).await.map_err(|e| page_error(&e))?;
+        Ok(Box::new(PlaywrightDevTools(session)))
+    }
+
+    fn viewport_size(&self) -> Option<(u32, u32)> {
+        self.page.viewport_size().map(|v| (v.width, v.height))
+    }
+
+    async fn get_attribute(
+        &self,
+        selector: &str,
+        name: &str,
+        timeout: Duration,
+    ) -> Result<Option<String>, AdapterError> {
+        // The binding's call waits for the element without a timeout of its own.
+        let locator = self.page.locator(selector).first();
+        match tokio::time::timeout(timeout, locator.get_attribute(name)).await {
+            Ok(value) => value.map_err(|e| page_error(&e)),
+            Err(_) => Err(AdapterError::timeout(format!(
+                "TimeoutError: Locator.get_attribute: Timeout {}ms exceeded.",
+                timeout.as_millis()
+            ))),
+        }
+    }
+}
+
+impl PlaywrightPage {
+    /// The main frame's protocol id, to tell the page's own documents from its frames'.
+    async fn main_frame_guid(&self) -> Option<String> {
+        self.page.main_frame().await.ok().map(|frame| ChannelOwner::guid(&frame).to_owned())
+    }
+}
+
+/// The first line of Playwright's own message, as Python's `str(exc).splitlines()[0]` reads it:
+/// without the binding's prefix (`Protocol error: `).
+pub fn error_text(e: &playwright_rs::Error) -> String {
+    let text = match e {
+        playwright_rs::Error::ProtocolError(message) => message.clone(),
+        playwright_rs::Error::Context(_, inner) => return error_text(inner),
+        other => other.to_string(),
+    };
+    text.lines().next().unwrap_or_default().to_owned()
+}
+
+/// A DevTools session: the SDK's [`DevTools`] over Playwright's `CDPSession`.
+struct PlaywrightDevTools(CDPSession);
+
+#[async_trait]
+impl DevTools for PlaywrightDevTools {
+    async fn send(&self, method: &str, params: Option<Value>) -> Result<Value, AdapterError> {
+        let answer = self.0.send(method, params).await.map_err(|e| page_error(&e))?;
+        // playwright-rs 0.22 hands back the CDP answer inside `result`.
+        Ok(match answer {
+            Value::Object(mut map) if map.len() == 1 && map.contains_key("result") => {
+                map.remove("result").unwrap_or(Value::Null)
+            }
+            other => other,
+        })
+    }
+
+    async fn detach(&self) -> Result<(), AdapterError> {
+        self.0.detach().await.map_err(|e| page_error(&e))
+    }
+}
+
+/// A response: the SDK's [`PageResponse`] over what Playwright hands a `response` listener, or what
+/// `goto` returns.
+struct PlaywrightResponse {
+    inner: Inner,
+    main_frame: Option<String>,
+}
+
+enum Inner {
+    Event(ResponseObject),
+    Navigation(playwright_rs::protocol::Response),
+}
+
+impl PlaywrightResponse {
+    fn request(&self) -> Option<Request> {
+        match &self.inner {
+            Inner::Event(response) => {
+                let parent = ChannelOwner::parent(response)?;
+                parent.as_any().downcast_ref::<Request>().cloned()
+            }
+            Inner::Navigation(response) => response.request(),
+        }
+    }
+
+    fn need_request(&self) -> Result<Request, AdapterError> {
+        self.request().ok_or_else(|| AdapterError::source_unavailable("Error: the response has no request"))
+    }
+}
+
+fn pairs(headers: Vec<HeaderEntry>) -> Vec<(String, String)> {
+    headers.into_iter().map(|h| (h.name, h.value)).collect()
+}
+
+/// `header_value`: the values of one header, joined as Playwright joins them.
+fn header_value(headers: &[HeaderEntry], name: &str) -> Option<String> {
+    let values: Vec<&str> =
+        headers.iter().filter(|h| h.name.eq_ignore_ascii_case(name)).map(|h| h.value.as_str()).collect();
+    if values.is_empty() {
+        return None;
+    }
+    Some(values.join(if name.eq_ignore_ascii_case("set-cookie") { "\n" } else { ", " }))
+}
+
+#[async_trait]
+impl PageResponse for PlaywrightResponse {
+    fn url(&self) -> String {
+        match &self.inner {
+            Inner::Event(r) => r.url().to_owned(),
+            Inner::Navigation(r) => r.url().to_owned(),
+        }
+    }
+
+    fn status(&self) -> u16 {
+        match &self.inner {
+            Inner::Event(r) => r.status(),
+            Inner::Navigation(r) => r.status(),
+        }
+    }
+
+    fn status_text(&self) -> String {
+        match &self.inner {
+            Inner::Event(r) => r.status_text().to_owned(),
+            Inner::Navigation(r) => r.status_text().to_owned(),
+        }
+    }
+
+    fn method(&self) -> String {
+        self.request().map(|r| r.method()).unwrap_or_default()
+    }
+
+    fn post_data(&self) -> Option<Vec<u8>> {
+        self.request()?.post_data_buffer()
+    }
+
+    fn is_main_document(&self) -> Result<bool, AdapterError> {
+        let request = self.need_request()?;
+        let frame = request.frame().map(|f| ChannelOwner::guid(&f).to_owned());
+        Ok(request.is_navigation_request() && frame.is_some() && frame == self.main_frame)
+    }
+
+    async fn request_headers(&self) -> Result<Vec<(String, String)>, AdapterError> {
+        self.need_request()?.headers_array().await.map(pairs).map_err(|e| page_error(&e))
+    }
+
+    async fn headers(&self) -> Result<Vec<(String, String)>, AdapterError> {
+        match &self.inner {
+            Inner::Event(r) => r.raw_headers().await,
+            Inner::Navigation(r) => r.headers_array().await,
+        }
+        .map(pairs)
+        .map_err(|e| page_error(&e))
+    }
+
+    async fn body(&self) -> Result<Vec<u8>, AdapterError> {
+        match &self.inner {
+            Inner::Event(r) => r.body().await,
+            Inner::Navigation(r) => r.body().await,
+        }
+        .map_err(|e| page_error(&e))
+    }
+
+    async fn redirected_from(&self) -> Result<Vec<RedirectHop>, AdapterError> {
+        let mut chain = Vec::new();
+        let mut previous = self.need_request()?.redirected_from();
+        while let Some(request) = previous {
+            let (status, location) = match request.response().await.map_err(|e| page_error(&e))? {
+                Some(hop) => {
+                    let headers = hop.headers_array().await.map_err(|e| page_error(&e))?;
+                    (Some(hop.status()), header_value(&headers, "location"))
+                }
+                None => (None, None),
+            };
+            chain.push(RedirectHop { url: request.url(), status, location });
+            previous = request.redirected_from();
+        }
+        Ok(chain)
+    }
+
+    async fn security_details(&self) -> Result<Option<Map<String, Value>>, AdapterError> {
+        let details = match &self.inner {
+            Inner::Event(r) => r.security_details().await,
+            Inner::Navigation(r) => r.security_details().await,
+        }
+        .map_err(|e| page_error(&e))?;
+        // Playwright's Python client hands over the keys the browser reported and no others.
+        Ok(details.map(|d| {
+            let mut map = Map::new();
+            let mut put = |key: &str, value: Option<Value>| {
+                if let Some(value) = value {
+                    map.insert(key.to_owned(), value);
+                }
+            };
+            put("issuer", d.issuer.map(Value::from));
+            put("protocol", d.protocol.map(Value::from));
+            put("subjectName", d.subject_name.map(Value::from));
+            put("validFrom", d.valid_from.map(Value::from));
+            put("validTo", d.valid_to.map(Value::from));
+            map
+        }))
     }
 }
 

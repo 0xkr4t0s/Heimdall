@@ -12,6 +12,7 @@
 //! real Chromium; tests implement it over a scripted page.
 
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -103,6 +104,122 @@ pub trait BrowserPage: Send + Sync {
         let _ = quality;
         Err(unsupported("screenshot(type='jpeg')"))
     }
+    /// `page.title()` (card A27).
+    async fn title(&self) -> Result<String, AdapterError> {
+        Err(unsupported("title"))
+    }
+    /// `response = await page.goto(url, wait_until=…, timeout=…)`: the response itself, None when
+    /// the navigation had none (`about:blank`, a move within the same document). Running out of
+    /// time is `Timeout`; any other failure is `SourceUnavailable` whose message is the first line
+    /// of Playwright's error, without a prefix (`str(exc).splitlines()[0]`) (card A23).
+    async fn goto_response(
+        &self,
+        url: &str,
+        wait_until: WaitUntil,
+        timeout: Duration,
+    ) -> Result<Option<Arc<dyn PageResponse>>, AdapterError> {
+        let _ = (url, wait_until, timeout);
+        Err(unsupported("goto(timeout=…)"))
+    }
+    /// `page.wait_for_load_state(state, timeout=…)`, `networkidle` included (card A23).
+    async fn wait_for_state(&self, state: LoadState, timeout: Duration) -> Result<(), AdapterError> {
+        let _ = (state, timeout);
+        Err(unsupported("wait_for_load_state(timeout=…)"))
+    }
+    /// `page.on("response", handler)`: `handler` is called with every response the page receives
+    /// from now on, in order, until [`BrowserPage::remove_response_listener`]. One listener at a
+    /// time; a second call replaces the first (card A23).
+    async fn on_response(&self, handler: ResponseHandler) -> Result<(), AdapterError> {
+        let _ = handler;
+        Err(unsupported("on('response')"))
+    }
+    /// `page.remove_listener("response", handler)` (card A23).
+    fn remove_response_listener(&self) {}
+    /// `page.context.new_cdp_session(page)`: a DevTools session of this page (card A23).
+    async fn devtools(&self) -> Result<Box<dyn DevTools>, AdapterError> {
+        Err(unsupported("new_cdp_session"))
+    }
+    /// `page.viewport_size`: width and height, None without a fixed viewport (card A23).
+    fn viewport_size(&self) -> Option<(u32, u32)> {
+        None
+    }
+    /// `page.locator(selector).first.get_attribute(name, timeout=…)`: waits for the element
+    /// (card A23).
+    async fn get_attribute(
+        &self,
+        selector: &str,
+        name: &str,
+        timeout: Duration,
+    ) -> Result<Option<String>, AdapterError> {
+        let _ = (selector, name, timeout);
+        Err(unsupported("locator.get_attribute"))
+    }
+}
+
+/// A response the page received, with the request it answers (Playwright's `Response` and its
+/// `Request`), as `capture_page` records them (card A23).
+#[async_trait]
+pub trait PageResponse: Send + Sync {
+    /// `response.url`.
+    fn url(&self) -> String;
+    /// `response.status`.
+    fn status(&self) -> u16;
+    /// `response.status_text`.
+    fn status_text(&self) -> String;
+    /// `response.request.method`.
+    fn method(&self) -> String;
+    /// `response.request.post_data_buffer`.
+    fn post_data(&self) -> Option<Vec<u8>>;
+    /// `request.is_navigation_request() and request.frame == page.main_frame`: the response of a
+    /// document of the page itself. An error where Playwright raises (a request without a frame).
+    fn is_main_document(&self) -> Result<bool, AdapterError>;
+    /// `await response.request.headers_array()`: name and value, as sent.
+    async fn request_headers(&self) -> Result<Vec<(String, String)>, AdapterError>;
+    /// `await response.headers_array()`: name and value, as received, duplicates kept.
+    async fn headers(&self) -> Result<Vec<(String, String)>, AdapterError>;
+    /// `await response.body()`: the decoded body.
+    async fn body(&self) -> Result<Vec<u8>, AdapterError>;
+    /// The redirects that led here, nearest first: `request.redirected_from`, then its own, each
+    /// with its response's status and `Location` (`await hop.header_value("location")`).
+    async fn redirected_from(&self) -> Result<Vec<RedirectHop>, AdapterError>;
+    /// `await response.security_details()`: `issuer`, `protocol`, `subjectName`, `validFrom` and
+    /// `validTo` as Playwright names them; None for a response not served over TLS.
+    async fn security_details(&self) -> Result<Option<Map<String, Value>>, AdapterError>;
+}
+
+/// One redirect on the way to a response ([`PageResponse::redirected_from`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RedirectHop {
+    /// The redirected request's URL.
+    pub url: String,
+    /// Its response's status, None when it has no response.
+    pub status: Option<u16>,
+    /// Its response's `Location` header.
+    pub location: Option<String>,
+}
+
+/// What [`BrowserPage::on_response`] calls. It must not block: `capture_page` starts a task per
+/// response.
+pub type ResponseHandler = Arc<dyn Fn(Arc<dyn PageResponse>) + Send + Sync>;
+
+/// A DevTools (CDP) session of a page (Playwright's `CDPSession`).
+#[async_trait]
+pub trait DevTools: Send + Sync {
+    /// `await cdp.send(method, params)`: the command's result.
+    async fn send(&self, method: &str, params: Option<Value>) -> Result<Value, AdapterError>;
+    /// `await cdp.detach()`.
+    async fn detach(&self) -> Result<(), AdapterError>;
+}
+
+/// A load state [`BrowserPage::wait_for_state`] waits for (Playwright's `wait_for_load_state`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoadState {
+    /// The `load` event.
+    Load,
+    /// The `DOMContentLoaded` event.
+    DomContentLoaded,
+    /// No network connection for 500 ms.
+    NetworkIdle,
 }
 
 /// When a navigation counts as done (Playwright's `wait_until`).
