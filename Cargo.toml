@@ -44,6 +44,7 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
@@ -123,6 +124,12 @@ image = { version = "0.25.10", default-features = false, features = [
     "tiff",
     "webp",
 ] }
+# heimdall-adapter-media-crop: the crop is written as Pillow writes it (tRNS and iCCP chunks kept),
+# which image's encoder can't do, a GIF's palette and transparent index and a TIFF's colour type,
+# which image hides.
+png = "0.18.1"
+gif = "0.14.2"
+tiff = "0.11.3"
 # heimdall-ftm: the schema files are YAML; Python's text handling needs Unicode tables std lacks
 serde-saphyr = "3.1"
 unicode-normalization = "0.1.26"
