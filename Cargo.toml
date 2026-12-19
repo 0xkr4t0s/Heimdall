@@ -44,7 +44,9 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
+heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
 heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
 heimdall-adapter-media-ingest = { path = "adapters/heimdall-adapter-media-ingest" }
@@ -228,6 +230,20 @@ debug = "line-tables-only"
 opt-level = 3
 
 [profile.dev.package.blake2]
+opt-level = 3
+
+# A skyline samples some 10^6 points per view, and the geo_terrain parity runs cut, write and read
+# hundreds of PNG tiles and render 30-odd views.
+[profile.dev.package.heimdall-adapter-geo-terrain]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
 opt-level = 3
 
 [profile.release]
