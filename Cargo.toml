@@ -56,6 +56,7 @@ heimdall-adapter-media-transcribe = { path = "adapters/heimdall-adapter-media-tr
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
+heimdall-adapter-web-search = { path = "adapters/heimdall-adapter-web-search" }
 
 # Async runtime
 tokio = { version = "1.54", features = ["full"] }

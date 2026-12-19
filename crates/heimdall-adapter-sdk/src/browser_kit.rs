@@ -51,6 +51,99 @@ pub trait BrowserPage: Send + Sync {
     async fn screenshot_png(&self) -> Result<Vec<u8>, AdapterError>;
     /// `page.content()`: the rendered HTML.
     async fn content(&self) -> Result<String, AdapterError>;
+
+    // The calls below were added by the browser adapter cards that use them (ADR-0046). A page
+    // that doesn't carry one (a test's scripted page) answers `NotConfigured`.
+
+    /// `page.goto(url, wait_until=…)` (card A24).
+    async fn goto_until(&self, url: &str, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        match wait_until {
+            WaitUntil::Load => self.goto(url).await,
+            WaitUntil::DomContentLoaded => Err(unsupported("goto(wait_until='domcontentloaded')")),
+        }
+    }
+    /// `page.reload(wait_until=…)` (card A24).
+    async fn reload(&self, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        let _ = wait_until;
+        Err(unsupported("reload"))
+    }
+    /// `page.locator(selector).count()`: no waiting (card A24).
+    async fn count(&self, selector: &str) -> Result<usize, AdapterError> {
+        let _ = selector;
+        Err(unsupported("locator.count"))
+    }
+    /// `page.locator(selector).first.set_input_files(path)` (card A24).
+    async fn set_input_files(&self, selector: &str, path: &Path) -> Result<(), AdapterError> {
+        let _ = (selector, path);
+        Err(unsupported("set_input_files"))
+    }
+    /// `page.mouse.wheel(delta_x, delta_y)` (card A24).
+    async fn mouse_wheel(&self, delta_x: f64, delta_y: f64) -> Result<(), AdapterError> {
+        let _ = (delta_x, delta_y);
+        Err(unsupported("mouse.wheel"))
+    }
+    /// `response = await page.goto(url, wait_until=…, timeout=…)`: the response's status, None when
+    /// the navigation had none (`about:blank`, a move within the same document). Running out of
+    /// time is `Timeout`; any other failure is `SourceUnavailable` whose message is the first line
+    /// of Playwright's error, without a prefix (`str(exc).splitlines()[0]`) (card A27).
+    async fn goto_status(
+        &self,
+        url: &str,
+        wait_until: WaitUntil,
+        timeout: Duration,
+    ) -> Result<Option<u16>, AdapterError> {
+        let _ = (url, wait_until, timeout);
+        Err(unsupported("goto(timeout=…)"))
+    }
+    /// `page.title()` (card A27).
+    async fn title(&self) -> Result<String, AdapterError> {
+        Err(unsupported("title"))
+    }
+    /// `page.evaluate(expression)`: a JavaScript expression or function, its JSON value back
+    /// (card A27).
+    async fn evaluate(&self, expression: &str) -> Result<Value, AdapterError> {
+        let _ = expression;
+        Err(unsupported("evaluate"))
+    }
+    /// `page.wait_for_load_state(state, timeout=…)` (card A27).
+    async fn wait_for_load_state_within(
+        &self,
+        state: WaitUntil,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let _ = (state, timeout);
+        Err(unsupported("wait_for_load_state(timeout=…)"))
+    }
+    /// Until [`BrowserPage::allow_requests`], fails every request of the page whose URL `refuse`
+    /// holds before it is sent (Chromium's `BlockedByClient`), and appends its URL to `refused`:
+    /// the page's own address, sub-resources, frames, a script's navigation and each hop of a
+    /// redirect (06 §8). Playwright's routing doesn't see redirect hops, so an implementation
+    /// also pauses requests through the page's DevTools session (card A27).
+    async fn refuse_requests(&self, refuse: RequestFilter, refused: RefusedUrls) -> Result<(), AdapterError> {
+        let _ = (refuse, refused);
+        Err(unsupported("route"))
+    }
+    /// Ends [`BrowserPage::refuse_requests`]. Errors on the way are ignored (card A27).
+    async fn allow_requests(&self) {}
+}
+
+/// Which request URLs [`BrowserPage::refuse_requests`] fails.
+pub type RequestFilter = std::sync::Arc<dyn Fn(&str) -> bool + Send + Sync>;
+/// The URLs [`BrowserPage::refuse_requests`] failed, in order.
+pub type RefusedUrls = std::sync::Arc<std::sync::Mutex<Vec<String>>>;
+
+/// When a navigation counts as done (Playwright's `wait_until`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WaitUntil {
+    /// The `load` event, Playwright's default.
+    #[default]
+    Load,
+    /// The `DOMContentLoaded` event.
+    DomContentLoaded,
+}
+
+fn unsupported(call: &str) -> AdapterError {
+    AdapterError::not_configured(format!("this page has no {call}"))
 }
 
 // ---------- selectors.yaml ----------

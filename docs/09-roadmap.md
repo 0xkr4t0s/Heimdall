@@ -168,7 +168,8 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
-| A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
+| A24–A26 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview` | Opus 5.5 medium | After R25 |
+| A27 | `web_search` | Opus 5.5 medium | After R25. **Done**: in the catalogue; inputs, `parse_results` on the saved pages and on made-up results pages, `target_url` (Python's `urlsplit` and `parse_qs`, now `heimdall_ftm::pyurl`), `search_url`, `page_text` and the internal-address check match Python on fixtures from `web_search_fixtures.py`; the Python contract tests (read mode and the request guard included) run on headless Chromium in `heimdall-adapters`. Widened `BrowserPage` by `goto_status`, `title`, `evaluate`, `wait_for_load_state_within` and `refuse_requests`/`allow_requests` (on top of A24's `goto_until`, `reload`, `count`, `set_input_files`, `mouse_wheel`) |
 
 ### Where the unbuilt cards land
 

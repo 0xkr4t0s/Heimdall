@@ -15,6 +15,8 @@
 //! - [`props`]: [`props::clean_props`], [`props::caption`], [`props::pivot_forms`].
 //! - [`identity`]: [`identity::entity_id`], [`identity::fingerprint`], [`identity::strong_key`].
 //! - [`names`]: [`names::pick_name`]. [`territory`]: the country list.
+//! - [`pyurl`]: Python's `urlsplit`, `parse_qsl`, `urlencode` and `urlunsplit` as the reference uses
+//!   them (adapters read result links with it).
 
 mod data;
 pub mod identity;
@@ -27,7 +29,7 @@ pub mod props;
 mod psl;
 mod pyip;
 mod pystr;
-mod pyurl;
+pub mod pyurl;
 pub mod territory;
 pub mod types;
 
