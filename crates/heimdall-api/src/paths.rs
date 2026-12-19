@@ -22,7 +22,7 @@ use heimdall_http::fallback::fallback;
 use heimdall_http::params::unquote;
 use heimdall_http::problem::{Problem, method_not_allowed, not_found};
 
-use crate::starlette::{Routed, route};
+use crate::starlette::{Routed, route, route_websocket};
 
 /// The paths of FastAPI's own pages, outside the domain routers. They take GET and HEAD (Starlette
 /// adds HEAD to a GET route that isn't a FastAPI route).
@@ -60,7 +60,15 @@ fn escape(decoded: &str) -> String {
 pub async fn normalize(spa_mounted: bool, mut req: Request, next: Next) -> Response {
     let raw = req.uri().path().to_owned();
     let decoded = unquote(&raw);
-    let canonical = match route(&decoded, req.method(), spa_mounted) {
+    let routed = if is_websocket(req.headers()) {
+        match route_websocket(&decoded) {
+            Some(shorter) => Routed::Pass(shorter),
+            None => return StatusCode::FORBIDDEN.into_response(),
+        }
+    } else {
+        route(&decoded, req.method(), spa_mounted)
+    };
+    let canonical = match routed {
         Routed::Pass(None) => canonical_path(&raw),
         Routed::Pass(Some(shorter)) => escape(&shorter),
         Routed::CatchAll(path) => return Problem::new(404, format!("no API route {path}")).into_response(),
@@ -82,6 +90,14 @@ pub async fn normalize(spa_mounted: bool, mut req: Request, next: Next) -> Respo
         }
     }
     next.run(req).await
+}
+
+/// uvicorn's test for a WebSocket request (its `websocket` scope): `Upgrade: websocket`, in any case.
+fn is_websocket(headers: &HeaderMap) -> bool {
+    headers
+        .get(header::UPGRADE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.trim().eq_ignore_ascii_case("websocket"))
 }
 
 /// A known path with a method its route doesn't take: under `/api/` the catch-all answers (404 for

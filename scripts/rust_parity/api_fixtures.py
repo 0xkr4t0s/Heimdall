@@ -96,7 +96,6 @@ HELD = {
 
 # Routes no crate on `main` serves yet, and the card that brings them (crates/heimdall-api/README.md).
 NOT_MOUNTED = {
-    "/api/runs/{run_id}/handoff": "R25",
     "/api/cases/{case_id}/ai/summary": "R21 after A20",
     "/api/cases/{case_id}/ai/suggestions": "R21 after A21",
 }
