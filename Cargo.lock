@@ -1315,24 +1315,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "heimdall-adapter-capture-page"
+name = "heimdall-adapter-ai-summary"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "base64 0.23.1",
- "flate2",
  "heimdall-adapter-sdk",
- "heimdall-core",
- "heimdall-ftm",
- "heimdall-geoint-types",
  "pretty_assertions",
- "rand 0.10.5",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-browser-warmup"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
  "regex",
  "serde",
  "serde_json",
- "sha1 0.11.0",
- "tempfile",
- "time",
  "tokio",
  "url",
 ]
@@ -1400,6 +1403,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-streetview"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-suncalc"
 version = "0.1.0"
 dependencies = [
@@ -1455,6 +1473,25 @@ dependencies = [
  "time",
  "tokio",
  "zlib-rs",
+]
+
+[[package]]
+name = "heimdall-adapter-inv-username"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "unicode-properties",
 ]
 
 [[package]]
@@ -1588,6 +1625,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-revimg-google-lens"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "time",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-revimg-yandex"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "hex",
+ "pretty_assertions",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1678,20 +1747,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-web-search"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapters"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "flate2",
+ "futures",
  "heimdall-adapter-ai-suggest",
- "heimdall-adapter-capture-page",
+ "heimdall-adapter-ai-summary",
+ "heimdall-adapter-browser-warmup",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
+ "heimdall-adapter-geo-streetview",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
+ "heimdall-adapter-inv-username",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
@@ -1699,14 +1787,19 @@ dependencies = [
  "heimdall-adapter-media-ocr",
  "heimdall-adapter-media-thumbs",
  "heimdall-adapter-media-transcribe",
+ "heimdall-adapter-revimg-google-lens",
+ "heimdall-adapter-revimg-yandex",
  "heimdall-adapter-sdk",
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
  "heimdall-adapter-ti-rdap",
+ "heimdall-adapter-web-search",
  "heimdall-browser",
+ "hex",
  "playwright-rs",
  "pretty_assertions",
  "serde_json",
+ "sha2",
  "tempfile",
  "tokio",
 ]

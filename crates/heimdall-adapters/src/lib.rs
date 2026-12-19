@@ -45,14 +45,18 @@ macro_rules! catalogue {
 catalogue! {
     // One line per adapter card, in name order.
     ai_suggest => heimdall_adapter_ai_suggest,
+    ai_summary => heimdall_adapter_ai_summary,
+    browser_warmup => heimdall_adapter_browser_warmup,
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
+    inv_username => heimdall_adapter_inv_username,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
@@ -60,9 +64,12 @@ catalogue! {
     media_ocr => heimdall_adapter_media_ocr,
     media_thumbs => heimdall_adapter_media_thumbs,
     media_transcribe => heimdall_adapter_media_transcribe,
+    revimg_google_lens => heimdall_adapter_revimg_google_lens,
+    revimg_yandex => heimdall_adapter_revimg_yandex,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
     ti_rdap => heimdall_adapter_ti_rdap,
+    web_search => heimdall_adapter_web_search,
 }
 
 /// An adapter as the registry, API and runner hold it.

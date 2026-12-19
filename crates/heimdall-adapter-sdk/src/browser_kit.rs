@@ -83,6 +83,39 @@ pub trait BrowserPage: Send + Sync {
         let _ = (delta_x, delta_y);
         Err(unsupported("mouse.wheel"))
     }
+    /// `page.locator(selector).first.wait_for(timeout=…)` (state `visible`): true once visible,
+    /// false when Playwright's timeout ran out first (card A25).
+    async fn wait_for_visible(&self, selector: &str, timeout: Duration) -> Result<bool, AdapterError> {
+        let _ = (selector, timeout);
+        Err(unsupported("locator.wait_for"))
+    }
+    /// `page.wait_for_load_state(state)` (card A25).
+    async fn wait_for_load_state(&self, state: WaitUntil) -> Result<(), AdapterError> {
+        let _ = state;
+        Err(unsupported("wait_for_load_state"))
+    }
+    /// `async with page.expect_file_chooser(timeout=…) as chooser: page.locator(click).first.click()`,
+    /// then `(await chooser.value).set_files(path)` (card A25).
+    async fn upload_via_file_chooser(
+        &self,
+        click: &str,
+        path: &Path,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let _ = (click, path, timeout);
+        Err(unsupported("expect_file_chooser"))
+    }
+    /// `page.context.request.get(url, max_redirects=0, timeout=…)` through the browser context's
+    /// request client (the run's egress route and cookies): the status and the `location` header
+    /// (card A25).
+    async fn request_without_redirects(
+        &self,
+        url: &str,
+        timeout: Duration,
+    ) -> Result<RequestAnswer, AdapterError> {
+        let _ = (url, timeout);
+        Err(unsupported("context.request.get"))
+    }
     /// `page.locator(selector).all_inner_texts()`: every match, no waiting (card A26).
     async fn all_inner_texts(&self, selector: &str) -> Result<Vec<String>, AdapterError> {
         let _ = selector;
@@ -104,10 +137,49 @@ pub trait BrowserPage: Send + Sync {
         let _ = quality;
         Err(unsupported("screenshot(type='jpeg')"))
     }
+    /// `response = await page.goto(url, wait_until=…, timeout=…)`: the response's status, None when
+    /// the navigation had none (`about:blank`, a move within the same document). Running out of
+    /// time is `Timeout`; any other failure is `SourceUnavailable` whose message is the first line
+    /// of Playwright's error, without a prefix (`str(exc).splitlines()[0]`) (card A27).
+    async fn goto_status(
+        &self,
+        url: &str,
+        wait_until: WaitUntil,
+        timeout: Duration,
+    ) -> Result<Option<u16>, AdapterError> {
+        let _ = (url, wait_until, timeout);
+        Err(unsupported("goto(timeout=…)"))
+    }
     /// `page.title()` (card A27).
     async fn title(&self) -> Result<String, AdapterError> {
         Err(unsupported("title"))
     }
+    /// `page.evaluate(expression)`: a JavaScript expression or function, its JSON value back
+    /// (card A27).
+    async fn evaluate(&self, expression: &str) -> Result<Value, AdapterError> {
+        let _ = expression;
+        Err(unsupported("evaluate"))
+    }
+    /// `page.wait_for_load_state(state, timeout=…)` (card A27).
+    async fn wait_for_load_state_within(
+        &self,
+        state: WaitUntil,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let _ = (state, timeout);
+        Err(unsupported("wait_for_load_state(timeout=…)"))
+    }
+    /// Until [`BrowserPage::allow_requests`], fails every request of the page whose URL `refuse`
+    /// holds before it is sent (Chromium's `BlockedByClient`), and appends its URL to `refused`:
+    /// the page's own address, sub-resources, frames, a script's navigation and each hop of a
+    /// redirect (06 §8). Playwright's routing doesn't see redirect hops, so an implementation
+    /// also pauses requests through the page's DevTools session (card A27).
+    async fn refuse_requests(&self, refuse: RequestFilter, refused: RefusedUrls) -> Result<(), AdapterError> {
+        let _ = (refuse, refused);
+        Err(unsupported("route"))
+    }
+    /// Ends [`BrowserPage::refuse_requests`]. Errors on the way are ignored (card A27).
+    async fn allow_requests(&self) {}
     /// `response = await page.goto(url, wait_until=…, timeout=…)`: the response itself, None when
     /// the navigation had none (`about:blank`, a move within the same document). Running out of
     /// time is `Timeout`; any other failure is `SourceUnavailable` whose message is the first line
@@ -154,6 +226,19 @@ pub trait BrowserPage: Send + Sync {
         let _ = (selector, name, timeout);
         Err(unsupported("locator.get_attribute"))
     }
+}
+
+/// Which request URLs [`BrowserPage::refuse_requests`] fails.
+pub type RequestFilter = std::sync::Arc<dyn Fn(&str) -> bool + Send + Sync>;
+/// The URLs [`BrowserPage::refuse_requests`] failed, in order.
+pub type RefusedUrls = std::sync::Arc<std::sync::Mutex<Vec<String>>>;
+
+/// What [`BrowserPage::request_without_redirects`] read from the answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestAnswer {
+    pub status: u16,
+    /// `response.headers.get("location")`.
+    pub location: Option<String>,
 }
 
 /// A response the page received, with the request it answers (Playwright's `Response` and its
