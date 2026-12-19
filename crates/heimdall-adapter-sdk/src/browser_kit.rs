@@ -82,6 +82,27 @@ pub trait BrowserPage: Send + Sync {
         let _ = (delta_x, delta_y);
         Err(unsupported("mouse.wheel"))
     }
+    /// `page.locator(selector).all_inner_texts()`: every match, no waiting (card A26).
+    async fn all_inner_texts(&self, selector: &str) -> Result<Vec<String>, AdapterError> {
+        let _ = selector;
+        Err(unsupported("locator.all_inner_texts"))
+    }
+    /// `page.locator(selector).inner_text()`: the one match, waited for (card A26).
+    async fn inner_text(&self, selector: &str) -> Result<String, AdapterError> {
+        let _ = selector;
+        Err(unsupported("locator.inner_text"))
+    }
+    /// `page.evaluate(script, arg)`: a JavaScript function called with `arg`, its JSON value back
+    /// (card A26).
+    async fn evaluate_with(&self, script: &str, arg: Value) -> Result<Value, AdapterError> {
+        let _ = (script, arg);
+        Err(unsupported("evaluate"))
+    }
+    /// `page.screenshot(type="jpeg", quality=quality)`: the viewport (card A26).
+    async fn screenshot_jpeg(&self, quality: u8) -> Result<Vec<u8>, AdapterError> {
+        let _ = quality;
+        Err(unsupported("screenshot(type='jpeg')"))
+    }
 }
 
 /// When a navigation counts as done (Playwright's `wait_until`).
