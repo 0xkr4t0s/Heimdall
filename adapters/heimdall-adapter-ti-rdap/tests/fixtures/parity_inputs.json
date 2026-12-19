@@ -1,0 +1,1840 @@
+{
+ "schema": {
+  "properties": {
+   "domain": {
+    "maxLength": 253,
+    "title": "Domain",
+    "type": "string"
+   }
+  },
+  "required": [
+   "domain"
+  ],
+  "title": "RdapInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {
+    "domain": "example.com"
+   },
+   "ok": {
+    "domain": "example.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "WWW.Example.com"
+   },
+   "ok": {
+    "domain": "www.example.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com."
+   },
+   "ok": {
+    "domain": "example.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": " example.com "
+   },
+   "ok": {
+    "domain": "example.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "bücher.de"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.de"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.de"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "co.uk"
+   },
+   "ok": {
+    "domain": "co.uk"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "user.github.io"
+   },
+   "ok": {
+    "domain": "user.github.io"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a_b.example"
+   },
+   "ok": {
+    "domain": "a_b.example"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "-bad.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '-bad.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bad-.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'bad-.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' '"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "not a domain"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'not a domain'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a..b"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a..b'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "例え.テスト"
+   },
+   "ok": {
+    "domain": "xn--r8jz45g.xn--zckzah"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "EXAMPLE.ORG"
+   },
+   "ok": {
+    "domain": "example.org"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.com"
+   },
+   "ok": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "é.fr"
+   },
+   "ok": {
+    "domain": "xn--9ca.fr"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a.b.c.d.e.f"
+   },
+   "ok": {
+    "domain": "a.b.c.d.e.f"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "localhost"
+   },
+   "ok": {
+    "domain": "localhost"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "127.0.0.1"
+   },
+   "ok": {
+    "domain": "127.0.0.1"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "[::1]"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '[::1]'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "http://example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'http://example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "exa mple.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'exa mple.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ex\nample.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ex\\nample.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com\n"
+   },
+   "ok": {
+    "domain": "example.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ſ.com"
+   },
+   "ok": {
+    "domain": "s.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "K.com"
+   },
+   "ok": {
+    "domain": "k.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "İ.com"
+   },
+   "ok": {
+    "domain": "xn--i-9bb.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "​.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '\\u200b.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaa"
+   },
+   "ok": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaa"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaa.aaaaaaaaaaaaaa.aaaaaaaaa"
+   },
+   "ok": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaa.aaaaaaaaaaaaaa.aaaaaaaaa"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaa"
+   },
+   "ok": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaa"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaa"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.a"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaa.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RdapInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RdapInput"
+    }
+   ]
+  },
+  {
+   "raw": "example.com",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RdapInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RdapInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {
+     "a": 1
+    }
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "x": 1
+   },
+   "ok": {
+    "domain": "example.com"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "X例aa ı例X0.é_İcé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'X例aa ı例X0.é_İcé'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "9ſ"
+   },
+   "ok": {
+    "domain": "9s"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "_ı\tİſ\n.éaZİcc例b\t"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '_ı\\tİſ\\n.éaZİcc例b\\t'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ſc例b 0bü-.a.ſY99a\nüİ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ſc例b 0bü-.a.ſY99a\\nüİ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "\t XcbZ."
+   },
+   "ok": {
+    "domain": "xcbz"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ß.0ı.ßZ1\t"
+   },
+   "ok": {
+    "domain": "ss.xn--0-fka.ssz1"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ıéſ_ſ-Y aY\t\t\tſ.ſcüı\t c"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ıéſ_ſ-Y aY\\t\\t\\tſ.ſcüı\\t c'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "éüİ.例\n例0_1ı_Zb例-0İİ_éaßc9.üZ0X"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'éüİ.例\\n例0_1ı_Zb例-0İİ_éaßc9.üZ0X'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ß\tſ0ß\tüıXſüZßß01-İſü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ß\\tſ0ß\\tüıXſüZßß01-İſü'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "\n\t"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '\\n\\t'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Xa0ı0ıı0ıßß\né"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Xa0ı0ıı0ıßß\\né'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "YéXéüİ \nZ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'YéXéüİ \\nZ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ".Zİ-1éſ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '.Zİ-1éſ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Y-bſ1例ü\n"
+   },
+   "ok": {
+    "domain": "xn--y-bs1-ova0981l"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a\n._.例 \tabb0\tY\n99Y_\né-Yſ\t9éİ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a\\n._.例 \\tabb0\\tY\\n99Y_\\né-Yſ\\t9éİ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " ßé0bİ9YX9Za"
+   },
+   "ok": {
+    "domain": "xn--ss0bi9yx9za-cbb361e"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aı9Z.\n.9\n.b9.-c9."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aı9Z.\\n.9\\n.b9.-c9.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Yß.YüZİſ..-\t-0.\t\t\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Yß.YüZİſ..-\\t-0.\\t\\t\\n'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "acb.ab.c"
+   },
+   "ok": {
+    "domain": "acb.ab.c"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "_.bßß"
+   },
+   "ok": {
+    "domain": "_.bssss"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "0 Y例 _ß1_-ſ\t1éſ9"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '0 Y例 _ß1_-ſ\\t1éſ9'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "é0éYYb-"
+   },
+   "ok": {
+    "domain": "xn--0yyb--9rab"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ü üaßü0ü\ta-a_a例"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ü üaßü0ü\\ta-a_a例'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "cé0.."
+   },
+   "ok": {
+    "domain": "xn--c0-bja"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ıZ1.ü_İ0.Y1İ_1"
+   },
+   "ok": {
+    "domain": "xn--z1-gpa.xn--_i0-goa13x.xn--y1i_1-9fd"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ü9Xc\nı 1X\nZbı aßX_ßſ_a.XXİ_\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ü9Xc\\nı 1X\\nZbı aßX_ßſ_a.XXİ_\\n'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "例\tİXü 例\n例üßü0Y例İ例İıbİ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '例\\tİXü 例\\n例üßü0Y例İ例İıbİ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ſYİİaX0X0\tc. 例X"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ſYİİaX0X0\\tc. 例X'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "_\ta"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '_\\ta'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Y-a_ ıİ\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Y-a_ ıİ\\n'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "İbé\ncıb1Y例Z X.ı.例09 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'İbé\\ncıb1Y例Z X.ı.例09 '"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ıüb_.ba9c19a--"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ıüb_.ba9c19a--'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ".1Y\nſZéſ1.YıacbüſY."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '.1Y\\nſZéſ1.YıacbüſY.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "9\tſ1\t00.ßıYü.\n \t19.1ıüſ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '9\\tſ1\\t00.ßıYü.\\n \\t19.1ıüſ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "écb9ſı0Z-ß例0例éü9\ncß c\t"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'écb9ſı0Z-ß例0例éü9\\ncß c\\t'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "X9例.é.9XZ-é_İ_\nZ0aaaıſ.ébİab"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'X9例.é.9XZ-é_İ_\\nZ0aaaıſ.ébİab'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "c例 céſ9XZ例"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'c例 céſ9XZ例'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "_\nß\nX-"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '_\\nß\\nX-'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "._ſ.ſ a例ıı\n.9例cü._-İ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '._ſ.ſ a例ıı\\n.9例cü._-İ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aİ例a1üſXcü-ßé.ıİ1ß9ſ.ſı"
+   },
+   "ok": {
+    "domain": "xn--aia1sxc-ss-k7a5td924e4w63a.xn--i1ss9s-o9a578a.xn--s-fka"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "9\na1é\n.Xß例X 9ZZ\t1İYYbüX.\t"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '9\\na1é\\n.Xß例X 9ZZ\\t1İYYbüX.\\t'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "baı\n例.\n_aßüß1例Xb\n9.Z-"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'baı\\n例.\\n_aßüß1例Xb\\n9.Z-'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ſé\t\t_"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ſé\\t\\t_'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "éY .üéa99İ.bü écaaZé9"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'éY .üéa99İ.bü écaaZé9'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "b-\né1üſßbXaſſbü."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'b-\\né1üſßbXaſſbü.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Yc-a\tſ 0\tX99-_écé_.Y_1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Yc-a\\tſ 0\\tX99-_écé_.Y_1'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "09\tX_..a9é9"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '09\\tX_..a9é9'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "1Z.ſc.\n.ßı.1.ßſ9..İſé_"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '1Z.ſc.\\n.ßı.1.ßſ9..İſé_'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "cİ\t"
+   },
+   "ok": {
+    "domain": "xn--ci-sub"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "X\ta0.üZb-99Zßı..X.ſ例"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'X\\ta0.üZb-99Zßı..X.ſ例'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "\n例aXY_YYbX\n-éſıb1é1Z._例éßc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '\\n例aXY_YYbX\\n-éſıb1é1Z._例éßc'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Y.-"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Y.-'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "0 ßéé.ß_10ıİ\t écZ.-"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '0 ßéé.ß_10ıİ\\t écZ.-'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "\tXY0Z1__c_b-_ı.ı\nb\t\nü \n.\tcYü9ſ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '\\tXY0Z1__c_b-_ı.ı\\nb\\t\\nü \\n.\\tcYü9ſ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "éßİcZ-cſ"
+   },
+   "ok": {
+    "domain": "xn--ssicz-cs-90a735c"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ſ"
+   },
+   "ok": {
+    "domain": "s"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "ı_ſ9ı bé.Xcıİı"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ı_ſ9ı bé.Xcıİı'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ZßbcX"
+   },
+   "ok": {
+    "domain": "zssbcx"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "Xü9..üZ."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Xü9..üZ.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "cbı例-例ſ9.\t9X.9\tü例-. ._é1Y例\tX"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'cbı例-例ſ9.\\t9X.9\\tü例-. ._é1Y例\\tX'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "cc9"
+   },
+   "ok": {
+    "domain": "cc9"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "\naıſ0ſb-\t1Yb_Xſéb_.X\tüb例"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '\\naıſ0ſb-\\t1Yb_Xſéb_.X\\tüb例'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ſİ1"
+   },
+   "ok": {
+    "domain": "xn--si1-9dc"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "--ı\nß\t\n.9\n例Yc_ 例0İ例ſüı_bſ_  .\t"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '--ı\\nß\\t\\n.9\\n例Yc_ 例0İ例ſüı_bſ_  .\\t'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " ıb \tß_İ9ſ\tb1b例0. \t "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' ıb \\tß_İ9ſ\\tb1b例0. \\t '"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " -\tZ_\nXéa0ıßé-Xſ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' -\\tZ_\\nXéa0ıßé-Xſ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "cİa"
+   },
+   "ok": {
+    "domain": "xn--cia-9dc"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "Yı11Ya."
+   },
+   "ok": {
+    "domain": "xn--y11ya-n4a"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "üİıc9_bcc_例"
+   },
+   "ok": {
+    "domain": "xn--ic9_bcc_-55a54cx0oeu3z"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "例0\n1.b9"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '例0\\n1.b9'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "_ıſ例1İc_1_例..İaX_c1\nüa例İZ例İ.Xü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '_ıſ例1İc_1_例..İaX_c1\\nüa例İZ例İ.Xü'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ıı9a.üZ\tü\t1é.\n_a ZX"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ıı9a.üZ\\tü\\t1é.\\n_a ZX'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "0İ üX.ſ\tbß1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '0İ üX.ſ\\tbß1'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ſX0-ß1XX İß\n.b c ."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ſX0-ß1XX İß\\n.b c .'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ".İ_ ZZc010üſ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '.İ_ ZZc010üſ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "19c9XüX."
+   },
+   "ok": {
+    "domain": "xn--19c9xx-7ya"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "\n1ı.-é0\tcaßa Yıı.-.91ß1ıXſ ıı"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '\\n1ı.-é0\\tcaßa Yıı.-.91ß1ıXſ ıı'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a_ Yſ1-é0ııb9é-Xſß\nß_a_ü_"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a_ Yſ1-é0ııb9é-Xſß\\nß_a_ü_'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "-aİ9.a9é"
+   },
+   "ok": {
+    "domain": "xn---ai9-swc.xn--a9-cja"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "é\tı.Zc9aſa 9_Xa9"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'é\\tı.Zc9aſa 9_Xa9'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "c例c0ZZ 例ü0üX.\tY Z_"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'c例c0ZZ 例ü0üX.\\tY Z_'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ı__İbß\nıXa_.YYİ_İſ- "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'ı__İbß\\nıXa_.YYİ_İſ- '"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "İ9éa.-9例-X例a-ü_ ı."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'İ9éa.-9例-X例a-ü_ ı.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "例éİéı99-aß"
+   },
+   "ok": {
+    "domain": "xn--i99-ass-9xab43eq5n2t3z"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "_ß0Y\t-ſbſ9Xııßc .9üüııZ"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '_ß0Y\\t-ſbſ9Xııßc .9üüııZ'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "İ1XZ.Xb1例bſİa19\t .0é"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'İ1XZ.Xb1例bſİa19\\t .0é'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "ſéc_üßcabZ例0İ.\t "
+   },
+   "ok": {
+    "domain": "xn--sc_sscabz0i-bbb3ww5x1w63a"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "1ſ1  X1ı例例\tß  éc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '1ſ1  X1ı例例\\tß  éc'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Z  -9Yb_ü0X\t_.- bİ\tb-é X-"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'Z  -9Yb_ü0X\\t_.- bİ\\tb-é X-'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "İY\t-ı 1例 9.."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'İY\\t-ı 1例 9..'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "0ZßſİZüéZ1X"
+   },
+   "ok": {
+    "domain": "xn--0zsssizz1x-h7a1uu5w"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aZı"
+   },
+   "ok": {
+    "domain": "xn--az-ipa"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "cßa0ßaİ19\tİéß-ßİß\t 0Z_ü9ßX._.Z"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'cßa0ßaİ19\\tİéß-ßİß\\t 0Z_ü9ßX._.Z'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "_Xbc."
+   },
+   "ok": {
+    "domain": "_xbc"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "Ycb9Xİ.Y\n"
+   },
+   "ok": {
+    "domain": "xn--ycb9xi-uyd.y"
+   },
+   "errors": []
+  }
+ ]
+}

@@ -40,9 +40,8 @@ const STILL_TO_COME: &[(&str, &str)] = &[
     ("fusion/of-a-job-without-engines", "A19 ai_extract: fusion of the extraction job"),
     // The capture input is checked by capture_page (A23).
     ("captures/internal-address", "A23 capture_page: not in the catalogue"),
-    // Pivots list the adapters that take an entity; only demo_echo is compiled in.
-    ("graph/pivots-image", "adapter cards A2–A27: pivots come from the catalogue"),
-    ("graph/pivots-domain", "adapter cards A2–A27: pivots come from the catalogue"),
+    // Pivots list the adapters that take an entity (a domain's are all in since A4).
+    ("graph/pivots-image", "adapter cards A5–A27: pivots come from the catalogue"),
     // The adapter catalogue holds only demo_echo (each adapter card A2–A27 adds its own).
     ("adapters/list", "adapter cards A2–A27: the catalogue lists only demo_echo"),
     ("adapters/list-after-runs", "adapter cards A2–A27: the catalogue lists only demo_echo"),

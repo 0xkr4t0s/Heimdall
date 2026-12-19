@@ -1,0 +1,39 @@
+# Certificate transparency through crt.sh (TI-001): CT entries for a domain and the subdomains they name.
+name = "ti_crtsh"
+version = "1.0.0"
+kind = "api"
+title = "crt.sh (certificate transparency)"
+inputs = ["HdDomain"]
+outputs = ["HdDomain", "HdCertificate", "HdUsesCertificate"]
+source_key = "crtsh"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: free, slow and flaky. ctx.http takes one token per request (each JSON query and
+# each certificate download).
+rate = 1
+per_seconds = 2
+burst = 3
+concurrency = 1
+
+[timeouts]
+run_s = 600  # two JSON queries ≤ query_timeout_s each, then downloads until download_budget_s
+
+[egress]
+default_route = "vpn"  # the query names the domain under investigation
+
+[retry]
+# The runner backs off 2 s, 4 s, ... between attempts; crt.sh often answers 502/503 under load.
+max_attempts = 4
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+base_url = "https://crt.sh"
+query_timeout_s = 120  # crt.sh builds large JSON answers slowly
+cert_timeout_s = 30
+max_json_mb = 64
+download_budget_s = 480  # no new certificate download starts later than this into the run (< run_s)
+
+[pivot]                            # input kind → input field (GRAPH-007)
+HdDomain = "domain"

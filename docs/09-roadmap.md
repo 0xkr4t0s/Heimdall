@@ -149,8 +149,12 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 |----|---------|-------|-------|
 | A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies. **Done**: in the catalogue; inputs, runs and the JSON schema match Python on fixtures from `demo_echo_fixtures.py` |
 | A2 | `ti_dns` | Opus 5.5 medium | **Done**: in the catalogue; DNS messages read and printed as dnspython reads and prints them, inputs, answers and runs match Python on fixtures from `ti_dns_fixtures.py` |
-| A3, A4 | `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
-| A5–A8 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr` | Opus 5.5 medium | |
+| A3 | `ti_rdap` | Opus 5.5 medium | **Done**: in the catalogue; inputs, `json.loads` of answers, bootstrap files, records and runs (redirects, errors, cache) match Python on fixtures from `ti_rdap_fixtures.py` |
+| A4 | `ti_crtsh` | Opus 5.5 medium | **Done**: in the catalogue; inputs, crt.sh answers read as `json.loads` and pydantic read them (error texts included), certificate downloads and 127 runs behind a mock crt.sh match Python on fixtures from `ti_crtsh_fixtures.py` |
+| A5 | `media_crop` | Opus 5.5 medium | **Done**: in the catalogue; images opened as Pillow opens them (limits, first frame, orientation, mode, transparency, ICC profile); inputs, 940 crops over 119 images in nine formats and the runs match Python on fixtures from `media_crop_fixtures.py`, except a palette TIFF (crate README) |
+| A6 | `media_thumbs` | Opus 5.5 medium | **Done**: in the catalogue; inputs, Pillow's verdict on 85 thumbnails and 133 runs against a made-up CDN match Python (`media_thumbs_fixtures.py`) |
+| A7 | `media_metadata` | Opus 5.5 medium | |
+| A8 | `media_ocr` | Opus 5.5 medium | |
 | A9 | `media_keyframes` | Opus 5.5 medium | **Done**: in the catalogue; frame log, progress lines, ffmpeg arguments, de-duplication, inputs and 118 runs against a fake ffmpeg replaying recorded frames match Python on fixtures from `media_keyframes_fixtures.py`; the Python tests run on real ffmpeg |
 | A10 | `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |

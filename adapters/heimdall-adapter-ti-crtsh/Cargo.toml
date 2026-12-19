@@ -1,0 +1,30 @@
+[package]
+name = "heimdall-adapter-ti-crtsh"
+description = "Adapter ti_crtsh (card A4, TI-001): certificate-transparency entries from crt.sh, the subdomains they name and the certificates fingerprinted."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+speedate.workspace = true
+strum.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+pretty_assertions.workspace = true
+tokio.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true
