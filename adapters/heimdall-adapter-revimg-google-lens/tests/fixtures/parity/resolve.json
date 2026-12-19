@@ -1,0 +1,442 @@
+[
+ {
+  "status": 200,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": "https://a/",
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": "http://b",
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 200,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": "https://a/",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": "http://b",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 300,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 301,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 301,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 301,
+  "location": "https://a/",
+  "url": "https://a/"
+ },
+ {
+  "status": 301,
+  "location": "http://b",
+  "url": "http://b"
+ },
+ {
+  "status": 301,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 301,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 301,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 301,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 302,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 302,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 302,
+  "location": "https://a/",
+  "url": "https://a/"
+ },
+ {
+  "status": 302,
+  "location": "http://b",
+  "url": "http://b"
+ },
+ {
+  "status": 302,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 302,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 302,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 302,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 303,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 303,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 303,
+  "location": "https://a/",
+  "url": "https://a/"
+ },
+ {
+  "status": 303,
+  "location": "http://b",
+  "url": "http://b"
+ },
+ {
+  "status": 303,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 303,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 303,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 303,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": "https://a/",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": "http://b",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 304,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": "https://a/",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": "http://b",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 305,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 307,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 307,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 307,
+  "location": "https://a/",
+  "url": "https://a/"
+ },
+ {
+  "status": 307,
+  "location": "http://b",
+  "url": "http://b"
+ },
+ {
+  "status": 307,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 307,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 307,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 307,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 308,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 308,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 308,
+  "location": "https://a/",
+  "url": "https://a/"
+ },
+ {
+  "status": 308,
+  "location": "http://b",
+  "url": "http://b"
+ },
+ {
+  "status": 308,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 308,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 308,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 308,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": "https://a/",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": "http://b",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 404,
+  "location": " https://e/",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": null,
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": "",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": "https://a/",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": "http://b",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": "HTTP://c/",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": "ftp://d/",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": "/rel",
+  "url": null
+ },
+ {
+  "status": 500,
+  "location": " https://e/",
+  "url": null
+ }
+]

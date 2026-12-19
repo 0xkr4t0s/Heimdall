@@ -9,15 +9,20 @@ use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::BrowserSession;
-use heimdall_adapter_sdk::browser_kit::BrowserPage;
+use heimdall_adapter_sdk::browser_kit::{BrowserPage, WaitUntil};
 use heimdall_core::AdapterError;
 use heimdall_core::config::BrowserSettings;
 use heimdall_egress::{BrowserLaunchOptions, ResolvedRoute, browser_launch_options};
 use playwright_rs::protocol::{
-    BrowserContext, BrowserContextOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
+    BrowserContext, BrowserContextOptions, GotoOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
     ScreenshotType, Viewport,
 };
 use serde_json::Value;
+// Card A25's page calls.
+use heimdall_adapter_sdk::browser_kit::RequestAnswer;
+use heimdall_core::ErrorClass;
+use playwright_rs::protocol::{FetchOptions, WaitForOptions, WaitForState};
+use std::time::Duration;
 
 /// The first line of a Playwright error, as the reference quotes `str(exc).splitlines()[0]`.
 fn first_line(e: &playwright_rs::Error) -> String {
@@ -94,6 +99,95 @@ impl BrowserPage for PlaywrightPage {
     async fn content(&self) -> Result<String, AdapterError> {
         self.page.content().await.map_err(|e| page_error(&e))
     }
+
+    async fn goto_until(&self, url: &str, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        self.page.goto(url, Some(goto_options(wait_until))).await.map(|_| ()).map_err(|e| page_error(&e))
+    }
+
+    async fn reload(&self, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        self.page.reload(Some(goto_options(wait_until))).await.map(|_| ()).map_err(|e| page_error(&e))
+    }
+
+    async fn count(&self, selector: &str) -> Result<usize, AdapterError> {
+        self.page.locator(selector).count().await.map_err(|e| page_error(&e))
+    }
+
+    async fn set_input_files(&self, selector: &str, path: &Path) -> Result<(), AdapterError> {
+        self.page
+            .locator(selector)
+            .first()
+            .set_input_files(&path.to_path_buf(), None)
+            .await
+            .map_err(|e| page_error(&e))
+    }
+
+    async fn mouse_wheel(&self, delta_x: f64, delta_y: f64) -> Result<(), AdapterError> {
+        self.page.mouse().wheel(delta_x, delta_y).await.map_err(|e| page_error(&e))
+    }
+
+    async fn wait_for_visible(&self, selector: &str, timeout: Duration) -> Result<bool, AdapterError> {
+        let options = WaitForOptions::builder()
+            .state(WaitForState::Visible)
+            .timeout(timeout.as_secs_f64() * 1000.0)
+            .build();
+        match self.page.locator(selector).first().wait_for(options).await {
+            Ok(()) => Ok(true),
+            Err(e) if page_error(&e).class == ErrorClass::Timeout => Ok(false),
+            Err(e) => Err(page_error(&e)),
+        }
+    }
+
+    async fn wait_for_load_state(&self, state: WaitUntil) -> Result<(), AdapterError> {
+        let state = match state {
+            WaitUntil::Load => playwright_rs::protocol::WaitUntil::Load,
+            WaitUntil::DomContentLoaded => playwright_rs::protocol::WaitUntil::DomContentLoaded,
+        };
+        self.page.wait_for_load_state(Some(state)).await.map_err(|e| page_error(&e))
+    }
+
+    async fn upload_via_file_chooser(
+        &self,
+        click: &str,
+        path: &Path,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let waiter = self
+            .page
+            .expect_file_chooser(Some(timeout.as_secs_f64() * 1000.0))
+            .await
+            .map_err(|e| page_error(&e))?;
+        self.page.locator(click).first().click(None).await.map_err(|e| page_error(&e))?;
+        let chooser = waiter.wait().await.map_err(|e| page_error(&e))?;
+        chooser.set_files(&[path.to_path_buf()]).await.map_err(|e| page_error(&e))
+    }
+
+    async fn request_without_redirects(
+        &self,
+        url: &str,
+        timeout: Duration,
+    ) -> Result<RequestAnswer, AdapterError> {
+        let context = self.page.context().map_err(|e| page_error(&e))?;
+        let request = context.request().await.map_err(|e| page_error(&e))?;
+        let mut options = FetchOptions::default();
+        options.max_redirects = Some(0);
+        options.timeout = Some(timeout.as_secs_f64() * 1000.0);
+        let response = request.get(url, options).await.map_err(|e| page_error(&e))?;
+        let location = response
+            .headers()
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("location"))
+            .map(|(_, v)| v.clone());
+        Ok(RequestAnswer { status: response.status(), location })
+    }
+}
+
+fn goto_options(wait_until: WaitUntil) -> GotoOptions {
+    let mut options = GotoOptions::new();
+    options.wait_until = Some(match wait_until {
+        WaitUntil::Load => playwright_rs::protocol::WaitUntil::Load,
+        WaitUntil::DomContentLoaded => playwright_rs::protocol::WaitUntil::DomContentLoaded,
+    });
+    options
 }
 
 /// What a browser adapter gets as `ctx.browser`.
