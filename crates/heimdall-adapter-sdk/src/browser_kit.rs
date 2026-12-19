@@ -51,6 +51,72 @@ pub trait BrowserPage: Send + Sync {
     async fn screenshot_png(&self) -> Result<Vec<u8>, AdapterError>;
     /// `page.content()`: the rendered HTML.
     async fn content(&self) -> Result<String, AdapterError>;
+
+    // The calls below were added by the browser adapter cards that use them (ADR-0046). A page
+    // that doesn't carry one (a test's scripted page) answers `NotConfigured`.
+
+    /// `page.goto(url, wait_until=…)` (card A24).
+    async fn goto_until(&self, url: &str, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        match wait_until {
+            WaitUntil::Load => self.goto(url).await,
+            WaitUntil::DomContentLoaded => Err(unsupported("goto(wait_until='domcontentloaded')")),
+        }
+    }
+    /// `page.reload(wait_until=…)` (card A24).
+    async fn reload(&self, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        let _ = wait_until;
+        Err(unsupported("reload"))
+    }
+    /// `page.locator(selector).count()`: no waiting (card A24).
+    async fn count(&self, selector: &str) -> Result<usize, AdapterError> {
+        let _ = selector;
+        Err(unsupported("locator.count"))
+    }
+    /// `page.locator(selector).first.set_input_files(path)` (card A24).
+    async fn set_input_files(&self, selector: &str, path: &Path) -> Result<(), AdapterError> {
+        let _ = (selector, path);
+        Err(unsupported("set_input_files"))
+    }
+    /// `page.mouse.wheel(delta_x, delta_y)` (card A24).
+    async fn mouse_wheel(&self, delta_x: f64, delta_y: f64) -> Result<(), AdapterError> {
+        let _ = (delta_x, delta_y);
+        Err(unsupported("mouse.wheel"))
+    }
+    /// `page.locator(selector).all_inner_texts()`: every match, no waiting (card A26).
+    async fn all_inner_texts(&self, selector: &str) -> Result<Vec<String>, AdapterError> {
+        let _ = selector;
+        Err(unsupported("locator.all_inner_texts"))
+    }
+    /// `page.locator(selector).inner_text()`: the one match, waited for (card A26).
+    async fn inner_text(&self, selector: &str) -> Result<String, AdapterError> {
+        let _ = selector;
+        Err(unsupported("locator.inner_text"))
+    }
+    /// `page.evaluate(script, arg)`: a JavaScript function called with `arg`, its JSON value back
+    /// (card A26).
+    async fn evaluate_with(&self, script: &str, arg: Value) -> Result<Value, AdapterError> {
+        let _ = (script, arg);
+        Err(unsupported("evaluate"))
+    }
+    /// `page.screenshot(type="jpeg", quality=quality)`: the viewport (card A26).
+    async fn screenshot_jpeg(&self, quality: u8) -> Result<Vec<u8>, AdapterError> {
+        let _ = quality;
+        Err(unsupported("screenshot(type='jpeg')"))
+    }
+}
+
+/// When a navigation counts as done (Playwright's `wait_until`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WaitUntil {
+    /// The `load` event, Playwright's default.
+    #[default]
+    Load,
+    /// The `DOMContentLoaded` event.
+    DomContentLoaded,
+}
+
+fn unsupported(call: &str) -> AdapterError {
+    AdapterError::not_configured(format!("this page has no {call}"))
 }
 
 // ---------- selectors.yaml ----------

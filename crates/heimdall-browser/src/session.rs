@@ -9,12 +9,12 @@ use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::BrowserSession;
-use heimdall_adapter_sdk::browser_kit::BrowserPage;
+use heimdall_adapter_sdk::browser_kit::{BrowserPage, WaitUntil};
 use heimdall_core::AdapterError;
 use heimdall_core::config::BrowserSettings;
 use heimdall_egress::{BrowserLaunchOptions, ResolvedRoute, browser_launch_options};
 use playwright_rs::protocol::{
-    BrowserContext, BrowserContextOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
+    BrowserContext, BrowserContextOptions, GotoOptions, Page, Playwright, ProxySettings, ScreenshotOptions,
     ScreenshotType, Viewport,
 };
 use serde_json::Value;
@@ -94,6 +94,58 @@ impl BrowserPage for PlaywrightPage {
     async fn content(&self) -> Result<String, AdapterError> {
         self.page.content().await.map_err(|e| page_error(&e))
     }
+
+    async fn goto_until(&self, url: &str, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        self.page.goto(url, Some(goto_options(wait_until))).await.map(|_| ()).map_err(|e| page_error(&e))
+    }
+
+    async fn reload(&self, wait_until: WaitUntil) -> Result<(), AdapterError> {
+        self.page.reload(Some(goto_options(wait_until))).await.map(|_| ()).map_err(|e| page_error(&e))
+    }
+
+    async fn count(&self, selector: &str) -> Result<usize, AdapterError> {
+        self.page.locator(selector).count().await.map_err(|e| page_error(&e))
+    }
+
+    async fn set_input_files(&self, selector: &str, path: &Path) -> Result<(), AdapterError> {
+        self.page
+            .locator(selector)
+            .first()
+            .set_input_files(&path.to_path_buf(), None)
+            .await
+            .map_err(|e| page_error(&e))
+    }
+
+    async fn mouse_wheel(&self, delta_x: f64, delta_y: f64) -> Result<(), AdapterError> {
+        self.page.mouse().wheel(delta_x, delta_y).await.map_err(|e| page_error(&e))
+    }
+
+    async fn all_inner_texts(&self, selector: &str) -> Result<Vec<String>, AdapterError> {
+        self.page.locator(selector).all_inner_texts().await.map_err(|e| page_error(&e))
+    }
+
+    async fn inner_text(&self, selector: &str) -> Result<String, AdapterError> {
+        self.page.locator(selector).inner_text().await.map_err(|e| page_error(&e))
+    }
+
+    async fn evaluate_with(&self, script: &str, arg: Value) -> Result<Value, AdapterError> {
+        self.page.evaluate::<Value>(script, arg).await.map_err(|e| page_error(&e))
+    }
+
+    async fn screenshot_jpeg(&self, quality: u8) -> Result<Vec<u8>, AdapterError> {
+        let options =
+            ScreenshotOptions::builder().screenshot_type(ScreenshotType::Jpeg).quality(quality).build();
+        self.page.screenshot(options).await.map_err(|e| page_error(&e))
+    }
+}
+
+fn goto_options(wait_until: WaitUntil) -> GotoOptions {
+    let mut options = GotoOptions::new();
+    options.wait_until = Some(match wait_until {
+        WaitUntil::Load => playwright_rs::protocol::WaitUntil::Load,
+        WaitUntil::DomContentLoaded => playwright_rs::protocol::WaitUntil::DomContentLoaded,
+    });
+    options
 }
 
 /// What a browser adapter gets as `ctx.browser`.
