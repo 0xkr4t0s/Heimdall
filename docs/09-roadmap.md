@@ -169,7 +169,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
 | A24 | `revimg_yandex` | Opus 5.5 medium | After R25 |
-| A25 | `revimg_google_lens` | Opus 5.5 medium | After R25 |
+| A25 | `revimg_google_lens` | Opus 5.5 medium | After R25. **Done**: in the catalogue; upload through the file chooser, the "Exact matches" tab, the page captured, `/goto` links resolved from their redirect (new `BrowserPage` calls, tested on real Chromium); dates, matches parsed from saved pages, hits (pydantic's `HttpUrl` verdicts and error texts) and runs against a scripted Google match Python on fixtures from `revimg_google_lens_fixtures.py` |
 | A26, A27 | `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
 
 ### Where the unbuilt cards land
