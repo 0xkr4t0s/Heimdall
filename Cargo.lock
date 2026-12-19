@@ -1316,6 +1316,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-nominatim"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-suncalc"
 version = "0.1.0"
 dependencies = [
@@ -1557,6 +1573,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
