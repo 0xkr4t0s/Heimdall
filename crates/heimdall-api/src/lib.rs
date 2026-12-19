@@ -8,8 +8,9 @@
 //!   behind the operator check (`RequireOperator`), which runs before a route reads its parameters,
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
-//!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion` and `heimdall-maps` are nested under
-//!   `/api` inside this crate's.
+//!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps` and the
+//!   browser hand-off of `heimdall-browser` are nested under `/api` inside this crate's. The live
+//!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
 //!   `/api/...` catch-all's 404, HEAD refused, Starlette's trailing-slash redirect, and the SPA
@@ -62,6 +63,11 @@ pub use state::{AppState, StartError};
 pub fn routes(state: AppState) -> Router {
     let guard = from_fn_with_state(state.sessions.clone(), require_operator::<CurrentOperator>);
     let registry = state.registry.clone();
+    let live_view = heimdall_browser::routes::LiveViewState {
+        db: state.db.clone(),
+        redis: state.redis.clone(),
+        sessions: state.sessions.clone(),
+    };
     let behind_sign_in: Router = Router::new()
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
@@ -89,6 +95,7 @@ pub fn routes(state: AppState) -> Router {
             settings: state.settings.clone(),
             tiles: state.tiles.clone(),
         }))
+        .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .route_layer(guard)
         .with_state(state.clone());
 
@@ -112,6 +119,7 @@ pub fn routes(state: AppState) -> Router {
             settings: state.settings.clone(),
             sessions: state.sessions.clone(),
         }))
+        .merge(heimdall_browser::routes::live_view_router(live_view))
         .nest("/api", behind_sign_in)
 }
 

@@ -176,6 +176,8 @@ rpassword = "7.5"
 # Tests
 tempfile = "3.27"
 wiremock = "0.6.5"
+# A WebSocket client for the live-view tests (heimdall-api), the version axum serves with.
+tokio-tungstenite = "0.29.0"
 insta = { version = "1.49", features = ["json"] }
 pretty_assertions = "1.4.1"
 
