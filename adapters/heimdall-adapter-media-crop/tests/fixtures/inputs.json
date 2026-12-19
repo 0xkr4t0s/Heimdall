@@ -1,0 +1,6923 @@
+{
+ "schema": {
+  "properties": {
+   "image_sha256": {
+    "description": "An image in this case",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Image",
+    "type": "string"
+   },
+   "x": {
+    "minimum": 0,
+    "title": "Left (px)",
+    "type": "integer"
+   },
+   "y": {
+    "minimum": 0,
+    "title": "Top (px)",
+    "type": "integer"
+   },
+   "width": {
+    "minimum": 1,
+    "title": "Width (px)",
+    "type": "integer"
+   },
+   "height": {
+    "minimum": 1,
+    "title": "Height (px)",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "image_sha256",
+   "x",
+   "y",
+   "width",
+   "height"
+  ],
+  "title": "CropInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CropInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CropInput"
+    }
+   ]
+  },
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CropInput"
+    }
+   ]
+  },
+  {
+   "raw": 5,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CropInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20,
+    "extra": 1
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 2,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 2,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 16,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 16,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": -1,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": -5,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 9223372036854775807,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 9223372036854775807,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": -9223372036854775808,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3.0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3.5,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": -0.0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1000.0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1000,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1e+20,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "3",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": " 7 ",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 7,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "3.0",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "3.5",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "1_0",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 10,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "abc",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": true,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": false,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": null,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": [],
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": {},
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "+5",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 5,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "-2",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 2,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 2,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 16,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 16,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": -1,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": -5,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 9223372036854775807,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 9223372036854775807,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": -9223372036854775808,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 3.0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 3,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 3.5,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": -0.0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1000.0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1000,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1e+20,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "3",
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 3,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": " 7 ",
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 7,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "3.0",
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 3,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "3.5",
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "1_0",
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 10,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "abc",
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "",
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": true,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": false,
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": null,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": [],
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": {},
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "+5",
+    "width": 20,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 5,
+    "width": 20,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "-2",
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "width": 20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 1,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 1,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 2,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 2,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": -1,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": -5,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 9223372036854775807,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 9223372036854775807,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": -9223372036854775808,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 3.0,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 3,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 3.5,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": -0.0,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 1000.0,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 1e+20,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "3",
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 3,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": " 7 ",
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 7,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "3.0",
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 3,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "3.5",
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "1_0",
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "abc",
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "",
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": true,
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 1,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": false,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": null,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": [],
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": {},
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "+5",
+    "height": 20
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 5,
+    "height": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": "-2",
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "height": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 1
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 2
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 2
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 16
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 16
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 9223372036854775807
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 9223372036854775807
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 3.0
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 3
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 1000.0
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "3"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 3
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": " 7 "
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 7
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "3.0"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 3
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "3.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "1_0"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 10
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": true
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "+5"
+   },
+   "ok": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": 5
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20,
+    "height": "-2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 0,
+    "width": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": null,
+    "width": "3.5",
+    "height": " 7 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "x": -5,
+    "y": "3.0",
+    "width": 1e+20,
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 3.0,
+    "y": {},
+    "width": {},
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 0,
+    "width": {},
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": 9223372036854775807,
+    "y": false,
+    "width": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": 1000.0,
+    "y": -1,
+    "width": -0.0,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": -0.0,
+    "y": 1000.0,
+    "width": "3.0",
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 3.0,
+    "width": [],
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "abc",
+    "y": " 7 ",
+    "width": -5,
+    "height": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "width": 1000.0,
+    "height": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": {},
+    "y": 3.5,
+    "width": 2,
+    "height": "3.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": null,
+    "y": 3.5,
+    "width": 3.5,
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": "3.0",
+    "y": 1,
+    "width": "",
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": "-2",
+    "y": true,
+    "width": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 9223372036854775807,
+    "y": [],
+    "width": -1,
+    "height": "+5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": -1,
+    "y": "3",
+    "width": " 7 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "y": "3.0",
+    "width": -0.0,
+    "height": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": "-2",
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 3.0,
+    "y": "1_0",
+    "width": 1000.0,
+    "height": "+5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 1,
+    "y": 1000.0,
+    "width": false,
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": -0.0,
+    "y": "abc",
+    "width": "3.0",
+    "height": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": "-2",
+    "y": false,
+    "width": 1000.0,
+    "height": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "-2",
+    "y": null,
+    "width": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "y": 1000.0,
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": -5,
+    "y": "abc",
+    "width": "3",
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": 0,
+    "y": "abc",
+    "width": true,
+    "height": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": "3.0",
+    "width": -1,
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": " 7 ",
+    "y": false,
+    "width": "abc",
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": 1e+20,
+    "width": 16,
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3.5,
+    "y": "1_0",
+    "width": "abc",
+    "height": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "abc",
+    "y": 1000.0,
+    "width": -5,
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "y": 1000.0,
+    "width": false,
+    "height": 16
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": -0.0,
+    "y": "abc",
+    "width": "3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "y": -5,
+    "width": 3.0,
+    "height": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": 3.5,
+    "y": 3.5,
+    "width": 0,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": 1,
+    "y": "-2",
+    "width": "3.0",
+    "height": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": -9223372036854775808,
+    "y": -1,
+    "width": 3.5,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": "",
+    "y": 16,
+    "width": -1,
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": "3.5",
+    "y": 1000.0,
+    "width": [],
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": false,
+    "width": "1_0",
+    "height": "3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": null,
+    "y": true,
+    "width": "-2",
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 3.5,
+    "y": {},
+    "width": "-2",
+    "height": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": "3.0",
+    "width": "3.0",
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": "3",
+    "y": "+5",
+    "width": [],
+    "height": "-2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 0,
+    "y": "3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 16,
+    "y": true,
+    "width": 16,
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": " 7 ",
+    "y": "",
+    "width": "+5",
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": 1e+20,
+    "y": 3.0,
+    "width": "abc",
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 2,
+    "y": "",
+    "width": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 3.5,
+    "y": true,
+    "width": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": 2,
+    "y": 3.0,
+    "width": 3.5,
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": 1e+20,
+    "y": null,
+    "width": -0.0,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": " 7 ",
+    "y": " 7 ",
+    "width": -0.0,
+    "height": "3.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": -1,
+    "width": "+5",
+    "height": 16
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": 9223372036854775807,
+    "y": "",
+    "width": "-2",
+    "height": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": "+5",
+    "y": -1,
+    "width": 1000.0,
+    "height": "+5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": "abc",
+    "width": -5,
+    "height": 16
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 1,
+    "y": "3.0",
+    "width": 1000.0,
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "y": " 7 ",
+    "width": -1,
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "3.0",
+    "y": 3.0,
+    "width": "-2",
+    "height": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1,
+    "y": {},
+    "width": 1,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": false,
+    "y": " 7 ",
+    "width": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": -9223372036854775808,
+    "y": "",
+    "width": null,
+    "height": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": [],
+    "width": {},
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "3",
+    "y": 3.0,
+    "width": 1,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "-2",
+    "width": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "x": "3.0",
+    "y": "3.0",
+    "width": -9223372036854775808,
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "-2",
+    "y": 3.5,
+    "width": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 1e+20,
+    "y": -9223372036854775808,
+    "width": -0.0,
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": [],
+    "y": 0,
+    "width": 1000.0,
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": [],
+    "y": {},
+    "width": " 7 ",
+    "height": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 2,
+    "y": 3.0,
+    "width": -0.0,
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "x": "+5",
+    "y": "abc",
+    "width": 3.0,
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 3.5,
+    "y": 16,
+    "width": {},
+    "height": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": true,
+    "width": 0,
+    "height": "-2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": null,
+    "y": 16,
+    "width": 1e+20,
+    "height": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": "3.0",
+    "y": 3.5,
+    "width": "1_0",
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": -1,
+    "y": "3",
+    "width": "",
+    "height": "3.5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": 1000.0,
+    "y": "abc",
+    "width": -5,
+    "height": 16
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": null,
+    "y": {},
+    "height": 16
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "y": "3",
+    "width": 1,
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 16,
+    "y": "3",
+    "width": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": null,
+    "y": 1e+20,
+    "width": 9223372036854775807,
+    "height": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": {},
+    "y": 1000.0,
+    "width": -9223372036854775808,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": 1e+20,
+    "y": -1,
+    "width": "3.0",
+    "height": 16
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 3.5,
+    "width": "+5",
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": "+5",
+    "y": null,
+    "width": "3.5",
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": false,
+    "y": 3.5,
+    "width": "3.5",
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "y": null,
+    "width": 1,
+    "height": "+5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": {},
+    "y": 3.5,
+    "width": 0,
+    "height": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": null,
+    "width": 1,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": 1000.0,
+    "y": "-2",
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": 16,
+    "y": "+5",
+    "width": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": true,
+    "y": 9223372036854775807,
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": null,
+    "y": 1000.0,
+    "width": 16,
+    "height": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": -5,
+    "y": "3",
+    "width": -9223372036854775808,
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": [],
+    "y": -9223372036854775808,
+    "width": "3.5",
+    "height": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": -0.0,
+    "y": 0,
+    "width": 3.5,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "",
+    "y": "+5",
+    "width": [],
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "y": " 7 ",
+    "width": -9223372036854775808,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 0,
+    "y": -5,
+    "width": -0.0,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": [],
+    "y": {},
+    "width": null,
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": 16,
+    "y": "-2",
+    "width": 9223372036854775807,
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "y": -9223372036854775808,
+    "width": "1_0",
+    "height": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "y": 0,
+    "width": -0.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": "3.0",
+    "height": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": 3.5,
+    "width": {},
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": 2,
+    "y": 1,
+    "width": -9223372036854775808,
+    "height": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "y": "3",
+    "height": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "x": 1000.0,
+    "y": 2,
+    "width": {},
+    "height": "+5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": 1e+20,
+    "y": 2,
+    "width": 9223372036854775807,
+    "height": "+5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 3.0,
+    "y": "-2",
+    "width": "3.5",
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": "abc",
+    "width": "",
+    "height": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "3",
+    "y": "-2",
+    "width": 1e+20,
+    "height": "-2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": {},
+    "y": "-2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": -1,
+    "y": 3.5,
+    "width": true,
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 1e+20,
+    "y": "3",
+    "width": 9223372036854775807,
+    "height": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": -1,
+    "y": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 2,
+    "y": {},
+    "width": -0.0,
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " bababababababababababababababababababababababababababababababab",
+    "x": 3.5,
+    "y": true,
+    "width": 3.5,
+    "height": "3.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "y": "abc",
+    "width": 0,
+    "height": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababab",
+    "x": null,
+    "y": 0,
+    "width": "3",
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": "3.5",
+    "y": null,
+    "width": 1000.0,
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 16,
+    "width": "3.5",
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "width": -5,
+    "height": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": 9223372036854775807,
+    "y": 1e+20,
+    "width": "3.5",
+    "height": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": 1000.0,
+    "y": 0,
+    "width": 9223372036854775807,
+    "height": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": -1,
+    "y": -0.0,
+    "width": 3.0,
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": 0,
+    "y": 1e+20,
+    "width": "+5",
+    "height": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "y": "",
+    "width": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 1,
+    "y": "",
+    "width": true,
+    "height": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": "",
+    "y": "abc",
+    "width": null,
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": 2,
+    "y": 3.5,
+    "width": "1_0",
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": 3.0,
+    "y": {},
+    "width": " 7 ",
+    "height": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "x": "3.0",
+    "y": -1,
+    "width": 3.0,
+    "height": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 2,
+    "y": " 7 ",
+    "width": true,
+    "height": 9223372036854775807
+   },
+   "ok": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 2,
+    "y": 7,
+    "width": 1,
+    "height": 9223372036854775807
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": 5,
+    "x": "3.5",
+    "y": "abc",
+    "width": 0,
+    "height": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "x": 9223372036854775807,
+    "y": false,
+    "width": "1_0",
+    "height": "-2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": 3.0,
+    "y": "3.5",
+    "width": true,
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": {},
+    "y": 16,
+    "width": true,
+    "height": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "abababababababababababababababababababababababababababababababab",
+    "x": "1_0",
+    "y": true,
+    "width": {},
+    "height": "3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": 3.5,
+    "y": "3",
+    "height": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+    "x": 16,
+    "y": "3.5",
+    "width": " 7 ",
+    "height": -9223372036854775808
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "x": true,
+    "y": "3.5",
+    "width": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "x": -9223372036854775808,
+    "y": "1_0",
+    "width": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "x": 3.5,
+    "y": "-2",
+    "width": 9223372036854775807,
+    "height": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": 9223372036854775807,
+    "y": "+5",
+    "width": 2,
+    "height": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "x": " 7 ",
+    "y": "+5",
+    "width": "3.5",
+    "height": -5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "ababababababababababababababababababababababababababababababababab",
+    "x": 1e+20,
+    "y": "",
+    "width": "",
+    "height": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "x"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "x": " 7 ",
+    "width": -5,
+    "height": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "y"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "width"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "height"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  }
+ ]
+}

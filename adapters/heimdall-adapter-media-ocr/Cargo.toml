@@ -1,0 +1,30 @@
+[package]
+name = "heimdall-adapter-media-ocr"
+description = "Adapter media_ocr (card A8): text in an image of the case with Tesseract, kept as derived evidence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-imaging.workspace = true
+async-trait.workspace = true
+image.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+unicode-properties.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

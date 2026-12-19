@@ -1316,6 +1316,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-crop"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "gif",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "hex",
+ "image",
+ "png",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tiff",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-media-ingest"
 version = "0.1.0"
 dependencies = [
@@ -1329,6 +1351,61 @@ dependencies = [
  "serde_json",
  "tempfile",
  "time",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "heimdall-adapter-media-keyframes"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-media-ocr"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "hex",
+ "image",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "unicode-properties",
+]
+
+[[package]]
+name = "heimdall-adapter-media-thumbs"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
  "tokio",
  "url",
 ]
@@ -1367,6 +1444,26 @@ dependencies = [
  "unicode-normalization",
  "unicode-properties",
  "url",
+ "wiremock",
+]
+
+[[package]]
+name = "heimdall-adapter-ti-crtsh"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "speedate",
+ "strum",
+ "time",
+ "tokio",
  "wiremock",
 ]
 
@@ -1410,8 +1507,13 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
+ "heimdall-adapter-media-keyframes",
+ "heimdall-adapter-media-ocr",
+ "heimdall-adapter-media-thumbs",
  "heimdall-adapter-sdk",
+ "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
  "heimdall-adapter-ti-rdap",
  "pretty_assertions",

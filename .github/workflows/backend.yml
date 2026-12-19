@@ -48,12 +48,22 @@ on:
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
+      - "scripts/rust_parity/media_crop_fixtures.py"
+      - "adapters/heimdall-adapter-media-crop/tests/fixtures/**"
+      - "scripts/rust_parity/media_thumbs_fixtures.py"
+      - "adapters/heimdall-adapter-media-thumbs/tests/fixtures/**"
+      - "scripts/rust_parity/ti_crtsh_fixtures.py"
+      - "adapters/heimdall-adapter-ti-crtsh/tests/fixtures/**"
       - "scripts/rust_parity/media_ingest_fixtures.py"
       - "adapters/heimdall-adapter-media-ingest/tests/fixtures/**"
       - "scripts/rust_parity/ti_dns_fixtures.py"
       - "adapters/heimdall-adapter-ti-dns/tests/fixtures/**"
       - "scripts/rust_parity/ti_rdap_fixtures.py"
       - "adapters/heimdall-adapter-ti-rdap/tests/fixtures/**"
+      - "scripts/rust_parity/media_keyframes_fixtures.py"
+      - "adapters/heimdall-adapter-media-keyframes/tests/fixtures/**"
+      - "scripts/rust_parity/media_ocr_fixtures.py"
+      - "adapters/heimdall-adapter-media-ocr/tests/fixtures/**"
 
 permissions:
   contents: read
@@ -150,10 +160,20 @@ jobs:
         run: uv run python ../scripts/rust_parity/agent_fixtures.py --check
       - name: Rust demo_echo fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
+      - name: Rust media_crop fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_crop_fixtures.py --check
+      - name: Rust media_thumbs fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_thumbs_fixtures.py --check
+      - name: Rust ti_crtsh fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ti_crtsh_fixtures.py --check
       - name: Rust ti_dns fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ti_dns_fixtures.py --check
       - name: Rust ti_rdap fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ti_rdap_fixtures.py --check
+      - name: Rust media_keyframes fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_keyframes_fixtures.py --check
+      - name: Rust media_ocr fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_ocr_fixtures.py --check
       # The runs start the crate's scripted yt-dlp (a Python script) as a real process.
       - name: Rust media_ingest fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_ingest_fixtures.py --check
