@@ -45,6 +45,7 @@ macro_rules! catalogue {
 catalogue! {
     // One line per adapter card, in name order.
     demo_echo => heimdall_adapter_demo_echo,
+    ti_crtsh => heimdall_adapter_ti_crtsh,
 }
 
 /// An adapter as the registry, API and runner hold it.

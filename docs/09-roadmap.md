@@ -148,7 +148,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | WP | Adapter | Model | Notes |
 |----|---------|-------|-------|
 | A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies. **Done**: in the catalogue; inputs, runs and the JSON schema match Python on fixtures from `demo_echo_fixtures.py` |
-| A2–A4 | `ti_dns`, `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
+| A2–A4 | `ti_dns`, `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | A4 `ti_crtsh` **Done**: in the catalogue; inputs, crt.sh answers read as `json.loads` and pydantic read them (error texts included), certificate downloads and 127 runs behind a mock crt.sh match Python on fixtures from `ti_crtsh_fixtures.py` |
 | A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
 | A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
