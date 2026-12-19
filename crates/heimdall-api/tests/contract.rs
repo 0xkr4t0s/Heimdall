@@ -45,13 +45,6 @@ const STILL_TO_COME: &[(&str, &str)] = &[
     // The adapter catalogue holds only demo_echo (each adapter card A2–A27 adds its own).
     ("adapters/list", "adapter cards A2–A27: the catalogue lists only demo_echo"),
     ("adapters/list-after-runs", "adapter cards A2–A27: the catalogue lists only demo_echo"),
-    // The agent's tool box lists the tool adapters compiled in; only demo_echo is, which is no tool.
-    ("geoint/tools", "adapter cards (geo_*, web_search, revimg_*, media_*): the agent's tool box is empty"),
-    (
-        "geoint/tools-after",
-        "adapter cards (geo_*, web_search, revimg_*, media_*): the agent's tool box is empty",
-    ),
-    ("geoint/get-confirmed", "adapter cards: the trail's outside-tool step lists the tools held"),
     // The AI summary and suggestion routes (this crate, once A20 and A21 are in).
     ("ai/summary-none", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
     ("ai/summary-missing-case", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
