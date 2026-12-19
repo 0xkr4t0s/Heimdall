@@ -1,0 +1,4683 @@
+{
+ "schema": {
+  "properties": {
+   "domain": {
+    "maxLength": 253,
+    "minLength": 1,
+    "title": "Domain",
+    "type": "string"
+   },
+   "include_expired": {
+    "default": true,
+    "title": "Include Expired",
+    "type": "boolean"
+   },
+   "max_certificates": {
+    "default": 20,
+    "maximum": 100,
+    "minimum": 0,
+    "title": "Certificates to download",
+    "type": "integer"
+   },
+   "max_subdomains": {
+    "default": 1000,
+    "maximum": 10000,
+    "minimum": 0,
+    "title": "Subdomains to add to the graph",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "domain"
+  ],
+  "title": "CrtShInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CrtShInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CrtShInput"
+    }
+   ]
+  },
+  {
+   "raw": "example.com",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CrtShInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CrtShInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "extra": 1
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "Example.COM."
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*.example.com"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*.Example.COM."
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "github.io"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, github.io is a public suffix, not a domain"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user.github.io"
+   },
+   "ok": {
+    "domain": "user.github.io",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "admin@example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'admin@example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "192.0.2.10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '192.0.2.10'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "not a domain"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'not a domain'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at least 1 character"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' '"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.com"
+   },
+   "ok": {
+    "domain": "abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "bücher.de"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "co.uk"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, co.uk is a public suffix, not a domain"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.co.uk"
+   },
+   "ok": {
+    "domain": "example.co.uk",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "localhost"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'localhost'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "exa mple.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'exa mple.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "-x.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '-x.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a..com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a..com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com\n"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": " example.com "
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com.."
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "foo.*.example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'foo.*.example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "1.2.3.4"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '1.2.3.4'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.123"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.123'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "été.fr"
+   },
+   "ok": {
+    "domain": "xn--t-9fab.fr",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*."
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "x.y"
+   },
+   "ok": {
+    "domain": "x.y",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a_b.example.com"
+   },
+   "ok": {
+    "domain": "a_b.example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": true
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": false
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": 0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": 1
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": 1.0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "true"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "False"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "yes"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "off"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "maybe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 0,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 1
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 1,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 20
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 99
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 99,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 100
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 100,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 101
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 1000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 3.0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 3,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": "5"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 5,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": " 7 "
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 7,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": "1_0"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 10,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": true
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 1,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": false
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 0,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 1
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 20
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 99
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 99
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 100
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 100
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 101
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 101
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 10000
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 10000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 1000
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 3.0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 3
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": "5"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 5
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": " 7 "
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 7
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": "1_0"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 10
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": true
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": false
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true,
+    "include_expired": "off",
+    "max_certificates": 9223372036854775807,
+    "max_subdomains": 101
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "été.fr",
+    "include_expired": {},
+    "max_certificates": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.",
+    "include_expired": "",
+    "max_certificates": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a..com",
+    "include_expired": "true",
+    "max_certificates": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a..com'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Example.COM.",
+    "max_subdomains": false
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_certificates": true,
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "x.y",
+    "include_expired": "maybe",
+    "max_certificates": 0,
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com",
+    "include_expired": 0,
+    "max_certificates": " 7 ",
+    "max_subdomains": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Example.COM.",
+    "include_expired": 2,
+    "max_certificates": 10001,
+    "max_subdomains": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {},
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a..com",
+    "include_expired": "",
+    "max_certificates": 3.5,
+    "max_subdomains": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a..com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null,
+    "include_expired": "off",
+    "max_certificates": 100,
+    "max_subdomains": 100
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {},
+    "include_expired": "maybe",
+    "max_certificates": 20,
+    "max_subdomains": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": [],
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": 1.5,
+    "max_certificates": 10000,
+    "max_subdomains": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": false,
+    "max_certificates": -1,
+    "max_subdomains": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_certificates": "5"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 5,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "admin@example.com",
+    "include_expired": 1.5,
+    "max_certificates": "abc",
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'admin@example.com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "x.y",
+    "include_expired": "true",
+    "max_certificates": true
+   },
+   "ok": {
+    "domain": "x.y",
+    "include_expired": true,
+    "max_certificates": 1,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "include_expired": null,
+    "max_certificates": -1,
+    "max_subdomains": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": [],
+    "max_certificates": "1_0",
+    "max_subdomains": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": " 7 ",
+    "max_subdomains": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "yes",
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com",
+    "include_expired": {},
+    "max_certificates": 0,
+    "max_subdomains": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com..",
+    "include_expired": false,
+    "max_certificates": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": 2,
+    "max_certificates": "1_0",
+    "max_subdomains": 100
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "co.uk",
+    "include_expired": "",
+    "max_certificates": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, co.uk is a public suffix, not a domain"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a_b.example.com",
+    "include_expired": 1,
+    "max_certificates": 0,
+    "max_subdomains": false
+   },
+   "ok": {
+    "domain": "a_b.example.com",
+    "include_expired": true,
+    "max_certificates": 0,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "include_expired": "maybe",
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com",
+    "include_expired": "maybe",
+    "max_certificates": 10001,
+    "max_subdomains": 100
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "192.0.2.10",
+    "include_expired": "",
+    "max_certificates": [],
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '192.0.2.10'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "False"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.Example.COM.",
+    "include_expired": false,
+    "max_subdomains": 101
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 20,
+    "max_subdomains": 101
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*.Example.COM.",
+    "include_expired": 1.5,
+    "max_certificates": 1e+20,
+    "max_subdomains": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.com",
+    "include_expired": "true",
+    "max_certificates": null,
+    "max_subdomains": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.com'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "1.2.3.4",
+    "include_expired": false,
+    "max_subdomains": " 7 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '1.2.3.4'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": {},
+    "max_subdomains": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.123",
+    "include_expired": 1.0,
+    "max_certificates": "abc",
+    "max_subdomains": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.123'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.com",
+    "include_expired": "off",
+    "max_certificates": "abc",
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": null,
+    "max_subdomains": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com",
+    "include_expired": null,
+    "max_certificates": 99,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "maybe",
+    "max_certificates": 99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {},
+    "include_expired": {},
+    "max_certificates": 9223372036854775807,
+    "max_subdomains": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "include_expired": false,
+    "max_certificates": null,
+    "max_subdomains": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user.github.io"
+   },
+   "ok": {
+    "domain": "user.github.io",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": {},
+    "include_expired": null,
+    "max_subdomains": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "yes",
+    "max_certificates": " 7 "
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 7,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a_b.example.com",
+    "include_expired": 0,
+    "max_certificates": 1,
+    "max_subdomains": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "admin@example.com",
+    "include_expired": "maybe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'admin@example.com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "foo.*.example.com",
+    "include_expired": {},
+    "max_certificates": 3.0,
+    "max_subdomains": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'foo.*.example.com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.de",
+    "include_expired": true,
+    "max_certificates": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "192.0.2.10",
+    "max_certificates": 101,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '192.0.2.10'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": true,
+    "max_certificates": "0x10",
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": 10001,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {},
+    "include_expired": "",
+    "max_certificates": 100,
+    "max_subdomains": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.abcdefghi.com",
+    "max_certificates": 10000,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "1.2.3.4",
+    "include_expired": "False",
+    "max_certificates": -1,
+    "max_subdomains": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '1.2.3.4'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": -1,
+    "max_subdomains": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "com",
+    "include_expired": null,
+    "max_subdomains": 99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "-x.com",
+    "max_certificates": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '-x.com'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.123",
+    "include_expired": "off",
+    "max_certificates": 101,
+    "max_subdomains": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.123'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true,
+    "include_expired": [],
+    "max_certificates": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": null,
+    "max_certificates": "1_0",
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_certificates": "",
+    "max_subdomains": 99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": "5",
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com..",
+    "include_expired": "maybe",
+    "max_certificates": 1e+20,
+    "max_subdomains": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "localhost",
+    "include_expired": true,
+    "max_certificates": true,
+    "max_subdomains": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'localhost'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user.github.io",
+    "include_expired": {},
+    "max_certificates": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.de",
+    "max_certificates": 3.5,
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": [],
+    "max_subdomains": 99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user.github.io",
+    "include_expired": 1.0,
+    "max_subdomains": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "192.0.2.10",
+    "include_expired": 2,
+    "max_certificates": 99,
+    "max_subdomains": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '192.0.2.10'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Example.COM.",
+    "include_expired": "",
+    "max_certificates": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de",
+    "max_certificates": 101,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {},
+    "include_expired": [],
+    "max_certificates": " 7 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "max_subdomains": 1
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "max_certificates": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": false,
+    "max_certificates": "1_0"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": false,
+    "max_certificates": 10,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*.",
+    "include_expired": 1,
+    "max_certificates": null,
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "github.io",
+    "include_expired": null,
+    "max_certificates": 99,
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, github.io is a public suffix, not a domain"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": 0,
+    "max_certificates": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.de",
+    "include_expired": 1.5,
+    "max_certificates": 99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "False",
+    "max_certificates": "0x10",
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a..com",
+    "include_expired": "maybe",
+    "max_certificates": "5",
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a..com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com\n",
+    "include_expired": [],
+    "max_certificates": 20,
+    "max_subdomains": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "False",
+    "max_certificates": 101,
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": 1,
+    "max_certificates": 100,
+    "max_subdomains": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.co.uk",
+    "max_certificates": 1
+   },
+   "ok": {
+    "domain": "example.co.uk",
+    "include_expired": true,
+    "max_certificates": 1,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.123",
+    "max_certificates": "5",
+    "max_subdomains": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.123'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user.github.io",
+    "include_expired": "yes",
+    "max_certificates": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "1.2.3.4",
+    "include_expired": "",
+    "max_certificates": 3.0,
+    "max_subdomains": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '1.2.3.4'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1,
+    "include_expired": [],
+    "max_certificates": 101,
+    "max_subdomains": 1000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": 1.5,
+    "max_certificates": 3.0,
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com",
+    "include_expired": "maybe",
+    "max_certificates": 1,
+    "max_subdomains": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " example.com ",
+    "include_expired": 0,
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": 0,
+    "max_certificates": 20,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": null,
+    "max_subdomains": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "github.io",
+    "include_expired": 1.0,
+    "max_certificates": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, github.io is a public suffix, not a domain"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "admin@example.com",
+    "include_expired": "maybe",
+    "max_certificates": 101,
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'admin@example.com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.co.uk",
+    "include_expired": "False",
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "False",
+    "max_certificates": 1e+20,
+    "max_subdomains": "0x10"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com\n",
+    "max_subdomains": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "admin@example.com",
+    "include_expired": 0,
+    "max_certificates": 9223372036854775807,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'admin@example.com'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com",
+    "max_certificates": 10000,
+    "max_subdomains": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": [],
+    "include_expired": "off",
+    "max_certificates": [],
+    "max_subdomains": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true,
+    "include_expired": "yes",
+    "max_certificates": 9223372036854775807,
+    "max_subdomains": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": 2,
+    "max_certificates": " 7 ",
+    "max_subdomains": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_subdomains": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_subdomains": "5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com..",
+    "include_expired": null,
+    "max_certificates": 3.0,
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.Example.COM.",
+    "include_expired": false,
+    "max_certificates": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com..",
+    "include_expired": null,
+    "max_subdomains": 101
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user.github.io",
+    "include_expired": true,
+    "max_certificates": "",
+    "max_subdomains": 99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "a..com",
+    "include_expired": true,
+    "max_certificates": 100,
+    "max_subdomains": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'a..com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com\n",
+    "include_expired": 0,
+    "max_certificates": 3.0,
+    "max_subdomains": 20
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 3,
+    "max_subdomains": 20
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "include_expired": "off",
+    "max_certificates": 1e+20,
+    "max_subdomains": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": false,
+    "max_certificates": 3.0,
+    "max_subdomains": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "max_certificates": 10000,
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": "off",
+    "max_certificates": 10000
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "include_expired": 1.0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a_b.example.com",
+    "include_expired": 1,
+    "max_subdomains": false
+   },
+   "ok": {
+    "domain": "a_b.example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": " example.com ",
+    "include_expired": {},
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Example.COM.",
+    "include_expired": 1,
+    "max_certificates": true,
+    "max_subdomains": 99
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 1,
+    "max_subdomains": 99
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "include_expired": false,
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.co.uk",
+    "include_expired": 1,
+    "max_certificates": true
+   },
+   "ok": {
+    "domain": "example.co.uk",
+    "include_expired": true,
+    "max_certificates": 1,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": " example.com ",
+    "max_certificates": 20,
+    "max_subdomains": "5"
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 5
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "exa mple.com",
+    "include_expired": 1.0,
+    "max_certificates": 10000,
+    "max_subdomains": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'exa mple.com'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.de",
+    "include_expired": "False",
+    "max_certificates": 99,
+    "max_subdomains": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "yes",
+    "max_certificates": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Example.COM.",
+    "include_expired": null,
+    "max_certificates": false,
+    "max_subdomains": "5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " example.com ",
+    "max_subdomains": false
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 20,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com..",
+    "include_expired": true,
+    "max_certificates": 100
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": true,
+    "max_certificates": 100,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.co.uk",
+    "include_expired": false,
+    "max_certificates": 1000,
+    "max_subdomains": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.com",
+    "include_expired": {},
+    "max_certificates": 1000,
+    "max_subdomains": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.com'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be less than or equal to 100"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "include_expired": "maybe",
+    "max_certificates": "1_0",
+    "max_subdomains": "1_0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com\n",
+    "include_expired": 0,
+    "max_certificates": 0,
+    "max_subdomains": 0
+   },
+   "ok": {
+    "domain": "example.com",
+    "include_expired": false,
+    "max_certificates": 0,
+    "max_subdomains": 0
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "exa mple.com",
+    "max_certificates": false,
+    "max_subdomains": 20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'exa mple.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " ",
+    "include_expired": {},
+    "max_certificates": "abc",
+    "max_subdomains": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' '"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "",
+    "include_expired": "off",
+    "max_subdomains": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at least 1 character"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null,
+    "include_expired": "off",
+    "max_certificates": 100,
+    "max_subdomains": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.co.uk",
+    "include_expired": "False",
+    "max_certificates": 0,
+    "max_subdomains": 1000
+   },
+   "ok": {
+    "domain": "example.co.uk",
+    "include_expired": false,
+    "max_certificates": 0,
+    "max_subdomains": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "localhost",
+    "include_expired": true,
+    "max_certificates": "abc",
+    "max_subdomains": " 7 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'localhost'"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " example.com ",
+    "include_expired": [],
+    "max_certificates": false,
+    "max_subdomains": 10001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be less than or equal to 10000"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.",
+    "include_expired": 1.5,
+    "max_certificates": [],
+    "max_subdomains": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.'"
+    },
+    {
+     "loc": [
+      "include_expired"
+     ],
+     "msg": "Input should be a valid boolean"
+    },
+    {
+     "loc": [
+      "max_certificates"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.de",
+    "include_expired": 0,
+    "max_subdomains": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "max_subdomains"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  }
+ ]
+}

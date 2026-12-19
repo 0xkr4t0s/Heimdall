@@ -1375,6 +1375,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ti-crtsh"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "speedate",
+ "strum",
+ "time",
+ "tokio",
+ "wiremock",
+]
+
+[[package]]
 name = "heimdall-adapter-ti-dns"
 version = "0.1.0"
 dependencies = [
@@ -1416,6 +1436,7 @@ dependencies = [
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-sdk",
+ "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
  "heimdall-adapter-ti-rdap",
  "pretty_assertions",
