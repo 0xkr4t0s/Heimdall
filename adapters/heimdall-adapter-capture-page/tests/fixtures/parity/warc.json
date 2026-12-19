@@ -1,0 +1,742 @@
+[
+ {
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/news/harbour-fire"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /news/harbour-fire HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  },
+  "records": [
+   "V0FSQy8xLjENCldBUkMtVHlwZTogd2FyY2luZm8NCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1GaWxlbmFtZTogY2FwdHVyZS53YXJjLmd6DQpXQVJDLURhdGU6IDIwMjYtMTAtMTBUMTc6MDA6MDAuMjUwMDAwWg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6NFVRNEFXSlc0NzRNR0UyNVJSMlZSMzU2QkpCVjZWR1gNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vd2FyYy1maWVsZHMNCkNvbnRlbnQtTGVuZ3RoOiAxMDkNCg0Kc29mdHdhcmU6IGhlaW1kYWxsIGNhcHR1cmVfcGFnZSAxLjEuMA0KYnJvd3NlcjogY2hyb21pdW0gMTQwLjANCmZvcm1hdDogV0FSQyBGaWxlIEZvcm1hdCAxLjENCmlzUGFydE9mOiBydW4NCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDItMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnL25ld3MvaGFyYm91ci1maXJlDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOlczTjRXUVJaTEY1RFdESFE0SENUR0VRU09FTElPWk0yDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpTUE83QTZMVkNHQzNKVVpZVTJQWTM0NDVLU1BVMjNVRg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlc3BvbnNlDQpDb250ZW50LUxlbmd0aDogNzINCg0KSFRUUC8xLjEgMjAwIE9LDQpjb250ZW50LXR5cGU6IHRleHQvaHRtbA0KQ29udGVudC1MZW5ndGg6IDkNCg0KPHA+aGk8L3A+DQoNCg==",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDAyLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwMy0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcvbmV3cy9oYXJib3VyLWZpcmUNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOjdCU1BTU1JFWE5SSTNHV0RMM1E1U0I1T0lUVE9JWjNMDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVxdWVzdA0KQ29udGVudC1MZW5ndGg6IDY3DQoNCkdFVCAvbmV3cy9oYXJib3VyLWZpcmUgSFRUUC8xLjENCkhvc3Q6IGV4YW1wbGUub3JnDQphY2NlcHQ6ICovKg0KDQoNCg0K"
+  ],
+  "stats": {
+   "bodies_left_out": 0,
+   "hosts": [
+    "example.org"
+   ],
+   "records": 3,
+   "responses": 1
+  }
+ },
+ {
+  "exchanges": [],
+  "heads": [],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "",
+   "software": "heimdall capture_page 1.1.0"
+  },
+  "records": [
+   "V0FSQy8xLjENCldBUkMtVHlwZTogd2FyY2luZm8NCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1GaWxlbmFtZTogY2FwdHVyZS53YXJjLmd6DQpXQVJDLURhdGU6IDIwMjYtMTAtMTBUMTc6MDA6MDAuMjUwMDAwWg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6U1RTN0wzVlBOWlNIQUFPUUZSUTJXTURCWTNHNEoyNVgNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vd2FyYy1maWVsZHMNCkNvbnRlbnQtTGVuZ3RoOiA5NA0KDQpzb2Z0d2FyZTogaGVpbWRhbGwgY2FwdHVyZV9wYWdlIDEuMS4wDQpicm93c2VyOiBjaHJvbWl1bSAxNDAuMA0KZm9ybWF0OiBXQVJDIEZpbGUgRm9ybWF0IDEuMQ0KDQoNCg=="
+  ],
+  "stats": {
+   "bodies_left_out": 0,
+   "hosts": [],
+   "records": 1,
+   "responses": 0
+  }
+ },
+ {
+  "exchanges": [
+   {
+    "body": "ZGVjb2RlZCBib2R5",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      ":authority",
+      "example.org"
+     ],
+     [
+      "Cookie",
+      "sid=secret"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ],
+     [
+      "AUTHORIZATION",
+      "x"
+     ],
+     [
+      "proxy-authorization",
+      "y"
+     ]
+    ],
+    "response_headers": [
+     [
+      "Content-Encoding",
+      "gzip"
+     ],
+     [
+      "Content-Length",
+      "10"
+     ],
+     [
+      "Set-Cookie",
+      "a=1"
+     ],
+     [
+      "Transfer-Encoding",
+      "chunked"
+     ],
+     [
+      "X-A",
+      "1"
+     ],
+     [
+      "x-a",
+      "2"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/news/harbour-fire?a=1"
+   },
+   {
+    "body": null,
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "location",
+      "/news/"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 301,
+    "status_text": "Moved Permanently",
+    "url": "https://example.org"
+   },
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "data:text/plain,hi"
+   },
+   {
+    "body": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAU0lEQVR4nO3PsQ3AIADAMOBqZmaO7hEMVqX4gmTuc8efLR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAe0DDtIB5uQ/i7MAAAAASUVORK5CYII=",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "host",
+      "cdn.example.net:8443"
+     ],
+     [
+      "referer",
+      "https://example.org/news/harbour-fire"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "image/png"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://cdn.example.net:8443/a.png"
+   },
+   {
+    "body": null,
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "",
+    "url": "http://example.org/big"
+   },
+   {
+    "body": "",
+    "method": "POST",
+    "post_data": "YT0xJmI9Mg==",
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 204,
+    "status_text": "No Content",
+    "url": "https://example.org/post"
+   },
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T19:00:01+02:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "HTTPS://User:pw@Example.ORG/Path;x?q#frag"
+   },
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 0,
+    "status_text": "OK",
+    "url": "https://example.org/empty-method"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /news/harbour-fire?a=1 HTTP/1.1\r\nHost: example.org\r\nAccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\nSet-Cookie: a=1\r\nX-A: 1\r\nx-a: 2\r\nContent-Length: 12\r\n"
+   },
+   {
+    "request": "GET / HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 301 Moved Permanently\r\nlocation: /news/\r\nContent-Length: 0\r\n"
+   },
+   {
+    "request": "GET text/plain,hi HTTP/1.1\r\nHost: \r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   },
+   {
+    "request": "GET /a.png HTTP/1.1\r\nhost: cdn.example.net:8443\r\nreferer: https://example.org/news/harbour-fire\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: image/png\r\nContent-Length: 140\r\n"
+   },
+   {
+    "request": "GET /big HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200\r\ncontent-type: text/html\r\nContent-Length: 0\r\n"
+   },
+   {
+    "request": "POST /post HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 204 No Content\r\ncontent-type: text/html\r\nContent-Length: 0\r\n"
+   },
+   {
+    "request": "GET /Path;x?q HTTP/1.1\r\nHost: User:pw@Example.ORG\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   },
+   {
+    "request": "/empty-method HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 0 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  },
+  "records": [
+   "V0FSQy8xLjENCldBUkMtVHlwZTogd2FyY2luZm8NCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1GaWxlbmFtZTogY2FwdHVyZS53YXJjLmd6DQpXQVJDLURhdGU6IDIwMjYtMTAtMTBUMTc6MDA6MDAuMjUwMDAwWg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6NFVRNEFXSlc0NzRNR0UyNVJSMlZSMzU2QkpCVjZWR1gNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vd2FyYy1maWVsZHMNCkNvbnRlbnQtTGVuZ3RoOiAxMDkNCg0Kc29mdHdhcmU6IGhlaW1kYWxsIGNhcHR1cmVfcGFnZSAxLjEuMA0KYnJvd3NlcjogY2hyb21pdW0gMTQwLjANCmZvcm1hdDogV0FSQyBGaWxlIEZvcm1hdCAxLjENCmlzUGFydE9mOiBydW4NCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDItMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnL25ld3MvaGFyYm91ci1maXJlP2E9MQ0KV0FSQy1QYXlsb2FkLURpZ2VzdDogc2hhMTo0UUxBQzRQVDdEVDNXTlRPM0ZFQzdGTUlDT1QyV0Q1NA0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6TTRVRkVDWkMzV01OUEFTT1JaUVBEWFpURU5PNllEVlkNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vaHR0cDsgbXNndHlwZT1yZXNwb25zZQ0KQ29udGVudC1MZW5ndGg6IDg0DQoNCkhUVFAvMS4xIDIwMCBPSw0KU2V0LUNvb2tpZTogYT0xDQpYLUE6IDENCngtYTogMg0KQ29udGVudC1MZW5ndGg6IDEyDQoNCmRlY29kZWQgYm9keQ0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDAyLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwMy0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcvbmV3cy9oYXJib3VyLWZpcmU/YT0xDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOjNJNDJIM1M2Tk5GUTJNU1ZYN1haS1lBWVNDWDVRQllKDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpVQ1NKTkVYTlhRVzRDTURYT0dJQ0tKQkhGR1laN0dHSg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlcXVlc3QNCkNvbnRlbnQtTGVuZ3RoOiA3MQ0KDQpHRVQgL25ld3MvaGFyYm91ci1maXJlP2E9MSBIVFRQLzEuMQ0KSG9zdDogZXhhbXBsZS5vcmcNCkFjY2VwdDogKi8qDQoNCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDQtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOjNJNDJIM1M2Tk5GUTJNU1ZYN1haS1lBWVNDWDVRQllKDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpDRE5YUVZKNktSQzdUMzRKTUYyQ1ZWQ1RWQ1VLMkJFNg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlc3BvbnNlDQpDb250ZW50LUxlbmd0aDogNzENCg0KSFRUUC8xLjEgMzAxIE1vdmVkIFBlcm1hbmVudGx5DQpsb2NhdGlvbjogL25ld3MvDQpDb250ZW50LUxlbmd0aDogMA0KDQoNCg0K",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDA0LTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwNS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOk0zV0lGTFhIM0haN1hPUEZERjZXTTVKVDZJNVBYQkdEDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVxdWVzdA0KQ29udGVudC1MZW5ndGg6IDUwDQoNCkdFVCAvIEhUVFAvMS4xDQpIb3N0OiBleGFtcGxlLm9yZw0KYWNjZXB0OiAqLyoNCg0KDQoNCg==",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDYtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2Nkbi5leGFtcGxlLm5ldDo4NDQzL2EucG5nDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOk9XUUlZVFU0MkdCVkhZS1RaUDNSVjVZNU8zQ1ZETE9GDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMToyUkYzVkxZWUtKVEwyWFZOUkNXTUZTRkRDVVQ1RFRISA0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlc3BvbnNlDQpDb250ZW50LUxlbmd0aDogMjA1DQoNCkhUVFAvMS4xIDIwMCBPSw0KY29udGVudC10eXBlOiBpbWFnZS9wbmcNCkNvbnRlbnQtTGVuZ3RoOiAxNDANCg0KiVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAU0lEQVR4nO3PsQ3AIADAMOBqZmaO7hEMVqX4gmTuc8efLR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAe0DDtIB5uQ/i7MAAAAASUVORK5CYIINCg0K",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDA2LTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwNy0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vY2RuLmV4YW1wbGUubmV0Ojg0NDMvYS5wbmcNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOlE3SU02TVlBS1MyWjdBMkZPRU9ZNkdMUkZJQ1VHNE9NDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVxdWVzdA0KQ29udGVudC1MZW5ndGg6IDk5DQoNCkdFVCAvYS5wbmcgSFRUUC8xLjENCmhvc3Q6IGNkbi5leGFtcGxlLm5ldDo4NDQzDQpyZWZlcmVyOiBodHRwczovL2V4YW1wbGUub3JnL25ld3MvaGFyYm91ci1maXJlDQoNCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDgtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwOi8vZXhhbXBsZS5vcmcvYmlnDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOjNJNDJIM1M2Tk5GUTJNU1ZYN1haS1lBWVNDWDVRQllKDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpZNENSSTNYWldWVEVLTENWVTROQkY3NldQUUdKM0pJTQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlc3BvbnNlDQpDb250ZW50LUxlbmd0aDogNjANCg0KSFRUUC8xLjEgMjAwDQpjb250ZW50LXR5cGU6IHRleHQvaHRtbA0KQ29udGVudC1MZW5ndGg6IDANCg0KDQoNCg==",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDA4LTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwOS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHA6Ly9leGFtcGxlLm9yZy9iaWcNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOkNRTVJUNVdLTVlVS0tINVBPTUZIV1AzV0g3T0c1WlRCDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVxdWVzdA0KQ29udGVudC1MZW5ndGg6IDUzDQoNCkdFVCAvYmlnIEhUVFAvMS4xDQpIb3N0OiBleGFtcGxlLm9yZw0KYWNjZXB0OiAqLyoNCg0KDQoNCg==",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMGEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnL3Bvc3QNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOklYTlRHTTU3WVpKQklON1hGQ1ZUUk5QWkhLNEZQWEgyDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVzcG9uc2UNCkNvbnRlbnQtTGVuZ3RoOiA3MQ0KDQpIVFRQLzEuMSAyMDQgTm8gQ29udGVudA0KY29udGVudC10eXBlOiB0ZXh0L2h0bWwNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDBhLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwYi0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcvcG9zdA0KV0FSQy1QYXlsb2FkLURpZ2VzdDogc2hhMToyVTZQTVRUV1I1SFBCSEVBTk83QkVKTU1QQVFSV0pVUQ0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6QUQ1N1VSNUFUVUpBWTM0UEtXQzZINjQ2WlBVTUtRRE4NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vaHR0cDsgbXNndHlwZT1yZXF1ZXN0DQpDb250ZW50LUxlbmd0aDogNjINCg0KUE9TVCAvcG9zdCBIVFRQLzEuMQ0KSG9zdDogZXhhbXBsZS5vcmcNCmFjY2VwdDogKi8qDQoNCmE9MSZiPTINCg0K",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMGMtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBIVFRQUzovL1VzZXI6cHdARXhhbXBsZS5PUkcvUGF0aDt4P3EjZnJhZw0KV0FSQy1QYXlsb2FkLURpZ2VzdDogc2hhMTpXM040V1FSWkxGNURXREhRNEhDVEdFUVNPRUxJT1pNMg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6U1BPN0E2TFZDR0MzSlVaWVUyUFkzNDQ1S1NQVTIzVUYNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vaHR0cDsgbXNndHlwZT1yZXNwb25zZQ0KQ29udGVudC1MZW5ndGg6IDcyDQoNCkhUVFAvMS4xIDIwMCBPSw0KY29udGVudC10eXBlOiB0ZXh0L2h0bWwNCkNvbnRlbnQtTGVuZ3RoOiA5DQoNCjxwPmhpPC9wPg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDBjLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwZC0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IEhUVFBTOi8vVXNlcjpwd0BFeGFtcGxlLk9SRy9QYXRoO3g/cSNmcmFnDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOjNJNDJIM1M2Tk5GUTJNU1ZYN1haS1lBWVNDWDVRQllKDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpMNlNKWTc1Q0tZQlZYRVRMWDZIUUxIVlZGQlRNWFVETA0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlcXVlc3QNCkNvbnRlbnQtTGVuZ3RoOiA2Ng0KDQpHRVQgL1BhdGg7eD9xIEhUVFAvMS4xDQpIb3N0OiBVc2VyOnB3QEV4YW1wbGUuT1JHDQphY2NlcHQ6ICovKg0KDQoNCg0K",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMGUtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnL2VtcHR5LW1ldGhvZA0KV0FSQy1QYXlsb2FkLURpZ2VzdDogc2hhMTpXM040V1FSWkxGNURXREhRNEhDVEdFUVNPRUxJT1pNMg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6NlBFWUJBQ1M2UENDS0JRQkdaQjZaS0FQWldRNVpESEsNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vaHR0cDsgbXNndHlwZT1yZXNwb25zZQ0KQ29udGVudC1MZW5ndGg6IDcwDQoNCkhUVFAvMS4xIDAgT0sNCmNvbnRlbnQtdHlwZTogdGV4dC9odG1sDQpDb250ZW50LUxlbmd0aDogOQ0KDQo8cD5oaTwvcD4NCg0K",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDBlLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwZi0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcvZW1wdHktbWV0aG9kDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOjNJNDJIM1M2Tk5GUTJNU1ZYN1haS1lBWVNDWDVRQllKDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpBTE9OU1A3UU03WTY2SEhFTlhUNlJSMk9CS01MNUs0UQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlcXVlc3QNCkNvbnRlbnQtTGVuZ3RoOiA1OA0KDQovZW1wdHktbWV0aG9kIEhUVFAvMS4xDQpIb3N0OiBleGFtcGxlLm9yZw0KYWNjZXB0OiAqLyoNCg0KDQoNCg=="
+  ],
+  "stats": {
+   "bodies_left_out": 1,
+   "hosts": [
+    "cdn.example.net",
+    "example.org"
+   ],
+   "records": 15,
+   "responses": 7
+  }
+ },
+ {
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-disposition",
+      "attachment; filename=\"bücher.pdf\"; x=1"
+     ],
+     [
+      "x-plain",
+      "naïve"
+     ],
+     [
+      "x-semi",
+      "é;"
+     ],
+     [
+      "x-ok",
+      "ok"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/news/harbour-fire"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /news/harbour-fire HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-disposition: attachment; filename=\"bücher.pdf\"; x=1\r\nx-plain: naïve\r\nx-semi: é;\r\nx-ok: ok\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  },
+  "records": [
+   "V0FSQy8xLjENCldBUkMtVHlwZTogd2FyY2luZm8NCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1GaWxlbmFtZTogY2FwdHVyZS53YXJjLmd6DQpXQVJDLURhdGU6IDIwMjYtMTAtMTBUMTc6MDA6MDAuMjUwMDAwWg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6NFVRNEFXSlc0NzRNR0UyNVJSMlZSMzU2QkpCVjZWR1gNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vd2FyYy1maWVsZHMNCkNvbnRlbnQtTGVuZ3RoOiAxMDkNCg0Kc29mdHdhcmU6IGhlaW1kYWxsIGNhcHR1cmVfcGFnZSAxLjEuMA0KYnJvd3NlcjogY2hyb21pdW0gMTQwLjANCmZvcm1hdDogV0FSQyBGaWxlIEZvcm1hdCAxLjENCmlzUGFydE9mOiBydW4NCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDItMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnL25ld3MvaGFyYm91ci1maXJlDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOlczTjRXUVJaTEY1RFdESFE0SENUR0VRU09FTElPWk0yDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTpBNTdVV05IQk5ZRldTRjVXVVZIUlpRNlA1M0NEQjNUNA0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlc3BvbnNlDQpDb250ZW50LUxlbmd0aDogMTc3DQoNCkhUVFAvMS4xIDIwMCBPSw0KY29udGVudC1kaXNwb3NpdGlvbjogYXR0YWNobWVudDsgZmlsZW5hbWUqPVVURi04JydiJUMzJUJDY2hlci5wZGY7IHgqPVVURi04JycxDQp4LXBsYWluOiBuYSVDMyVBRnZlDQp4LXNlbWk6ICVDMyVBOSUzQg0KeC1vazogb2sNCkNvbnRlbnQtTGVuZ3RoOiA5DQoNCjxwPmhpPC9wPg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDAyLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwMy0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcvbmV3cy9oYXJib3VyLWZpcmUNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOjdCU1BTU1JFWE5SSTNHV0RMM1E1U0I1T0lUVE9JWjNMDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVxdWVzdA0KQ29udGVudC1MZW5ndGg6IDY3DQoNCkdFVCAvbmV3cy9oYXJib3VyLWZpcmUgSFRUUC8xLjENCkhvc3Q6IGV4YW1wbGUub3JnDQphY2NlcHQ6ICovKg0KDQoNCg0K"
+  ],
+  "stats": {
+   "bodies_left_out": 0,
+   "hosts": [
+    "example.org"
+   ],
+   "records": 3,
+   "responses": 1
+  }
+ },
+ {
+  "error": {
+   "message": "'ascii' codec can't encode character '\\xfc' in position 54: ordinal not in range(128)",
+   "type": "UnicodeEncodeError"
+  },
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "x-ü",
+      "1"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/news/harbour-fire"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /news/harbour-fire HTTP/1.1\r\nHost: example.org\r\nx-ü: 1\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  }
+ },
+ {
+  "error": {
+   "message": "'ascii' codec can't encode character '\\xfc' in position 10: ordinal not in range(128)",
+   "type": "UnicodeEncodeError"
+  },
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/news/harbour-fire"
+   },
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/pfad/ü"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /news/harbour-fire HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   },
+   {
+    "request": "GET /pfad/ü HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  }
+ },
+ {
+  "error": {
+   "message": "'ascii' codec can't encode character '\\xdc' in position 13: ordinal not in range(128)",
+   "type": "UnicodeEncodeError"
+  },
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "Ünauthorized",
+    "url": "https://example.org/news/harbour-fire"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /news/harbour-fire HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 Ünauthorized\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  }
+ },
+ {
+  "error": {
+   "message": "'ascii' codec can't encode character '\\xfc' in position 5: ordinal not in range(128)",
+   "type": "UnicodeEncodeError"
+  },
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://example.org/ü/äöü"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET /ü/äöü HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  }
+ },
+ {
+  "error": {
+   "message": "Invalid IPv6 URL",
+   "type": "ValueError"
+  },
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "http://[::1/x"
+   }
+  ],
+  "heads": [
+   {
+    "error": {
+     "message": "Invalid IPv6 URL",
+     "type": "ValueError"
+    }
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  }
+ },
+ {
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "OK",
+    "url": "https://bücher.example/"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET / HTTP/1.1\r\nHost: bücher.example\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200 OK\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "chromium 140.0",
+   "format": "WARC File Format 1.1",
+   "isPartOf": "run",
+   "software": "heimdall capture_page 1.1.0"
+  },
+  "records": [
+   "V0FSQy8xLjENCldBUkMtVHlwZTogd2FyY2luZm8NCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1GaWxlbmFtZTogY2FwdHVyZS53YXJjLmd6DQpXQVJDLURhdGU6IDIwMjYtMTAtMTBUMTc6MDA6MDAuMjUwMDAwWg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6NFVRNEFXSlc0NzRNR0UyNVJSMlZSMzU2QkpCVjZWR1gNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vd2FyYy1maWVsZHMNCkNvbnRlbnQtTGVuZ3RoOiAxMDkNCg0Kc29mdHdhcmU6IGhlaW1kYWxsIGNhcHR1cmVfcGFnZSAxLjEuMA0KYnJvd3NlcjogY2hyb21pdW0gMTQwLjANCmZvcm1hdDogV0FSQyBGaWxlIEZvcm1hdCAxLjENCmlzUGFydE9mOiBydW4NCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDItMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2LDvGNoZXIuZXhhbXBsZS8NCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6VzNONFdRUlpMRjVEV0RIUTRIQ1RHRVFTT0VMSU9aTTINCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOlNQTzdBNkxWQ0dDM0pVWllVMlBZMzQ0NUtTUFUyM1VGDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVzcG9uc2UNCkNvbnRlbnQtTGVuZ3RoOiA3Mg0KDQpIVFRQLzEuMSAyMDAgT0sNCmNvbnRlbnQtdHlwZTogdGV4dC9odG1sDQpDb250ZW50LUxlbmd0aDogOQ0KDQo8cD5oaTwvcD4NCg0K",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDAyLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwMy0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vYsO8Y2hlci5leGFtcGxlLw0KV0FSQy1QYXlsb2FkLURpZ2VzdDogc2hhMTozSTQySDNTNk5ORlEyTVNWWDdYWktZQVlTQ1g1UUJZSg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6UFFHWU9TNDI0RVhZNDNHNFpXTVJSTlNaUFJSV0NOSk4NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vaHR0cDsgbXNndHlwZT1yZXF1ZXN0DQpDb250ZW50LUxlbmd0aDogNTgNCg0KR0VUIC8gSFRUUC8xLjENCkhvc3Q6IGIlQzMlQkNjaGVyLmV4YW1wbGUNCmFjY2VwdDogKi8qDQoNCg0KDQo="
+  ],
+  "stats": {
+   "bodies_left_out": 0,
+   "hosts": [
+    "bücher.example"
+   ],
+   "records": 3,
+   "responses": 1
+  }
+ },
+ {
+  "exchanges": [
+   {
+    "body": "PHA+aGk8L3A+",
+    "method": "GET IT",
+    "post_data": null,
+    "request_headers": [
+     [
+      "accept",
+      "*/*"
+     ]
+    ],
+    "response_headers": [
+     [
+      "content-type",
+      "text/html"
+     ]
+    ],
+    "seen_at": "2026-10-10T17:00:01.500000+00:00",
+    "status": 200,
+    "status_text": "  spaced  ",
+    "url": "https://example.org/news/harbour-fire"
+   }
+  ],
+  "heads": [
+   {
+    "request": "GET IT /news/harbour-fire HTTP/1.1\r\nHost: example.org\r\naccept: */*\r\n",
+    "response": "HTTP/1.1 200   spaced\r\ncontent-type: text/html\r\nContent-Length: 9\r\n"
+   }
+  ],
+  "info": {
+   "browser": "",
+   "software": "s",
+   "x": "ü"
+  },
+  "records": [
+   "V0FSQy8xLjENCldBUkMtVHlwZTogd2FyY2luZm8NCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1GaWxlbmFtZTogY2FwdHVyZS53YXJjLmd6DQpXQVJDLURhdGU6IDIwMjYtMTAtMTBUMTc6MDA6MDAuMjUwMDAwWg0KV0FSQy1CbG9jay1EaWdlc3Q6IHNoYTE6TTNaNktJNjdMSlZSN1NMRTNRV09UVjc1UVlLRUVWWVUNCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vd2FyYy1maWVsZHMNCkNvbnRlbnQtTGVuZ3RoOiAyMA0KDQpzb2Z0d2FyZTogcw0KeDogw7wNCg0KDQo=",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtVHlwZTogcmVzcG9uc2UNCldBUkMtUmVjb3JkLUlEOiA8dXJuOnV1aWQ6MDAwMDAwMDItMTExMS00MTExLTgxMTEtMTExMTExMTExMTExPg0KV0FSQy1UYXJnZXQtVVJJOiBodHRwczovL2V4YW1wbGUub3JnL25ld3MvaGFyYm91ci1maXJlDQpXQVJDLVBheWxvYWQtRGlnZXN0OiBzaGExOlczTjRXUVJaTEY1RFdESFE0SENUR0VRU09FTElPWk0yDQpXQVJDLUJsb2NrLURpZ2VzdDogc2hhMTo1WjQ0U0pMWFlRUUNOMlVBRVk2Nk1PQkJaSUlES0dDTQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9odHRwOyBtc2d0eXBlPXJlc3BvbnNlDQpDb250ZW50LUxlbmd0aDogNzgNCg0KSFRUUC8xLjEgMjAwICAgc3BhY2VkDQpjb250ZW50LXR5cGU6IHRleHQvaHRtbA0KQ29udGVudC1MZW5ndGg6IDkNCg0KPHA+aGk8L3A+DQoNCg==",
+   "V0FSQy8xLjENCldBUkMtRGF0ZTogMjAyNi0xMC0xMFQxNzowMDowMVoNCldBUkMtQ29uY3VycmVudC1UbzogPHVybjp1dWlkOjAwMDAwMDAyLTExMTEtNDExMS04MTExLTExMTExMTExMTExMT4NCldBUkMtVHlwZTogcmVxdWVzdA0KV0FSQy1SZWNvcmQtSUQ6IDx1cm46dXVpZDowMDAwMDAwMy0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTE+DQpXQVJDLVRhcmdldC1VUkk6IGh0dHBzOi8vZXhhbXBsZS5vcmcvbmV3cy9oYXJib3VyLWZpcmUNCldBUkMtUGF5bG9hZC1EaWdlc3Q6IHNoYTE6M0k0MkgzUzZOTkZRMk1TVlg3WFpLWUFZU0NYNVFCWUoNCldBUkMtQmxvY2stRGlnZXN0OiBzaGExOkQ3VUtSNVRFNktHNU1UM0RSSklKN1pPWENPTktGWEpJDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2h0dHA7IG1zZ3R5cGU9cmVxdWVzdA0KQ29udGVudC1MZW5ndGg6IDcwDQoNCkdFVCBJVCAvbmV3cy9oYXJib3VyLWZpcmUgSFRUUC8xLjENCkhvc3Q6IGV4YW1wbGUub3JnDQphY2NlcHQ6ICovKg0KDQoNCg0K"
+  ],
+  "stats": {
+   "bodies_left_out": 0,
+   "hosts": [
+    "example.org"
+   ],
+   "records": 3,
+   "responses": 1
+  }
+ }
+]

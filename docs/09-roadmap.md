@@ -167,7 +167,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
-| A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
+| A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses. **Done**: in the catalogue; the WARC is warcio's record for record (headers, digests, one gzip member each; the deflate stream itself is flate2's), inputs, the archive services' answers and 54 whole runs on a scripted page (every page call, the bundle, results, entities, archive records) match Python on fixtures from `capture_page_fixtures.py`; the Python contract tests pass on headless Chromium (`crates/heimdall-adapters/tests/capture_page.rs`). `BrowserPage` gained the response listener, the navigation response, a DevTools session, load states, the viewport and attribute reads |
 | A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
 
 ### Where the unbuilt cards land
