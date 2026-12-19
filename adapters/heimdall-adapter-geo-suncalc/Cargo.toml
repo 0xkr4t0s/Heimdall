@@ -1,0 +1,26 @@
+[package]
+name = "heimdall-adapter-geo-suncalc"
+description = "Adapter geo_suncalc (card A15): the sun's position, the times a shadow fits and the latitudes a shadow implies, computed locally with NOAA's solar algorithm; no network."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+speedate.workspace = true
+strum.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+
+[lints]
+workspace = true
