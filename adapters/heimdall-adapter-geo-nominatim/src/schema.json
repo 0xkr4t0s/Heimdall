@@ -1,0 +1,107 @@
+{
+  "properties": {
+    "query": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Forward geocoding",
+      "title": "Place name"
+    },
+    "latitude": {
+      "anyOf": [
+        {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reverse geocoding",
+      "title": "Latitude"
+    },
+    "longitude": {
+      "anyOf": [
+        {
+          "maximum": 180,
+          "minimum": -180,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Longitude"
+    },
+    "country_codes": {
+      "description": "ISO 3166-1 alpha-2 (forward only)",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Countries",
+      "type": "array"
+    },
+    "viewbox": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "[west, south, east, north]; only places inside it (forward only)",
+      "title": "Box"
+    },
+    "limit": {
+      "default": 10,
+      "maximum": 40,
+      "minimum": 1,
+      "title": "Max places",
+      "type": "integer"
+    },
+    "zoom": {
+      "default": 18,
+      "description": "Reverse: 3 country \u2026 18 building",
+      "maximum": 18,
+      "minimum": 3,
+      "title": "Detail",
+      "type": "integer"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?(,[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Preferred name languages, e.g. en or pl,en",
+      "title": "Language"
+    }
+  },
+  "title": "NominatimInput",
+  "type": "object"
+}

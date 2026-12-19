@@ -1,0 +1,1284 @@
+{
+ "schema": {
+  "description": "What the agent runtime gives every round (13 §4).",
+  "properties": {
+   "investigation_id": {
+    "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+    "title": "Investigation Id",
+    "type": "string"
+   },
+   "round": {
+    "minimum": 1,
+    "title": "Round",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "investigation_id",
+   "round"
+  ],
+  "title": "RoundInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RoundInput"
+    }
+   ]
+  },
+  {
+   "raw": 5,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RoundInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RoundInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of RoundInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1,
+    "extra": true
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": 1
+   },
+   "ok": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01arz3ndektsv4rrffq69g5fav",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FA",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAI",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAVV",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A\n",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": 5,
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": null,
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": [],
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "ÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀ",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 2
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 2
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 3
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 3
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 100
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 100
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 9223372036854775807
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 9223372036854775807
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1.0
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": "2"
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 2
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": " 3 "
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 3
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": "1_0"
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 10
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": true
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1000.0
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1000
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": "0x1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": 5,
+    "round": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01arz3ndektsv4rrffq69g5fav",
+    "round": 100
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAVV",
+    "round": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A\n",
+    "round": "abc"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAVV",
+    "round": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "round": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FA",
+    "round": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 1
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": 5,
+    "round": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "round": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": 5,
+    "round": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": 2
+   },
+   "ok": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": 2
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FA",
+    "round": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAI",
+    "round": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAI",
+    "round": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "ÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀ",
+    "round": "2"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "round": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A\n",
+    "round": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAVV",
+    "round": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAI",
+    "round": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "ÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀ",
+    "round": 1000.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAVV"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FA",
+    "round": 1.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": 5,
+    "round": " 3 "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 9223372036854775807
+   },
+   "ok": {
+    "investigation_id": "01JF6Z0000000000000000000A",
+    "round": 9223372036854775807
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "investigation_id": "ÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀ",
+    "round": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "round": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01JF6Z0000000000000000000A\n",
+    "round": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "01ARZ3NDEKTSV4RRFFQ69G5FAVV",
+    "round": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": "ÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀ",
+    "round": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "String should match pattern '^[0-9A-HJKMNP-TV-Z]{26}$'"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "round": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "investigation_id": null,
+    "round": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "investigation_id"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "round"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  }
+ ]
+}
