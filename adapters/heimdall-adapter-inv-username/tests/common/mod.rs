@@ -23,19 +23,22 @@ pub fn python() -> PathBuf {
 
 /// An executable `dir/name` that runs `script` (a fixture) with `pre` before the tool's arguments.
 /// `env` is baked in: the tool kit gives a tool nothing of the worker's environment.
+///
+/// `dir/name` is a symlink to the committed `tests/fixtures/tool.sh`, which sources `dir/name.conf`.
+/// Writing an executable here and starting it could fail with "executable file busy" (ETXTBSY)
+/// when a parallel test forks while the file is still open for writing.
 pub fn wrapper(dir: &Path, name: &str, script: &str, pre: &[&str], env: &[(&str, String)]) -> String {
-    use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir).unwrap();
     let bin = dir.join(name);
     let vars: String = env.iter().map(|(k, v)| format!("{k}=\"{v}\" ")).collect();
     let args: String = pre.iter().map(|a| format!("\"{a}\" ")).collect();
     let body = format!(
-        "#!/bin/sh\n{vars}exec \"{}\" \"{}\" {args}\"$@\"\n",
+        "{vars}exec \"{}\" \"{}\" {args}\"$@\"\n",
         python().display(),
         fixtures().join(script).display()
     );
-    std::fs::write(&bin, body).unwrap();
-    std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(dir.join(format!("{name}.conf")), body).unwrap();
+    std::os::unix::fs::symlink(fixtures().join("tool.sh"), &bin).unwrap();
     bin.to_string_lossy().into_owned()
 }
 

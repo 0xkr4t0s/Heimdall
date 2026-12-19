@@ -14,6 +14,7 @@ heimdall-adapter-sdk.workspace = true
 heimdall-adapter-ai-extract.workspace = true
 heimdall-adapter-ai-suggest.workspace = true
 heimdall-adapter-ai-summary.workspace = true
+heimdall-adapter-browser-warmup.workspace = true
 heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-demo-geolocate.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
