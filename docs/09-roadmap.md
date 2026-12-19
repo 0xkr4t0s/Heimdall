@@ -163,7 +163,8 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A14 | `geo_nominatim` | Opus 5.5 medium | **Done**: in the catalogue; inputs, forward and reverse request URLs, places read as `json.loads`, `float()`, `isinstance` and `str()` read them, refusal texts, and runs (one answer cache over several runs, typed HTTP errors, cancelling) match Python on fixtures from `geo_nominatim_fixtures.py` |
 | A15 | `geo_suncalc` | Opus 5.5 medium | **Done**: in the catalogue; NOAA's solar algorithm ported operation for operation, so positions, subsolar points, solar noons, inputs (speedate's datetime texts), results and runs in the three modes match Python bit for bit on fixtures from `geo_suncalc_fixtures.py` |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths. **Done**: in the catalogue; inputs, the geometry (to the last bit, on glibc's maths), Pillow's reading of tiles and 33 runs over synthetic tiles match Python on fixtures from `geo_terrain_fixtures.py`, the rendered views pixel for pixel (Pillow's line and text drawing ported) |
-| A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
+| A17 | `inv_username` | Opus 5.5 medium | |
+| A18 | `demo_geolocate` | Opus 5.5 medium | **Done**: in the catalogue; the `script` config read as `json.loads` and pydantic read it (`ValidationError` texts for the round's own fields and tool calls), placeholders filled; inputs, scripts and rounds on the test kit (trail steps, clues, candidates, tokens, tool calls, cancellation) match Python on fixtures from `demo_geolocate_fixtures.py` |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |

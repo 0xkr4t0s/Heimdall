@@ -1339,6 +1339,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-demo-geolocate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-nominatim"
 version = "0.1.0"
 dependencies = [
@@ -1657,6 +1672,7 @@ dependencies = [
  "flate2",
  "heimdall-adapter-capture-page",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
  "heimdall-adapter-geo-suncalc",

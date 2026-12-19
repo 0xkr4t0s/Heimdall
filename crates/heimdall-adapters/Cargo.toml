@@ -13,6 +13,7 @@ heimdall-adapter-sdk.workspace = true
 # Adapter crates, one line per adapter card, in the order of `catalogue!` in src/lib.rs.
 heimdall-adapter-capture-page.workspace = true
 heimdall-adapter-demo-echo.workspace = true
+heimdall-adapter-demo-geolocate.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
 heimdall-adapter-geo-overpass.workspace = true
 heimdall-adapter-geo-suncalc.workspace = true
