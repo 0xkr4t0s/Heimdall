@@ -9,7 +9,6 @@ the `heimdall-adapter-demo-echo` template.
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
 | `src/parse.rs` | `bootstrap_services`, `base_urls`, `domain_url`, `parse_domain`, `registrar_link`: pure, on [`Py`] values |
-| `src/pyjson.rs` | `json.loads(bytes)` as CPython 3.12 reads an answer (its messages and positions, dict order, big ints) and the Python operations `parse.py` applies to the values (truthiness, iteration, `str()`) |
 | `src/lib.rs` | `RdapInput`, the adapter (`TiRdap`, with its bootstrap cache), the [`Transport`] seam and `CtxTransport` over `ctx.http` |
 | `src/testing.rs` | `ScriptedTransport`: answers by URL, records what was asked (the reference's `httpx.MockTransport`) |
 | `tests/adapter.rs` | The Python adapter's tests redone; the live canary `#[ignore = "live: …"]` |
@@ -51,8 +50,8 @@ records and 2,000 scenarios of about 3,170 runs each).
   from a date FtM refuses, `RecursionError`) is an internal error there (`InternalError`,
   `"TypeError: …"`); here it is a `ParseError` with the same text. Neither is retried.
 - A lone surrogate in an answer (`"\ud800"`, or UTF-8-encoded) becomes U+FFFD; Python keeps it.
-- UTF-16 and UTF-32 decode errors have approximate texts (UTF-8 ones are CPython's), and the JSON
-  nesting limit is a fixed 1,000 levels where CPython's depends on the C stack.
+- The JSON nesting limit is a fixed 1,000 levels (the SDK's `pyjson::MAX_DEPTH`) where CPython's
+  depends on the C stack (about 8,000 levels on 3.12).
 - A `Retry-After` that is negative, infinite or NaN gives no `retry_after` (Python keeps the float).
 - The 20 s timeout bounds the whole request; httpx applies it to each wait.
 - The host in messages is the `url` crate's (punycode for an IDN host); httpx shows Unicode.

@@ -1029,3 +1029,268 @@ pub async fn serve_fixtures(directory: &Path) -> std::io::Result<FixtureServer> 
     });
     Ok(FixtureServer { base_url, task })
 }
+
+// ---------- the web, on loopback ----------
+
+/// A client straight to loopback (no proxy), for a mock the adapter reaches by its `base_url`. In a
+/// run the worker hands the adapter clients that `heimdall-egress` built for the route; adapter
+/// crates can't depend on egress, so tests take theirs from here. `follow` follows redirects (up to
+/// 20, as `ctx.http`'s following client does).
+pub fn loopback_client(follow: bool) -> reqwest::Client {
+    #[allow(clippy::disallowed_methods)] // the test kit's client, for a server on 127.0.0.1
+    let builder = reqwest::Client::builder();
+    builder
+        .no_proxy()
+        .redirect(redirect_policy(follow))
+        .build()
+        .unwrap_or_else(|e| panic!("test client: {e}"))
+}
+
+/// A client that sends every request through `proxy` (`http://127.0.0.1:<port>`, e.g. a
+/// [`ScriptedServer`]'s [`url`](ScriptedServer::url)), in absolute form. For adapters that refuse
+/// loopback URLs: the test names the real hosts and the server answers for all of them.
+pub fn proxy_client(proxy: &str, follow: bool) -> reqwest::Client {
+    #[allow(clippy::disallowed_methods)] // the test kit's client, for a proxy on 127.0.0.1
+    let builder = reqwest::Client::builder();
+    let builder = match reqwest::Proxy::all(proxy) {
+        Ok(proxy) => builder.proxy(proxy),
+        Err(e) => panic!("proxy URL {proxy:?}: {e}"),
+    };
+    builder.redirect(redirect_policy(follow)).build().unwrap_or_else(|e| panic!("test client: {e}"))
+}
+
+fn redirect_policy(follow: bool) -> reqwest::redirect::Policy {
+    if follow { reqwest::redirect::Policy::limited(20) } else { reqwest::redirect::Policy::none() }
+}
+
+impl FakeContext {
+    /// `ctx.http` straight to loopback ([`loopback_client`]).
+    pub fn with_loopback_http(self) -> Self {
+        self.with_http(loopback_client(true), loopback_client(false))
+    }
+
+    /// `ctx.http` through the proxy at `proxy` ([`proxy_client`]).
+    pub fn with_proxy_http(self, proxy: &str) -> Self {
+        self.with_http(proxy_client(proxy, true), proxy_client(proxy, false))
+    }
+}
+
+/// What a [`ScriptedServer`] answers to one request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reply {
+    pub status: u16,
+    /// Sent after `Content-Length` and `Connection: close`, in this order.
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+    /// Waits this long before answering (for timeouts).
+    pub delay: Option<std::time::Duration>,
+    /// Closes the connection without an answer (a connection error for the client).
+    pub drop: bool,
+}
+
+impl Reply {
+    /// 200 with `body`.
+    pub fn ok(body: impl Into<Vec<u8>>) -> Self {
+        Self::status(200).body(body)
+    }
+
+    /// `status` with an empty body.
+    pub fn status(status: u16) -> Self {
+        Self { status, headers: Vec::new(), body: Vec::new(), delay: None, drop: false }
+    }
+
+    /// No answer: the connection is closed.
+    pub fn drop_connection() -> Self {
+        Self { drop: true, ..Self::status(0) }
+    }
+
+    #[must_use]
+    pub fn body(mut self, body: impl Into<Vec<u8>>) -> Self {
+        self.body = body.into();
+        self
+    }
+
+    #[must_use]
+    pub fn header(mut self, name: &str, value: &str) -> Self {
+        self.headers.push((name.to_owned(), value.to_owned()));
+        self
+    }
+
+    #[must_use]
+    pub fn delay(mut self, delay: std::time::Duration) -> Self {
+        self.delay = Some(delay);
+        self
+    }
+}
+
+/// A request a [`ScriptedServer`] got.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeenRequest {
+    pub method: String,
+    /// The request target as sent: `/path?query` when the client asked the server directly, the
+    /// absolute URL (`http://host/path?query`) when it went through it as a proxy.
+    pub target: String,
+    /// Header names in lower case, in the order sent.
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+impl SeenRequest {
+    /// The first value of header `name` (any case).
+    pub fn header(&self, name: &str) -> Option<&str> {
+        let name = name.to_ascii_lowercase();
+        self.headers.iter().find(|(k, _)| *k == name).map(|(_, v)| v.as_str())
+    }
+
+    /// The query pairs of the target, decoded.
+    pub fn query_pairs(&self) -> Vec<(String, String)> {
+        let absolute = if self.target.starts_with('/') {
+            format!("http://loopback{}", self.target)
+        } else {
+            self.target.clone()
+        };
+        url::Url::parse(&absolute)
+            .map(|u| u.query_pairs().map(|(k, v)| (k.into_owned(), v.into_owned())).collect())
+            .unwrap_or_default()
+    }
+}
+
+type Handler = dyn Fn(&SeenRequest) -> Reply + Send + Sync;
+
+/// A scripted web server on 127.0.0.1 (all CI tests may reach): each request gets the [`Reply`] its
+/// handler picks, and every request is recorded. Reach it directly with [`loopback_client`] (the
+/// adapter's `base_url` set to [`url`](Self::url)), or as the proxy of [`proxy_client`] for adapters
+/// that refuse loopback URLs. One request per connection (`Connection: close`). Dropping it stops
+/// it.
+pub struct ScriptedServer {
+    addr: SocketAddr,
+    seen: Arc<Mutex<Vec<SeenRequest>>>,
+    task: tokio::task::JoinHandle<()>,
+}
+
+impl Drop for ScriptedServer {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
+
+impl ScriptedServer {
+    /// Answers each request by its target from `routes` (`/path?query` or an absolute URL, as sent),
+    /// and 404 with an empty body for any other.
+    pub async fn routes(routes: impl IntoIterator<Item = (String, Reply)>) -> std::io::Result<Self> {
+        let routes: HashMap<String, Reply> = routes.into_iter().collect();
+        Self::start(move |request| routes.get(&request.target).cloned().unwrap_or_else(|| Reply::status(404)))
+            .await
+    }
+
+    /// Answers each request with what `handler` returns for it.
+    pub async fn start(
+        handler: impl Fn(&SeenRequest) -> Reply + Send + Sync + 'static,
+    ) -> std::io::Result<Self> {
+        let listener = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))).await?;
+        let addr = listener.local_addr()?;
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let handler: Arc<Handler> = Arc::new(handler);
+        let log = seen.clone();
+        let task = tokio::spawn(async move {
+            while let Ok((stream, _)) = listener.accept().await {
+                let handler = handler.clone();
+                let log = log.clone();
+                tokio::spawn(async move {
+                    let _ = answer(stream, &*handler, &log).await;
+                });
+            }
+        });
+        Ok(Self { addr, seen, task })
+    }
+
+    /// `http://127.0.0.1:<port>`: the `base_url` to give the adapter, or the proxy for
+    /// [`proxy_client`].
+    pub fn url(&self) -> String {
+        format!("http://{}", self.addr)
+    }
+
+    pub fn addr(&self) -> SocketAddr {
+        self.addr
+    }
+
+    /// Every request so far, in arrival order.
+    pub fn requests(&self) -> Vec<SeenRequest> {
+        lock(&self.seen).clone()
+    }
+
+    /// The target of every request so far.
+    pub fn targets(&self) -> Vec<String> {
+        lock(&self.seen).iter().map(|r| r.target.clone()).collect()
+    }
+}
+
+/// Reads one request (head, then a `Content-Length` body), records it and writes the handler's
+/// reply.
+async fn answer(
+    mut stream: tokio::net::TcpStream,
+    handler: &Handler,
+    log: &Mutex<Vec<SeenRequest>>,
+) -> std::io::Result<()> {
+    let mut buf = Vec::new();
+    let mut chunk = [0u8; 8192];
+    let head_end = loop {
+        if let Some(at) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+            break at + 4;
+        }
+        match stream.read(&mut chunk).await? {
+            0 => return Ok(()),
+            n => buf.extend_from_slice(&chunk[..n]),
+        }
+    };
+    let head = String::from_utf8_lossy(&buf[..head_end]).into_owned();
+    let mut lines = head.split("\r\n");
+    let mut start = lines.next().unwrap_or("").split(' ');
+    let method = start.next().unwrap_or("").to_owned();
+    let target = start.next().unwrap_or("").to_owned();
+    let headers: Vec<(String, String)> = lines
+        .filter_map(|line| line.split_once(':'))
+        .map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_owned()))
+        .collect();
+    let length = headers
+        .iter()
+        .find(|(k, _)| k == "content-length")
+        .and_then(|(_, v)| v.parse::<usize>().ok())
+        .unwrap_or(0);
+    let mut body = buf[head_end..].to_vec();
+    while body.len() < length {
+        match stream.read(&mut chunk).await? {
+            0 => break,
+            n => body.extend_from_slice(&chunk[..n]),
+        }
+    }
+    body.truncate(length);
+    let request = SeenRequest { method, target, headers, body };
+    lock(log).push(request.clone());
+    let reply = handler(&request);
+    if let Some(delay) = reply.delay {
+        tokio::time::sleep(delay).await;
+    }
+    if reply.drop {
+        return Ok(());
+    }
+    // No body for 1xx, 204 and 304, and no length for 204 and 304 (as HTTP has it).
+    let bodiless = matches!(reply.status, 204 | 304) || (100..200).contains(&reply.status);
+    let reason =
+        reqwest::StatusCode::from_u16(reply.status).ok().and_then(|s| s.canonical_reason()).unwrap_or("X");
+    let mut out = format!("HTTP/1.1 {} {reason}\r\n", reply.status);
+    if !matches!(reply.status, 204 | 304) {
+        out.push_str(&format!("Content-Length: {}\r\n", if bodiless { 0 } else { reply.body.len() }));
+    }
+    out.push_str("Connection: close\r\n");
+    for (k, v) in &reply.headers {
+        out.push_str(&format!("{k}: {v}\r\n"));
+    }
+    out.push_str("\r\n");
+    let mut bytes = out.into_bytes();
+    if !bodiless {
+        bytes.extend_from_slice(&reply.body);
+    }
+    stream.write_all(&bytes).await?;
+    stream.shutdown().await
+}

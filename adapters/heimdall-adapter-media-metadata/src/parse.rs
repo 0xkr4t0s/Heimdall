@@ -9,7 +9,9 @@ use regex::Regex;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::pyjson::{Json, PyError, float_str, int_value, number_to_float, py_str, str_to_float};
+use crate::pyops::{
+    Items, Json, JsonExt, PyError, PyStr, float_str, int_value, number_to_float, str_to_float,
+};
 
 /// Where a coordinate pair came from and the altitude, if any.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -99,7 +101,7 @@ pub fn ffprobe_argv(ffprobe: &str, path: &str) -> Vec<String> {
 }
 
 /// ExifTool's `-j` output for one file, without `SourceFile` (a path on this host).
-pub fn clean_exiftool(doc: &Json) -> Result<Vec<(String, Json)>, String> {
+pub fn clean_exiftool(doc: &Json) -> Result<Items, String> {
     match doc {
         Json::List(items) if items.len() == 1 => match &items[0] {
             Json::Dict(tags) => Ok(tags.iter().filter(|(k, _)| k != "SourceFile").cloned().collect()),
@@ -110,7 +112,7 @@ pub fn clean_exiftool(doc: &Json) -> Result<Vec<(String, Json)>, String> {
 }
 
 /// ffprobe's JSON without `format.filename` (a path on this host).
-pub fn clean_ffprobe(doc: &Json) -> Result<Vec<(String, Json)>, String> {
+pub fn clean_ffprobe(doc: &Json) -> Result<Items, String> {
     let Json::Dict(items) = doc else {
         return Err("expected an ffprobe JSON object".to_owned());
     };
@@ -339,7 +341,7 @@ fn iterate(value: Option<&Json>) -> Result<Vec<&Json>, PyError> {
 }
 
 /// `(value or {}).items()`: a truthy non-dict is `AttributeError`.
-fn items(value: Option<&Json>) -> Result<&[(String, Json)], PyError> {
+fn items(value: Option<&Json>) -> Result<&[(PyStr, Json)], PyError> {
     match value {
         Some(Json::Dict(items)) => Ok(items),
         Some(v) if v.truthy() => Err(PyError::new(
@@ -351,14 +353,14 @@ fn items(value: Option<&Json>) -> Result<&[(String, Json)], PyError> {
 }
 
 /// ffprobe's container and stream tags as `ffprobe:format.<tag>` / `ffprobe:stream<n>.<tag>`.
-fn ffprobe_tags(probe: Option<&Json>) -> Result<Vec<(String, Json)>, PyError> {
-    let mut out: Vec<(String, Json)> = Vec::new();
+fn ffprobe_tags(probe: Option<&Json>) -> Result<Items, PyError> {
+    let mut out: Items = Vec::new();
     let Some(probe) = probe.filter(|p| p.truthy()) else {
         return Ok(out);
     };
     let mut put = |key: String, value: &Json| match out.iter_mut().find(|(k, _)| *k == key) {
         Some(slot) => slot.1 = value.clone(),
-        None => out.push((key, value.clone())),
+        None => out.push((key.into(), value.clone())),
     };
     if let Some(fmt @ Json::Dict(_)) = probe.get("format") {
         for (k, v) in items(fmt.get("tags"))? {
@@ -367,7 +369,7 @@ fn ffprobe_tags(probe: Option<&Json>) -> Result<Vec<(String, Json)>, PyError> {
     }
     for stream in iterate(probe.get("streams"))? {
         if let Json::Dict(_) = stream {
-            let index = stream.get("index").map_or_else(String::new, py_str);
+            let index = stream.get("index").map_or_else(String::new, Json::py_str);
             for (k, v) in items(stream.get("tags"))? {
                 put(format!("ffprobe:stream{index}.{k}"), v);
             }
@@ -376,7 +378,7 @@ fn ffprobe_tags(probe: Option<&Json>) -> Result<Vec<(String, Json)>, PyError> {
     Ok(out)
 }
 
-fn first<'a>(tags: &'a [(String, Json)], names: &[&str]) -> Option<&'a Json> {
+fn first<'a>(tags: &'a [(PyStr, Json)], names: &[&str]) -> Option<&'a Json> {
     names.iter().find_map(|n| {
         let suffix = format!(".{n}");
         tags.iter()
@@ -390,9 +392,9 @@ fn first<'a>(tags: &'a [(String, Json)], names: &[&str]) -> Option<&'a Json> {
 /// `_text`: a list joined with `", "`, then `str(value).strip()`, or None for nothing.
 fn text(value: &Json) -> Option<String> {
     let joined = match value {
-        Json::List(items) => items.iter().map(py_str).collect::<Vec<_>>().join(", "),
+        Json::List(items) => items.iter().map(Json::py_str).collect::<Vec<_>>().join(", "),
         Json::Null => String::new(),
-        other => py_str(other),
+        other => Json::py_str(other),
     };
     let stripped = pystr::strip(&joined);
     (!stripped.is_empty()).then(|| stripped.to_owned())
@@ -404,7 +406,7 @@ fn text_or_none(value: &Json) -> String {
 }
 
 /// `{**exif, **ffprobe_tags(probe)}`.
-fn merged(exif: &[(String, Json)], probe: Option<&Json>) -> Result<Vec<(String, Json)>, PyError> {
+fn merged(exif: &[(PyStr, Json)], probe: Option<&Json>) -> Result<Items, PyError> {
     let mut tags = exif.to_vec();
     for (k, v) in ffprobe_tags(probe)? {
         match tags.iter_mut().find(|(key, _)| *key == k) {
@@ -415,13 +417,13 @@ fn merged(exif: &[(String, Json)], probe: Option<&Json>) -> Result<Vec<(String, 
     Ok(tags)
 }
 
-fn lookup<'a>(tags: &'a [(String, Json)], key: &str) -> Option<&'a Json> {
+fn lookup<'a>(tags: &'a [(PyStr, Json)], key: &str) -> Option<&'a Json> {
     tags.iter().find(|(k, _)| k == key).map(|(_, v)| v)
 }
 
 /// The highlights of ExifTool's tags and ffprobe's document. An error is an exception the reference
 /// raises out of the run.
-pub fn highlights(exif: &[(String, Json)], probe: Option<&Json>) -> Result<Highlights, PyError> {
+pub fn highlights(exif: &[(PyStr, Json)], probe: Option<&Json>) -> Result<Highlights, PyError> {
     let tags = merged(exif, probe)?;
     let mut warnings: Vec<String> = exif
         .iter()
@@ -438,7 +440,7 @@ pub fn highlights(exif: &[(String, Json)], probe: Option<&Json>) -> Result<Highl
     Ok(Highlights { gps, device, software, created, modified, timestamps, warnings })
 }
 
-fn gps(tags: &[(String, Json)], warnings: &mut Vec<String>) -> Result<Option<Gps>, PyError> {
+fn gps(tags: &[(PyStr, Json)], warnings: &mut Vec<String>) -> Result<Option<Gps>, PyError> {
     let mut found = None;
     let lat = lookup(tags, "Composite:GPSLatitude");
     let lon = lookup(tags, "Composite:GPSLongitude");
@@ -453,8 +455,8 @@ fn gps(tags: &[(String, Json)], warnings: &mut Vec<String>) -> Result<Option<Gps
     } else {
         for (key, value) in tags {
             let located = key.starts_with("ffprobe:") && LOCATION.contains(&tag_name(key));
-            if located && let Some((latitude, longitude, altitude_m)) = parse_iso6709(&py_str(value)) {
-                found = Some(Gps { latitude, longitude, altitude_m, source: key.clone() });
+            if located && let Some((latitude, longitude, altitude_m)) = parse_iso6709(&Json::py_str(value)) {
+                found = Some(Gps { latitude, longitude, altitude_m, source: key.to_string() });
                 break;
             }
         }
@@ -476,13 +478,13 @@ fn gps(tags: &[(String, Json)], warnings: &mut Vec<String>) -> Result<Option<Gps
     Ok(found)
 }
 
-fn device(tags: &[(String, Json)]) -> Option<Device> {
+fn device(tags: &[(PyStr, Json)]) -> Option<Device> {
     let pick = |names: &[&str]| first(tags, names).and_then(text);
     let device = Device { make: pick(&MAKE), model: pick(&MODEL), lens: pick(&LENS), serial: pick(&SERIAL) };
     (device != Device::default()).then_some(device)
 }
 
-fn software(tags: &[(String, Json)]) -> Vec<String> {
+fn software(tags: &[(PyStr, Json)]) -> Vec<String> {
     let mut seen: Vec<String> = Vec::new();
     for (key, value) in tags {
         if SOFTWARE.contains(&tag_name(key)) {
@@ -502,7 +504,7 @@ fn software(tags: &[(String, Json)]) -> Vec<String> {
     seen
 }
 
-fn timestamps(tags: &[(String, Json)]) -> Vec<Timestamp> {
+fn timestamps(tags: &[(PyStr, Json)]) -> Vec<Timestamp> {
     let mut stamps = Vec::new();
     for (key, value) in tags {
         let name = tag_name(key);
@@ -533,7 +535,7 @@ fn timestamps(tags: &[(String, Json)]) -> Vec<Timestamp> {
             iso.push_str("+00:00");
             zone = Zone::AssumedUtc;
         }
-        stamps.push(Timestamp { tag: key.clone(), role, raw: raw.clone(), iso: Some(iso), zone });
+        stamps.push(Timestamp { tag: key.to_string(), role, raw: raw.to_string(), iso: Some(iso), zone });
     }
     stamps
 }
@@ -550,7 +552,7 @@ fn best(stamps: &[Timestamp], role: Role, order: &[&str]) -> Option<Timestamp> {
     best.cloned()
 }
 
-fn stripped(tags: &[(String, Json)]) -> Option<String> {
+fn stripped(tags: &[(PyStr, Json)]) -> Option<String> {
     let hinted = tags.iter().any(|(k, _)| CAPTURE_HINTS.contains(&name(k)))
         || tags.iter().any(|(k, _)| k.starts_with("ffprobe:format.com."));
     (!hinted).then(|| STRIPPED.to_owned())
@@ -576,7 +578,7 @@ fn int_field(value: Option<&Json>) -> Option<Value> {
 
 /// `_dimensions`: width and height from `Composite:ImageSize` or the first video stream, the
 /// container's duration and every stream's codec.
-pub fn dimensions(tags: &[(String, Json)], probe: Option<&Json>) -> Result<Dimensions, PyError> {
+pub fn dimensions(tags: &[(PyStr, Json)], probe: Option<&Json>) -> Result<Dimensions, PyError> {
     let mut out = Dimensions::default();
     if let Some(Json::Str(size)) = lookup(tags, "Composite:ImageSize") {
         let parts: Vec<&str> = size.split(pystr::is_space).filter(|p| !p.is_empty()).collect();
@@ -593,9 +595,9 @@ pub fn dimensions(tags: &[(String, Json)], probe: Option<&Json>) -> Result<Dimen
             continue;
         }
         if let Some(codec) = stream.get("codec_name").filter(|c| c.truthy()) {
-            out.codecs.push(py_str(codec));
+            out.codecs.push(Json::py_str(codec));
         }
-        if stream.get("codec_type") == Some(&Json::Str("video".to_owned())) && out.width.is_none() {
+        if stream.get("codec_type") == Some(&Json::str("video")) && out.width.is_none() {
             let (w, h) = (int_field(stream.get("width")), int_field(stream.get("height")));
             if w.is_some() && h.is_some() {
                 out.width = w;

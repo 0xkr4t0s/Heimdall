@@ -10,7 +10,7 @@ use std::sync::Arc;
 use base64::Engine;
 use heimdall_adapter_media_metadata::{
     MetadataInput, adapter, clean_exiftool, clean_ffprobe, dimensions, highlights, parse_datetime,
-    parse_iso6709, pyjson,
+    parse_iso6709, pyops,
 };
 use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::{Adapter, AdapterInput};
@@ -78,22 +78,22 @@ fn analyse(exif_text: &str, probe_text: Option<&str>) -> Value {
         out.insert("stop".into(), json!(stop));
         Value::Object(out)
     };
-    let Ok(exif) = pyjson::loads(exif_text) else { return stop(out, "loads") };
-    let tags = match clean_exiftool(&exif.value) {
+    let Ok(exif) = pyops::loads(exif_text) else { return stop(out, "loads") };
+    let tags = match clean_exiftool(&exif) {
         Ok(tags) => tags,
         Err(e) => {
             out.insert("error".into(), json!(e));
             return stop(out, "clean");
         }
     };
-    let mut docs = vec![(pyjson::Json::Dict(tags.clone()), exif.lone_surrogate)];
+    let mut docs = vec![pyops::Json::Dict(tags.clone())];
     let mut probe = None;
     if let Some(text) = probe_text {
-        let Ok(loaded) = pyjson::loads(text) else { return stop(out, "loads_ffprobe") };
-        match clean_ffprobe(&loaded.value) {
+        let Ok(loaded) = pyops::loads(text) else { return stop(out, "loads_ffprobe") };
+        match clean_ffprobe(&loaded) {
             Ok(doc) => {
-                let doc = pyjson::Json::Dict(doc);
-                docs.push((doc.clone(), loaded.lone_surrogate));
+                let doc = pyops::Json::Dict(doc);
+                docs.push(doc.clone());
                 probe = Some(doc);
             }
             Err(e) => {
@@ -103,12 +103,12 @@ fn analyse(exif_text: &str, probe_text: Option<&str>) -> Value {
         }
     }
     let mut evidence = Vec::new();
-    for (doc, lone_surrogate) in docs {
-        if lone_surrogate {
+    for doc in docs {
+        if doc.has_lone_surrogate() {
             out.insert("evidence".into(), Value::Array(evidence));
             return stop(out, "encode");
         }
-        let text = pyjson::dumps_indent(&doc);
+        let text = pyops::dumps_indent(&doc);
         evidence.push(json!({"sha256": sha256(text.as_bytes()), "text": text}));
     }
     out.insert("evidence".into(), Value::Array(evidence));

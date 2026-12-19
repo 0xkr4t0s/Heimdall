@@ -6,9 +6,9 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use heimdall_adapter_sdk::context::{CaptureData, LogLevel};
+use heimdall_adapter_sdk::pyjson::{self, PyJson as Py};
 use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::{Adapter, ErrorClass, RunSummary};
-use heimdall_adapter_ti_rdap::pyjson::{self, Py};
 use heimdall_adapter_ti_rdap::testing::{Answer, ScriptedTransport};
 use heimdall_adapter_ti_rdap::{
     Failure, ParseFailure, RdapDomain, RdapInput, TiRdap, adapter, base_urls, bootstrap_services,

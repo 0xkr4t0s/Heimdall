@@ -17,7 +17,7 @@ use serde::Serialize;
 use serde_json::Value;
 use time::{PrimitiveDateTime, UtcOffset};
 
-use crate::pyjson::{self, PyJson};
+use heimdall_adapter_sdk::pyjson::{self, PyJson};
 
 /// The CT poison extension (RFC 6962 §3.1, OID 1.3.6.1.4.1.11129.2.4.3), DER-encoded: only a
 /// precertificate carries it, and its SHA-256 never matches the certificate served over TLS.
@@ -114,7 +114,7 @@ impl CtEntry {
 
     /// `CtEntry.model_validate(item)`: the first error's message, as `errors()[0]['msg']` gives it.
     pub fn from_json(item: &PyJson) -> Result<Self, String> {
-        let PyJson::Object(_) = item else {
+        let PyJson::Dict(_) = item else {
             return Err("Input should be a valid dictionary or instance of CtEntry".to_owned());
         };
         let id = match item.get("id") {
@@ -157,9 +157,9 @@ fn scalar(v: &PyJson) -> Option<Value> {
             _ => Value::from(digits.parse::<f64>().ok()?),
         },
         PyJson::Float(f) => Value::from(serde_json::Number::from_f64(*f)?),
-        PyJson::Str(points) => Value::String(pyjson::text(points)),
+        PyJson::Str(s) => Value::String(s.to_string()),
         PyJson::List(_) => Value::Array(Vec::new()),
-        PyJson::Object(_) => Value::Object(serde_json::Map::new()),
+        PyJson::Dict(_) => Value::Object(serde_json::Map::new()),
     })
 }
 
@@ -176,14 +176,14 @@ fn read_int(v: &PyJson) -> Result<i64, String> {
 
 fn read_str(v: &PyJson) -> Result<String, String> {
     match v {
-        PyJson::Str(points) => Ok(pyjson::text(points)),
+        PyJson::Str(s) => Ok(s.to_string()),
         _ => Err("Input should be a valid string".to_owned()),
     }
 }
 
 fn read_time(v: &PyJson) -> Result<Naive, String> {
     let parsed = match v {
-        PyJson::Str(points) => parse_time_text(&pyjson::text(points))?,
+        PyJson::Str(s) => parse_time_text(s)?,
         PyJson::Int(digits) => match digits.parse::<i64>() {
             Ok(ts) => from_speedate(speedate::DateTime::from_timestamp_with_config(ts, 0, &TIME_CONFIG))?,
             // Python's ints have no bound: beyond an i64 is far beyond year 9999.

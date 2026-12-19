@@ -8,7 +8,6 @@
 //! parameters), and reported as a `Keyframe` result for the frame picker (MV-001).
 
 pub mod parse;
-pub mod pyjson;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -28,10 +27,10 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use tokio::sync::OnceCell;
 
+use heimdall_adapter_sdk::pyjson::{self, PyJson};
 pub use parse::{
     Reason, Selected, extract_argv, keep_distinct, out_time_s, parse_frame_log, probe_argv, reason,
 };
-use pyjson::PyJson;
 
 /// The manifest, as the reference's `adapter.toml` (a copy of it; the catalogue's parity test
 /// checks it against the reference's).
@@ -381,16 +380,13 @@ fn duration_of(raw: &PyJson) -> Result<Option<f64>, AdapterError> {
             Ok(f) if f.is_finite() => Ok(Some(f)),
             _ => Err(crash("OverflowError: int too large to convert to float")),
         },
-        PyJson::Str(points) => {
-            let text = pyjson::text(points);
-            pyfloat::parse(&text).map(Some).ok_or_else(|| {
-                crash(format!("ValueError: could not convert string to float: {}", pystr::repr(&text)))
-            })
-        }
+        PyJson::Str(text) => pyfloat::parse(text).map(Some).ok_or_else(|| {
+            crash(format!("ValueError: could not convert string to float: {}", pystr::repr(text)))
+        }),
         PyJson::List(_) => {
             Err(crash("TypeError: float() argument must be a string or a real number, not 'list'"))
         }
-        PyJson::Object(_) => {
+        PyJson::Dict(_) => {
             Err(crash("TypeError: float() argument must be a string or a real number, not 'dict'"))
         }
         PyJson::Null => Ok(None),
@@ -446,9 +442,15 @@ impl MediaKeyframes {
                 strip_tail(&run.stderr_tail, 200)
             )));
         }
-        let info = pyjson::loads_str(&run.stdout_tail)
-            .map_err(|_| AdapterError::parse_error("unexpected ffprobe output"))?;
-        if !matches!(info, PyJson::Object(_)) {
+        // `except ValueError`: a `RecursionError` is not caught.
+        let info = pyjson::loads_str(&run.stdout_tail).map_err(|e| {
+            if e.is_value_error() {
+                AdapterError::parse_error("unexpected ffprobe output")
+            } else {
+                crash(format!("{}: {e}", e.exception()))
+            }
+        })?;
+        if !matches!(info, PyJson::Dict(_)) {
             return Err(crash("AttributeError: ffprobe's JSON is not an object"));
         }
         if !info.get("streams").is_some_and(PyJson::truthy) {
@@ -456,7 +458,7 @@ impl MediaKeyframes {
         }
         let raw = match info.get("format") {
             None => None,
-            Some(format @ PyJson::Object(_)) => format.get("duration"),
+            Some(format @ PyJson::Dict(_)) => format.get("duration"),
             Some(_) => return Err(crash("AttributeError: ffprobe's format is not an object")),
         };
         raw.map_or(Ok(None), duration_of)

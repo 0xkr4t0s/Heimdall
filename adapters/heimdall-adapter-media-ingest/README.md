@@ -14,7 +14,6 @@ group, killed on cancellation. One rate-limit token per download.
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
 | `src/parse.rs` | `MediaItem`, `item_from_info`, `classify_error`, `parse_progress`, `pick_media_file` and the other pure functions |
-| `src/pyjson.rs` | The info JSON as Python holds it: `json.loads(bytes)` (unbounded ints, `NaN`, lone surrogates, repeated keys) and `canonical_json` for the evidence copy |
 | `src/lib.rs` | `IngestInput` (pydantic's verdicts and messages, its JSON schema), the yt-dlp run and the direct-image fallback |
 | `tests/adapter.rs` | The Python adapter's tests, on the same fake yt-dlp (`tests/fixtures/fake_ytdlp.py`) started as a real process and a scripted web on loopback; the canary `#[ignore = "live: …"]` |
 | `tests/parity.rs` | Reads what `scripts/rust_parity/media_ingest_fixtures.py` wrote from the Python adapter |
@@ -59,11 +58,10 @@ dicts, 1,200 stderr texts and 480 runs each, all matching).
   the reference's; the message after it may not.
 - A NaN or infinite `duration_s`/`fps` is written `null` (Rust's JSON has no other way); an int
   beyond 64 bits in an int field becomes the nearest float.
-- Info JSON: UTF-8 bytes that encode a surrogate (`surrogatepass`), and a lone surrogate in UTF-16 or
-  UTF-32 bytes, are refused (`UnicodeDecodeError`), where Python reads them. A lone surrogate from a
-  `\ud800` escape is kept as U+FFFD in result fields (Python keeps the surrogate); writing the
-  evidence copy still fails as Python's `.encode()` does. Nesting deeper than 1,000 is refused;
-  Python's limit is near there but not the same.
+- Info JSON: a lone surrogate (a `\ud800` escape, or passed through by `surrogatepass`) reads as
+  U+FFFD in result fields (Python keeps the surrogate); writing the evidence copy still fails as
+  Python's `.encode()` does. Nesting deeper than 1,000 is refused (the SDK's `pyjson::MAX_DEPTH`);
+  CPython's limit depends on its C stack (about 8,000 levels on 3.12).
 - Progress numbers in non-ASCII digits (`float("١٢")` reads them) are not read.
 - Direct downloads: header values are decoded one by one (UTF-8, else Latin-1); httpx picks one
   encoding for all headers. The fetch takes a token from `ctx.http` as well, so the Rust test kit
