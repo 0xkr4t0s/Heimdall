@@ -46,6 +46,7 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
+heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
 
 # Async runtime
 tokio = { version = "1.54", features = ["full"] }

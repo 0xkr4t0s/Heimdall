@@ -47,6 +47,7 @@ catalogue! {
     demo_echo => heimdall_adapter_demo_echo,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
+    ti_rdap => heimdall_adapter_ti_rdap,
 }
 
 /// An adapter as the registry, API and runner hold it.
