@@ -1,0 +1,31 @@
+[package]
+name = "heimdall-adapter-geo-terrain"
+description = "Adapter geo_terrain (card A16): the skyline a viewpoint sees, rendered from elevation tiles, and a traced skyline ranked against it (GEO-028)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+hex.workspace = true
+image.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+pretty_assertions.workspace = true
+reqwest.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true
