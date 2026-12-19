@@ -1,0 +1,43 @@
+# M2.8 (AI-005, EVD-008): speech in audio or video of the case as a timed transcript (local Whisper).
+name = "media_transcribe"
+version = "1.0.0"
+kind = "tool"
+title = "Speech to text (Whisper, local)"
+inputs = ["Evidence"]
+outputs = ["Transcript"]
+source_key = "whisper"
+enabled_by_default = true
+requires = []
+queue = "media"
+
+[rate_limit]
+# Local work only; one transcription at a time per worker keeps the CPU for the rest of the queue.
+rate = 1
+per_seconds = 1
+burst = 1
+concurrency = 1
+
+[timeouts]
+run_s = 7200  # the small model on 4 CPU threads runs at a few times real time; allow long recordings
+
+[egress]
+# ffmpeg reads a local file; the engine loads a local model and is never given a way to fetch one.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+models_dir = "/models/whisper"  # baked into the image (deploy/images/backend.Dockerfile)
+model = "small"                 # a CTranslate2 Whisper model directory under models_dir
+compute_type = "int8"           # CPU quantisation; float32 is slower and barely better
+threads = 4
+beam_size = 5
+vad = true                      # skip silence (Silero VAD) so music and quiet don't turn into words
+ffmpeg_bin = "ffmpeg"
+ffprobe_bin = "ffprobe"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Audio = "media_sha256"
+Video = "media_sha256"

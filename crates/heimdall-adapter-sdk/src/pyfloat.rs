@@ -1,11 +1,13 @@
 //! Python's `float(text)`, where a kit reads a number from text a source sent.
 
-use crate::pystr;
-
 /// `float(text)`: surrounding whitespace allowed, underscores between digits, `inf`, `nan` and
 /// `infinity` in any case with a sign. None where Python raises `ValueError`.
+///
+/// The whitespace is Unicode's `White_Space`, not `str.strip()`'s: CPython turns non-ASCII spaces
+/// into `' '` and then skips only ASCII whitespace, so `float("\x1c6")` is a `ValueError` although
+/// `"\x1c".isspace()`.
 pub fn parse(text: &str) -> Option<f64> {
-    let text = pystr::strip(text);
+    let text = text.trim_matches(char::is_whitespace);
     let lower = text.to_ascii_lowercase();
     let unsigned = lower.strip_prefix(['+', '-']).unwrap_or(&lower);
     if matches!(unsigned, "inf" | "infinity" | "nan") {
@@ -89,7 +91,10 @@ mod tests {
         assert_eq!(parse("1e3"), Some(1000.0));
         assert_eq!(parse("-Infinity"), Some(f64::NEG_INFINITY));
         assert!(parse("nan").unwrap().is_nan());
-        for bad in ["", "_1", "1_", "1__0", "Wed, 21 Oct 2015 07:28:00 GMT", "0x10", "1.5.2"] {
+        assert_eq!(parse("\u{a0}\u{2028}7\u{85}\u{b}"), Some(7.0));
+        for bad in
+            ["", "_1", "1_", "1__0", "\u{1c}6", "6\u{1f}", "Wed, 21 Oct 2015 07:28:00 GMT", "0x10", "1.5.2"]
+        {
             assert_eq!(parse(bad), None, "{bad}");
         }
     }
