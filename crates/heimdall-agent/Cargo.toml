@@ -1,0 +1,40 @@
+[package]
+name = "heimdall-agent"
+description = "Layer 5: the geolocation agent runtime: rounds and tool calls as jobs, autopilot, the outside-tool gate, the budget, its control routes and the hook the worker and the investigation routes call."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-ai.workspace = true
+heimdall-core.workspace = true
+heimdall-geoint.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-jobs.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+heimdall-evidence.workspace = true
+regex.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tower.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

@@ -4,7 +4,8 @@
 //! - **The geolocation agent runtime** (card R20, `heimdall-agent`): its post-run hook
 //!   ([ADR-0033](../../../docs/adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md): the
 //!   worker that ends a job starts the next round) and its sweep, which the ai worker runs at start
-//!   and once a minute. Until R20 is on `main` every worker gets [`NoAgent`] and no sweep.
+//!   and once a minute. Every worker gets the runtime as its hook; the sweep only runs on the ai
+//!   worker (see `queues`).
 //! - **The browser runtime** (card R25, `heimdall-browser`,
 //!   [ADR-0046](../../../docs/adr/0046-browser-runtime-playwright-rs.md)): leased profiles for
 //!   browser adapters, only in the browser worker. In any other worker browser runs fail
@@ -15,6 +16,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use heimdall_adapter_sdk::registry::Registry;
 use heimdall_adapter_sdk::{AdapterError, BrowserSession};
+use heimdall_agent::AgentRuntime;
 use heimdall_browser::BrowserRuntime;
 use heimdall_core::Settings;
 use heimdall_jobs::Enqueuer;
@@ -56,9 +58,23 @@ impl Default for AgentWiring {
     }
 }
 
-/// The agent runtime on this worker's resources. Card R20 replaces the body with its runtime.
-pub fn agent(_resources: &AgentResources) -> AgentWiring {
-    AgentWiring::default()
+#[async_trait]
+impl Sweep for AgentRuntime {
+    async fn sweep(&self) -> Result<usize, String> {
+        AgentRuntime::sweep(self).await.map_err(|e| e.to_string())
+    }
+}
+
+/// The agent runtime on this worker's resources (card R20).
+pub fn agent(r: &AgentResources) -> AgentWiring {
+    let runtime = Arc::new(AgentRuntime::new(
+        r.db.clone(),
+        r.redis.clone(),
+        r.enqueuer.clone(),
+        r.registry.clone(),
+        r.settings.clone(),
+    ));
+    AgentWiring { hook: runtime.clone(), sweep: Some(runtime) }
 }
 
 /// The browser runtime of the browser worker (the reference: `BrowserRuntime(settings, redis) if

@@ -9,7 +9,7 @@
 # with English, Russian and Arabic data for MV-016) since M1.3. faster-whisper is pinned in uv.lock and its
 # model is baked in below (M2.8, ADR-0018); runs never download one. Maigret and Sherlock (inv_username,
 # INV-001) each get their own venv under /opt/tools from a hash-locked requirements file
-# (deploy/images/tools/, bump with scripts/update_tools.sh), since their pins aren't the app's.
+# (tools/py/<tool>/requirements.txt, bump with scripts/update_tools.sh), since their pins aren't the app's.
 
 FROM node:24.21.0-slim AS web
 WORKDIR /web
@@ -32,7 +32,8 @@ WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 # Sherlock's stem dependency has no wheel, so the tools are built here too.
-COPY deploy/images/tools/maigret.txt deploy/images/tools/sherlock.txt /tmp/tools/
+COPY tools/py/maigret/requirements.txt /tmp/tools/maigret.txt
+COPY tools/py/sherlock/requirements.txt /tmp/tools/sherlock.txt
 RUN for tool in maigret sherlock; do \
       uv venv --python /usr/local/bin/python3 "/opt/tools/$tool" \
       && VIRTUAL_ENV="/opt/tools/$tool" uv pip install --require-hashes -r "/tmp/tools/$tool.txt" || exit 1; \
