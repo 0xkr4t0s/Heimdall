@@ -169,6 +169,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
 | A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
+| A26 | `geo_streetview` | Opus 5.5 medium | **Done**: in the catalogue; numbers-only input, viewer addresses built and read, walks with sweeps under `max_steps`/`max_loads`, consent and hand-off, capture date, interface hidden before a settled JPEG; parse helpers, inputs and 80 runs on a stand-in viewer (virtual clock) match Python on fixtures from `geo_streetview_fixtures.py`. Widens the SDK's `BrowserPage` by `all_inner_texts`, `inner_text`, `evaluate_with`, `screenshot_jpeg`. Left: the live canary on the owner's machine |
 
 ### Where the unbuilt cards land
 

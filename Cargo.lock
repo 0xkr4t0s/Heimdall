@@ -1333,6 +1333,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-streetview"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-suncalc"
 version = "0.1.0"
 dependencies = [
@@ -1575,6 +1590,7 @@ dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-geo-overpass",
+ "heimdall-adapter-geo-streetview",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
