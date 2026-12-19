@@ -46,6 +46,7 @@ catalogue! {
     // One line per adapter card, in name order.
     demo_echo => heimdall_adapter_demo_echo,
     media_crop => heimdall_adapter_media_crop,
+    media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
     media_ocr => heimdall_adapter_media_ocr,
     media_thumbs => heimdall_adapter_media_thumbs,

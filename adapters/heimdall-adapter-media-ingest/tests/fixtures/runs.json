@@ -1,0 +1,4950 @@
+[
+ {
+  "case": {
+   "name": "s0",
+   "url": "http://example.org/v/s0",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo"
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "Twitter: SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli...",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s0"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "Twitter-1732820284301058052.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "492a2761410407febe3332ab2ee4bf5a6e69bd2acbe5c07d8be0f9d062c94869"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597",
+    "mime": "video/mp4",
+    "size": 2860,
+    "kind": "video",
+    "origin": "download",
+    "source_url": "http://example.org/v/s0",
+    "webpage_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "metadata_sha256": "492a2761410407febe3332ab2ee4bf5a6e69bd2acbe5c07d8be0f9d062c94869",
+    "platform": "Twitter",
+    "platform_id": "1732820284301058052",
+    "title": "SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli...",
+    "description": "At dawn from the gateway to Mars, the launch of Starship’s second flight test https://t.co/ffKnsVKwG4",
+    "uploader": "SpaceX",
+    "uploader_id": "SpaceX",
+    "uploader_url": "https://twitter.com/SpaceX",
+    "channel": null,
+    "channel_id": "34743251",
+    "upload_date": "2023-12-07",
+    "timestamp": "2023-12-07T18:09:33Z",
+    "duration_s": 114.322,
+    "width": 1920,
+    "height": 1080,
+    "fps": null,
+    "vcodec": "avc1.640032",
+    "acodec": null,
+    "view_count": 5073566,
+    "like_count": 33874,
+    "comment_count": 2433,
+    "repost_count": 6572,
+    "tags": [],
+    "thumbnail_url": "https://pbs.twimg.com/ext_tw_video_thumb/1732820284301058052/pu/img/A-6jgWgxmMJ43_YO.jpg?name=orig",
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ],
+   [
+    33.50769230769231,
+    "downloading 0.0 MB of 0.0 MB"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded video from Twitter"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s1",
+   "url": "http://img.example.org/p/s1",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "retries": 3,
+    "max_filesize_mb": 4096
+   },
+   "web": {
+    "http://img.example.org/p/s1": [
+     200,
+     [
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOybW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAtx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAwAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAIAAABAAAAAAJUbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB/21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAb9zdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAMABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UR7ARAAAAMAEAAAAwFA8SJZYAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAA6UAAAOlAAAAAYc3R0cwAAAAAAAAABAAAACgAABAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAGBjdHRzAAAAAAAAAAoAAAABAAAIAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAABVwAAAC9AAAAGgAAAAwAAAAMAAAAmwAAABcAAAAMAAAADAAAADUAAAAUc3RjbwAAAAAAAAABAAAD4gAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAdSbWRhdAAAAq4GBf//qtxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0xMCBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAqZliIQAn+1liOzT0f4LWdj+Agkrv4Gj0+o4roTQEwf/MH4N7qaT1entKgZSqFgciMLBNqVfxjKHQEoDZpMXtKc4zx5QMxhs5iv1mKDHlUfkGx0um0wFJpZiWdD8awMhMM2Paa9eX7dK7azbM0HNlS/pEIlJa+6Aa/F2Z3jlJ4bPb1tQZAMBTRVIvoO3MqrR+dEI/A8VT2TmYKDf+YaRz4vDe1FXcADDO58kQIid8YsONBL4UoeDYK/gNy/HjT6FgwaYxVCs1ifuz89rRGuGB3qnBcI/BlTKNOl410k0vMXMvf/0pe9kH6Ph+lz/FoUPGSCqJ6hNkLwsucoSRaqPVSU49raDgE1Bpwcmbx+rIuXxgyjaYa3x4FbhnUz0pNixdq08tUpqT+bJrfB1dwepETe1n1Qd/cXYyxNBeZhPsvn+RWqksPUeG8YqfO8LeQA1mU+yV4uR5WdKMjxoQnW6Q71J6uAUPfcD2Fqe5GwS5caLXn3Naauoi8lkCX+MgTeMnqd76omaG9NP8kOevQfjjTL2VN6RAdVMjYskmeZOyb/u73UJbefK60avC4rQ9z2rlWCxda3xxYU0EvzId2qysdmHC7vcLFiOZJ92LMIzcac3N3kbV4OYsRn5KeM8Paa8rJGP0leqFFjxsgt62eaGogTiHncJOOmAbyUdq8v7cIRLY2tuNMbjemt7b9k+gioMaOfuDJT9rKrkOsiDcBiUaxOZe8IjBDR7EDDGZxKgn6LDOdrEr+Bc8Obby44Y5yJMfWZyuWME217C0zPTmKMWJjFp/rIQNR7t0cjLUi5jjIMCcv7PhnE1881F9DVfdcqYuUDNGofXE5jfGjXOIFBp6oU9Z1od+5vMzdhphLvUEXnPgxlGz760ZBXhTTFgHb+od1Y1a72vce8AAAC5QZokbER/DE1AInr/4BXjR//kgQ/MQhflCP1/x66E9a90lHe+1ukSE3MeS1hc61PhM0EOFaW4ZuHQ75VPP+qaZexa2F4pqSKo+HJP+gBgrdoUdBZBYu26fMX7QDA6VwJehgXZomV0JsvCLDzc0/GUutDhoK7LhhqWRlIWTRNo3Rx91kooVeNdKITWrS/0DKlXcD7jXY3ljxWSDcJt+WxV/aWWFB7yw6yeaGZuTkfcK7Qy19haH7Mqz8AAAAAWQZ5CeI7/gOM/vQeDmh1jgwik7qkHUwAAAAgBnmF0Ql9zQAAAAAgBnmNqQl9zQQAAAJdBmmhJqEFomUwI7xqEs72f9+1ouXn1XkfEEZFOKdCkmSeyzxa+J17fsa0d2ycYBhryrW/4nA1tS4iwzhg6YGmA1SVA2HE6JZxaoyGa+xmrA6/PxmeEwh3HghzqZ6KEkEXt7e7/Fajg+sIEP6NGMbZGQwXiB/XkBAxPmnW5yvSrTUSyt5UoJojvhugYDVQGIvWfeJpqwoP5AAAAE0GehkURLHeA7SDRVzDryefxjmEAAAAIAZ6ldEJfc0EAAAAIAZ6nakJfc0AAAAAxQZqpSahBbJlMCEv/J0UlyWxk4n45EZEkVCjkEAnNW7T5ZoCbCq+sUgYQDtbrvg9XgA=="
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "unsupported URL: no extractor matched and it serves no type"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s1"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s1"
+  ]
+ },
+ {
+  "case": {
+   "name": "s2",
+   "url": "http://example.org/v/s2",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": true
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "[x] Unable to extract title"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "True",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s2"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s3",
+   "url": "http://example.org/v/s3",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo",
+    "retries": 0,
+    "max_filesize_mb": true
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp downloaded text/plain, not a media file"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "1M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s3"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "Twitter-1732820284301058052.txt",
+    "sha256": "1f288d6b5e364ffe2291c285d35266ade1c781de1293a514a0e16a4350f5db45"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "39702664c613d0fa9efef055b674f2cc60d7ef67b03262daad66a6381df81849"
+   }
+  ],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.7127992936864738,
+    "downloading 1.0 MB of 117.7 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s4",
+   "url": "http://example.org/v/s4",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "socket_timeout_s": 30,
+    "retries": 3
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "ArchiveOrg: Popeye for President",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s4"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://archive.org/details/Popeye_forPresident",
+    "origin": "download",
+    "original_name": "ArchiveOrg-Popeye_forPresident.gif",
+    "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://archive.org/details/Popeye_forPresident",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "208daa2a7ea84f4a23a8d94e1a5a319b3518510965d3bf850c13fb797413ecd0"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+    "mime": "image/gif",
+    "size": 42,
+    "kind": "image",
+    "origin": "download",
+    "source_url": "http://example.org/v/s4",
+    "webpage_url": "https://archive.org/details/Popeye_forPresident",
+    "metadata_sha256": "208daa2a7ea84f4a23a8d94e1a5a319b3518510965d3bf850c13fb797413ecd0",
+    "platform": "ArchiveOrg",
+    "platform_id": "Popeye_forPresident",
+    "title": "Popeye for President",
+    "description": "Popeye and Bluto are both running for president. They are tied with exactly the same number of votes, but Miss Olive Oyl has yet to cast her ballot. Which candidate will be able to impress her the most and earn her precious vote?",
+    "uploader": "archiverrichard-august@yahoo.com",
+    "uploader_id": null,
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": "2006-02-04",
+    "timestamp": "2006-02-04T16:59:33Z",
+    "duration_s": 370.2,
+    "width": 400,
+    "height": 304,
+    "fps": 1e+19,
+    "vcodec": null,
+    "acodec": null,
+    "view_count": null,
+    "like_count": null,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": "https://archive.org/download/Popeye_forPresident/Popeye_forPresident.thumbs/Popeye_forPresident_000360.jpg",
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.240020751953125,
+    "downloading 0.0 MB of 1.0 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded image from ArchiveOrg"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s5",
+   "url": "http://example.org/v/s5",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "İstanbul LOG INERROR: Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s5"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0020386080185513,
+    "downloading 0.0 MB of 117.7 MB"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s6",
+   "url": "http://example.org/v/s6",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo",
+    "retries": "infinite"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "HTTP Error 404 fetching http://example.org/v/s6"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "infinite",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s6"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://example.org/v/s6"
+  ]
+ },
+ {
+  "case": {
+   "name": "s7",
+   "url": "http://example.org/v/s7",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "socket_timeout_s": true,
+    "max_image_mb": 0.5
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "yt-dlp failed without output"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "True",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s7"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s8",
+   "url": "http://example.org/v/s8",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]",
+    "socket_timeout_s": true,
+    "retries": 0,
+    "max_image_mb": 0
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "[x] y: HTTP Error 401"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "True",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s8"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s9",
+   "url": "http://img.example.org/p/s9",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo"
+   },
+   "web": {
+    "http://img.example.org/p/s9": [
+     200,
+     [
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOybW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAtx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAwAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAIAAABAAAAAAJUbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB/21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAb9zdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAMABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UR7ARAAAAMAEAAAAwFA8SJZYAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAA6UAAAOlAAAAAYc3R0cwAAAAAAAAABAAAACgAABAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAGBjdHRzAAAAAAAAAAoAAAABAAAIAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAABVwAAAC9AAAAGgAAAAwAAAAMAAAAmwAAABcAAAAMAAAADAAAADUAAAAUc3RjbwAAAAAAAAABAAAD4gAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAdSbWRhdAAAAq4GBf//qtxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0xMCBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAqZliIQAn+1liOzT0f4LWdj+Agkrv4Gj0+o4roTQEwf/MH4N7qaT1entKgZSqFgciMLBNqVfxjKHQEoDZpMXtKc4zx5QMxhs5iv1mKDHlUfkGx0um0wFJpZiWdD8awMhMM2Paa9eX7dK7azbM0HNlS/pEIlJa+6Aa/F2Z3jlJ4bPb1tQZAMBTRVIvoO3MqrR+dEI/A8VT2TmYKDf+YaRz4vDe1FXcADDO58kQIid8YsONBL4UoeDYK/gNy/HjT6FgwaYxVCs1ifuz89rRGuGB3qnBcI/BlTKNOl410k0vMXMvf/0pe9kH6Ph+lz/FoUPGSCqJ6hNkLwsucoSRaqPVSU49raDgE1Bpwcmbx+rIuXxgyjaYa3x4FbhnUz0pNixdq08tUpqT+bJrfB1dwepETe1n1Qd/cXYyxNBeZhPsvn+RWqksPUeG8YqfO8LeQA1mU+yV4uR5WdKMjxoQnW6Q71J6uAUPfcD2Fqe5GwS5caLXn3Naauoi8lkCX+MgTeMnqd76omaG9NP8kOevQfjjTL2VN6RAdVMjYskmeZOyb/u73UJbefK60avC4rQ9z2rlWCxda3xxYU0EvzId2qysdmHC7vcLFiOZJ92LMIzcac3N3kbV4OYsRn5KeM8Paa8rJGP0leqFFjxsgt62eaGogTiHncJOOmAbyUdq8v7cIRLY2tuNMbjemt7b9k+gioMaOfuDJT9rKrkOsiDcBiUaxOZe8IjBDR7EDDGZxKgn6LDOdrEr+Bc8Obby44Y5yJMfWZyuWME217C0zPTmKMWJjFp/rIQNR7t0cjLUi5jjIMCcv7PhnE1881F9DVfdcqYuUDNGofXE5jfGjXOIFBp6oU9Z1od+5vMzdhphLvUEXnPgxlGz760ZBXhTTFgHb+od1Y1a72vce8AAAC5QZokbER/DE1AInr/4BXjR//kgQ/MQhflCP1/x66E9a90lHe+1ukSE3MeS1hc61PhM0EOFaW4ZuHQ75VPP+qaZexa2F4pqSKo+HJP+gBgrdoUdBZBYu26fMX7QDA6VwJehgXZomV0JsvCLDzc0/GUutDhoK7LhhqWRlIWTRNo3Rx91kooVeNdKITWrS/0DKlXcD7jXY3ljxWSDcJt+WxV/aWWFB7yw6yeaGZuTkfcK7Qy19haH7Mqz8AAAAAWQZ5CeI7/gOM/vQeDmh1jgwik7qkHUwAAAAgBnmF0Ql9zQAAAAAgBnmNqQl9zQQAAAJdBmmhJqEFomUwI7xqEs72f9+1ouXn1XkfEEZFOKdCkmSeyzxa+J17fsa0d2ycYBhryrW/4nA1tS4iwzhg6YGmA1SVA2HE6JZxaoyGa+xmrA6/PxmeEwh3HghzqZ6KEkEXt7e7/Fajg+sIEP6NGMbZGQwXiB/XkBAxPmnW5yvSrTUSyt5UoJojvhugYDVQGIvWfeJpqwoP5AAAAE0GehkURLHeA7SDRVzDryefxjmEAAAAIAZ6ldEJfc0EAAAAIAZ6nakJfc0AAAAAxQZqpSahBbJlMCEv/J0UlyWxk4n45EZEkVCjkEAnNW7T5ZoCbCq+sUgYQDtbrvg9XgA=="
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "unsupported URL: no extractor matched and it serves no type"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s9"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s9"
+  ]
+ },
+ {
+  "case": {
+   "name": "s10",
+   "url": "http://example.org/v/s10",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "retries": 0,
+    "max_filesize_mb": "12"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp downloaded text/plain, not a media file"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s10"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "Dailymotion-x5kesuj.txt",
+    "sha256": "1f288d6b5e364ffe2291c285d35266ade1c781de1293a514a0e16a4350f5db45"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "a154de95bce031126bdb950ca83898f3a486d4bc7f6fe274460fc76c583c912e"
+   }
+  ],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s11",
+   "url": "http://example.org/v/s11",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp left 2 files instead of one: media.f1.mp4, media.f2.m4a"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s11"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s12",
+   "url": "http://example.org/v/s12",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": -1
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "Twitter: SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli...",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "-1M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s12"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "Twitter-1732820284301058052.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "b6049751e79f9e98e5fae6ccdbd2afe897e0c06c31fb53e6eacddf5968bc4eb9"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597",
+    "mime": "video/mp4",
+    "size": 2860,
+    "kind": "video",
+    "origin": "download",
+    "source_url": "http://example.org/v/s12",
+    "webpage_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "metadata_sha256": "b6049751e79f9e98e5fae6ccdbd2afe897e0c06c31fb53e6eacddf5968bc4eb9",
+    "platform": "Twitter",
+    "platform_id": "1732820284301058052",
+    "title": "SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli...",
+    "description": "At dawn from the gateway to Mars, the launch of Starship’s second flight test https://t.co/ffKnsVKwG4",
+    "uploader": "SpaceX",
+    "uploader_id": "SpaceX",
+    "uploader_url": "https://twitter.com/SpaceX",
+    "channel": null,
+    "channel_id": "34743251",
+    "upload_date": "2023-12-07",
+    "timestamp": null,
+    "duration_s": 114.322,
+    "width": 1920,
+    "height": 1080,
+    "fps": null,
+    "vcodec": "avc1.640032",
+    "acodec": null,
+    "view_count": 5073566,
+    "like_count": 33874,
+    "comment_count": 2433,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": null,
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded video from Twitter"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s13",
+   "url": "http://example.org/v/s13",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "yt-dlp failed without output"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s13"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s14",
+   "url": "http://img.example.org/p/s14",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": 30,
+    "retries": 0,
+    "max_filesize_mb": "12"
+   },
+   "web": {
+    "http://img.example.org/p/s14": [
+     429,
+     [
+      [
+       "Content-Type",
+       "text/html"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "PGh0bWw+PC9odG1sPg=="
+    ]
+   }
+  },
+  "error": {
+   "class": "RateLimited",
+   "message": "HTTP Error 429 fetching http://img.example.org/p/s14"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s14"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s14"
+  ]
+ },
+ {
+  "case": {
+   "name": "s15",
+   "url": "http://img.example.org/p/s15",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo",
+    "max_image_mb": "1"
+   },
+   "web": {
+    "http://img.example.org/p/s15": [
+     200,
+     [
+      [
+       "Content-Type",
+       "IMAGE/PNG; charset=x"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+    ]
+   }
+  },
+  "summary": {
+   "message": "image from http://img.example.org/p/s15",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": null
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s15"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "http://img.example.org/p/s15",
+    "origin": "download",
+    "original_name": "s15",
+    "sha256": "3c38027a612f629882b8942c5903a4e2e7224f2e38d3de56c49ac14785f851bc"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "http://img.example.org/p/s15",
+    "origin": "download",
+    "original_name": "request.json",
+    "descriptor": {
+     "egress_route": "direct",
+     "fetched_at": "<masked>",
+     "final_url": "http://img.example.org/p/s15",
+     "headers": {
+      "content-length": "67",
+      "content-type": "IMAGE/PNG; charset=x",
+      "etag": "\"x\"",
+      "last-modified": "Wed, 01 Jan 2025 00:00:00 GMT"
+     },
+     "method": "GET",
+     "status": 200,
+     "url": "http://img.example.org/p/s15"
+    }
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "3c38027a612f629882b8942c5903a4e2e7224f2e38d3de56c49ac14785f851bc",
+    "mime": "image/png",
+    "size": 67,
+    "kind": "image",
+    "origin": "download",
+    "source_url": "http://img.example.org/p/s15",
+    "webpage_url": "http://img.example.org/p/s15",
+    "metadata_sha256": "<descriptor>",
+    "platform": "direct",
+    "platform_id": null,
+    "title": null,
+    "description": null,
+    "uploader": null,
+    "uploader_id": null,
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": null,
+    "timestamp": null,
+    "duration_s": null,
+    "width": null,
+    "height": null,
+    "fps": null,
+    "vcodec": null,
+    "acodec": null,
+    "view_count": null,
+    "like_count": null,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": null,
+    "tool": null
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ],
+   [
+    100.0,
+    "downloaded image"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s15"
+  ]
+ },
+ {
+  "case": {
+   "name": "s16",
+   "url": "http://example.org/v/s16",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]",
+    "socket_timeout_s": 30,
+    "max_image_mb": "1"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s16"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 4.8 MB of 1.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s17",
+   "url": "http://img.example.org/p/s17",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": -1,
+    "max_image_mb": 0
+   },
+   "web": {
+    "http://img.example.org/p/s17": [
+     302,
+     [
+      [
+       "Location",
+       "http://img.example.org/p/final.png"
+      ]
+     ],
+     ""
+    ],
+    "http://img.example.org/p/final.png": [
+     200,
+     [
+      [
+       "Content-Type",
+       "image/gif"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOybW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAtx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAwAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAIAAABAAAAAAJUbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB/21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAb9zdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAMABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UR7ARAAAAMAEAAAAwFA8SJZYAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAA6UAAAOlAAAAAYc3R0cwAAAAAAAAABAAAACgAABAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAGBjdHRzAAAAAAAAAAoAAAABAAAIAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAABVwAAAC9AAAAGgAAAAwAAAAMAAAAmwAAABcAAAAMAAAADAAAADUAAAAUc3RjbwAAAAAAAAABAAAD4gAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAdSbWRhdAAAAq4GBf//qtxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0xMCBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAqZliIQAn+1liOzT0f4LWdj+Agkrv4Gj0+o4roTQEwf/MH4N7qaT1entKgZSqFgciMLBNqVfxjKHQEoDZpMXtKc4zx5QMxhs5iv1mKDHlUfkGx0um0wFJpZiWdD8awMhMM2Paa9eX7dK7azbM0HNlS/pEIlJa+6Aa/F2Z3jlJ4bPb1tQZAMBTRVIvoO3MqrR+dEI/A8VT2TmYKDf+YaRz4vDe1FXcADDO58kQIid8YsONBL4UoeDYK/gNy/HjT6FgwaYxVCs1ifuz89rRGuGB3qnBcI/BlTKNOl410k0vMXMvf/0pe9kH6Ph+lz/FoUPGSCqJ6hNkLwsucoSRaqPVSU49raDgE1Bpwcmbx+rIuXxgyjaYa3x4FbhnUz0pNixdq08tUpqT+bJrfB1dwepETe1n1Qd/cXYyxNBeZhPsvn+RWqksPUeG8YqfO8LeQA1mU+yV4uR5WdKMjxoQnW6Q71J6uAUPfcD2Fqe5GwS5caLXn3Naauoi8lkCX+MgTeMnqd76omaG9NP8kOevQfjjTL2VN6RAdVMjYskmeZOyb/u73UJbefK60avC4rQ9z2rlWCxda3xxYU0EvzId2qysdmHC7vcLFiOZJ92LMIzcac3N3kbV4OYsRn5KeM8Paa8rJGP0leqFFjxsgt62eaGogTiHncJOOmAbyUdq8v7cIRLY2tuNMbjemt7b9k+gioMaOfuDJT9rKrkOsiDcBiUaxOZe8IjBDR7EDDGZxKgn6LDOdrEr+Bc8Obby44Y5yJMfWZyuWME217C0zPTmKMWJjFp/rIQNR7t0cjLUi5jjIMCcv7PhnE1881F9DVfdcqYuUDNGofXE5jfGjXOIFBp6oU9Z1od+5vMzdhphLvUEXnPgxlGz760ZBXhTTFgHb+od1Y1a72vce8AAAC5QZokbER/DE1AInr/4BXjR//kgQ/MQhflCP1/x66E9a90lHe+1ukSE3MeS1hc61PhM0EOFaW4ZuHQ75VPP+qaZexa2F4pqSKo+HJP+gBgrdoUdBZBYu26fMX7QDA6VwJehgXZomV0JsvCLDzc0/GUutDhoK7LhhqWRlIWTRNo3Rx91kooVeNdKITWrS/0DKlXcD7jXY3ljxWSDcJt+WxV/aWWFB7yw6yeaGZuTkfcK7Qy19haH7Mqz8AAAAAWQZ5CeI7/gOM/vQeDmh1jgwik7qkHUwAAAAgBnmF0Ql9zQAAAAAgBnmNqQl9zQQAAAJdBmmhJqEFomUwI7xqEs72f9+1ouXn1XkfEEZFOKdCkmSeyzxa+J17fsa0d2ycYBhryrW/4nA1tS4iwzhg6YGmA1SVA2HE6JZxaoyGa+xmrA6/PxmeEwh3HghzqZ6KEkEXt7e7/Fajg+sIEP6NGMbZGQwXiB/XkBAxPmnW5yvSrTUSyt5UoJojvhugYDVQGIvWfeJpqwoP5AAAAE0GehkURLHeA7SDRVzDryefxjmEAAAAIAZ6ldEJfc0EAAAAIAZ6nakJfc0AAAAAxQZqpSahBbJlMCEv/J0UlyWxk4n45EZEkVCjkEAnNW7T5ZoCbCq+sUgYQDtbrvg9XgA=="
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "image is larger than 0 MB"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "-1M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s17"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s17",
+   "http://img.example.org/p/final.png"
+  ]
+ },
+ {
+  "case": {
+   "name": "s18",
+   "url": "http://example.org/v/s18",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "socket_timeout_s": 12.5,
+    "max_filesize_mb": -1
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp left 2 files instead of one: media.f1.mp4, media.f2.m4a"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "12.5",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "-1M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s18"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 117.7 MB"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s19",
+   "url": "http://example.org/v/s19",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": 12.5
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp downloaded text/plain, not a media file"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "12.5",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s19"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "18446744073709551615-x5kesuj.txt",
+    "sha256": "1f288d6b5e364ffe2291c285d35266ade1c781de1293a514a0e16a4350f5db45"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "cbdcd2dedfe4a84f188ca91dd1bcbcab0d80a591f0a9106aadb1e94511a0bc9d"
+   }
+  ],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    20.0224,
+    "downloading 0.0 MB of 0.0 MB"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s20",
+   "url": "http://example.org/v/s20",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": "12"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "spaced"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s20"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s21",
+   "url": "http://example.org/v/s21",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "socket_timeout_s": "7",
+    "retries": 0
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "yt-dlp failed without output"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "7",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s21"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s22",
+   "url": "http://example.org/v/s22",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": 12.5,
+    "max_filesize_mb": "12",
+    "max_image_mb": 0.5
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "İstanbul LOG IN"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "12.5",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s22"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    20.0224,
+    "downloading 0.0 MB of 0.0 MB"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s23",
+   "url": "http://example.org/v/s23",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]",
+    "max_image_mb": "1"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s23"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s24",
+   "url": "http://example.org/v/s24",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]",
+    "max_image_mb": "1"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "JSONDecodeError at 1"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s24"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s25",
+   "url": "http://img.example.org/p/s25",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b"
+   },
+   "web": {
+    "http://img.example.org/p/s25": [
+     400,
+     [
+      [
+       "Content-Type",
+       "text/html"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ]
+     ],
+     "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    ]
+   }
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "HTTP Error 400 fetching http://img.example.org/p/s25"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s25"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s25"
+  ]
+ },
+ {
+  "case": {
+   "name": "s26",
+   "url": "http://img.example.org/p/s26",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_image_mb": "1"
+   },
+   "web": {
+    "http://img.example.org/p/s26": [
+     200,
+     [
+      [
+       "Content-Type",
+       "text/html"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ],
+      [
+       "Server",
+       "fake"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "unsupported URL: no extractor matched and it serves text/html"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s26"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s26"
+  ]
+ },
+ {
+  "case": {
+   "name": "s27",
+   "url": "http://example.org/v/s27",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": 4096
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s27"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s28",
+   "url": "http://example.org/v/s28",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "socket_timeout_s": true,
+    "max_filesize_mb": 4096,
+    "max_image_mb": "1"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "File is larger than max-filesize"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "True",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s28"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s29",
+   "url": "http://img.example.org/p/s29",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "socket_timeout_s": "7",
+    "max_image_mb": 100
+   },
+   "web": {
+    "http://img.example.org/p/s29": [
+     404,
+     [
+      [
+       "Content-Type",
+       "IMAGE/PNG; charset=x"
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ],
+      [
+       "Server",
+       "fake"
+      ]
+     ],
+     "PGh0bWw+PC9odG1sPg=="
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "HTTP Error 404 fetching http://img.example.org/p/s29"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "7",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s29"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s29"
+  ]
+ },
+ {
+  "case": {
+   "name": "s30",
+   "url": "http://example.org/v/s30",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]",
+    "max_image_mb": 100
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "RateLimited",
+   "message": "Geo-restricted, rate-limitERROR: Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s30"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s31",
+   "url": "http://example.org/v/s31",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "retries": "infinite",
+    "max_filesize_mb": 1.9
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "Dailymotion: Office Christmas Party Review –  Jason Bateman, Olivia Munn, T.J. Miller",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "infinite",
+   "--max-filesize",
+   "1M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s31"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "Dailymotion-x5kesuj.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "557f24d6f03adec72d234ab3cacf6dc702ba37efabffc3317f770b1d438e08a2"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597",
+    "mime": "video/mp4",
+    "size": 2860,
+    "kind": "video",
+    "origin": "download",
+    "source_url": "http://example.org/v/s31",
+    "webpage_url": "https://www.dailymotion.com/video/x5kesuj",
+    "metadata_sha256": "557f24d6f03adec72d234ab3cacf6dc702ba37efabffc3317f770b1d438e08a2",
+    "platform": "Dailymotion",
+    "platform_id": "x5kesuj",
+    "title": "Office Christmas Party Review –  Jason Bateman, Olivia Munn, T.J. Miller",
+    "description": "Office Christmas Party Review - Jason Bateman, Olivia Munn, T.J. Miller",
+    "uploader": "Deadline",
+    "uploader_id": "x1xm8ri",
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": "2017-05-01",
+    "timestamp": "2017-05-01T15:08:05Z",
+    "duration_s": 187.0,
+    "width": 512,
+    "height": 288,
+    "fps": null,
+    "vcodec": "avc1.42001e",
+    "acodec": "mp4a.40.2",
+    "view_count": 191,
+    "like_count": 0,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [
+     "hollywood",
+     "celeb",
+     "celebrity",
+     "movies",
+     "red carpet"
+    ],
+    "thumbnail_url": "https://s2.dmcdn.net/v/K456B1g41yc8iNYz6/x1080",
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded video from Dailymotion"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s32",
+   "url": "http://example.org/v/s32",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": -1,
+    "max_image_mb": 0
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "Twitter: SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli...",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "-1M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s32"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "Twitter-1732820284301058052.gif",
+    "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "13dbb8b60ee40527c5283cd952ffa097f4922a146dd53fd750f0fdaf2322e819"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+    "mime": "image/gif",
+    "size": 42,
+    "kind": "image",
+    "origin": "download",
+    "source_url": "http://example.org/v/s32",
+    "webpage_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "metadata_sha256": "13dbb8b60ee40527c5283cd952ffa097f4922a146dd53fd750f0fdaf2322e819",
+    "platform": "Twitter",
+    "platform_id": "1732820284301058052",
+    "title": "SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli...",
+    "description": "At dawn from the gateway to Mars, the launch of Starship’s second flight test https://t.co/ffKnsVKwG4",
+    "uploader": "SpaceX",
+    "uploader_id": "SpaceX",
+    "uploader_url": "y",
+    "channel": null,
+    "channel_id": "34743251",
+    "upload_date": null,
+    "timestamp": null,
+    "duration_s": 114.322,
+    "width": 9223372036854775807,
+    "height": 1,
+    "fps": null,
+    "vcodec": "avc1.640032",
+    "acodec": null,
+    "view_count": 5073566,
+    "like_count": 33874,
+    "comment_count": 2433,
+    "repost_count": 6572,
+    "tags": [],
+    "thumbnail_url": "https://pbs.twimg.com/ext_tw_video_thumb/1732820284301058052/pu/img/A-6jgWgxmMJ43_YO.jpg?name=orig",
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded image from Twitter"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s33",
+   "url": "http://img.example.org/p/s33",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": "12"
+   },
+   "web": {
+    "http://img.example.org/p/s33": [
+     404,
+     [
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "HTTP Error 404 fetching http://img.example.org/p/s33"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s33"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s33"
+  ]
+ },
+ {
+  "case": {
+   "name": "s34",
+   "url": "http://example.org/v/s34",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s34"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0020386080185513,
+    "downloading 0.0 MB of 117.7 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s35",
+   "url": "http://example.org/v/s35",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "max_image_mb": 100
+   },
+   "web": {}
+  },
+  "error": {
+   "uncaught": "OverflowError"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s35"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "Twitter-1732820284301058052.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://x.com/SpaceX/status/1732824684683784516",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "b3661ffcdd1969e96aa28882d3cdb61a99649223764c0069220f59f1a98b97b1"
+   }
+  ],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.7127992936864738,
+    "downloading 1.0 MB of 117.7 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s36",
+   "url": "http://img.example.org/p/s36",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "max_filesize_mb": "12",
+    "max_image_mb": 0
+   },
+   "web": {
+    "http://img.example.org/p/s36": [
+     200,
+     [
+      [
+       "Content-Type",
+       "text/html"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "PGh0bWw+PC9odG1sPg=="
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "unsupported URL: no extractor matched and it serves text/html"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s36"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s36"
+  ]
+ },
+ {
+  "case": {
+   "name": "s37",
+   "url": "http://example.org/v/s37",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": 1.9
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "[vimeo] 1: The web client only works when logged-in."
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "1M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s37"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    33.50769230769231,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s38",
+   "url": "http://img.example.org/p/s38",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": 12.5
+   },
+   "web": {
+    "http://img.example.org/p/s38": [
+     500,
+     [
+      [
+       "Content-Type",
+       "IMAGE/PNG; charset=x"
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ]
+     ],
+     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+    ]
+   }
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "HTTP Error 500 fetching http://img.example.org/p/s38"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "12.5",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s38"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s38"
+  ]
+ },
+ {
+  "case": {
+   "name": "s39",
+   "url": "http://img.example.org/p/s39",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b"
+   },
+   "web": {
+    "http://img.example.org/p/s39": [
+     404,
+     [
+      [
+       "Content-Type",
+       "text/html"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Server",
+       "fake"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "PGh0bWw+PC9odG1sPg=="
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "HTTP Error 404 fetching http://img.example.org/p/s39"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s39"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ],
+   [
+    85.92325592041016,
+    "downloading 1.0 MB of 1.0 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s39"
+  ]
+ },
+ {
+  "case": {
+   "name": "s40",
+   "url": "http://example.org/v/s40",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": true
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "yt-dlp failed without output"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "1M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s40"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 4.8 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s41",
+   "url": "http://example.org/v/s41",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "socket_timeout_s": 30,
+    "retries": 0,
+    "max_filesize_mb": "12"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "[x] y: HTTP Error 401"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "12M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s41"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s42",
+   "url": "http://example.org/v/s42",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "retries": 3
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "timed out"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s42"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s43",
+   "url": "http://example.org/v/s43",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "socket_timeout_s": "7"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp left 2 files instead of one: media.f1.mp4, media.f2.m4a"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "7",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s43"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s44",
+   "url": "http://example.org/v/s44",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "socket_timeout_s": true
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "Unable to connect to proxy http://u:p@h:1: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "True",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s44"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s45",
+   "url": "http://img.example.org/p/s45",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "retries": "infinite"
+   },
+   "web": {
+    "http://img.example.org/p/s45": [
+     403,
+     [
+      [
+       "Content-Type",
+       "IMAGE/PNG; charset=x"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+    ]
+   }
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "HTTP Error 403 fetching http://img.example.org/p/s45"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "infinite",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s45"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.000729907206642,
+    "downloading 0.0 MB of 117.7 MB"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s45"
+  ]
+ },
+ {
+  "case": {
+   "name": "s46",
+   "url": "http://img.example.org/p/s46",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": "7"
+   },
+   "web": {
+    "http://img.example.org/p/s46": [
+     302,
+     [
+      [
+       "Location",
+       "http://img.example.org/p/final.png"
+      ]
+     ],
+     ""
+    ],
+    "http://img.example.org/p/final.png": [
+     200,
+     [],
+     "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    ]
+   }
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "unsupported URL: no extractor matched and it serves no type"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "7",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s46"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.7127992936864738,
+    "downloading 1.0 MB of 117.7 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s46",
+   "http://img.example.org/p/final.png"
+  ]
+ },
+ {
+  "case": {
+   "name": "s47",
+   "url": "http://example.org/v/s47",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "spaced"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s47"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 1.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s48",
+   "url": "http://img.example.org/p/s48",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "retries": "infinite",
+    "max_filesize_mb": -1
+   },
+   "web": {
+    "http://img.example.org/p/s48": [
+     500,
+     [
+      [
+       "Content-Type",
+       "IMAGE/PNG; charset=x"
+      ],
+      [
+       "Last-Modified",
+       "Wed, 01 Jan 2025 00:00:00 GMT"
+      ]
+     ],
+     "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOybW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAtx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAwAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAIAAABAAAAAAJUbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB/21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAb9zdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAMABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UR7ARAAAAMAEAAAAwFA8SJZYAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAA6UAAAOlAAAAAYc3R0cwAAAAAAAAABAAAACgAABAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAGBjdHRzAAAAAAAAAAoAAAABAAAIAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAABVwAAAC9AAAAGgAAAAwAAAAMAAAAmwAAABcAAAAMAAAADAAAADUAAAAUc3RjbwAAAAAAAAABAAAD4gAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAdSbWRhdAAAAq4GBf//qtxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0xMCBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAqZliIQAn+1liOzT0f4LWdj+Agkrv4Gj0+o4roTQEwf/MH4N7qaT1entKgZSqFgciMLBNqVfxjKHQEoDZpMXtKc4zx5QMxhs5iv1mKDHlUfkGx0um0wFJpZiWdD8awMhMM2Paa9eX7dK7azbM0HNlS/pEIlJa+6Aa/F2Z3jlJ4bPb1tQZAMBTRVIvoO3MqrR+dEI/A8VT2TmYKDf+YaRz4vDe1FXcADDO58kQIid8YsONBL4UoeDYK/gNy/HjT6FgwaYxVCs1ifuz89rRGuGB3qnBcI/BlTKNOl410k0vMXMvf/0pe9kH6Ph+lz/FoUPGSCqJ6hNkLwsucoSRaqPVSU49raDgE1Bpwcmbx+rIuXxgyjaYa3x4FbhnUz0pNixdq08tUpqT+bJrfB1dwepETe1n1Qd/cXYyxNBeZhPsvn+RWqksPUeG8YqfO8LeQA1mU+yV4uR5WdKMjxoQnW6Q71J6uAUPfcD2Fqe5GwS5caLXn3Naauoi8lkCX+MgTeMnqd76omaG9NP8kOevQfjjTL2VN6RAdVMjYskmeZOyb/u73UJbefK60avC4rQ9z2rlWCxda3xxYU0EvzId2qysdmHC7vcLFiOZJ92LMIzcac3N3kbV4OYsRn5KeM8Paa8rJGP0leqFFjxsgt62eaGogTiHncJOOmAbyUdq8v7cIRLY2tuNMbjemt7b9k+gioMaOfuDJT9rKrkOsiDcBiUaxOZe8IjBDR7EDDGZxKgn6LDOdrEr+Bc8Obby44Y5yJMfWZyuWME217C0zPTmKMWJjFp/rIQNR7t0cjLUi5jjIMCcv7PhnE1881F9DVfdcqYuUDNGofXE5jfGjXOIFBp6oU9Z1od+5vMzdhphLvUEXnPgxlGz760ZBXhTTFgHb+od1Y1a72vce8AAAC5QZokbER/DE1AInr/4BXjR//kgQ/MQhflCP1/x66E9a90lHe+1ukSE3MeS1hc61PhM0EOFaW4ZuHQ75VPP+qaZexa2F4pqSKo+HJP+gBgrdoUdBZBYu26fMX7QDA6VwJehgXZomV0JsvCLDzc0/GUutDhoK7LhhqWRlIWTRNo3Rx91kooVeNdKITWrS/0DKlXcD7jXY3ljxWSDcJt+WxV/aWWFB7yw6yeaGZuTkfcK7Qy19haH7Mqz8AAAAAWQZ5CeI7/gOM/vQeDmh1jgwik7qkHUwAAAAgBnmF0Ql9zQAAAAAgBnmNqQl9zQQAAAJdBmmhJqEFomUwI7xqEs72f9+1ouXn1XkfEEZFOKdCkmSeyzxa+J17fsa0d2ycYBhryrW/4nA1tS4iwzhg6YGmA1SVA2HE6JZxaoyGa+xmrA6/PxmeEwh3HghzqZ6KEkEXt7e7/Fajg+sIEP6NGMbZGQwXiB/XkBAxPmnW5yvSrTUSyt5UoJojvhugYDVQGIvWfeJpqwoP5AAAAE0GehkURLHeA7SDRVzDryefxjmEAAAAIAZ6ldEJfc0EAAAAIAZ6nakJfc0AAAAAxQZqpSahBbJlMCEv/J0UlyWxk4n45EZEkVCjkEAnNW7T5ZoCbCq+sUgYQDtbrvg9XgA=="
+    ]
+   }
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "HTTP Error 500 fetching http://img.example.org/p/s48"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "infinite",
+   "--max-filesize",
+   "-1M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s48"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 1.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s48"
+  ]
+ },
+ {
+  "case": {
+   "name": "s49",
+   "url": "http://example.org/v/s49",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]",
+    "retries": "infinite"
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "Dailymotion: Office Christmas Party Review –  Jason Bateman, Olivia Munn, T.J. Miller",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "infinite",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s49"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "Dailymotion-x5kesuj.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://www.dailymotion.com/video/x5kesuj",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "557f24d6f03adec72d234ab3cacf6dc702ba37efabffc3317f770b1d438e08a2"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597",
+    "mime": "video/mp4",
+    "size": 2860,
+    "kind": "video",
+    "origin": "download",
+    "source_url": "http://example.org/v/s49",
+    "webpage_url": "https://www.dailymotion.com/video/x5kesuj",
+    "metadata_sha256": "557f24d6f03adec72d234ab3cacf6dc702ba37efabffc3317f770b1d438e08a2",
+    "platform": "Dailymotion",
+    "platform_id": "x5kesuj",
+    "title": "Office Christmas Party Review –  Jason Bateman, Olivia Munn, T.J. Miller",
+    "description": "Office Christmas Party Review - Jason Bateman, Olivia Munn, T.J. Miller",
+    "uploader": "Deadline",
+    "uploader_id": "x1xm8ri",
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": "2017-05-01",
+    "timestamp": "2017-05-01T15:08:05Z",
+    "duration_s": 187.0,
+    "width": 512,
+    "height": 288,
+    "fps": null,
+    "vcodec": "avc1.42001e",
+    "acodec": "mp4a.40.2",
+    "view_count": 191,
+    "like_count": 0,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [
+     "hollywood",
+     "celeb",
+     "celebrity",
+     "movies",
+     "red carpet"
+    ],
+    "thumbnail_url": "https://s2.dmcdn.net/v/K456B1g41yc8iNYz6/x1080",
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 1.0 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded video from Dailymotion"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s50",
+   "url": "http://example.org/v/s50",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "best[height<=720]"
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "ArchiveOrg: Popeye for President",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s50"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "https://archive.org/details/Popeye_forPresident",
+    "origin": "download",
+    "original_name": "ArchiveOrg-Popeye_forPresident.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "https://archive.org/details/Popeye_forPresident",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "dd07c7063814130e13c878080a5a76352d309f279f4bda0c046bcd1da226377c"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597",
+    "mime": "video/mp4",
+    "size": 2860,
+    "kind": "video",
+    "origin": "download",
+    "source_url": "http://example.org/v/s50",
+    "webpage_url": "https://archive.org/details/Popeye_forPresident",
+    "metadata_sha256": "dd07c7063814130e13c878080a5a76352d309f279f4bda0c046bcd1da226377c",
+    "platform": "ArchiveOrg",
+    "platform_id": "Popeye_forPresident",
+    "title": "Popeye for President",
+    "description": "Popeye and Bluto are both running for president. They are tied with exactly the same number of votes, but Miss Olive Oyl has yet to cast her ballot. Which candidate will be able to impress her the most and earn her precious vote?",
+    "uploader": "archiverrichard-august@yahoo.com",
+    "uploader_id": null,
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": null,
+    "timestamp": "2023-12-07T18:09:33Z",
+    "duration_s": 2147483648.0,
+    "width": 400,
+    "height": null,
+    "fps": null,
+    "vcodec": null,
+    "acodec": null,
+    "view_count": null,
+    "like_count": null,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": "https://archive.org/download/Popeye_forPresident/Popeye_forPresident.thumbs/Popeye_forPresident_000360.jpg",
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded video from ArchiveOrg"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s51",
+   "url": "http://example.org/v/s51",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "best[height<=720]"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp did not write its info JSON"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "best[height<=720]",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s51"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s52",
+   "url": "http://img.example.org/p/s52",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo"
+   },
+   "web": {
+    "http://img.example.org/p/s52": [
+     302,
+     [
+      [
+       "Location",
+       "http://img.example.org/p/final.png"
+      ]
+     ],
+     ""
+    ],
+    "http://img.example.org/p/final.png": [
+     200,
+     [
+      [
+       "Content-Type",
+       "image/gif"
+      ],
+      [
+       "ETag",
+       "\"x\""
+      ],
+      [
+       "Server",
+       "fake"
+      ],
+      [
+       "X-Other",
+       "1"
+      ]
+     ],
+     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+    ]
+   }
+  },
+  "summary": {
+   "message": "image from http://img.example.org/p/final.png",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": null
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s52"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "http://img.example.org/p/final.png",
+    "origin": "download",
+    "original_name": "final.png",
+    "sha256": "3c38027a612f629882b8942c5903a4e2e7224f2e38d3de56c49ac14785f851bc"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "http://img.example.org/p/final.png",
+    "origin": "download",
+    "original_name": "request.json",
+    "descriptor": {
+     "egress_route": "vpn",
+     "fetched_at": "<masked>",
+     "final_url": "http://img.example.org/p/final.png",
+     "headers": {
+      "content-length": "67",
+      "content-type": "image/gif",
+      "etag": "\"x\"",
+      "server": "fake"
+     },
+     "method": "GET",
+     "status": 200,
+     "url": "http://img.example.org/p/s52"
+    }
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "3c38027a612f629882b8942c5903a4e2e7224f2e38d3de56c49ac14785f851bc",
+    "mime": "image/png",
+    "size": 67,
+    "kind": "image",
+    "origin": "download",
+    "source_url": "http://img.example.org/p/s52",
+    "webpage_url": "http://img.example.org/p/final.png",
+    "metadata_sha256": "<descriptor>",
+    "platform": "direct",
+    "platform_id": null,
+    "title": null,
+    "description": null,
+    "uploader": null,
+    "uploader_id": null,
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": null,
+    "timestamp": null,
+    "duration_s": null,
+    "width": null,
+    "height": null,
+    "fps": null,
+    "vcodec": null,
+    "acodec": null,
+    "view_count": null,
+    "like_count": null,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": null,
+    "tool": null
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    100.0,
+    "downloaded image"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s52",
+   "http://img.example.org/p/final.png"
+  ]
+ },
+ {
+  "case": {
+   "name": "s53",
+   "url": "http://example.org/v/s53",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp downloaded text/plain, not a media file"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s53"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "-9223372036854775808",
+    "origin": "download",
+    "original_name": "ArchiveOrg-Popeye_forPresident.txt",
+    "sha256": "1f288d6b5e364ffe2291c285d35266ade1c781de1293a514a0e16a4350f5db45"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "-9223372036854775808",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "2883bea59babcfbff92f5576c5dbcc7fbd1876c1506c21daa8e888824f4f74c1"
+   }
+  ],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.240020751953125,
+    "downloading 0.0 MB of 1.0 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s54",
+   "url": "http://example.org/v/s54",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "something odd"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s54"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s55",
+   "url": "http://example.org/v/s55",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo",
+    "retries": "infinite"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "Blocked",
+   "message": "İstanbul LOG IN"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "infinite",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s55"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.240020751953125,
+    "downloading 0.0 MB of 1.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s56",
+   "url": "http://example.org/v/s56",
+   "proxy": "http://gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "bestvideo",
+    "retries": 3,
+    "max_image_mb": 100
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "Unable to connect to proxy <proxy>: refused"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://gluetun:8888",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s56"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ],
+   [
+    52.336,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s57",
+   "url": "http://example.org/v/s57",
+   "proxy": "http://user:pass@gluetun:8888",
+   "label": "vpn",
+   "config": {
+    "format": "b",
+    "max_image_mb": 0
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "ParseError",
+   "message": "yt-dlp left 2 files instead of one: media.f1.mp4, media.f2.m4a"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "http://user:pass@gluetun:8888",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s57"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s58",
+   "url": "http://img.example.org/p/s58",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo"
+   },
+   "web": {
+    "http://img.example.org/p/s58": [
+     302,
+     [
+      [
+       "Location",
+       "http://img.example.org/p/final.png"
+      ]
+     ],
+     ""
+    ],
+    "http://img.example.org/p/final.png": [
+     200,
+     [
+      [
+       "Content-Type",
+       "IMAGE/PNG; charset=x"
+      ],
+      [
+       "Server",
+       "fake"
+      ]
+     ],
+     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAEA4iG8MwAAAABJRU5ErkJggg=="
+    ]
+   }
+  },
+  "summary": {
+   "message": "image from http://img.example.org/p/final.png",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": null
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://img.example.org/p/s58"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "http://img.example.org/p/final.png",
+    "origin": "download",
+    "original_name": "final.png",
+    "sha256": "3c38027a612f629882b8942c5903a4e2e7224f2e38d3de56c49ac14785f851bc"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "http://img.example.org/p/final.png",
+    "origin": "download",
+    "original_name": "request.json",
+    "descriptor": {
+     "egress_route": "direct",
+     "fetched_at": "<masked>",
+     "final_url": "http://img.example.org/p/final.png",
+     "headers": {
+      "content-length": "67",
+      "content-type": "IMAGE/PNG; charset=x",
+      "server": "fake"
+     },
+     "method": "GET",
+     "status": 200,
+     "url": "http://img.example.org/p/s58"
+    }
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "3c38027a612f629882b8942c5903a4e2e7224f2e38d3de56c49ac14785f851bc",
+    "mime": "image/png",
+    "size": 67,
+    "kind": "image",
+    "origin": "download",
+    "source_url": "http://img.example.org/p/s58",
+    "webpage_url": "http://img.example.org/p/final.png",
+    "metadata_sha256": "<descriptor>",
+    "platform": "direct",
+    "platform_id": null,
+    "title": null,
+    "description": null,
+    "uploader": null,
+    "uploader_id": null,
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": null,
+    "timestamp": null,
+    "duration_s": null,
+    "width": null,
+    "height": null,
+    "fps": null,
+    "vcodec": null,
+    "acodec": null,
+    "view_count": null,
+    "like_count": null,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": null,
+    "tool": null
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.0020386080185513,
+    "downloading 0.0 MB of 117.7 MB"
+   ],
+   [
+    100.0,
+    "downloaded image"
+   ]
+  ],
+  "log": [
+   [
+    "info",
+    "media_ingest.direct_fallback"
+   ]
+  ],
+  "fetched": [
+   "http://img.example.org/p/s58",
+   "http://img.example.org/p/final.png"
+  ]
+ },
+ {
+  "case": {
+   "name": "s59",
+   "url": "http://example.org/v/s59",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": true
+   },
+   "web": {}
+  },
+  "summary": {
+   "message": "source: media.mp4",
+   "results": 1,
+   "evidence": 2,
+   "tool_version": "yt-dlp 2026.08.19"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "1M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s59"
+  ],
+  "captures": [
+   {
+    "mime": null,
+    "source_url": "http://example.org/v/s59",
+    "origin": "download",
+    "original_name": "media.mp4",
+    "sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597"
+   },
+   {
+    "mime": "application/json",
+    "source_url": "http://example.org/v/s59",
+    "origin": "download",
+    "original_name": "media.info.json",
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+   }
+  ],
+  "results": [
+   {
+    "media_sha256": "322006a5d02a70f47fbb55d71bce9a82537c37d27d688e627d09567acadd1597",
+    "mime": "video/mp4",
+    "size": 2860,
+    "kind": "video",
+    "origin": "download",
+    "source_url": "http://example.org/v/s59",
+    "webpage_url": null,
+    "metadata_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "platform": null,
+    "platform_id": null,
+    "title": null,
+    "description": null,
+    "uploader": null,
+    "uploader_id": null,
+    "uploader_url": null,
+    "channel": null,
+    "channel_id": null,
+    "upload_date": null,
+    "timestamp": null,
+    "duration_s": null,
+    "width": null,
+    "height": null,
+    "fps": null,
+    "vcodec": null,
+    "acodec": null,
+    "view_count": null,
+    "like_count": null,
+    "comment_count": null,
+    "repost_count": null,
+    "tags": [],
+    "thumbnail_url": null,
+    "tool": "yt-dlp 2026.08.19"
+   }
+  ],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    2.240020751953125,
+    "downloading 0.0 MB of 1.0 MB"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ],
+   [
+    90.0,
+    "downloading 1.0 MB of 0.0 MB"
+   ],
+   [
+    92.0,
+    "storing evidence"
+   ],
+   [
+    100.0,
+    "downloaded video from source"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s60",
+   "url": "http://example.org/v/s60",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "bestvideo",
+    "socket_timeout_s": 30,
+    "retries": 0
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "🔥ERROR: 🔥ERROR: 🔥"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "0",
+   "--max-filesize",
+   "4096M",
+   "--proxy",
+   "",
+   "-f",
+   "bestvideo",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s60"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    5.5640000324324,
+    "downloading 4.8 MB of 117.7 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ },
+ {
+  "case": {
+   "name": "s61",
+   "url": "http://example.org/v/s61",
+   "proxy": null,
+   "label": "direct",
+   "config": {
+    "format": "b",
+    "max_filesize_mb": true,
+    "max_image_mb": "1"
+   },
+   "web": {}
+  },
+  "error": {
+   "class": "InvalidInput",
+   "message": "x larger than max-filesize ywwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+  },
+  "argv": [
+   "--ignore-config",
+   "--no-playlist",
+   "--no-cache-dir",
+   "--no-mtime",
+   "--color",
+   "never",
+   "--newline",
+   "--progress",
+   "--progress-template",
+   "download:HDPROGRESS %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
+   "--write-info-json",
+   "--socket-timeout",
+   "30",
+   "--retries",
+   "3",
+   "--max-filesize",
+   "1M",
+   "--proxy",
+   "",
+   "-f",
+   "b",
+   "-P",
+   "<scratch>/ytdlp",
+   "-o",
+   "media.%(ext)s",
+   "--",
+   "http://example.org/v/s61"
+  ],
+  "captures": [],
+  "results": [],
+  "progress": [
+   [
+    1.0,
+    "resolving media"
+   ],
+   [
+    90.0,
+    "downloading 0.0 MB of 0.0 MB"
+   ]
+  ],
+  "log": [],
+  "fetched": []
+ }
+]

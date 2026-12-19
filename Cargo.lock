@@ -1338,6 +1338,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-ingest"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "time",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "heimdall-adapter-media-keyframes"
 version = "0.1.0"
 dependencies = [
@@ -1490,6 +1508,7 @@ dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-media-crop",
+ "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
  "heimdall-adapter-media-ocr",
  "heimdall-adapter-media-thumbs",

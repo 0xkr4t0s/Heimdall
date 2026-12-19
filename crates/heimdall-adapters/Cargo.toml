@@ -13,6 +13,7 @@ heimdall-adapter-sdk.workspace = true
 # Adapter crates, one line per adapter card, in the order of `catalogue!` in src/lib.rs.
 heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-media-crop.workspace = true
+heimdall-adapter-media-ingest.workspace = true
 heimdall-adapter-media-keyframes.workspace = true
 heimdall-adapter-media-ocr.workspace = true
 heimdall-adapter-media-thumbs.workspace = true

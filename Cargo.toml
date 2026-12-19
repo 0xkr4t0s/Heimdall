@@ -45,6 +45,7 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
+heimdall-adapter-media-ingest = { path = "adapters/heimdall-adapter-media-ingest" }
 heimdall-adapter-media-keyframes = { path = "adapters/heimdall-adapter-media-keyframes" }
 heimdall-adapter-media-ocr = { path = "adapters/heimdall-adapter-media-ocr" }
 heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs" }
