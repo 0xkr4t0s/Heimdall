@@ -1,0 +1,4522 @@
+{
+ "paths": {
+  "/api/health": {
+   "get": {
+    "description": "Liveness and dependency status (NFR-006). Public.",
+    "operationId": "health",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/entities": {
+   "get": {
+    "operationId": "list_entities",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "schema",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Schema"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Entities",
+    "tags": [
+     "graph"
+    ]
+   },
+   "post": {
+    "description": "Operator-entered statements (confidence 1.0). An entity with a strong identifier that already\nexists in the case gets the statements added rather than a duplicate, and entity resolution\nruns (GRAPH-003): the answer is the entity carrying the statements, which may be an older one.",
+    "operationId": "create_entity",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntityIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Entity",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/entities/{entity_id}": {
+   "get": {
+    "operationId": "get_entity",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Entity",
+    "tags": [
+     "graph"
+    ]
+   },
+   "patch": {
+    "description": "Add operator statements and retract statements (any origin, including statements of entities\nmerged into this one). Retracted statements stay on record with their provenance. On a merged\nentity, added statements go to the entity it was merged into.",
+    "operationId": "update_entity",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntityPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Entity",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/graph": {
+   "get": {
+    "description": "The neighbourhood of `root`: entities within `depth` hops, nearest first, and the edges\nbetween them. Without `root`, the case's entities, newest change first, at depth 0. `source`\nand `since` keep the entities, and the edges, that have a statement from those sources seen\nsince then; the root always stays. AI proposals and retracted statements make no edges (AI-001).",
+    "operationId": "get_graph",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Omit for the whole case",
+      "in": "query",
+      "name": "root",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 80,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Omit for the whole case",
+       "title": "Root"
+      }
+     },
+     {
+      "in": "query",
+      "name": "depth",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "maximum": 3,
+       "minimum": 0,
+       "title": "Depth",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Schemata the walk may reach",
+      "in": "query",
+      "name": "schema",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Schemata the walk may reach",
+       "title": "Schema"
+      }
+     },
+     {
+      "description": "Adapter names or `operator`/`ai`: entities with a statement from one",
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "maxLength": 80,
+          "type": "string"
+         },
+         "maxItems": 50,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Adapter names or `operator`/`ai`: entities with a statement from one",
+       "title": "Source"
+      }
+     },
+     {
+      "description": "Entities with a statement seen at or after this",
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Entities with a statement seen at or after this",
+       "title": "Since"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 500,
+       "maximum": 2000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Graph",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/graph/facets": {
+   "get": {
+    "operationId": "get_graph_facets",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphFacets"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Graph Facets",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/merge-suggestions": {
+   "get": {
+    "description": "Open suggestions of entities that may be one thing, best first (GRAPH-003).",
+    "operationId": "list_merge_suggestions",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuggestionList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Merge Suggestions",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/merge-suggestions/{suggestion_id}/accept": {
+   "post": {
+    "description": "Merge the two entities; the older one is kept.",
+    "operationId": "accept_merge_suggestion",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "suggestion_id",
+      "required": true,
+      "schema": {
+       "title": "Suggestion Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Accept Merge Suggestion",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/merge-suggestions/{suggestion_id}/reject": {
+   "post": {
+    "description": "Keep the two apart: neither suggestions nor auto-merge pair them again.",
+    "operationId": "reject_merge_suggestion",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "suggestion_id",
+      "required": true,
+      "schema": {
+       "title": "Suggestion Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Merge Suggestion",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/entities/merge": {
+   "post": {
+    "description": "Merge entities into `keep` (GRAPH-004). All statements stay; each merge is logged and can be\nundone. The schemata must be compatible (a Company can join a LegalEntity, not a Person).",
+    "operationId": "merge_entities",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MergeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Merge Entities",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/entities/{entity_id}/split": {
+   "post": {
+    "description": "Move the chosen statements to a new entity. The originals are retracted and stay on record.",
+    "operationId": "split_entity",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SplitIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Split Entity",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/entities/{entity_id}/merges": {
+   "get": {
+    "description": "The merge log of the entity and everything merged into it, newest first, undone ones included.",
+    "operationId": "list_merges",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MergeList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Merges",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/merges/{merge_id}/undo": {
+   "post": {
+    "description": "Undo a merge: the merged entity stands on its own again, exactly as before, and the two are\nkept apart from then on.",
+    "operationId": "undo_merge",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "merge_id",
+      "required": true,
+      "schema": {
+       "title": "Merge Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MergeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Undo Merge",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/cross-case-matches": {
+   "get": {
+    "description": "Entities of the case that are also in other cases (GRAPH-006), by caption, each with the\nmatching entities and their cases. Computed on each call.",
+    "operationId": "list_cross_case_matches",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CrossCaseList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Cross Case Matches",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/entities/{entity_id}/cross-case-matches": {
+   "get": {
+    "description": "Entities of other cases that are the same thing as this one (or the entity it was merged\ninto), with their cases (GRAPH-006).",
+    "operationId": "list_entity_cross_case_matches",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CrossCaseLinks"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Entity Cross Case Matches",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/ai/proposals": {
+   "get": {
+    "description": "Open AI proposals, newest first: one per entity per extraction run, each statement with the\npassage it cites.",
+    "operationId": "list_proposals",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 500,
+       "maximum": 500,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProposalPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Proposals",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/ai/proposals/{proposal_id}/accept": {
+   "post": {
+    "description": "Accept a proposal, or the chosen statements of it with edits; the rest is rejected. An\nedited value becomes the operator's statement, citing the same evidence.",
+    "operationId": "accept_proposal",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "proposal_id",
+      "required": true,
+      "schema": {
+       "title": "Proposal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntityDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Accept Proposal",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/ai/proposals/{proposal_id}/reject": {
+   "post": {
+    "description": "Turn a proposal down. Its statements stay on record as rejected.",
+    "operationId": "reject_proposal",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "proposal_id",
+      "required": true,
+      "schema": {
+       "title": "Proposal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RejectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Proposal",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/jobs": {
+   "get": {
+    "operationId": "list_jobs",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Jobs",
+    "tags": [
+     "jobs"
+    ]
+   },
+   "post": {
+    "description": "Start a job (CORE-003). Progress arrives over GET /api/jobs/{job_id}/events.",
+    "operationId": "create_job",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Job",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/captures": {
+   "post": {
+    "description": "Capture a web page as an evidence bundle (EVD-003), optionally archived (EVD-004): the\n`page_capture` recipe. Progress and the bundle's evidence arrive over the job's events.",
+    "operationId": "create_capture",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaptureIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Capture",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/jobs/{job_id}": {
+   "get": {
+    "operationId": "get_job",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Job",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/jobs/{job_id}/cancel": {
+   "post": {
+    "operationId": "cancel_job",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Job",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/runs/{run_id}/resume": {
+   "post": {
+    "description": "Continue a run that is waiting for you after a browser challenge (UI-003).",
+    "operationId": "resume_run",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Resume Run",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resume Run",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/jobs/{job_id}/results": {
+   "get": {
+    "operationId": "job_results",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ResultOut"
+         },
+         "title": "Response Job Results",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job Results",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/jobs/{job_id}/events": {
+   "get": {
+    "description": "Replays stored events after Last-Event-ID, then streams live ones until the job finishes.",
+    "operationId": "job_events",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Same as Last-Event-ID, for clients that cannot set headers",
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Same as Last-Event-ID, for clients that cannot set headers",
+       "title": "After"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Last-Event-ID",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Last-Event-Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/event-stream": {}
+      },
+      "description": "Server-sent run events (07 §4)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job Events",
+    "tags": [
+     "jobs"
+    ]
+   }
+  },
+  "/api/adapters": {
+   "get": {
+    "description": "The adapter registry with state, recent health and canary results (CORE-012).",
+    "operationId": "list_adapters",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AdapterOut"
+         },
+         "title": "Response List Adapters",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Adapters",
+    "tags": [
+     "adapters"
+    ]
+   }
+  },
+  "/api/adapters/{name}": {
+   "patch": {
+    "operationId": "update_adapter",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdapterPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdapterOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Adapter",
+    "tags": [
+     "adapters"
+    ]
+   }
+  },
+  "/api/entities/{entity_id}/pivots": {
+   "get": {
+    "description": "Adapters that take this entity, or one of its values, as input, each with the input that\nruns it (GRAPH-007). Adapters that are off are listed with the reason.",
+    "operationId": "list_pivots",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PivotOut"
+         },
+         "title": "Response List Pivots",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Pivots",
+    "tags": [
+     "graph"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/ai/extract": {
+   "post": {
+    "description": "Extract entities from a text evidence item or a note → job (one `ai_extract` run). A note is\nfirst saved as text evidence, so every proposal cites the exact text the model read (AI-002).\nThe results are proposals (`GET /cases/{case_id}/ai/proposals`).",
+    "operationId": "extract_entities",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtractIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExtractAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Extract Entities",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/fusion/{job_id}": {
+   "get": {
+    "description": "The search job's hits from every engine and frame, grouped by page and by thumbnail and\nranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the\nresults so far while the job runs. `entity_ids` lists the group's pages already in the graph.",
+    "operationId": "get_fusion",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FusionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Fusion",
+    "tags": [
+     "fusion"
+    ]
+   }
+  },
+  "/api/fusion/{job_id}/graph": {
+   "post": {
+    "description": "Add to graph (MV-009): each page of the fused group becomes an `HdWebResult`, with every\nengine hit as a statement citing its run and results page. Repeating it adds nothing new.",
+    "operationId": "add_to_graph",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddToGraphIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AddToGraphOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add To Graph",
+    "tags": [
+     "fusion"
+    ]
+   }
+  },
+  "/api/thumbs": {
+   "get": {
+    "description": "A result thumbnail from the case's copy (06 §5): the browser never contacts the engine's CDN.\n`media_thumbs` fetched it through the egress route; 404 until it has.",
+    "operationId": "get_thumb",
+    "parameters": [
+     {
+      "description": "The case whose search listed the thumbnail",
+      "in": "query",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "description": "The case whose search listed the thumbnail",
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The thumbnail URL as the engine listed it",
+      "in": "query",
+      "name": "url",
+      "required": true,
+      "schema": {
+       "description": "The thumbnail URL as the engine listed it",
+       "maxLength": 4096,
+       "title": "Url",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/*": {}
+      },
+      "description": "The thumbnail's bytes"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Thumb",
+    "tags": [
+     "fusion"
+    ]
+   }
+  },
+  "/api/map/config": {
+   "get": {
+    "operationId": "get_map_config",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MapConfig"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Map Config",
+    "tags": [
+     "map"
+    ]
+   }
+  },
+  "/api/map/basemap.pmtiles": {
+   "get": {
+    "operationId": "get_basemap",
+    "responses": {
+     "200": {
+      "content": {
+       "application/octet-stream": {}
+      },
+      "description": "Successful Response"
+     },
+     "206": {
+      "description": "Partial content"
+     }
+    },
+    "summary": "Get Basemap",
+    "tags": [
+     "map"
+    ]
+   }
+  },
+  "/api/map/fonts/{fontstack}/{glyph_range}.pbf": {
+   "get": {
+    "operationId": "get_glyphs",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "fontstack",
+      "required": true,
+      "schema": {
+       "title": "Fontstack",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "glyph_range",
+      "required": true,
+      "schema": {
+       "title": "Glyph Range",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Glyphs",
+    "tags": [
+     "map"
+    ]
+   }
+  },
+  "/api/map/sprites/{name}": {
+   "get": {
+    "operationId": "get_sprite",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Sprite",
+    "tags": [
+     "map"
+    ]
+   }
+  },
+  "/api/map/tiles/{source}/{z}/{x}/{y}": {
+   "get": {
+    "operationId": "get_tile",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source",
+      "required": true,
+      "schema": {
+       "title": "Source",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "z",
+      "required": true,
+      "schema": {
+       "maximum": 24,
+       "minimum": 0,
+       "title": "Z",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "x",
+      "required": true,
+      "schema": {
+       "maximum": 16777216,
+       "minimum": 0,
+       "title": "X",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "y",
+      "required": true,
+      "schema": {
+       "maximum": 16777216,
+       "minimum": 0,
+       "title": "Y",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/jpeg": {},
+       "image/png": {},
+       "image/webp": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Tile",
+    "tags": [
+     "map"
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AcceptIn": {
+    "properties": {
+     "edits": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Statement ID → the operator's value, stated instead",
+      "title": "Edits",
+      "type": "object"
+     },
+     "statement_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "maxItems": 500,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The statements to accept; all when left out",
+      "title": "Statement Ids"
+     }
+    },
+    "title": "AcceptIn",
+    "type": "object"
+   },
+   "AdapterMetrics": {
+    "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
+    "properties": {
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "latency_p50_ms": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latency P50 Ms"
+     },
+     "latency_p95_ms": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latency P95 Ms"
+     },
+     "runs": {
+      "title": "Runs",
+      "type": "integer"
+     },
+     "succeeded": {
+      "title": "Succeeded",
+      "type": "integer"
+     },
+     "success_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Success Rate"
+     },
+     "window_days": {
+      "title": "Window Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "window_days",
+     "runs",
+     "succeeded",
+     "failed",
+     "success_rate",
+     "latency_p50_ms",
+     "latency_p95_ms"
+    ],
+    "title": "AdapterMetrics",
+    "type": "object"
+   },
+   "AdapterOut": {
+    "properties": {
+     "canary": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CanaryOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "default_route": {
+      "title": "Default Route",
+      "type": "string"
+     },
+     "egress_route": {
+      "title": "Egress Route",
+      "type": "string"
+     },
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "input_schema": {
+      "additionalProperties": true,
+      "title": "Input Schema",
+      "type": "object"
+     },
+     "inputs": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Inputs",
+      "type": "array"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "last_failure_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Failure At"
+     },
+     "last_failure_class": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Failure Class"
+     },
+     "last_success_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Success At"
+     },
+     "metrics": {
+      "$ref": "#/components/schemas/AdapterMetrics"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "off_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Off Reason"
+     },
+     "outputs": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Outputs",
+      "type": "array"
+     },
+     "source_key": {
+      "title": "Source Key",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "title",
+     "version",
+     "kind",
+     "inputs",
+     "outputs",
+     "source_key",
+     "enabled",
+     "off_reason",
+     "egress_route",
+     "default_route",
+     "last_success_at",
+     "last_failure_at",
+     "last_failure_class",
+     "metrics",
+     "canary",
+     "input_schema"
+    ],
+    "title": "AdapterOut",
+    "type": "object"
+   },
+   "AdapterPatch": {
+    "properties": {
+     "egress_route": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Egress Route"
+     },
+     "enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enabled"
+     }
+    },
+    "title": "AdapterPatch",
+    "type": "object"
+   },
+   "AddToGraphIn": {
+    "properties": {
+     "key": {
+      "description": "The fused group's `key`",
+      "maxLength": 4096,
+      "title": "Key",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "title": "AddToGraphIn",
+    "type": "object"
+   },
+   "AddToGraphOut": {
+    "properties": {
+     "entities": {
+      "items": {
+       "$ref": "#/components/schemas/WebResultOut"
+      },
+      "title": "Entities",
+      "type": "array"
+     }
+    },
+    "required": [
+     "entities"
+    ],
+    "title": "AddToGraphOut",
+    "type": "object"
+   },
+   "BasemapOut": {
+    "properties": {
+     "bounds": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Bounds",
+      "type": "array"
+     },
+     "build": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Build"
+     },
+     "center": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Center",
+      "type": "array"
+     },
+     "detail_bbox": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail Bbox"
+     },
+     "fetched_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fetched At"
+     },
+     "glyphs": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Glyphs"
+     },
+     "max_zoom": {
+      "title": "Max Zoom",
+      "type": "integer"
+     },
+     "min_zoom": {
+      "title": "Min Zoom",
+      "type": "integer"
+     },
+     "sprite": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sprite"
+     },
+     "sprites": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sprites",
+      "type": "array"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url",
+     "min_zoom",
+     "max_zoom",
+     "bounds",
+     "center",
+     "detail_bbox",
+     "build",
+     "fetched_at",
+     "glyphs",
+     "sprite",
+     "sprites"
+    ],
+    "title": "BasemapOut",
+    "type": "object"
+   },
+   "CanaryOut": {
+    "description": "The adapter's live canary (08 §5), as scripts/run_canaries.py last recorded it.",
+    "properties": {
+     "alert": {
+      "title": "Alert",
+      "type": "boolean"
+     },
+     "consecutive_failures": {
+      "title": "Consecutive Failures",
+      "type": "integer"
+     },
+     "last_duration_ms": {
+      "title": "Last Duration Ms",
+      "type": "integer"
+     },
+     "last_failure_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Failure At"
+     },
+     "last_pass_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Pass At"
+     },
+     "last_run_at": {
+      "format": "date-time",
+      "title": "Last Run At",
+      "type": "string"
+     },
+     "last_status": {
+      "enum": [
+       "passed",
+       "failed",
+       "skipped"
+      ],
+      "title": "Last Status",
+      "type": "string"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     }
+    },
+    "required": [
+     "last_status",
+     "last_run_at",
+     "last_duration_ms",
+     "last_pass_at",
+     "last_failure_at",
+     "consecutive_failures",
+     "alert",
+     "message"
+    ],
+    "title": "CanaryOut",
+    "type": "object"
+   },
+   "CaptureIn": {
+    "properties": {
+     "archive": {
+      "default": false,
+      "description": "Also submit to the Internet Archive and archive.today; needs the case's noisy_actions",
+      "title": "Archive",
+      "type": "boolean"
+     },
+     "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "CaptureIn",
+    "type": "object"
+   },
+   "CrossCaseEntity": {
+    "properties": {
+     "entity": {
+      "$ref": "#/components/schemas/EntityRef"
+     },
+     "matches": {
+      "items": {
+       "$ref": "#/components/schemas/CrossCaseLink"
+      },
+      "title": "Matches",
+      "type": "array"
+     }
+    },
+    "required": [
+     "entity",
+     "matches"
+    ],
+    "title": "CrossCaseEntity",
+    "type": "object"
+   },
+   "CrossCaseLink": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "case_title": {
+      "title": "Case Title",
+      "type": "string"
+     },
+     "entity": {
+      "$ref": "#/components/schemas/EntityRef",
+      "description": "The matching entity in the other case"
+     },
+     "reason": {
+      "description": "same strong identifier, or same email (people and organisations)",
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entity",
+     "case_id",
+     "case_title",
+     "reason"
+    ],
+    "title": "CrossCaseLink",
+    "type": "object"
+   },
+   "CrossCaseLinks": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CrossCaseLink"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "truncated": {
+      "description": "More matches than the answer holds",
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "items",
+     "truncated"
+    ],
+    "title": "CrossCaseLinks",
+    "type": "object"
+   },
+   "CrossCaseList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CrossCaseEntity"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "truncated": {
+      "description": "More matches than the answer holds",
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "items",
+     "truncated"
+    ],
+    "title": "CrossCaseList",
+    "type": "object"
+   },
+   "EntityDetail": {
+    "description": "A merged-away entity shows only its own statements and names its root in `merged_into`;\nthe root shows the statements of everything merged into it.",
+    "properties": {
+     "caption": {
+      "title": "Caption",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "fingerprint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fingerprint"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "merged_into": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The entity this one was merged into (GRAPH-004)",
+      "title": "Merged Into"
+     },
+     "properties": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "description": "Values of the live statements by property (AI proposals left out)",
+      "title": "Properties",
+      "type": "object"
+     },
+     "schema": {
+      "title": "Schema",
+      "type": "string"
+     },
+     "statements": {
+      "items": {
+       "$ref": "#/components/schemas/StatementOut"
+      },
+      "title": "Statements",
+      "type": "array"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "case_id",
+     "schema",
+     "caption",
+     "fingerprint",
+     "merged_into",
+     "created_at",
+     "updated_at",
+     "properties",
+     "statements"
+    ],
+    "title": "EntityDetail",
+    "type": "object"
+   },
+   "EntityIn": {
+    "properties": {
+     "properties": {
+      "additionalProperties": {
+       "items": {
+        "maxLength": 100000,
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Properties",
+      "type": "object"
+     },
+     "schema": {
+      "maxLength": 80,
+      "title": "Schema",
+      "type": "string"
+     }
+    },
+    "required": [
+     "schema",
+     "properties"
+    ],
+    "title": "EntityIn",
+    "type": "object"
+   },
+   "EntityOut": {
+    "properties": {
+     "caption": {
+      "title": "Caption",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "fingerprint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fingerprint"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "merged_into": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The entity this one was merged into (GRAPH-004)",
+      "title": "Merged Into"
+     },
+     "schema": {
+      "title": "Schema",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "case_id",
+     "schema",
+     "caption",
+     "fingerprint",
+     "merged_into",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "EntityOut",
+    "type": "object"
+   },
+   "EntityPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/EntityOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "EntityPage",
+    "type": "object"
+   },
+   "EntityPatch": {
+    "properties": {
+     "add": {
+      "additionalProperties": {
+       "items": {
+        "maxLength": 100000,
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "description": "Statements to add, by property",
+      "title": "Add",
+      "type": "object"
+     },
+     "retract": {
+      "description": "Statement ids",
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 500,
+      "title": "Retract",
+      "type": "array"
+     }
+    },
+    "title": "EntityPatch",
+    "type": "object"
+   },
+   "EntityRef": {
+    "properties": {
+     "caption": {
+      "title": "Caption",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "schema": {
+      "title": "Schema",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "schema",
+     "caption"
+    ],
+    "title": "EntityRef",
+    "type": "object"
+   },
+   "ExtractAccepted": {
+    "properties": {
+     "evidence_sha256": {
+      "description": "The text the model reads; for a note, its snapshot",
+      "title": "Evidence Sha256",
+      "type": "string"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id",
+     "evidence_sha256"
+    ],
+    "title": "ExtractAccepted",
+    "type": "object"
+   },
+   "ExtractIn": {
+    "properties": {
+     "evidence_sha256": {
+      "anyOf": [
+       {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Sha256"
+     },
+     "note_id": {
+      "anyOf": [
+       {
+        "maxLength": 26,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Id"
+     }
+    },
+    "title": "ExtractIn",
+    "type": "object"
+   },
+   "FusedGroup": {
+    "properties": {
+     "best_rank": {
+      "title": "Best Rank",
+      "type": "integer"
+     },
+     "canonical_url": {
+      "title": "Canonical Url",
+      "type": "string"
+     },
+     "domain": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Domain"
+     },
+     "earliest": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Earliest"
+     },
+     "engines": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Engines",
+      "type": "array"
+     },
+     "entity_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Entity Ids",
+      "type": "array"
+     },
+     "frames": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Frames",
+      "type": "array"
+     },
+     "height": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height"
+     },
+     "hints": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Hints",
+      "type": "object"
+     },
+     "hits": {
+      "items": {
+       "$ref": "#/components/schemas/GroupHit"
+      },
+      "title": "Hits",
+      "type": "array"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "match_types": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Match Types",
+      "type": "array"
+     },
+     "page_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page Title"
+     },
+     "page_url": {
+      "title": "Page Url",
+      "type": "string"
+     },
+     "score": {
+      "$ref": "#/components/schemas/ScoreBreakdown"
+     },
+     "site_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Site Name"
+     },
+     "thumb_phash": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumb Phash"
+     },
+     "thumb_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumb Sha256"
+     },
+     "thumb_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumb Url"
+     },
+     "urls": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Urls",
+      "type": "array"
+     },
+     "width": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width"
+     }
+    },
+    "required": [
+     "key",
+     "canonical_url",
+     "page_url",
+     "engines",
+     "frames",
+     "match_types",
+     "best_rank",
+     "score",
+     "urls",
+     "hits"
+    ],
+    "title": "FusedGroup",
+    "type": "object"
+   },
+   "FusionOut": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "computed_at": {
+      "format": "date-time",
+      "title": "Computed At",
+      "type": "string"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/FusedGroup"
+      },
+      "title": "Groups",
+      "type": "array"
+     },
+     "hits": {
+      "title": "Hits",
+      "type": "integer"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "job_status": {
+      "title": "Job Status",
+      "type": "string"
+     },
+     "thumbnails_pending": {
+      "title": "Thumbnails Pending",
+      "type": "boolean"
+     },
+     "weights": {
+      "$ref": "#/components/schemas/FusionSettings"
+     }
+    },
+    "required": [
+     "job_id",
+     "case_id",
+     "job_status",
+     "hits",
+     "thumbnails_pending",
+     "weights",
+     "groups",
+     "computed_at"
+    ],
+    "title": "FusionOut",
+    "type": "object"
+   },
+   "FusionSettings": {
+    "description": "Reverse-search fusion (MV-004/005, 04 §5.5): the score is\n`engine_weight·engines + frame_weight·frames + exact_match_bonus`. Changing a default changes the\ngolden set (tests/unit/fusion_golden.json, 08 §3).",
+    "properties": {
+     "engine_weight": {
+      "default": 2.0,
+      "title": "Engine Weight",
+      "type": "number"
+     },
+     "exact_match_bonus": {
+      "default": 2.0,
+      "title": "Exact Match Bonus",
+      "type": "number"
+     },
+     "frame_weight": {
+      "default": 1.0,
+      "title": "Frame Weight",
+      "type": "number"
+     },
+     "phash_max_distance": {
+      "default": 6,
+      "title": "Phash Max Distance",
+      "type": "integer"
+     }
+    },
+    "title": "FusionSettings",
+    "type": "object"
+   },
+   "GraphEdge": {
+    "properties": {
+     "directed": {
+      "title": "Directed",
+      "type": "boolean"
+     },
+     "prop": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The entity-typed property, for edges that aren't an edge schema",
+      "title": "Prop"
+     },
+     "rel_entity_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The interval entity, for edge schemata (Ownership, ...)",
+      "title": "Rel Entity Id"
+     },
+     "schema": {
+      "title": "Schema",
+      "type": "string"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "target_id": {
+      "title": "Target Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id",
+     "target_id",
+     "rel_entity_id",
+     "schema",
+     "prop",
+     "directed"
+    ],
+    "title": "GraphEdge",
+    "type": "object"
+   },
+   "GraphFacets": {
+    "description": "What the graph view's filters can pick from (GRAPH-005).",
+    "properties": {
+     "schemata": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "description": "Entities by schema (interval schemata aside)",
+      "title": "Schemata",
+      "type": "object"
+     },
+     "seen_from": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Earliest last_seen of a live statement",
+      "title": "Seen From"
+     },
+     "seen_to": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seen To"
+     },
+     "sources": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "description": "Entities by source: the adapter of their statements, or `operator`/`ai`",
+      "title": "Sources",
+      "type": "object"
+     }
+    },
+    "required": [
+     "schemata",
+     "sources",
+     "seen_from",
+     "seen_to"
+    ],
+    "title": "GraphFacets",
+    "type": "object"
+   },
+   "GraphNode": {
+    "properties": {
+     "caption": {
+      "title": "Caption",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "depth": {
+      "title": "Depth",
+      "type": "integer"
+     },
+     "fingerprint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fingerprint"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "merged_into": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The entity this one was merged into (GRAPH-004)",
+      "title": "Merged Into"
+     },
+     "schema": {
+      "title": "Schema",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "case_id",
+     "schema",
+     "caption",
+     "fingerprint",
+     "merged_into",
+     "created_at",
+     "updated_at",
+     "depth"
+    ],
+    "title": "GraphNode",
+    "type": "object"
+   },
+   "GraphOut": {
+    "properties": {
+     "edges": {
+      "items": {
+       "$ref": "#/components/schemas/GraphEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/GraphNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "nodes",
+     "edges",
+     "truncated"
+    ],
+    "title": "GraphOut",
+    "type": "object"
+   },
+   "GroupHit": {
+    "properties": {
+     "engine": {
+      "title": "Engine",
+      "type": "string"
+     },
+     "first_seen": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Seen"
+     },
+     "frame_sha256": {
+      "title": "Frame Sha256",
+      "type": "string"
+     },
+     "match_type": {
+      "title": "Match Type",
+      "type": "string"
+     },
+     "page_url": {
+      "title": "Page Url",
+      "type": "string"
+     },
+     "rank": {
+      "title": "Rank",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "engine",
+     "frame_sha256",
+     "rank",
+     "page_url",
+     "match_type"
+    ],
+    "title": "GroupHit",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "database": {
+      "title": "Database",
+      "type": "boolean"
+     },
+     "redis": {
+      "title": "Redis",
+      "type": "boolean"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "degraded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "version",
+     "database",
+     "redis"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "ImageryOut": {
+    "properties": {
+     "attribution": {
+      "title": "Attribution",
+      "type": "string"
+     },
+     "max_zoom": {
+      "title": "Max Zoom",
+      "type": "integer"
+     },
+     "min_zoom": {
+      "title": "Min Zoom",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "tiles": {
+      "title": "Tiles",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "title",
+     "attribution",
+     "min_zoom",
+     "max_zoom",
+     "tiles"
+    ],
+    "title": "ImageryOut",
+    "type": "object"
+   },
+   "JobAccepted": {
+    "properties": {
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id"
+    ],
+    "title": "JobAccepted",
+    "type": "object"
+   },
+   "JobIn": {
+    "properties": {
+     "adapters": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Adapters",
+      "type": "array"
+     },
+     "each": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "maxItems": 50,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Each"
+     },
+     "input": {
+      "additionalProperties": true,
+      "title": "Input",
+      "type": "object"
+     },
+     "recipe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recipe"
+     }
+    },
+    "required": [
+     "adapters",
+     "input"
+    ],
+    "title": "JobIn",
+    "type": "object"
+   },
+   "JobOut": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "input": {
+      "additionalProperties": true,
+      "title": "Input",
+      "type": "object"
+     },
+     "investigation_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Investigation Id"
+     },
+     "recipe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recipe"
+     },
+     "runs": {
+      "items": {
+       "$ref": "#/components/schemas/RunOut"
+      },
+      "title": "Runs",
+      "type": "array"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "case_id",
+     "recipe",
+     "investigation_id",
+     "input",
+     "status",
+     "created_at",
+     "started_at",
+     "finished_at",
+     "runs"
+    ],
+    "title": "JobOut",
+    "type": "object"
+   },
+   "JobPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/JobOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "JobPage",
+    "type": "object"
+   },
+   "MapConfig": {
+    "properties": {
+     "attribution": {
+      "title": "Attribution",
+      "type": "string"
+     },
+     "basemap": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BasemapOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "imagery": {
+      "items": {
+       "$ref": "#/components/schemas/ImageryOut"
+      },
+      "title": "Imagery",
+      "type": "array"
+     }
+    },
+    "required": [
+     "basemap",
+     "imagery",
+     "attribution"
+    ],
+    "title": "MapConfig",
+    "type": "object"
+   },
+   "MergeIn": {
+    "properties": {
+     "keep": {
+      "description": "The entity that stays",
+      "maxLength": 80,
+      "title": "Keep",
+      "type": "string"
+     },
+     "merge": {
+      "items": {
+       "maxLength": 80,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Merge",
+      "type": "array"
+     }
+    },
+    "required": [
+     "keep",
+     "merge"
+    ],
+    "title": "MergeIn",
+    "type": "object"
+   },
+   "MergeList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MergeOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "MergeList",
+    "type": "object"
+   },
+   "MergeOut": {
+    "properties": {
+     "actor": {
+      "description": "operator, or system for a strong-identifier auto-merge",
+      "title": "Actor",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kept_id": {
+      "title": "Kept Id",
+      "type": "string"
+     },
+     "merged": {
+      "$ref": "#/components/schemas/EntityRef"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+     },
+     "undone_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Undone At"
+     }
+    },
+    "required": [
+     "id",
+     "case_id",
+     "kept_id",
+     "merged",
+     "actor",
+     "reason",
+     "ts",
+     "undone_at"
+    ],
+    "title": "MergeOut",
+    "type": "object"
+   },
+   "PivotOut": {
+    "properties": {
+     "adapter": {
+      "title": "Adapter",
+      "type": "string"
+     },
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "input": {
+      "additionalProperties": true,
+      "description": "The job input that runs this pivot (POST .../jobs)",
+      "title": "Input",
+      "type": "object"
+     },
+     "kind": {
+      "description": "Url, Image, Video, Audio, Evidence or a schema name",
+      "title": "Kind",
+      "type": "string"
+     },
+     "noisy": {
+      "description": "Needs the case's noisy-actions switch (06 §4)",
+      "title": "Noisy",
+      "type": "boolean"
+     },
+     "off_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Off Reason"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "adapter",
+     "title",
+     "kind",
+     "value",
+     "input",
+     "enabled",
+     "off_reason",
+     "noisy"
+    ],
+    "title": "PivotOut",
+    "type": "object"
+   },
+   "ProposalOut": {
+    "properties": {
+     "adapter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter"
+     },
+     "caption": {
+      "description": "The entity's caption with this proposal accepted",
+      "title": "Caption",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+     },
+     "entity_live": {
+      "description": "The entity is already in the graph; this adds to it",
+      "title": "Entity Live",
+      "type": "boolean"
+     },
+     "entity_schema": {
+      "title": "Entity Schema",
+      "type": "string"
+     },
+     "id": {
+      "description": "<run_id>.<entity_id>",
+      "title": "Id",
+      "type": "string"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prompt"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "statements": {
+      "items": {
+       "$ref": "#/components/schemas/ProposedStatement"
+      },
+      "title": "Statements",
+      "type": "array"
+     },
+     "targets": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Linked entity ID → caption, for entity-typed values",
+      "title": "Targets",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "run_id",
+     "entity_id",
+     "entity_schema",
+     "caption",
+     "entity_live",
+     "adapter",
+     "model",
+     "prompt",
+     "created_at",
+     "statements",
+     "targets"
+    ],
+    "title": "ProposalOut",
+    "type": "object"
+   },
+   "ProposalPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ProposalOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "ProposalPage",
+    "type": "object"
+   },
+   "ProposedStatement": {
+    "properties": {
+     "ai_meta": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "provider, model and prompt version, and the cited passage: quote, start, end (character offsets in the evidence item's text)",
+      "title": "Ai Meta"
+     },
+     "confidence": {
+      "title": "Confidence",
+      "type": "number"
+     },
+     "evidence_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Sha256"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "prop": {
+      "title": "Prop",
+      "type": "string"
+     },
+     "prop_type": {
+      "title": "Prop Type",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "prop",
+     "prop_type",
+     "value",
+     "evidence_sha256",
+     "confidence",
+     "ai_meta"
+    ],
+    "title": "ProposedStatement",
+    "type": "object"
+   },
+   "RejectOut": {
+    "properties": {
+     "rejected": {
+      "title": "Rejected",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rejected"
+    ],
+    "title": "RejectOut",
+    "type": "object"
+   },
+   "ResultOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "run_id",
+     "kind",
+     "payload",
+     "created_at"
+    ],
+    "title": "ResultOut",
+    "type": "object"
+   },
+   "RunOut": {
+    "properties": {
+     "adapter": {
+      "title": "Adapter",
+      "type": "string"
+     },
+     "adapter_version": {
+      "title": "Adapter Version",
+      "type": "string"
+     },
+     "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+     },
+     "egress_route": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Egress Route"
+     },
+     "error_class": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Class"
+     },
+     "error_message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Message"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "input": {
+      "additionalProperties": true,
+      "title": "Input",
+      "type": "object"
+     },
+     "queue": {
+      "title": "Queue",
+      "type": "string"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "tool_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tool Version"
+     }
+    },
+    "required": [
+     "id",
+     "adapter",
+     "adapter_version",
+     "tool_version",
+     "input",
+     "status",
+     "error_class",
+     "error_message",
+     "egress_route",
+     "queue",
+     "attempts",
+     "started_at",
+     "finished_at"
+    ],
+    "title": "RunOut",
+    "type": "object"
+   },
+   "ScoreBreakdown": {
+    "properties": {
+     "engine_points": {
+      "title": "Engine Points",
+      "type": "number"
+     },
+     "engines": {
+      "title": "Engines",
+      "type": "integer"
+     },
+     "exact": {
+      "title": "Exact",
+      "type": "boolean"
+     },
+     "exact_points": {
+      "title": "Exact Points",
+      "type": "number"
+     },
+     "frame_points": {
+      "title": "Frame Points",
+      "type": "number"
+     },
+     "frames": {
+      "title": "Frames",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     }
+    },
+    "required": [
+     "engines",
+     "frames",
+     "exact",
+     "engine_points",
+     "frame_points",
+     "exact_points",
+     "total"
+    ],
+    "title": "ScoreBreakdown",
+    "type": "object"
+   },
+   "SplitIn": {
+    "properties": {
+     "statement_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Statement Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "statement_ids"
+    ],
+    "title": "SplitIn",
+    "type": "object"
+   },
+   "StatementOut": {
+    "properties": {
+     "adapter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter"
+     },
+     "ai_meta": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "AI output (AI-002): provider, model, prompt version and the cited passage (quote, start, end in the evidence item's text)",
+      "title": "Ai Meta"
+     },
+     "ai_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "proposed/accepted/rejected for AI output (AI-001)",
+      "title": "Ai Status"
+     },
+     "confidence": {
+      "title": "Confidence",
+      "type": "number"
+     },
+     "entity_id": {
+      "description": "The entity holding it: this one, or one merged into it",
+      "title": "Entity Id",
+      "type": "string"
+     },
+     "evidence_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Sha256"
+     },
+     "first_seen": {
+      "format": "date-time",
+      "title": "First Seen",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "last_seen": {
+      "format": "date-time",
+      "title": "Last Seen",
+      "type": "string"
+     },
+     "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "prop": {
+      "title": "Prop",
+      "type": "string"
+     },
+     "prop_type": {
+      "title": "Prop Type",
+      "type": "string"
+     },
+     "retracted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retracted At"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "entity_id",
+     "prop",
+     "prop_type",
+     "value",
+     "origin",
+     "adapter",
+     "run_id",
+     "evidence_sha256",
+     "confidence",
+     "observed_at",
+     "first_seen",
+     "last_seen",
+     "ai_status",
+     "retracted_at"
+    ],
+    "title": "StatementOut",
+    "type": "object"
+   },
+   "SuggestionList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SuggestionOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "SuggestionList",
+    "type": "object"
+   },
+   "SuggestionOut": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "entity_a": {
+      "$ref": "#/components/schemas/EntityRef"
+     },
+     "entity_b": {
+      "$ref": "#/components/schemas/EntityRef"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "case_id",
+     "reason",
+     "score",
+     "status",
+     "entity_a",
+     "entity_b",
+     "created_at"
+    ],
+    "title": "SuggestionOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WebResultOut": {
+    "properties": {
+     "caption": {
+      "title": "Caption",
+      "type": "string"
+     },
+     "created": {
+      "description": "The entity is new; otherwise statements were added or seen again",
+      "title": "Created",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "caption",
+     "created"
+    ],
+    "title": "WebResultOut",
+    "type": "object"
+   }
+  }
+ }
+}

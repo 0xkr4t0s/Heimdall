@@ -1,0 +1,45 @@
+[package]
+name = "heimdall-api"
+description = "Layer 6: the axum application. Mounts every domain crate's router under /api behind the operator sign-in, security headers and fallbacks, serves the SPA, the health check and the merged OpenAPI document."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-adapters.workspace = true
+heimdall-agent.workspace = true
+heimdall-ai.workspace = true
+heimdall-auth.workspace = true
+heimdall-cases.workspace = true
+heimdall-core.workspace = true
+heimdall-evidence.workspace = true
+heimdall-fusion.workspace = true
+heimdall-geoint.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-jobs.workspace = true
+heimdall-maps.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-contract.workspace = true
+hex.workspace = true
+pretty_assertions.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
