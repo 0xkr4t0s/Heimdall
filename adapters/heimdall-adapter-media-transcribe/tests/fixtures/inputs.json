@@ -1,0 +1,5057 @@
+{
+ "schema": {
+  "properties": {
+   "media_sha256": {
+    "description": "Audio or a video in this case",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Audio or video",
+    "type": "string"
+   },
+   "language": {
+    "anyOf": [
+     {
+      "pattern": "^[a-z]{2,3}$",
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Whisper language code, e.g. en, ru, ar; detected when empty",
+    "title": "Language"
+   },
+   "task": {
+    "default": "transcribe",
+    "description": "translate: English text of any language",
+    "enum": [
+     "transcribe",
+     "translate"
+    ],
+    "title": "Task",
+    "type": "string"
+   }
+  },
+  "required": [
+   "media_sha256"
+  ],
+  "title": "TranscribeInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TranscribeInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TranscribeInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TranscribeInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TranscribeInput"
+    }
+   ]
+  },
+  {
+   "raw": true,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TranscribeInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "extra": 1
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": null,
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": null,
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": null,
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": null,
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "en"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "en",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "ru"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "ru",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "haw"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "haw",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "yue"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "yue",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "e"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "engl"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "EN"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "En"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "e1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "en\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": " en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "éé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "еn"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": null
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": null,
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "transcribe"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": null,
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "translate"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": null,
+    "task": "translate"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": [],
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": true,
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "EN",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": null,
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": {},
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": null,
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "en",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "haw",
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "en",
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": true,
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": "e",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": "e1",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": " en",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": " en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": {},
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "yue",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": null,
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "e1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "engl",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": null,
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "еn",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "En",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": "en",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "ru",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "En",
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "еn",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "yue",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "En",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": " en",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": null,
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "éé",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": [],
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "EN",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": "En",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ru"
+   },
+   "ok": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ru",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "en",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": "en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "e"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": 1,
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "engl",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": true,
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "еn"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "ru",
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": "en\n",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": true,
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "engl",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": {},
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "еn"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "en",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "haw",
+    "task": "transcribe"
+   },
+   "ok": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "haw",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": "yue",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "en\n",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "en",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "EN",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "EN"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": 1,
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "engl",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "еn"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": " en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "e",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": 1,
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "En",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": [],
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "еn",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": " en",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "en\n",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "EN",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "en",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "yue",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": "ru",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "en",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "éé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": "en\n",
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "ru"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "ru",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": [],
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": " en",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "еn",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "yue"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "En",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": " en",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": "éé",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": 1,
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "e",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ru",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "ru"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "yue",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "en\n",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": 1,
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "haw",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": "ru",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "haw"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "En",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ru",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "en\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "еn"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": "haw",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ru"
+   },
+   "ok": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ru",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": " en",
+    "task": "Transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": "e1",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "En"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "e1"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": "yue",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "engl",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": "en\n",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": true,
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "e1",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "éé",
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "en\n",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "ru",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "еn",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "e",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": null,
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "haw",
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "EN",
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": "haw",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "language": "EN"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "en\n",
+    "task": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "TRANSLATE"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "language": "en",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true,
+    "language": {},
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": null,
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "language": "EN",
+    "task": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "yue",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": [],
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "yue",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "language": "éé"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [],
+    "language": "éé",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "engl",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "000000000000000000000000000000000000000000000000000000000000000",
+    "language": "haw",
+    "task": "translate"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": "EN",
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null,
+    "task": "transcribe"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": null,
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": "еn",
+    "task": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "language": "EN",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": 1,
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "",
+    "language": "en",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "054bbb75619ba4901f3ff63f8c1bf154de796610c12a7eef7cd03bc4d3b21be9",
+    "language": "En"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": 1,
+    "task": "both"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": "en",
+    "task": "transcribe"
+   },
+   "ok": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": "en",
+    "task": "transcribe"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "media_sha256": "00000000000000000000000000000000000000000000000000000000000000000",
+    "task": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "language": "e",
+    "task": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "language": "",
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1,
+    "language": "en\n",
+    "task": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "String should match pattern '^[a-z]{2,3}$'"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "task": "translate "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": {},
+    "task": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "language"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "task"
+     ],
+     "msg": "Input should be 'transcribe' or 'translate'"
+    }
+   ]
+  }
+ ]
+}
