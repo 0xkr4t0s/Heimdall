@@ -47,6 +47,7 @@ catalogue! {
     demo_echo => heimdall_adapter_demo_echo,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_suncalc => heimdall_adapter_geo_suncalc,
+    geo_terrain => heimdall_adapter_geo_terrain,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
