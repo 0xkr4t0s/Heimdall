@@ -1,0 +1,37 @@
+# M2.10 (AI-004, AI-002): the next adapter runs worth starting, chosen from the case's pivots.
+name = "ai_suggest"
+version = "1.0.0"
+kind = "ai"
+title = "Next-step suggestions (AI)"
+inputs = ["Case"]
+outputs = ["PivotSuggestions"]
+source_key = "llm"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per model call, shared by every ai adapter run (source_key "llm").
+rate = 1
+per_seconds = 2
+burst = 2
+concurrency = 2
+
+[timeouts]
+run_s = 600
+
+[egress]
+# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+max_entities = 150       # newest change first
+max_statements = 40      # per entity
+max_notes = 40           # newest first
+note_chars = 2000        # per note
+max_chars = 60000        # of the case file the model reads; what doesn't fit is left out
+max_suggestions = 8
+prompt_version = 0       # 0: the latest suggest_pivots.vN.md
