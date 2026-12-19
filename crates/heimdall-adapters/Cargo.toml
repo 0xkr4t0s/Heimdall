@@ -24,11 +24,16 @@ heimdall-adapter-media-transcribe.workspace = true
 heimdall-adapter-ti-crtsh.workspace = true
 heimdall-adapter-ti-dns.workspace = true
 heimdall-adapter-ti-rdap.workspace = true
+heimdall-adapter-web-search.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
+heimdall-browser.workspace = true
+playwright-rs.workspace = true
 pretty_assertions.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

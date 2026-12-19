@@ -1,0 +1,1188 @@
+{
+ "schema": {
+  "properties": {
+   "query": {
+    "description": "A name, a phrase or the text of a sign; quote a phrase to match it exactly",
+    "maxLength": 300,
+    "minLength": 1,
+    "title": "Search terms",
+    "type": "string"
+   },
+   "max_results": {
+    "default": 10,
+    "maximum": 30,
+    "minimum": 1,
+    "title": "Max results",
+    "type": "integer"
+   },
+   "region": {
+    "anyOf": [
+     {
+      "pattern": "^[a-z]{2}-[a-z]{2,3}$",
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "The engine's region code, e.g. \"de-de\" or \"ru-ru\"; empty for no region",
+    "title": "Region"
+   },
+   "read": {
+    "default": 0,
+    "description": "Open the first N result pages and keep the text each shows as text evidence",
+    "maximum": 5,
+    "minimum": 0,
+    "title": "Read the first N pages",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "query"
+  ],
+  "title": "WebSearchInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "input": {
+    "query": "x"
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": "x",
+    "max_results": 30,
+    "read": 5,
+    "region": "de-de"
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 30,
+    "region": "de-de",
+    "read": 5
+   }
+  },
+  {
+   "input": {
+    "query": "x",
+    "max_results": 31
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be less than or equal to 30"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "x",
+    "read": 6
+   },
+   "errors": [
+    [
+     [
+      "read"
+     ],
+     "Input should be less than or equal to 5"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "x",
+    "region": "Germany"
+   },
+   "errors": [
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "x",
+    "region": null
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": "x",
+    "region": "de-deu"
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 10,
+    "region": "de-deu",
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": "x",
+    "region": "de-de\n"
+   },
+   "errors": [
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {},
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": [],
+   "errors": [
+    [
+     [],
+     "Input should be a valid dictionary or instance of WebSearchInput"
+    ]
+   ]
+  },
+  {
+   "input": "x",
+   "errors": [
+    [
+     [],
+     "Input should be a valid dictionary or instance of WebSearchInput"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 31,
+    "query": 5,
+    "read": null,
+    "region": "ru-ru"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be less than or equal to 30"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "\u001c x \u001f",
+    "region": "wt-wt"
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 10,
+    "region": "wt-wt",
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": "  Café \n Sperl "
+   },
+   "ok": {
+    "query": "Café Sperl",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": null,
+    "region": "us-en"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 7.5,
+    "query": "\"Eiffel Tower\" Paris",
+    "region": "de_de"
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "region": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 7.5,
+    "query": 5,
+    "read": 0
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": true,
+    "query": "   ",
+    "read": false
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Value error, the search terms are empty"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": -1,
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "read": "2",
+    "region": "xa-ara"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "String should have at most 300 characters"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "Café Sperl",
+    "read": 1,
+    "region": "de-dddd"
+   },
+   "errors": [
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": -1,
+    "query": null,
+    "read": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 7.0,
+    "query": "  Café \n Sperl ",
+    "region": "ru-ru"
+   },
+   "ok": {
+    "query": "Café Sperl",
+    "max_results": 7,
+    "region": "ru-ru",
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": "1e1",
+    "region": "d-de"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "Café Sperl",
+    "read": "two",
+    "region": "wt-wt"
+   },
+   "errors": [
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "Café Sperl",
+    "region": ""
+   },
+   "errors": [
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 1,
+    "query": [
+     "a"
+    ],
+    "read": 6
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be less than or equal to 5"
+    ]
+   ]
+  },
+  {
+   "input": {},
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 10,
+    "query": "Café Sperl",
+    "region": "us-en"
+   },
+   "ok": {
+    "query": "Café Sperl",
+    "max_results": 10,
+    "region": "us-en",
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": true,
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "read": false,
+    "region": "xa-ara"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "String should have at most 300 characters"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": "7",
+    "query": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "max_results": 7,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": "x",
+    "query": null,
+    "region": 3
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ],
+    [
+     [
+      "region"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": true
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 30,
+    "query": "\u001c x \u001f",
+    "read": 6,
+    "region": "ru-ru"
+   },
+   "errors": [
+    [
+     [
+      "read"
+     ],
+     "Input should be less than or equal to 5"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "read": false
+   },
+   "ok": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {},
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 7.5,
+    "query": "",
+    "region": "d-de"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "String should have at least 1 character"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": -1,
+    "read": 6
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be less than or equal to 5"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 0,
+    "query": "\u001c x \u001f"
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 10,
+    "region": "ru-ru"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "Café Sperl",
+    "read": "two"
+   },
+   "errors": [
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "region": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Field required"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": {
+    "query": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": -1,
+    "query": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "\u001c x \u001f"
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": -1,
+    "query": "",
+    "read": 5,
+    "region": "de-dddd"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "String should have at least 1 character"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 31,
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "read": false,
+    "region": "us-en"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "String should have at most 300 characters"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be less than or equal to 30"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 0,
+    "query": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be greater than or equal to 1"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 7.5,
+    "query": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "region": "de-de"
+   },
+   "ok": {
+    "query": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "max_results": 10,
+    "region": "de-de",
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": "x",
+    "query": null,
+    "region": "wt-wt"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "\u001c x \u001f",
+    "region": "de-dddd"
+   },
+   "errors": [
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "Café Sperl",
+    "region": "DE-DE"
+   },
+   "errors": [
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "  Café \n Sperl ",
+    "read": 5,
+    "region": null
+   },
+   "ok": {
+    "query": "Café Sperl",
+    "max_results": 10,
+    "region": null,
+    "read": 5
+   }
+  },
+  {
+   "input": {
+    "query": null,
+    "read": 0,
+    "region": "d-de"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": null,
+    "query": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "read": -1,
+    "region": ""
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be greater than or equal to 0"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "",
+    "region": "de_de"
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "String should have at least 1 character"
+    ],
+    [
+     [
+      "region"
+     ],
+     "String should match pattern '^[a-z]{2}-[a-z]{2,3}$'"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": "7",
+    "query": "  Café \n Sperl ",
+    "region": null
+   },
+   "ok": {
+    "query": "Café Sperl",
+    "max_results": 7,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "max_results": 30,
+    "query": "\u001c x \u001f",
+    "read": 2.0
+   },
+   "ok": {
+    "query": "x",
+    "max_results": 30,
+    "region": null,
+    "read": 2
+   }
+  },
+  {
+   "input": {
+    "query": null,
+    "read": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 30,
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "read": 1,
+    "region": "ru-ru"
+   },
+   "ok": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "max_results": 30,
+    "region": "ru-ru",
+    "read": 1
+   }
+  },
+  {
+   "input": {
+    "max_results": 7.5,
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": 7.5,
+    "query": "\"Eiffel Tower\" Paris"
+   },
+   "errors": [
+    [
+     [
+      "max_results"
+     ],
+     "Input should be a valid integer, got a number with a fractional part"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": "\"Eiffel Tower\" Paris"
+   },
+   "ok": {
+    "query": "\"Eiffel Tower\" Paris",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "max_results": 10,
+    "region": null,
+    "read": 0
+   }
+  },
+  {
+   "input": {
+    "query": "\u001c x \u001f",
+    "read": "two",
+    "region": "xa-ara"
+   },
+   "errors": [
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer, unable to parse string as an integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": "7",
+    "query": [
+     "a"
+    ],
+    "region": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "query": 5,
+    "read": null
+   },
+   "errors": [
+    [
+     [
+      "query"
+     ],
+     "Input should be a valid string"
+    ],
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "max_results": true,
+    "query": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "read": null
+   },
+   "errors": [
+    [
+     [
+      "read"
+     ],
+     "Input should be a valid integer"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,362 @@
+[
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "a b&c",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c&kl=de-de"
+ },
+ {
+  "base": "",
+  "query": "\"quoted\" +plus",
+  "region": "a b",
+  "out": "?q=%22quoted%22+%2Bplus&kl=a+b"
+ },
+ {
+  "base": "",
+  "query": "~_.-",
+  "region": null,
+  "out": "?q=~_.-"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "%41",
+  "region": null,
+  "out": "https://html.duckduckgo.com/html/?q=%2541"
+ },
+ {
+  "base": "",
+  "query": "xxxxx",
+  "region": "ru-ru",
+  "out": "?q=xxxxx&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "xxxxx",
+  "region": "",
+  "out": "https://html.duckduckgo.com/html/?q=xxxxx"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "a b&c",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c&kl=ru-ru"
+ },
+ {
+  "base": "",
+  "query": "%41",
+  "region": "a b",
+  "out": "?q=%2541&kl=a+b"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "\"quoted\" +plus",
+  "region": "a b",
+  "out": "https://html.duckduckgo.com/html/?q=%22quoted%22+%2Bplus&kl=a+b"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "a b&c",
+  "region": "ru-ru",
+  "out": "https://h/x?q=a+b%26c&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "~_.-",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=~_.-&kl=ru-ru"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "a b&c",
+  "region": "de-de",
+  "out": "https://h/x?q=a+b%26c&kl=de-de"
+ },
+ {
+  "base": "?",
+  "query": "é/?#=&",
+  "region": null,
+  "out": "?q=%C3%A9%2F%3F%23%3D%26"
+ },
+ {
+  "base": "",
+  "query": "é/?#=&",
+  "region": "",
+  "out": "?q=%C3%A9%2F%3F%23%3D%26"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "é/?#=&",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=%C3%A9%2F%3F%23%3D%26&kl=ru-ru"
+ },
+ {
+  "base": "?",
+  "query": "xxxxx",
+  "region": "a b",
+  "out": "?q=xxxxx&kl=a+b"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "\"quoted\" +plus",
+  "region": "ru-ru",
+  "out": "https://h/x?q=%22quoted%22+%2Bplus&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "a b&c",
+  "region": "",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "Café Sperl",
+  "region": "ru-ru",
+  "out": "https://h/x?q=Caf%C3%A9+Sperl&kl=ru-ru"
+ },
+ {
+  "base": "?",
+  "query": "a b&c",
+  "region": "ru-ru",
+  "out": "?q=a+b%26c&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "a b&c",
+  "region": "a b",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c&kl=a+b"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "\"quoted\" +plus",
+  "region": null,
+  "out": "https://h/x?q=%22quoted%22+%2Bplus"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "%41",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=%2541&kl=de-de"
+ },
+ {
+  "base": "",
+  "query": "\"quoted\" +plus",
+  "region": "a b",
+  "out": "?q=%22quoted%22+%2Bplus&kl=a+b"
+ },
+ {
+  "base": "?",
+  "query": "xxxxx",
+  "region": "",
+  "out": "?q=xxxxx"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "Café Sperl",
+  "region": "a b",
+  "out": "https://html.duckduckgo.com/html/?q=Caf%C3%A9+Sperl&kl=a+b"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "\"quoted\" +plus",
+  "region": "ru-ru",
+  "out": "https://h/x?q=%22quoted%22+%2Bplus&kl=ru-ru"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "\"quoted\" +plus",
+  "region": "a b",
+  "out": "https://h/x?q=%22quoted%22+%2Bplus&kl=a+b"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "a b&c",
+  "region": "",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "☃ snow",
+  "region": "a b",
+  "out": "https://h/x?q=%E2%98%83+snow&kl=a+b"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "~_.-",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=~_.-&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "xxxxx",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=xxxxx&kl=de-de"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "a b&c",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "%41",
+  "region": null,
+  "out": "https://html.duckduckgo.com/html/?q=%2541"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "☃ snow",
+  "region": "a b",
+  "out": "https://h/x?q=%E2%98%83+snow&kl=a+b"
+ },
+ {
+  "base": "",
+  "query": "Café Sperl",
+  "region": "a b",
+  "out": "?q=Caf%C3%A9+Sperl&kl=a+b"
+ },
+ {
+  "base": "?",
+  "query": "é/?#=&",
+  "region": "",
+  "out": "?q=%C3%A9%2F%3F%23%3D%26"
+ },
+ {
+  "base": "?",
+  "query": "%41",
+  "region": "a b",
+  "out": "?q=%2541&kl=a+b"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "é/?#=&",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=%C3%A9%2F%3F%23%3D%26&kl=de-de"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "\"quoted\" +plus",
+  "region": "ru-ru",
+  "out": "https://h/x?q=%22quoted%22+%2Bplus&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "xxxxx",
+  "region": null,
+  "out": "https://html.duckduckgo.com/html/?q=xxxxx"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "é/?#=&",
+  "region": "de-de",
+  "out": "https://h/x?q=%C3%A9%2F%3F%23%3D%26&kl=de-de"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "~_.-",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=~_.-&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "é/?#=&",
+  "region": "",
+  "out": "https://html.duckduckgo.com/html/?q=%C3%A9%2F%3F%23%3D%26"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "Café Sperl",
+  "region": null,
+  "out": "https://html.duckduckgo.com/html/?q=Caf%C3%A9+Sperl"
+ },
+ {
+  "base": "?",
+  "query": "~_.-",
+  "region": "a b",
+  "out": "?q=~_.-&kl=a+b"
+ },
+ {
+  "base": "",
+  "query": "\"quoted\" +plus",
+  "region": "de-de",
+  "out": "?q=%22quoted%22+%2Bplus&kl=de-de"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "a b&c",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=a+b%26c&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "é/?#=&",
+  "region": "",
+  "out": "https://html.duckduckgo.com/html/?q=%C3%A9%2F%3F%23%3D%26"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "%41",
+  "region": null,
+  "out": "https://html.duckduckgo.com/html/?q=%2541"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "☃ snow",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=%E2%98%83+snow&kl=de-de"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "☃ snow",
+  "region": "ru-ru",
+  "out": "https://h/x?q=%E2%98%83+snow&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "\"quoted\" +plus",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=%22quoted%22+%2Bplus&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "\"quoted\" +plus",
+  "region": "a b",
+  "out": "https://html.duckduckgo.com/html/?q=%22quoted%22+%2Bplus&kl=a+b"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/?kp=-1",
+  "query": "☃ snow",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=%E2%98%83+snow&kl=de-de"
+ },
+ {
+  "base": "",
+  "query": "~_.-",
+  "region": "ru-ru",
+  "out": "?q=~_.-&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "\"quoted\" +plus",
+  "region": "ru-ru",
+  "out": "https://html.duckduckgo.com/html/?q=%22quoted%22+%2Bplus&kl=ru-ru"
+ },
+ {
+  "base": "https://html.duckduckgo.com/html/",
+  "query": "%41",
+  "region": "de-de",
+  "out": "https://html.duckduckgo.com/html/?q=%2541&kl=de-de"
+ },
+ {
+  "base": "?",
+  "query": "%41",
+  "region": "de-de",
+  "out": "?q=%2541&kl=de-de"
+ },
+ {
+  "base": "https://h/x?y=1?z",
+  "query": "a b&c",
+  "region": "",
+  "out": "https://h/x?q=a+b%26c"
+ }
+]

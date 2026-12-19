@@ -1,0 +1,884 @@
+[
+ {
+  "title": "A  title",
+  "body": "line one   \r\n\n\n\n\nline two\n",
+  "max_chars": 1000,
+  "text": "A title\n\nline one\n\nline two\n",
+  "cut": false
+ },
+ {
+  "title": "Same",
+  "body": "Same\nbody",
+  "max_chars": 1000,
+  "text": "Same\nbody\n",
+  "cut": false
+ },
+ {
+  "title": "T",
+  "body": "  \n ",
+  "max_chars": 1000,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 10,
+  "text": "xxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "abcdef",
+  "max_chars": -2,
+  "text": "abcd\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "abc",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "tab\t \nCafé Sperl | Wien",
+  "max_chars": 20,
+  "text": "tab\nCafé Sperl | Wie\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ntab\t\n  indented\n\n  \n wide space ",
+  "max_chars": 40,
+  "text": "T\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ntab\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "  indented\n\n\n  ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "",
+  "max_chars": 200000,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "T",
+  "body": "line one   ",
+  "max_chars": 40,
+  "text": "T\n\nline one\n",
+  "cut": false
+ },
+ {
+  "title": " ",
+  "body": "",
+  "max_chars": 5,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "Café Sperl | Wien\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\rCafé Sperl | Wien\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r wide space ",
+  "max_chars": 20,
+  "text": "Café Sperl | Wien\rxx\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "",
+  "max_chars": 0,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "Same",
+  "body": "tab\t\n\n\n\n\n\n  \n\n\nSame\n\n\ntrailing nbsp ",
+  "max_chars": 5,
+  "text": "Same\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "  indented\r\r wide space \r\r  \rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r wide space \r  ",
+  "max_chars": 5,
+  "text": "A tit\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "",
+  "max_chars": 200000,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": "\u001c \ntab\t \ntab\t \n  indented \ntrailing nbsp  \n\u001c \n wide space ",
+  "max_chars": -3,
+  "text": "tab\ntab\n  indented\ntrailing nbsp\n\u001c\n wide sp\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nCafé Sperl | Wien\n wide space \nCafé Sperl | Wien\ntab\t\n wide space ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "Same",
+  "max_chars": 20,
+  "text": "Same\n",
+  "cut": false
+ },
+ {
+  "title": "line\nbreak",
+  "body": "  indented\n\n\nCafé Sperl | Wien\n\n\nSame\n\n\n wide space \n\n\ntrailing nbsp \n\n\ntab\t",
+  "max_chars": 5,
+  "text": "line\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "line one   \n  \nSame\n wide space \nline one   \n  ",
+  "max_chars": -3,
+  "text": "T\n\nline one\n\nSame\n wide space \nline\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "Same \ntrailing nbsp  \ntab\t \n   \n\u001c",
+  "max_chars": -3,
+  "text": "A title\n\nSame\ntrailing nbsp\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "\u001c \ntab\t \n\u001c \nCafé Sperl | Wien \nline one    \n   \n\u001c \n  indented",
+  "max_chars": 200000,
+  "text": "Same\n\ntab\n\u001c\nCafé Sperl | Wien\nline one\n\n\u001c\n  indented\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": " wide space ",
+  "max_chars": 1,
+  "text": "w\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": " wide space \r\n  \r\nSame\r\n wide space \r\n\r\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n  ",
+  "max_chars": 20,
+  "text": "wide space \n\nSame\n w\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "Café Sperl | Wien \nSame \ntab\t",
+  "max_chars": 40,
+  "text": "T\n\nCafé Sperl | Wien\nSame\ntab\n",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "",
+  "max_chars": 20,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "\n\n\n wide space \n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  \n\n\n  indented\n\n\nCafé Sperl | Wien\n\n\ntab\t\n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": -3,
+  "text": "wide space \n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n  indented\n\nCafé Sperl | Wien\n\ntab\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": " wide space \r\n  indented\r\n  indented\r\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n  \r\n  \r\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 5,
+  "text": "Café\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "  indented \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \n \n wide space  \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 5,
+  "text": "T\n\nin\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "tab\t\rline one   \rtab\t\r\u001c",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "Café Sperl | Wien\n\n\ntab\t",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "",
+  "max_chars": 40,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": " wide space ",
+  "max_chars": 200000,
+  "text": "Café Sperl | Wien\n\nwide space\n",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "Same\nline one   \nCafé Sperl | Wien\n\u001c\nCafé Sperl | Wien\ntrailing nbsp \nline one   ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "  indented\r\n  indented\r\n wide space \r\ntab\t\r\n  \r\n\u001c\r\n",
+  "max_chars": 200000,
+  "text": "A title\n\nindented\n  indented\n wide space \ntab\n",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "",
+  "max_chars": 5,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "tab\t\nCafé Sperl | Wien\n wide space \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n  ",
+  "max_chars": 200000,
+  "text": "line break\n\ntab\nCafé Sperl | Wien\n wide space \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": " wide space \ntab\t\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nline one   \n wide space \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 5,
+  "text": "wide\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "",
+  "max_chars": 1,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": " ",
+  "body": "Café Sperl | Wien \n   \n \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \ntrailing nbsp ",
+  "max_chars": -3,
+  "text": "Café Sperl | Wien\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ntrailing n\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "tab\t\r  \rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\rline one   \r  \r\u001c\r wide space ",
+  "max_chars": 20,
+  "text": "tab\t\r  \rxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "tab\t \n   \nCafé Sperl | Wien \n  ",
+  "max_chars": 200000,
+  "text": "T\n\ntab\n\nCafé Sperl | Wien\n",
+  "cut": false
+ },
+ {
+  "title": "line\nbreak",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \nSame \nSame \n",
+  "max_chars": 20,
+  "text": "line break\n\nxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": "",
+  "body": "\u001c\rSame",
+  "max_chars": -3,
+  "text": "S\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "Same \n \n  ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "Café Sperl | Wien \n  indented \ntrailing nbsp  \nline one    \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 5,
+  "text": "A tit\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "line one    \nSame \ntrailing nbsp ",
+  "max_chars": 1,
+  "text": "T\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "",
+  "max_chars": 40,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "Same\r wide space ",
+  "max_chars": 200000,
+  "text": "Same\r wide space\n",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "line one   ",
+  "max_chars": -3,
+  "text": "Café Sperl | Wien\n\nline\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "trailing nbsp \r wide space \r\u001c\r  indented\r  ",
+  "max_chars": 5,
+  "text": "trail\n",
+  "cut": true
+ },
+ {
+  "title": "",
+  "body": "",
+  "max_chars": 200000,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "  \n\n\ntab\t\n\n\n  indented\n\n\nSame\n\n\nCafé Sperl | Wien\n\n\n  \n\n\n",
+  "max_chars": 5,
+  "text": "tab\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": " \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 40,
+  "text": "T\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": false
+ },
+ {
+  "title": " ",
+  "body": "line one   \n\n\n",
+  "max_chars": 40,
+  "text": "line one\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": "line one    \n   \nline one    \n\u001c \n  indented",
+  "max_chars": 5,
+  "text": "line\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "Same\r\u001c\rCafé Sperl | Wien",
+  "max_chars": 1,
+  "text": "C\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 40,
+  "text": "A title\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "Café Sperl | Wien \n\u001c \n  indented \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \n \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \nCafé Sperl | Wien",
+  "max_chars": 5,
+  "text": "A tit\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "  ",
+  "max_chars": 20,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "Same",
+  "body": "line one    \nCafé Sperl | Wien \nSame \ntrailing nbsp  \ntab\t \nSame \n\u001c \ntab\t",
+  "max_chars": 1,
+  "text": "S\n",
+  "cut": true
+ },
+ {
+  "title": "",
+  "body": "trailing nbsp \r\ntab\t\r\nCafé Sperl | Wien\r\nline one   \r\nSame\r\n wide space \r\nSame\r\n  ",
+  "max_chars": 40,
+  "text": "trailing nbsp\ntab\nCafé Sperl | Wien\nline\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "\n\n\n  \n\n\n\n\n\n  indented\n\n\nline one   \n\n\nCafé Sperl | Wien\n\n\ntab\t",
+  "max_chars": -3,
+  "text": "indented\n\nline one\n\nCafé Sperl | Wien\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n wide space \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nCafé Sperl | Wien\n  \n wide space \n\ntab\t",
+  "max_chars": 1,
+  "text": "S\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "",
+  "max_chars": 5,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "\u001c\ntrailing nbsp \n  \nSame\ntrailing nbsp \n  indented\ntab\t\n  indented",
+  "max_chars": 1,
+  "text": "t\n",
+  "cut": true
+ },
+ {
+  "title": "",
+  "body": "Café Sperl | Wien\ntrailing nbsp \n wide space \n  indented\ntab\t\n  ",
+  "max_chars": 200000,
+  "text": "Café Sperl | Wien\ntrailing nbsp\n wide space \n  indented\ntab\n",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "Café Sperl | Wien\r\rline one   \rCafé Sperl | Wien\r wide space \rline one   \rSame",
+  "max_chars": 20,
+  "text": "Café Sperl | Wien\r\rl\n",
+  "cut": true
+ },
+ {
+  "title": "",
+  "body": "\n\u001c",
+  "max_chars": 20,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": " ",
+  "body": "\u001c\r  indented\r  indented",
+  "max_chars": 200000,
+  "text": "indented\r  indented\n",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": " wide space  \ntrailing nbsp  \n wide space ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "trailing nbsp  \nCafé Sperl | Wien \n \n  indented \nline one    \n   \n wide space  \nline one   ",
+  "max_chars": 20,
+  "text": "A title\n\ntrailing nb\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "Same",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "line one    \nline one    \n \ntrailing nbsp  \n  indented \n   \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \n\u001c",
+  "max_chars": 20,
+  "text": "A title\n\nline one\nli\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "tab\t\r\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r  indented\r\u001c\r\r  indented",
+  "max_chars": 20,
+  "text": "tab\t\r\rxxxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "trailing nbsp \r\ntab\t\r\n  \r\n  ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "",
+  "max_chars": 0,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "  indented\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r  \rtrailing nbsp \r wide space ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "  \n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  \n\n\nline one   \n\n\n\u001c\n\n\nCafé Sperl | Wien",
+  "max_chars": 200000,
+  "text": "Same\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\nline one\n\n\u001c\n\nCafé Sperl | Wien\n",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \ntab\t",
+  "max_chars": -3,
+  "text": "Café Sperl | Wien\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "Café Sperl | Wien\ntab\t",
+  "max_chars": 5,
+  "text": "line\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "\r\n\r\nSame\r\n  \r\nCafé Sperl | Wien\r\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n",
+  "max_chars": 1,
+  "text": "A\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "trailing nbsp \rCafé Sperl | Wien",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "  indented\n  \nline one   \ntab\t\n wide space \ntab\t",
+  "max_chars": 5,
+  "text": "inden\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "Café Sperl | Wien \n  indented \nCafé Sperl | Wien \n  indented",
+  "max_chars": 5,
+  "text": "A tit\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "Same\n\n\n\n\n\ntab\t\n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  ",
+  "max_chars": 200000,
+  "text": "Same\n\ntab\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": " wide space \rtrailing nbsp \rtab\t\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\rline one   ",
+  "max_chars": 5,
+  "text": "wide\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "  indented\n\n\nCafé Sperl | Wien\n\n\nline one   \n\n\ntab\t",
+  "max_chars": -3,
+  "text": "Same\n\nindented\n\nCafé Sperl | Wien\n\nline one\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\u001c\rtrailing nbsp ",
+  "max_chars": 200000,
+  "text": "A title\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\u001c\rtrailing nbsp\n",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": " wide space \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n wide space \n\n",
+  "max_chars": 200000,
+  "text": "Café Sperl | Wien\n\nwide space \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n wide space\n",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": -3,
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r  \rCafé Sperl | Wien\rCafé Sperl | Wien\rSame\r  indented\r  \rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "Same\n\u001c\n  indented\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\u001c\nCafé Sperl | Wien\n  indented",
+  "max_chars": 1,
+  "text": "l\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "Café Sperl | Wien",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "Café Sperl | Wien\ntab\t\n  \nSame\n  indented\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nSame\n\u001c",
+  "max_chars": -3,
+  "text": "A title\n\nCafé Sperl | Wien\ntab\n\nSame\n  indented\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nS\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "line one   \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  ",
+  "max_chars": 200000,
+  "text": "Same\n\nline one\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "Same\r\ntab\t\r\n  indented\r\n\r\n wide space \r\n",
+  "max_chars": 200000,
+  "text": "Café Sperl | Wien\n\nSame\ntab\n  indented\n\n wide space\n",
+  "cut": false
+ },
+ {
+  "title": " ",
+  "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 200000,
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": false
+ },
+ {
+  "title": null,
+  "body": "",
+  "max_chars": 0,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": " wide space ",
+  "max_chars": 200000,
+  "text": "wide space\n",
+  "cut": false
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": "\n\n\n  indented\n\n\ntab\t\n\n\n  \n\n\n\n\n\n wide space ",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": "trailing nbsp ",
+  "max_chars": -3,
+  "text": "Same\n\ntrailing n\n",
+  "cut": true
+ },
+ {
+  "title": "",
+  "body": " wide space ",
+  "max_chars": 200000,
+  "text": "wide space\n",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "",
+  "max_chars": 40,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "tab\t",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "Same\n wide space \nCafé Sperl | Wien",
+  "max_chars": 0,
+  "text": "\n",
+  "cut": true
+ },
+ {
+  "title": "  Café\tSperl | Wien  ",
+  "body": " wide space \r\rtab\t",
+  "max_chars": 200000,
+  "text": "Café Sperl | Wien\n\nwide space \r\rtab\n",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "line one   \n  indented",
+  "max_chars": 40,
+  "text": "A title\n\nline one\n  indented\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": "  indented \nCafé Sperl | Wien \nCafé Sperl | Wien \nline one    \n   \n",
+  "max_chars": 1,
+  "text": "i\n",
+  "cut": true
+ },
+ {
+  "title": "A  title",
+  "body": "\u001c\n\n\ntrailing nbsp \n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": -3,
+  "text": "A title\n\ntrailing nbsp\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "",
+  "max_chars": 5,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": " ",
+  "body": "  \r\rCafé Sperl | Wien\rxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\rtab\t",
+  "max_chars": 40,
+  "text": "Café Sperl | Wien\rxxxxxxxxxxxxxxxxxxxxxx\n",
+  "cut": true
+ },
+ {
+  "title": null,
+  "body": "Café Sperl | Wien \nline one    \n   \n   \nline one    \ntab\t \n\u001c",
+  "max_chars": 1,
+  "text": "C\n",
+  "cut": true
+ },
+ {
+  "title": " ",
+  "body": "tab\t\nline one   \nCafé Sperl | Wien\n\u001c\nCafé Sperl | Wien\ntab\t",
+  "max_chars": 20,
+  "text": "tab\nline one\nCafé Sp\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "trailing nbsp \n\n\nCafé Sperl | Wien\n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  indented\n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n\n\n\nSame",
+  "max_chars": 200000,
+  "text": "T\n\ntrailing nbsp\n\nCafé Sperl | Wien\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n  indented\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\nSame\n",
+  "cut": false
+ },
+ {
+  "title": "A  title",
+  "body": "  \n\n\nCafé Sperl | Wien\n\n\n wide space \n\n\nSame\n\n\ntrailing nbsp \n\n\n wide space \n\n\nline one   \n\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "max_chars": 5,
+  "text": "A tit\n",
+  "cut": true
+ },
+ {
+  "title": "Same",
+  "body": " wide space \n\n\ntrailing nbsp ",
+  "max_chars": 200000,
+  "text": "Same\n\nwide space \n\ntrailing nbsp\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": "  \r  indented\rtrailing nbsp \r\r",
+  "max_chars": 200000,
+  "text": "indented\rtrailing nbsp\n",
+  "cut": false
+ },
+ {
+  "title": "T",
+  "body": "  indented\n  \nCafé Sperl | Wien",
+  "max_chars": 1,
+  "text": "T\n",
+  "cut": true
+ },
+ {
+  "title": "line\nbreak",
+  "body": "\rline one   ",
+  "max_chars": 5,
+  "text": "line\n",
+  "cut": true
+ },
+ {
+  "title": "T",
+  "body": "  \r\nline one   \r\n wide space \r\n\u001c\r\nSame\r\n\u001c\r\ntab\t\r\nCafé Sperl | Wien",
+  "max_chars": 200000,
+  "text": "T\n\nline one\n wide space \n\u001c\nSame\n\u001c\ntab\nCafé Sperl | Wien\n",
+  "cut": false
+ },
+ {
+  "title": "",
+  "body": "",
+  "max_chars": 5,
+  "text": "",
+  "cut": false
+ },
+ {
+  "title": "Same",
+  "body": "trailing nbsp \n\n\nCafé Sperl | Wien\n\n\nSame\n\n\n  indented\n\n\n wide space \n\n\n  \n\n\n\n\n\n  ",
+  "max_chars": 200000,
+  "text": "Same\n\ntrailing nbsp\n\nCafé Sperl | Wien\n\nSame\n\n  indented\n\n wide space\n",
+  "cut": false
+ }
+]
