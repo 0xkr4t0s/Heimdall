@@ -1,0 +1,4 @@
+{"type": "info", "language": "en", "language_probability": 0.9871, "duration": 9.879}
+{"type": "segment", "start": 1.0, "end": 5.12, "text": " The meeting is at the old harbour at nine o'clock tomorrow morning.", "avg_logprob": -0.2113, "no_speech_prob": 0.0121}
+{"type": "segment", "start": 5.12, "end": 5.4, "text": " ", "avg_logprob": -1.9, "no_speech_prob": 0.61}
+{"type": "segment", "start": 5.4, "end": 8.38, "text": " Bring the documents and the blue car.", "avg_logprob": -0.1876, "no_speech_prob": 0.0094}
