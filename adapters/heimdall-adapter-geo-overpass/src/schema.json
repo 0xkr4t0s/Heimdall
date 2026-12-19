@@ -1,0 +1,174 @@
+{
+ "$defs": {
+  "FeatureFilter": {
+   "additionalProperties": false,
+   "properties": {
+    "tags": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "maxProperties": 10,
+     "minProperties": 1,
+     "title": "Tags",
+     "type": "object"
+    },
+    "distance_m": {
+     "default": 200.0,
+     "exclusiveMinimum": 0,
+     "maximum": 50000,
+     "title": "Distance M",
+     "type": "number"
+    }
+   },
+   "required": [
+    "tags"
+   ],
+   "title": "FeatureFilter",
+   "type": "object"
+  },
+  "NearFeature": {
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "const": "near_feature",
+     "title": "Kind",
+     "type": "string"
+    },
+    "value": {
+     "$ref": "#/$defs/NearFeatureValue"
+    }
+   },
+   "required": [
+    "kind",
+    "value"
+   ],
+   "title": "NearFeature",
+   "type": "object"
+  },
+  "NearFeatureValue": {
+   "additionalProperties": false,
+   "properties": {
+    "tags": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "maxProperties": 10,
+     "minProperties": 1,
+     "title": "Tags",
+     "type": "object"
+    },
+    "distance_m": {
+     "default": 200.0,
+     "exclusiveMinimum": 0,
+     "maximum": 50000,
+     "title": "Distance M",
+     "type": "number"
+    },
+    "co_occurs": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/FeatureFilter"
+     },
+     "maxItems": 5,
+     "title": "Co Occurs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "tags"
+   ],
+   "title": "NearFeatureValue",
+   "type": "object"
+  },
+  "Polygon": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "Polygon",
+     "title": "Type",
+     "type": "string"
+    },
+    "coordinates": {
+     "items": {
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "maxItems": 3,
+       "minItems": 2,
+       "type": "array"
+      },
+      "type": "array"
+     },
+     "maxItems": 100,
+     "minItems": 1,
+     "title": "Coordinates",
+     "type": "array"
+    }
+   },
+   "required": [
+    "type",
+    "coordinates"
+   ],
+   "title": "Polygon",
+   "type": "object"
+  }
+ },
+ "properties": {
+  "constraint": {
+   "$ref": "#/$defs/NearFeature",
+   "description": "A near_feature constraint: {\"kind\": \"near_feature\", \"value\": {\"tags\": {\u2026}, \"distance_m\": \u2026, \"co_occurs\": [{\"tags\": {\u2026}, \"distance_m\": \u2026}]}}",
+   "title": "Feature constraint"
+  },
+  "bbox": {
+   "anyOf": [
+    {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 4,
+     "minItems": 4,
+     "type": "array"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "description": "[west, south, east, north] in degrees",
+   "title": "Box"
+  },
+  "polygon": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Polygon"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "description": "GeoJSON Polygon",
+   "title": "Polygon"
+  }
+ },
+ "required": [
+  "constraint"
+ ],
+ "title": "OverpassInput",
+ "type": "object"
+}

@@ -1316,6 +1316,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-overpass"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-suncalc"
 version = "0.1.0"
 dependencies = [
@@ -1578,6 +1595,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-geo-overpass",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-media-crop",
