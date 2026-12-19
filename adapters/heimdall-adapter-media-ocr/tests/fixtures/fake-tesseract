@@ -1,0 +1,21 @@
+#!/bin/sh
+# A stand-in for tesseract in the parity fixtures (scripts/rust_parity/media_ocr_fixtures.py). What
+# it prints and writes comes from files in $HOME/fake/; HOME is the run's scratch directory.
+f="$HOME/fake"
+case "$1" in
+  --version)
+    if [ -f "$f/version_rc" ]; then exit "$(cat "$f/version_rc")"; fi
+    cat "$f/version"
+    exit 0 ;;
+  --list-langs)
+    cat "$f/langs"
+    exit 0 ;;
+esac
+printf '%s\n' "$@" > "$f/argv"
+cp "$1" "$f/seen"
+if [ -f "$f/rc" ]; then
+  cat "$f/stderr" >&2
+  exit "$(cat "$f/rc")"
+fi
+if [ -f "$f/notsv" ]; then exit 0; fi
+cp "$f/tsv" "$2.tsv"

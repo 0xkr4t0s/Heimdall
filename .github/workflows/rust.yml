@@ -62,7 +62,8 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       # heimdall-evidence links the system libmagic (file types, as python-magic does); the
       # media_keyframes adapter's tests run the real ffmpeg, as the reference's do.
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic-dev ffmpeg
+      # heimdall-adapter-media-ocr's tests run Tesseract with the eng, rus and ara data (MV-016).
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic-dev ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara
       - uses: Swatinem/rust-cache@v2
       - name: Create Heimdall roles (as deploy/postgres/init does)
         working-directory: deploy/postgres/init

@@ -60,6 +60,8 @@ on:
       - "adapters/heimdall-adapter-ti-rdap/tests/fixtures/**"
       - "scripts/rust_parity/media_keyframes_fixtures.py"
       - "adapters/heimdall-adapter-media-keyframes/tests/fixtures/**"
+      - "scripts/rust_parity/media_ocr_fixtures.py"
+      - "adapters/heimdall-adapter-media-ocr/tests/fixtures/**"
 
 permissions:
   contents: read
@@ -168,6 +170,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/ti_rdap_fixtures.py --check
       - name: Rust media_keyframes fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_keyframes_fixtures.py --check
+      - name: Rust media_ocr fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_ocr_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).
