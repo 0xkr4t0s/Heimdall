@@ -1,0 +1,40 @@
+# M1.3 (MV-016, EVD-008): text in an image or keyframe of the case (Tesseract), as derived evidence.
+name = "media_ocr"
+version = "1.0.0"
+kind = "tool"
+title = "Text in images (OCR, Tesseract)"
+inputs = ["Evidence"]
+outputs = ["OcrText"]
+source_key = "tesseract"
+enabled_by_default = true
+requires = []
+queue = "media"
+
+[rate_limit]
+# Local work only; the limit just bounds CPU use (each run is single-threaded, OMP_THREAD_LIMIT=1).
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 4
+
+[timeouts]
+run_s = 300
+
+[egress]
+# Tesseract reads a local file and nothing else.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+languages = "eng+rus+ara"  # MV-016: Latin, Cyrillic and Arabic; any installed traineddata works
+psm = 3                    # Tesseract page segmentation: 3 = automatic
+min_confidence = 40        # drop lines whose mean word confidence is below this (0-100)
+min_side = 480             # enlarge images whose shorter side is below this many pixels...
+max_scale = 4              # ...by up to this factor
+tesseract_bin = "tesseract"
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Image = "image_sha256"
