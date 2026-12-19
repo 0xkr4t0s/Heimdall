@@ -150,7 +150,9 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies. **Done**: in the catalogue; inputs, runs and the JSON schema match Python on fixtures from `demo_echo_fixtures.py` |
 | A2 | `ti_dns` | Opus 5.5 medium | **Done**: in the catalogue; DNS messages read and printed as dnspython reads and prints them, inputs, answers and runs match Python on fixtures from `ti_dns_fixtures.py` |
 | A3, A4 | `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
-| A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
+| A5, A6 | `media_crop`, `media_thumbs` | Opus 5.5 medium | |
+| A7 | `media_metadata` | Opus 5.5 medium | **Done**: in the catalogue; ExifTool and ffprobe run through the SDK's tool kit, their JSON read and kept as Python's `json` reads and writes it; inputs, highlights, evidence bytes and runs match Python on fixtures from `media_metadata_fixtures.py` |
+| A8–A10 | `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
 | A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |

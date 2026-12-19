@@ -45,6 +45,7 @@ macro_rules! catalogue {
 catalogue! {
     // One line per adapter card, in name order.
     demo_echo => heimdall_adapter_demo_echo,
+    media_metadata => heimdall_adapter_media_metadata,
     ti_dns => heimdall_adapter_ti_dns,
 }
 
