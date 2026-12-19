@@ -160,7 +160,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24. **Done**: in the catalogue; ffprobe, ffmpeg and `heimdall-transcribe` (R24) through the tool kit, engine lines read as `json.loads`, `str()` and `float()` read them; inputs, the pure functions and 157 runs against a fake ffprobe, ffmpeg and engine match Python on fixtures from `media_transcribe_fixtures.py`; the Python tests run on real ffmpeg |
 | A12 | `geo_tiles` | Opus 5.5 medium | After R17 |
 | A13 | `geo_overpass` | Opus 5.5 medium | **Done**: in the catalogue; the Overpass QL, the area on the sphere (bit for bit), inputs (pydantic's verdicts on the constraint, box and polygon), answers read as `json.loads` and `parse_answer` read them, and whole runs through the SDK's `osm_kit` against a scripted Overpass match Python on fixtures from `geo_overpass_fixtures.py` |
-| A14 | `geo_nominatim` | Opus 5.5 medium | |
+| A14 | `geo_nominatim` | Opus 5.5 medium | **Done**: in the catalogue; inputs, forward and reverse request URLs, places read as `json.loads`, `float()`, `isinstance` and `str()` read them, refusal texts, and runs (one answer cache over several runs, typed HTTP errors, cancelling) match Python on fixtures from `geo_nominatim_fixtures.py` |
 | A15 | `geo_suncalc` | Opus 5.5 medium | **Done**: in the catalogue; NOAA's solar algorithm ported operation for operation, so positions, subsolar points, solar noons, inputs (speedate's datetime texts), results and runs in the three modes match Python bit for bit on fixtures from `geo_suncalc_fixtures.py` |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
 | A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
