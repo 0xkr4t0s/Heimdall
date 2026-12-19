@@ -1302,6 +1302,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "heimdall-adapter-ai-suggest"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-capture-page"
 version = "0.1.0"
 dependencies = [
@@ -1670,6 +1683,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "flate2",
+ "heimdall-adapter-ai-suggest",
  "heimdall-adapter-capture-page",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
