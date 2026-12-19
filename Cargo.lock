@@ -1462,6 +1462,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-transcribe"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "hex",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1565,6 +1582,7 @@ dependencies = [
  "heimdall-adapter-media-metadata",
  "heimdall-adapter-media-ocr",
  "heimdall-adapter-media-thumbs",
+ "heimdall-adapter-media-transcribe",
  "heimdall-adapter-sdk",
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",

@@ -20,6 +20,7 @@ heimdall-adapter-media-keyframes.workspace = true
 heimdall-adapter-media-metadata.workspace = true
 heimdall-adapter-media-ocr.workspace = true
 heimdall-adapter-media-thumbs.workspace = true
+heimdall-adapter-media-transcribe.workspace = true
 heimdall-adapter-ti-crtsh.workspace = true
 heimdall-adapter-ti-dns.workspace = true
 heimdall-adapter-ti-rdap.workspace = true
