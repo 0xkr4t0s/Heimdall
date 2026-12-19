@@ -89,9 +89,71 @@ async fn commands_of_later_cards_say_which_card_brings_them() {
     let (code, _, err) = run(&["ai-eval", "--update-baseline"], &[], "").await;
     assert_eq!(code, 2);
     assert!(err.contains("card R23"), "{err}");
-    let (code, _, err) = run(&["profiles", "list"], &[], "").await;
-    assert_eq!(code, 2);
-    assert!(err.contains("card R25"), "{err}");
+}
+
+/// Redis for the profile commands, or `None` (the test passes without running) unless
+/// `HEIMDALL_TEST_REQUIRE_SERVICES=1`.
+async fn test_redis() -> Option<(String, redis::aio::MultiplexedConnection)> {
+    let url =
+        std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:56379/15".to_owned());
+    let connected = async { redis::Client::open(url.as_str())?.get_multiplexed_async_connection().await };
+    match connected.await {
+        Ok(conn) => Some((url, conn)),
+        Err(e) => {
+            assert!(std::env::var("HEIMDALL_TEST_REQUIRE_SERVICES").as_deref() != Ok("1"), "redis: {e}");
+            None
+        }
+    }
+}
+
+#[tokio::test]
+async fn profiles_add_list_and_recycle() {
+    let Some((url, mut conn)) = test_redis().await else { return };
+    let root = tempfile::tempdir().unwrap();
+    let environ = vec![
+        ("HEIMDALL_REDIS_URL".to_owned(), url),
+        ("HEIMDALL_BROWSER__PROFILES_DIR".to_owned(), root.path().display().to_string()),
+    ];
+    let key = format!("cli_{}", std::process::id());
+    let lease = format!("browser:lease:{key}:1");
+    let _: () = redis::cmd("DEL")
+        .arg(&lease)
+        .arg(format!("browser:stats:{key}:0"))
+        .query_async(&mut conn)
+        .await
+        .unwrap();
+
+    assert_eq!(
+        run(&["profiles", "add", &key], &environ, "").await,
+        (0, format!("created {key}/0\n"), String::new())
+    );
+    assert_eq!(run(&["profiles", "add", &key], &environ, "").await.1, format!("created {key}/1\n"));
+    let (code, _, err) = run(&["profiles", "add", "Not A Key"], &environ, "").await;
+    assert_eq!(code, 1, "{err}");
+
+    let _: () =
+        redis::cmd("SET").arg(&lease).arg("run-7").arg("EX").arg(60).query_async(&mut conn).await.unwrap();
+    let (code, out, _) = run(&["profiles", "list"], &environ, "").await;
+    assert_eq!(code, 0);
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 2, "{out}");
+    let first = format!("{:24} created ", format!("{key}/0"));
+    assert!(lines[0].starts_with(&first), "{out}");
+    assert!(lines[0].ends_with("runs 0     failures 0   "), "{out}");
+    assert!(lines[1].ends_with("failures 0   in use by run run-7"), "{out}");
+    // `created` is the meta file's time, to the second, with its offset.
+    let created = &lines[0][first.len()..first.len() + 25];
+    assert!(created.ends_with("+00:00") && created.len() == 25, "{created:?}");
+
+    let (code, out, _) = run(&["profiles", "recycle", &key], &environ, "").await;
+    assert_eq!(code, 1);
+    let lines: Vec<&str> = out.lines().collect();
+    assert!(lines[0].starts_with(&format!("recycled {key}/0 (old profile in ")), "{out}");
+    assert_eq!(lines[1], format!("{key}/1 is in use by run run-7; skipped (use --force)"));
+    let (code, out, _) = run(&["profiles", "recycle", &key, "--index", "1", "--force"], &environ, "").await;
+    assert_eq!(code, 0);
+    assert!(out.starts_with(&format!("recycled {key}/1")), "{out}");
+    let _: () = redis::cmd("DEL").arg(&lease).query_async(&mut conn).await.unwrap();
 }
 
 #[tokio::test]

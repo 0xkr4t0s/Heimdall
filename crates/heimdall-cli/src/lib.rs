@@ -4,8 +4,8 @@
 //! The commands keep the Python names, options and output lines, so `deploy/` and the runbook
 //! (docs/10 §10) need no change at the switch. One group is new, `heimdall db` (migrate, adopt,
 //! status), since sqlx replaces Alembic (ADR-0045); `migrate` stays as Python's name for
-//! `db migrate`. `ai-eval` and `profiles` are held for cards R23 and R25, whose crates aren't on
-//! `main` yet: they answer with that and exit 2.
+//! `db migrate`. `ai-eval` is held for card R23, whose crate isn't on `main` yet: it answers with
+//! that and exits 2.
 //!
 //! Every command writes through a [`Console`], so the tests run them in-process and compare what
 //! they print with what the Python commands printed (`scripts/rust_parity/cli_fixtures.py`).
@@ -115,12 +115,9 @@ pub enum Command {
     /// The map (13 §8): local basemap and imagery tile cache.
     #[command(subcommand)]
     Map(MapCommand),
-    /// Browser profiles (comes with card R25).
-    #[command(disable_help_flag = true)]
-    Profiles {
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true, hide = true)]
-        rest: Vec<String>,
-    },
+    /// Browser profiles (10-runbook §6). Run in the browser-worker container.
+    #[command(subcommand)]
+    Profiles(ProfilesCommand),
     /// Record an adapter's selectors.yaml in its selectors.lock after bumping its version (04 §5.2).
     #[command(name = "selectors-lock")]
     SelectorsLock {
@@ -200,6 +197,26 @@ pub enum SkillsCommand {
     List,
     /// A skill as a round prompt gets it.
     Show { skill_id: String },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ProfilesCommand {
+    /// Every profile with its age, run count, failures in a row and current lease.
+    List,
+    /// Add a profile for a source (more possible concurrency; the rate limit still applies).
+    Add { source_key: String },
+    /// Archive a profile (kept for archive_keep_days) and start a fresh one. Warm it up again.
+    Recycle {
+        source_key: String,
+        /// One profile; default all of the source
+        #[arg(long)]
+        index: Option<i64>,
+        /// Even while a run is using it
+        #[arg(long, overrides_with = "no_force")]
+        force: bool,
+        #[arg(long = "no-force", hide = true)]
+        no_force: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]

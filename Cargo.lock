@@ -1550,6 +1550,7 @@ dependencies = [
  "heimdall-ai",
  "heimdall-api",
  "heimdall-auth",
+ "heimdall-browser",
  "heimdall-core",
  "heimdall-evidence",
  "heimdall-geoint",
@@ -1560,12 +1561,14 @@ dependencies = [
  "heimdall-store",
  "heimdall-worker",
  "pretty_assertions",
+ "redis",
  "rpassword",
  "serde",
  "serde_json",
  "sqlx",
  "tempfile",
  "thiserror",
+ "time",
  "tokio",
 ]
 
