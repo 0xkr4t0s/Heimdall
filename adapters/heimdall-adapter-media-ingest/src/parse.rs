@@ -9,7 +9,7 @@ use serde::Serialize;
 use serde_json::Number;
 use time::{Date, Month, OffsetDateTime};
 
-use crate::pyjson::PyJson;
+use heimdall_adapter_sdk::pyjson::{self, DumpOptions, PyJson};
 
 pub const PROGRESS_PREFIX: &str = "HDPROGRESS";
 /// Passed to yt-dlp's `--progress-template`; [`parse_progress`] reads it back.
@@ -78,6 +78,25 @@ pub fn media_kind(mime: &str) -> Option<&'static str> {
         "audio" => Some("audio"),
         _ => None,
     }
+}
+
+/// `canonical_json(info).encode()` (`json.dumps(sort_keys=True, separators=(",", ":"),
+/// ensure_ascii=False)`), the evidence copy of the info JSON; `Err` holds the exception's class and
+/// text where encoding a lone surrogate raises `UnicodeEncodeError`.
+pub fn canonical_bytes(value: &PyJson) -> Result<Vec<u8>, (&'static str, String)> {
+    if value.has_lone_surrogate() {
+        return Err((
+            "UnicodeEncodeError",
+            "'utf-8' codec can't encode character: surrogates not allowed".to_owned(),
+        ));
+    }
+    let options = DumpOptions {
+        sort_keys: true,
+        ensure_ascii: false,
+        separators: Some((",", ":")),
+        ..DumpOptions::default()
+    };
+    Ok(pyjson::dumps(value, &options).into_bytes())
 }
 
 /// A Python exception the reference doesn't catch: the run ends as an internal error. The job
@@ -151,11 +170,7 @@ pub fn pick_media_file(names: &[String]) -> Result<Option<String>, AdapterError>
 pub fn scrub_info(info: &PyJson) -> PyJson {
     match info {
         PyJson::Dict(items) => PyJson::Dict(
-            items
-                .iter()
-                .filter(|(k, _)| k.text != "cookies" || k.lone_surrogate)
-                .map(|(k, v)| (k.clone(), scrub_info(v)))
-                .collect(),
+            items.iter().filter(|(k, _)| *k != "cookies").map(|(k, v)| (k.clone(), scrub_info(v))).collect(),
         ),
         PyJson::List(items) => PyJson::List(items.iter().map(scrub_info).collect()),
         other => other.clone(),
@@ -165,7 +180,7 @@ pub fn scrub_info(info: &PyJson) -> PyJson {
 fn info_str(info: &PyJson, keys: &[&str]) -> Option<String> {
     for k in keys {
         if let Some(PyJson::Str(s)) = info.get(k) {
-            let stripped = pystr::strip(&s.text);
+            let stripped = pystr::strip(s);
             if !stripped.is_empty() {
                 return Some(stripped.to_owned());
             }
@@ -228,7 +243,7 @@ fn info_float(v: Option<&PyJson>) -> Option<f64> {
 /// make a valid date.
 fn upload_date(v: Option<&PyJson>) -> Option<String> {
     let Some(PyJson::Str(s)) = v else { return None };
-    let chars: Vec<char> = s.text.chars().collect();
+    let chars: Vec<char> = s.chars().collect();
     if chars.len() != 8 {
         return None;
     }
@@ -310,7 +325,7 @@ pub fn item_from_info(info: &PyJson, d: &Downloaded<'_>) -> Result<MediaItem, Ad
         Some(PyJson::List(items)) => items
             .iter()
             .filter_map(|t| match t {
-                PyJson::Str(s) => Some(s.text.clone()),
+                PyJson::Str(s) => Some(s.to_string()),
                 _ => None,
             })
             .collect(),

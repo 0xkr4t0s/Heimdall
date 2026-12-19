@@ -11,7 +11,7 @@ device, software, and created/modified timestamps with where their time zone cam
 | File | What it holds |
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
-| `src/pyjson.rs` | The tools' JSON as Python's `json` reads (`loads`) and writes it (`dumps(ensure_ascii=False, indent=2)`): key order, repeated keys, integers of any size, `NaN`/`Infinity`, lone surrogates; and the Python operations the reference applies to those values (`str()`, truthiness, `float()`) |
+| `src/pyops.rs` | The tools' JSON read and written through the SDK's `pyjson` (`json.loads`, `json.dumps(ensure_ascii=False, indent=2)`), and the Python operations the reference applies to those values that the SDK doesn't carry (`float()`, `in (None, "", 0)`, `model_dump`) |
 | `src/parse.rs` | Tool arguments, `clean_exiftool`/`clean_ffprobe`, `parse_datetime`, `parse_iso6709`, `highlights`, `dimensions`: pure, no I/O |
 | `src/lib.rs` | `MetadataInput` (pydantic's verdicts and messages, its JSON schema), `MediaMetadata` and the run |
 | `tests/adapter.rs` | The Python tests redone with the real ExifTool and ffprobe on the reference's media (`tests/media/`); the canary `#[ignore = "live: …"]` |
@@ -60,8 +60,9 @@ unless `HEIMDALL_TEST_REQUIRE_SERVICES=1` (as in CI, whose `test` job installs b
   `ffprobe_bin` is honoured without a worker restart.
 - A string with a lone surrogate escape fails the run when its document is captured, as in
   Python, but it is read as U+FFFD until then (Rust strings can't hold surrogates).
-- `int()` of a 4,301-digit integer is refused by `json.loads` as Python 3.12 refuses it; deeper
-  than 10,000 levels of nesting is refused here, where CPython's limit depends on its stack.
+- `int()` of a 4,301-digit integer is refused by `json.loads` as Python 3.12 refuses it; nesting
+  deeper than 1,000 levels is a `RecursionError` here (the SDK's `pyjson::MAX_DEPTH`), where
+  CPython's limit depends on its C stack (about 8,000 levels on 3.12).
 
 ## What looked wrong in the reference (ported as it is)
 

@@ -1499,7 +1499,6 @@ dependencies = [
  "strum",
  "time",
  "tokio",
- "wiremock",
 ]
 
 [[package]]

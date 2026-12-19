@@ -12,8 +12,7 @@ run through the SDK's tool kit; nothing leaves the host.
 | File | What it holds |
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
-| `src/parse.rs` | The three argument lists, ffprobe's answer, the engine's JSON lines, progress lines, `timestamp`, `_clock` (integers of any size), WebVTT, Python's `str()` and `float()` of JSON values |
-| `src/pyjson.rs` | `json.loads` of a `str` (the scanner of `heimdall-adapter-media-keyframes`, with CPython's 4,300-digit int limit) |
+| `src/parse.rs` | The three argument lists, ffprobe's answer, the engine's JSON lines, progress lines, `timestamp`, `_clock` (integers of any size), WebVTT, Python's `float()` of JSON values; ffprobe's answer and the engine's lines are read with the SDK's `pyjson::loads_str` |
 | `src/lib.rs` | The input (pydantic's verdicts and schema), the run, Python's `int()`/`str()`/`_flag` of config values, `PurePosixPath` joining of the model directory |
 | `tests/adapter.rs` | The Python tests on the real ffmpeg with a stand-in engine (the audio and video are copies of the reference's), and the real-Whisper test, which runs when `HEIMDALL_TEST_WHISPER_MODEL` names a model |
 | `tests/parity.rs` | Reads what `scripts/rust_parity/media_transcribe_fixtures.py` wrote from the Python adapter |
@@ -51,6 +50,7 @@ runs on it (checked on two seeds of 8 times the cases).
 - NaN and infinite floats in a result or a transform are `null`, as `serde_json` writes them;
   pydantic's JSON dump writes `null` for the result too, the Python test kit keeps the raw float in
   the transform.
+- A `RecursionError` comes at the SDK's `pyjson::MAX_DEPTH` (1,000 levels), CPython's at about 8,000; it ends the run on both sides.
 - A lone surrogate in an engine line's text (`"\ud800"`) becomes U+FFFD; Python keeps it in the
   string and then can't encode the WebVTT (not in the fixtures).
 - The engine's version and the model's digest are kept per adapter value rather than per process;

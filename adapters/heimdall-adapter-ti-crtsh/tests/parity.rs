@@ -195,7 +195,7 @@ async fn ti001_runs_equal_pythons() {
             .map(|pairs| json!(pairs.iter().map(|(k, v)| [k, v]).collect::<Vec<_>>()))
             .collect();
         assert_eq!(Value::Array(seen), case["requests"], "{label}");
-        let base = server.uri();
+        let base = server.url();
         let captures: Vec<Value> = ctx
             .captures()
             .iter()

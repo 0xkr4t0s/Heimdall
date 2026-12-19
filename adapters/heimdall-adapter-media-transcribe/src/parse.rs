@@ -3,10 +3,9 @@
 //! lines and the transcript as WebVTT. Where the reference raises an exception its caller doesn't
 //! catch, the function returns a [`Crash`] naming it.
 
+use heimdall_adapter_sdk::pyjson::{self, PyJson};
 use heimdall_adapter_sdk::{pyfloat, pystr};
 use serde::Serialize;
-
-use crate::pyjson::{self, PyJson};
 
 /// An exception the reference doesn't catch (`OverflowError`, `AttributeError`, ...): the Python
 /// runner records the run as crashed. The text names the exception.
@@ -181,82 +180,37 @@ fn float_of_int(digits: &str) -> Result<f64, FloatError> {
     }
 }
 
-fn type_name(value: &PyJson) -> &'static str {
-    match value {
-        PyJson::Null => "NoneType",
-        PyJson::Bool(_) => "bool",
-        PyJson::Int(_) => "int",
-        PyJson::Float(_) => "float",
-        PyJson::Str(_) => "str",
-        PyJson::List(_) => "list",
-        PyJson::Object(_) => "dict",
-    }
-}
-
 /// `float(value)` of a JSON value.
 fn float_of(value: &PyJson) -> Result<f64, FloatError> {
     match value {
         PyJson::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),
         PyJson::Int(digits) => float_of_int(digits),
         PyJson::Float(f) => Ok(*f),
-        PyJson::Str(points) => {
-            let text = pyjson::text(points);
-            float_of_text(&text).ok_or_else(|| {
-                FloatError::Caught(format!(
-                    "ValueError: could not convert string to float: {}",
-                    pystr::repr(&text)
-                ))
-            })
-        }
+        PyJson::Str(text) => float_of_text(text).ok_or_else(|| {
+            FloatError::Caught(format!(
+                "ValueError: could not convert string to float: {}",
+                pystr::repr(text)
+            ))
+        }),
         other => Err(FloatError::Caught(format!(
             "TypeError: float() argument must be a string or a real number, not '{}'",
-            type_name(other)
+            other.type_name()
         ))),
     }
 }
 
 /// `str(float)`: `repr`, with `inf` and `nan` as Python writes them.
 pub fn float_str(f: f64) -> String {
-    if f.is_nan() {
-        "nan".to_owned()
-    } else if f.is_infinite() {
-        if f > 0.0 { "inf".to_owned() } else { "-inf".to_owned() }
-    } else {
-        heimdall_core::canonical::py_float_repr(f)
-    }
-}
-
-/// `repr(value)` of a JSON value.
-fn repr(value: &PyJson) -> String {
-    match value {
-        PyJson::Str(points) => pystr::repr(&pyjson::text(points)),
-        other => str_of(other),
-    }
+    pyjson::float_repr(f)
 }
 
 /// `str(value)` of a JSON value.
 pub fn str_of(value: &PyJson) -> String {
-    match value {
-        PyJson::Null => "None".to_owned(),
-        PyJson::Bool(true) => "True".to_owned(),
-        PyJson::Bool(false) => "False".to_owned(),
-        PyJson::Int(digits) => digits.clone(),
-        PyJson::Float(f) => float_str(*f),
-        PyJson::Str(points) => pyjson::text(points),
-        PyJson::List(items) => format!("[{}]", items.iter().map(repr).collect::<Vec<_>>().join(", ")),
-        PyJson::Object(pairs) => format!(
-            "{{{}}}",
-            pairs
-                .iter()
-                .map(|(k, v)| format!("{}: {}", pystr::repr(&pyjson::text(k)), repr(v)))
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
-    }
+    value.py_str()
 }
 
 fn is_str(value: Option<&PyJson>, want: &str) -> bool {
-    matches!(value, Some(PyJson::Str(points)) if pyjson::text(points) == want)
+    matches!(value, Some(PyJson::Str(text)) if *text == *want)
 }
 
 // ---------- ffprobe ----------
@@ -275,21 +229,27 @@ fn crash(text: impl Into<String>) -> Crash {
 
 /// `parse_probe`: whether there is an audio stream, and the duration.
 pub fn parse_probe(out: &str) -> Result<Probe, ProbeError> {
-    let info = pyjson::loads_str(out).map_err(ProbeError::Value)?;
-    if !matches!(info, PyJson::Object(_)) {
+    let info = pyjson::loads_str(out).map_err(|e| {
+        if e.is_value_error() {
+            ProbeError::Value(e.to_string())
+        } else {
+            ProbeError::Crash(crash(format!("{}: {e}", e.exception())))
+        }
+    })?;
+    if !matches!(info, PyJson::Dict(_)) {
         return Err(ProbeError::Crash(crash(format!(
             "AttributeError: '{}' object has no attribute 'get'",
-            type_name(&info)
+            info.type_name()
         ))));
     }
     let streams = info.get("streams").filter(|s| s.truthy());
     let raw = match info.get("format").filter(|f| f.truthy()) {
         None => None,
-        Some(format @ PyJson::Object(_)) => format.get("duration"),
+        Some(format @ PyJson::Dict(_)) => format.get("duration"),
         Some(other) => {
             return Err(ProbeError::Crash(crash(format!(
                 "AttributeError: '{}' object has no attribute 'get'",
-                type_name(other)
+                other.type_name()
             ))));
         }
     };
@@ -310,10 +270,10 @@ pub fn parse_probe(out: &str) -> Result<Probe, ProbeError> {
         Some(PyJson::List(items)) => {
             let mut found = false;
             for s in items {
-                if !matches!(s, PyJson::Object(_)) {
+                if !matches!(s, PyJson::Dict(_)) {
                     return Err(ProbeError::Crash(crash(format!(
                         "AttributeError: '{}' object has no attribute 'get'",
-                        type_name(s)
+                        s.type_name()
                     ))));
                 }
                 if is_str(s.get("codec_type"), "audio") {
@@ -324,13 +284,13 @@ pub fn parse_probe(out: &str) -> Result<Probe, ProbeError> {
             found
         }
         // A non-empty dict or str iterates keys or characters, which have no `.get`.
-        Some(PyJson::Object(_) | PyJson::Str(_)) => {
+        Some(PyJson::Dict(_) | PyJson::Str(_)) => {
             return Err(ProbeError::Crash(crash("AttributeError: 'str' object has no attribute 'get'")));
         }
         Some(other) => {
             return Err(ProbeError::Crash(crash(format!(
                 "TypeError: '{}' object is not iterable",
-                type_name(other)
+                other.type_name()
             ))));
         }
     };
@@ -354,10 +314,13 @@ fn float_field(obj: &PyJson, name: &str) -> Result<f64, LineError> {
 /// anything that isn't the engine's JSON (a library warning, say) are [`Line::Nothing`]; an `error`
 /// line is [`LineError::Engine`].
 pub fn parse_line(line: &str) -> Result<Line, LineError> {
-    let Ok(obj) = pyjson::loads_str(line) else {
-        return Ok(Line::Nothing);
+    let obj = match pyjson::loads_str(line) {
+        Ok(obj) => obj,
+        Err(e) if e.is_value_error() => return Ok(Line::Nothing),
+        // `RecursionError` isn't caught, by `parse_line` or the adapter's callback.
+        Err(e) => return Err(LineError::Crash(crash(format!("{}: {e}", e.exception())))),
     };
-    if !matches!(obj, PyJson::Object(_)) {
+    if !matches!(obj, PyJson::Dict(_)) {
         return Ok(Line::Nothing);
     }
     let kind = obj.get("type");

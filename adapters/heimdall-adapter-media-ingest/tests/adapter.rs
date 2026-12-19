@@ -11,11 +11,11 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use common::{call, clients, fixtures, make_ctx, web};
-use heimdall_adapter_media_ingest::pyjson::{self, PyJson};
 use heimdall_adapter_media_ingest::{
     Classified, Downloaded, IngestInput, adapter, classify_error, item_from_info, parse_progress,
     pick_media_file, scrub_info,
 };
+use heimdall_adapter_sdk::pyjson::{self, PyJson};
 use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, ErrorClass, ResolvedRoute, RunContext, check_public_url,
@@ -133,13 +133,14 @@ fn scrub_info_drops_cookies_at_any_depth() {
     let raw = info("archiveorg");
     assert!(raw.get("cookies").is_some());
     let PyJson::Dict(mut items) = raw.clone() else { panic!() };
-    items.retain(|(k, _)| k.text != "formats");
+    items.retain(|(k, _)| *k != "formats");
     items.push((
         pyjson::PyStr::new("formats"),
         pyjson::loads_str(r#"[{"cookies": "a=b", "url": "u"}]"#).unwrap(),
     ));
     let cleaned = scrub_info(&PyJson::Dict(items));
-    let text = String::from_utf8(pyjson::canonical_bytes(&cleaned).unwrap()).unwrap();
+    let text =
+        String::from_utf8(heimdall_adapter_media_ingest::parse::canonical_bytes(&cleaned).unwrap()).unwrap();
     assert!(!text.contains("cookies"));
     assert_eq!(cleaned.get("formats"), Some(&pyjson::loads_str(r#"[{"url": "u"}]"#).unwrap()));
     assert_eq!(cleaned.get("title"), raw.get("title"));

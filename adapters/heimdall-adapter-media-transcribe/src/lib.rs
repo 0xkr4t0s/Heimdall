@@ -9,7 +9,6 @@
 //! translate the speech into English (`task`).
 
 pub mod parse;
-pub mod pyjson;
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::Read;
