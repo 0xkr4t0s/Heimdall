@@ -52,6 +52,7 @@ catalogue! {
     demo_geolocate => heimdall_adapter_demo_geolocate,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
