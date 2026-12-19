@@ -72,6 +72,8 @@ on:
       - "adapters/heimdall-adapter-media-metadata/tests/fixtures/**"
       - "scripts/rust_parity/media_transcribe_fixtures.py"
       - "adapters/heimdall-adapter-media-transcribe/tests/fixtures/**"
+      - "scripts/rust_parity/browser_warmup_fixtures.py"
+      - "adapters/heimdall-adapter-browser-warmup/tests/fixtures/**"
       - "scripts/rust_parity/geo_overpass_fixtures.py"
       - "adapters/heimdall-adapter-geo-overpass/tests/fixtures/**"
       - "scripts/rust_parity/sdk_pyjson_fixtures.py"
@@ -229,6 +231,8 @@ jobs:
       # The runs start the crate's scripted Maigret and Sherlock (a Python script) as real processes.
       - name: Rust inv_username fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/inv_username_fixtures.py --check
+      - name: Rust browser_warmup fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/browser_warmup_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).
