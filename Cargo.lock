@@ -1316,6 +1316,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-demo-geolocate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-suncalc"
 version = "0.1.0"
 dependencies = [
@@ -1557,6 +1572,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
