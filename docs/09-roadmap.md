@@ -171,7 +171,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25. **Done**: in the catalogue; borrows the target adapter's profile and route (`browser_of`), opens the start page and hands the run to the operator for up to 30 minutes; inputs (pydantic's pattern and `HttpUrl` verdicts) and runs on a stand-in page and operator match Python on fixtures from `browser_warmup_fixtures.py` |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
 | A24 | `revimg_yandex` | Opus 5.5 medium | After R25. **Done**: in the catalogue; `sites_url` (Python's `urlsplit`, `parse_qsl`, `urlencode`), `parse_sites` on the recorded pages and on made-up Sites lists, and inputs match Python on fixtures from `revimg_yandex_fixtures.py`; the Python contract tests run on headless Chromium in `heimdall-adapters/tests/revimg_yandex.rs` |
-| A25 | `revimg_google_lens` | Opus 5.5 medium | After R25 |
+| A25 | `revimg_google_lens` | Opus 5.5 medium | After R25. **Done**: in the catalogue; upload through the file chooser, the "Exact matches" tab, the page captured, `/goto` links resolved from their redirect (new `BrowserPage` calls, tested on real Chromium); dates, matches parsed from saved pages, hits (pydantic's `HttpUrl` verdicts and error texts) and runs against a scripted Google match Python on fixtures from `revimg_google_lens_fixtures.py` |
 | A26, A27 | `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
 
 ### Where the unbuilt cards land
