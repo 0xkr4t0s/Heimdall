@@ -25,6 +25,12 @@ progress, summary or error). `--fuzz N --seed S --out DIR` writes a bigger set;
 `TI_CRTSH_PARITY_DIR=DIR cargo test -p heimdall-adapter-ti-crtsh --test parity` runs on it (checked
 on two seeds of 2,361 inputs, 2,182 answers, 922 downloads, 600 lists and 1,807 runs each).
 
+PEM downloads decode as `binascii.a2b_base64(strict_mode=True)` does on Python 3.12.15, the backend
+image's release: 3.12.14 added "Excess padding not allowed" (`QUJD=` was read as `ABC` before), so
+the generator writes only on 3.12.15 and `--check` skips `parse.json` on another release (CI runs
+Ubuntu's 3.12.3). Found in review; review fuzz of 40,000 PEM downloads and 6,000 mutated answers
+then matched.
+
 Times read from text go through `speedate` as pydantic does (the same settings `heimdall-graph`
 uses), so its error texts are pydantic's.
 

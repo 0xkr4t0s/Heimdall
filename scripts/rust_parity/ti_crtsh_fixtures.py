@@ -3,10 +3,11 @@ reference adapter `heimdall/adapters/ti_crtsh/` run on its own test kit (`FakeCo
 `httpx.MockTransport` that plays crt.sh.
 
 The Rust tests in `adapters/heimdall-adapter-ti-crtsh/tests/parity.rs` read what this writes and must
-agree with it. Run it from the repository root, on Python 3.12 as the backend image runs:
+agree with it. Run it from the repository root, on Python 3.12.15 as the backend image runs (it
+refuses to write on another release; `uv python install 3.12.15`):
 
     (cd backend && uv export --frozen --no-hashes --no-emit-project) > /tmp/backend-req.txt
-    PYTHONPATH=backend uv run --no-project --python 3.12 --with-requirements /tmp/backend-req.txt \
+    PYTHONPATH=backend uv run --no-project --python 3.12.15 --with-requirements /tmp/backend-req.txt \
         python scripts/rust_parity/ti_crtsh_fixtures.py
 
 The test kit imports most of the backend (the graph pulls `followthemoney`, whose `pyicu` builds
@@ -711,6 +712,12 @@ def build(k: int, seed: int) -> dict[str, str]:
     }
 
 
+# The Python of the backend image. `binascii.a2b_base64(strict_mode=True)` (PEM downloads) changed in
+# 3.12.14 ("Excess padding not allowed"), so the files below are written and checked only on this one.
+REFERENCE_PYTHON = (3, 12, 15)
+PYTHON_BOUND = ("parse.json",)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="compare with the committed files")
@@ -719,7 +726,14 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     files = build(args.fuzz, args.seed)
+    on_reference = sys.version_info[:3] == REFERENCE_PYTHON
     if args.check:
+        if not on_reference:
+            sys.stderr.write(
+                f"Python {sys.version.split()[0]} is not the reference "
+                f"{'.'.join(map(str, REFERENCE_PYTHON))}: {', '.join(PYTHON_BOUND)} not checked\n"
+            )
+            files = {n: text for n, text in files.items() if n not in PYTHON_BOUND}
         stale = [
             n
             for n, text in files.items()
@@ -729,6 +743,9 @@ def main() -> int:
             sys.stderr.write(f"stale ti_crtsh fixtures: {', '.join(stale)}: rerun this script\n")
             return 1
         return 0
+    if not on_reference:
+        sys.stderr.write(f"run this on Python {'.'.join(map(str, REFERENCE_PYTHON))}, the backend image's\n")
+        return 1
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text)

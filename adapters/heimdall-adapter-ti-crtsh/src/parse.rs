@@ -458,6 +458,10 @@ pub fn b64decode_strict(s: &[u8]) -> Result<Vec<u8>, String> {
     for (i, &c) in s.iter().enumerate() {
         if c == b'=' {
             padding = true;
+            if quad == 0 {
+                // CPython 3.12.14+ (the image runs 3.12.15); 3.12.13 and older skip this pad.
+                return Err("Excess padding not allowed".to_owned());
+            }
             if quad >= 2 {
                 pads += 1;
                 if usize::from(quad) + pads >= 4 {
@@ -529,13 +533,15 @@ mod tests {
     #[test]
     fn base64_strict_as_python() {
         assert_eq!(b64decode_strict(b"QQ==").unwrap(), b"A");
-        assert_eq!(b64decode_strict(b"QUJD=").unwrap(), b"ABC");
-        assert_eq!(b64decode_strict(b"QUJD==").unwrap(), b"ABC");
+        assert_eq!(b64decode_strict(b"QUJD==").unwrap_err(), "Excess padding not allowed");
         assert_eq!(b64decode_strict(b"QUI=").unwrap(), b"AB");
         assert_eq!(b64decode_strict(b"QQ").unwrap_err(), "Incorrect padding");
         assert_eq!(b64decode_strict(b"QQ=").unwrap_err(), "Incorrect padding");
         assert_eq!(b64decode_strict(b"QUI==").unwrap_err(), "Excess data after padding");
         assert_eq!(b64decode_strict(b"=QQ=").unwrap_err(), "Leading padding not allowed");
+        assert_eq!(b64decode_strict(b"QUJD=").unwrap_err(), "Excess padding not allowed");
+        assert_eq!(b64decode_strict(b"QUJD=QUJD").unwrap_err(), "Excess padding not allowed");
+        assert_eq!(b64decode_strict(b"QUJDRA=QQ").unwrap_err(), "Discontinuous padding not allowed");
         assert!(b64decode_strict(b"QUJDR").unwrap_err().contains("(5) cannot be 1 more"));
     }
 

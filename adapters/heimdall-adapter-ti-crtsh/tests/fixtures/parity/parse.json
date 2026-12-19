@@ -3780,7 +3780,7 @@
   },
   {
    "raw": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tUVVKRD0tLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0t",
-   "error": "bad PEM from crt.sh: not a DER certificate"
+   "error": "bad PEM from crt.sh: Excess padding not allowed"
   },
   {
    "raw": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tUVVJLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==",
@@ -3812,7 +3812,7 @@
   },
   {
    "raw": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tUVVKRD09LS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==",
-   "error": "bad PEM from crt.sh: not a DER certificate"
+   "error": "bad PEM from crt.sh: Excess padding not allowed"
   },
   {
    "raw": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tUVE9QS0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=",
@@ -3820,7 +3820,7 @@
   },
   {
    "raw": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tUVVKRD1RVUpELS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==",
-   "error": "bad PEM from crt.sh: Discontinuous padding not allowed"
+   "error": "bad PEM from crt.sh: Excess padding not allowed"
   },
   {
    "raw": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tUVUgSkQtLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0t",
