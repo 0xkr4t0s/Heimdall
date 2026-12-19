@@ -1,0 +1,862 @@
+[
+ {
+  "url": "about:blank",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "about:blank",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "data:text/html,x",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "data:text/html,x",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "blob:https://a/b",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "blob:https://a/b",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ws://redis/",
+  "web_only": true,
+  "out": "refusing internal host 'redis'"
+ },
+ {
+  "url": "ws://redis/",
+  "web_only": false,
+  "out": "refusing internal host 'redis'"
+ },
+ {
+  "url": "wss://example.com/",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "wss://example.com/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "file:///x",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "file:///x",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://10.1.2.3/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "https://10.1.2.3/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "HTTP://u:p@169.254.1.1/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://u:p@169.254.1.1/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://u:p@169.254.1.1",
+  "web_only": true,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "https://u:p@169.254.1.1",
+  "web_only": false,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "http://[::ffff:10.0.0.1]/",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "http://[::ffff:10.0.0.1]/",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]/",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]/",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://0.0.0.0/",
+  "web_only": true,
+  "out": "refusing non-public address 0.0.0.0"
+ },
+ {
+  "url": "ws://0.0.0.0/",
+  "web_only": false,
+  "out": "refusing non-public address 0.0.0.0"
+ },
+ {
+  "url": "http://192.168.0.1/",
+  "web_only": true,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "http://192.168.0.1/",
+  "web_only": false,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "http://printer.local",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "http://printer.local",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://u:p@169.254.1.1/",
+  "web_only": true,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "ws://u:p@169.254.1.1/",
+  "web_only": false,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "https://Example.COM./",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "https://Example.COM./",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://127.0.0.1",
+  "web_only": true,
+  "out": "refusing non-public address 127.0.0.1"
+ },
+ {
+  "url": "https://127.0.0.1",
+  "web_only": false,
+  "out": "refusing non-public address 127.0.0.1"
+ },
+ {
+  "url": "ws://127.0.0.1/",
+  "web_only": true,
+  "out": "refusing non-public address 127.0.0.1"
+ },
+ {
+  "url": "ws://127.0.0.1/",
+  "web_only": false,
+  "out": "refusing non-public address 127.0.0.1"
+ },
+ {
+  "url": "HTTP://x.localhost/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://x.localhost/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "http://0.0.0.0",
+  "web_only": true,
+  "out": "refusing non-public address 0.0.0.0"
+ },
+ {
+  "url": "http://0.0.0.0",
+  "web_only": false,
+  "out": "refusing non-public address 0.0.0.0"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]/",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]/",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "HTTP://redis:6379/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://redis:6379/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://[2001:4860::8888]/admin?x=1",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "https://[2001:4860::8888]/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://redis/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://redis/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ws://0.0.0.0/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address 0.0.0.0"
+ },
+ {
+  "url": "ws://0.0.0.0/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address 0.0.0.0"
+ },
+ {
+  "url": "ftp://u:p@169.254.1.1/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://u:p@169.254.1.1/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP:///admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP:///admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://192.168.0.1/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "https://192.168.0.1/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "//100.64.0.1/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//100.64.0.1/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://8.8.8.8/admin?x=1",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "https://8.8.8.8/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://[::ffff:10.0.0.1]/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://[::ffff:10.0.0.1]/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://0.0.0.0/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://0.0.0.0/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ws://example.com/",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "ws://example.com/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://192.168.0.1",
+  "web_only": true,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "https://192.168.0.1",
+  "web_only": false,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "https://192.168.0.1/",
+  "web_only": true,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "https://192.168.0.1/",
+  "web_only": false,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "//[2001:4860::8888]/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//[2001:4860::8888]/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "//127.0.0.1/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//127.0.0.1/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://redis:6379/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://redis:6379/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://[2001:4860::8888]/admin?x=1",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "https://[2001:4860::8888]/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://x.localhost/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://x.localhost/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://100.64.0.1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://100.64.0.1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://8.8.8.8/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://8.8.8.8/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "http://printer.local",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "http://printer.local",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "ftp://100.64.0.1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://100.64.0.1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://printer.local/admin?x=1",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "https://printer.local/admin?x=1",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "ws://[::ffff:10.0.0.1]",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "https://[::ffff:10.0.0.1]/",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "https://[::ffff:10.0.0.1]/",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "HTTP://100.64.0.1/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://100.64.0.1/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://10.1.2.3/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://10.1.2.3/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://example.com",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "https://example.com",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://[::ffff:10.0.0.1]/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://[::ffff:10.0.0.1]/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://Example.COM.",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "https://Example.COM.",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://192.168.0.1/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "https://192.168.0.1/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address 192.168.0.1"
+ },
+ {
+  "url": "ftp://[2001:4860::8888]/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://[2001:4860::8888]/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://0.0.0.0/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://0.0.0.0/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "HTTP://10.1.2.3/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://10.1.2.3/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "http://10.1.2.3",
+  "web_only": true,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "http://10.1.2.3",
+  "web_only": false,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "https://printer.local/admin?x=1",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "https://printer.local/admin?x=1",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "https://u:p@169.254.1.1/",
+  "web_only": true,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "https://u:p@169.254.1.1/",
+  "web_only": false,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "ftp://redis:6379",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://redis:6379",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://u:p@169.254.1.1/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "https://u:p@169.254.1.1/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "//printer.local",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//printer.local",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://100.64.0.1/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://100.64.0.1/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://100.64.0.1/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://100.64.0.1/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "//100.64.0.1/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//100.64.0.1/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "https://redis/",
+  "web_only": true,
+  "out": "refusing internal host 'redis'"
+ },
+ {
+  "url": "https://redis/",
+  "web_only": false,
+  "out": "refusing internal host 'redis'"
+ },
+ {
+  "url": "ws://10.1.2.3/admin?x=1",
+  "web_only": true,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "ws://10.1.2.3/admin?x=1",
+  "web_only": false,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "//100.64.0.1/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//100.64.0.1/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ws://u:p@169.254.1.1/",
+  "web_only": true,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "ws://u:p@169.254.1.1/",
+  "web_only": false,
+  "out": "refusing non-public address 169.254.1.1"
+ },
+ {
+  "url": "HTTP://example.com/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://example.com/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "http://8.8.8.8/admin?x=1",
+  "web_only": true,
+  "out": null
+ },
+ {
+  "url": "http://8.8.8.8/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ws://10.1.2.3",
+  "web_only": true,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "ws://10.1.2.3",
+  "web_only": false,
+  "out": "refusing non-public address 10.1.2.3"
+ },
+ {
+  "url": "//printer.local/",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//printer.local/",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ftp://redis/admin?x=1",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "ftp://redis/admin?x=1",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "ws://",
+  "web_only": true,
+  "out": "URL has no host"
+ },
+ {
+  "url": "ws://",
+  "web_only": false,
+  "out": "URL has no host"
+ },
+ {
+  "url": "//tiles.internal",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "//tiles.internal",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "http://127.0.0.1",
+  "web_only": true,
+  "out": "refusing non-public address 127.0.0.1"
+ },
+ {
+  "url": "http://127.0.0.1",
+  "web_only": false,
+  "out": "refusing non-public address 127.0.0.1"
+ },
+ {
+  "url": "https://printer.local/",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "https://printer.local/",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "ws://printer.local/",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "ws://printer.local/",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "http://[::1]",
+  "web_only": true,
+  "out": "refusing non-public address ::1"
+ },
+ {
+  "url": "http://[::1]",
+  "web_only": false,
+  "out": "refusing non-public address ::1"
+ },
+ {
+  "url": "http://printer.local",
+  "web_only": true,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "http://printer.local",
+  "web_only": false,
+  "out": "refusing internal host 'printer.local'"
+ },
+ {
+  "url": "http://[::ffff:10.0.0.1]",
+  "web_only": true,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "http://[::ffff:10.0.0.1]",
+  "web_only": false,
+  "out": "refusing non-public address ::ffff:10.0.0.1"
+ },
+ {
+  "url": "HTTP://[::ffff:10.0.0.1]",
+  "web_only": true,
+  "out": "not a web address"
+ },
+ {
+  "url": "HTTP://[::ffff:10.0.0.1]",
+  "web_only": false,
+  "out": null
+ },
+ {
+  "url": "http://x.localhost",
+  "web_only": true,
+  "out": "refusing internal host 'x.localhost'"
+ },
+ {
+  "url": "http://x.localhost",
+  "web_only": false,
+  "out": "refusing internal host 'x.localhost'"
+ }
+]

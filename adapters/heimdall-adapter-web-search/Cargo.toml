@@ -1,0 +1,26 @@
+[package]
+name = "heimdall-adapter-web-search"
+description = "Adapter web_search (card A27, GEO-023): open-web search through DuckDuckGo's HTML results page, the ranked results as WebSearchHit and, in read mode, the text of the first result pages as text evidence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
