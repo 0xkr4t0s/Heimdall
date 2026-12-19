@@ -184,25 +184,16 @@ pub fn reason(frame: &Selected, scene_threshold: f64) -> Reason {
     Reason::Interval
 }
 
-/// `out_time_s`: seconds of video processed, from an ffmpeg `-progress` line (`int(us) / 1e6`,
-/// correctly rounded as Python's int division is, up to `u64`).
+/// `out_time_s`: seconds of video processed, from an ffmpeg `-progress` line. Python's
+/// `int(us) / 1_000_000` is correctly rounded at any size; so is reading the decimal `us` with the
+/// point moved six places, which `str::parse` does.
 pub fn out_time_s(line: &str) -> Option<f64> {
     let m = OUT_TIME.captures(line)?;
-    let Some(us) = pystr::parse_digits(&m[1]) else {
-        // Beyond u64: Python still reads it; this is only close.
-        let ascii: String = m[1]
-            .chars()
-            .filter_map(|c| pystr::digit_value(c).and_then(|d| char::from_digit(d, 10)))
-            .collect();
-        return ascii.parse::<f64>().ok().map(|f| f / 1_000_000.0);
-    };
-    #[allow(clippy::cast_precision_loss)] // exact below 2^53; above it, quotient and rest are exact
-    let seconds = if us < (1 << 53) {
-        us as f64 / 1_000_000.0
-    } else {
-        (us / 1_000_000) as f64 + (us % 1_000_000) as f64 / 1_000_000.0
-    };
-    Some(seconds)
+    let ascii: String =
+        m[1].chars().filter_map(|c| pystr::digit_value(c).and_then(|d| char::from_digit(d, 10))).collect();
+    let padded = format!("{ascii:0>7}");
+    let (whole, frac) = padded.split_at(padded.len() - 6);
+    format!("{whole}.{frac}").parse::<f64>().ok()
 }
 
 /// `keep_distinct`: indexes of the hashes to keep, each more than `max_distance` bits from every
@@ -241,5 +232,7 @@ mod tests {
     fn progress_lines() {
         assert_eq!(out_time_s("out_time_us=15000000"), Some(15.0));
         assert_eq!(out_time_s("frame=10"), None);
+        assert_eq!(out_time_s("out_time_us=7116408017984793534"), Some(7_116_408_017_984.794));
+        assert_eq!(out_time_s("out_time_us=7"), Some(0.000_007));
     }
 }

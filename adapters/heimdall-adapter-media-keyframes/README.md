@@ -37,8 +37,7 @@ on it (checked on two seeds of 193 runs each).
   records a crash; this port fails the run as `ParseError` with a text naming the exception. A
   missing ffprobe binary is `SourceUnavailable` (the SDK's `run_tool`), a crash in Python. The
   parity test only checks that the run fails, and that what came before the failure is the same.
-- Ints are `i64`: a config integer beyond 64 bits is refused. `out_time_us` beyond `u64` is read
-  approximately (Python divides exactly).
+- Ints are `i64`: a config integer beyond 64 bits is refused.
 - The frame size comes from the `image` crate's header reading, not Pillow's; ffmpeg writes JPEGs,
   which both read the same.
 - The ffmpeg version is kept per adapter value rather than per process; the catalogue holds one
