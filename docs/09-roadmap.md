@@ -159,7 +159,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A10 | `media_ingest` | Opus 5.5 medium | **Done**: in the catalogue; yt-dlp through the tool kit, info JSON read and written as `json.loads`/`canonical_json` do, the direct-image fallback; inputs, parsing and whole runs against a scripted yt-dlp and web match Python on fixtures from `media_ingest_fixtures.py` |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
 | A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
-| A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
+| A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths. **Done**: in the catalogue; inputs, the geometry (to the last bit, on glibc's maths), Pillow's reading of tiles and 33 runs over synthetic tiles match Python on fixtures from `geo_terrain_fixtures.py`, the rendered views pixel for pixel (Pillow's line and text drawing ported) |
 | A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
