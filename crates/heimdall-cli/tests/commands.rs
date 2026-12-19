@@ -218,11 +218,14 @@ async fn the_api_command_serves_the_api() {
     use std::io::{Read as _, Write as _};
 
     let Some(tdb) = TestDatabase::migrated().await else { return };
+    let evidence = tempfile::tempdir().unwrap();
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let mut child = Process::new(env!("CARGO_BIN_EXE_heimdall"))
         .args(["api", "--host", "127.0.0.1", "--port", &port.to_string()])
         .env_clear()
         .envs(db_environ(&tdb))
+        // The default, /evidence, isn't writable outside the image.
+        .env("HEIMDALL_EVIDENCE_DIR", evidence.path())
         .env(
             "HEIMDALL_REDIS_URL",
             std::env::var("HEIMDALL_TEST_REDIS_URL")
