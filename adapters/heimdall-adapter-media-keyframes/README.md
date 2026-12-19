@@ -12,8 +12,7 @@ results for the frame picker. ffmpeg and ffprobe run through the SDK's tool kit 
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
 | `src/parse.rs` | ffmpeg's and ffprobe's arguments, the frame log, progress lines, `reason`, `keep_distinct` |
-| `src/pyjson.rs` | `json.loads` of a `str` (the scanner of `heimdall-adapter-ti-crtsh`), for ffprobe's answer |
-| `src/lib.rs` | The input (pydantic's verdicts and schema), the run, Python's `float()`/`int()`/`str()` of config values |
+| `src/lib.rs` | The input (pydantic's verdicts and schema), the run, Python's `float()`/`int()`/`str()` of config values; ffprobe's answer is read with the SDK's `pyjson::loads_str` |
 | `tests/adapter.rs` | The Python tests on the real ffmpeg (the video is a copy of the reference's), the canary `#[ignore = "live: …"]` |
 | `tests/parity.rs` | Reads what `scripts/rust_parity/media_keyframes_fixtures.py` wrote from the Python adapter |
 

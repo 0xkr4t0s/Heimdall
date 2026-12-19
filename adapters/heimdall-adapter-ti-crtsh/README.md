@@ -7,7 +7,6 @@ the subdomains they name, and the newest certificates downloaded and fingerprint
 | File | What it holds |
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
-| `src/pyjson.rs` | `json.loads(bytes)` as CPython 3.12 runs it, its error texts included (they end up in the run's error) |
 | `src/parse.rs` | Pure functions: crt.sh's JSON → entries (pydantic's lax reading and its first error's text), host names, subdomains, newest entries, PEM → DER with Python's strict base64, fingerprints |
 | `src/lib.rs` | `CrtShInput` (pydantic's verdicts, JSON schema, dump), the adapter and `pub fn adapter()` |
 | `tests/common/mod.rs` | crt.sh on loopback (wiremock) and a `FakeContext` whose `ctx.http` reaches it |
@@ -40,8 +39,9 @@ uses), so its error texts are pydantic's.
 - A lone surrogate in crt.sh's text (`"\ud800"`) becomes U+FFFD; Python keeps it (and then can't
   write the result as JSON).
 - A time whose zone takes it outside years 1 to 9999 in UTC is a `ParseError` here; Python raises
-  `OverflowError`, which fails the run as an unknown error. JSON integers past 4,300 digits likewise
-  crash Python's `json.loads` (`ValueError`) and are read here.
+  `OverflowError`, which fails the run as an unknown error. JSON integers past 4,300 digits and
+  nesting past 1,000 levels likewise crash Python's `json.loads` (`ValueError`, `RecursionError`,
+  which the reference doesn't catch); here they are a `ParseError` with the same text.
 - `Retry-After` is read when it is ASCII digits; Python's `isdigit()` also takes other digits, and
   then `float()` raises for some of them.
 - A config value that is missing or not a number is `NotConfigured`; Python raises `KeyError` or

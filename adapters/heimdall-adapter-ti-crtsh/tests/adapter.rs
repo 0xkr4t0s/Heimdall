@@ -8,8 +8,9 @@ mod common;
 use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 
-use common::{Answer, CrtShMock, context, loopback_client, serve};
+use common::{Answer, CrtShMock, context, serve};
 use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::loopback_client;
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass};
 use heimdall_adapter_ti_crtsh::{
     CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, parse_entries, subdomains,
@@ -188,7 +189,7 @@ async fn ti001_contract_domains_certificates_and_links() {
     assert_eq!(ctx.tokens(), 6);
 
     // evidence: both JSON answers and the two certificates that came back
-    let base = server.uri();
+    let base = server.url();
     let captures = ctx.captures();
     let urls: Vec<String> = captures
         .iter()

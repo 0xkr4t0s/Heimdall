@@ -13,7 +13,7 @@ use heimdall_adapter_sdk::pystr;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 
-use crate::pyjson::Py;
+use heimdall_adapter_sdk::pyjson::PyJson as Py;
 
 /// Placeholders registries and registrars put where contact data is withheld (GDPR redaction,
 /// privacy services). A value matching any of these says nothing about who holds the domain.
@@ -96,7 +96,7 @@ fn index(value: &Py, i: usize) -> Result<Py, String> {
         Py::Str(s) => s
             .chars()
             .nth(i)
-            .map(|c| Py::Str(c.to_string()))
+            .map(|c| Py::str(c.to_string()))
             .ok_or_else(|| "string index out of range".to_owned()),
         // A JSON object's keys are strings, so an int key is never there: `KeyError(0)`.
         Py::Dict(_) => Err(i.to_string()),
@@ -209,10 +209,10 @@ fn entities(data: &Py) -> Result<Vec<Py>, ParseFailure> {
     let crash = |e: String| ParseFailure::Crash(format!("TypeError: {e}"));
     let mut out = Vec::new();
     let mut stack: std::collections::VecDeque<Py> =
-        data.get("entities").unwrap_or(&Py::None).iterate_or_empty().map_err(crash)?.into();
+        data.get("entities").unwrap_or(&Py::Null).iterate_or_empty().map_err(crash)?.into();
     while let Some(entity) = stack.pop_front() {
         if matches!(entity, Py::Dict(_)) {
-            stack.extend(entity.get("entities").unwrap_or(&Py::None).iterate_or_empty().map_err(crash)?);
+            stack.extend(entity.get("entities").unwrap_or(&Py::Null).iterate_or_empty().map_err(crash)?);
             out.push(entity);
         }
     }
@@ -230,7 +230,7 @@ fn with_role<'a>(entities: &'a [Py], role: &str) -> Option<&'a Py> {
 pub fn registrar_link(data: &Py, own_url: &str) -> Result<Option<String>, ParseFailure> {
     let links = data
         .get("links")
-        .unwrap_or(&Py::None)
+        .unwrap_or(&Py::Null)
         .iterate_or_empty()
         .map_err(|e| ParseFailure::Crash(format!("TypeError: {e}")))?;
     for link in &links {
@@ -262,7 +262,7 @@ pub fn parse_domain(data: &Py, source_url: &str) -> Result<RdapDomain, ParseFail
         Some(Py::Str(name)) if !pystr::strip(name).is_empty() => name,
         _ => return Err(ParseFailure::Parse("RDAP domain object without ldhName".to_owned())),
     };
-    let get = |key: &str| data.get(key).unwrap_or(&Py::None);
+    let get = |key: &str| data.get(key).unwrap_or(&Py::Null);
     let mut out = RdapDomain {
         ldh_name: pystr::strip(name).trim_end_matches('.').to_lowercase(),
         source_url: source_url.to_owned(),
@@ -289,7 +289,7 @@ pub fn parse_domain(data: &Py, source_url: &str) -> Result<RdapDomain, ParseFail
         if let Some(Py::Str(date)) = event.get("eventDate")
             && field.is_none()
         {
-            *field = Some(date.clone());
+            *field = Some(date.to_string());
         }
     }
     let mut nameservers: Vec<String> = get("nameservers")
@@ -312,9 +312,9 @@ pub fn parse_domain(data: &Py, source_url: &str) -> Result<RdapDomain, ParseFail
     if let Some(registrar) = with_role(&entities, "registrar") {
         let c = contact(registrar);
         out.registrar = c.org.filter(|s| !s.is_empty()).or(c.name);
-        for public_id in registrar.get("publicIds").unwrap_or(&Py::None).iterate_or_empty().map_err(crash)? {
+        for public_id in registrar.get("publicIds").unwrap_or(&Py::Null).iterate_or_empty().map_err(crash)? {
             if public_id.get("type").and_then(Py::as_str) == Some("IANA Registrar ID") {
-                out.registrar_iana_id = Some(public_id.get("identifier").unwrap_or(&Py::None).py_str());
+                out.registrar_iana_id = Some(public_id.get("identifier").unwrap_or(&Py::Null).py_str());
             }
         }
     }

@@ -436,3 +436,66 @@ async fn emitted_entities_merge_by_id() {
     assert_eq!(entities.len(), usize::from(first.id != second.id) + 1);
     assert_eq!(ctx.emits().len(), 2);
 }
+
+// ---------- the web test kit ----------
+
+#[tokio::test]
+async fn scripted_server_answers_routes_directly_and_as_a_proxy() {
+    use heimdall_adapter_sdk::testing::{Reply, ScriptedServer, loopback_client, proxy_client};
+    let server = ScriptedServer::routes([
+        ("/a?q=1".to_owned(), Reply::ok("direct").header("X-Test", "yes")),
+        ("http://example.org/b".to_owned(), Reply::status(201).body(b"proxied".to_vec())),
+        ("http://example.org/gone".to_owned(), Reply::drop_connection()),
+        ("http://example.org/empty".to_owned(), Reply::status(204).body(b"ignored".to_vec())),
+    ])
+    .await
+    .unwrap();
+    let direct = loopback_client(false).get(format!("{}/a?q=1", server.url())).send().await.unwrap();
+    assert_eq!(direct.status().as_u16(), 200);
+    assert_eq!(direct.headers()["x-test"], "yes");
+    assert_eq!(direct.text().await.unwrap(), "direct");
+    let proxy = proxy_client(&server.url(), false);
+    let proxied = proxy.post("http://example.org/b").body("form=1").send().await.unwrap();
+    assert_eq!((proxied.status().as_u16(), proxied.text().await.unwrap()), (201, "proxied".to_owned()));
+    assert!(proxy.get("http://example.org/gone").send().await.is_err());
+    let empty = proxy.get("http://example.org/empty").send().await.unwrap();
+    assert_eq!((empty.status().as_u16(), empty.bytes().await.unwrap().len()), (204, 0));
+    assert_eq!(proxy.get("http://example.org/other").send().await.unwrap().status().as_u16(), 404);
+    let seen = server.requests();
+    assert_eq!(
+        server.targets(),
+        [
+            "/a?q=1",
+            "http://example.org/b",
+            "http://example.org/gone",
+            "http://example.org/empty",
+            "http://example.org/other"
+        ]
+    );
+    assert_eq!(seen[0].query_pairs(), [("q".to_owned(), "1".to_owned())]);
+    assert_eq!((seen[1].method.as_str(), seen[1].body.as_slice()), ("POST", b"form=1".as_slice()));
+    assert_eq!(seen[1].header("Host"), Some("example.org"));
+}
+
+#[tokio::test]
+async fn scripted_server_handler_delays_and_ctx_http_reaches_it() {
+    use heimdall_adapter_sdk::testing::{Reply, ScriptedServer};
+    let server = ScriptedServer::start(|request| match request.target.as_str() {
+        "/slow" => Reply::ok("late").delay(Duration::from_millis(300)),
+        "/redirect" => Reply::status(302).header("Location", "/a"),
+        _ => Reply::ok(request.target.clone()),
+    })
+    .await
+    .unwrap();
+    let ctx = FakeContext::new(&Demo).with_loopback_http();
+    let http = ctx.http().unwrap();
+    let started = Instant::now();
+    let slow = http.get(&format!("{}/slow", server.url())).send().await.unwrap();
+    assert!(started.elapsed() >= Duration::from_millis(300));
+    assert_eq!(slow.text().await.unwrap(), "late");
+    let followed = http.get(&format!("{}/redirect", server.url())).send().await.unwrap();
+    assert_eq!(followed.text().await.unwrap(), "/a");
+    let kept = http.get(&format!("{}/redirect", server.url())).follow_redirects(false).send().await.unwrap();
+    assert_eq!(kept.status().as_u16(), 302);
+    assert_eq!(ctx.tokens(), 3);
+}
