@@ -74,6 +74,8 @@ on:
       - "crates/heimdall-adapter-sdk/tests/fixtures/pyjson.json"
       - "scripts/rust_parity/geo_suncalc_fixtures.py"
       - "adapters/heimdall-adapter-geo-suncalc/tests/fixtures/**"
+      - "scripts/rust_parity/revimg_yandex_fixtures.py"
+      - "adapters/heimdall-adapter-revimg-yandex/tests/fixtures/**"
 
 permissions:
   contents: read
@@ -198,6 +200,8 @@ jobs:
       # Doubles from glibc's libm through CPython's math: the same Ubuntu as the Rust test job.
       - name: Rust geo_suncalc fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_suncalc_fixtures.py --check
+      - name: Rust revimg_yandex fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/revimg_yandex_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

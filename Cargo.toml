@@ -53,6 +53,7 @@ heimdall-adapter-media-metadata = { path = "adapters/heimdall-adapter-media-meta
 heimdall-adapter-media-ocr = { path = "adapters/heimdall-adapter-media-ocr" }
 heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs" }
 heimdall-adapter-media-transcribe = { path = "adapters/heimdall-adapter-media-transcribe" }
+heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yandex" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }

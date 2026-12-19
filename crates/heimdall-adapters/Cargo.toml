@@ -21,14 +21,22 @@ heimdall-adapter-media-metadata.workspace = true
 heimdall-adapter-media-ocr.workspace = true
 heimdall-adapter-media-thumbs.workspace = true
 heimdall-adapter-media-transcribe.workspace = true
+heimdall-adapter-revimg-yandex.workspace = true
 heimdall-adapter-ti-crtsh.workspace = true
 heimdall-adapter-ti-dns.workspace = true
 heimdall-adapter-ti-rdap.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
+futures.workspace = true
+heimdall-browser.workspace = true
+hex.workspace = true
+playwright-rs.workspace = true
 pretty_assertions.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true
