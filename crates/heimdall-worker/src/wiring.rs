@@ -5,18 +5,21 @@
 //!   ([ADR-0033](../../../docs/adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md): the
 //!   worker that ends a job starts the next round) and its sweep, which the ai worker runs at start
 //!   and once a minute. Until R20 is on `main` every worker gets [`NoAgent`] and no sweep.
-//! - **The browser runtime** (card R25, `heimdall-browser`, ADR-0046): leased profiles for browser
-//!   adapters, only in the browser worker. Until then browser runs fail `NotConfigured`
-//!   ("browser adapters run only in the browser worker"), as they do in any worker without one.
+//! - **The browser runtime** (card R25, `heimdall-browser`,
+//!   [ADR-0046](../../../docs/adr/0046-browser-runtime-playwright-rs.md)): leased profiles for
+//!   browser adapters, only in the browser worker. In any other worker browser runs fail
+//!   `NotConfigured` ("browser adapters run only in the browser worker").
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::registry::Registry;
+use heimdall_adapter_sdk::{AdapterError, BrowserSession};
+use heimdall_browser::BrowserRuntime;
 use heimdall_core::Settings;
 use heimdall_jobs::Enqueuer;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
-use heimdall_jobs::runner::Browsers;
+use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 
@@ -59,11 +62,53 @@ pub fn agent(_resources: &AgentResources) -> AgentWiring {
 }
 
 /// The browser runtime of the browser worker (the reference: `BrowserRuntime(settings, redis) if
-/// queue == "browser"`). Card R25 returns its runtime here for the browser queue.
+/// queue == "browser"`).
 pub fn browsers(
-    _settings: &Arc<Settings>,
-    _redis: &ConnectionManager,
-    _queue: &str,
+    settings: &Arc<Settings>,
+    redis: &ConnectionManager,
+    queue: &str,
 ) -> Option<Arc<dyn Browsers>> {
-    None
+    (queue == "browser")
+        .then(|| Arc::new(Runtime(BrowserRuntime::new(settings, redis.clone()))) as Arc<dyn Browsers>)
+}
+
+/// [`BrowserRuntime`] as the runner holds it: `heimdall-browser` sits below `heimdall-jobs`, so the
+/// runner's traits are implemented here.
+pub struct Runtime(pub BrowserRuntime);
+
+#[async_trait]
+impl Browsers for Runtime {
+    async fn start(&self, start: BrowserStart) -> Result<Box<dyn BrowserLease>, AdapterError> {
+        let lease = self
+            .0
+            .start(heimdall_browser::BrowserStart {
+                source_key: &start.source_key,
+                min_profiles: start.min_profiles,
+                route: &start.route,
+                run_id: &start.run_id,
+                run_s: start.run_s,
+            })
+            .await?;
+        Ok(Box::new(Lease { lease, runtime: self.0.clone() }))
+    }
+}
+
+struct Lease {
+    lease: heimdall_browser::BrowserLease,
+    runtime: BrowserRuntime,
+}
+
+#[async_trait]
+impl BrowserLease for Lease {
+    fn session(&self) -> Arc<dyn BrowserSession> {
+        self.lease.session.clone()
+    }
+
+    async fn finish(self: Box<Self>, ok: bool, error_class: Option<String>, record: bool) {
+        let run_id = self.lease.holder.clone();
+        if let Err(e) = self.runtime.finish(self.lease, ok, error_class.as_deref(), record).await {
+            // The reference raises past the run here; the run's outcome is already decided.
+            tracing::warn!(module = "browser", run_id = %run_id, error = %e, "browser.finish_failed");
+        }
+    }
 }

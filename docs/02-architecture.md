@@ -94,7 +94,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | Database access / migrations | sqlx: queries checked against the schema at build time (`.sqlx/` holds the committed check data), SQL migrations under `migrations/` starting from one baseline equal to Alembic's head, no ORM | [0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md) |
 | Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | [ADR-0044](adr/0044-runs-claimed-from-postgres.md) (card R18) |
 | HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
-| Browser automation | Decided by a spike on the operator's machine: a Rust Playwright binding, or the browser worker stays Python | ADR-0046 (reserved, card R25) |
+| Browser automation | Playwright's own Node driver through `playwright-rs`, one driver and one Chromium per run, only in `heimdall-browser`; Chromium installed by that driver | [0046](adr/0046-browser-runtime-playwright-rs.md) (card R25) |
 | Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |
 | LLM | The provider trait of ADR-0010; Claude's Messages API written by hand on `heimdall-egress`'s client, matching what the Python SDK sends (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | card R10 |
 | File types | The system libmagic through the `magic` crate, as python-magic uses it (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |

@@ -352,6 +352,17 @@ Fixtures from `scripts/rust_parity/worker_fixtures.py` on Python 3.12 (`--check`
 - ADR-0033: only the ai worker sweeps at start; a cron tick runs once across two workers of the queue.
 - EVD-005, CORE-006: the integrity check reports a missing blob and a forged audit row. Also the health line in arq's format, written at start with its TTL, and the collector's heartbeat with `int(30 * 4)` seconds to live.
 
+### Critical test cases, `heimdall-browser` (card R25)
+
+The Python tests of `browser/` come across (`tests/unit/test_browser.py`, the runtime half of `tests/integration/test_browser.py`, the Redis half of `test_liveview.py`). Browser tests drive a real Chromium through Playwright's driver against `tests/fixtures/*.html` on loopback, offline; they need the Chromium of the pinned driver (CI: `npx playwright-core@1.65.2 install --with-deps chromium chromium-headless-shell`) or `HEIMDALL_TEST_CHROMIUM`, and pass without running elsewhere unless `HEIMDALL_TEST_REQUIRE_SERVICES=1`. Pool, live-view and runtime tests need the test Redis.
+
+- Profiles (`tests/profiles.rs`): created, added and recycled with their state archived; source keys checked as Python's `re.match` does (one final newline passes); the record file is the JSON Python writes; stray entries and stale Chromium locks (dangling symlinks too) are ignored or removed; archives older than the keep time are pruned.
+- Leases: a profile is never leased twice, another run's release is ignored, a lease waits for a profile to come free and spreads over `min_profiles`; the recycle policy (`Blocked` at once, N failures in a row, every N runs, a success resets the streak).
+- UI-003 (`tests/liveview.rs`): the run's VNC address is stored as Python's JSON for the run's time and forgotten after; a token works once, for its run, and an empty or overlong token is refused.
+- Browser kit on Chromium (`tests/browser.rs`): results found and the page captured; consent dismissed; a challenge handed off once and resumed on the solved page, or raised after the most hand-offs; results that never come time out; cancellation stops the wait; Playwright selectors (`:has-text()`, `text=/…/i`) work, a hidden or missing element isn't visible without waiting; the offline browser refuses the internet.
+- Runtime: a run gets a leased persistent profile whose state the next run sees, the version as `chromium <n>` (NFR-012), its live-view address while it runs; a cancelled run isn't counted; `Blocked` recycles; the route's locale and timezone reach the page (NFR-009); a browser that won't start or a route with an unusable proxy leaves no lease behind.
+- Through the browser worker (`heimdall-worker`'s `tests/browser.rs`, test Postgres too): a browser job runs on the leased profile and the next job sees its state; a challenge pauses the run as `needs_human` with its live-view address, and resume finishes it; `Blocked` recycles the profile; only the browser queue gets the runtime.
+
 ### Critical test cases, `heimdall-adapter-sdk` (card R13)
 
 Parity fixtures come from `scripts/rust_parity/adapter_sdk_fixtures.py`, which imports the reference (`adapters/base.py`, `registry.py`, `case_kit.py`, `revimg_kit.py`, `browser_kit.py`) with PyYAML 6.0.3 and selectolax 1.0.0 on Python 3.12. `--fuzz N --seed S --out DIR` writes N times more random cases; `SDK_PARITY_DIR=DIR cargo test -p heimdall-adapter-sdk --test parity` runs the tests on them.

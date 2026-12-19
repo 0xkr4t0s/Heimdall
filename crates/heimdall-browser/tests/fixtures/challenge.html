@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Challenge</title></head>
+<body>
+<form id="captcha"><p>Our systems have detected unusual traffic.</p></form>
+<div id="results" hidden><a class="result" href="https://example.org/a">A</a></div>
+<script>
+  // Stands in for the operator solving the challenge: a test writes state.json, or calls solve().
+  function solve() { document.getElementById("captcha").remove(); document.getElementById("results").hidden = false; }
+  setInterval(async () => {
+    try {
+      const r = await fetch("state.json", { cache: "no-store" });
+      if (r.ok && (await r.json()).solved && document.getElementById("captcha")) solve();
+    } catch (e) {}
+  }, 200);
+</script>
+</body></html>

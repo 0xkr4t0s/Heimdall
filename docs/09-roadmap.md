@@ -137,7 +137,7 @@ One row is one crate, one thread and one pull request. **Model** follows the rul
 | R22 | `heimdall-cli` | R19, R21 | Opus 5.5 medium | |
 | R23 | `heimdall-ai-eval` | R10, R27, A19 | Opus 5.5 medium | Reads `ai_extract` through the catalogue |
 | R24 | `tools/py` | R13 | Opus 5.5 medium | Tools image, the transcription CLI |
-| R25 | `heimdall-browser` | R13 | Fable 5.2 medium | Starts with the Playwright spike on the operator's machine. ADR-0046 |
+| R25 | `heimdall-browser` | R13 | Fable 5.2 medium | [ADR-0046](adr/0046-browser-runtime-playwright-rs.md): the spike ran in the cloud (headless and headed in Xvfb) and chose `playwright-rs`. **Done**: profile store, leases and recycle policy, one driver and Chromium per run on the route's options, the SDK's `BrowserPage` over Playwright, the live-view address and tokens, the browser test kit, and the browser worker's runtime (its line in `heimdall-worker`'s wiring). Left: the live-view routes (`router()`, after R21), real sites and VNC on the owner's machine (adapter canaries) |
 | R26 | Remove Python | all R and A cards | Fable 5.2 medium | Gate G3; doc 10 |
 | R27 | `heimdall-adapters` | R13 | Opus 5.5 medium | The adapter catalogue ([02 §5.1](02-architecture.md)): `registry()` and one re-export per adapter. Starts empty; each adapter card adds its line (its dependency and one `catalogue!` line in `src/lib.rs`). Added on 2026-12-18 after the review of R0. **Done**: empty list, `registry()`, parity fixtures from `adapters_fixtures.py` that check each adapter it gains against the reference |
 
