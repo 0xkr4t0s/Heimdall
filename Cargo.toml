@@ -44,6 +44,7 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
 heimdall-adapter-media-ingest = { path = "adapters/heimdall-adapter-media-ingest" }
 heimdall-adapter-media-keyframes = { path = "adapters/heimdall-adapter-media-keyframes" }
@@ -158,6 +159,9 @@ geos-sys = "=2.0.9"
 geos-src = "=0.2.4"
 # gzip, for the solver's bundled layers.
 flate2 = "1.1.11"
+# heimdall-adapter-geo-tiles: zlib-ng's deflate in safe Rust, with the settings Pillow's PNG writer
+# passes (level 6, memory level 9, filtered strategy), which flate2 doesn't expose.
+zlib-rs = "0.6.10"
 
 # Logging
 tracing = "0.1.45"
