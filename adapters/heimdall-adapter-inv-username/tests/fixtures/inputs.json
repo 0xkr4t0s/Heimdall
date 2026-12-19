@@ -1,0 +1,2363 @@
+{
+ "schema": {
+  "properties": {
+   "username": {
+    "description": "Searched as given; a leading @ is dropped",
+    "maxLength": 101,
+    "title": "Username",
+    "type": "string"
+   },
+   "depth": {
+    "default": 1,
+    "description": "Also search usernames and IDs found on the profiles, this many hops (0 = off)",
+    "maximum": 3,
+    "minimum": 0,
+    "title": "Recursion depth",
+    "type": "integer"
+   },
+   "sherlock": {
+    "default": true,
+    "title": "Also run Sherlock",
+    "type": "boolean"
+   }
+  },
+  "required": [
+   "username"
+  ],
+  "title": "UsernameInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of UsernameInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of UsernameInput"
+    }
+   ]
+  },
+  {
+   "raw": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of UsernameInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of UsernameInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "extra": 1
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "alice"
+   },
+   "ok": {
+    "username": "alice",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": " @Alice.B "
+   },
+   "ok": {
+    "username": "Alice.B",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a:b"
+   },
+   "ok": {
+    "username": "a:b",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@@x"
+   },
+   "ok": {
+    "username": "@x",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "#tag"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a{?}"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a/b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\\b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\u0000b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\u001bb"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "été"
+   },
+   "ok": {
+    "username": "été",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "🔥fire"
+   },
+   "ok": {
+    "username": "🔥fire",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a　b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "　alice　"
+   },
+   "ok": {
+    "username": "alice",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a​b"
+   },
+   "ok": {
+    "username": "a​b",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": " x"
+   },
+   "ok": {
+    "username": "x",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": 5
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": [
+     "a"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 0
+   },
+   "ok": {
+    "username": "a",
+    "depth": 0,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 1
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 3
+   },
+   "ok": {
+    "username": "a",
+    "depth": 3,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 4
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be less than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": "2"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 2,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": "2.0"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 2,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": " 3 "
+   },
+   "ok": {
+    "username": "a",
+    "depth": 3,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 2.0
+   },
+   "ok": {
+    "username": "a",
+    "depth": 2,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": true
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": false
+   },
+   "ok": {
+    "username": "a",
+    "depth": 0,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 9223372036854775808
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be less than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": 1e+30
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "depth": [
+     1
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": true
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": false
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": 0
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": 1
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": 2
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "yes"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "no"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "on"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "off"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "t"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "f"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "1"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "0"
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": 1.0
+   },
+   "ok": {
+    "username": "a",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": 1.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a",
+    "sherlock": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@@x"
+   },
+   "ok": {
+    "username": "@x",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "depth": 1e+30
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "",
+    "depth": [
+     1
+    ],
+    "sherlock": "0"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "sherlock": "1"
+   },
+   "ok": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "#tag",
+    "depth": 1e+30,
+    "sherlock": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": null,
+    "depth": 4,
+    "sherlock": "0"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be less than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+    "depth": 3,
+    "sherlock": 1.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "été"
+   },
+   "ok": {
+    "username": "été",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "sherlock": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a　b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " @Alice.B ",
+    "depth": null,
+    "sherlock": 2
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": [
+     "a"
+    ],
+    "depth": 1e+30
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab",
+    "depth": 3,
+    "sherlock": "1"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "depth": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@",
+    "depth": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a​b"
+   },
+   "ok": {
+    "username": "a​b",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "été",
+    "sherlock": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": 5
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a​b",
+    "depth": 2.5,
+    "sherlock": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a\u001bb",
+    "sherlock": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a　b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "",
+    "sherlock": 1.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " x",
+    "depth": 1e+30,
+    "sherlock": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " x"
+   },
+   "ok": {
+    "username": "x",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "@",
+    "depth": 9223372036854775808
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be less than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "sherlock": "yes"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": 5,
+    "depth": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a{?}",
+    "depth": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "depth": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab",
+    "depth": 0,
+    "sherlock": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a　b",
+    "depth": 2.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "　alice　",
+    "depth": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a{?}",
+    "depth": null,
+    "sherlock": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "depth": 2.0,
+    "sherlock": "off"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+    "depth": 2.0,
+    "sherlock": "1"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "sherlock": "1"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": true,
+    "depth": 3
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "été",
+    "depth": null,
+    "sherlock": "yes"
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": true,
+    "depth": 2.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\u0000b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "alice"
+   },
+   "ok": {
+    "username": "alice",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "alice",
+    "depth": null,
+    "sherlock": "f"
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "sherlock": 2
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\\b",
+    "sherlock": "t"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": null,
+    "depth": 2.0,
+    "sherlock": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@",
+    "depth": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " x",
+    "depth": "2.0",
+    "sherlock": true
+   },
+   "ok": {
+    "username": "x",
+    "depth": 2,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "depth": 0
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "depth": "2.0",
+    "sherlock": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@@x",
+    "depth": 1e+30,
+    "sherlock": "no"
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "#tag",
+    "sherlock": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a:b"
+   },
+   "ok": {
+    "username": "a:b",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "#tag"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " @Alice.B ",
+    "sherlock": 1.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": [
+     "a"
+    ],
+    "depth": 4
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be less than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "　alice　"
+   },
+   "ok": {
+    "username": "alice",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "ab"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " x",
+    "depth": 1
+   },
+   "ok": {
+    "username": "x",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": true,
+    "sherlock": "no"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a　b",
+    "depth": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\\b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@",
+    "depth": true,
+    "sherlock": "x"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+    "depth": 3
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@",
+    "sherlock": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\u0000b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab",
+    "depth": 1e+30,
+    "sherlock": "f"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "alice",
+    "depth": " 3 ",
+    "sherlock": true
+   },
+   "ok": {
+    "username": "alice",
+    "depth": 3,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "🔥fire",
+    "sherlock": 2
+   },
+   "errors": [
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "🔥fire",
+    "sherlock": true
+   },
+   "ok": {
+    "username": "🔥fire",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": "a​b",
+    "depth": -1
+   },
+   "errors": [
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be greater than or equal to 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a{?}"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "depth": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\u0000b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a{?}",
+    "sherlock": 1.0
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": 5,
+    "depth": 1,
+    "sherlock": "no"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a b",
+    "sherlock": "off"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": [
+     "a"
+    ],
+    "depth": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a{?}",
+    "sherlock": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "sherlock"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\\b",
+    "sherlock": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "depth": false
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "String should have at most 101 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "ab",
+    "depth": 9223372036854775808
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    },
+    {
+     "loc": [
+      "depth"
+     ],
+     "msg": "Input should be less than or equal to 3"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "@@x",
+    "sherlock": "f"
+   },
+   "ok": {
+    "username": "@x",
+    "depth": 1,
+    "sherlock": false
+   }
+  },
+  {
+   "raw": {
+    "username": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "🔥fire"
+   },
+   "ok": {
+    "username": "🔥fire",
+    "depth": 1,
+    "sherlock": true
+   }
+  },
+  {
+   "raw": {
+    "username": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "username": "a\u0000b",
+    "depth": 3,
+    "sherlock": "0"
+   },
+   "errors": [
+    {
+     "loc": [
+      "username"
+     ],
+     "msg": "Value error, a username has 1 to 100 characters, without spaces, #, {, }, / or \\"
+    }
+   ]
+  }
+ ]
+}

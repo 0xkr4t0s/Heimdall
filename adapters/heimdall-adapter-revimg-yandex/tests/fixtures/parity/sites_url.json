@@ -1,0 +1,565 @@
+[
+ {
+  "url": "https://yandex.com/images/search?rpt=imageview&cbir_id=4716859%2Fabc&cbir_page=search-by-image",
+  "out": "https://yandex.com/images/search?rpt=imageview&cbir_id=4716859%2Fabc&cbir_page=sites"
+ },
+ {
+  "url": "https://yandex.com/images/",
+  "out": null
+ },
+ {
+  "url": "https://yandex.com/images/search?cbir_id=1%2Fx&cbir_page=search-by-image",
+  "out": "https://yandex.com/images/search?cbir_id=1%2Fx&cbir_page=sites"
+ },
+ {
+  "url": "about:blank",
+  "out": null
+ },
+ {
+  "url": "",
+  "out": null
+ },
+ {
+  "url": "http://a@b.c/images/search?cbir_id&cbir_id=a~b_c.d-e&rpt=imageview&cbir_id=1&cbir_id=",
+  "out": null
+ },
+ {
+  "url": "about://yandex.ru/images/search/?url=https%3A%2F%2Fa.b%2F&%41=1&é=ü",
+  "out": null
+ },
+ {
+  "url": "data://x:1/images/search/?&&&url=https%3A%2F%2Fa.b%2F&cbir_page=x&cbir_id=9&é=ü",
+  "out": "data://x:1/images/search/?url=https%3A%2F%2Fa.b%2F&cbir_page=sites&cbir_id=9&%C3%A9=%C3%BC"
+ },
+ {
+  "url": "https://Yandex.COM/?cbir_id=&cbir_id=2&rpt=imageview&é=ü",
+  "out": "https://Yandex.COM/?cbir_id=2&rpt=imageview&%C3%A9=%C3%BC&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://[::1/a/../b#top",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "about://a@b.c/images/search?cbir_page=x&cbir_id=9&cbir_page=search-by-image#top",
+  "out": "about://a@b.c/images/search?cbir_page=sites&cbir_id=9"
+ },
+ {
+  "url": "HTTPS://a@b.c/?cbir_id&a=%E2%82%AC+b&url=https%3A%2F%2Fa.b%2F#top",
+  "out": null
+ },
+ {
+  "url": "http://Yandex.COM?cbir_id=4716859%2Fabc#top",
+  "out": "http://Yandex.COM?cbir_id=4716859%2Fabc&cbir_page=sites"
+ },
+ {
+  "url": "data:///?cbir_id=4716859%2Fabc",
+  "out": "data:/?cbir_id=4716859%2Fabc&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://[::1?cbir_id=4716859%2Fabc&q=a+b%20c&cbir_id&cbir_id=4716859%2Fabc",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "HTTPS://[::1/images/search?k=v=w#top",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https://a@b.c/?rpt=imageview&rpt=imageview&cbir_id=1&cbir_id=",
+  "out": null
+ },
+ {
+  "url": "https:///images/search?cbir_page=x&cbir_id=9&a=%ff&url=https%3A%2F%2Fa.b%2F",
+  "out": "https:///images/search?cbir_page=sites&cbir_id=9&a=%EF%BF%BD&url=https%3A%2F%2Fa.b%2F"
+ },
+ {
+  "url": "about://x:1/?é=ü&cbir_id=&cbir_id=2&cbir_page=search-by-image",
+  "out": "about://x:1/?%C3%A9=%C3%BC&cbir_id=2&cbir_page=sites"
+ },
+ {
+  "url": "http://Yandex.COM/images/search?a=%ff&%41=1#a?b",
+  "out": null
+ },
+ {
+  "url": "https://x:1/a/../b?é=ü&cbir_page=search-by-image&k=v=w&k=v=w#top",
+  "out": null
+ },
+ {
+  "url": "data://a@b.c/?cbir_id=1&cbir_id=#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://Yandex.COM/images/search/?&&&a=%E2%82%AC+b&cbir_id=&q=a+b%20c",
+  "out": null
+ },
+ {
+  "url": "http://a@b.c/images/search?%41=1&%41=1&cbir_id",
+  "out": null
+ },
+ {
+  "url": "data://x:1/?cbir_id=4716859%2Fabc&x=1;y=2&k=v=w",
+  "out": "data://x:1/?cbir_id=4716859%2Fabc&x=1%3By%3D2&k=v%3Dw&cbir_page=sites"
+ },
+ {
+  "url": "about://[::1]:8080?rpt=imageview",
+  "out": null
+ },
+ {
+  "url": "http:///a/../b?é=ü#a?b",
+  "out": null
+ },
+ {
+  "url": "about://a@b.c/a/../b?rpt=imageview&a=%E2%82%AC+b&cbir_id=&cbir_id=2&cbir_id=#a?b",
+  "out": null
+ },
+ {
+  "url": "data://[::1/",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "data://yandex.ru/images/search?a=%ff&cbir_id=1&cbir_id=#a?b",
+  "out": null
+ },
+ {
+  "url": "http://yandex.com/a/../b?cbir_id=&cbir_id=2&rpt=imageview#top",
+  "out": "http://yandex.com/a/../b?cbir_id=2&rpt=imageview&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://a@b.c/images/search",
+  "out": null
+ },
+ {
+  "url": "about:///a/../b?%41=1&x=1;y=2&&&&rpt=imageview#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://[::1/images/search#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "about://x:1/images/search/#a?b",
+  "out": null
+ },
+ {
+  "url": "https://[::1?%41=1&x=1;y=2&url=https%3A%2F%2Fa.b%2F#top",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "HTTPS://[::1]:8080?&&&cbir_id=&cbir_id=2#a?b",
+  "out": "https://[::1]:8080?cbir_id=2&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://a@b.c/a/../b#a?b",
+  "out": null
+ },
+ {
+  "url": "data://yandex.ru/images/search?k=v=w&cbir_id=&cbir_id=2&cbir_id=a~b_c.d-e&x=1;y=2#top",
+  "out": "data://yandex.ru/images/search?k=v%3Dw&cbir_id=a~b_c.d-e&x=1%3By%3D2&cbir_page=sites"
+ },
+ {
+  "url": "about://[::1]:8080/a/../b?k=v=w&%41=1#top",
+  "out": null
+ },
+ {
+  "url": "data://x:1/a/../b?cbir_page=x&cbir_id=9&cbir_id=4716859%2Fabc#a?b",
+  "out": "data://x:1/a/../b?cbir_page=sites&cbir_id=4716859%2Fabc"
+ },
+ {
+  "url": "data://yandex.ru/#a?b",
+  "out": null
+ },
+ {
+  "url": "https://[::1]:8080/images/search/?é=ü&&&#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://x:1/?x=1;y=2&cbir_id=4716859%2Fabc&cbir_id=a~b_c.d-e#a?b",
+  "out": "https://x:1/?x=1%3By%3D2&cbir_id=a~b_c.d-e&cbir_page=sites"
+ },
+ {
+  "url": "http://Yandex.COM/images/search?a=%E2%82%AC+b&k=v=w&k=v=w&é=ü#a?b",
+  "out": null
+ },
+ {
+  "url": "about://yandex.com/a/../b?cbir_page=search-by-image&%41=1",
+  "out": null
+ },
+ {
+  "url": "http://a@b.c/?a=%ff&cbir_id=&&&#a?b",
+  "out": null
+ },
+ {
+  "url": "data://[::1?cbir_page=x&cbir_id=9&cbir_id=1&cbir_id=#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https://[::1/?q=a+b%20c&cbir_id=4716859%2Fabc",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "about://yandex.ru/?&&&cbir_page=search-by-image&cbir_id=4716859%2Fabc",
+  "out": "about://yandex.ru/?cbir_page=sites&cbir_id=4716859%2Fabc"
+ },
+ {
+  "url": "HTTPS://yandex.ru/a/../b?cbir_page=search-by-image",
+  "out": null
+ },
+ {
+  "url": "about://[::1]:8080/a/../b?cbir_id=a~b_c.d-e&%41=1&url=https%3A%2F%2Fa.b%2F&cbir_id=&cbir_id=2",
+  "out": "about://[::1]:8080/a/../b?cbir_id=2&A=1&url=https%3A%2F%2Fa.b%2F&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://a@b.c/?cbir_page=search-by-image",
+  "out": null
+ },
+ {
+  "url": "https://Yandex.COM/images/search?q=a+b%20c&cbir_page=search-by-image&cbir_page=search-by-image",
+  "out": null
+ },
+ {
+  "url": "http://x:1/#top",
+  "out": null
+ },
+ {
+  "url": "about://Yandex.COM?cbir_id=&cbir_id=2&rpt=imageview&a=%E2%82%AC+b&é=ü#top",
+  "out": "about://Yandex.COM?cbir_id=2&rpt=imageview&a=%E2%82%AC+b&%C3%A9=%C3%BC&cbir_page=sites"
+ },
+ {
+  "url": "http://a@b.c/images/search/?cbir_page=search-by-image&x=1;y=2&cbir_page=x&cbir_id=9#a?b",
+  "out": "http://a@b.c/images/search/?cbir_page=sites&x=1%3By%3D2&cbir_id=9"
+ },
+ {
+  "url": "about:///images/search/?cbir_id#a?b",
+  "out": null
+ },
+ {
+  "url": "data://[::1/images/search/?cbir_id=&cbir_id=1&cbir_id=&x=1;y=2",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https:///?cbir_page=search-by-image",
+  "out": null
+ },
+ {
+  "url": "about:///a/../b?cbir_id=1&cbir_id=&cbir_page=x&cbir_id=9&a=%E2%82%AC+b&k=v=w#top",
+  "out": "about:/a/../b?cbir_id=9&cbir_page=sites&a=%E2%82%AC+b&k=v%3Dw"
+ },
+ {
+  "url": "http://x:1/images/search/?k=v=w&cbir_id=&cbir_page=search-by-image&a=%E2%82%AC+b#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://[::1/images/search/?cbir_id=&rpt=imageview#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "data://Yandex.COM/images/search/?&&&a=%ff&cbir_id=&é=ü#top",
+  "out": null
+ },
+ {
+  "url": "https://[::1?url=https%3A%2F%2Fa.b%2F&é=ü&cbir_page=search-by-image#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "http://x:1/a/../b?cbir_page=search-by-image&cbir_id",
+  "out": null
+ },
+ {
+  "url": "data:///a/../b?a=%E2%82%AC+b&a=%E2%82%AC+b&q=a+b%20c#top",
+  "out": null
+ },
+ {
+  "url": "data://Yandex.COM",
+  "out": null
+ },
+ {
+  "url": "http://yandex.ru/?cbir_id=&cbir_id=1&cbir_id=&a=%ff",
+  "out": null
+ },
+ {
+  "url": "data:///images/search/?cbir_page=x&cbir_id=9&cbir_id=&cbir_id=2",
+  "out": "data:/images/search/?cbir_page=sites&cbir_id=2"
+ },
+ {
+  "url": "https://[::1?a=%E2%82%AC+b&cbir_id=a~b_c.d-e&&&",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https://[::1/images/search?cbir_page=x&cbir_id=9#top",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https://Yandex.COM",
+  "out": null
+ },
+ {
+  "url": "https://yandex.com/images/search/?cbir_id=1&cbir_id=&cbir_page=search-by-image&rpt=imageview&cbir_page=x&cbir_id=9",
+  "out": "https://yandex.com/images/search/?cbir_id=9&cbir_page=sites&rpt=imageview"
+ },
+ {
+  "url": "HTTPS://[::1]:8080/images/search/?q=a+b%20c&cbir_id=4716859%2Fabc&cbir_id#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://[::1]:8080?cbir_page=search-by-image#a?b",
+  "out": null
+ },
+ {
+  "url": "HTTPS://a@b.c/a/../b#a?b",
+  "out": null
+ },
+ {
+  "url": "about://yandex.com?rpt=imageview&a=%ff&é=ü",
+  "out": null
+ },
+ {
+  "url": "data://yandex.com?url=https%3A%2F%2Fa.b%2F&cbir_id=a~b_c.d-e",
+  "out": "data://yandex.com?url=https%3A%2F%2Fa.b%2F&cbir_id=a~b_c.d-e&cbir_page=sites"
+ },
+ {
+  "url": "https://[::1]:8080/a/../b?cbir_id=4716859%2Fabc&cbir_page=x&cbir_id=9&%41=1#a?b",
+  "out": "https://[::1]:8080/a/../b?cbir_id=9&cbir_page=sites&A=1"
+ },
+ {
+  "url": "http://[::1/a/../b?rpt=imageview&&&&cbir_id#top",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "about://Yandex.COM/a/../b?rpt=imageview",
+  "out": null
+ },
+ {
+  "url": "http://yandex.ru#top",
+  "out": null
+ },
+ {
+  "url": "http://[::1/images/search/?a=%E2%82%AC+b&q=a+b%20c&cbir_id=a~b_c.d-e&é=ü#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https:///a/../b#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://yandex.com/a/../b?cbir_id=1&cbir_id=&cbir_id=#top",
+  "out": null
+ },
+ {
+  "url": "https://yandex.ru/images/search?k=v=w&cbir_id&cbir_id=1&cbir_id=&cbir_id=&cbir_id=2#top",
+  "out": "https://yandex.ru/images/search?k=v%3Dw&cbir_id=2&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://[::1/images/search?url=https%3A%2F%2Fa.b%2F&cbir_page=x&cbir_id=9&q=a+b%20c",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "about://Yandex.COM/",
+  "out": null
+ },
+ {
+  "url": "about://[::1]:8080?k=v=w&q=a+b%20c&é=ü&é=ü#top",
+  "out": null
+ },
+ {
+  "url": "https://x:1/images/search/",
+  "out": null
+ },
+ {
+  "url": "https://yandex.com/images/search?q=a+b%20c&&&&cbir_id=&&&",
+  "out": null
+ },
+ {
+  "url": "https://Yandex.COM/#top",
+  "out": null
+ },
+ {
+  "url": "data://Yandex.COM#a?b",
+  "out": null
+ },
+ {
+  "url": "about://x:1/a/../b?cbir_page=search-by-image&x=1;y=2&cbir_id=#a?b",
+  "out": null
+ },
+ {
+  "url": "HTTPS://x:1/a/../b?cbir_page=search-by-image&k=v=w#a?b",
+  "out": null
+ },
+ {
+  "url": "http://[::1]:8080/images/search/?cbir_page=search-by-image&cbir_id=4716859%2Fabc&cbir_id&a=%ff",
+  "out": null
+ },
+ {
+  "url": "HTTPS://a@b.c/images/search/?x=1;y=2&cbir_page=search-by-image",
+  "out": null
+ },
+ {
+  "url": "HTTPS://yandex.ru/?&&&cbir_id=a~b_c.d-e&&&&%41=1#a?b",
+  "out": "https://yandex.ru/?cbir_id=a~b_c.d-e&A=1&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://?é=ü&cbir_id&cbir_page=search-by-image&cbir_page=x&cbir_id=9",
+  "out": "https://?%C3%A9=%C3%BC&cbir_id=9&cbir_page=sites"
+ },
+ {
+  "url": "https://[::1/?rpt=imageview&cbir_id=1&cbir_id=",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "data://yandex.com?%41=1",
+  "out": null
+ },
+ {
+  "url": "https://x:1/?q=a+b%20c&q=a+b%20c&k=v=w#top",
+  "out": null
+ },
+ {
+  "url": "HTTPS://[::1/?x=1;y=2",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "data:///images/search/?url=https%3A%2F%2Fa.b%2F&rpt=imageview&rpt=imageview&cbir_id",
+  "out": null
+ },
+ {
+  "url": "data://yandex.ru/images/search/?cbir_id=&cbir_id=2&cbir_id&cbir_page=x&cbir_id=9",
+  "out": "data://yandex.ru/images/search/?cbir_id=9&cbir_page=sites"
+ },
+ {
+  "url": "about://Yandex.COM",
+  "out": null
+ },
+ {
+  "url": "HTTPS://a@b.c?%41=1&cbir_page=search-by-image&cbir_id=4716859%2Fabc",
+  "out": "https://a@b.c?A=1&cbir_page=sites&cbir_id=4716859%2Fabc"
+ },
+ {
+  "url": "data://Yandex.COM/?cbir_id=&cbir_id=2&cbir_page=search-by-image#top",
+  "out": "data://Yandex.COM/?cbir_id=2&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://a@b.c/a/../b?rpt=imageview",
+  "out": null
+ },
+ {
+  "url": "http://a@b.c/a/../b?cbir_id=4716859%2Fabc&q=a+b%20c&cbir_id=1&cbir_id=#top",
+  "out": null
+ },
+ {
+  "url": "https://yandex.ru#top",
+  "out": null
+ },
+ {
+  "url": "https://a@b.c/?%41=1&é=ü&rpt=imageview&cbir_id=&cbir_id=2",
+  "out": "https://a@b.c/?A=1&%C3%A9=%C3%BC&rpt=imageview&cbir_id=2&cbir_page=sites"
+ },
+ {
+  "url": "HTTPS://[::1?a=%E2%82%AC+b#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "data://yandex.com?a=%ff&cbir_id=&cbir_id=1&cbir_id=",
+  "out": null
+ },
+ {
+  "url": "about://x:1/images/search?url=https%3A%2F%2Fa.b%2F&rpt=imageview#top",
+  "out": null
+ },
+ {
+  "url": "https://a@b.c/images/search/",
+  "out": null
+ },
+ {
+  "url": "https://[::1/a/../b?k=v=w&k=v=w&cbir_id=&cbir_id=2",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "about://[::1/?q=a+b%20c&k=v=w#a?b",
+  "error": {
+   "type": "ValueError",
+   "message": "Invalid IPv6 URL"
+  }
+ },
+ {
+  "url": "https://Yandex.COM/#top",
+  "out": null
+ },
+ {
+  "url": "http://yandex.ru?x=1;y=2",
+  "out": null
+ },
+ {
+  "url": "data://yandex.ru/?x=1;y=2&é=ü&q=a+b%20c#a?b",
+  "out": null
+ },
+ {
+  "url": "http://yandex.ru/?cbir_page=x&cbir_id=9&cbir_page=x&cbir_id=9&cbir_id=1&cbir_id=",
+  "out": null
+ },
+ {
+  "url": "https://yandex.ru/a/../b?cbir_id=&cbir_id=2&cbir_page=x&cbir_id=9",
+  "out": "https://yandex.ru/a/../b?cbir_id=9&cbir_page=sites"
+ },
+ {
+  "url": "https://a@b.c/images/search?a=%E2%82%AC+b&x=1;y=2#top",
+  "out": null
+ }
+]

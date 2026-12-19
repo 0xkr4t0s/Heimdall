@@ -559,6 +559,13 @@ impl FakeContext {
         self
     }
 
+    /// `browser=` with its own profile name and browser version (e.g. a warm-up of another
+    /// adapter's profile).
+    pub fn with_browser(mut self, browser: FakeBrowser) -> Self {
+        self.browser = Some(browser);
+        self
+    }
+
     /// `on_handoff=`: stands in for the operator (e.g. it fixes the page).
     pub fn with_handoff(
         mut self,
