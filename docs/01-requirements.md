@@ -146,7 +146,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | done (R18, 2026-12-18: the extraction route ported as `heimdall-jobs`) |
+| AI-001 | M | M2 | Entity extraction: the system shall extract FtM entities and relationships from text (notes, captured pages, OCR, transcripts) using an LLM. Extracted items are *proposals* that the operator accepts, edits or rejects before they enter the graph. | done (R18, 2026-12-18: the extraction route ported as `heimdall-jobs`; Rust adapter: `heimdall-adapter-ai-extract`, card A19) |
 | AI-002 | M | M2 | Every AI-generated statement or summary shall cite the evidence item(s) and passages it came from. The UI shall mark AI-generated content visibly, and store the model ID and prompt version. | done (extraction in M2.7; summaries and suggestions cite the statements and notes they rest on in M2.10, [ADR-0026](adr/0026-case-summaries-and-suggestions-read-the-case-through-the-run-context.md)) |
 | AI-003 | S | M2 | Case summary: the system shall generate a summary of a case's current findings, with citations, on demand. | done (M2.10, `ai_summary`) |
 | AI-004 | S | M2 | Pivot suggestions: given the graph, the system shall suggest next investigative steps as adapter runs the operator can launch with one click. | done (M2.10, `ai_suggest`) |

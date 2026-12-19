@@ -99,6 +99,9 @@ on:
       - "adapters/heimdall-adapter-revimg-yandex/tests/fixtures/**"
       - "scripts/rust_parity/geo_streetview_fixtures.py"
       - "adapters/heimdall-adapter-geo-streetview/tests/fixtures/**"
+      - "scripts/rust_parity/ai_extract_fixtures.py"
+      - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
+      - "adapters/heimdall-adapter-ai-extract/data/**"
 
 permissions:
   contents: read
@@ -250,6 +253,9 @@ jobs:
       # Doubles from glibc's libm (`pow`, not `x * x`), Unicode 15 for `re`, a virtual clock.
       - name: Rust geo_streetview fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_streetview_fixtures.py --check
+      # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
+      - name: Rust ai_extract fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

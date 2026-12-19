@@ -1,0 +1,276 @@
+[
+ {
+  "raw": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababab"
+  },
+  "ok": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababab"
+  }
+ },
+ {
+  "raw": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababab",
+   "extra": 1
+  },
+  "ok": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababab"
+  }
+ },
+ {
+  "raw": {
+   "evidence_sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababa"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababab0"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababab\n"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": "\nabababababababababababababababababababababababababababababababab"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": "abababababababababababababababababababababababababababababababag"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": "００００００００００００００００００００００００００００００００００００００００００００００００００００００００００００００００"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": ""
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "String should match pattern '^[0-9a-f]{64}$'"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": null
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Input should be a valid string"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": 12
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Input should be a valid string"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": 1.5
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Input should be a valid string"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": true
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Input should be a valid string"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": [
+    "abababababababababababababababababababababababababababababababab"
+   ]
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Input should be a valid string"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "evidence_sha256": {
+    "a": 1
+   }
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Input should be a valid string"
+   }
+  ]
+ },
+ {
+  "raw": {},
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Field required"
+   }
+  ]
+ },
+ {
+  "raw": {
+   "sha256": "abababababababababababababababababababababababababababababababab"
+  },
+  "errors": [
+   {
+    "loc": [
+     "evidence_sha256"
+    ],
+    "msg": "Field required"
+   }
+  ]
+ },
+ {
+  "raw": [],
+  "errors": [
+   {
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of ExtractInput"
+   }
+  ]
+ },
+ {
+  "raw": [
+   "abababababababababababababababababababababababababababababababab"
+  ],
+  "errors": [
+   {
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of ExtractInput"
+   }
+  ]
+ },
+ {
+  "raw": null,
+  "errors": [
+   {
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of ExtractInput"
+   }
+  ]
+ },
+ {
+  "raw": "abababababababababababababababababababababababababababababababab",
+  "errors": [
+   {
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of ExtractInput"
+   }
+  ]
+ },
+ {
+  "raw": 3,
+  "errors": [
+   {
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of ExtractInput"
+   }
+  ]
+ }
+]
