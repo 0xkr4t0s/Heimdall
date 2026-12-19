@@ -44,6 +44,7 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
 
 # Async runtime
 tokio = { version = "1.54", features = ["full"] }
