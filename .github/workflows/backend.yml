@@ -77,6 +77,9 @@ on:
       - "scripts/rust_parity/geo_terrain_fixtures.py"
       - "adapters/heimdall-adapter-geo-terrain/tests/fixtures/**"
       - "adapters/heimdall-adapter-geo-terrain/data/**"
+      - "scripts/rust_parity/ai_extract_fixtures.py"
+      - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
+      - "adapters/heimdall-adapter-ai-extract/data/**"
 
 permissions:
   contents: read
@@ -204,6 +207,9 @@ jobs:
       # numpy's AVX-512 maths is switched off by the script itself, so any runner writes glibc's results.
       - name: Rust geo_terrain fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_terrain_fixtures.py --check
+      # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
+      - name: Rust ai_extract fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

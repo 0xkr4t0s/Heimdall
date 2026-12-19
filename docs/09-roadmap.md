@@ -164,7 +164,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A15 | `geo_suncalc` | Opus 5.5 medium | **Done**: in the catalogue; NOAA's solar algorithm ported operation for operation, so positions, subsolar points, solar noons, inputs (speedate's datetime texts), results and runs in the three modes match Python bit for bit on fixtures from `geo_suncalc_fixtures.py` |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths. **Done**: in the catalogue; inputs, the geometry (to the last bit, on glibc's maths), Pillow's reading of tiles and 33 runs over synthetic tiles match Python on fixtures from `geo_terrain_fixtures.py`, the rendered views pixel for pixel (Pillow's line and text drawing ported) |
 | A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
-| A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
+| A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate. **Done** (the crate; the eval gate runs with R23): in the catalogue; inputs, model replies, chunking, quote location (Python's `re.IGNORECASE` and `casefold` from tables its Python wrote), `supports`, plans and 181 runs with their emits and citations match Python on fixtures from `ai_extract_fixtures.py`. Carries a copy of the evidence crate's `searchable_text` (an adapter crate may not depend on `heimdall-evidence`) |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
