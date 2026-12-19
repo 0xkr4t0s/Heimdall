@@ -45,6 +45,7 @@ macro_rules! catalogue {
 catalogue! {
     // One line per adapter card, in name order.
     demo_echo => heimdall_adapter_demo_echo,
+    geo_overpass => heimdall_adapter_geo_overpass,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,

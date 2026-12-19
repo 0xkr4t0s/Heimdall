@@ -68,6 +68,8 @@ on:
       - "adapters/heimdall-adapter-media-metadata/tests/fixtures/**"
       - "scripts/rust_parity/media_transcribe_fixtures.py"
       - "adapters/heimdall-adapter-media-transcribe/tests/fixtures/**"
+      - "scripts/rust_parity/geo_overpass_fixtures.py"
+      - "adapters/heimdall-adapter-geo-overpass/tests/fixtures/**"
       - "scripts/rust_parity/sdk_pyjson_fixtures.py"
       - "crates/heimdall-adapter-sdk/tests/fixtures/pyjson.json"
       - "scripts/rust_parity/geo_suncalc_fixtures.py"
@@ -189,6 +191,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/media_metadata_fixtures.py --check
       - name: Rust media_transcribe fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_transcribe_fixtures.py --check
+      - name: Rust geo_overpass fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/geo_overpass_fixtures.py --check
       - name: Rust SDK pyjson fixtures match CPython's json module
         run: uv run python ../scripts/rust_parity/sdk_pyjson_fixtures.py --check
       # Doubles from glibc's libm through CPython's math: the same Ubuntu as the Rust test job.
