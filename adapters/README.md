@@ -13,3 +13,7 @@ its dependency and one line there, and the worker, the API and the eval take it 
 
 Start a new adapter crate from `heimdall-adapter-demo-echo` (card A1): its README lists what each
 file holds and how parity with the Python adapter is proven.
+
+Browser adapters keep their tests that need no browser in their own crate. Their contract tests on
+headless Chromium need `heimdall-browser`, which an adapter crate may not use, so they go in the
+catalogue as `crates/heimdall-adapters/tests/<adapter>.rs` (see `revimg_yandex.rs`).

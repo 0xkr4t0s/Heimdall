@@ -1,0 +1,3889 @@
+{
+ "schema": {
+  "properties": {
+   "adapter": {
+    "description": "The browser adapter to warm up",
+    "pattern": "^[a-z0-9_]{1,80}$",
+    "title": "Adapter",
+    "type": "string"
+   },
+   "start_url": {
+    "anyOf": [
+     {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Page to open first, e.g. the engine",
+    "title": "Start Url"
+   }
+  },
+  "required": [
+   "adapter"
+  ],
+  "title": "WarmupInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of WarmupInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of WarmupInput"
+    }
+   ]
+  },
+  {
+   "raw": "revimg_yandex",
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of WarmupInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of WarmupInput"
+    }
+   ]
+  },
+  {
+   "raw": true,
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of WarmupInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "other": 1
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": null,
+    "extra": "ignored"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": null
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "start_url": "http://example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "start_url": 3
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": null
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens"
+   },
+   "ok": {
+    "adapter": "revimg_google_lens",
+    "start_url": null
+   },
+   "browser_of": "revimg_google_lens",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "geo_streetview"
+   },
+   "ok": {
+    "adapter": "geo_streetview",
+    "start_url": null
+   },
+   "browser_of": "geo_streetview",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "web_search"
+   },
+   "ok": {
+    "adapter": "web_search",
+    "start_url": null
+   },
+   "browser_of": "web_search",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "a"
+   },
+   "ok": {
+    "adapter": "a",
+    "start_url": null
+   },
+   "browser_of": "a",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "0"
+   },
+   "ok": {
+    "adapter": "0",
+    "start_url": null
+   },
+   "browser_of": "0",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "_"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": null
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": null
+   },
+   "browser_of": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": ""
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "../etc"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "Revimg"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg-yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": " revimg_yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "réveil"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "ａ"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": true
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": []
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {}
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ]
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://yandex.com/images/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://yandex.com/images/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://lens.google.com/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://lens.google.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "HTTP://EXAMPLE.COM/A/B"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/A/B"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com:80/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com:443/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com:8443/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com:8443/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://bücher.example/café"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://xn--bcher-kva.example/caf%C3%A9"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/a b?c d#e f"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/a%20b?c%20d#e%20f"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/a^b?c^d#^"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/a^b?c^d#^"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://user:pw@example.com/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://user:pw@example.com/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://[::1]/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://[::1]/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://127.0.0.1/x.png"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://127.0.0.1/x.png"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://api:8000/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://api:8000/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/./a/../b"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/b"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/%7Euser"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/%7Euser"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/%zz"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/%zz"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com?"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/?"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com#"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/#"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http:example.com/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http:/example.com/x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http:\\\\example.com\\x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/x"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "  http://example.com/trim  "
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/trim"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/\ttab\n"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/tab"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://EXAMPLE.com."
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com./"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://xn--bcher-kva.example/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://xn--bcher-kva.example/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com:65535/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com:65535/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com:65536/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid port number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com:/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://example.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "ftp://example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "ws://example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "mailto:a@example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "file:///etc/passwd"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "data:text/html,hi"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "javascript:alert(1)"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": ""
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": " "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "\t\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http:///x"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://x/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://exa mple.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid international domain name"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://256.256.256.256/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv4 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://0x7f.1/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://127.0.0.1/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "http://[::1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv6 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": 1
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": 1.5
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": true
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": []
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": {}
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": [
+     "http://example.com"
+    ]
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ],
+    "start_url": "file:///etc/passwd"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex",
+    "start_url": " "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "http://example.com/a^b?c^d#^"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": "http://example.com/a^b?c^d#^"
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "start_url": "mailto:a@example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": "http://api:8000/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": true,
+    "start_url": [
+     "http://example.com"
+    ]
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "web_search",
+    "start_url": "http://api:8000/x"
+   },
+   "ok": {
+    "adapter": "web_search",
+    "start_url": "http://api:8000/x"
+   },
+   "browser_of": "web_search",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "https://lens.google.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": null
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex",
+    "start_url": "http://example.com:80/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": " revimg_yandex",
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex",
+    "start_url": "  http://example.com/trim  "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [],
+    "start_url": "data:text/html,hi"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "ａ",
+    "start_url": ""
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens",
+    "start_url": "https://example.com"
+   },
+   "ok": {
+    "adapter": "revimg_google_lens",
+    "start_url": "https://example.com/"
+   },
+   "browser_of": "revimg_google_lens",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg-yandex",
+    "start_url": ""
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "\t\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "geo_streetview",
+    "start_url": "https://example.com/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": ""
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "mailto:a@example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "ａ",
+    "start_url": "http://example.com:65536/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid port number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": "http://example.com:65535/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "a",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "ok": {
+    "adapter": "a",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "browser_of": "a",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": {}
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "réveil",
+    "start_url": "http://example.com:65535/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "Revimg"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": "example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "../etc",
+    "start_url": "http://example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": [],
+    "start_url": "mailto:a@example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg-yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "web_search",
+    "start_url": "\t\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": " revimg_yandex",
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "file:///etc/passwd"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null,
+    "start_url": "data:text/html,hi"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [],
+    "start_url": "http://example.com:80/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "ａ",
+    "start_url": "https://lens.google.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null,
+    "start_url": "mailto:a@example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "",
+    "start_url": "https://example.com:443/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": null
+   },
+   "browser_of": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n",
+    "start_url": "http://example.com/a b?c d#e f"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": "http://exa mple.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid international domain name"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null,
+    "start_url": "  http://example.com/trim  "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5,
+    "start_url": "https://lens.google.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens",
+    "start_url": "http://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [],
+    "start_url": "http://example.com/%7Euser"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1,
+    "start_url": "http://bücher.example/café"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null,
+    "start_url": "http://example.com:65536/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid port number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg yandex",
+    "start_url": "http://127.0.0.1/x.png"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex",
+    "start_url": "https://example.com:8443/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": "https://example.com/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1,
+    "start_url": "https://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null,
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg-yandex",
+    "start_url": "http://user:pw@example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ],
+    "start_url": "http://example.com?"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "",
+    "start_url": "  http://example.com/trim  "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "ａ",
+    "start_url": "https://lens.google.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": null
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens"
+   },
+   "ok": {
+    "adapter": "revimg_google_lens",
+    "start_url": null
+   },
+   "browser_of": "revimg_google_lens",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "0",
+    "start_url": "https://example.com"
+   },
+   "ok": {
+    "adapter": "0",
+    "start_url": "https://example.com/"
+   },
+   "browser_of": "0",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": " revimg_yandex",
+    "start_url": "http://bücher.example/café"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "../etc",
+    "start_url": "http://example.com/./a/../b"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": "http://api:8000/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": "http://[::1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv6 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n",
+    "start_url": "http://example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "https://yandex.com/images/"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": "https://yandex.com/images/"
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://lens.google.com/"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://lens.google.com/"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "geo_streetview",
+    "start_url": "http://[::1]/x"
+   },
+   "ok": {
+    "adapter": "geo_streetview",
+    "start_url": "http://[::1]/x"
+   },
+   "browser_of": "geo_streetview",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n",
+    "start_url": "http://user:pw@example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "http://[::1]/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": "http:/example.com/x"
+   },
+   "ok": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": "http://example.com/x"
+   },
+   "browser_of": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "http://example.com:80/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "réveil"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [],
+    "start_url": "https://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens",
+    "start_url": "http://example.com:65535/"
+   },
+   "ok": {
+    "adapter": "revimg_google_lens",
+    "start_url": "http://example.com:65535/"
+   },
+   "browser_of": "revimg_google_lens",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "web_search",
+    "start_url": " "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "start_url": "http://0x7f.1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "web_search",
+    "start_url": 1
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "../etc",
+    "start_url": "http://256.256.256.256/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv4 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "web_search",
+    "start_url": "http://256.256.256.256/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv4 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5,
+    "start_url": "javascript:alert(1)"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens",
+    "start_url": " "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ],
+    "start_url": "https://yandex.com/images/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {}
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "http://example.com/\ttab\n"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": "http://example.com/tab"
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "revimg yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "../etc",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": "https://yandex.com/images/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ]
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "ａ",
+    "start_url": "http://example.com:65536/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid port number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "réveil"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5,
+    "start_url": "http://0x7f.1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "réveil",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "_",
+    "start_url": "http://example.com:65535/"
+   },
+   "ok": {
+    "adapter": "_",
+    "start_url": "http://example.com:65535/"
+   },
+   "browser_of": "_",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "http:example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": true,
+    "start_url": "http://example.com?"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "Revimg",
+    "start_url": "http://bücher.example/café"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "start_url": "https://example.com/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "réveil",
+    "start_url": "https://example.com"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": "http://bücher.example/café"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg-yandex",
+    "start_url": "http://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "start_url": null
+   },
+   "browser_of": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": "//example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "Revimg",
+    "start_url": "http://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ],
+    "start_url": "http://EXAMPLE.com."
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "\nrevimg_yandex",
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_google_lens",
+    "start_url": "example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": ""
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n",
+    "start_url": "http:///x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": true,
+    "start_url": "http://example.com:80/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "web_search",
+    "start_url": "http:\\\\example.com\\x"
+   },
+   "ok": {
+    "adapter": "web_search",
+    "start_url": "http://example.com/x"
+   },
+   "browser_of": "web_search",
+   "errors": []
+  },
+  {
+   "raw": {
+    "start_url": "http://example.com/%zz"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "start_url": "http://[::1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv6 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex",
+    "start_url": "https://"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, empty host"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex"
+   },
+   "ok": {
+    "adapter": "revimg_yandex",
+    "start_url": null
+   },
+   "browser_of": "revimg_yandex",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": "http://example.com:/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg.yandex"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "start_url": "http://256.256.256.256/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv4 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": "http://0x7f.1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "0"
+   },
+   "ok": {
+    "adapter": "0",
+    "start_url": null
+   },
+   "browser_of": "0",
+   "errors": []
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": [
+     "http://example.com"
+    ]
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [
+     "revimg_yandex"
+    ]
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg-yandex",
+    "start_url": "  http://example.com/trim  "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg yandex",
+    "start_url": "http://256.256.256.256/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "Input should be a valid URL, invalid IPv4 address"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": [],
+    "start_url": "  http://example.com/trim  "
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": 1.5,
+    "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "../etc",
+    "start_url": "http://0x7f.1/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": {},
+    "start_url": "https://yandex.com/images/"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "١",
+    "start_url": "ftp://example.com/x"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    },
+    {
+     "loc": [
+      "start_url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "adapter": "revimg_yandex\n"
+   },
+   "ok": null,
+   "browser_of": null,
+   "errors": [
+    {
+     "loc": [
+      "adapter"
+     ],
+     "msg": "String should match pattern '^[a-z0-9_]{1,80}$'"
+    }
+   ]
+  }
+ ]
+}

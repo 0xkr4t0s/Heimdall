@@ -1,0 +1,4814 @@
+{
+ "schema": {
+  "properties": {
+   "latitude": {
+    "maximum": 85.05,
+    "minimum": -85.05,
+    "title": "Latitude",
+    "type": "number"
+   },
+   "longitude": {
+    "maximum": 180,
+    "minimum": -180,
+    "title": "Longitude",
+    "type": "number"
+   },
+   "zoom": {
+    "default": 18,
+    "maximum": 22,
+    "minimum": 1,
+    "title": "Zoom",
+    "type": "integer"
+   },
+   "span": {
+    "default": 3,
+    "description": "Odd: 1, 3, 5 …",
+    "maximum": 9,
+    "minimum": 1,
+    "title": "Tiles per side",
+    "type": "integer"
+   },
+   "source": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Default: the first configured",
+    "title": "Imagery source"
+   }
+  },
+  "required": [
+   "latitude",
+   "longitude"
+  ],
+  "title": "TilesInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TilesInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TilesInput"
+    }
+   ]
+  },
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TilesInput"
+    }
+   ]
+  },
+  {
+   "raw": 5,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of TilesInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "extra": 1
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 0,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 0.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 52.5163,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 52.5163,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": -33.9,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 85.05,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 85.05,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -85.05,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": -85.05,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 85.0500001,
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.06,
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90,
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "12.5",
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 12.5,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 7.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "nan",
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "inf",
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 1.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": false,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 0.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": {},
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": -0.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 9223372036854775807,
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1e2",
+    "longitude": 20.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": 20.0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 0.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 13.3777
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 13.3777,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 179.99
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 179.99,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": -180
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": -180.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 180
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 180.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 180.0001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": -181
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": "45"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 45.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": "nan"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": "inf"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": true
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 1.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": "1,5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": -0.0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": -0.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 1
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 1,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 22
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 22,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 23
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 3.0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 3,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 3.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": "5"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 5,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": " 5 "
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 5,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": "5.0"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 5,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": true
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 1,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 9223372036854775807
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 1
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 1,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 3
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 5
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 5,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 9
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 9,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be less than or equal to 9"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 2
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 2,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 7
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 7,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 3.0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": "3"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": 2.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": true
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 1,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "span": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": "sat"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": "sat"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": ""
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": ""
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": "osm"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": "osm"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": null
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "source": "ü"
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": 20.0,
+    "zoom": 18,
+    "span": 3,
+    "source": "ü"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": null,
+    "zoom": 1,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": 0,
+    "span": 7,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": -181,
+    "zoom": "5.0"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 52.5163,
+    "longitude": "45",
+    "zoom": false,
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": 180.0001
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": {},
+    "span": "3",
+    "source": "sat"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "inf",
+    "longitude": -180,
+    "zoom": "5.0",
+    "span": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.0500001,
+    "longitude": {},
+    "zoom": 1,
+    "span": 2,
+    "source": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.05,
+    "longitude": "45",
+    "zoom": "5",
+    "span": 0,
+    "source": "ü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 52.5163,
+    "longitude": null,
+    "zoom": " 5 ",
+    "span": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.0500001,
+    "longitude": null,
+    "zoom": 3.5,
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": 180.0001,
+    "zoom": 1,
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "span": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be less than or equal to 9"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": "45",
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": 180.0001,
+    "zoom": 18,
+    "span": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 9223372036854775807,
+    "longitude": "inf",
+    "span": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": "45",
+    "zoom": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": {},
+    "zoom": 22
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "nan",
+    "span": 5,
+    "source": "osm"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": 179.99
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.05,
+    "longitude": -181,
+    "zoom": 9223372036854775807,
+    "span": "3",
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": "45",
+    "zoom": "x",
+    "span": 2.5,
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "12.5",
+    "longitude": {},
+    "zoom": 1,
+    "span": "3",
+    "source": "osm"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": "45",
+    "span": 9,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.06,
+    "longitude": "inf",
+    "zoom": 23
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": "45",
+    "zoom": 18,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "inf",
+    "longitude": "1,5"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "nan",
+    "longitude": 0,
+    "zoom": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": 180,
+    "zoom": 18,
+    "span": 10,
+    "source": "ü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be less than or equal to 9"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": 180,
+    "zoom": 18
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": "nan",
+    "zoom": true,
+    "span": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.06,
+    "longitude": -180,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "source": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 0,
+    "longitude": 13.3777,
+    "zoom": -1,
+    "span": 9
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.06,
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": "1,5",
+    "zoom": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": {},
+    "longitude": null,
+    "span": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": 180,
+    "zoom": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": null,
+    "source": "sat"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": 13.3777,
+    "source": "ü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1e2",
+    "source": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": "1,5",
+    "span": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "inf",
+    "longitude": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": "inf",
+    "zoom": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90,
+    "longitude": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "inf",
+    "longitude": -0.0,
+    "zoom": 9223372036854775807,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": "1,5",
+    "span": 2
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": 180.0001,
+    "zoom": 23
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "12.5",
+    "longitude": true,
+    "source": "ü"
+   },
+   "ok": {
+    "latitude": 12.5,
+    "longitude": 1.0,
+    "zoom": 18,
+    "span": 3,
+    "source": "ü"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -85.06
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": [],
+    "zoom": "5.0",
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": -0.0,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": "45",
+    "zoom": "5"
+   },
+   "ok": {
+    "latitude": -33.9,
+    "longitude": 45.0,
+    "zoom": 5,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": "inf",
+    "zoom": [],
+    "span": 7,
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": -0.0
+   },
+   "ok": {
+    "latitude": 10.0,
+    "longitude": -0.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "nan",
+    "longitude": 180,
+    "zoom": " 5 ",
+    "span": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "longitude": true,
+    "zoom": false,
+    "span": 1,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "12.5",
+    "longitude": -181,
+    "zoom": 9223372036854775807,
+    "span": 7,
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": "45",
+    "zoom": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "nan",
+    "longitude": 180
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": "1,5",
+    "zoom": {},
+    "span": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 52.5163,
+    "longitude": 0,
+    "span": [],
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "longitude": [],
+    "source": "osm"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": "nan",
+    "span": 2,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "longitude": 13.3777,
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": {},
+    "longitude": 13.3777,
+    "zoom": 23,
+    "span": 5,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.0500001,
+    "longitude": null,
+    "span": 2,
+    "source": "osm"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": -181,
+    "zoom": 1,
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": null,
+    "zoom": 1e+20,
+    "span": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "zoom": 9223372036854775807,
+    "span": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": -181,
+    "span": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": "nan",
+    "span": "x",
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": -0.0
+   },
+   "ok": {
+    "latitude": 7.0,
+    "longitude": -0.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": 180.0001,
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.06,
+    "longitude": 180,
+    "span": 7
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": {},
+    "zoom": "5",
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": -181,
+    "zoom": 1e+20
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Unable to parse input string as an integer, exceeded maximum size"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": false,
+    "longitude": true,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": 180,
+    "zoom": 22,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.05
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "longitude": "45",
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "source": "ü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "longitude": -181
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "zoom": 9223372036854775807,
+    "span": 0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": {},
+    "source": "osm"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": [],
+    "zoom": "5.0",
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": null,
+    "zoom": "x",
+    "span": 2.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1e2",
+    "longitude": {},
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "zoom": "5",
+    "span": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be less than or equal to 9"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": true,
+    "zoom": 22,
+    "span": 5,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "inf",
+    "longitude": [],
+    "span": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.0500001,
+    "longitude": "1,5",
+    "zoom": " 5 ",
+    "source": "sat"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": true
+   },
+   "ok": {
+    "latitude": 7.0,
+    "longitude": 1.0,
+    "zoom": 18,
+    "span": 3,
+    "source": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": true,
+    "span": 7,
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": true,
+    "zoom": "5",
+    "span": 2,
+    "source": "ü"
+   },
+   "ok": {
+    "latitude": 7.0,
+    "longitude": 1.0,
+    "zoom": 5,
+    "span": 2,
+    "source": "ü"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": "1e2",
+    "longitude": "inf",
+    "zoom": 23,
+    "span": 10
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be less than or equal to 9"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.06,
+    "longitude": {},
+    "span": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": 180.0001,
+    "span": 3,
+    "source": "osm"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "longitude": 13.3777,
+    "zoom": 18,
+    "span": null,
+    "source": 1.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "12.5",
+    "longitude": {},
+    "source": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": 13.3777,
+    "zoom": false
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "",
+    "longitude": {},
+    "source": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": true,
+    "zoom": 3.5,
+    "source": "ü"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": 180.0001,
+    "span": 7
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": {},
+    "span": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": false,
+    "longitude": 180.0001,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90,
+    "longitude": "nan",
+    "span": 0,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": 0,
+    "zoom": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.05,
+    "longitude": 13.3777,
+    "zoom": 0,
+    "span": 7
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": [],
+    "zoom": "x",
+    "span": 2,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": false,
+    "longitude": [],
+    "zoom": 3.5,
+    "span": 5,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1_0",
+    "zoom": -1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": [],
+    "zoom": {},
+    "span": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": "45",
+    "zoom": [],
+    "span": 2.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 0,
+    "longitude": {},
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": true,
+    "zoom": 3.5,
+    "span": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 9223372036854775807,
+    "longitude": -0.0,
+    "zoom": "x",
+    "span": true,
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "span": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": 13.3777,
+    "span": 7,
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": true,
+    "zoom": " 5 ",
+    "span": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "12.5",
+    "longitude": 180,
+    "zoom": 3.5,
+    "span": 9
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": "inf",
+    "span": "3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "-inf",
+    "longitude": 180,
+    "span": 2,
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be greater than or equal to -85.05"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -0.0,
+    "longitude": "45",
+    "zoom": " 5 ",
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -85.05,
+    "longitude": -181,
+    "span": "3"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": -180,
+    "zoom": -1,
+    "span": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be greater than or equal to 1"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1e2",
+    "longitude": 180,
+    "span": null,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": "inf",
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 85.0500001,
+    "longitude": "nan",
+    "zoom": "x"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be less than or equal to 180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": false,
+    "longitude": null,
+    "span": 2.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": {},
+    "zoom": " 5 ",
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90,
+    "longitude": {},
+    "span": null,
+    "source": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "longitude": "45"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": -33.9,
+    "longitude": -180,
+    "zoom": 9223372036854775807,
+    "span": 3.0,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be less than or equal to 22"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "longitude": "45"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "1e2",
+    "source": 5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": null,
+    "zoom": true,
+    "span": 2.5,
+    "source": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "longitude": "45",
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 90
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 0,
+    "longitude": null,
+    "source": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": 52.5163,
+    "longitude": 0,
+    "source": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "source"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": "x",
+    "zoom": "5",
+    "span": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": {},
+    "longitude": [],
+    "span": 2.5
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "longitude": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": [],
+    "longitude": -181,
+    "zoom": {},
+    "span": 3
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Input should be greater than or equal to -180"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": " 7 ",
+    "longitude": 179.99,
+    "zoom": true,
+    "span": 2,
+    "source": "ü"
+   },
+   "ok": {
+    "latitude": 7.0,
+    "longitude": 179.99,
+    "zoom": 1,
+    "span": 2,
+    "source": "ü"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "latitude": 1e+300,
+    "zoom": {},
+    "span": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be less than or equal to 85.05"
+    },
+    {
+     "loc": [
+      "longitude"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "zoom"
+     ],
+     "msg": "Input should be a valid integer"
+    },
+    {
+     "loc": [
+      "span"
+     ],
+     "msg": "Input should be a valid integer"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "latitude": {},
+    "longitude": 179.99,
+    "span": 3.0
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "latitude"
+     ],
+     "msg": "Input should be a valid number"
+    }
+   ]
+  }
+ ]
+}

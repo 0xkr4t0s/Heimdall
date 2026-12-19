@@ -1,0 +1,6 @@
+username,name,url_main,url_user,exists,http_status,response_time_s
+alice_example,GitHub,https://www.github.com/,https://www.github.com/alice_example,Claimed,200,0.41
+alice_example,Launchpad,https://launchpad.net/,https://launchpad.net/~alice_example,Claimed,200,1.20
+alice_example,Hugging Face,https://huggingface.co/,https://huggingface.co/alice_example,Claimed,200,0.77
+alice_example,Reddit,https://www.reddit.com/,https://www.reddit.com/user/alice_example,Available,404,0.52
+alice_example,Codeberg,https://codeberg.org/,https://codeberg.org/alice_example,Unknown,?,
