@@ -50,6 +50,8 @@ on:
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
       - "scripts/rust_parity/media_crop_fixtures.py"
       - "adapters/heimdall-adapter-media-crop/tests/fixtures/**"
+      - "scripts/rust_parity/media_thumbs_fixtures.py"
+      - "adapters/heimdall-adapter-media-thumbs/tests/fixtures/**"
       - "scripts/rust_parity/ti_crtsh_fixtures.py"
       - "adapters/heimdall-adapter-ti-crtsh/tests/fixtures/**"
       - "scripts/rust_parity/ti_dns_fixtures.py"
@@ -154,6 +156,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
       - name: Rust media_crop fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_crop_fixtures.py --check
+      - name: Rust media_thumbs fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_thumbs_fixtures.py --check
       - name: Rust ti_crtsh fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ti_crtsh_fixtures.py --check
       - name: Rust ti_dns fixtures match the Python reference
