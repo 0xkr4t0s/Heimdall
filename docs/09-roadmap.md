@@ -149,7 +149,8 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 |----|---------|-------|-------|
 | A1 | `demo_echo` | Fable 5.2 medium | Starts after R13 and R27. The reference every later adapter card copies. **Done**: in the catalogue; inputs, runs and the JSON schema match Python on fixtures from `demo_echo_fixtures.py` |
 | A2–A4 | `ti_dns`, `ti_rdap`, `ti_crtsh` | Opus 5.5 medium | |
-| A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
+| A5 | `media_crop` | Opus 5.5 medium | **Done**: in the catalogue; images opened as Pillow opens them (limits, first frame, orientation, mode, transparency, ICC profile); inputs, 940 crops over 119 images in nine formats and the runs match Python on fixtures from `media_crop_fixtures.py`, except a palette TIFF (crate README) |
+| A6–A10 | `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
 | A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
