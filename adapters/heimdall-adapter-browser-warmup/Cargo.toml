@@ -1,0 +1,24 @@
+[package]
+name = "heimdall-adapter-browser-warmup"
+description = "Adapter browser_warmup (card A22): opens another browser adapter's profile in the live view so the operator can accept consent screens and do one search by hand."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

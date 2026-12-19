@@ -43,9 +43,17 @@ heimdall-api = { path = "crates/heimdall-api" }
 heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
+heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
+heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
+heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
+heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
+heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
+heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
+heimdall-adapter-inv-username = { path = "adapters/heimdall-adapter-inv-username" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
 heimdall-adapter-media-ingest = { path = "adapters/heimdall-adapter-media-ingest" }
 heimdall-adapter-media-keyframes = { path = "adapters/heimdall-adapter-media-keyframes" }
@@ -162,6 +170,9 @@ geos-sys = "=2.0.9"
 geos-src = "=0.2.4"
 # gzip, for the solver's bundled layers.
 flate2 = "1.1.11"
+# heimdall-adapter-geo-tiles: zlib-ng's deflate in safe Rust, with the settings Pillow's PNG writer
+# passes (level 6, memory level 9, filtered strategy), which flate2 doesn't expose.
+zlib-rs = "0.6.10"
 
 # Logging
 tracing = "0.1.45"
@@ -226,6 +237,20 @@ debug = "line-tables-only"
 opt-level = 3
 
 [profile.dev.package.blake2]
+opt-level = 3
+
+# A skyline samples some 10^6 points per view, and the geo_terrain parity runs cut, write and read
+# hundreds of PNG tiles and render 30-odd views.
+[profile.dev.package.heimdall-adapter-geo-terrain]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
 opt-level = 3
 
 [profile.release]

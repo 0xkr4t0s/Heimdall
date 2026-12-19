@@ -48,8 +48,12 @@ on:
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
+      - "scripts/rust_parity/demo_geolocate_fixtures.py"
+      - "adapters/heimdall-adapter-demo-geolocate/tests/fixtures/**"
       - "scripts/rust_parity/media_crop_fixtures.py"
       - "adapters/heimdall-adapter-media-crop/tests/fixtures/**"
+      - "scripts/rust_parity/geo_tiles_fixtures.py"
+      - "adapters/heimdall-adapter-geo-tiles/tests/fixtures/**"
       - "scripts/rust_parity/media_thumbs_fixtures.py"
       - "adapters/heimdall-adapter-media-thumbs/tests/fixtures/**"
       - "scripts/rust_parity/ti_crtsh_fixtures.py"
@@ -68,12 +72,25 @@ on:
       - "adapters/heimdall-adapter-media-metadata/tests/fixtures/**"
       - "scripts/rust_parity/media_transcribe_fixtures.py"
       - "adapters/heimdall-adapter-media-transcribe/tests/fixtures/**"
+      - "scripts/rust_parity/browser_warmup_fixtures.py"
+      - "adapters/heimdall-adapter-browser-warmup/tests/fixtures/**"
       - "scripts/rust_parity/geo_overpass_fixtures.py"
       - "adapters/heimdall-adapter-geo-overpass/tests/fixtures/**"
       - "scripts/rust_parity/sdk_pyjson_fixtures.py"
       - "crates/heimdall-adapter-sdk/tests/fixtures/pyjson.json"
       - "scripts/rust_parity/geo_suncalc_fixtures.py"
       - "adapters/heimdall-adapter-geo-suncalc/tests/fixtures/**"
+      - "scripts/rust_parity/geo_terrain_fixtures.py"
+      - "adapters/heimdall-adapter-geo-terrain/tests/fixtures/**"
+      - "adapters/heimdall-adapter-geo-terrain/data/**"
+      - "scripts/rust_parity/geo_nominatim_fixtures.py"
+      - "adapters/heimdall-adapter-geo-nominatim/tests/fixtures/**"
+      - "scripts/rust_parity/ai_suggest_fixtures.py"
+      - "adapters/heimdall-adapter-ai-suggest/tests/fixtures/**"
+      - "scripts/rust_parity/ai_summary_fixtures.py"
+      - "adapters/heimdall-adapter-ai-summary/tests/fixtures/**"
+      - "scripts/rust_parity/inv_username_fixtures.py"
+      - "adapters/heimdall-adapter-inv-username/tests/fixtures/**"
       - "scripts/rust_parity/revimg_yandex_fixtures.py"
       - "adapters/heimdall-adapter-revimg-yandex/tests/fixtures/**"
 
@@ -172,8 +189,12 @@ jobs:
         run: uv run python ../scripts/rust_parity/agent_fixtures.py --check
       - name: Rust demo_echo fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
+      - name: Rust demo_geolocate fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/demo_geolocate_fixtures.py --check
       - name: Rust media_crop fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_crop_fixtures.py --check
+      - name: Rust geo_tiles fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/geo_tiles_fixtures.py --check
       - name: Rust media_thumbs fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_thumbs_fixtures.py --check
       - name: Rust ti_crtsh fixtures match the Python reference
@@ -200,6 +221,20 @@ jobs:
       # Doubles from glibc's libm through CPython's math: the same Ubuntu as the Rust test job.
       - name: Rust geo_suncalc fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_suncalc_fixtures.py --check
+      # numpy's AVX-512 maths is switched off by the script itself, so any runner writes glibc's results.
+      - name: Rust geo_terrain fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/geo_terrain_fixtures.py --check
+      - name: Rust geo_nominatim fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/geo_nominatim_fixtures.py --check
+      - name: Rust ai_suggest fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_suggest_fixtures.py --check
+      - name: Rust ai_summary fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_summary_fixtures.py --check
+      # The runs start the crate's scripted Maigret and Sherlock (a Python script) as real processes.
+      - name: Rust inv_username fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/inv_username_fixtures.py --check
+      - name: Rust browser_warmup fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/browser_warmup_fixtures.py --check
       - name: Rust revimg_yandex fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/revimg_yandex_fixtures.py --check
       - name: Rust worker fixtures match the Python reference

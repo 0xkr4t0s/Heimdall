@@ -1,0 +1,2680 @@
+[
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "fixture/0",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up fixture/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "fixture/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "fixture/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "fixture/0",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up fixture/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "fixture/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "fixture/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "fixture/0",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up fixture/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "fixture/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "fixture/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_yandex/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_yandex/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_yandex/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_yandex/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_yandex/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_yandex/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_google_lens/3",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_google_lens/3"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_google_lens/3",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_google_lens/3"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_google_lens/3",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_google_lens/3"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up geo_streetview/12",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "geo_streetview/12"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up geo_streetview/12",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "geo_streetview/12"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up geo_streetview/12",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "geo_streetview/12"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "w/1",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up w/1",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "w/1"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "w/1",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": null
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "w/1",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up w/1",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "w/1"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "w/1",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "w/1",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up w/1",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "w/1"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "w/1",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com"
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/"
+  },
+  "profile": "web_search/0",
+  "cancel": "never",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/"
+  },
+  "profile": "web_search/0",
+  "cancel": "before",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/"
+  },
+  "profile": "web_search/0",
+  "cancel": "never",
+  "goto_fails": [
+   "SourceUnavailable",
+   "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  ],
+  "summary": null,
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  },
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/"
+  },
+  "profile": "web_search/0",
+  "cancel": "before",
+  "goto_fails": [
+   "SourceUnavailable",
+   "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  ],
+  "summary": null,
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  },
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/"
+  },
+  "profile": "web_search/0",
+  "cancel": "never",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/"
+  },
+  "profile": "web_search/0",
+  "cancel": "before",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search"
+  },
+  "profile": "web_search/0",
+  "cancel": "never",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": {
+   "message": "warmed up web_search/0",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the web_search profile (web_search/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "web_search/0"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "handoffs": [
+   "Warm up the web_search profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "a",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "_",
+   "start_url": "https://example.com:8443/x"
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com:8443/x"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com:8443/x"
+  ],
+  "handoffs": [
+   "Warm up the _ profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "_",
+   "start_url": "http://example.com/%7Euser"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "never",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "http://example.com/%7Euser"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "http://bücher.example/café"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "never",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://xn--bcher-kva.example/caf%C3%A9"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_google_lens",
+   "start_url": "http://EXAMPLE.com."
+  },
+  "profile": "fixture/0",
+  "cancel": "never",
+  "goto_fails": [
+   "SourceUnavailable",
+   "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  ],
+  "summary": null,
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  },
+  "visited": [
+   "http://example.com./"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "_",
+   "start_url": "http:example.com/x"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": [
+   "SourceUnavailable",
+   "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  ],
+  "summary": null,
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  },
+  "visited": [
+   "http://example.com/x"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "start_url": null
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com/%7Euser"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up geo_streetview/12",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/%7Euser"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/%7Euser"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "geo_streetview/12"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "geo_streetview",
+   "start_url": "http:///x"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://x/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "geo_streetview",
+   "start_url": "http://xn--bcher-kva.example/"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "before",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://xn--bcher-kva.example/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com/%zz"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/%zz"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/%zz"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://0x7f.1/"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://127.0.0.1/"
+  ],
+  "page_url_at_handoff": [
+   "http://127.0.0.1/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (geo_streetview/12): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://example.com#"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "never",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://example.com/#"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://example.com:443/x"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": [
+   "SourceUnavailable",
+   "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  ],
+  "summary": null,
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  },
+  "visited": [
+   "https://example.com/x"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "http://0x7f.1/"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://127.0.0.1/"
+  ],
+  "page_url_at_handoff": [
+   "http://127.0.0.1/"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_google_lens",
+   "start_url": "http://example.com#"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": [
+   "SourceUnavailable",
+   "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  ],
+  "summary": null,
+  "error": {
+   "class": "SourceUnavailable",
+   "message": "net::ERR_NAME_NOT_RESOLVED at https://example.com/"
+  },
+  "visited": [
+   "http://example.com/#"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "_",
+   "start_url": "http://[::1]/x"
+  },
+  "profile": "fixture/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://[::1]/x"
+  ],
+  "page_url_at_handoff": [
+   "http://[::1]/x"
+  ],
+  "handoffs": [
+   "Warm up the _ profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "a",
+   "start_url": "http:/example.com/x"
+  },
+  "profile": "geo_streetview/12",
+  "cancel": "never",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://example.com/x"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "0",
+   "start_url": "http://example.com/\ttab\n"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "http://example.com/tab"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_google_lens/3",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [
+   "https://yandex.com/images/"
+  ],
+  "handoffs": [
+   "Warm up the web_search profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_google_lens/3"
+   }
+  ],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_google_lens",
+   "start_url": "http:/example.com/x"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/x"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/x"
+  ],
+  "handoffs": [
+   "Warm up the revimg_google_lens profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "a",
+   "start_url": "http://example.com:/"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "never",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "http://example.com/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "http://example.com/a^b?c^d#^"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/a^b?c^d#^"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/a^b?c^d#^"
+  ],
+  "handoffs": [
+   "Warm up the web_search profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "0",
+   "start_url": "http:\\\\example.com\\x"
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/x"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/x"
+  ],
+  "handoffs": [
+   "Warm up the 0 profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "http://example.com/\ttab\n"
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "http://example.com/tab"
+  ],
+  "page_url_at_handoff": [
+   "http://example.com/tab"
+  ],
+  "handoffs": [
+   "Warm up the web_search profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "0",
+   "start_url": "http://example.com/\ttab\n"
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://example.com/tab"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "0",
+   "start_url": "https://example.com:8443/x"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "https://example.com:8443/x"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_google_lens",
+   "start_url": "https://yandex.com/images/"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "https://yandex.com/images/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "geo_streetview",
+   "start_url": "https://example.com"
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the geo_streetview profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "geo_streetview",
+   "start_url": null
+  },
+  "profile": "w/1",
+  "cancel": "before",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the geo_streetview profile (w/1): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_google_lens",
+   "start_url": "  http://example.com/trim  "
+  },
+  "profile": "w/1",
+  "cancel": "operator",
+  "goto_fails": [
+   "Blocked",
+   "the egress route is down"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Blocked",
+   "message": "the egress route is down"
+  },
+  "visited": [
+   "http://example.com/trim"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_yandex",
+   "start_url": "https://example.com:443/x"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com/x"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com/x"
+  ],
+  "handoffs": [
+   "Warm up the revimg_yandex profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "geo_streetview",
+   "start_url": "https://example.com"
+  },
+  "profile": "fixture/0",
+  "cancel": "operator",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the geo_streetview profile (fixture/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "start_url": "https://example.com"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com/"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com/"
+  ],
+  "handoffs": [
+   "Warm up the aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "geo_streetview",
+   "start_url": "http://EXAMPLE.com."
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "operator",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://example.com./"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "revimg_google_lens",
+   "start_url": "https://example.com:443/x"
+  },
+  "profile": "revimg_yandex/0",
+  "cancel": "before",
+  "goto_fails": null,
+  "summary": {
+   "message": "cancelled before the warm-up was finished",
+   "results": 0,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [
+   "https://example.com/x"
+  ],
+  "page_url_at_handoff": [
+   "https://example.com/x"
+  ],
+  "handoffs": [
+   "Warm up the revimg_google_lens profile (revimg_yandex/0): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "web_search",
+   "start_url": "http://example.com:65535/"
+  },
+  "profile": "w/1",
+  "cancel": "before",
+  "goto_fails": [
+   "Timeout",
+   "the page did not load in time"
+  ],
+  "summary": null,
+  "error": {
+   "class": "Timeout",
+   "message": "the page did not load in time"
+  },
+  "visited": [
+   "http://example.com:65535/"
+  ],
+  "page_url_at_handoff": [],
+  "handoffs": [],
+  "handoff_timeouts": [],
+  "results": [],
+  "progress": []
+ },
+ {
+  "input": {
+   "adapter": "_",
+   "start_url": null
+  },
+  "profile": "revimg_google_lens/3",
+  "cancel": "never",
+  "goto_fails": null,
+  "summary": {
+   "message": "warmed up revimg_google_lens/3",
+   "results": 1,
+   "evidence": 0,
+   "tool_version": null
+  },
+  "error": null,
+  "visited": [],
+  "page_url_at_handoff": [
+   "about:blank"
+  ],
+  "handoffs": [
+   "Warm up the _ profile (revimg_google_lens/3): accept any consent screens and do one search by hand, then resume."
+  ],
+  "handoff_timeouts": [
+   1800
+  ],
+  "results": [
+   {
+    "profile": "revimg_google_lens/3"
+   }
+  ],
+  "progress": []
+ }
+]

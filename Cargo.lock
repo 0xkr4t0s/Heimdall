@@ -1302,6 +1302,45 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "heimdall-adapter-ai-suggest"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-ai-summary"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-browser-warmup"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "heimdall-adapter-demo-echo"
 version = "0.1.0"
 dependencies = [
@@ -1310,6 +1349,37 @@ dependencies = [
  "heimdall-core",
  "heimdall-geoint-types",
  "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-demo-geolocate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-geo-nominatim"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
  "serde",
  "serde_json",
  "tokio",
@@ -1346,6 +1416,67 @@ dependencies = [
  "strum",
  "time",
  "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-geo-terrain"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "hex",
+ "image",
+ "png",
+ "pretty_assertions",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-geo-tiles"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "hex",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+ "zlib-rs",
+]
+
+[[package]]
+name = "heimdall-adapter-inv-username"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "unicode-properties",
 ]
 
 [[package]]
@@ -1589,9 +1720,17 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "futures",
+ "heimdall-adapter-ai-suggest",
+ "heimdall-adapter-ai-summary",
+ "heimdall-adapter-browser-warmup",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-demo-geolocate",
+ "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
  "heimdall-adapter-geo-suncalc",
+ "heimdall-adapter-geo-terrain",
+ "heimdall-adapter-geo-tiles",
+ "heimdall-adapter-inv-username",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
