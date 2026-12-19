@@ -48,6 +48,8 @@ catalogue! {
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_suncalc => heimdall_adapter_geo_suncalc,
+    geo_terrain => heimdall_adapter_geo_terrain,
+    geo_tiles => heimdall_adapter_geo_tiles,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
