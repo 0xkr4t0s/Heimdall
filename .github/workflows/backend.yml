@@ -66,6 +66,8 @@ on:
       - "adapters/heimdall-adapter-media-ocr/tests/fixtures/**"
       - "scripts/rust_parity/media_metadata_fixtures.py"
       - "adapters/heimdall-adapter-media-metadata/tests/fixtures/**"
+      - "scripts/rust_parity/sdk_pyjson_fixtures.py"
+      - "crates/heimdall-adapter-sdk/tests/fixtures/pyjson.json"
 
 permissions:
   contents: read
@@ -181,6 +183,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/media_ingest_fixtures.py --check
       - name: Rust media_metadata fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_metadata_fixtures.py --check
+      - name: Rust SDK pyjson fixtures match CPython's json module
+        run: uv run python ../scripts/rust_parity/sdk_pyjson_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

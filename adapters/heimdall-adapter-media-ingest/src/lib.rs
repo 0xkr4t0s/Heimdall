@@ -12,7 +12,6 @@
 //! proxy, in its own process group, killed on cancellation.
 
 pub mod parse;
-pub mod pyjson;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::path::{Path, PathBuf};
@@ -31,11 +30,12 @@ use heimdall_core::canonical::{canonical_json, py_float_repr};
 use heimdall_core::timeutil::{py_isoformat, utcnow};
 use serde_json::{Map, Value, json};
 
+use heimdall_adapter_sdk::pyjson;
+pub use heimdall_adapter_sdk::pyjson::PyJson;
 pub use parse::{
     Classified, Downloaded, INFO_SUFFIX, MEDIA_STEM, MediaItem, PROGRESS_TEMPLATE, classify_error,
     item_from_info, media_kind, no_file_error, parse_progress, pick_media_file, redact, scrub_info,
 };
-pub use pyjson::PyJson;
 
 /// The manifest, as the reference's `adapter.toml` (a copy of it; the catalogue's parity test
 /// checks it against the reference's).
@@ -507,7 +507,7 @@ impl MediaIngest {
         };
         let info = match pyjson::loads(&raw) {
             Ok(v) => scrub_info(&v),
-            Err(e) => parse::uncaught(e.exception, &e.message),
+            Err(e) => parse::uncaught(e.exception(), &e.to_string()),
         };
         if !matches!(info, PyJson::Dict(_)) {
             return Err(Classified::Error(AdapterError::parse_error("yt-dlp info JSON is not an object")));
@@ -524,9 +524,9 @@ impl MediaIngest {
             )
             .await
             .map_err(Classified::Error)?;
-        let info_bytes = match pyjson::canonical_bytes(&info) {
+        let info_bytes = match parse::canonical_bytes(&info) {
             Ok(b) => b,
-            Err(e) => parse::uncaught(e.exception, &e.message),
+            Err((exception, message)) => parse::uncaught(exception, &message),
         };
         let meta_ref = ctx
             .capture(

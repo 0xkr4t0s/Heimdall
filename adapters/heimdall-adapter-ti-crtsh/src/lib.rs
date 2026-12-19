@@ -16,7 +16,6 @@
 //! downloaded is skipped; the run fails only when every download failed for a reason worth retrying.
 
 pub mod parse;
-pub mod pyjson;
 
 use std::collections::HashMap;
 use std::sync::LazyLock;

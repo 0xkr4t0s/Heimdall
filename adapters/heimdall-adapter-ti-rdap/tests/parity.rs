@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::time::Duration;
 
 use heimdall_adapter_sdk::AdapterInput;
+use heimdall_adapter_sdk::pyjson::{self, LoadError, PyJson as Py};
 use heimdall_adapter_sdk::testing::FakeContext;
-use heimdall_adapter_ti_rdap::pyjson::{self, LoadError, Py};
 use heimdall_adapter_ti_rdap::testing::{Answer, ScriptedTransport};
 use heimdall_adapter_ti_rdap::{
     Failure, ParseFailure, RdapInput, adapter, base_urls, bootstrap_services, parse_domain,
@@ -29,7 +29,7 @@ fn not_found() -> Vec<u8> {
 /// A value as the generator tags it.
 fn tag(value: &Py) -> Value {
     match value {
-        Py::None => json!(["None"]),
+        Py::Null => json!(["None"]),
         Py::Bool(b) => json!(["bool", b]),
         Py::Int(digits) => json!(["int", digits]),
         Py::Float(f) => json!(["float", pyjson::float_repr(*f)]),
@@ -68,7 +68,7 @@ fn ti001_answers_read_as_json_loads_reads_them() {
             Ok(value) => json!({"ok": tag(&value)}),
             Err(LoadError::Json(m)) => json!({"error": ["json", m]}),
             Err(LoadError::Decode(m)) => json!({"error": ["decode", m]}),
-            Err(LoadError::Recursion) => json!({"error": ["recursion", ""]}),
+            Err(LoadError::Recursion(_)) => json!({"error": ["recursion", ""]}),
             Err(e @ LoadError::IntTooLong(_)) => json!({"error": ["value", e.to_string()]}),
         };
         let mut expected = case.clone();
