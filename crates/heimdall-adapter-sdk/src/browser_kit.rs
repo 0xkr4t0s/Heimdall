@@ -82,6 +82,47 @@ pub trait BrowserPage: Send + Sync {
         let _ = (delta_x, delta_y);
         Err(unsupported("mouse.wheel"))
     }
+    /// `page.locator(selector).first.wait_for(timeout=…)` (state `visible`): true once visible,
+    /// false when Playwright's timeout ran out first (card A25).
+    async fn wait_for_visible(&self, selector: &str, timeout: Duration) -> Result<bool, AdapterError> {
+        let _ = (selector, timeout);
+        Err(unsupported("locator.wait_for"))
+    }
+    /// `page.wait_for_load_state(state)` (card A25).
+    async fn wait_for_load_state(&self, state: WaitUntil) -> Result<(), AdapterError> {
+        let _ = state;
+        Err(unsupported("wait_for_load_state"))
+    }
+    /// `async with page.expect_file_chooser(timeout=…) as chooser: page.locator(click).first.click()`,
+    /// then `(await chooser.value).set_files(path)` (card A25).
+    async fn upload_via_file_chooser(
+        &self,
+        click: &str,
+        path: &Path,
+        timeout: Duration,
+    ) -> Result<(), AdapterError> {
+        let _ = (click, path, timeout);
+        Err(unsupported("expect_file_chooser"))
+    }
+    /// `page.context.request.get(url, max_redirects=0, timeout=…)` through the browser context's
+    /// request client (the run's egress route and cookies): the status and the `location` header
+    /// (card A25).
+    async fn request_without_redirects(
+        &self,
+        url: &str,
+        timeout: Duration,
+    ) -> Result<RequestAnswer, AdapterError> {
+        let _ = (url, timeout);
+        Err(unsupported("context.request.get"))
+    }
+}
+
+/// What [`BrowserPage::request_without_redirects`] read from the answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestAnswer {
+    pub status: u16,
+    /// `response.headers.get("location")`.
+    pub location: Option<String>,
 }
 
 /// When a navigation counts as done (Playwright's `wait_until`).
