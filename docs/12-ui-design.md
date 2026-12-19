@@ -2,6 +2,8 @@
 
 Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice: [ADR-0011](adr/0011-shadcn-ui-component-layer.md). Requirements: `UI-*` in [01-requirements.md](01-requirements.md).
 
+> [Case review proposal and rendered walkthrough](design/README.md) explores a future direction for MG and W1–W3. This document remains the implementation baseline pending review.
+
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
 ## 1. Direction: "Light table"

@@ -1,0 +1,305 @@
+.task {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 15px 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  gap: 12px;
+}
+.task + .task {
+  margin-top: 0;
+}
+.task span > small,
+.plan small {
+  display: block;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.task strong {
+  font-size: 15px;
+}
+.task > code:not(:first-child),
+.task > .badge,
+.task > svg:last-child {
+  margin-left: auto;
+}
+.task > code + svg:last-child,
+.task > .badge + svg:last-child {
+  margin-left: 0;
+}
+.task[aria-pressed="true"] {
+  background: var(--tint);
+}
+.task > svg:last-child {
+  color: var(--muted);
+}
+.glyph {
+  display: grid;
+  place-items: center;
+  background: var(--sub);
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+}
+.glyph svg {
+  width: 21px;
+  height: 21px;
+}
+.brief {
+  background: #152133;
+  position: relative;
+  color: white;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.brief img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.brief div {
+  background: linear-gradient(90deg, #101927f5, #101927a8 50%, transparent 95%);
+  position: relative;
+  padding: 34px;
+}
+.brief h2 {
+  max-width: 400px;
+  font-size: 27px;
+  line-height: 1.27;
+  margin: 12px 0 27px;
+}
+.brief small {
+  color: #fff;
+}
+.brief button {
+  color: #162132;
+  background: white;
+  padding: 10px 14px;
+}
+.goal {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.goal input {
+  font-size: 20px;
+  font-weight: 550;
+}
+.plan .number {
+  color: var(--ai);
+  background: var(--lavender);
+}
+blockquote,
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--sub);
+  padding: 17px;
+  line-height: 1.65;
+  border-radius: 7px;
+  margin-inline: 0;
+}
+.graph {
+  position: relative;
+  background-image: radial-gradient(var(--line) 1.3px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+.graph > div > svg,
+.track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.graph button,
+.graph small,
+.ship {
+  transform: translate(-50%, -50%);
+  position: absolute;
+  z-index: 1;
+}
+.graph small {
+  background: var(--panel);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.graph button {
+  flex-direction: column;
+  background: transparent;
+  max-width: 28%;
+  overflow-wrap: anywhere;
+}
+.graph button span,
+.ship {
+  background: var(--sub);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #22334414;
+}
+.graph button svg {
+  width: 24px;
+  height: 24px;
+}
+.graph button[aria-pressed="true"] span {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--hot);
+  outline: 5px solid var(--tint);
+}
+.table {
+  min-width: 700px;
+}
+.file {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  width: 100%;
+  align-items: center;
+  padding: 16px 24px;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.file img,
+.file .glyph {
+  width: 64px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.file[aria-pressed="true"] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--hot);
+}
+.labels {
+  padding-block: 10px;
+  color: var(--muted);
+  background: var(--bg);
+  font-size: 13px;
+}
+.preview {
+  width: 100%;
+  display: block;
+  border-radius: 8px;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+.timebar {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 1px,
+    transparent 1px 8.333%
+  );
+  display: flex;
+  justify-content: space-between;
+  height: 188px;
+  position: relative;
+  margin: 30px 0 8px;
+}
+.timebar code {
+  background: var(--panel);
+  height: 20px;
+}
+.timebar button {
+  position: absolute;
+  font-size: 13px;
+  background: var(--sub);
+  padding: 6px 12px;
+  border-left: 3px solid var(--muted);
+  border-radius: 3px;
+}
+.timebar button:not(:first-of-type) {
+  transform: translateX(-100%);
+  border-left: 0;
+  border-right: 3px solid var(--muted);
+}
+.timebar button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--hot);
+}
+.replay {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 450px;
+}
+.ship {
+  font-size: 12px;
+  color: white;
+  background: #184d68;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  border-radius: 20px;
+  padding: 7px 12px;
+}
+.paper {
+  padding: clamp(28px, 4vw, 72px);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.paper h2 {
+  font-size: 36px;
+  letter-spacing: -1.2px;
+}
+.paper > * + * {
+  margin-top: 18px;
+}
+.paper .cite {
+  margin-top: 6px;
+}
+input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+}
+@media (max-width: 1050px) {
+  .graph {
+    height: 60vh;
+  }
+  .graph small {
+    font-size: 10px;
+  }
+  .task {
+    flex-wrap: wrap;
+  }
+}
+.goal + .inset input {
+  font-size: 14px;
+}
+.graph.panel {
+  background-color: var(--bg);
+}
+.graph button b {
+  background: var(--bg);
+  padding: 2px 6px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+.graph button span {
+  background: var(--panel);
+}
+.graph small {
+  border: 1px solid var(--line);
+}
+.graph button[aria-pressed="true"] {
+  color: var(--accent);
+}
