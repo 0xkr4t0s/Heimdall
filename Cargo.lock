@@ -1316,6 +1316,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-thumbs"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "heimdall-adapter-sdk"
 version = "0.1.0"
 dependencies = [
@@ -1358,6 +1375,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-media-thumbs",
  "heimdall-adapter-sdk",
  "pretty_assertions",
  "serde_json",
