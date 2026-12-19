@@ -66,6 +66,11 @@ fn mv003_pages_parse_into_the_hits_python_finds() {
                 hits += found.len();
                 assert_eq!(&serde_json::to_value(&found).unwrap(), expected, "{what}");
             }
+            // Python's uncaught `ValueError` (brackets `urlsplit` refuses) is a `ParseError` here (README).
+            (Err(e), None) if case["error"]["type"] == "ValueError" => {
+                assert_eq!(e.class.as_str(), "ParseError", "{what}");
+                assert_eq!(json!(e.message), case["error"]["message"], "{what}");
+            }
             (found, _) => panic!("{what}: Rust {found:?}, Python {}", case["error"]),
         }
     }
