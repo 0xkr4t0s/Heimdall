@@ -44,6 +44,7 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
+heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
