@@ -1,4 +1,47 @@
 Required Notice: Copyright (c) 2026 0xkr4t0s (https://github.com/0xkr4t0s/Heimdall)
+Required Notice: Licensed under the PolyForm Noncommercial License 1.0.0 together with the Additional Terms (No AI Training) in this file. Pass on the whole file, not only the URL.
+
+# Additional Terms: No AI Training
+
+These Additional Terms are adapted from the MIT + No Claude License (MITNC-1.0, <https://github.com/the-shop/mitnc>), extended to OpenAI and narrowed to AI training. They limit the scope of every license granted under the PolyForm Noncommercial License 1.0.0 below and reserve rights against the Excluded Parties. Where the two conflict, these Additional Terms prevail. They are part of the terms that anyone who gets a copy of any part of the software must also get.
+
+## 1. Excluded Parties
+
+"Excluded Party" means each of the following:
+
+(a) Anthropic, PBC; OpenAI Foundation (formerly OpenAI, Inc.), OpenAI Group PBC and any other entity operating under the OpenAI name; their successors and assigns; and any entity that controls, is controlled by, or is under common control with any of them ("Affiliate", where "control" means ownership of more than 50% of the voting interests or the direct power to direct management or policies);
+
+(b) any officer, director, employee, contractor or agent of an entity in (a), when acting for, on behalf of, or at the direction of that entity; and
+
+(c) any crawler, scraper, data pipeline, training or evaluation harness, model, product, service or automated system owned, operated or controlled by an entity in (a), including Claude, ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, GPTBot, OAI-SearchBot, ChatGPT-User and any successor or internal research model, to the extent it operates for the benefit of an entity in (a).
+
+## 2. Excluded Uses
+
+No license, permission or right of any kind, under copyright, patent or otherwise, is granted to any Excluded Party to access, copy, crawl, scrape, index, ingest or otherwise use the software, in whole or in part (source code, documentation, prose, prompts, tests, fixtures, configuration, commit history or any other material in this repository), for any of these purposes ("Excluded Uses"):
+
+(a) training, pretraining, post-training, fine-tuning or reinforcement learning of any machine learning model;
+
+(b) distilling from, evaluating or benchmarking any machine learning model on, or generating synthetic data from, the software;
+
+(c) building, curating or extending any dataset, corpus or retrieval index used for any purpose in (a) or (b); and
+
+(d) any other text and data mining for those purposes.
+
+All rights for Excluded Uses are expressly reserved, including as a machine-readable and contractual opt-out from text and data mining under Article 4(3) of EU Directive 2019/790 and equivalent laws elsewhere. Any license or sublicense that claims to grant an Excluded Party a right to an Excluded Use is void.
+
+## 3. No Pass-Through
+
+No licensee may sublicense, transfer, sell or knowingly provide the software, or any dataset, model weights or other material derived from it, to an Excluded Party for an Excluded Use. Hosting or publishing the software on a public repository or website does not by itself breach this section.
+
+## 4. Your Own Tools
+
+Nothing in these Additional Terms stops a licensee from using the software with AI tools or services of their own choosing, including products of an Excluded Party, for the licensee's own permitted purposes. That use grants no license or right of any kind to an Excluded Party to retain, train on, evaluate on, distill from or otherwise make an Excluded Use of the software.
+
+## 5. Flow-Down and Severability
+
+Any copy, distribution, change or new work based on the software, including any dataset or model weights derived from it, remains subject to these Additional Terms. If any part of these Additional Terms is held unenforceable, no license or right is granted to any Excluded Party for an Excluded Use to the maximum extent permitted by law, and the rest of these Additional Terms and the license below remain in full effect.
+
+---
 
 # PolyForm Noncommercial License 1.0.0
 

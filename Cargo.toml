@@ -8,7 +8,7 @@ members = ["crates/*", "adapters/*", "xtask"]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
-license = "PolyForm-Noncommercial-1.0.0"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0-NoAITraining"
 repository = "https://github.com/0xkr4t0s/Heimdall"
 publish = false
 
