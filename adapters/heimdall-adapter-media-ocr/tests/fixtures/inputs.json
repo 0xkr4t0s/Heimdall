@@ -1,0 +1,1652 @@
+{
+ "schema": {
+  "properties": {
+   "image_sha256": {
+    "description": "An image or keyframe in this case",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Image",
+    "type": "string"
+   },
+   "languages": {
+    "anyOf": [
+     {
+      "pattern": "^[A-Za-z_]+(\\+[A-Za-z_]+)*$",
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "description": "Tesseract language codes joined by +, e.g. eng+rus+ara (the default)",
+    "title": "Languages"
+   }
+  },
+  "required": [
+   "image_sha256"
+  ],
+  "title": "OcrInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of OcrInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of OcrInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of OcrInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of OcrInput"
+    }
+   ]
+  },
+  {
+   "raw": true,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of OcrInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": "eng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "extra": 1
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "ok": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": null
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng"
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng+rus+ara"
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng+rus+ara"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "chi_sim"
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "chi_sim"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng+"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "+eng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "ENG"
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "ENG"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng; rm -rf /"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "éng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": [
+     "eng"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": {},
+    "languages": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": "+eng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": "éng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": "chi_sim"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ok": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": null
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": "éng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": "eng+rus+ara"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": [
+     "eng"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "languages": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": "eng"
+   },
+   "ok": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": "eng"
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "languages": "eng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "éng"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 1,
+    "languages": "eng\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": "eng+rus+ara"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": 1,
+    "languages": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "languages": "eng; rm -rf /"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": true,
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "ENG"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "chi_sim"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "languages": "eng rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "languages": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "languages": "eng\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": "eng; rm -rf /"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": true,
+    "languages": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng+"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": "eng\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": null,
+    "languages": "eng+"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "languages": "eng++rus"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "",
+    "languages": "chi_sim"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "languages": "eng\n"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": "eng; rm -rf /"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "languages": "eng; rm -rf /"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": [],
+    "languages": "eng+"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "languages": [
+     "eng"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "languages": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "image_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    },
+    {
+     "loc": [
+      "languages"
+     ],
+     "msg": "String should match pattern '^[A-Za-z_]+(\\+[A-Za-z_]+)*$'"
+    }
+   ]
+  }
+ ]
+}

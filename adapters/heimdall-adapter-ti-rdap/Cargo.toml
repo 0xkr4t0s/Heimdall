@@ -1,0 +1,28 @@
+[package]
+name = "heimdall-adapter-ti-rdap"
+description = "Adapter ti_rdap (card A3): a domain's registration data over RDAP (RFC 9082/9083), found through the IANA bootstrap file (RFC 9224), into the graph."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+async-trait.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+pretty_assertions.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

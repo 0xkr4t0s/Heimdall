@@ -61,8 +61,10 @@ jobs:
       # Installs the toolchain rust-toolchain.toml pins, with clippy and rustfmt.
       - run: rustup show active-toolchain || rustup toolchain install
       # heimdall-evidence links the system libmagic (file types, as python-magic does); the
-      # media_metadata adapter's tests run the real ExifTool and ffprobe.
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic-dev libimage-exiftool-perl ffmpeg
+      # media_keyframes adapter's tests run the real ffmpeg, as the reference's do.
+      # heimdall-adapter-media-ocr's tests run Tesseract with the eng, rus and ara data (MV-016).
+      # heimdall-adapter-media-metadata's tests run the real ExifTool and ffprobe (MV-007).
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic-dev ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara libimage-exiftool-perl
       - uses: Swatinem/rust-cache@v2
       - name: Create Heimdall roles (as deploy/postgres/init does)
         working-directory: deploy/postgres/init
