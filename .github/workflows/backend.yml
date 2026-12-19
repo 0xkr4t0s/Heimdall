@@ -48,6 +48,8 @@ on:
       # Adapter crates' parity fixtures are written by the Python adapters (cards A1 to A27).
       - "scripts/rust_parity/demo_echo_fixtures.py"
       - "adapters/heimdall-adapter-demo-echo/tests/fixtures/**"
+      - "scripts/rust_parity/demo_geolocate_fixtures.py"
+      - "adapters/heimdall-adapter-demo-geolocate/tests/fixtures/**"
       - "scripts/rust_parity/media_crop_fixtures.py"
       - "adapters/heimdall-adapter-media-crop/tests/fixtures/**"
       - "scripts/rust_parity/geo_tiles_fixtures.py"
@@ -79,6 +81,8 @@ on:
       - "scripts/rust_parity/geo_terrain_fixtures.py"
       - "adapters/heimdall-adapter-geo-terrain/tests/fixtures/**"
       - "adapters/heimdall-adapter-geo-terrain/data/**"
+      - "scripts/rust_parity/geo_nominatim_fixtures.py"
+      - "adapters/heimdall-adapter-geo-nominatim/tests/fixtures/**"
       - "scripts/rust_parity/ai_extract_fixtures.py"
       - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
       - "adapters/heimdall-adapter-ai-extract/data/**"
@@ -178,6 +182,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/agent_fixtures.py --check
       - name: Rust demo_echo fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/demo_echo_fixtures.py --check
+      - name: Rust demo_geolocate fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/demo_geolocate_fixtures.py --check
       - name: Rust media_crop fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_crop_fixtures.py --check
       - name: Rust geo_tiles fixtures match the Python reference
@@ -211,6 +217,8 @@ jobs:
       # numpy's AVX-512 maths is switched off by the script itself, so any runner writes glibc's results.
       - name: Rust geo_terrain fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_terrain_fixtures.py --check
+      - name: Rust geo_nominatim fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/geo_nominatim_fixtures.py --check
       # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
       - name: Rust ai_extract fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check

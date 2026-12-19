@@ -1333,6 +1333,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-demo-geolocate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-geo-nominatim"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-overpass"
 version = "0.1.0"
 dependencies = [
@@ -1634,6 +1665,8 @@ dependencies = [
  "async-trait",
  "heimdall-adapter-ai-extract",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-demo-geolocate",
+ "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-geo-terrain",

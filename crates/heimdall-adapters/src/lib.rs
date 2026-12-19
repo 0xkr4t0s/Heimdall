@@ -46,6 +46,8 @@ catalogue! {
     // One line per adapter card, in name order.
     ai_extract => heimdall_adapter_ai_extract,
     demo_echo => heimdall_adapter_demo_echo,
+    demo_geolocate => heimdall_adapter_demo_geolocate,
+    geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
