@@ -1,0 +1,2529 @@
+{
+ "schema": {
+  "properties": {
+   "domain": {
+    "maxLength": 253,
+    "title": "Domain",
+    "type": "string"
+   },
+   "rrtypes": {
+    "items": {
+     "enum": [
+      "A",
+      "AAAA",
+      "CNAME",
+      "MX",
+      "NS",
+      "TXT",
+      "SOA",
+      "CAA"
+     ],
+     "type": "string"
+    },
+    "minItems": 1,
+    "title": "Record types",
+    "type": "array"
+   }
+  },
+  "required": [
+   "domain"
+  ],
+  "title": "DnsInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": null,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of DnsInput"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of DnsInput"
+    }
+   ]
+  },
+  {
+   "raw": "example.com",
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of DnsInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "ok": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of DnsInput"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com"
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "Example.COM."
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "BÜCHER.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "www.example.co.uk"
+   },
+   "ok": {
+    "domain": "www.example.co.uk",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "_dmarc.example.com"
+   },
+   "ok": {
+    "domain": "_dmarc.example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*.example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "localhost"
+   },
+   "ok": {
+    "domain": "localhost",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "com"
+   },
+   "ok": {
+    "domain": "com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "a.b"
+   },
+   "ok": {
+    "domain": "a.b",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "-bad-.example"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '-bad-.example'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "not a domain"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'not a domain'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " "
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' '"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example..com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example..com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ".example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '.example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "https://example.com/path"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'https://example.com/path'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "user@example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'user@example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "192.0.2.1"
+   },
+   "ok": {
+    "domain": "192.0.2.1",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "[2001:db8::1]"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '[2001:db8::1]'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   },
+   "ok": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "例え.テスト"
+   },
+   "ok": {
+    "domain": "xn--r8jz45g.xn--zckzah",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "exämple.com"
+   },
+   "ok": {
+    "domain": "xn--exmple-cua.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "EXAMPLE.com\t"
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com:443"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.com:443'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": [
+     "example.com"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "MX",
+     "NS"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "MX",
+     "NS"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "A",
+     "MX"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "A",
+     "MX"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "ANY"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "PTR"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": "A"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     null
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     5,
+     "TXT",
+     "x"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      3
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": {
+     "A": 1
+    }
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "CAA",
+     "SOA",
+     "TXT",
+     "AAAA",
+     "CNAME"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "CAA",
+     "SOA",
+     "TXT",
+     "AAAA",
+     "CNAME"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "extra": 1
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": [
+     "example.com"
+    ],
+    "rrtypes": [
+     "ANY"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "-bad-.example",
+    "rrtypes": [
+     "CAA",
+     "SOA",
+     "TXT",
+     "AAAA",
+     "CNAME"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '-bad-.example'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null,
+    "rrtypes": [
+     "A",
+     "A",
+     "MX"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true,
+    "rrtypes": [
+     "A",
+     5,
+     "TXT",
+     "x"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      3
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com:443"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.com:443'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": [
+     "A",
+     "PTR"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1,
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "A",
+     "MX"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "A",
+     "MX"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "https://example.com/path"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'https://example.com/path'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {}
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "BÜCHER.example",
+    "rrtypes": [
+     "A",
+     5,
+     "TXT",
+     "x"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      3
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "localhost"
+   },
+   "ok": {
+    "domain": "localhost",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "example.com"
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "例え.テスト",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "ok": {
+    "domain": "xn--r8jz45g.xn--zckzah",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": [
+     "A",
+     5,
+     "TXT",
+     "x"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      3
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": [
+     "A",
+     "PTR"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "EXAMPLE.com\t"
+   },
+   "ok": {
+    "domain": "example.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "localhost",
+    "rrtypes": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "exämple.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": {
+    "domain": "xn--exmple-cua.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": 1,
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example..com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example..com'"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "CAA",
+     "SOA",
+     "TXT",
+     "AAAA",
+     "CNAME"
+    ]
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "CAA",
+     "SOA",
+     "TXT",
+     "AAAA",
+     "CNAME"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "*.example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "not a domain",
+    "rrtypes": [
+     "CAA",
+     "SOA",
+     "TXT",
+     "AAAA",
+     "CNAME"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'not a domain'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null,
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "192.0.2.1"
+   },
+   "ok": {
+    "domain": "192.0.2.1",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "exämple.com",
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": ""
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": true
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com:443",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.com:443'"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "exämple.com"
+   },
+   "ok": {
+    "domain": "xn--exmple-cua.com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "rrtypes": "A"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": {
+     "A": 1
+    }
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "com"
+   },
+   "ok": {
+    "domain": "com",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": ".example.com",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '.example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "localhost"
+   },
+   "ok": {
+    "domain": "localhost",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "https://example.com/path",
+    "rrtypes": [
+     "A",
+     5,
+     "TXT",
+     "x"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'https://example.com/path'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      3
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com:443"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.com:443'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": {},
+    "rrtypes": [
+     "A",
+     "A",
+     "MX"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "Example.COM.",
+    "rrtypes": "A"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "https://example.com/path"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'https://example.com/path'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "rrtypes": "A"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com'"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "localhost",
+    "rrtypes": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "rrtypes": null
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "String should have at most 253 characters"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "https://example.com/path"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'https://example.com/path'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "BÜCHER.example",
+    "rrtypes": [
+     "MX",
+     "NS"
+    ]
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "MX",
+     "NS"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "rrtypes": [
+     "ANY"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "BÜCHER.example",
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "exämple.com",
+    "rrtypes": [
+     "A",
+     "PTR"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      1
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " ",
+    "rrtypes": "A"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' '"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com:443",
+    "rrtypes": []
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.com:443'"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": "例え.テスト"
+   },
+   "ok": {
+    "domain": "xn--r8jz45g.xn--zckzah",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  },
+  {
+   "raw": {
+    "domain": [
+     "example.com"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "",
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ''"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "rrtypes": [
+     "A"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "www.example.co.uk",
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "example.com:443",
+    "rrtypes": [
+     "ANY"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: 'example.com:443'"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": null,
+    "rrtypes": [
+     "a"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": " ",
+    "rrtypes": [
+     1
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: ' '"
+    },
+    {
+     "loc": [
+      "rrtypes",
+      0
+     ],
+     "msg": "Input should be 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA' or 'CAA'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": 1,
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "rrtypes": {
+     "A": 1
+    }
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Field required"
+    },
+    {
+     "loc": [
+      "rrtypes"
+     ],
+     "msg": "Input should be a valid list"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "*.example.com"
+   },
+   "ok": null,
+   "errors": [
+    {
+     "loc": [
+      "domain"
+     ],
+     "msg": "Value error, not a domain: '*.example.com'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "domain": "bücher.example"
+   },
+   "ok": {
+    "domain": "xn--bcher-kva.example",
+    "rrtypes": [
+     "A",
+     "AAAA",
+     "CNAME",
+     "MX",
+     "NS",
+     "TXT",
+     "SOA",
+     "CAA"
+    ]
+   },
+   "errors": []
+  }
+ ]
+}

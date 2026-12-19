@@ -2,7 +2,8 @@
 //! `/docs/oauth2-redirect`).
 //!
 //! The document is merged from each mounted crate's part (`openapi()` of `heimdall-auth`,
-//! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence` and `heimdall-geoint`) and the part this crate
+//! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence`, `heimdall-geoint`, `heimdall-agent` and
+//! `heimdall-browser`) and the part this crate
 //! holds (`data/openapi.json`: the health route, and the routes of `heimdall-graph`, `heimdall-jobs`,
 //! `heimdall-fusion` and `heimdall-maps`, which export none of their own yet), cut from the frozen
 //! `frontend/src/api/openapi.json` by `scripts/rust_parity/api_fixtures.py`. The routes no crate on
@@ -41,6 +42,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-ai", heimdall_ai::routes::openapi()),
         ("heimdall-geoint", heimdall_geoint::routes::openapi()),
         ("heimdall-agent", heimdall_agent::routes::openapi()),
+        ("heimdall-browser", heimdall_browser::routes::openapi()),
         ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]
 }

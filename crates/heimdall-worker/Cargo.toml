@@ -13,6 +13,7 @@ async-trait.workspace = true
 heimdall-adapter-sdk.workspace = true
 heimdall-adapters.workspace = true
 heimdall-agent.workspace = true
+heimdall-browser.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
 heimdall-geoint.workspace = true

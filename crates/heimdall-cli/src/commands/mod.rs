@@ -8,13 +8,14 @@ pub mod evidence;
 pub mod geoint;
 pub mod map;
 pub mod process;
+pub mod profiles;
 
 use heimdall_core::config::Settings;
 use heimdall_store::Database;
 
 use crate::{
-    CanariesCommand, CliError, Command, Console, DbCommand, GeointCommand, MapCommand, SearchCommand,
-    SkillsCommand,
+    CanariesCommand, CliError, Command, Console, DbCommand, GeointCommand, MapCommand, ProfilesCommand,
+    SearchCommand, SkillsCommand,
 };
 
 /// `get_settings()`: the settings from `environ`. A variable that doesn't read is a failure that
@@ -66,7 +67,13 @@ pub async fn dispatch(
         }
         Command::Map(MapCommand::FetchBasemap(args)) => map::fetch_basemap(args, console, environ).await,
         Command::Map(MapCommand::Info) => map::info(console, &settings(environ)?),
-        Command::Profiles { .. } => Err(held("profiles", "R25", "heimdall-browser")),
+        Command::Profiles(ProfilesCommand::List) => profiles::list(console, &settings(environ)?).await,
+        Command::Profiles(ProfilesCommand::Add { source_key }) => {
+            profiles::add(&source_key, console, &settings(environ)?)
+        }
+        Command::Profiles(ProfilesCommand::Recycle { source_key, index, force, .. }) => {
+            profiles::recycle(&source_key, index, force, console, &settings(environ)?).await
+        }
         Command::SelectorsLock { adapter, adapters_dir } => {
             catalogue::selectors_lock(&adapter, &adapters_dir, console)
         }
