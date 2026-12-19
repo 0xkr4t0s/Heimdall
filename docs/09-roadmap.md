@@ -166,7 +166,8 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A17 | `inv_username` | Opus 5.5 medium | |
 | A18 | `demo_geolocate` | Opus 5.5 medium | **Done**: in the catalogue; the `script` config read as `json.loads` and pydantic read it (`ValidationError` texts for the round's own fields and tool calls), placeholders filled; inputs, scripts and rounds on the test kit (trail steps, clues, candidates, tokens, tool calls, cancellation) match Python on fixtures from `demo_geolocate_fixtures.py` |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
-| A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
+| A20 | `ai_summary` | Opus 5.5 medium | |
+| A21 | `ai_suggest` | Opus 5.5 medium | **Done**: in the catalogue; the case read with its pivots, the case file from the SDK's `case_kit`, the model's choices kept only when they name a run on offer, with their job input and citations; the output schema and 247 runs (findings, replies, configs, model limits, focus, cancel) match Python on fixtures from `ai_suggest_fixtures.py`. `heimdall-api`'s suggestion routes stay with R21 |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
 | A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
