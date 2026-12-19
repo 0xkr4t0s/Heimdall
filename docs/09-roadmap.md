@@ -166,7 +166,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
-| A22 | `browser_warmup` | Opus 5.5 medium | After R25 |
+| A22 | `browser_warmup` | Opus 5.5 medium | After R25. **Done**: in the catalogue; borrows the target adapter's profile and route (`browser_of`), opens the start page and hands the run to the operator for up to 30 minutes; inputs (pydantic's pattern and `HttpUrl` verdicts) and runs on a stand-in page and operator match Python on fixtures from `browser_warmup_fixtures.py` |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
 | A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
 
