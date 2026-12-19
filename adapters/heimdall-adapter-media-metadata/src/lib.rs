@@ -8,7 +8,7 @@
 //! created/modified timestamps with where their time zone came from.
 
 pub mod parse;
-pub mod pyjson;
+pub mod pyops;
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, Mutex};
@@ -28,7 +28,7 @@ pub use parse::{
     Device, Dimensions, Gps, Highlights, Role, Timestamp, Zone, clean_exiftool, clean_ffprobe, dimensions,
     exiftool_argv, ffprobe_argv, highlights, parse_datetime, parse_iso6709,
 };
-pub use pyjson::{Json, PyError};
+pub use pyops::{Json, PyError};
 
 /// The manifest, as the reference's `adapter.toml` (a copy of it; the catalogue's parity test
 /// checks it against the reference's).
@@ -199,7 +199,7 @@ impl MediaMetadataAdapter {
         argv: &[String],
         env: &BTreeMap<String, String>,
         name: &str,
-    ) -> Result<Option<pyjson::Loaded>, AdapterError> {
+    ) -> Result<Option<Json>, AdapterError> {
         let lines = Mutex::new(Vec::<String>::new());
         let size = Mutex::new(0usize);
         let options = ToolOptions { env: env.clone(), cwd: None };
@@ -222,12 +222,14 @@ impl MediaMetadataAdapter {
             )));
         }
         let text = lines.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner).join("\n");
-        match pyjson::loads(&text) {
+        match pyops::loads(&text) {
             // The reference returns None for a cancelled run, so a tool that prints `null` reads as
             // cancelled too (ported as it is; see the README).
-            Ok(doc) if doc.value == Json::Null => Ok(None),
+            Ok(Json::Null) => Ok(None),
             // ExifTool exits 1 with valid JSON (an "Error" tag) for files it can't parse fully.
             Ok(doc) => Ok(Some(doc)),
+            // `except ValueError`: a `RecursionError` is not caught.
+            Err(e) if !e.is_value_error() => crash(&PyError::new(e.exception(), e.to_string())),
             Err(_) if result.returncode != 0 => {
                 let tail = pystr::strip(&result.stderr_tail);
                 let n = pystr::len(tail);
@@ -276,13 +278,8 @@ impl Adapter for MediaMetadataAdapter {
         let Some(raw) = Self::json(ctx, &argv, &env, "ExifTool").await? else {
             return Ok(cancelled(&versions));
         };
-        let tags = clean_exiftool(&raw.value).map_err(AdapterError::parse_error)?;
-        let mut outputs = vec![(
-            "exiftool",
-            Json::Dict(tags.clone()),
-            raw.lone_surrogate,
-            exiftool_argv("exiftool", "<file>"),
-        )];
+        let tags = clean_exiftool(&raw).map_err(AdapterError::parse_error)?;
+        let mut outputs = vec![("exiftool", Json::Dict(tags.clone()), exiftool_argv("exiftool", "<file>"))];
 
         let mut probe: Option<Json> = None;
         if kind == "video" {
@@ -292,15 +289,16 @@ impl Adapter for MediaMetadataAdapter {
             let Some(raw) = Self::json(ctx, &argv, &env, "ffprobe").await? else {
                 return Ok(cancelled(&versions));
             };
-            let doc = Json::Dict(clean_ffprobe(&raw.value).map_err(AdapterError::parse_error)?);
-            outputs.push(("ffprobe", doc.clone(), raw.lone_surrogate, ffprobe_argv("ffprobe", "<file>")));
+            let doc = Json::Dict(clean_ffprobe(&raw).map_err(AdapterError::parse_error)?);
+            outputs.push(("ffprobe", doc.clone(), ffprobe_argv("ffprobe", "<file>")));
             probe = Some(doc);
         }
 
         ctx.progress(70.0, "Keeping the tool output as evidence").await?;
         let mut evidence = BTreeMap::new();
-        for (tool, doc, lone_surrogate, argv) in outputs {
-            if lone_surrogate {
+        for (tool, doc, argv) in outputs {
+            // `json.dumps(...).encode()` of a string holding a lone surrogate.
+            if doc.has_lone_surrogate() {
                 crash(&PyError::new(
                     "UnicodeEncodeError",
                     "'utf-8' codec can't encode character: surrogates not allowed",
@@ -320,7 +318,7 @@ impl Adapter for MediaMetadataAdapter {
                 transform: Some(transform),
                 ..CaptureOptions::default()
             };
-            let reference = ctx.capture(pyjson::dumps_indent(&doc).into_bytes().into(), options).await?;
+            let reference = ctx.capture(pyops::dumps_indent(&doc).into_bytes().into(), options).await?;
             evidence.insert(tool.to_owned(), reference.sha256.to_string());
         }
 
@@ -341,8 +339,8 @@ impl Adapter for MediaMetadataAdapter {
             duration_s: dims.duration_s,
             codecs: dims.codecs,
             warnings: found.warnings.clone(),
-            tags: pyjson::to_value(&Json::Dict(tags.clone())),
-            ffprobe: probe.as_ref().map(pyjson::to_value),
+            tags: pyops::to_value(&Json::Dict(tags.clone())),
+            ffprobe: probe.as_ref().map(pyops::to_value),
             evidence: evidence.clone(),
         };
         emit_result(ctx, &result).await?;

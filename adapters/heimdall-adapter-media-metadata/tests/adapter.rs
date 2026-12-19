@@ -12,7 +12,7 @@ use std::process::Command;
 
 use heimdall_adapter_media_metadata::parse::STRIPPED;
 use heimdall_adapter_media_metadata::{
-    Json, MetadataInput, Zone, adapter, clean_exiftool, clean_ffprobe, highlights, pyjson,
+    Json, MetadataInput, Zone, adapter, clean_exiftool, clean_ffprobe, highlights, pyops,
 };
 use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass};
@@ -24,7 +24,7 @@ fn media(name: &str) -> PathBuf {
 }
 
 fn load(name: &str) -> Json {
-    pyjson::loads(&std::fs::read_to_string(media(name)).unwrap()).unwrap().value
+    pyops::loads(&std::fs::read_to_string(media(name)).unwrap()).unwrap()
 }
 
 fn round(value: f64, digits: i32) -> f64 {
@@ -32,9 +32,9 @@ fn round(value: f64, digits: i32) -> f64 {
     (value * scale).round() / scale
 }
 
-fn tags(pairs: Value) -> Vec<(String, Json)> {
+fn tags(pairs: Value) -> pyops::Items {
     let text = pairs.to_string();
-    match pyjson::loads(&text).unwrap().value {
+    match pyops::loads(&text).unwrap() {
         Json::Dict(items) => items,
         _ => unreachable!(),
     }

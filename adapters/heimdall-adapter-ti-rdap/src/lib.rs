@@ -22,7 +22,6 @@
 //! loopback mock can't stand in for.
 
 pub mod parse;
-pub mod pyjson;
 pub mod testing;
 
 use std::collections::HashMap;
@@ -41,10 +40,10 @@ use heimdall_ftm::Props;
 use heimdall_ftm::normalize;
 use serde_json::{Value, json};
 
+use heimdall_adapter_sdk::pyjson::{self, LoadError, PyJson as Py};
 pub use parse::{
     Contact, ParseFailure, RdapDomain, Services, base_urls, bootstrap_services, domain_url, parse_domain,
 };
-use pyjson::{LoadError, Py};
 
 /// The manifest, as the reference's `adapter.toml` (a copy; the catalogue's parity test checks it).
 pub const ADAPTER_TOML: &str = include_str!("../adapter.toml");
@@ -265,13 +264,13 @@ fn host(url: &str) -> String {
 /// A config value as Python holds it, for `str()` and `bool()`.
 fn py_of(value: &Value) -> Py {
     match value {
-        Value::Null => Py::None,
+        Value::Null => Py::Null,
         Value::Bool(b) => Py::Bool(*b),
         Value::Number(n) if n.is_f64() => Py::Float(n.as_f64().unwrap_or(f64::NAN)),
         Value::Number(n) => Py::Int(n.to_string()),
-        Value::String(s) => Py::Str(s.clone()),
+        Value::String(s) => Py::str(s.clone()),
         Value::Array(items) => Py::List(items.iter().map(py_of).collect()),
-        Value::Object(map) => Py::Dict(map.iter().map(|(k, v)| (k.clone(), py_of(v))).collect()),
+        Value::Object(map) => Py::Dict(map.iter().map(|(k, v)| (k.as_str().into(), py_of(v))).collect()),
     }
 }
 
@@ -436,8 +435,8 @@ impl TiRdap {
         };
         let data = match pyjson::loads(&raw) {
             Ok(data) => data,
-            Err(LoadError::Recursion) => {
-                return Err(Stop::Crash(format!("RecursionError: {}", LoadError::Recursion)));
+            Err(e @ LoadError::Recursion(_)) => {
+                return Err(Stop::Crash(format!("RecursionError: {e}")));
             }
             Err(e @ LoadError::IntTooLong(_)) => return Err(Stop::Crash(format!("ValueError: {e}"))),
             Err(e) => {
@@ -541,8 +540,8 @@ async fn take(
     let reference = ctx.capture(raw.as_slice().into(), options).await?;
     let data = match pyjson::loads(&raw) {
         Ok(data) => data,
-        Err(LoadError::Recursion) => {
-            return Err(Stop::Crash(format!("RecursionError: {}", LoadError::Recursion)));
+        Err(e @ LoadError::Recursion(_)) => {
+            return Err(Stop::Crash(format!("RecursionError: {e}")));
         }
         Err(e @ LoadError::IntTooLong(_)) => return Err(Stop::Crash(format!("ValueError: {e}"))),
         Err(e) => return Err(AdapterError::parse_error(format!("RDAP answer is not JSON: {e}")).into()),

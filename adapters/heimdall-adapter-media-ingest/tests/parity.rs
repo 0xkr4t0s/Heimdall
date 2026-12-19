@@ -12,11 +12,11 @@ use std::sync::Arc;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
 use common::{clients, fixtures, web};
-use heimdall_adapter_media_ingest::pyjson::{self, PyJson};
 use heimdall_adapter_media_ingest::{
     Classified, Downloaded, IngestInput, adapter, classify_error, item_from_info, no_file_error, parse,
     parse_progress, pick_media_file, scrub_info,
 };
+use heimdall_adapter_sdk::pyjson::{self, PyJson};
 use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::{Adapter, AdapterError, AdapterInput, ResolvedRoute};
 use heimdall_core::canonical::sha256_hex;
@@ -154,7 +154,7 @@ fn raw_info_json_reads_and_writes_as_python() {
         let info = match pyjson::loads(&raw) {
             Ok(v) => scrub_info(&v),
             Err(e) => {
-                assert_eq!(case["load_error"].as_str(), Some(e.exception), "{}", case["raw"]);
+                assert_eq!(case["load_error"].as_str(), Some(e.exception()), "{}", case["raw"]);
                 continue;
             }
         };
@@ -163,7 +163,7 @@ fn raw_info_json_reads_and_writes_as_python() {
             assert_eq!(case["not_object"], true);
             continue;
         }
-        match pyjson::canonical_bytes(&info) {
+        match heimdall_adapter_media_ingest::parse::canonical_bytes(&info) {
             Ok(bytes) => {
                 assert_eq!(
                     case["canonical_sha256"].as_str(),
@@ -175,7 +175,7 @@ fn raw_info_json_reads_and_writes_as_python() {
                     assert_eq!(String::from_utf8(bytes).unwrap(), text);
                 }
             }
-            Err(e) => assert_eq!(case["dump_error"].as_str(), Some(e.exception)),
+            Err((exception, _)) => assert_eq!(case["dump_error"].as_str(), Some(exception)),
         }
         for pair in case["original_names"].as_array().unwrap() {
             assert_eq!(parse::original_name(&info, pair[0].as_str().unwrap()), pair[1].as_str().unwrap());
@@ -346,7 +346,7 @@ async fn run_case(case: &Value) -> Value {
     out["results"] = json!(results);
     out["progress"] = ctx.progress_calls.lock().unwrap().iter().map(|(p, m)| json!([p, m])).collect();
     out["log"] = ctx.log_lines().iter().map(|(level, event, _)| json!([level.as_str(), event])).collect();
-    out["fetched"] = json!(server.seen.lock().unwrap().clone());
+    out["fetched"] = json!(server.seen());
     out
 }
 
