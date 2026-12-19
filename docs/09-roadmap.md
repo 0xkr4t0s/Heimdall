@@ -170,7 +170,9 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A21 | `ai_suggest` | Opus 5.5 medium | **Done**: in the catalogue; the case read with its pivots, the case file from the SDK's `case_kit`, the model's choices kept only when they name a run on offer, with their job input and citations; the output schema and 247 runs (findings, replies, configs, model limits, focus, cancel) match Python on fixtures from `ai_suggest_fixtures.py`. `heimdall-api`'s suggestion routes stay with R21 |
 | A22 | `browser_warmup` | Opus 5.5 medium | After R25. **Done**: in the catalogue; borrows the target adapter's profile and route (`browser_of`), opens the start page and hands the run to the operator for up to 30 minutes; inputs (pydantic's pattern and `HttpUrl` verdicts) and runs on a stand-in page and operator match Python on fixtures from `browser_warmup_fixtures.py` |
 | A23 | `capture_page` | Fable 5.2 medium | After R25. WARC written from browser responses |
-| A24–A27 | `revimg_yandex`, `revimg_google_lens`, `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
+| A24 | `revimg_yandex` | Opus 5.5 medium | After R25. **Done**: in the catalogue; `sites_url` (Python's `urlsplit`, `parse_qsl`, `urlencode`), `parse_sites` on the recorded pages and on made-up Sites lists, and inputs match Python on fixtures from `revimg_yandex_fixtures.py`; the Python contract tests run on headless Chromium in `heimdall-adapters/tests/revimg_yandex.rs` |
+| A25 | `revimg_google_lens` | Opus 5.5 medium | After R25 |
+| A26, A27 | `geo_streetview`, `web_search` | Opus 5.5 medium | After R25 |
 
 ### Where the unbuilt cards land
 

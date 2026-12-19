@@ -1,0 +1,30 @@
+# Yandex Images, search by image (04 §5.2). Recorded from yandex.com on 2026-10-04; see fixtures/.
+version: 1
+verified_at: 2026-10-04
+start:
+  ready: 'button[aria-label="Image search"]'
+  file_input: 'input[type=file]'
+results:
+  # The search-by-image page, then its "Sites" page (pages that contain the image).
+  ready: '.CbirSearchByImagePage'
+  sites_ready: '.CbirSitesPage'
+  # Placeholders while results load; the app can re-render into them after the page first appears.
+  loading: '[class*="Skeleton"]'
+  item: 'li.CbirSites-Item'
+  fields:
+    page_url: { sel: '.CbirSites-ItemTitle a', attr: 'href' }
+    page_title: { sel: '.CbirSites-ItemTitle a', text: true }
+    site_name: { sel: '.CbirSites-ItemDomain', text: true }
+    description: { sel: '.CbirSites-ItemDescription', text: true }
+    image_url: { sel: '.CbirSites-ItemThumb a', attr: 'href' }
+    thumb_url: { sel: '.CbirSites-ItemThumb img', attr: 'src' }
+    size: { sel: '.Thumb-Mark', text: true }
+challenge:
+  # Yandex SmartCaptcha (checkbox and image variants). Not yet seen live from this exit.
+  - '.CheckboxCaptcha'
+  - '.AdvancedCaptcha'
+  - 'form[action*="checkcaptcha"]'
+  - 'iframe[src*="smartcaptcha"]'
+consent:
+  - 'button:has-text("Accept all")'
+  - 'button:has-text("Allow all")'
