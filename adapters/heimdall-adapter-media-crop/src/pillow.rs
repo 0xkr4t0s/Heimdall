@@ -191,33 +191,124 @@ fn orientation(decoder: &mut impl ImageDecoder, format: ImageFormat) -> Orientat
     }
 }
 
-/// The orientation tag of a TIFF-structured EXIF block: None without the tag, `Some(None)` for a
-/// value Pillow doesn't transpose by.
+/// The orientation tag of a TIFF-structured EXIF block as Pillow 12.3 reads it (`Exif.load`, then
+/// `exif_transpose`'s lookup): None when the tag isn't stored (Pillow then asks the XMP), `Some(None)`
+/// for a value Pillow doesn't transpose by.
+///
+/// Like `ImageFileDirectory_v2.load`: every `Exif\0\0` prefix is taken off; an entry of a type
+/// Pillow has no loader for, or with no data, is skipped; a value longer than 4 bytes is read at its
+/// offset; a read past the end ends the directory, keeping the tags read before it; a later
+/// duplicate replaces an earlier one. The value is the first of its type's numbers, and transposes
+/// when it equals 2 to 8 (so `6.0` and the rational `12/2` do, bytes and text never).
 fn exif_orientation(chunk: &[u8]) -> Option<Option<Orientation>> {
-    let chunk = chunk.strip_prefix(b"Exif\0\0").unwrap_or(chunk);
-    let big = match chunk.get(..2)? {
+    let mut data = chunk;
+    while let Some(rest) = data.strip_prefix(b"Exif\0\0") {
+        data = rest;
+    }
+    let big = match data.get(..2)? {
         b"MM" => true,
         b"II" => false,
         _ => return None,
     };
     let u16_at = |i: usize| -> Option<u16> {
-        let b: [u8; 2] = chunk.get(i..i + 2)?.try_into().ok()?;
+        let b: [u8; 2] = data.get(i..i + 2)?.try_into().ok()?;
         Some(if big { u16::from_be_bytes(b) } else { u16::from_le_bytes(b) })
     };
     let u32_at = |i: usize| -> Option<u32> {
-        let b: [u8; 4] = chunk.get(i..i + 4)?.try_into().ok()?;
+        let b: [u8; 4] = data.get(i..i + 4)?.try_into().ok()?;
         Some(if big { u32::from_be_bytes(b) } else { u32::from_le_bytes(b) })
     };
+    // Pillow's accepted headers: 42 in either byte order, and big-endian 43, which it reads as an
+    // ordinary TIFF (`ifh[2] == 43` is false there). Another header, a little-endian BigTIFF or a
+    // short one makes Pillow raise (README); here it carries no orientation.
+    let accepted = matches!((big, data.get(2..4)?), (_, [0, 42] | [42, 0]) | (true, [0, 43]));
+    if data.len() < 8 || !accepted {
+        return None;
+    }
     let ifd = usize::try_from(u32_at(4)?).ok()?;
-    let count = usize::from(u16_at(ifd)?);
-    for n in 0..count {
+    let count = u16_at(ifd)?;
+    let mut stored: Option<(u16, &[u8])> = None;
+    for n in 0..usize::from(count) {
         let entry = ifd + 2 + 12 * n;
-        if u16_at(entry)? == 0x0112 {
-            let value = u16_at(entry + 8)?;
-            return Some(u8::try_from(value).ok().and_then(Orientation::from_exif));
+        let Some(raw) = data.get(entry..entry + 12) else { break };
+        let (Some(tag), Some(typ), Some(units)) = (u16_at(entry), u16_at(entry + 2), u32_at(entry + 4))
+        else {
+            break;
+        };
+        let unit: u64 = match typ {
+            1 | 2 | 6 | 7 => 1,
+            3 | 8 => 2,
+            4 | 9 | 11 | 13 => 4,
+            5 | 10 | 12 | 16 => 8,
+            _ => continue,
+        };
+        let size = u64::from(units) * unit;
+        let value = if size > 4 {
+            let offset = u64::from(u32_at(entry + 8)?);
+            let range = usize::try_from(offset).ok().zip(usize::try_from(offset + size).ok());
+            match range.and_then(|(from, to)| data.get(from..to)) {
+                Some(value) => value,
+                None => break,
+            }
+        } else {
+            &raw[8..8 + usize::try_from(size).ok()?]
+        };
+        if value.is_empty() {
+            continue;
+        }
+        if tag == 0x0112 {
+            stored = Some((typ, value));
         }
     }
-    None
+    let (typ, value) = stored?;
+    Some(first_number_is(typ, value, big).and_then(Orientation::from_exif))
+}
+
+/// The orientation 1 to 8 that the first number of a TIFF value of type `typ` equals, if any.
+fn first_number_is(typ: u16, v: &[u8], big: bool) -> Option<u8> {
+    macro_rules! first {
+        ($t:ty) => {{
+            let b = v.get(..std::mem::size_of::<$t>())?.try_into().ok()?;
+            if big { <$t>::from_be_bytes(b) } else { <$t>::from_le_bytes(b) }
+        }};
+    }
+    let whole = |x: f64| (x.fract() == 0.0 && (1.0..=8.0).contains(&x)).then_some(x as i64);
+    let n: i64 = match typ {
+        3 => i64::from(first!(u16)),
+        4 | 13 => i64::from(first!(u32)),
+        6 => i64::from(first!(i8)),
+        8 => i64::from(first!(i16)),
+        9 => i64::from(first!(i32)),
+        16 => i64::try_from(first!(u64)).ok()?,
+        11 => whole(f64::from(first!(f32)))?,
+        12 => whole(first!(f64))?,
+        5 | 10 => {
+            let (num, den) = if typ == 5 {
+                (
+                    i64::from(first!(u32)),
+                    i64::from({
+                        let b = v.get(4..8)?.try_into().ok()?;
+                        if big { u32::from_be_bytes(b) } else { u32::from_le_bytes(b) }
+                    }),
+                )
+            } else {
+                (
+                    i64::from(first!(i32)),
+                    i64::from({
+                        let b = v.get(4..8)?.try_into().ok()?;
+                        if big { i32::from_be_bytes(b) } else { i32::from_le_bytes(b) }
+                    }),
+                )
+            };
+            // IFDRational: NaN for a zero denominator, else the exact fraction.
+            if den == 0 || num % den != 0 {
+                return None;
+            }
+            num / den
+        }
+        _ => return None, // BYTE and UNDEFINED are bytes, ASCII is text
+    };
+    u8::try_from(n).ok().filter(|n| (1..=8).contains(n))
 }
 
 /// `re.search(rb'tiff:Orientation(="|>)([0-9])', xmp)`.
@@ -687,6 +778,31 @@ fn open_gif(raw: &[u8], max_pixels: i128) -> Result<Picture, OpenError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exif_orientation_reads_as_pillow_does() {
+        // MM header, IFD at 8 with one entry: tag 0x0112, `typ`, `count`, 4 value bytes; then `tail`.
+        let exif = |typ: u16, count: u32, value: [u8; 4], tail: &[u8]| {
+            let mut b = b"Exif\0\0MM\0\x2a\0\0\0\x08\0\x01\x01\x12".to_vec();
+            b.extend(typ.to_be_bytes());
+            b.extend(count.to_be_bytes());
+            b.extend(value);
+            b.extend([0; 4]);
+            b.extend(tail);
+            b
+        };
+        let six = Some(Some(Orientation::Rotate90));
+        assert_eq!(exif_orientation(&exif(3, 1, [0, 6, 0, 0], b"")), six);
+        assert_eq!(exif_orientation(&exif(4, 1, [0, 0, 0, 6], b"")), six); // LONG
+        assert_eq!(exif_orientation(&exif(11, 1, 6.0f32.to_be_bytes(), b"")), six); // FLOAT 6.0
+        // RATIONAL 12/2 at offset 26, after the directory
+        assert_eq!(exif_orientation(&exif(5, 1, [0, 0, 0, 26], &[0, 0, 0, 12, 0, 0, 0, 2])), six);
+        assert_eq!(exif_orientation(&exif(1, 1, [6, 0, 0, 0], b"")), Some(None)); // BYTE: bytes
+        // a count running past the data ends the directory before the tag is kept
+        assert_eq!(exif_orientation(&exif(3, 214, [0, 5, 0, 0], b"")), None);
+        assert_eq!(exif_orientation(&exif(3, 0, [0, 6, 0, 0], b"")), None); // no data: skipped
+        assert_eq!(exif_orientation(&exif(14, 1, [0, 6, 0, 0], b"")), None); // no loader: skipped
+    }
 
     #[test]
     fn xmp_orientation_reads_both_spellings() {

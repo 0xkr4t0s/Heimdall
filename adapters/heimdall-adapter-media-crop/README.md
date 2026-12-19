@@ -65,6 +65,15 @@ adapter on its test kit. `--fuzz N --seed S --out DIR` writes a bigger set;
   transparent index, else 0, as Pillow fills it), TIFF with associated alpha, a PNG whose EXIF is
   after the image data or in a "Raw profile type exif" text chunk (Pillow reads both), a BMP with
   an OS/2 header. Ints are `i64`, as in every port.
+- Damaged files (found in review, 1,500 byte-mutated copies of the fixture images): a PNG with a
+  bad checksum in a chunk before the image data is refused by Pillow and cropped here; a bad IDAT
+  checksum is ignored by Pillow and refused here. Damaged QOI, ICO, BMP (planes field), TIFF and
+  animated WebP files are read or refused by the decoders' own tolerance, which differs from
+  Pillow's both ways. Intact files are unaffected.
+- EXIF headers Pillow raises on (another magic, little-endian BigTIFF, fewer than 8 bytes) escape
+  the reference as `SyntaxError`/`struct.error`; here they carry no orientation. The orientation
+  tag itself is read as Pillow reads it (types, counts, offsets, truncated directories; checked in
+  review on 200,000 random EXIF blocks).
 - Where the reference raises an exception it doesn't catch, the run panics with Python's
   `"<Type>: <message>"`, which `heimdall-jobs` records as `InternalError` with that message.
 
