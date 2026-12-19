@@ -158,7 +158,8 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A9 | `media_keyframes` | Opus 5.5 medium | **Done**: in the catalogue; frame log, progress lines, ffmpeg arguments, de-duplication, inputs and 118 runs against a fake ffmpeg replaying recorded frames match Python on fixtures from `media_keyframes_fixtures.py`; the Python tests run on real ffmpeg |
 | A10 | `media_ingest` | Opus 5.5 medium | **Done**: in the catalogue; yt-dlp through the tool kit, info JSON read and written as `json.loads`/`canonical_json` do, the direct-image fallback; inputs, parsing and whole runs against a scripted yt-dlp and web match Python on fixtures from `media_ingest_fixtures.py` |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24. **Done**: in the catalogue; ffprobe, ffmpeg and `heimdall-transcribe` (R24) through the tool kit, engine lines read as `json.loads`, `str()` and `float()` read them; inputs, the pure functions and 157 runs against a fake ffprobe, ffmpeg and engine match Python on fixtures from `media_transcribe_fixtures.py`; the Python tests run on real ffmpeg |
-| A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
+| A12–A14 | `geo_tiles`, `geo_overpass`, `geo_nominatim` | Opus 5.5 medium | `geo_tiles` after R17 |
+| A15 | `geo_suncalc` | Opus 5.5 medium | **Done**: in the catalogue; NOAA's solar algorithm ported operation for operation, so positions, subsolar points, solar noons, inputs (speedate's datetime texts), results and runs in the three modes match Python bit for bit on fixtures from `geo_suncalc_fixtures.py` |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
 | A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |

@@ -1316,6 +1316,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-suncalc"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "speedate",
+ "strum",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-media-crop"
 version = "0.1.0"
 dependencies = [
@@ -1541,6 +1557,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "heimdall-adapter-demo-echo",
+ "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
