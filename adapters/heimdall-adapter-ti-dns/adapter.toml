@@ -1,0 +1,35 @@
+# M4 (TI-001): a domain's DNS records, asked over DNS-over-HTTPS (RFC 8484) through ctx.http, so the
+# lookup leaves through the run's egress route like any other request (ADR-0025).
+name = "ti_dns"
+version = "1.0.0"
+kind = "api"
+title = "DNS records"
+inputs = ["HdDomain"]
+outputs = ["HdDomain", "HdDnsRecord", "HdIpAddress", "HdResolvesTo"]
+source_key = "dns"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: the DoH resolver publishes no limit; one token per query (one per record type).
+rate = 5
+per_seconds = 1
+burst = 10
+concurrency = 2
+
+[timeouts]
+run_s = 120
+
+[egress]
+# The resolver asks the domain's own name servers, so this is target-related infrastructure (06 §2).
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]
+HdDomain = "domain"
+
+[config]
+resolver_url = "https://cloudflare-dns.com/dns-query"   # any RFC 8484 resolver that takes POST

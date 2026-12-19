@@ -46,6 +46,7 @@ catalogue! {
     // One line per adapter card, in name order.
     demo_echo => heimdall_adapter_demo_echo,
     media_thumbs => heimdall_adapter_media_thumbs,
+    ti_dns => heimdall_adapter_ti_dns,
 }
 
 /// An adapter as the registry, API and runner hold it.

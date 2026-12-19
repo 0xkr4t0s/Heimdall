@@ -45,6 +45,7 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs" }
+heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 
 # Async runtime
 tokio = { version = "1.54", features = ["full"] }
