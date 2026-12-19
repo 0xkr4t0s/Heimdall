@@ -151,7 +151,9 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A2 | `ti_dns` | Opus 5.5 medium | **Done**: in the catalogue; DNS messages read and printed as dnspython reads and prints them, inputs, answers and runs match Python on fixtures from `ti_dns_fixtures.py` |
 | A3 | `ti_rdap` | Opus 5.5 medium | **Done**: in the catalogue; inputs, `json.loads` of answers, bootstrap files, records and runs (redirects, errors, cache) match Python on fixtures from `ti_rdap_fixtures.py` |
 | A4 | `ti_crtsh` | Opus 5.5 medium | |
-| A5–A10 | `media_crop`, `media_thumbs`, `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | A6 `media_thumbs` **done**: in the catalogue; inputs, Pillow's verdict on 85 thumbnails and 133 runs against a made-up CDN match Python (`media_thumbs_fixtures.py`) |
+| A5 | `media_crop` | Opus 5.5 medium | **Done**: in the catalogue; images opened as Pillow opens them (limits, first frame, orientation, mode, transparency, ICC profile); inputs, 940 crops over 119 images in nine formats and the runs match Python on fixtures from `media_crop_fixtures.py`, except a palette TIFF (crate README) |
+| A6 | `media_thumbs` | Opus 5.5 medium | **Done**: in the catalogue; inputs, Pillow's verdict on 85 thumbnails and 133 runs against a made-up CDN match Python (`media_thumbs_fixtures.py`) |
+| A7–A10 | `media_metadata`, `media_ocr`, `media_keyframes`, `media_ingest` | Opus 5.5 medium | |
 | A11 | `media_transcribe` | Opus 5.5 medium | After R24 |
 | A12–A15 | `geo_tiles`, `geo_overpass`, `geo_nominatim`, `geo_suncalc` | Opus 5.5 medium | `geo_tiles` after R17 |
 | A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
