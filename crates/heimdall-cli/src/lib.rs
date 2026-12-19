@@ -1,0 +1,279 @@
+//! The `heimdall` command line (card R22, docs/02 §5.1 layer 7), ported from
+//! `backend/heimdall/cli.py` (Typer). One binary for every process and maintenance command.
+//!
+//! The commands keep the Python names, options and output lines, so `deploy/` and the runbook
+//! (docs/10 §10) need no change at the switch. One group is new, `heimdall db` (migrate, adopt,
+//! status), since sqlx replaces Alembic (ADR-0045); `migrate` stays as Python's name for
+//! `db migrate`. `ai-eval` and `profiles` are held for cards R23 and R25, whose crates aren't on
+//! `main` yet: they answer with that and exit 2.
+//!
+//! Every command writes through a [`Console`], so the tests run them in-process and compare what
+//! they print with what the Python commands printed (`scripts/rust_parity/cli_fixtures.py`).
+//!
+//! Exit codes follow Typer's: 0 done, 1 failed (Python's uncaught exception or `typer.Exit(1)`),
+//! 2 a usage error (`typer.BadParameter`, an unknown option). A usage error is written as Click
+//! writes it without Rich: `Error: Invalid value: <message>` (or `for --option`).
+
+pub mod commands;
+pub mod console;
+pub mod pyout;
+
+use std::ffi::OsString;
+use std::io::{self, IsTerminal};
+use std::path::PathBuf;
+
+use clap::{ArgAction, Args, Parser, Subcommand};
+
+pub use console::{CliError, Console};
+
+/// `heimdall`: API, workers and maintenance commands.
+#[derive(Debug, Parser)]
+#[command(
+    name = "heimdall",
+    about = "Heimdall: API, workers and maintenance commands.",
+    arg_required_else_help = true
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Command {
+    /// Run the API (and the built SPA, if HEIMDALL_WEB_DIST is set).
+    Api(ApiArgs),
+    /// Run a worker for one queue.
+    Worker {
+        /// default | media | ai | browser
+        #[arg(long, default_value = "default")]
+        queue: String,
+    },
+    /// Run the long-running collector (heartbeat only until M5).
+    Collector,
+    /// Apply database migrations (runs as the owner role: HEIMDALL_DB__MIGRATION_URL). Same as
+    /// `heimdall db migrate`.
+    Migrate {
+        /// Only `head`: sqlx runs every migration forward.
+        #[arg(default_value = "head")]
+        revision: String,
+    },
+    /// The database: migrations, taking over a database the Python backend built, status.
+    #[command(subcommand)]
+    Db(DbCommand),
+    /// Create the single operator account and print the TOTP secret to add to an authenticator app.
+    #[command(name = "create-operator")]
+    CreateOperator {
+        /// Asked for when not given.
+        #[arg(long)]
+        username: Option<String>,
+    },
+    /// Issue a new TOTP secret and end all sessions.
+    #[command(name = "reset-totp")]
+    ResetTotp { username: String },
+    /// Check evidence integrity and the audit hash chain (EVD-005, CORE-006).
+    Verify {
+        /// Every evidence blob plus the audit chain
+        #[arg(long = "all")]
+        all: bool,
+        /// One evidence blob
+        #[arg(long)]
+        sha256: Option<String>,
+    },
+    /// Print a new HEIMDALL_SECRETS_KEY, which encrypts the keys entered in Settings (ADR-0028).
+    ///
+    /// Put it in deploy/.env. Changing it later makes the stored keys unreadable: enter them again.
+    #[command(name = "secrets-key")]
+    SecretsKey,
+    /// Send a fixed test prompt (no case data) to an LLM provider and report the reply (ADR-0010).
+    #[command(name = "ai-check")]
+    AiCheck {
+        /// hosted | local_only: which provider to try
+        #[arg(long, default_value = "hosted")]
+        policy: String,
+        #[command(flatten)]
+        embed: EmbedFlag,
+    },
+    /// Measure entity extraction on the eval corpus (comes with card R23).
+    #[command(name = "ai-eval", disable_help_flag = true)]
+    AiEval {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true, hide = true)]
+        rest: Vec<String>,
+    },
+    /// Print the OpenAPI document (input for the frontend's `npm run gen:api`).
+    Openapi,
+    /// List registered adapters.
+    Adapters,
+    /// Live canary results (08 §5). scripts/run_canaries.py runs the canaries.
+    #[command(subcommand)]
+    Canaries(CanariesCommand),
+    /// Global search (CORE-007).
+    #[command(subcommand)]
+    Search(SearchCommand),
+    /// Geolocation workbench (docs/13-geolocation.md).
+    #[command(subcommand)]
+    Geoint(GeointCommand),
+    /// The map (13 §8): local basemap and imagery tile cache.
+    #[command(subcommand)]
+    Map(MapCommand),
+    /// Browser profiles (comes with card R25).
+    #[command(disable_help_flag = true)]
+    Profiles {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true, hide = true)]
+        rest: Vec<String>,
+    },
+    /// Record an adapter's selectors.yaml in its selectors.lock after bumping its version (04 §5.2).
+    #[command(name = "selectors-lock")]
+    SelectorsLock {
+        adapter: String,
+        /// The adapter crates' directory (default: `adapters` in the current directory).
+        #[arg(long, default_value = "adapters")]
+        adapters_dir: PathBuf,
+    },
+}
+
+#[derive(Debug, Args)]
+pub struct ApiArgs {
+    #[arg(long, default_value = "127.0.0.1")]
+    pub host: String,
+    #[arg(long, default_value_t = 8080)]
+    pub port: u16,
+    /// Accepted for the Python command's sake; the Rust server doesn't reload (rebuild instead).
+    #[arg(long, overrides_with = "no_reload")]
+    pub reload: bool,
+    #[arg(long = "no-reload", hide = true)]
+    pub no_reload: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct EmbedFlag {
+    /// Also try the local embedding model
+    #[arg(long, overrides_with = "no_embed")]
+    pub embed: bool,
+    #[arg(long = "no-embed", hide = true)]
+    pub no_embed: bool,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum DbCommand {
+    /// Apply every migration not yet applied (a new database gets the baseline).
+    Migrate,
+    /// Take over a database the Python backend built at Alembic's head: record the baseline without
+    /// running it, then run the later migrations. Safe to run again.
+    Adopt,
+    /// Which migrations are applied and which are pending. Changes nothing.
+    Status,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum CanariesCommand {
+    /// Record canary outcomes read from stdin (a JSON list, as scripts/run_canaries.py writes it).
+    /// Prints each adapter's state as a JSON line; `alert` is true after two failures in a row.
+    Record,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum SearchCommand {
+    /// Index the text of evidence captured before global search existed (M2.9). Safe to re-run.
+    Reindex,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum GeointCommand {
+    /// Geolocation skills (GEO-013, 13 §5).
+    #[command(subcommand)]
+    Skills(SkillsCommand),
+}
+
+#[derive(Debug, Subcommand)]
+pub enum SkillsCommand {
+    /// Check every skill package: format, closed lists, ISO codes, references, tools, secrets,
+    /// versions. Exit codes: 0 clean (warnings allowed), 1 errors.
+    Lint {
+        /// The skill pack to lint (default: HEIMDALL_GEOINT__EXTRA_SKILLS_DIR)
+        #[arg(long)]
+        extra: Option<PathBuf>,
+        /// Pin the pack's versions and hashes in its skills.lock.json
+        #[arg(long = "update-lock")]
+        update_lock: bool,
+    },
+    /// The skill catalogue as triage sees it.
+    List,
+    /// A skill as a round prompt gets it.
+    Show { skill_id: String },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum MapCommand {
+    /// Fetch the basemap once through the egress route (`map.route`). Re-run to change area or
+    /// update.
+    #[command(name = "fetch-basemap")]
+    FetchBasemap(FetchBasemapArgs),
+    /// Show the basemap that is installed and the imagery sources that are configured.
+    Info,
+}
+
+#[derive(Debug, Args)]
+pub struct FetchBasemapArgs {
+    /// Area to fetch to street level: west,south,east,north in degrees
+    #[arg(long, allow_hyphen_values = true)]
+    pub bbox: Option<String>,
+    /// PMTiles archive to cut from (default: the newest Protomaps build)
+    #[arg(long)]
+    pub url: Option<String>,
+    /// Whole world down to this zoom (default 6)
+    #[arg(long = "world-zoom")]
+    pub world_zoom: Option<u32>,
+    /// Inside --bbox, down to this zoom (default 15)
+    #[arg(long = "max-zoom")]
+    pub max_zoom: Option<u32>,
+    /// Also fetch label fonts and sprites (the default)
+    #[arg(long, overrides_with = "no_assets")]
+    pub assets: bool,
+    /// Don't fetch label fonts and sprites
+    #[arg(long = "no-assets", action = ArgAction::SetTrue)]
+    pub no_assets: bool,
+}
+
+/// Parses `args` (the program name first), runs the command on a new Tokio runtime with the
+/// process's standard streams, and returns the exit code.
+pub fn main_with_args<I, T>(args: I) -> u8
+where
+    I: IntoIterator<Item = T>,
+    T: Into<OsString> + Clone,
+{
+    let cli = match Cli::try_parse_from(args) {
+        Ok(cli) => cli,
+        Err(err) => {
+            // Help and version go to stdout with 0; usage errors to stderr with 2.
+            let _ = err.print();
+            return u8::try_from(err.exit_code()).unwrap_or(2);
+        }
+    };
+    let runtime = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
+        Ok(runtime) => runtime,
+        Err(err) => {
+            let mut stderr = io::stderr();
+            let _ = console::write_error(&mut stderr, &CliError::Failed(format!("can't start: {err}")));
+            return 1;
+        }
+    };
+    let mut stdout = io::stdout();
+    let mut stderr = io::stderr();
+    let stdin = io::stdin();
+    let interactive = stdin.is_terminal();
+    let mut input = stdin.lock();
+    let mut console = Console { out: &mut stdout, err: &mut stderr, input: &mut input, interactive };
+    runtime.block_on(run(cli.command, &mut console, &std::env::vars().collect::<Vec<_>>()))
+}
+
+/// Runs one command against `console` with the settings read from `environ`, and returns the exit
+/// code; a failure has been written to the console's error stream.
+pub async fn run(command: Command, console: &mut Console<'_>, environ: &[(String, String)]) -> u8 {
+    match commands::dispatch(command, console, environ).await {
+        Ok(code) => code,
+        Err(err) => {
+            let _ = console::write_error(console.err, &err);
+            err.exit_code()
+        }
+    }
+}

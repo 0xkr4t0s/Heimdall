@@ -1,0 +1,44 @@
+[package]
+name = "heimdall-cli"
+description = "Layer 7: the one binary, `heimdall`. Serves the API, runs a worker or the collector, migrates and adopts the database, manages the operator account, checks evidence and the audit chain, and the map, skills, AI and canary commands."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "heimdall"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-adapters.workspace = true
+heimdall-ai.workspace = true
+heimdall-api.workspace = true
+heimdall-auth.workspace = true
+heimdall-core.workspace = true
+heimdall-evidence.workspace = true
+heimdall-geoint.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-imaging.workspace = true
+heimdall-jobs.workspace = true
+heimdall-maps.workspace = true
+heimdall-store.workspace = true
+heimdall-worker.workspace = true
+rpassword.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+pretty_assertions.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

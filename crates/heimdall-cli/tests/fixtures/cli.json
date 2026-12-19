@@ -1,0 +1,762 @@
+{
+ "adapters": [
+  "ai_extract                   1.0.0    ai       ai       ok",
+  "ai_suggest                   1.0.0    ai       ai       ok",
+  "ai_summary                   1.0.0    ai       ai       ok",
+  "browser_warmup               1.0.0    browser  browser  ok",
+  "capture_page                 1.1.0    browser  browser  ok",
+  "demo_echo                    1.0.0    api      default  ok",
+  "demo_geolocate               1.0.0    ai       ai       ok",
+  "geo_nominatim                1.0.0    api      default  ok",
+  "geo_overpass                 1.0.0    api      default  ok",
+  "geo_streetview               1.0.0    browser  browser  ok",
+  "geo_suncalc                  1.0.0    tool     default  ok",
+  "geo_terrain                  1.0.0    api      default  ok",
+  "geo_tiles                    1.0.0    api      default  ok",
+  "inv_username                 1.0.0    tool     default  ok",
+  "media_crop                   1.0.0    tool     default  ok",
+  "media_ingest                 1.0.0    tool     media    ok",
+  "media_keyframes              1.0.0    tool     media    ok",
+  "media_metadata               1.0.0    tool     media    ok",
+  "media_ocr                    1.0.0    tool     media    ok",
+  "media_thumbs                 1.0.0    api      default  ok",
+  "media_transcribe             1.0.0    tool     media    ok",
+  "revimg_google_lens           1.0.0    browser  browser  ok",
+  "revimg_yandex                1.0.0    browser  browser  ok",
+  "ti_crtsh                     1.0.0    api      default  ok",
+  "ti_dns                       1.0.0    api      default  ok",
+  "ti_rdap                      1.0.0    api      default  ok",
+  "web_search                   1.0.0    browser  browser  ok"
+ ],
+ "scenarios": [
+  {
+   "argv": [
+    "verify"
+   ],
+   "env": {},
+   "error": "Error: Invalid value: use --all or --sha256",
+   "exit_code": 2,
+   "name": "verify without a target",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "verify",
+    "--sha256",
+    ""
+   ],
+   "env": {},
+   "error": "Error: Invalid value: use --all or --sha256",
+   "exit_code": 2,
+   "name": "verify with an empty hash",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "map",
+    "fetch-basemap",
+    "--bbox",
+    "1,2,3"
+   ],
+   "env": {},
+   "error": "Error: Invalid value for --bbox: bbox must be four numbers: west,south,east,north",
+   "exit_code": 2,
+   "name": "bbox of three numbers",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "map",
+    "fetch-basemap",
+    "--bbox",
+    "a,b,c,d"
+   ],
+   "env": {},
+   "error": "Error: Invalid value for --bbox: bbox must be four numbers: west,south,east,north",
+   "exit_code": 2,
+   "name": "bbox not numbers",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "map",
+    "fetch-basemap",
+    "--bbox",
+    "-181,0,10,10"
+   ],
+   "env": {},
+   "error": "Error: Invalid value for --bbox: bbox longitudes must be within -180..180",
+   "exit_code": 2,
+   "name": "bbox longitude out of range",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "map",
+    "fetch-basemap",
+    "--bbox",
+    "10,50,11,49"
+   ],
+   "env": {},
+   "error": "Error: Invalid value for --bbox: bbox latitudes must be within -90..90 with south < north",
+   "exit_code": 2,
+   "name": "bbox south above north",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "create-operator",
+    "--username",
+    "op"
+   ],
+   "env": {},
+   "error": "Error: Invalid value: passwords do not match",
+   "exit_code": 2,
+   "name": "passwords that differ",
+   "stdin": "first password\nsecond password\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "canaries",
+    "record"
+   ],
+   "env": {},
+   "error": "Error: Invalid value: unknown adapters: another_unknown, no_such_adapter",
+   "exit_code": 2,
+   "name": "canary for an unknown adapter",
+   "stdin": "[{\"adapter\": \"no_such_adapter\", \"status\": \"passed\", \"ran_at\": \"2026-01-05T10:00:00Z\", \"duration_ms\": 1}, {\"adapter\": \"another_unknown\", \"status\": \"failed\", \"ran_at\": \"2026-01-05T10:00:00Z\", \"duration_ms\": 1}]",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "map",
+    "info"
+   ],
+   "env": {
+    "HEIMDALL_MAP__IMAGERY": "{\"a_aerial\": {\"url\": \"https://a.example.org/{z}/{x}/{y}.jpg\", \"max_zoom\": 19, \"route\": \"direct\"}, \"b_terrain\": {\"url\": \"https://b.example.org/{z}/{x}/{y}.png\", \"min_zoom\": 2, \"max_zoom\": 12, \"route\": \"vpn\"}}"
+   },
+   "exit_code": 0,
+   "name": "map info without a basemap",
+   "stdin": null,
+   "stdout": "no basemap in {work}/map: run `heimdall map fetch-basemap`\nimagery a_aerial: z0-19 via route direct\nimagery b_terrain: z2-12 via route vpn\n"
+  },
+  {
+   "argv": [
+    "map",
+    "info"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "map": {
+    "assets/fonts/Noto Sans Regular/0-255.pbf": "Z2x5cGhz",
+    "assets/sprites/dark.json": "c3ByaXRl",
+    "assets/sprites/light.json": "c3ByaXRl",
+    "assets/sprites/light.png": "c3ByaXRl",
+    "assets/sprites/light@2x.png": "c3ByaXRl",
+    "basemap.json": "eyJidWlsZCI6ICIyMDI2MTIxNyIsICJmZXRjaGVkX2F0IjogIjIwMjYtMTItMThUMTA6MDA6MDBaIiwgImJib3giOiBbMTMuMywgNTIuNDUsIDEzLjUsIDUyLjU1XX0=",
+    "basemap.pmtiles": "UE1UaWxlcwN/AAAAAAAAACIAAAAAAAAAoQAAAAAAAAAWAAAAAAAAALcAAAAAAAAAAAAAAAAAAAC3AAAAAAAAABgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAQICAQADAC62lIAHVs0A0klrgPipMgAAAAAAAAAAAB+LCAAAAAAAAgNjYWBkEWAEAjYgYGRgYAAA7IU/SBEAAAAfiwgAAAAAAAIDq64FAEO/pqMCAAAAdGlsZSAwdGlsZSAxdGlsZSAydGlsZSAz"
+   },
+   "name": "map info with a full manifest",
+   "stdin": null,
+   "stdout": "basemap 20261217 fetched 2026-12-18T10:00:00Z: z0-3, detail (13.3, 52.45, 13.5, 52.55), fonts yes, sprites dark, light\n"
+  },
+  {
+   "argv": [
+    "map",
+    "info"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "map": {
+    "basemap.json": "eyJidWlsZCI6IDAsICJmZXRjaGVkX2F0IjogIiIsICJiYm94IjogWzEsICIyIiwgbnVsbCwgdHJ1ZV19",
+    "basemap.pmtiles": "UE1UaWxlcwN/AAAAAAAAACIAAAAAAAAAoQAAAAAAAAAWAAAAAAAAALcAAAAAAAAAAAAAAAAAAAC3AAAAAAAAABgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAQICAQADAC62lIAHVs0A0klrgPipMgAAAAAAAAAAAB+LCAAAAAAAAgNjYWBkEWAEAjYgYGRgYAAA7IU/SBEAAAAfiwgAAAAAAAIDq64FAEO/pqMCAAAAdGlsZSAwdGlsZSAxdGlsZSAydGlsZSAz"
+   },
+   "name": "map info with falsy values",
+   "stdin": null,
+   "stdout": "basemap ? fetched ?: z0-3, detail (1, '2', None, True), fonts no, sprites none\n"
+  },
+  {
+   "argv": [
+    "map",
+    "info"
+   ],
+   "env": {
+    "HEIMDALL_MAP__IMAGERY": "{\"a_aerial\": {\"url\": \"https://a.example.org/{z}/{x}/{y}.jpg\", \"max_zoom\": 19, \"route\": \"direct\"}, \"b_terrain\": {\"url\": \"https://b.example.org/{z}/{x}/{y}.png\", \"min_zoom\": 2, \"max_zoom\": 12, \"route\": \"vpn\"}}"
+   },
+   "exit_code": 0,
+   "map": {
+    "assets/sprites/a.json": "c3ByaXRl",
+    "basemap.json": "eyJidWlsZCI6IDIwMjYxMjE3LjUsICJmZXRjaGVkX2F0IjogWyJ4Il0sICJiYm94IjogWzEsIDIsIDNdfQ==",
+    "basemap.pmtiles": "UE1UaWxlcwN/AAAAAAAAACIAAAAAAAAAoQAAAAAAAAAWAAAAAAAAALcAAAAAAAAAAAAAAAAAAAC3AAAAAAAAABgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAQICAQADAC62lIAHVs0A0klrgPipMgAAAAAAAAAAAB+LCAAAAAAAAgNjYWBkEWAEAjYgYGRgYAAA7IU/SBEAAAAfiwgAAAAAAAIDq64FAEO/pqMCAAAAdGlsZSAwdGlsZSAxdGlsZSAydGlsZSAz"
+   },
+   "name": "map info with numbers and a short bbox",
+   "stdin": null,
+   "stdout": "basemap 20261217.5 fetched ['x']: z0-3, detail none, fonts no, sprites a\nimagery a_aerial: z0-19 via route direct\nimagery b_terrain: z2-12 via route vpn\n"
+  },
+  {
+   "argv": [
+    "map",
+    "info"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "map": {
+    "assets/fonts/Noto Sans Regular/0-255.pbf": "Z2x5cGhz",
+    "basemap.pmtiles": "UE1UaWxlcwN/AAAAAAAAACIAAAAAAAAAoQAAAAAAAAAWAAAAAAAAALcAAAAAAAAAAAAAAAAAAAC3AAAAAAAAABgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAQICAQADAC62lIAHVs0A0klrgPipMgAAAAAAAAAAAB+LCAAAAAAAAgNjYWBkEWAEAjYgYGRgYAAA7IU/SBEAAAAfiwgAAAAAAAIDq64FAEO/pqMCAAAAdGlsZSAwdGlsZSAxdGlsZSAydGlsZSAz"
+   },
+   "name": "map info without a manifest",
+   "stdin": null,
+   "stdout": "basemap ? fetched ?: z0-3, detail none, fonts yes, sprites none\n"
+  },
+  {
+   "argv": [
+    "map",
+    "info"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "map": {
+    "basemap.json": "bm90IGpzb24=",
+    "basemap.pmtiles": "UE1UaWxlcwN/AAAAAAAAACIAAAAAAAAAoQAAAAAAAAAWAAAAAAAAALcAAAAAAAAAAAAAAAAAAAC3AAAAAAAAABgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAQICAQADAC62lIAHVs0A0klrgPipMgAAAAAAAAAAAB+LCAAAAAAAAgNjYWBkEWAEAjYgYGRgYAAA7IU/SBEAAAAfiwgAAAAAAAIDq64FAEO/pqMCAAAAdGlsZSAwdGlsZSAxdGlsZSAydGlsZSAz"
+   },
+   "name": "map info with a manifest that isn't JSON",
+   "stdin": null,
+   "stdout": "basemap ? fetched ?: z0-3, detail none, fonts no, sprites none\n"
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "list"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "skills list",
+   "skills": {
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": "test-poles@1.2.0                              extra    [road,rural] utility_pole\ntest-posts@1.0.0                              extra    [road] bollard\ntest-signs@2.1.0                              extra    [any] street_sign, script\n"
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "list"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "skills list without a pack",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "show",
+    "test-signs"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "skills show",
+   "skills": {
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": "## Skill test-signs@2.1.0\nClue types: street_sign, script. Tools: `media_crop`. References: `references/table.json`.\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n\n"
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "show",
+    "nope"
+   ],
+   "env": {},
+   "error": "Error: Invalid value: no skill named 'nope'",
+   "exit_code": 2,
+   "name": "skills show of an unknown skill",
+   "skills": {
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "lint"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "skills lint without a lock",
+   "skills": {
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": "ERROR test-poles: not in skills.lock.json; run `heimdall geoint skills lint --update-lock`\nERROR test-posts: not in skills.lock.json; run `heimdall geoint skills lint --update-lock`\nERROR test-signs: not in skills.lock.json; run `heimdall geoint skills lint --update-lock`\n3 skills loaded, 3 errors\n"
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "lint",
+    "--extra",
+    "{skills}"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "skills lint with an error",
+   "no_skills_env": true,
+   "skills": {
+    "test-broken/SKILL.md": "---\nname: other-name\ndescription: Use when kerbs line a road edge; their shape and colours point to a country.\n---\n\n# other-name\n\n## Find it\nLook at the kerbs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar kerbs elsewhere.\n\n## When not to trust it\nReplaced kerbs.\n\n## Sources\n- Own notes.\n",
+    "test-broken/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-broken/skill.toml": "id = \"test-broken\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": "ERROR test-broken: frontmatter name 'other-name' is not the directory name\nERROR test-poles: not in skills.lock.json; run `heimdall geoint skills lint --update-lock`\nERROR test-posts: not in skills.lock.json; run `heimdall geoint skills lint --update-lock`\nERROR test-signs: not in skills.lock.json; run `heimdall geoint skills lint --update-lock`\n3 skills loaded, 4 errors\n"
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "lint",
+    "--update-lock"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "skills lock refused on errors",
+   "skills": {
+    "test-broken/SKILL.md": "---\nname: other-name\ndescription: Use when kerbs line a road edge; their shape and colours point to a country.\n---\n\n# other-name\n\n## Find it\nLook at the kerbs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar kerbs elsewhere.\n\n## When not to trust it\nReplaced kerbs.\n\n## Sources\n- Own notes.\n",
+    "test-broken/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-broken/skill.toml": "id = \"test-broken\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": "ERROR test-broken: frontmatter name 'other-name' is not the directory name\nFAIL fix the errors before updating the lock\n"
+  },
+  {
+   "argv": [
+    "geoint",
+    "skills",
+    "lint",
+    "--update-lock"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "lock": {
+    "test-poles": {
+     "sha256": "aee22b30ed67c019229ca67b603b33ff1e271485f66e8f3dcd01c72c78ca3485",
+     "version": "1.2.0"
+    },
+    "test-posts": {
+     "sha256": "2bcd9039a48afb1b854bcb6391ed60a297a0c508e77d5e9041df815876005d2c",
+     "version": "1.0.0"
+    },
+    "test-signs": {
+     "sha256": "e376938015e9469c1b03e6afda536b7d93b8e244b9ef01efdd238298fb511336",
+     "version": "2.1.0"
+    }
+   },
+   "name": "skills lock",
+   "skills": {
+    "test-poles/SKILL.md": "---\nname: test-poles\ndescription: Use when poles line a road edge; their shape and colours point to a country.\n---\n\n# test-poles\n\n## Find it\nLook at the poles. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar poles elsewhere.\n\n## When not to trust it\nReplaced poles.\n\n## Sources\n- Own notes.\n",
+    "test-poles/references/table.json": "{\"clue\": \"utility_pole\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-poles/skill.toml": "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"utility_pole\"]\nscene_tags = [\"road\", \"rural\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-posts/SKILL.md": "---\nname: test-posts\ndescription: Use when posts line a road edge; their shape and colours point to a country.\n---\n\n# test-posts\n\n## Find it\nLook at the posts. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar posts elsewhere.\n\n## When not to trust it\nReplaced posts.\n\n## Sources\n- Own notes.\n",
+    "test-posts/references/table.json": "{\"clue\": \"bollard\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-posts/skill.toml": "id = \"test-posts\"\nversion = \"1.0.0\"\nclue_types = [\"bollard\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n",
+    "test-signs/SKILL.md": "---\nname: test-signs\ndescription: Use when signs line a road edge; their shape and colours point to a country.\n---\n\n# test-signs\n\n## Find it\nLook at the signs. Crop with `media_crop`.\n\n## Read it\nCompare with `references/table.json`.\n\n## What it implies\n`country_in` from the table.\n\n## Confusions\nSimilar signs elsewhere.\n\n## When not to trust it\nReplaced signs.\n\n## Sources\n- Own notes.\n",
+    "test-signs/references/table.json": "{\"clue\": \"street_sign\", \"checked\": \"2026-12-18\", \"sources\": [\"own notes\"], \"values\": [{\"value\": \"black_top\", \"country_in\": [\"DE\", \"AT\"]}]}",
+    "test-signs/skill.toml": "id = \"test-signs\"\nversion = \"2.1.0\"\nclue_types = [\"street_sign\", \"script\"]\nscene_tags = []\nregions = [\"*\"]\ntools = [\"media_crop\"]\nreferences = [\"references/table.json\"]\n"
+   },
+   "stdin": null,
+   "stdout": "locked 3 skills in {work}/skills/skills.lock.json\n3 skills loaded, 0 errors\n"
+  },
+  {
+   "argv": [
+    "ai-check"
+   ],
+   "env": {
+    "HEIMDALL_DB__URL": "{down_url}"
+   },
+   "exit_code": 1,
+   "name": "ai-check with the database down",
+   "stdin": null,
+   "stdout": "note: the database can't be reached (ConnectionRefusedError), so a key entered in Settings isn't checked\nFAIL NotConfigured: no Anthropic API key is set (in Settings, or HEIMDALL_AI__ANTHROPIC_API_KEY); set one, or switch the case to local_only\n"
+  },
+  {
+   "argv": [
+    "ai-check",
+    "--policy",
+    "local_only"
+   ],
+   "env": {
+    "HEIMDALL_DB__URL": "{down_url}"
+   },
+   "exit_code": 1,
+   "name": "ai-check local without a model",
+   "stdin": null,
+   "stdout": "note: the database can't be reached (ConnectionRefusedError), so a key entered in Settings isn't checked\nFAIL NotConfigured: this case is local-only and no local model is set (HEIMDALL_AI__OLLAMA_URL)\n"
+  },
+  {
+   "argv": [
+    "ai-check",
+    "--policy",
+    "disabled"
+   ],
+   "env": {
+    "HEIMDALL_DB__URL": "{down_url}"
+   },
+   "exit_code": 1,
+   "name": "ai-check disabled",
+   "stdin": null,
+   "stdout": "note: the database can't be reached (ConnectionRefusedError), so a key entered in Settings isn't checked\nFAIL AiDisabled: AI is turned off for this case\n"
+  },
+  {
+   "argv": [
+    "ai-check"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "ai-check with the database up",
+   "stdin": null,
+   "stdout": "FAIL NotConfigured: no Anthropic API key is set (in Settings, or HEIMDALL_AI__ANTHROPIC_API_KEY); set one, or switch the case to local_only\n"
+  },
+  {
+   "argv": [
+    "migrate"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "migrate",
+   "stdin": null,
+   "stdout": "migrated to head\n"
+  },
+  {
+   "argv": [
+    "create-operator",
+    "--username",
+    "op"
+   ],
+   "env": {},
+   "error": "use at least 12 characters",
+   "exit_code": 1,
+   "name": "short password",
+   "stdin": "short\nshort\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "create-operator",
+    "--username",
+    "op"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "create the operator",
+   "stdin": "correct horse battery\ncorrect horse battery\n",
+   "stdout": "Add this account to your authenticator app, then keep the secret offline:\n  secret: {secret}\n  uri:    otpauth://totp/Heimdall:op?secret={secret}&issuer=Heimdall\n"
+  },
+  {
+   "argv": [
+    "create-operator",
+    "--username",
+    "op2"
+   ],
+   "env": {},
+   "error": "an operator already exists; Heimdall has one account",
+   "exit_code": 1,
+   "name": "a second operator",
+   "stdin": "correct horse battery\ncorrect horse battery\n",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "reset-totp",
+    "nobody"
+   ],
+   "env": {},
+   "error": "no such operator",
+   "exit_code": 1,
+   "name": "reset an unknown operator",
+   "stdin": null,
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "reset-totp",
+    "op"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "reset the operator",
+   "stdin": null,
+   "stdout": "Add this account to your authenticator app, then keep the secret offline:\n  secret: {secret}\n  uri:    otpauth://totp/Heimdall:op?secret={secret}&issuer=Heimdall\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--all"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "verify an empty store",
+   "stdin": null,
+   "stdout": "audit chain: ok (2 rows)\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--all"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "verify everything",
+   "seed": {
+    "files": {
+     "sha256/30/01/300181489caf103e9f82ee5c954290dd42ef2347753da2d64ea851671db21880": "PGh0bWw+PGJvZHk+PHA+SGVsbG8gcmVpbmRleCB3b3JsZDwvcD48L2JvZHk+PC9odG1sPg==",
+     "sha256/45/c0/45c0b761a6c6640319e6cddeb492718532f70161ed9174c75ca7f1158c508b2f": "dGFtcGVyZWQgYnl0ZXMK",
+     "sha256/4b/33/4b33f47ead425a55953fad28ac5db91564c66f387835ec3e1ddc78c3cbcff0b6": "cGxhaW4gdGV4dCBub3RlIGZvciB0aGUgaW5kZXg=",
+     "sha256/7c/c2/7cc26ad1d5bd9c56b6cb348403383e08dad2d7ce05c2ec5fd689532f5cbd72a6": "ZGVsZXRlZCBldmlkZW5jZQo=",
+     "sha256/dc/fe/dcfeaf301b36b3a10e590c247ecd5a6555788b34d4b3a8dc7c062d7580fda573": "aW50YWN0IGV2aWRlbmNlCg=="
+    },
+    "sql": [
+     "INSERT INTO core.\"case\" (id, title) VALUES ('01JA0000000000000000000001', 'CLI parity')",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('dcfeaf301b36b3a10e590c247ecd5a6555788b34d4b3a8dc7c062d7580fda573', '01JA0000000000000000000001', 16, 'image/png', '2026-01-02 00:00:00+00', 'upload', NULL, '')",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('45c0b761a6c6640319e6cddeb492718532f70161ed9174c75ca7f1158c508b2f', '01JA0000000000000000000001', 15, 'image/jpeg', '2026-01-02 00:00:01+00', 'upload', NULL, '')",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('5b40b7b3bf48069fccb791ca2cac1f32a325a47ae87cd8b0c716477e38673c95', '01JA0000000000000000000001', 13, 'application/pdf', '2026-01-02 00:00:02+00', 'upload', NULL, '')",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('7cc26ad1d5bd9c56b6cb348403383e08dad2d7ce05c2ec5fd689532f5cbd72a6', '01JA0000000000000000000001', 17, 'text/plain', '2026-01-02 00:00:03+00', 'upload', '2026-01-03 00:00:00+00', NULL)",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('300181489caf103e9f82ee5c954290dd42ef2347753da2d64ea851671db21880', '01JA0000000000000000000001', 52, 'text/html', '2026-01-02 00:00:04+00', 'upload', NULL, NULL)",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('4b33f47ead425a55953fad28ac5db91564c66f387835ec3e1ddc78c3cbcff0b6', '01JA0000000000000000000001', 29, 'text/plain', '2026-01-02 00:00:05+00', 'upload', NULL, NULL)",
+     "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, deleted_at, text_content) VALUES ('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', '01JA0000000000000000000001', 0, 'text/plain', '2026-01-02 00:00:06+00', 'upload', NULL, NULL)"
+    ]
+   },
+   "stdin": null,
+   "stdout": "ok   300181489caf103e9f82ee5c954290dd42ef2347753da2d64ea851671db21880\nFAIL 45c0b761a6c6640319e6cddeb492718532f70161ed9174c75ca7f1158c508b2f content hash does not match\nok   4b33f47ead425a55953fad28ac5db91564c66f387835ec3e1ddc78c3cbcff0b6\nFAIL 5b40b7b3bf48069fccb791ca2cac1f32a325a47ae87cd8b0c716477e38673c95 blob file is missing\nok   dcfeaf301b36b3a10e590c247ecd5a6555788b34d4b3a8dc7c062d7580fda573\nFAIL e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 blob file is missing\naudit chain: ok (2 rows)\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--sha256",
+    "dcfeaf301b36b3a10e590c247ecd5a6555788b34d4b3a8dc7c062d7580fda573"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "verify one intact blob",
+   "stdin": null,
+   "stdout": "ok   dcfeaf301b36b3a10e590c247ecd5a6555788b34d4b3a8dc7c062d7580fda573\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--sha256",
+    "5b40b7b3bf48069fccb791ca2cac1f32a325a47ae87cd8b0c716477e38673c95"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "verify one missing blob",
+   "stdin": null,
+   "stdout": "FAIL 5b40b7b3bf48069fccb791ca2cac1f32a325a47ae87cd8b0c716477e38673c95 blob file is missing\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--sha256",
+    "45c0b761a6c6640319e6cddeb492718532f70161ed9174c75ca7f1158c508b2f"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "verify one changed blob",
+   "stdin": null,
+   "stdout": "FAIL 45c0b761a6c6640319e6cddeb492718532f70161ed9174c75ca7f1158c508b2f content hash does not match\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "verify an unknown hash",
+   "stdin": null,
+   "stdout": "FAIL 0000000000000000000000000000000000000000000000000000000000000000 blob file is missing\n"
+  },
+  {
+   "argv": [
+    "search",
+    "reindex"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "reindex",
+   "stdin": null,
+   "stdout": "indexed 3 evidence items\ndone: 3 evidence items looked at\n"
+  },
+  {
+   "argv": [
+    "search",
+    "reindex"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "reindex again",
+   "stdin": null,
+   "stdout": "done: 0 evidence items looked at\n"
+  },
+  {
+   "argv": [
+    "canaries",
+    "record"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "canaries: a failure and a skip",
+   "stdin": "[{\"adapter\": \"demo_echo\", \"status\": \"failed\", \"ran_at\": \"2026-01-05T10:00:00Z\", \"duration_ms\": 12, \"message\": \"boom\"}, {\"adapter\": \"demo_echo\", \"status\": \"skipped\", \"ran_at\": \"2026-01-05T10:01:00Z\", \"duration_ms\": 0}]",
+   "stdout": "{\"adapter\": \"demo_echo\", \"status\": \"failed\", \"consecutive_failures\": 1, \"alert\": false}\n{\"adapter\": \"demo_echo\", \"status\": \"skipped\", \"consecutive_failures\": 1, \"alert\": false}\n"
+  },
+  {
+   "argv": [
+    "canaries",
+    "record"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "canaries: the second failure alerts",
+   "stdin": "[{\"adapter\": \"demo_echo\", \"status\": \"failed\", \"ran_at\": \"2026-01-06T10:00:00\", \"duration_ms\": \"7\"}]",
+   "stdout": "{\"adapter\": \"demo_echo\", \"status\": \"failed\", \"consecutive_failures\": 2, \"alert\": true}\n"
+  },
+  {
+   "argv": [
+    "canaries",
+    "record"
+   ],
+   "env": {},
+   "exit_code": 0,
+   "name": "canaries: a pass clears it",
+   "stdin": "[{\"adapter\": \"demo_echo\", \"status\": \"passed\", \"ran_at\": 1767700000, \"duration_ms\": 3.0, \"message\": \"\"}]",
+   "stdout": "{\"adapter\": \"demo_echo\", \"status\": \"passed\", \"consecutive_failures\": 0, \"alert\": false}\n"
+  },
+  {
+   "argv": [
+    "verify",
+    "--all"
+   ],
+   "env": {},
+   "exit_code": 1,
+   "name": "verify a broken chain",
+   "stdin": null,
+   "stdout": "ok   300181489caf103e9f82ee5c954290dd42ef2347753da2d64ea851671db21880\nFAIL 45c0b761a6c6640319e6cddeb492718532f70161ed9174c75ca7f1158c508b2f content hash does not match\nok   4b33f47ead425a55953fad28ac5db91564c66f387835ec3e1ddc78c3cbcff0b6\nFAIL 5b40b7b3bf48069fccb791ca2cac1f32a325a47ae87cd8b0c716477e38673c95 blob file is missing\nok   dcfeaf301b36b3a10e590c247ecd5a6555788b34d4b3a8dc7c062d7580fda573\nFAIL e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 blob file is missing\naudit chain: BROKEN (1 rows), first break at id 2: row content does not match row_hash\n",
+   "tamper": [
+    "ALTER TABLE core.audit_log DISABLE TRIGGER USER",
+    "UPDATE core.audit_log SET action = action || '.tampered' WHERE id = (SELECT id FROM core.audit_log ORDER BY id OFFSET 1 LIMIT 1)",
+    "ALTER TABLE core.audit_log ENABLE TRIGGER USER"
+   ]
+  }
+ ],
+ "summaries": [
+  {
+   "line": "basemap 20261217: 1,234,567 tiles, 987.7 MB, z0-15, sha256 abababababababab…",
+   "manifest": {
+    "build": "20261217",
+    "bytes": 987654321,
+    "max_zoom": 15,
+    "min_zoom": 0,
+    "sha256": "abababababababababababababababababababababababababababababababab",
+    "tiles": 1234567
+   }
+  },
+  {
+   "line": "basemap None: 0 tiles, 0.0 MB, z0-6, sha256 0123456789abcdef…",
+   "manifest": {
+    "build": null,
+    "bytes": 0,
+    "max_zoom": 6,
+    "min_zoom": 0,
+    "sha256": "0123456789abcdef0123",
+    "tiles": 0
+   }
+  },
+  {
+   "line": "basemap x: 999 tiles, 1.2 MB, z3-9, sha256 ffffffffffffffff…",
+   "manifest": {
+    "build": "x",
+    "bytes": 1250000,
+    "max_zoom": 9,
+    "min_zoom": 3,
+    "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "tiles": 999
+   }
+  },
+  {
+   "line": "basemap y: 1,000 tiles, 1.4 MB, z0-0, sha256 short…",
+   "manifest": {
+    "build": "y",
+    "bytes": 1350000,
+    "max_zoom": 0,
+    "min_zoom": 0,
+    "sha256": "short",
+    "tiles": 1000
+   }
+  }
+ ]
+}

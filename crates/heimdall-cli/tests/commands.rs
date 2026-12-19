@@ -1,0 +1,256 @@
+//! The commands beyond the Python fixtures: the OpenAPI document as `npm run gen:api` reads it, the
+//! adapter list, the `db` group, prompts, and the command lines `deploy/` runs.
+#![allow(clippy::unwrap_used)]
+
+use std::io::Cursor;
+use std::process::Command as Process;
+
+use base64::Engine as _;
+use clap::Parser as _;
+use heimdall_cli::{Cli, Command, Console};
+use heimdall_store::testing::TestDatabase;
+use pretty_assertions::assert_eq;
+use serde_json::Value;
+
+/// Runs `argv` (without the program name) in-process: exit code, stdout, stderr.
+async fn run(argv: &[&str], environ: &[(String, String)], stdin: &str) -> (u8, String, String) {
+    let mut args = vec!["heimdall"];
+    args.extend_from_slice(argv);
+    let command = Cli::try_parse_from(&args).unwrap().command;
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let mut input = Cursor::new(stdin.as_bytes().to_vec());
+    let code = {
+        let mut console = Console { out: &mut out, err: &mut err, input: &mut input, interactive: false };
+        heimdall_cli::run(command, &mut console, environ).await
+    };
+    (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+}
+
+fn db_environ(tdb: &TestDatabase) -> Vec<(String, String)> {
+    let at = |variable: &str, default: &str| {
+        let base = std::env::var(variable).unwrap_or_else(|_| default.to_owned());
+        let base = base.replacen("postgresql+asyncpg://", "postgresql://", 1);
+        format!("{}/{}", base.rsplit_once('/').unwrap().0, tdb.name())
+    };
+    vec![
+        (
+            "HEIMDALL_DB__URL".to_owned(),
+            at("HEIMDALL_TEST_APP_URL", "postgresql://heimdall_app:test-app@127.0.0.1:55432/heimdall"),
+        ),
+        (
+            "HEIMDALL_DB__MIGRATION_URL".to_owned(),
+            at("HEIMDALL_TEST_OWNER_URL", "postgresql://heimdall:test-owner@127.0.0.1:55432/heimdall"),
+        ),
+    ]
+}
+
+#[test]
+fn the_printer_writes_the_frozen_document_byte_for_byte() {
+    // `frontend/src/api/openapi.json` is `heimdall openapi`'s output (package.json `gen:api`).
+    let frozen = include_str!("../../../frontend/src/api/openapi.json");
+    let value: Value = serde_json::from_str(frozen).unwrap();
+    assert_eq!(format!("{}\n", heimdall_cli::pyout::dumps_indented_sorted(&value)), frozen);
+}
+
+#[tokio::test]
+async fn openapi_prints_the_apis_document() {
+    let (code, stdout, _) = run(&["openapi"], &[], "").await;
+    assert_eq!(code, 0);
+    let document = heimdall_api::openapi::DOCUMENT.as_ref().unwrap();
+    assert_eq!(stdout, format!("{}\n", heimdall_cli::pyout::dumps_indented_sorted(document)));
+    assert_eq!(&serde_json::from_str::<Value>(&stdout).unwrap(), document);
+}
+
+#[tokio::test]
+async fn each_adapter_is_listed_as_python_listed_it() {
+    let fixture: Value = serde_json::from_str(include_str!("fixtures/cli.json")).unwrap();
+    let python: Vec<&str> =
+        fixture["adapters"].as_array().unwrap().iter().map(|l| l.as_str().unwrap()).collect();
+    let (code, stdout, _) = run(&["adapters"], &[], "").await;
+    assert_eq!(code, 0);
+    assert!(!stdout.is_empty());
+    for line in stdout.lines() {
+        assert!(python.contains(&line), "{line:?} is not a line Python printed");
+    }
+}
+
+#[tokio::test]
+async fn secrets_key_is_32_random_bytes_in_url_safe_base64() {
+    let (code, a, _) = run(&["secrets-key"], &[], "").await;
+    let (_, b, _) = run(&["secrets-key"], &[], "").await;
+    assert_eq!(code, 0);
+    let key = a.trim_end();
+    assert_eq!(base64::engine::general_purpose::URL_SAFE.decode(key).unwrap().len(), 32);
+    assert_ne!(a, b);
+}
+
+#[tokio::test]
+async fn commands_of_later_cards_say_which_card_brings_them() {
+    let (code, _, err) = run(&["ai-eval", "--update-baseline"], &[], "").await;
+    assert_eq!(code, 2);
+    assert!(err.contains("card R23"), "{err}");
+    let (code, _, err) = run(&["profiles", "list"], &[], "").await;
+    assert_eq!(code, 2);
+    assert!(err.contains("card R25"), "{err}");
+}
+
+#[tokio::test]
+async fn migrate_takes_only_head() {
+    let (code, _, err) = run(&["migrate", "0005"], &[], "").await;
+    assert_eq!(code, 2);
+    assert!(err.starts_with("Error: Invalid value: 0005:"), "{err}");
+}
+
+#[tokio::test]
+async fn canary_input_that_does_not_validate_fails() {
+    let (code, stdout, err) = run(&["canaries", "record"], &[], "not json").await;
+    assert_eq!((code, stdout.as_str()), (1, ""));
+    assert!(err.starts_with("error: canary outcomes do not validate: invalid JSON"), "{err}");
+    let (code, _, err) = run(&["canaries", "record"], &[], r#"[{"adapter":"demo_echo"}]"#).await;
+    assert_eq!(code, 1);
+    assert!(err.contains("0.status: field required"), "{err}");
+}
+
+#[tokio::test]
+async fn a_bad_setting_is_named_without_its_value() {
+    let environ = vec![("HEIMDALL_DB__POOL_SIZE".to_owned(), "lots-secret-value".to_owned())];
+    let (code, _, err) = run(&["map", "info"], &environ, "").await;
+    assert_eq!(code, 1);
+    assert!(err.contains("HEIMDALL_DB__POOL_SIZE") || err.to_lowercase().contains("pool_size"), "{err}");
+    assert!(!err.contains("lots-secret-value"), "{err}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn db_migrate_builds_a_new_database_and_status_says_so() {
+    let Some(tdb) = TestDatabase::empty().await else { return };
+    let environ = db_environ(&tdb);
+    let (code, _, _) = run(&["db", "status"], &environ, "").await;
+    assert_eq!(code, 1, "migrations are pending");
+    let (code, stdout, err) = run(&["db", "migrate"], &environ, "").await;
+    assert_eq!((code, stdout.as_str()), (0, "migrated to head\n"));
+    assert!(err.starts_with("ran 0012"), "{err}");
+    let (code, stdout, _) = run(&["db", "status"], &environ, "").await;
+    assert_eq!(code, 0);
+    assert!(stdout.starts_with("applied: 0012"), "{stdout}");
+    assert!(stdout.contains("pending: none\n"), "{stdout}");
+    let (code, stdout, err) = run(&["migrate"], &environ, "").await;
+    assert_eq!((code, stdout.as_str(), err.as_str()), (0, "migrated to head\n", ""));
+    // Built by sqlx, so there is nothing to adopt.
+    let (code, stdout, _) = run(&["db", "adopt"], &environ, "").await;
+    assert_eq!(code, 0);
+    assert_eq!(stdout, "already adopted\nran none\n");
+    tdb.drop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn db_adopt_refuses_a_database_python_did_not_build() {
+    let Some(tdb) = TestDatabase::empty().await else { return };
+    let (code, stdout, err) = run(&["db", "adopt"], &db_environ(&tdb), "").await;
+    assert_eq!((code, stdout.as_str()), (1, ""));
+    assert!(err.contains("use `heimdall db migrate`"), "{err}");
+    tdb.drop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn create_operator_asks_for_the_username_as_click_does() {
+    let Some(tdb) = TestDatabase::migrated().await else { return };
+    let pw = "correct horse battery";
+    let (code, stdout, err) =
+        run(&["create-operator"], &db_environ(&tdb), &format!("\nop\n{pw}\n{pw}\n")).await;
+    assert_eq!(code, 0, "{err}");
+    assert!(stdout.starts_with("Username: Username: Add this account"), "{stdout}");
+    assert!(stdout.contains("otpauth://totp/Heimdall:op?secret="), "{stdout}");
+    assert_eq!(err, "Password (12+ characters): Repeat password: ");
+    tdb.drop().await;
+}
+
+#[tokio::test]
+async fn the_end_of_the_input_at_a_prompt_aborts() {
+    let (code, stdout, err) = run(&["create-operator"], &[], "").await;
+    assert_eq!((code, stdout.as_str()), (1, "Username: "));
+    assert_eq!(err, "\nAborted!\n");
+    let (code, _, err) = run(&["create-operator", "--username", "op"], &[], "only one\n").await;
+    assert_eq!(code, 1);
+    assert!(err.ends_with("Aborted!\n"), "{err}");
+}
+
+#[test]
+fn the_command_lines_deploy_runs_parse() {
+    let compose = include_str!("../../../deploy/docker-compose.yml");
+    let mut seen = 0;
+    for line in compose.lines() {
+        let Some(list) = line.trim().strip_prefix("command: [\"heimdall\"") else { continue };
+        let words: Vec<String> = serde_json::from_str(&format!("[\"heimdall\"{list}")).unwrap();
+        let cli = Cli::try_parse_from(&words).unwrap_or_else(|e| panic!("{words:?}: {e}"));
+        match cli.command {
+            Command::Api(args) => assert_eq!((args.host.as_str(), args.port), ("0.0.0.0", 8080)),
+            Command::Worker { queue } => {
+                assert!(["default", "media", "ai", "browser"].contains(&queue.as_str()))
+            }
+            Command::Migrate { revision } => assert_eq!(revision, "head"),
+            Command::Collector => {}
+            other => panic!("unexpected {other:?}"),
+        }
+        seen += 1;
+    }
+    assert!(seen >= 7, "found {seen} heimdall commands in docker-compose.yml");
+}
+
+// The one process started here is the binary under test, not an outside tool.
+#[allow(clippy::disallowed_methods)]
+#[test]
+fn the_binary_reports_usage_errors_with_exit_2() {
+    let bin = env!("CARGO_BIN_EXE_heimdall");
+    let out = Process::new(bin).arg("--no-such-option").output().unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    let out = Process::new(bin).arg("verify").output().unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert_eq!(String::from_utf8_lossy(&out.stderr), "Error: Invalid value: use --all or --sha256\n");
+    let out = Process::new(bin).arg("--help").output().unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("create-operator"));
+}
+
+/// `heimdall api` as the deployment runs it: the binary serves the API on the port it was given.
+#[allow(clippy::disallowed_methods)] // the binary under test
+#[tokio::test(flavor = "multi_thread")]
+async fn the_api_command_serves_the_api() {
+    use std::io::{Read as _, Write as _};
+
+    let Some(tdb) = TestDatabase::migrated().await else { return };
+    let evidence = tempfile::tempdir().unwrap();
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let mut child = Process::new(env!("CARGO_BIN_EXE_heimdall"))
+        .args(["api", "--host", "127.0.0.1", "--port", &port.to_string()])
+        .env_clear()
+        .envs(db_environ(&tdb))
+        // The default, /evidence, isn't writable outside the image.
+        .env("HEIMDALL_EVIDENCE_DIR", evidence.path())
+        .env(
+            "HEIMDALL_REDIS_URL",
+            std::env::var("HEIMDALL_TEST_REDIS_URL")
+                .unwrap_or_else(|_| "redis://127.0.0.1:56379/15".to_owned()),
+        )
+        .stdout(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut answer = String::new();
+    for _ in 0..100 {
+        if let Ok(mut stream) = std::net::TcpStream::connect(("127.0.0.1", port)) {
+            stream
+                .write_all(b"GET /api/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+                .unwrap();
+            stream.read_to_string(&mut answer).unwrap();
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    child.kill().unwrap();
+    let _ = child.wait();
+    tdb.drop().await;
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(
+        answer.ends_with(r#"{"status":"ok","version":"0.1.0","database":true,"redis":true}"#),
+        "{answer}"
+    );
+}
