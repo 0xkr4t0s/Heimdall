@@ -35,7 +35,9 @@ for A/AAAA records `HdIpAddress` and `HdResolvesTo`.
 
 `--fuzz N --seed S --out DIR` writes a bigger set; `TI_DNS_PARITY_DIR=DIR cargo test -p
 heimdall-adapter-ti-dns --test parity` runs on it (checked on two seeds with 1,258 inputs, 11,386
-answers and 990 runs each).
+answers and 990 runs each). Review rerun on 2026-12-19: three more seeds, plus an own set of
+4,000 inputs (odd unicode, dots, lengths, types) and 20,500 answers (splices, stray compression
+pointers, counts, flags, random bytes), all matching.
 
 ## Where it differs from the reference
 

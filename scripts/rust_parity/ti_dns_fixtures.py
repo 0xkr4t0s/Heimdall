@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Any
 
 import dns.edns
+import dns.exception
 import dns.flags
 import dns.message
 import dns.name
@@ -568,7 +569,10 @@ def wire_cases(rng: random.Random, k: int) -> list[dict[str, Any]]:
         dns.name.from_text(d) for d in ("example.com", "www.example.co.uk", "a.b", "xn--bcher-kva.example")
     ]
     for _ in range(150 * k):
-        pairs.append(synthetic(rng, rng.choice(names), rng.choice(TYPES)))
+        try:
+            pairs.append(synthetic(rng, rng.choice(names), rng.choice(TYPES)))
+        except dns.exception.TooBig:  # a big random answer past 65,535 bytes (some --fuzz seeds)
+            continue
     base = list(pairs)
     for _ in range(600 * k):
         query, answer = rng.choice(base)
