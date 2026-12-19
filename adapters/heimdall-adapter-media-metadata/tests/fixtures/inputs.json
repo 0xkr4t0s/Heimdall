@@ -1,0 +1,966 @@
+{
+ "schema": {
+  "properties": {
+   "media_sha256": {
+    "description": "An image or video in this case",
+    "pattern": "^[0-9a-f]{64}$",
+    "title": "Image or video",
+    "type": "string"
+   }
+  },
+  "required": [
+   "media_sha256"
+  ],
+  "title": "MetadataInput",
+  "type": "object"
+ },
+ "cases": [
+  {
+   "raw": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "extra": 1
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "\n0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": " 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": null
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": [
+     "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    ]
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": {
+     "a": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": true
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": 1.5
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Input should be a valid string"
+    }
+   ]
+  },
+  {
+   "raw": {},
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "other": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "Field required"
+    }
+   ]
+  },
+  {
+   "raw": [],
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of MetadataInput"
+    }
+   ]
+  },
+  {
+   "raw": null,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of MetadataInput"
+    }
+   ]
+  },
+  {
+   "raw": "x",
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of MetadataInput"
+    }
+   ]
+  },
+  {
+   "raw": 1,
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of MetadataInput"
+    }
+   ]
+  },
+  {
+   "raw": [
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   ],
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of MetadataInput"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "ba556bf5ef3a5c87e9b37f7f300d36cea2e28abe05221029d61f9c0c4880f7d32"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "c6b57ea94d04b2fd2efb6a7a5196ae028cf5676f3f5679f2d30666e94e3efd57b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "84917f0bacd01164884ae948ecde61843850085bb8b18b928c4c4f5cb996b802"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "84917f0bacd01164884ae948ecde61843850085bb8b18b928c4c4f5cb996b802"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "b01c25ab16d4da7a97e87e6e4419ffdf0f6f090a052e6bce57cfa6c47a7f832"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "d7351d03aa0b33a3fdff641f4036368cd33a08490ad1e21745d3cb68def1ab108"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "99b745e7c4021f4c8766c4fbd78c7fe2180596ef82d238beb8359eaa56000be"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "a2d2e8356a39cabdcb82fca9007f32f9ec78b807ec33d8557441f3c10ca0f73"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "9geae4dcfe088b1fde2005e819e7f1301fb4290d63889ae2eac4a70b683abc08"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "5b2bbb7c8bcea32306cf519885bc3b034a44139e17e75cae234b96deeca76de2"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "5b2bbb7c8bcea32306cf519885bc3b034a44139e17e75cae234b96deeca76de2"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "934657aa2a19ab1fdc24f88e25921ea8d1eb325512383f8bba5c2198b83c8f9c"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "934657aa2a19ab1fdc24f88e25921ea8d1eb325512383f8bba5c2198b83c8f9c"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "74332280619741a3e1ab3f13799b842ad6fa1addcd1da81716bddd95a3e06e93"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "74332280619741a3e1ab3f13799b842ad6fa1addcd1da81716bddd95a3e06e93"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "320747740cbf28a122a767c18a72a7abb03a27f05b3f80cf5f7eba0d53b6df3c"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "320747740cbf28a122a767c18a72a7abb03a27f05b3f80cf5f7eba0d53b6df3c"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "1"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "369733dc1d2dccbad552676f878283f3b7b9e6200d4c9c8773d0ad479e618e93"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "369733dc1d2dccbad552676f878283f3b7b9e6200d4c9c8773d0ad479e618e93"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "a0afa8908b08eec52800d8a30822655df6f3b4d5aaa130ac44aad8e0c989309fa"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "e"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "8890a6491832db8ff5735b3171078db6ee2af20156bd77dd37dde25dd9841af63"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "c9d119ed39c49d7d8cbb655fe573305206078e9d65af83bac55a312b942183c4"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "c9d119ed39c49d7d8cbb655fe573305206078e9d65af83bac55a312b942183c4"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "e7c28d0b2fcf2c33ac5b14e071a39735fdb8f0044aaf6dbf4d8cebe41e781e0a"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "e7c28d0b2fcf2c33ac5b14e071a39735fdb8f0044aaf6dbf4d8cebe41e781e0a"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "e83501aa27caaf53aa063a4e758b9d98b679edb9d532ae965170fa6421733bbf"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "e83501aa27caaf53aa063a4e758b9d98b679edb9d532ae965170fa6421733bbf"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "d"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "073e7e455c3997184f020ff8ce947ddb292b4b2f074746aae12a55e9976edc33"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "073e7e455c3997184f020ff8ce947ddb292b4b2f074746aae12a55e9976edc33"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "7a64422caedb7bd3402e8bb986931162a4d3b41cfe0c6c93ca7670cef5b4acb"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "e"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "2baa23f40110a35c61bffe5a1a82324727cd20d563900619137d72636b57ee89"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "2baa23f40110a35c61bffe5a1a82324727cd20d563900619137d72636b57ee89"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "72dc2426d0ffd30286b78a033a5538330d20635320cee87e6b50f1606d8ab37a"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "72dc2426d0ffd30286b78a033a5538330d20635320cee87e6b50f1606d8ab37a"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "\u0660"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "16cedcaf8689803f64918ce541c6417f73bf51e5645f035b8fbe0d2e73e62087"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "16cedcaf8689803f64918ce541c6417f73bf51e5645f035b8fbe0d2e73e62087"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "955af7f55982634013547e82b35251de0d1ce16b4390265d70bd66cdd42a74ff"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "955af7f55982634013547e82b35251de0d1ce16b4390265d70bd66cdd42a74ff"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "g"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "4d3a1de664d3798a0b8434bd4e71997c4a31d739429eef7fd0a874df24ba360a"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "4d3a1de664d3798a0b8434bd4e71997c4a31d739429eef7fd0a874df24ba360a"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "a1d2f9ge9cdfcfbaea257f787a77bf93bc7669972d6735efb1e88b555bdde94b"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "fb65cdb50b96eb50fc62d4839b3d007cbea9dedf1c0533005aeead98516dfc9"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "281d1d3507f8ba13e9419d9cf5af293fcffd69e4ed363f79009d2e9eb0d166d7"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "281d1d3507f8ba13e9419d9cf5af293fcffd69e4ed363f79009d2e9eb0d166d7"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "A"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "71b060f1ad8c6634052865f8b331b456f2d4453d39a2058f4fdac9dcb4d4484c"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "71b060f1ad8c6634052865f8b331b456f2d4453d39a2058f4fdac9dcb4d4484c"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "95b74547b32daeaff035221ce5fedad49895b42049bd51f62ab929778c49a6a8"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "95b74547b32daeaff035221ce5fedad49895b42049bd51f62ab929778c49a6a8"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "69559d64d9b4f34a2c96fde431081483efe1ee3597a13f2457cd29c42cb1ae9d"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "69559d64d9b4f34a2c96fde431081483efe1ee3597a13f2457cd29c42cb1ae9d"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "79af7901f3709b02f9cfe183c7cda1860fbab128177e25a28c68bf9d07f4189bd"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0b739fd8e8730983f1b1b0b1767d1f63467bdf64585bdb703928a6bdffed0337"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "0b739fd8e8730983f1b1b0b1767d1f63467bdf64585bdb703928a6bdffed0337"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "f"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "1a860631ea8a0f0c98d2fa9617dc51ab48807b249a22e7b354aad96a1f66040e5"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "a0b3c9eec3347b2e0b2404405e12c1d634aA0c0316c17f456c1a9597f976d70a"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "9262a6f1b357f1b040d0872ad87c315885bad07c38d83e303bdbb6218deaa480"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "9262a6f1b357f1b040d0872ad87c315885bad07c38d83e303bdbb6218deaa480"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": ""
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "0612c2514ed8eebc6d3a1973fcc7f53b8dd831ccd73b72e66a0b12f7fa789cde"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "0612c2514ed8eebc6d3a1973fcc7f53b8dd831ccd73b72e66a0b12f7fa789cde"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "f90e252f74cd0b6952c95cdee8aa1a12aee05fb23fd8e4bf48f1e29f7bd68ff"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "ed1cd113fcee203463fefb11b6a2b10799e9b93808cfbc62a047b93b8066667d"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "ed1cd113fcee203463fefb11b6a2b10799e9b93808cfbc62a047b93b8066667d"
+   }
+  },
+  {
+   "raw": {
+    "media_sha256": "0"
+   },
+   "errors": [
+    {
+     "loc": [
+      "media_sha256"
+     ],
+     "msg": "String should match pattern '^[0-9a-f]{64}$'"
+    }
+   ]
+  },
+  {
+   "raw": {
+    "media_sha256": "e12910eb2107802c8e7449fef2d8c60abeac49f7c74e865e95ac94591fa73be4"
+   },
+   "errors": [],
+   "ok": {
+    "media_sha256": "e12910eb2107802c8e7449fef2d8c60abeac49f7c74e865e95ac94591fa73be4"
+   }
+  }
+ ]
+}

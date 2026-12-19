@@ -64,6 +64,8 @@ on:
       - "adapters/heimdall-adapter-media-keyframes/tests/fixtures/**"
       - "scripts/rust_parity/media_ocr_fixtures.py"
       - "adapters/heimdall-adapter-media-ocr/tests/fixtures/**"
+      - "scripts/rust_parity/media_metadata_fixtures.py"
+      - "adapters/heimdall-adapter-media-metadata/tests/fixtures/**"
 
 permissions:
   contents: read
@@ -177,6 +179,8 @@ jobs:
       # The runs start the crate's scripted yt-dlp (a Python script) as a real process.
       - name: Rust media_ingest fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_ingest_fixtures.py --check
+      - name: Rust media_metadata fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/media_metadata_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

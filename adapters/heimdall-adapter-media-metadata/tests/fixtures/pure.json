@@ -1,0 +1,4774 @@
+{
+ "datetimes": [
+  {
+   "raw": "0000/01/29T99:59:59.844787738 +2:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024-12-03t14:00:06\tz",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024:02:30T99:00:06",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2026",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\u066000\u0661:02:\u06632  \u06623:\u06660:0\u0660+\u0660\u0662:9\u0669",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000/10/32  00:05:60.6",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2024:00:01T99:60",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-0\uff10-\uff130t14:\uff10\uff10:\uff10\uff16.\uff1772050\uff15\uff19\uff16",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-12-29t99:60:06.172670\u001c+02:99",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:13:29 99:05:59.427",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024:10:00 14:60:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2100:00:31t99:60:06z",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026:01:29 24:59:06",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1900:13:29 24:59\u001c+23:59",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0001/02/03  14:60:59.4668197",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": " 0000-12-32T24:59:59.213766",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001-12-31t00:60:06",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024:02:01  00:59:06.982049 z",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001/12/28",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:13:30t23:05:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u0661999:\u0660\u0662:29",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2\uff10\uff124/\uff112/\uff13\uff11t99:5\uff19:06.90\uff11\uff100\uff11+\uff10\uff12\uff10\uff10",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026/01/31t24:60:59",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000/10/29+2:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024/02/29  00:00:60.313",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:0\u0660  2\u0663:59:\u0660\u0660.\u0663\u0668\u0660\u0667\u0663\u0669 +0\u0662\u0660\u0660",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2000/01/31-00:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900/00/29  23:00\u001c-05:30",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2\u06600\u0660-1\u0663-00\u001c-00:0\u0660",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2\u0660\u0660\u0660:\u0661\u0663:\u0663\u0660 14:\u0665\u0669:0\u0666.\u0667 +\u06602:\u06699",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "9999/00/28t14:05:59+2:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\n9\u066999/\u0660\u0660/30  00:00:\u0666\u0660+\u06602",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:01:03 24:60:60",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000-10-30t99:00:59\t+2:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "\uff12024/\uff11\uff12/2\uff19\t+2\uff14:0\uff10",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "9999-02-29 99:05:60.5192491",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "\u0661\u0669\u06699:\u06601:\u06629 99:\u0665\u0669:\u0660\u0666\t+\u06602:\u06699",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u001f1999:13:29T00:60\n",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001:12:03",
+   "offset": "",
+   "expected": [
+    "0001-12-03",
+    false
+   ]
+  },
+  {
+   "raw": "9999:13:28T99:59:60",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000/02/32\u001c+24:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u20282100:00:28  24:05:60 +24:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0000:12:00 23:60:00.199546234\u001cz",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": " 0000:01:31 23:00\t+23:59 ",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "1999:12:03 99:05:60.411\t+02:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1900:13:03 14:05:00 -05:30",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0\uff10\uff10\uff10:\uff113:\uff13\uff10T00:0\uff10:60.1\uff13\uff12\uff160\uff12",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024/00/03 00:59:06",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0000:02:01\u001c+0200",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\u20289999-10-01t99:60:60\tz ",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "1900/01/00T99:60:59\u001c-05:30",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:12:01 00:60:59",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100-12-01",
+   "offset": "Z",
+   "expected": [
+    "2100-12-01",
+    false
+   ]
+  },
+  {
+   "raw": "0001:00:28",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "1999:12:32 14:00:06.8367748",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2\uff1000/\uff112/\uff132 \uff114:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:12:00T24:60:06 +02:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\u0661999:\u06613:\u0660\u0661  \u0662\u0664:05 -\u06600:\u06600",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "9999:00:30t23:00:06",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000-00-30  24:05:00.012481881\u001c+02",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026-10-01t14:60:06",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0001:02:30  99:59:06.970723 -00:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000/10/32  14:05:06",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2\uff1000:\uff10\uff11:01t1\uff14:60:06 Z",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:13:31  14:00:59",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1999/12/00 14:00:59\u001c-05:30",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "9999-02-32T24:00:00.4836697\t+02",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u0660\u06600\u0661:02:\u0663\u0661 24:\u06659:\u0666\u0660.\u06634\t+\u0662\u0664:\u0660\u0660",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1900-02-00T24:60\u001c+23:59",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "9999-10-03",
+   "offset": "+\u0660\u0662:00",
+   "expected": [
+    "9999-10-03",
+    false
+   ]
+  },
+  {
+   "raw": "0000/12/00 23:05:00.71",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "0000-12-03  99:60:06Z",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1999-01-31 14:59:60",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "\u20282100:13:29 23:05:00.090",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024:02:01",
+   "offset": null,
+   "expected": [
+    "2024-02-01",
+    false
+   ]
+  },
+  {
+   "raw": "2024:13:30t00:59:06",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2100/12/03T23:59:60.57",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:30t24:60\u001c-00:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "\u2028\u066999\u0669:\u0661\u0663:\u0663\u0660T\u06623:\u06660:\u0666\u0660\t+24:\u0660\u0660\n",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1900/01/28  99:60:59",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:13:32 00:00:59.4",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2024-12-01+2:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:30  23:60:59\u001c+02",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "0000/02/30t14:05:00\t+0200",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:31t00:60:59.5440264 Z",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "\u001f2026-01-00 99:60\n",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024-13-29+02:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2000/12/29",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "\u06600\u0660\u0660-01-03 \u06600:\u0660\u0665:0\u0660.81\u0661\u0668060\t+0\u0662",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000-12-32 23:00:60",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000/00/03",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100:01:01t23:05:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\n1900:13:31T14:00:59.6\n",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000/00/31T14:00:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2024:10:30t23:05:60.2\u001c+24:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-02-00 24:59+02:99",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0001:13:31+02:00",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1900:00:00  24:59:60",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "9999:00:31  23:60:00.8412511\u001c+0200",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1900:12:29 14:05:59.9 -05:30",
+   "offset": "+\u0660\u0662:00",
+   "expected": [
+    "1900-12-29T14:05:59.900000-05:30",
+    true
+   ]
+  },
+  {
+   "raw": "1900-10-28\t+02:00",
+   "offset": " +02:00 ",
+   "expected": [
+    "1900-10-28",
+    false
+   ]
+  },
+  {
+   "raw": "9999:01:03  00:60:06.9",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2000:00:31 24:59:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "\u0662\u066100:\u06612:\u0660\u0660 99:\u0660\u0665:0\u0660.\u06661\u0666\t+02\u06600",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\u00a02\uff102\uff14/0\uff11/\uff130T00:5\uff19:6\uff10\n",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900/12/28  00:59:06\u001c-05:30",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026-02-28T23:00 +02",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2026",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "1999-00-00T00:05:60",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "\n0000:00:03T99:00:59.167266162\u001c-00:00 ",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1999/10/00  24:59:59\t+23:59",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\n1900:13:00 14:59:59 ",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1900:00:01T00:59:60",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0001/13/29  23:59:00 +0200",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0001/02/29t14:59:06.763\u001c-00:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u20280000-10-01 24:05:00.078113466 ",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "9999:00:31 23:05:60.4880116\u001c+0200",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001:10:31 23:60:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "0001-10-28 99:05:06 +2:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:03T99:60:06\u001cZ",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:00:32 24:00:60.8975807",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "0001:10:30t14:00:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "0000-02-32 99:59:06.1400429",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2026/10/32\t-05:30",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1999-01-00  14:59:59.07\tZ",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u20289999-02-32 -00:00\n",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:10:03  23:05:59.41+24:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "1900-01-28 24:00:60\t+2:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2026:00:28\u001c+02",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2024:01:31 00:59:59+0200",
+   "offset": "+02:00",
+   "expected": [
+    "2024-01-31T00:59:59+02:00",
+    true
+   ]
+  },
+  {
+   "raw": "2000/01/29 14:00:00\t+24:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000-02-00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2026/00/01 99:00:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u0662100-\u0660\u0661-0\u0660T9\u0669:\u06659:\u0660\u0660",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001-13-00 14:00:59.73",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:32\u001c-05:30",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2100/01/01 14:59",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:00:00t00:05:59+23:59",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "0000/01/30\t+02:99",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "9999/01/29",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:01:03T24:59\u001c-00:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1900/10/30 00:60:00.3+23:59",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2100:01:28T24:05:06",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1999-13-01  23:05:60",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2100:02:00T14:05",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2024:13:00  24:60:00 +0200",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999-01-00z",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1999:13:03t24:05:59\t+02:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:13:00 14:59:60\t-00:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1999/01/03 14:59",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026-13-00t00:00:59.4\t+02:99",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "1999-13-31  23:00:60.75",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:10:01  24:59:06 Z",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:00 00:00:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2100:01:00t00:59:06",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2026-00-00T14:00:00\u001c+24:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000/13/30T14:59:59\t+02:99",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1999/10/32T23:05:59.508\t+0200",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "9999/13/32  23:05:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2026/00/03 23:05:06",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024/12/31t00:00:60.067 +2:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:13:01 14:60:00\u001c+02:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "1999-01-32T23:05",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\n2000/12/30  23:00:00 ",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024:12:00T99:05:06",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "20\u06624/\u0660\u0662/\u0663\u0660  \u0662\u0664:\u0660\u0660:\u06660\u001cz",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "9999/12/00t99:60:06",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999-10-29 00:60:00.732414228",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "\n1900:01:03T99:60:00",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900-01-03t00:00:60.190614580 Z",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000-10-30  14:60:59\u001c+24:00",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u001f2024:12:00t24:59:60\u001c+02:00\n",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000:10:29\tZ",
+   "offset": " +02:00 ",
+   "expected": [
+    "2000-10-29",
+    false
+   ]
+  },
+  {
+   "raw": "2100:10:01 00:00:60",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1999-02-30  14:59:00\u001c+02",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1999/02/03 99:05",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0\u0660\u06601-1\u0660-\u0660\u0660T1\u0664:\u06659:\u06659",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1900/02/00 23:60",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2100/02/01 00:59:60.909202950",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2100-13-03\t-05:30",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2100/12/03  00:60:06.6\tz",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "\n\uff199\uff19\uff19-02-\uff129t00:59:60\n",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1900:01:01 99:59:06.812818\t+24:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024:13:03 99:59:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:13:03 23:00:06",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\uff1190\uff10:\uff10\uff10:\uff130\u001c+2:0\uff10",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2026/02/30",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000:01:01 24:60:00.523150",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "\n9999-02-29 24:60:06.51",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026-12-30 00:00:00",
+   "offset": "Z",
+   "expected": [
+    "2026-12-30T00:00:00+00:00",
+    true
+   ]
+  },
+  {
+   "raw": "1900/01/30t24:60:59.6565405",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:02:31 14:00:60",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1900/12/00  14:60:60.6544391+23:59",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "9999:00:28z",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024/12/32\u001cz",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "\u00a01999:13:32t23:05:59.497084384 +02\n",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2024/12/01t99:00:59\t-00:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "9999-00-28t99:00:60.5489331",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0000:01:03",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "\n9999/13/03t00:00:60.70\u001c-00:00\n",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1\uff19\uff100:02:31  24:00:\uff106.6045\uff1961\uff103",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2026",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2100/13/30",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2100-01-29 24:05:06",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:02:30 24:05:06",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000:13:30 99:05:00.474634 +24:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2026:02:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2100-13-00  99:05:59",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001:12:01T23:00\t+02",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "0\u066001-\u0661\u0660-28  00:\u06660",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:02:01t24:59:59",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-01-00  14:60",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2100:10:00 00:59",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026:12:31T24:60:60+02:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900-10-03 99:05:60",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999-12-00 99:05:60",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1900-13-32 24:59:59",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": " 9999:10:31t24:00:60\t+23:59",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2026-02-00 00:60:59+02:99",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026-00-03t24:05:00",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026:02:31t24:00:59",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "\u00a00001:01:32",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\u001f2024-10-00 99:59 Z",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:00 00:00:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "0000:13:29t14:60:06\t+0200",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "9999:13:01 24:05:06",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "9999:\u06600:3\u0661T\u0662\u0663:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "9999-10-28t00:59:06\t+24:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2100:01:32T24:00:00.957084509\u001c-05:30",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2026:12:31  00:05:06+02:99",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u0662\u066100/00/\u06601 9\u0669:\u0666\u0660:\u0666\u0660.\u066988\u001c+0\u0662",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2000:00:03 00:05:06.406183459",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "9999/13/32T99:59",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1900-00-01 14:05:00 +24:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "9999/12/28  24:60:06",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000-00-32t24:00:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024/10/30  00:00:06",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999:10:30  23:05:60 +2:00",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1999:13:30 23:00\u001c+24:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000:10:29 24:60:59.325854450\t-05:30",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900-12-30t00:60:59",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100/13/31T24:59:06",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "0000:02:00  24:60:60",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999:01:29 23:05:60.056447777",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "\u0660000:1\u0660:\u0660\u0663  \u0662\u0663:60:00.\u0660\u06608",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "\u20280001:13:32  99:05",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024-13-01T23:00:59+02:00",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "0000:02:29  00:05:00 +02:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2026:13:01T14:05:00\tz",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000/10/30t23:60:59.925958617\t+02:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2024/10/31+2:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1900-01-03  99:59:00\u001c+2:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u00a02026/00/03T23:05:59\n",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:01  14:60:59 -05:30",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2100:10:29T14:00:06.78",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0001/10/01  99:05:06.877528+24:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:01:32T00:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0001/00/00  14:59:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2100-00-01 99:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:00:01t24:05:06.991",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2026:13:30  23:60:06\u001c+0200",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:12:30  14:60:59.308983586",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0000-10-32t23:60",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\uff120\uff12\uff16:\uff10\uff10:00\u001c+23:\uff159",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:12:32 14:05:06\u001c+02:99",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000:12:31t00:05:59",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000/00/01",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1999:02:31 +2:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2026:02:29t00:00:06 +2:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000:12:30 14:00:59.973953895",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2024:00:30",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026-02-31T24:59",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:01:31T23:60:59.17",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0000:10:01T00:05:59.940051475z",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026:12:32T00:00:59",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1999:01:01",
+   "offset": "x",
+   "expected": [
+    "1999-01-01",
+    false
+   ]
+  },
+  {
+   "raw": "2026:10",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1900:12:31\t+02:99",
+   "offset": "x",
+   "expected": [
+    "1900-12-31",
+    false
+   ]
+  },
+  {
+   "raw": "2024:10:29  14:00",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:00:00 14:00:59\u001c-00:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u066202\u0664:0\u0662:32 \u06614:0\u0660:\u0660\u0660\t-0\u0665:3\u0660",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "20\u0662\u0664:1\u0662:\u06601 23:\u0665\u0669:\u0666\u0660.\u0662\u0667\u0661\u06673\u0669",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999/12/00 23:60:59.718163542",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2000/12/00  99:00:06",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "1900/00/31t14:59:59",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2100:10:03 24:60:00",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:12:01t00:60:60.9",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "0000-02-28  14:00:59\t+24:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001-00-28  00:59:60\u001c+23:59",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000:00:29  23:60:60.1321602",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:12:00t00:05:59 +02:99",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "1999/02/00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "9999-10-32 24:05:60.196083\t+02:99",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "\n0000:12:32 99:60\u001c+02:99\n",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2000:01:28 14:60:60",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2100-00-32 99:05:59",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2100:10:28t23:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900/02/32t24:00:06+24:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2100-12-01 14:05:00+0200",
+   "offset": null,
+   "expected": [
+    "2100-12-01T14:05:00+02:00",
+    true
+   ]
+  },
+  {
+   "raw": "9999:01:03t99:05:00.317746\u001c-05:30",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:12:32T00:00:60 +2:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000-01-31 24:05:00+0200",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0001:13:29 99:59:00 -00:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026:12:31",
+   "offset": "+\u0660\u0662:00",
+   "expected": [
+    "2026-12-31",
+    false
+   ]
+  },
+  {
+   "raw": "0001:02:32",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0001/02/30",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2100-13-01 24:00:00.2",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2024:02:28T14:60:06.394262\tz",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1999-12-28 14:60:60",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1999/10/32 99:00:06",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2000-01-31 24:00:60",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-12-03 23:60:60",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2000:13:00t00:60:59.83+23:59",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000:10:30 14:60:60.338389",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "\u20281999/10/30T24:00:00.606005547\u001c+2:00\n",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "9999/02/01 00:00\u001c+2:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026:00:29 00:60:59\t-05:30",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1900/10/28 00:60:06",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026-00-03t14:00:60",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:13:03T99:05:60.692\t-00:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:00 00:00:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\n2000:13:31\u001c+02:00 ",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:00:32 23:00:60.8 -05:30",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900/02/29\u001cZ",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0\uff1000:10:2\uff18 \uff114:0\uff10:06.\uff14+23:5\uff19",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001:12:32 23:00:60",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:30  99:05:06\t-00:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "1900:10:28",
+   "offset": null,
+   "expected": [
+    "1900-10-28",
+    false
+   ]
+  },
+  {
+   "raw": "0000:02:28T99:00:00\t+24:00",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2100:10:30t14:00 +0200",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000-13-31 00:59:59\t+02:99",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0000:02:30t00:60",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "\u00a02000-13-29",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1999:13:28  24:00:00.905104495",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1900:02:32T24:60:60.32+24:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0000-01-00\u001cz",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "1999:01:00  99:59:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2026",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:13:00 23:00:59\t+2:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026/10/03t14:00:06+02:99",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000:01:30 23:05:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000:01:28 23:00:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "yesterday",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\u00a02100:02:29t23:00:06\t-00:00 ",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\uff119\uff199/\uff11\uff10/\uff12\uff18 0\uff10:6\uff10:\uff160",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026/13/32\t+0200",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "21\u06600-\u0661\u0662-\u0663\u0661",
+   "offset": "+\u0660\u0662:00",
+   "expected": [
+    "2100-12-31",
+    false
+   ]
+  },
+  {
+   "raw": "0000:02:00  23:05:59 Z",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "9999:10:00 00:00:00\t+23:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2100/01/28t99:05:59.43",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "1900-02-00  24:59:00.185",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001-12-00t23:05:60",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-13-29 14:00:06",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "9999:10:00t99:59\t+02",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "\n2100/13/30 24:00\n",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:31 23:60:06",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "202\uff14:10:3\uff10T14:05:\uff10\uff10",
+   "offset": "+0200",
+   "expected": [
+    "2024-10-30T14:05:00+02:00",
+    true
+   ]
+  },
+  {
+   "raw": "2024/00/32t14:60:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0001:12:28 24:59:59",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "\uff12\uff1100:\uff11\uff10:2\uff18 \uff100:6\uff10:\uff10\uff10.\uff1907z",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "1999-10-30t99:59:60.790831Z",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:13:00 99:60:06",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "202\uff14-13-\uff131t\uff114:\uff159:5\uff19.\uff175\uff15 +0\uff1200",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2026/02/29+23:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2026/00/30t99:00:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2100:02:29  24:00:06+23:59",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:01:30T23:59:60.470179+24:00",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1900-12-32+02:99",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:13:30 99:00:59",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:03 00:59:59.849158",
+   "offset": "",
+   "expected": [
+    "2026-10-03T00:59:59.849158",
+    false
+   ]
+  },
+  {
+   "raw": "2000-10-03  00:05:00.928363605",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900/12/28t99:59:60.9\tz",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2026/02/01t00:00:00+0200",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:10:30 99:59:00",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2024/12/03 14:00\tz",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000/02/29 24:60:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1999/10/31 23:00:06\u001cz",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000:12:30t24:00:59",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "202\uff14/13/0\uff11\t+\uff12\uff13:\uff15\uff19",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0001-13-30",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1999:00:00  99:05:06.761737+23:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "1999/10/03T24:60:60.395185",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": " 2000/12/28t14:59:59\n",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2100:12:28t00:05:00.432046",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001:01:29T23:59:00\t-05:30",
+   "offset": "+24:00",
+   "expected": [
+    "0001-01-29T23:59:00-05:30",
+    true
+   ]
+  },
+  {
+   "raw": "1999/12/03  99:59:59.52",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0001-12-03 14:00:60.005z",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000:13:01 24:00:60",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "9999:01:30 00:59",
+   "offset": "-05:30",
+   "expected": [
+    "9999-01-30T00:59:00-05:30",
+    true
+   ]
+  },
+  {
+   "raw": "1900-12-00 -05:30",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2024/13/01T23:05 Z",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2024-10-03 14:05:60",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\u001f2024:10:03 24:00:59.80",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2000:12:29  14:00:60\u001c-05:30",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:00 00:00:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024/01/28 24:05:00Z",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2100/02/30 23:60",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:13:30T24:60:59+24:00",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2100-02-31t99:05:59.471480",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\uff12\uff1024-\uff10\uff12-2\uff18t14:\uff15\uff19:\uff100",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "\uff120\uff10\uff10:02:31",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:00:32t99:60:00\u001c-00:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100:00:32 23:60:60.5\u001c-00:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024-13-28t14:05:06\u001c-00:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024:01:00  00:60:00.472641\u001c+0200",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "\u20282026:02:03t23:00\n",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024/12/03 99:60:59\t+0200",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:01:30t00:05:00.86\u001c-05:30",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "0000/00/31  24:60:06",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:10:03 24:00:06-00:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": " 1999:02:29  23:00:06Z",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000/13/03  14:59:60.092721",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "\n9999-10-31  23:05:06.474403 +2:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1999/02/03t00:00:60.1366401",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "1999:10:30  23:59:59\t+2:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000:10:00",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:01:00T14:00:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2026-12-28t99:05:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2024-10-01T99:05:59.4655575\u001cz",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024:02:00t24:59:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:12:32 99:00:60.657488",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2000/02/30  00:00:60\tz",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1900/00/30T00:60",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001-12-30 99:59+0200",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2026/10/30T24:60:00\u001c+23:59",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2\u0660\u0662\u0666/\u06610/\u06628 0\u0660:\u06660:6\u0660.8308\u06690",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001-13-30  23:05:59.067451",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:10:31  99:60:59",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2026/01/28",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0001:02:28  23:60:00.2846552\t+23:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "9999:02:29 99:60:06.2\u001c+0200",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000-00-28 99:60:06 +23:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2100:02:28 24:05:06",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u0669\u066999:0\u0661:2\u0668 1\u0664:00:0\u0660\u001cZ",
+   "offset": "+02:00",
+   "expected": [
+    "9999-01-28T14:00:00+00:00",
+    true
+   ]
+  },
+  {
+   "raw": "0001/01/29 00:05:06\t-00:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "0000:12:28 00:60:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100:10:00 00:00:59",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "1999-12-29  99:05:06.74",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0001-01-31",
+   "offset": "Z",
+   "expected": [
+    "0001-01-31",
+    false
+   ]
+  },
+  {
+   "raw": " 2026-13-03t00:00:00 Z",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0000:10:31 23:05:06.435",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026-01-28",
+   "offset": "",
+   "expected": [
+    "2026-01-28",
+    false
+   ]
+  },
+  {
+   "raw": "0000:01:29 99:00:06.827Z",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001/01/30 23:00:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2026-13-30t99:60:60",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u001f2000/01/30 14:60:60 +02:99",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2000:02:29t00:60:06.000782\u001cz",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:00:31t00:00:59.834945",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "0000:12:30  24:59:06",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2024/10/29  00:60:06.720",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2024-12-28 23:00:00\u001c+0200",
+   "offset": "+0200",
+   "expected": [
+    "2024-12-28T23:00:00+02:00",
+    true
+   ]
+  },
+  {
+   "raw": "\uff1200\uff10:\uff11\uff13:3\uff11T2\uff13:05:\uff10\uff10+\uff102:\uff199",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0000:10:01T00:05:00 +23:59",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:12:29T00:59",
+   "offset": null,
+   "expected": [
+    "2024-12-29T00:59:00",
+    false
+   ]
+  },
+  {
+   "raw": "2100:10:01 00:60:60.9\t+24:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "9999:10:00  23:00:06\t+02:99",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1999-12-01 99:60:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "1999/01/03 00:00",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0001-02-01 23:00:00.3",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2100/13/30 99:05:00+02:99",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026-10-31 24:05:60",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2100-00-28 14:60:60",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001:02:01 14:05:06.14+02",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\n1900-13-29 99:05:59 ",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": " 0001:00:30  99:59:06\n",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "\u066000\u0661:\u0660\u0661:\u06600 24:59:\u06606 -\u0660\u0660:0\u0660",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "0000-10-01 23:59:59.4",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2000-00-03 23:05",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1999:13:03t23:00:60\u001c+0200",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000-02-00 24:59:00.604",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024-00-30  99:60:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1900-12-00t14:59",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "1999:00:32",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "\n1900-12-29\u001c+24:00",
+   "offset": "Z ",
+   "expected": [
+    "1900-12-29",
+    false
+   ]
+  },
+  {
+   "raw": "\u00a02000/01/30T14:05 ",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000-00-03 23:60+02:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100/00/03T23:59",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "2026-02-28T99:59:59 +24:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "0001/10/32",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "\n9999/01/29t23:60 ",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001-00-28 99:60:60.978435003 +0200",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "\uff12\uff10\uff12\uff16:0\uff12:0\uff13",
+   "offset": "+0200",
+   "expected": [
+    "2026-02-03",
+    false
+   ]
+  },
+  {
+   "raw": "9999-01-30t14:00:06+23:59",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "9999:02:31T23:59:00 +02",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000-13-31  00:59:06 +02:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "\u06620\u06626/10/\u0663\u0660  2\u0663:\u0666\u0660:\u06660.1\u06689\u0661\u066359",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1999:01:01  24:05:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2100:00:30T14:00:59 Z",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "9999:01:32+02:00",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1999-12-30T00:60:60.273\u001c+0200",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1999:01:31 +02",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "\u00a02026:12:31T24:05:60 ",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "0001:00:30  14:60:60.518172069-05:30",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2100/00/29 24:60:00.940859 +2:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2000/01/03 z",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "0001/00/30t99:60:00.807729681\tz",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:12:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "\u00a00\u06600\u0661:10:30 \u0662\u0663:59:5\u0669",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024-01-30t24:59:59",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2026:01:28 00:00:59+02",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "9999:10:30 24:60",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001/00/32  99:00:60\t+0200",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900/13/31t24:05:59\u001c+23:59",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "1900/02/32T24:59:60",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "1900:13:00 23:59:00.5629056\tz",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "2000/02/03T99:60:00 +02:99",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1900:01:30 99:59:60\t+23:59",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2100-02-01T24:00:06",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0000:13:00 14:05:06.32\u001c+24:00",
+   "offset": "Z",
+   "expected": null
+  },
+  {
+   "raw": "0000/01/29",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000-00-01 14:00:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:13:29t99:00:00.9799505 +02:00",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2000/02/01 99:00:60.914253+0200",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024:02:28",
+   "offset": "Z ",
+   "expected": [
+    "2024-02-28",
+    false
+   ]
+  },
+  {
+   "raw": "0000:10:28  23:05:60.933911436",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\n0001:12:29T23:05:59.2",
+   "offset": "",
+   "expected": [
+    "0001-12-29T23:05:59.200000",
+    false
+   ]
+  },
+  {
+   "raw": "2024-02-03 +02:00",
+   "offset": "Z ",
+   "expected": [
+    "2024-02-03",
+    false
+   ]
+  },
+  {
+   "raw": "\u001f1900-02-31\n",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100/13/29  99:59:60.5\u001c+23:59",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "\u00a01999-00-03",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2000:13:31  99:60:00.506339",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "0001:00:28T99:59:00\u001cZ",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "9999/10/28T24:60",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "\u001f1900:01:29 24:00\u001c+02:99 ",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "9999-12-29 23:60:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "9999:13:03",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2026/10/00  23:05:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1999:13:32t14:59\u001c+24:00",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2024-02-30 99:60:60\tZ",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0000:12:31 00:59:60-05:30",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2\u0661\u0660\u0660-\u06613-2\u0669  9\u0669:0\u0660:6\u0660.\u0661\u06627\u066831094",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "9999:10:28T00:60:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "0001:00:29t99:00:06.42\t-00:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "\u00a02000:01:29T24:05:06.89 ",
+   "offset": " +02:00 ",
+   "expected": null
+  },
+  {
+   "raw": "2000/12/01t23:60:60.159906",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100-10-32  23:60\u001cZ",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": " 1900/00/29T23:59:59.73\t+23:59",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2100-12-30T00:59:59",
+   "offset": "+0200",
+   "expected": [
+    "2100-12-30T00:59:59+02:00",
+    true
+   ]
+  },
+  {
+   "raw": "1900:13:29  24:05:59 +2:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2100/10/32  14:05:59.6\u001c+02",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1900-13-00  23:05:60",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "2000/00/03 00:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "1999:10:28",
+   "offset": "-05:30",
+   "expected": [
+    "1999-10-28",
+    false
+   ]
+  },
+  {
+   "raw": "0000:12:31T99:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026-10-32 24:60:60\u001cz",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "2000-10-31 23:00",
+   "offset": null,
+   "expected": [
+    "2000-10-31T23:00:00",
+    false
+   ]
+  },
+  {
+   "raw": "\u20282100:02:30  23:00:00.113+23:59 ",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "\u00a00000:12:29 14:00:00.136628\n",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2\u06602\u0664-\u0660\u0661-\u0663\u0662 z",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:10:30t24:60:60",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "\u06620\u06624:\u0661\u0663:\u0663\u0662 -0\u0660:\u0660\u0660",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "0001:01:01T14:60:06.177299418",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "1\uff190\uff10:0\uff10:\uff132  \uff11\uff14:\uff10\uff15:\uff16\uff10",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2024:13:03  00:00:06",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "\u0662\u0661\u06600-\u06610-01T\u0661\u0664:\u0666\u0660:0\u0660.\u0661",
+   "offset": "+24:00",
+   "expected": null
+  },
+  {
+   "raw": "1999:12:03 24:05:06\u001c-00:00",
+   "offset": "+0200",
+   "expected": null
+  },
+  {
+   "raw": "2100-12-29  00:05:00.616867620",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "1999:13:28 23:59:06",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "9999/10/01T14:05:59.09 z",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2024-02-00 14:60:06+2:00",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "0001/13/28 99:59:06 +02:99",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "\n2100/12/03t99:59:59\n",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "    :  :     :  :  ",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "1900-13-32t24:05:06",
+   "offset": "Z ",
+   "expected": null
+  },
+  {
+   "raw": "1999:13:03T99:60:60",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "2026:10",
+   "offset": "-05:30",
+   "expected": null
+  },
+  {
+   "raw": "\u20282000-13-30 99:60 ",
+   "offset": "",
+   "expected": null
+  },
+  {
+   "raw": "0000:00:00 00:00:00",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": " 1999:13:30  14:59\u001c+02:00 ",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:00:03t24:05:60+24:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2026:02:03 00:59:00+02",
+   "offset": null,
+   "expected": null
+  },
+  {
+   "raw": "2026:01:00  00:60:06",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "9999-13-30t99:05:00",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2000-10-00 23:60",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "0\uff1001-02-\uff130 \uff12\uff14:6\uff10+\uff12:0\uff10",
+   "offset": "02:00",
+   "expected": null
+  },
+  {
+   "raw": "1999/12/01 +02:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2000:02:28 23:05:60 +24:00",
+   "offset": "+02:00",
+   "expected": null
+  },
+  {
+   "raw": "2024/12/30T24:60:06",
+   "offset": "x",
+   "expected": null
+  },
+  {
+   "raw": "2000:01:28  14:05\t-05:30",
+   "offset": "+\u0660\u0662:00",
+   "expected": null
+  }
+ ],
+ "iso6709": [
+  {
+   "text": "+165549.2944+222709.3+3123.2/",
+   "expected": null
+  },
+  {
+   "text": "-7.36978+166766+768/",
+   "expected": null
+  },
+  {
+   "text": "-59664.9-5701.324-611.71",
+   "expected": null
+  },
+  {
+   "text": "-7.5-72044.97CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "-6-632790.055+4063550/",
+   "expected": null
+  },
+  {
+   "text": "-\u0660\u0664\u0663\u0661+\u0666\u0667\u0662\u0665.\u0665\u0669-\u0666\u0665\u0668.\u0665\u0665\u0665\u0662\u0666",
+   "expected": null
+  },
+  {
+   "text": "-9905.73451+1177+150.5199/",
+   "expected": null
+  },
+  {
+   "text": "-501658.5906-625457.928/",
+   "expected": null
+  },
+  {
+   "text": "-3+02.48+9455CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+241.2-6007292-3782.512457CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "-8784.08465-2950.244575/",
+   "expected": null
+  },
+  {
+   "text": "-4-89449.82331",
+   "expected": null
+  },
+  {
+   "text": "+2.65-360.59991+36.95/",
+   "expected": null
+  },
+  {
+   "text": "+05.5-13455",
+   "expected": [
+    5.5,
+    -134.91666666666666,
+    null
+   ]
+  },
+  {
+   "text": " -78.131+238+6274.42\n",
+   "expected": null
+  },
+  {
+   "text": "-99086.42473-108",
+   "expected": null
+  },
+  {
+   "text": "+79.656-139.5-957277.80824",
+   "expected": [
+    79.656,
+    -139.5,
+    -957277.80824
+   ]
+  },
+  {
+   "text": "+833.550-769+3464628/",
+   "expected": null
+  },
+  {
+   "text": "+9117.35+630811.900-440/",
+   "expected": null
+  },
+  {
+   "text": "-46.073+361967.705760-163.8/",
+   "expected": null
+  },
+  {
+   "text": "+95.7+94.50",
+   "expected": null
+  },
+  {
+   "text": "-69-67/",
+   "expected": null
+  },
+  {
+   "text": "-67+3461.209+089.018011/",
+   "expected": null
+  },
+  {
+   "text": "+6.27-491.63211-956470.1/",
+   "expected": null
+  },
+  {
+   "text": "+1.45710-67156.28+99",
+   "expected": null
+  },
+  {
+   "text": " -4390.1988+79.975/\n",
+   "expected": null
+  },
+  {
+   "text": "-4-9865838.2527",
+   "expected": null
+  },
+  {
+   "text": "+38.00-6442573.85327+04.616919/",
+   "expected": null
+  },
+  {
+   "text": "+785966.8595-7440097.29",
+   "expected": null
+  },
+  {
+   "text": "-3+5574348",
+   "expected": null
+  },
+  {
+   "text": "+880636.01-230.51733+9255/",
+   "expected": null
+  },
+  {
+   "text": "-3.21383+84-9405601.340876/",
+   "expected": null
+  },
+  {
+   "text": "-487738-384-170.6CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+74.23+616.19+274.34/",
+   "expected": null
+  },
+  {
+   "text": "+69.77+170924.36",
+   "expected": null
+  },
+  {
+   "text": "+\u0663\u0662\u0668\u0660.\u0667\u0662\u0661\u0663\u0662\u0666-\u0660\u0661.\u0669\u0668\u0665+\u0661\u0661\u0665\u0669\u0665\u0663.\u0669\u0660\u0660\u0664",
+   "expected": null
+  },
+  {
+   "text": "-973352.60717-2284877.750265-55797.451/",
+   "expected": null
+  },
+  {
+   "text": "+832-087862.740138+077.50354/",
+   "expected": null
+  },
+  {
+   "text": "+36.494886+3386.100-368.18/",
+   "expected": null
+  },
+  {
+   "text": " -142.8422-5575648.9747+652649/\n",
+   "expected": null
+  },
+  {
+   "text": "+49.010+23916.7/",
+   "expected": null
+  },
+  {
+   "text": "+48.8584",
+   "expected": null
+  },
+  {
+   "text": "-0803.9-475.4954+12.134/",
+   "expected": null
+  },
+  {
+   "text": "+13685.7-5900.527577CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": " +154518+995.592814-62038.13/\n",
+   "expected": null
+  },
+  {
+   "text": "-366730.87105-06135.4017-19.137CRSWGS_84/",
+   "expected": [
+    -37.12524195833333,
+    -61.590028333333336,
+    -19.137
+   ]
+  },
+  {
+   "text": "-64.7+5010512.008+64353.246118/",
+   "expected": null
+  },
+  {
+   "text": "-08.18464+4000401/",
+   "expected": null
+  },
+  {
+   "text": "48.8584+002.2945/",
+   "expected": null
+  },
+  {
+   "text": "+50.31634+140/",
+   "expected": [
+    50.31634,
+    140.0,
+    null
+   ]
+  },
+  {
+   "text": "-94893.5471+530.79057/",
+   "expected": null
+  },
+  {
+   "text": "nonsense",
+   "expected": null
+  },
+  {
+   "text": "-1845.9260-780.4+550.8/",
+   "expected": null
+  },
+  {
+   "text": "+4.850-13313.4CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+238518.926+631",
+   "expected": null
+  },
+  {
+   "text": "-74.40027+602.6431+71.5",
+   "expected": null
+  },
+  {
+   "text": "+1443.390019-5166790.7107",
+   "expected": null
+  },
+  {
+   "text": "-09-6875940.05733/",
+   "expected": null
+  },
+  {
+   "text": "+099.6+6977991.537389/",
+   "expected": null
+  },
+  {
+   "text": "-92.8261-736",
+   "expected": null
+  },
+  {
+   "text": "+9.0+621-5798958.7/",
+   "expected": null
+  },
+  {
+   "text": "-67136.94755-031.635987/",
+   "expected": null
+  },
+  {
+   "text": "+21.67804-520.623226+869.9/",
+   "expected": null
+  },
+  {
+   "text": "-7.98795+15.092651",
+   "expected": null
+  },
+  {
+   "text": "+8.56724-818.003184-33653.45787/",
+   "expected": null
+  },
+  {
+   "text": "-09.1103+311+982/",
+   "expected": null
+  },
+  {
+   "text": "+9-628+489",
+   "expected": null
+  },
+  {
+   "text": " -63.3710-631.459020/\n",
+   "expected": null
+  },
+  {
+   "text": "+0.8+531+2515.50/",
+   "expected": null
+  },
+  {
+   "text": "+25+9792+2226.299766/",
+   "expected": null
+  },
+  {
+   "text": "+59.783-612.477+617.05",
+   "expected": null
+  },
+  {
+   "text": "-13871.064877-0268.4959-9503.5/",
+   "expected": null
+  },
+  {
+   "text": "-04148.29832+056.20718+43.2/",
+   "expected": null
+  },
+  {
+   "text": "+896083.856+683.608",
+   "expected": null
+  },
+  {
+   "text": "48.8584+002.2945/",
+   "expected": null
+  },
+  {
+   "text": "+57909.59-9107559.0/",
+   "expected": null
+  },
+  {
+   "text": "-445.309-08520.5506+221063.292624",
+   "expected": null
+  },
+  {
+   "text": "+106.86+6692.44819-86.45087/",
+   "expected": null
+  },
+  {
+   "text": "-159726.30721+35341.2582/",
+   "expected": null
+  },
+  {
+   "text": "-37.6431+500961.5/",
+   "expected": null
+  },
+  {
+   "text": "+22.30241-709/",
+   "expected": null
+  },
+  {
+   "text": "+0809.789-039959.7/",
+   "expected": null
+  },
+  {
+   "text": "-757544+68.6381+357.4",
+   "expected": null
+  },
+  {
+   "text": "-370.241804+374635-5538998.7019/",
+   "expected": null
+  },
+  {
+   "text": "+1.2+9618-10786.1935/",
+   "expected": null
+  },
+  {
+   "text": "-27.03250-338+17.08/",
+   "expected": null
+  },
+  {
+   "text": "+4+172/",
+   "expected": null
+  },
+  {
+   "text": "+279747.139+20.00286-4222/",
+   "expected": null
+  },
+  {
+   "text": "+204+73023.007140+28147.536394",
+   "expected": null
+  },
+  {
+   "text": "48.8584+002.2945/",
+   "expected": null
+  },
+  {
+   "text": "-6954.87-5468.3",
+   "expected": null
+  },
+  {
+   "text": "+67.443+39.447",
+   "expected": null
+  },
+  {
+   "text": "+65885-71/",
+   "expected": null
+  },
+  {
+   "text": " +34.4+10235.8/\n",
+   "expected": [
+    34.4,
+    102.59666666666666,
+    null
+   ]
+  },
+  {
+   "text": "-9224-9204833-4919.76448/",
+   "expected": null
+  },
+  {
+   "text": "-35100.746+947+318296.743/",
+   "expected": null
+  },
+  {
+   "text": " -1830.83342+816.554/\n",
+   "expected": null
+  },
+  {
+   "text": "+2575.50-46/",
+   "expected": null
+  },
+  {
+   "text": "+20.762-163666",
+   "expected": null
+  },
+  {
+   "text": "+943.043-641.18-070113.79979/",
+   "expected": null
+  },
+  {
+   "text": "-23370+460.57139-90/",
+   "expected": null
+  },
+  {
+   "text": "-189.67+59235.76638/",
+   "expected": null
+  },
+  {
+   "text": "+590913.7242-7900/",
+   "expected": null
+  },
+  {
+   "text": "-059.23964-67625.2-727.9/",
+   "expected": null
+  },
+  {
+   "text": "-2.9-5979.1779",
+   "expected": null
+  },
+  {
+   "text": "+30.3945+958.890-083/",
+   "expected": null
+  },
+  {
+   "text": "+0936-2278.82568CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "-5.90-398262.513/",
+   "expected": null
+  },
+  {
+   "text": "+16.19332-178999.011+895198.65/",
+   "expected": null
+  },
+  {
+   "text": "+1.160-100",
+   "expected": null
+  },
+  {
+   "text": "+16-758152.81754+6879.99",
+   "expected": null
+  },
+  {
+   "text": "-7.41761-371.989",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "-5.020-99/",
+   "expected": null
+  },
+  {
+   "text": "+8087.57441+5028.36CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "-4556.42+600.933-586090CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+58.945+77.26/",
+   "expected": null
+  },
+  {
+   "text": "-22911.7726+250-1185.5",
+   "expected": null
+  },
+  {
+   "text": "+328827-90/",
+   "expected": null
+  },
+  {
+   "text": "+8.81391+2154301.87",
+   "expected": null
+  },
+  {
+   "text": "+6+6137.755212",
+   "expected": null
+  },
+  {
+   "text": "+4354.33699-67595.27-2619937.86709",
+   "expected": null
+  },
+  {
+   "text": "-6421.81826+615679.266795/",
+   "expected": null
+  },
+  {
+   "text": "+97.06578+737666",
+   "expected": null
+  },
+  {
+   "text": "+0.815064+7015036+100.980961/",
+   "expected": null
+  },
+  {
+   "text": "nonsense",
+   "expected": null
+  },
+  {
+   "text": "-\u0669\u0667.\u0667\u0661\u0666+\u0662\u0665\u0663-\u0669\u0668\u0667/",
+   "expected": null
+  },
+  {
+   "text": "+8.84318-1919.2+189397.4022/",
+   "expected": null
+  },
+  {
+   "text": "-947788+366.702526-62328.464704/",
+   "expected": null
+  },
+  {
+   "text": "+02.847656-45773/",
+   "expected": null
+  },
+  {
+   "text": "-94990-612.962+030.92",
+   "expected": null
+  },
+  {
+   "text": "+970515.76+801-4731626/",
+   "expected": null
+  },
+  {
+   "text": "+4716-37.1/",
+   "expected": null
+  },
+  {
+   "text": " -9202.758801+94406-699.63103\n",
+   "expected": null
+  },
+  {
+   "text": "nonsense",
+   "expected": null
+  },
+  {
+   "text": "+0.242893+26268.0",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "-42.865-47757.5578-890.9/",
+   "expected": null
+  },
+  {
+   "text": "+220-7559.1035/",
+   "expected": null
+  },
+  {
+   "text": "-685763+006/",
+   "expected": [
+    -68.9675,
+    6.0,
+    null
+   ]
+  },
+  {
+   "text": "-3+69654",
+   "expected": null
+  },
+  {
+   "text": "-459.6795-3262770.3+6354.51091/",
+   "expected": null
+  },
+  {
+   "text": "+500938.9+195624.1802+65511.5/",
+   "expected": null
+  },
+  {
+   "text": "+142.97069-48985",
+   "expected": null
+  },
+  {
+   "text": "-4.890-3150588/",
+   "expected": null
+  },
+  {
+   "text": "+94553+22113.32790",
+   "expected": null
+  },
+  {
+   "text": "-17483.5291+162-34918.079840/",
+   "expected": null
+  },
+  {
+   "text": "+29.485005+41.1352+9506697.3/",
+   "expected": null
+  },
+  {
+   "text": "+4.28823-78189",
+   "expected": null
+  },
+  {
+   "text": "-071700+127.5+8091.018CRSWGS_84/",
+   "expected": [
+    -7.283333333333333,
+    127.5,
+    8091.018
+   ]
+  },
+  {
+   "text": "-49737.4862-56.668+08937.698/",
+   "expected": null
+  },
+  {
+   "text": "+8.7400-642.1/",
+   "expected": null
+  },
+  {
+   "text": "+3-42383/",
+   "expected": null
+  },
+  {
+   "text": "-949291.21+1871.7676-7716.0/",
+   "expected": null
+  },
+  {
+   "text": " +1.702072+662.897718+4558480.27114/\n",
+   "expected": null
+  },
+  {
+   "text": "-59.444059-38770-0604277.3",
+   "expected": null
+  },
+  {
+   "text": "+981271.0652-829.98344+765109.78",
+   "expected": null
+  },
+  {
+   "text": "+425+9604/",
+   "expected": null
+  },
+  {
+   "text": "-8870.2712-5499.087550-616.73495/",
+   "expected": null
+  },
+  {
+   "text": "+271940-283/",
+   "expected": null
+  },
+  {
+   "text": "48.8584+002.2945/",
+   "expected": null
+  },
+  {
+   "text": "-63+9669515",
+   "expected": null
+  },
+  {
+   "text": "-11.600-772236.53272-80/",
+   "expected": null
+  },
+  {
+   "text": "-5057.271354-44366-182657",
+   "expected": null
+  },
+  {
+   "text": "+69-17934.214141/",
+   "expected": [
+    69.0,
+    -179.57023568333332,
+    null
+   ]
+  },
+  {
+   "text": "-7.1093-924.798320+370.05/",
+   "expected": null
+  },
+  {
+   "text": "+39-311-85.080/",
+   "expected": null
+  },
+  {
+   "text": "-3.1-44283.45-24157/",
+   "expected": null
+  },
+  {
+   "text": "+618596+91+1982.838",
+   "expected": null
+  },
+  {
+   "text": "-0036.6-86+827/",
+   "expected": null
+  },
+  {
+   "text": "-63.960527+251.76/",
+   "expected": null
+  },
+  {
+   "text": "-04.63146+3586+929.652119/",
+   "expected": null
+  },
+  {
+   "text": "+318788.20607+462.17998",
+   "expected": null
+  },
+  {
+   "text": "+\u0663\u0669\u0668\u0660.\u0666\u0668\u0660+\u0666\u0664\u0668\u0663\u0666\u0668-\u0664\u0663\u0666\u0661/",
+   "expected": null
+  },
+  {
+   "text": "48.8584+002.2945/",
+   "expected": null
+  },
+  {
+   "text": "+90902.4985+92/",
+   "expected": null
+  },
+  {
+   "text": "-95+9526903/",
+   "expected": null
+  },
+  {
+   "text": "-421685.4546+1971.9868CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-05538.8326+003957.829665/",
+   "expected": null
+  },
+  {
+   "text": " +559766.183921-96.93795/\n",
+   "expected": null
+  },
+  {
+   "text": "-\u0662\u0667.\u0663+\u0662\u0661\u0666\u0666/",
+   "expected": null
+  },
+  {
+   "text": "-87.99+956567.219/",
+   "expected": null
+  },
+  {
+   "text": "+68.0326-331198.5+71432.474/",
+   "expected": null
+  },
+  {
+   "text": "+73.2543-2891.00861/",
+   "expected": null
+  },
+  {
+   "text": "-754.83272+1469+385",
+   "expected": null
+  },
+  {
+   "text": "+692840.93941-75.574-4938.7/",
+   "expected": null
+  },
+  {
+   "text": "-272293.981-24.967/",
+   "expected": null
+  },
+  {
+   "text": "+2284.98+081627.332+402495.5123",
+   "expected": null
+  },
+  {
+   "text": "+47+6572275.684",
+   "expected": null
+  },
+  {
+   "text": "-78.857-82937+809/",
+   "expected": null
+  },
+  {
+   "text": "-41.946+6711766/",
+   "expected": null
+  },
+  {
+   "text": "+\u0669+\u0660\u0661\u0665\u0662\u0660",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "+31+4528.1+5346/",
+   "expected": null
+  },
+  {
+   "text": "+072-5505198.5727-6957.24/",
+   "expected": null
+  },
+  {
+   "text": "+9718.9018+900-5435.223/",
+   "expected": null
+  },
+  {
+   "text": "-94+679970.30/",
+   "expected": null
+  },
+  {
+   "text": "+72018.9907-78.60950+084643.297025",
+   "expected": null
+  },
+  {
+   "text": "-26+614.83807/",
+   "expected": null
+  },
+  {
+   "text": "-277.59-811.3352/",
+   "expected": null
+  },
+  {
+   "text": "-05.2-369",
+   "expected": null
+  },
+  {
+   "text": "-733435.09155+435.77-1052CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "-62500.830668-623.56/",
+   "expected": null
+  },
+  {
+   "text": "-1+7320.4084/",
+   "expected": null
+  },
+  {
+   "text": "-9.314-35.744-469.98793/",
+   "expected": null
+  },
+  {
+   "text": "-28+8780.39CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+861.1856+395.147+61.076741CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-64130.2+75+66239.600",
+   "expected": null
+  },
+  {
+   "text": "+058621-981.07-5680066.2893/",
+   "expected": null
+  },
+  {
+   "text": "-17+180509.1/",
+   "expected": null
+  },
+  {
+   "text": "-69556.69-054.5/",
+   "expected": null
+  },
+  {
+   "text": "+1.969-0706+1999/",
+   "expected": null
+  },
+  {
+   "text": "+921.3+836796.49290-294.53045CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+7+91.4CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+7143.583886-7153305.65996CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+981.425937-488215.567",
+   "expected": null
+  },
+  {
+   "text": "-\u0665\u0664.\u0669\u0664\u0664\u0660\u0661\u0668-\u0667\u0662\u0664\u0660\u0666\u0664.\u0666-\u0662\u0667\u0662\u0661\u0667.\u0665\u0669\u0663/",
+   "expected": null
+  },
+  {
+   "text": "-012421.070+595.179341-4747590/",
+   "expected": null
+  },
+  {
+   "text": "+870065+162.616-95.42185CRSWGS_84/",
+   "expected": [
+    87.01805555555555,
+    162.616,
+    -95.42185
+   ]
+  },
+  {
+   "text": "+\u0660\u0663\u0667\u0662\u0669-\u0666\u0661\u0669\u0668.\u0665\u0662\u0669\u0661+\u0669\u0669\u0669/",
+   "expected": null
+  },
+  {
+   "text": "+82-181067/",
+   "expected": null
+  },
+  {
+   "text": "+3536.213663+37.92-688/",
+   "expected": null
+  },
+  {
+   "text": "+9416-64724.426-167/",
+   "expected": null
+  },
+  {
+   "text": "-645861.26103-04766/",
+   "expected": [
+    -64.98368361944445,
+    -48.1,
+    null
+   ]
+  },
+  {
+   "text": "-92.60-525.598/",
+   "expected": null
+  },
+  {
+   "text": "-6.0-323-3917203.614572/",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "",
+   "expected": null
+  },
+  {
+   "text": "-9164.657105-777.482/",
+   "expected": null
+  },
+  {
+   "text": "-46653.7378+217080.2127/",
+   "expected": null
+  },
+  {
+   "text": "+43385.103-6004-344.72/",
+   "expected": null
+  },
+  {
+   "text": "-15.41034-36.449CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+97.502-837.3729/",
+   "expected": null
+  },
+  {
+   "text": "+130485.394-8389.67/",
+   "expected": null
+  },
+  {
+   "text": "-174.434-8500/",
+   "expected": null
+  },
+  {
+   "text": "-3197.23-16369.6950/",
+   "expected": [
+    -32.6205,
+    -164.16158333333334,
+    null
+   ]
+  },
+  {
+   "text": "+\u0668\u0661\u0666\u0660\u0668.\u0660\u0665+\u0660\u0665\u0661\u0667\u0663\u0661.\u0664\u0665\u0667\u0661\u0665\u0665+\u0665\u0664\u0665/",
+   "expected": null
+  },
+  {
+   "text": "+48+002//",
+   "expected": null
+  },
+  {
+   "text": "+7.5+727/",
+   "expected": null
+  },
+  {
+   "text": "+7+493.374/",
+   "expected": null
+  },
+  {
+   "text": "-942.013-37734.53/",
+   "expected": null
+  },
+  {
+   "text": "+085-09433.152/",
+   "expected": null
+  },
+  {
+   "text": "-76443-16/",
+   "expected": null
+  },
+  {
+   "text": "-75+675.7/",
+   "expected": null
+  },
+  {
+   "text": "+71.16307-347.70",
+   "expected": null
+  },
+  {
+   "text": "+98.10098-4903.3505/",
+   "expected": null
+  },
+  {
+   "text": "+83.405+655.6271+765/",
+   "expected": null
+  },
+  {
+   "text": "+013.814-14342.508832-9768358.25119/",
+   "expected": null
+  },
+  {
+   "text": "+04-7686720.49123/",
+   "expected": null
+  },
+  {
+   "text": "+082447.8081+70.41",
+   "expected": null
+  },
+  {
+   "text": "-5168.58+105213.3432/",
+   "expected": null
+  },
+  {
+   "text": "-557066-534.38+1050/",
+   "expected": null
+  },
+  {
+   "text": "+0.798-494069.90389-48.6270/",
+   "expected": null
+  },
+  {
+   "text": "+55.10519+55/",
+   "expected": null
+  },
+  {
+   "text": "-0.2+762-94242.808645/",
+   "expected": null
+  },
+  {
+   "text": "+10105+10.8332/",
+   "expected": null
+  },
+  {
+   "text": "+170.841552-252242.813/",
+   "expected": null
+  },
+  {
+   "text": "+461421-2460989.76-22590.2",
+   "expected": null
+  },
+  {
+   "text": "-32.156-0351.032442-179/",
+   "expected": null
+  },
+  {
+   "text": "-193.1766-57.3/",
+   "expected": null
+  },
+  {
+   "text": "-835582.554+517887.6002CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+48.8584",
+   "expected": null
+  },
+  {
+   "text": "-936.9696-436.83/",
+   "expected": null
+  },
+  {
+   "text": "+633.8282-4315357+456.27/",
+   "expected": null
+  },
+  {
+   "text": "+0611.22-3609660/",
+   "expected": null
+  },
+  {
+   "text": "-\u0664\u0669\u0665\u0661+\u0666\u0669-\u0660\u0669\u0668.\u0662\u0664\u0664\u0663",
+   "expected": null
+  },
+  {
+   "text": "-6372-233.1",
+   "expected": null
+  },
+  {
+   "text": "-4234.28512-442245.625709/",
+   "expected": null
+  },
+  {
+   "text": " -\u0666\u0667\u0668\u0667.\u0668-\u0662\u0660\u0666\u0668\u0668\u0663/\n",
+   "expected": null
+  },
+  {
+   "text": "-\u0665.\u0667\u0665\u0663\u0662-\u0669\u0662\u0664\u0661+\u0669\u0662\u0661\u0664\u0667\u0667\u0663.\u0663\u0664CRSWGS_\u0668\u0664/",
+   "expected": null
+  },
+  {
+   "text": "+05038.920-639.9+45047.56544/",
+   "expected": null
+  },
+  {
+   "text": "+553157.75741-755",
+   "expected": null
+  },
+  {
+   "text": "+24.4-137",
+   "expected": [
+    24.4,
+    -137.0,
+    null
+   ]
+  },
+  {
+   "text": "+\u0661\u0663\u0667\u0665\u0664.\u0667\u0664\u0668\u0662+\u0667\u0660\u0662+\u0665\u0665\u0669\u0661\u0669\u0668\u0669",
+   "expected": null
+  },
+  {
+   "text": "+760.140+8608406.24/",
+   "expected": null
+  },
+  {
+   "text": "+92.4+3584/",
+   "expected": null
+  },
+  {
+   "text": "+34954+352.9142-6627608.412/",
+   "expected": null
+  },
+  {
+   "text": "+5415+269563/",
+   "expected": null
+  },
+  {
+   "text": "-30.48708-9197306.50188+490961.72900/",
+   "expected": null
+  },
+  {
+   "text": "+0+12958/",
+   "expected": null
+  },
+  {
+   "text": "+36-53739.341/",
+   "expected": null
+  },
+  {
+   "text": "-700+70408.4872-88101.193929",
+   "expected": null
+  },
+  {
+   "text": "-053186.9427+22493+410.35/",
+   "expected": null
+  },
+  {
+   "text": "+06+530/",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "-45.158-45/",
+   "expected": null
+  },
+  {
+   "text": "-70.3+461/",
+   "expected": null
+  },
+  {
+   "text": " -0748.114533-85.1571-01468.0192\n",
+   "expected": null
+  },
+  {
+   "text": "+8281.2+46+79228/",
+   "expected": null
+  },
+  {
+   "text": "-9522+51364.47CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-\u0666\u0661\u0663\u0663-\u0667\u0666\u0667.\u0660\u0666\u0661\u0666\u0669+\u0668\u0665\u0666\u0662\u0668\u0666\u0664.\u0666\u0669\u0660/",
+   "expected": null
+  },
+  {
+   "text": "-593.065096+703.346",
+   "expected": null
+  },
+  {
+   "text": "-12.15337-279.2/",
+   "expected": null
+  },
+  {
+   "text": "",
+   "expected": null
+  },
+  {
+   "text": "-33637-5942658.2309+539.919CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-639354.8912+9043177.109528+087.07114CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-27.8-3096.841",
+   "expected": null
+  },
+  {
+   "text": "-\u0667\u0666-\u0666\u0663\u0662\u0667-\u0665\u0666\u0663\u0665\u0668.\u0661\u0661\u0661\u0660\u0668\u0667",
+   "expected": null
+  },
+  {
+   "text": "-61019.013953+091197.1CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+3.105714+050108",
+   "expected": null
+  },
+  {
+   "text": "-93-236-37.350238/",
+   "expected": null
+  },
+  {
+   "text": "+563-4316146.33657/",
+   "expected": null
+  },
+  {
+   "text": "-75.50-7398.78858/",
+   "expected": null
+  },
+  {
+   "text": "+65+412288.887692-5765772.1813/",
+   "expected": null
+  },
+  {
+   "text": "-3.09+51.63206+2115213.73/",
+   "expected": null
+  },
+  {
+   "text": "-8901.011-98010.47334-225.19/",
+   "expected": null
+  },
+  {
+   "text": "+847203.504692-195.44CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+40037.701+282/",
+   "expected": null
+  },
+  {
+   "text": "-49387.5185+3707-483.42CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+50.9-5317227-343.8/",
+   "expected": null
+  },
+  {
+   "text": " +119130.148077-854\n",
+   "expected": null
+  },
+  {
+   "text": "-568.076+894-746948.13/",
+   "expected": null
+  },
+  {
+   "text": "-74684.2761+8052717.46452+94.1881/",
+   "expected": null
+  },
+  {
+   "text": "+980267.8-19652.350+2845.32",
+   "expected": null
+  },
+  {
+   "text": "-313.7+86800/",
+   "expected": null
+  },
+  {
+   "text": "-746483+44621.472CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+48.8584",
+   "expected": null
+  },
+  {
+   "text": " +\u0660\u0663\u0669\u0661\u0660.\u0662-\u0661\u0669\u0662\u0663\u0662\u0663\u0666.\u0663/\n",
+   "expected": null
+  },
+  {
+   "text": "-538815-066.645+473365.0",
+   "expected": [
+    -54.47083333333334,
+    -66.645,
+    473365.0
+   ]
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "+71+72186.5746",
+   "expected": null
+  },
+  {
+   "text": "+802266-38+201CRSWGS_84",
+   "expected": null
+  },
+  {
+   "text": "+4.764+172.81+0928956.6267",
+   "expected": null
+  },
+  {
+   "text": "+65.28667+13727.98324",
+   "expected": [
+    65.28667,
+    137.46638733333333,
+    null
+   ]
+  },
+  {
+   "text": "+867360.222+68091/",
+   "expected": null
+  },
+  {
+   "text": "-935804.23504+79989-839011.64670/",
+   "expected": null
+  },
+  {
+   "text": "-96.099041-363.213367-173.65627/",
+   "expected": null
+  },
+  {
+   "text": "-8.5-335518.30CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+334.4590+9987533.09-5394138.14/",
+   "expected": null
+  },
+  {
+   "text": "-28-0785.6/",
+   "expected": null
+  },
+  {
+   "text": "-78.6969-96556.19728-073987.08535/",
+   "expected": null
+  },
+  {
+   "text": "-37.6522+151.11745/",
+   "expected": [
+    -37.6522,
+    151.11745,
+    null
+   ]
+  },
+  {
+   "text": "-59-207994",
+   "expected": null
+  },
+  {
+   "text": "-31.51+2936869.6+145.59622",
+   "expected": null
+  },
+  {
+   "text": "-076.097011-9818810.625410/",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "-02-358805+40214.21204/",
+   "expected": null
+  },
+  {
+   "text": "+321943-7876612.364612/",
+   "expected": null
+  },
+  {
+   "text": "+48+002//",
+   "expected": null
+  },
+  {
+   "text": "-43157+338.950+6776241.881",
+   "expected": null
+  },
+  {
+   "text": "-837046+56520-94.517/",
+   "expected": null
+  },
+  {
+   "text": "",
+   "expected": null
+  },
+  {
+   "text": "+48.010331-138413/",
+   "expected": null
+  },
+  {
+   "text": "+21554.47+95049.99/",
+   "expected": null
+  },
+  {
+   "text": "-108635.601-6115.8+080.50",
+   "expected": null
+  },
+  {
+   "text": "+095.001665-81429.085383-73",
+   "expected": null
+  },
+  {
+   "text": "+79.71+808312.6970+82257",
+   "expected": null
+  },
+  {
+   "text": "+42551.180-7562438.90+15416",
+   "expected": null
+  },
+  {
+   "text": "+33809.255+0551830-66CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": " -361.7893-951746/\n",
+   "expected": null
+  },
+  {
+   "text": " -49687.002+1087.2419-320219CRSWGS_84/\n",
+   "expected": null
+  },
+  {
+   "text": "+00.0-689509.50844CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+9053.19003+2587.214+026",
+   "expected": null
+  },
+  {
+   "text": "+\u0669\u0664.\u0669\u0660\u0661-\u0665\u0662\u0669.\u0664\u0661\u0666\u0662+\u0660\u0667\u0663.\u0664\u0666\u0660\u0663\u0663/",
+   "expected": null
+  },
+  {
+   "text": "+22-224.64-23214.862CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+95.0+000.0/",
+   "expected": null
+  },
+  {
+   "text": "-325.1+71+5877.438585/",
+   "expected": null
+  },
+  {
+   "text": "-3078.53+70108.698-8767465.0/",
+   "expected": null
+  },
+  {
+   "text": "-54+923-4454360.256/",
+   "expected": null
+  },
+  {
+   "text": "+82769.627+900138.84CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+83.0-025-938306/",
+   "expected": [
+    83.0,
+    -25.0,
+    -938306.0
+   ]
+  },
+  {
+   "text": "+5902.04-090-027267.5",
+   "expected": [
+    59.034,
+    -90.0,
+    -27267.5
+   ]
+  },
+  {
+   "text": "-6-4261811+211.31634/",
+   "expected": null
+  },
+  {
+   "text": "+46.785+809315+277.60/",
+   "expected": null
+  },
+  {
+   "text": "-80216.896515-00.86-27558.072761CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "+91-97324.8658",
+   "expected": null
+  },
+  {
+   "text": "+48+285.8778/",
+   "expected": null
+  },
+  {
+   "text": "-91.38412-511.291+1725.67000/",
+   "expected": null
+  },
+  {
+   "text": "+204.2505+9747405.9897CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": " +046+3899351.407694-50770.9998/\n",
+   "expected": null
+  },
+  {
+   "text": "+50068-1537099/",
+   "expected": null
+  },
+  {
+   "text": "+50.6189+5783844.8/",
+   "expected": null
+  },
+  {
+   "text": "-13.358+039077",
+   "expected": null
+  },
+  {
+   "text": "+6406.165-1911899-358.570/",
+   "expected": null
+  },
+  {
+   "text": "-68252.874-299.161463+61890.644597",
+   "expected": null
+  },
+  {
+   "text": "-5-459",
+   "expected": null
+  },
+  {
+   "text": "-03907.77-0168+57/",
+   "expected": null
+  },
+  {
+   "text": "+91377.7-571.820/",
+   "expected": null
+  },
+  {
+   "text": " -947766.723880-18.5/\n",
+   "expected": null
+  },
+  {
+   "text": "+71-597.8946-173/",
+   "expected": null
+  },
+  {
+   "text": "+23.1-800+56147.791/",
+   "expected": null
+  },
+  {
+   "text": "-86267.597543+10372.0+362.75571/",
+   "expected": null
+  },
+  {
+   "text": "+1.57882+116.94770/",
+   "expected": null
+  },
+  {
+   "text": "-76-613.525960+28.208/",
+   "expected": null
+  },
+  {
+   "text": "-4.345+18.469/",
+   "expected": null
+  },
+  {
+   "text": "+86.13993+05.52056-087.5948",
+   "expected": null
+  },
+  {
+   "text": "-4.0+7879.6+6745.3620/",
+   "expected": null
+  },
+  {
+   "text": "-0101.49727+528-355190.3",
+   "expected": null
+  },
+  {
+   "text": "+2+2404940.7841/",
+   "expected": null
+  },
+  {
+   "text": "-\u0664.\u0665\u0666\u0669\u0667\u0662-\u0664\u0661\u0668\u0664\u0667\u0664\u0663.\u0661+\u0660\u0660\u0664\u0661\u0660\u0660\u0665.\u0668\u0667\u0669\u0663/",
+   "expected": null
+  },
+  {
+   "text": "-4.108-615.4-876276",
+   "expected": null
+  },
+  {
+   "text": "+607689.439811-70.0/",
+   "expected": null
+  },
+  {
+   "text": "+341.1-407.8900CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-88.821-3302CRSWGS_84/",
+   "expected": null
+  },
+  {
+   "text": "-5142.141+15976.43670+962930.834/",
+   "expected": [
+    -51.70235,
+    160.273945,
+    962930.834
+   ]
+  },
+  {
+   "text": "+1137+8178203+29.583027",
+   "expected": null
+  },
+  {
+   "text": "+77+92463.672608/",
+   "expected": null
+  },
+  {
+   "text": "+4806.14887-50526.04/",
+   "expected": null
+  },
+  {
+   "text": "-4453+8066539.1783",
+   "expected": null
+  }
+ ]
+}

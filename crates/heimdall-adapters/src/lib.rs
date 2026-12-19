@@ -48,6 +48,7 @@ catalogue! {
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
+    media_metadata => heimdall_adapter_media_metadata,
     media_ocr => heimdall_adapter_media_ocr,
     media_thumbs => heimdall_adapter_media_thumbs,
     ti_crtsh => heimdall_adapter_ti_crtsh,
