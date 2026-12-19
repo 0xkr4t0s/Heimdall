@@ -15,6 +15,7 @@ heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-geo-overpass.workspace = true
 heimdall-adapter-geo-streetview.workspace = true
 heimdall-adapter-geo-suncalc.workspace = true
+heimdall-adapter-geo-terrain.workspace = true
 heimdall-adapter-media-crop.workspace = true
 heimdall-adapter-media-ingest.workspace = true
 heimdall-adapter-media-keyframes.workspace = true

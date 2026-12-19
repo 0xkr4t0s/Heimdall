@@ -162,7 +162,7 @@ Each adapter is its own crate (`adapters/heimdall-adapter-<area>-<source>`) and 
 | A13 | `geo_overpass` | Opus 5.5 medium | **Done**: in the catalogue; the Overpass QL, the area on the sphere (bit for bit), inputs (pydantic's verdicts on the constraint, box and polygon), answers read as `json.loads` and `parse_answer` read them, and whole runs through the SDK's `osm_kit` against a scripted Overpass match Python on fixtures from `geo_overpass_fixtures.py` |
 | A14 | `geo_nominatim` | Opus 5.5 medium | |
 | A15 | `geo_suncalc` | Opus 5.5 medium | **Done**: in the catalogue; NOAA's solar algorithm ported operation for operation, so positions, subsolar points, solar noons, inputs (speedate's datetime texts), results and runs in the three modes match Python bit for bit on fixtures from `geo_suncalc_fixtures.py` |
-| A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths |
+| A16 | `geo_terrain` | Fable 5.2 medium | Skyline maths. **Done**: in the catalogue; inputs, the geometry (to the last bit, on glibc's maths), Pillow's reading of tiles and 33 runs over synthetic tiles match Python on fixtures from `geo_terrain_fixtures.py`, the rendered views pixel for pixel (Pillow's line and text drawing ported) |
 | A17, A18 | `inv_username`, `demo_geolocate` | Opus 5.5 medium | |
 | A19 | `ai_extract` | Fable 5.2 medium | The AI eval is the gate |
 | A20, A21 | `ai_summary`, `ai_suggest` | Opus 5.5 medium | |
