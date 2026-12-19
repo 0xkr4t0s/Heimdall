@@ -14,6 +14,7 @@ heimdall-adapter-sdk.workspace = true
 heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-media-thumbs.workspace = true
 heimdall-adapter-ti-dns.workspace = true
+heimdall-adapter-ti-rdap.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
