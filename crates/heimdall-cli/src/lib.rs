@@ -4,8 +4,7 @@
 //! The commands keep the Python names, options and output lines, so `deploy/` and the runbook
 //! (docs/10 §10) need no change at the switch. One group is new, `heimdall db` (migrate, adopt,
 //! status), since sqlx replaces Alembic (ADR-0045); `migrate` stays as Python's name for
-//! `db migrate`. `ai-eval` is held for card R23, whose crate isn't on `main` yet: it answers with
-//! that and exits 2.
+//! `db migrate`. `ai-eval` runs the AI evaluation of `heimdall-ai-eval` (card R23).
 //!
 //! Every command writes through a [`Console`], so the tests run them in-process and compare what
 //! they print with what the Python commands printed (`scripts/rust_parity/cli_fixtures.py`).
@@ -93,12 +92,11 @@ pub enum Command {
         #[command(flatten)]
         embed: EmbedFlag,
     },
-    /// Measure entity extraction on the eval corpus (comes with card R23).
-    #[command(name = "ai-eval", disable_help_flag = true)]
-    AiEval {
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true, hide = true)]
-        rest: Vec<String>,
-    },
+    /// Measure entity extraction on the eval corpus and check the merge gate (08 §6, AI-007).
+    ///
+    /// Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.
+    #[command(name = "ai-eval")]
+    AiEval(AiEvalArgs),
     /// Print the OpenAPI document (input for the frontend's `npm run gen:api`).
     Openapi,
     /// List registered adapters.
@@ -139,6 +137,37 @@ pub struct ApiArgs {
     pub reload: bool,
     #[arg(long = "no-reload", hide = true)]
     pub no_reload: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct AiEvalArgs {
+    /// hosted | local_only: which provider to evaluate
+    #[arg(long, default_value = "hosted")]
+    pub policy: String,
+    /// extract_entities version (default: the latest)
+    #[arg(long = "prompt-version", allow_hyphen_values = true)]
+    pub prompt_version: Option<i64>,
+    /// Corpus directory (default: tests/ai_eval/corpus)
+    #[arg(long)]
+    pub corpus: Option<PathBuf>,
+    /// Baseline file (default: baseline.json next to the corpus)
+    #[arg(long)]
+    pub baseline: Option<PathBuf>,
+    /// Only these documents (repeatable)
+    #[arg(long)]
+    pub doc: Vec<String>,
+    /// Write the full report, per document, as JSON
+    #[arg(long)]
+    pub out: Option<PathBuf>,
+    /// Seconds between model calls (default: ai_extract's rate limit)
+    #[arg(long, allow_hyphen_values = true)]
+    pub interval: Option<f64>,
+    /// Store this run as the baseline (whole corpus only)
+    #[arg(long = "update-baseline")]
+    pub update_baseline: bool,
+    /// With --update-baseline: store a run that fails the gate
+    #[arg(long = "accept-regression")]
+    pub accept_regression: bool,
 }
 
 #[derive(Debug, Args)]

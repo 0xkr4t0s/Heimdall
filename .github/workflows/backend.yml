@@ -102,6 +102,9 @@ on:
       - "scripts/rust_parity/ai_extract_fixtures.py"
       - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
       - "adapters/heimdall-adapter-ai-extract/data/**"
+      - "scripts/rust_parity/ai_eval_fixtures.py"
+      - "crates/heimdall-ai-eval/tests/fixtures/**"
+      - "crates/heimdall-cli/tests/fixtures/ai_eval.json"
       - "scripts/rust_parity/capture_page_fixtures.py"
       - "adapters/heimdall-adapter-capture-page/tests/fixtures/**"
 
@@ -258,6 +261,9 @@ jobs:
       # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
       - name: Rust ai_extract fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check
+      # The eval's corpus reader, scoring and runs, and `heimdall ai-eval`'s output (scripted provider).
+      - name: Rust AI eval fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_eval_fixtures.py --check
       # The adapter itself on a scripted page (no browser), a virtual clock and counters for ids.
       - name: Rust capture_page fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/capture_page_fixtures.py --check

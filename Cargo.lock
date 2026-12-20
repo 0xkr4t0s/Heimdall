@@ -1909,6 +1909,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-ai-eval"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-adapters",
+ "heimdall-ai",
+ "heimdall-core",
+ "heimdall-evidence",
+ "hex",
+ "pretty_assertions",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-api"
 version = "0.1.0"
 dependencies = [
@@ -2032,6 +2052,7 @@ dependencies = [
  "heimdall-adapter-sdk",
  "heimdall-adapters",
  "heimdall-ai",
+ "heimdall-ai-eval",
  "heimdall-api",
  "heimdall-auth",
  "heimdall-browser",
