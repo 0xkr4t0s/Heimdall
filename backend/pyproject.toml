@@ -2,7 +2,7 @@
 name = "heimdall"
 version = "0.1.0"
 description = "Private, self-hosted OSINT platform: API, workers and adapters."
-license = "PolyForm-Noncommercial-1.0.0"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0-NoAITraining"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20",

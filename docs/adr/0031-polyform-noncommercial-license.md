@@ -1,6 +1,6 @@
 # 0031 — PolyForm Noncommercial 1.0.0 as the project license
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR-0047](0047-no-ai-training-terms.md) (No AI Training terms, SPDX `LicenseRef-PolyForm-Noncommercial-1.0.0-NoAITraining`)
 - **Date:** 2026-12-18
 - **Related requirements:** none
 
