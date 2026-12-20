@@ -33,25 +33,8 @@ use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 /// The recording's exchanges that can't be answered as recorded until another card lands, by name,
 /// with why. Exchanges that only differ because an earlier listed one did are listed with it.
 const STILL_TO_COME: &[(&str, &str)] = &[
-    // Entity extraction runs ai_extract (A19); the job list after it shows that job.
-    ("ai/extract-start", "A19 ai_extract: not in the catalogue"),
-    ("ai/extract-job", "A19 ai_extract: not in the catalogue"),
-    ("fusion/a-job", "A19 ai_extract: the extraction job is the case's latest"),
-    ("fusion/of-a-job-without-engines", "A19 ai_extract: fusion of the extraction job"),
-    // The capture input is checked by capture_page (A23).
-    ("captures/internal-address", "A23 capture_page: not in the catalogue"),
-    // Pivots list the adapters that take an entity (a domain's are all in since A4).
-    ("graph/pivots-image", "adapter cards A5–A27: pivots come from the catalogue"),
-    // The adapter catalogue holds only demo_echo (each adapter card A2–A27 adds its own).
-    ("adapters/list", "adapter cards A2–A27: the catalogue lists only demo_echo"),
+    // The adapter list after runs (the list itself is answered since every adapter card is in).
     ("adapters/list-after-runs", "adapter cards A2–A27: the catalogue lists only demo_echo"),
-    // The agent's tool box lists the tool adapters compiled in; only demo_echo is, which is no tool.
-    ("geoint/tools", "adapter cards (geo_*, web_search, revimg_*, media_*): the agent's tool box is empty"),
-    (
-        "geoint/tools-after",
-        "adapter cards (geo_*, web_search, revimg_*, media_*): the agent's tool box is empty",
-    ),
-    ("geoint/get-confirmed", "adapter cards: the trail's outside-tool step lists the tools held"),
     // The AI summary and suggestion routes (this crate, once A20 and A21 are in).
     ("ai/summary-none", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
     ("ai/summary-missing-case", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),

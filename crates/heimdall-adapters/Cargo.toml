@@ -11,13 +11,16 @@ publish.workspace = true
 [dependencies]
 heimdall-adapter-sdk.workspace = true
 # Adapter crates, one line per adapter card, in the order of `catalogue!` in src/lib.rs.
+heimdall-adapter-ai-extract.workspace = true
 heimdall-adapter-ai-suggest.workspace = true
 heimdall-adapter-ai-summary.workspace = true
 heimdall-adapter-browser-warmup.workspace = true
+heimdall-adapter-capture-page.workspace = true
 heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-demo-geolocate.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
 heimdall-adapter-geo-overpass.workspace = true
+heimdall-adapter-geo-streetview.workspace = true
 heimdall-adapter-geo-suncalc.workspace = true
 heimdall-adapter-geo-terrain.workspace = true
 heimdall-adapter-geo-tiles.workspace = true
@@ -29,13 +32,16 @@ heimdall-adapter-media-metadata.workspace = true
 heimdall-adapter-media-ocr.workspace = true
 heimdall-adapter-media-thumbs.workspace = true
 heimdall-adapter-media-transcribe.workspace = true
+heimdall-adapter-revimg-google-lens.workspace = true
 heimdall-adapter-revimg-yandex.workspace = true
 heimdall-adapter-ti-crtsh.workspace = true
 heimdall-adapter-ti-dns.workspace = true
 heimdall-adapter-ti-rdap.workspace = true
+heimdall-adapter-web-search.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
+flate2.workspace = true
 futures.workspace = true
 heimdall-browser.workspace = true
 hex.workspace = true

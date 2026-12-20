@@ -1,0 +1,4255 @@
+{
+ "archive_today": [
+  {
+   "base": "https://archive.ph",
+   "url": "https://archive.ph/AbCd1",
+   "value": true
+  },
+  {
+   "base": "https://archive.ph",
+   "url": "https://archive.is/AbCd1",
+   "value": true
+  },
+  {
+   "base": "https://archive.ph",
+   "url": "https://archive.ph/wip/AbCd1",
+   "value": false
+  },
+  {
+   "base": "https://archive.ph",
+   "url": "https://archive.ph/submit/?url=x",
+   "value": false
+  },
+  {
+   "base": "https://archive.ph",
+   "url": "https://example.org/AbCd1",
+   "value": false
+  },
+  {
+   "base": "https://example.org/",
+   "url": "https://example.org/AbCd1",
+   "value": true
+  },
+  {
+   "base": "x",
+   "url": "https://ARCHIVE.today/abc",
+   "value": false
+  },
+  {
+   "base": "x",
+   "url": "https://archive.today/abcd?x=1",
+   "value": true
+  },
+  {
+   "base": "",
+   "url": "https://archive.today/abcdefghijkl",
+   "value": true
+  },
+  {
+   "base": "",
+   "url": "https://archive.today/abcdefghijklm",
+   "value": false
+  },
+  {
+   "base": "",
+   "url": "https://archive.fo:8080/Zz09",
+   "value": true
+  },
+  {
+   "base": "",
+   "url": "https://archive.org/Zz09",
+   "value": false
+  },
+  {
+   "base": "",
+   "url": "https://archive.md/Zz_9",
+   "value": false
+  },
+  {
+   "base": "/x",
+   "url": "/AbCd1",
+   "value": false
+  },
+  {
+   "base": "https://archive.ph",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "url": "http://[::1/AbCd1"
+  },
+  {
+   "base": "http://[bad",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "url": "https://archive.ph/AbCd1"
+  },
+  {
+   "base": "",
+   "url": "https://user@archive.li/AbCd",
+   "value": true
+  },
+  {
+   "base": "",
+   "url": "https://archive.vn/AbCd/",
+   "value": false
+  },
+  {
+   "base": "",
+   "url": "https://xarchive.ph/AbCd",
+   "value": false
+  }
+ ],
+ "inputs": [
+  {
+   "dump": {
+    "archive": false,
+    "url": "https://example.org/news/harbour-fire"
+   },
+   "noisy": false,
+   "raw": {
+    "url": "https://example.org/news/harbour-fire"
+   }
+  },
+  {
+   "dump": {
+    "archive": true,
+    "url": "https://example.org/news/harbour-fire"
+   },
+   "noisy": true,
+   "raw": {
+    "archive": true,
+    "url": "https://example.org/news/harbour-fire"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Field required"
+    }
+   ],
+   "raw": {}
+  },
+  {
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CaptureInput"
+    }
+   ],
+   "raw": []
+  },
+  {
+   "errors": [
+    {
+     "loc": [],
+     "msg": "Input should be a valid dictionary or instance of CaptureInput"
+    }
+   ],
+   "raw": "x"
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL input should be a string or URL"
+    }
+   ],
+   "raw": {
+    "url": 5
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, input is empty"
+    }
+   ],
+   "raw": {
+    "url": ""
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Value error, refusing non-public address 10.0.0.5"
+    },
+    {
+     "loc": [
+      "archive"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input"
+    }
+   ],
+   "raw": {
+    "archive": "maybe",
+    "url": "http://10.0.0.5/"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Value error, refusing internal host 'redis'"
+    }
+   ],
+   "raw": {
+    "url": "http://redis:6379/"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Value error, refusing non-public address 127.0.0.1"
+    }
+   ],
+   "raw": {
+    "url": "http://127.0.0.1:8080/api"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL scheme should be 'http' or 'https'"
+    }
+   ],
+   "raw": {
+    "url": "ftp://example.org/x"
+   }
+  },
+  {
+   "dump": {
+    "archive": false,
+    "url": "https://example.org/"
+   },
+   "noisy": false,
+   "raw": {
+    "url": "https://Example.ORG"
+   }
+  },
+  {
+   "dump": {
+    "archive": true,
+    "url": "https://example.org/a%20b?q=%C3%BC#f"
+   },
+   "noisy": true,
+   "raw": {
+    "archive": "yes",
+    "more": 1,
+    "url": "https://example.org/a b?q=ü#f"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "archive"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ],
+   "raw": {
+    "archive": 1.5,
+    "url": "https://example.org/news/harbour-fire"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "archive"
+     ],
+     "msg": "Input should be a valid boolean"
+    }
+   ],
+   "raw": {
+    "archive": null,
+    "url": "https://example.org/news/harbour-fire"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Value error, refusing internal host 'printer.local'"
+    }
+   ],
+   "raw": {
+    "url": "http://printer.local/"
+   }
+  },
+  {
+   "dump": {
+    "archive": false,
+    "url": "https://example.org/a^b"
+   },
+   "noisy": false,
+   "raw": {
+    "url": "https://example.org/a^b"
+   }
+  },
+  {
+   "dump": {
+    "archive": false,
+    "url": "https://example.org/news/harbour-fire"
+   },
+   "noisy": false,
+   "raw": {
+    "archive": 0,
+    "url": "https://example.org/news/harbour-fire"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Value error, refusing non-public address ::1"
+    }
+   ],
+   "raw": {
+    "url": "http://[::1]/"
+   }
+  },
+  {
+   "dump": {
+    "archive": false,
+    "url": "https://xn--bcher-kva.example/"
+   },
+   "noisy": false,
+   "raw": {
+    "url": "https://bücher.example/"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "URL should have at most 2083 characters"
+    }
+   ],
+   "raw": {
+    "url": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Field required"
+    }
+   ],
+   "raw": {
+    "archive": "on"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Value error, refusing non-public address 192.0.2.1"
+    }
+   ],
+   "raw": {
+    "url": "http://192.0.2.1/"
+   }
+  },
+  {
+   "errors": [
+    {
+     "loc": [
+      "url"
+     ],
+     "msg": "Input should be a valid URL, relative URL without a base"
+    }
+   ],
+   "raw": {
+    "url": "//example.org"
+   }
+  }
+ ],
+ "schema": {
+  "properties": {
+   "archive": {
+    "default": false,
+    "title": "Archive",
+    "type": "boolean"
+   },
+   "url": {
+    "format": "uri",
+    "maxLength": 2083,
+    "minLength": 1,
+    "title": "Url",
+    "type": "string"
+   }
+  },
+  "required": [
+   "url"
+  ],
+  "title": "CaptureInput",
+  "type": "object"
+ },
+ "spn_status": [
+  {
+   "doc": {
+    "status": "pending"
+   },
+   "value": "pending"
+  },
+  {
+   "doc": {
+    "original_url": "https://example.org/news/harbour-fire",
+    "status": "success",
+    "timestamp": "20261010171500"
+   },
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:15:00Z",
+     "url": "https://web.archive.org/web/20261010171500/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "doc": {
+    "message": "Too many captures",
+    "status": "error"
+   },
+   "value": null
+  },
+  {
+   "doc": {},
+   "value": null
+  },
+  {
+   "doc": {
+    "status": "success"
+   },
+   "value": null
+  },
+  {
+   "doc": {
+    "original_url": "https://example.org/news/harbour-fire",
+    "status": "success",
+    "timestamp": 20261010171500
+   },
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:15:00Z",
+     "url": "https://web.archive.org/web/20261010171500/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "doc": {
+    "original_url": "https://example.org/news/harbour-fire",
+    "status": "success",
+    "timestamp": "2026"
+   },
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/2026/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "doc": {
+    "original_url": "",
+    "status": "success",
+    "timestamp": "20261010171500"
+   },
+   "value": null
+  },
+  {
+   "doc": {
+    "original_url": {
+     "a": 1
+    },
+    "status": "success",
+    "timestamp": [
+     "x"
+    ]
+   },
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/['x']/{'a': 1}"
+    }
+   }
+  },
+  {
+   "doc": {
+    "original_url": true,
+    "status": "success",
+    "timestamp": 1.5
+   },
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/1.5/True"
+    }
+   }
+  },
+  {
+   "doc": {
+    "status": "PENDING"
+   },
+   "value": null
+  },
+  {
+   "doc": {
+    "original_url": "https://example.org/news/harbour-fire",
+    "status": null,
+    "timestamp": "20261010171500"
+   },
+   "value": null
+  },
+  {
+   "doc": {
+    "original_url": "https://example.org/news/harbour-fire",
+    "status": "success",
+    "timestamp": 0
+   },
+   "value": null
+  }
+ ],
+ "spn_submit": [
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": null,
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "",
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": null,
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "location": "/nothing",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/2026101017100/x",
+   "location": null,
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/2026101017100/x",
+   "location": "",
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/2026101017100/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/2026101017100/x",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171000/",
+   "location": null,
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171000/",
+   "location": "",
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171000/",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "body": "",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-0a1b2c3d"
+   }
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-ff"
+   }
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-abc"
+   }
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-12"
+   }
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-9"
+   }
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "final_url": "/web/20261010171000/",
+   "location": "/nothing",
+   "value": {
+    "job": "spn2-0a"
+   }
+  },
+  {
+   "body": "",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": null
+  },
+  {
+   "body": "",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": ""
+  },
+  {
+   "body": "",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/web/20261010171001/https://example.org/news/harbour-fire"
+  },
+  {
+   "body": "",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "<html>Sorry</html>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "<script>spn.watchJob(\"spn2-0a1b2c3d\", \"/_static/\",6000);</script>",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob( 'spn2-ff' )",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob(\n\t\"spn2-abc\"",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob(spn2-abc)",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob('spn2-')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob('spn2-XYZ') watchJob('spn2-12')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob(\u001c 'spn2-9')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob('spn2-9g')",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "watchJob('spn2-9",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  },
+  {
+   "body": "x watchJob(\"spn2-0a' y",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "final_url": "http://[::1/web/20261010171000/x",
+   "location": "/nothing"
+  }
+ ],
+ "tls": [
+  {
+   "details": null,
+   "value": null
+  },
+  {
+   "details": {},
+   "value": null
+  },
+  {
+   "details": {
+    "issuer": "R11",
+    "protocol": "TLS 1.3",
+    "subjectName": "example.org",
+    "validFrom": 1760000000.0
+   },
+   "value": {
+    "issuer": "R11",
+    "protocol": "TLS 1.3",
+    "subject_name": "example.org",
+    "valid_from": "2025-10-09T08:53:20Z",
+    "valid_to": null
+   }
+  },
+  {
+   "details": {
+    "extra": 1,
+    "validFrom": 1760000000,
+    "validTo": 1767775999.9999995
+   },
+   "value": {
+    "issuer": null,
+    "protocol": null,
+    "subject_name": null,
+    "valid_from": "2025-10-09T08:53:20Z",
+    "valid_to": "2026-01-07T08:53:20Z"
+   }
+  },
+  {
+   "details": {
+    "validFrom": -0.5,
+    "validTo": 0
+   },
+   "value": {
+    "issuer": null,
+    "protocol": null,
+    "subject_name": null,
+    "valid_from": "1969-12-31T23:59:59Z",
+    "valid_to": "1970-01-01T00:00:00Z"
+   }
+  },
+  {
+   "details": {
+    "validFrom": 253402300799,
+    "validTo": -62135596800
+   },
+   "value": {
+    "issuer": null,
+    "protocol": null,
+    "subject_name": null,
+    "valid_from": "9999-12-31T23:59:59Z",
+    "valid_to": "1-01-01T00:00:00Z"
+   }
+  },
+  {
+   "details": {
+    "validFrom": 253402300800
+   },
+   "error": {
+    "message": "year 10000 is out of range",
+    "type": "ValueError"
+   }
+  },
+  {
+   "details": {
+    "validTo": "1.5e9"
+   },
+   "value": {
+    "issuer": null,
+    "protocol": null,
+    "subject_name": null,
+    "valid_from": null,
+    "valid_to": "2017-07-14T02:40:00Z"
+   }
+  },
+  {
+   "details": {
+    "validTo": "soon"
+   },
+   "error": {
+    "message": "could not convert string to float: 'soon'",
+    "type": "ValueError"
+   }
+  },
+  {
+   "details": {
+    "validFrom": true
+   },
+   "value": {
+    "issuer": null,
+    "protocol": null,
+    "subject_name": null,
+    "valid_from": "1970-01-01T00:00:01Z",
+    "valid_to": null
+   }
+  },
+  {
+   "details": {
+    "issuer": null,
+    "protocol": 7,
+    "validFrom": 1760000000.4999995,
+    "validTo": 1760000000.9999995
+   },
+   "value": {
+    "issuer": null,
+    "protocol": 7,
+    "subject_name": null,
+    "valid_from": "2025-10-09T08:53:20Z",
+    "valid_to": "2025-10-09T08:53:21Z"
+   }
+  },
+  {
+   "details": {
+    "validFrom": [
+     1
+    ]
+   },
+   "error": {
+    "message": "float() argument must be a string or a real number, not 'list'",
+    "type": "TypeError"
+   }
+  },
+  {
+   "details": {
+    "validTo": -62135596801
+   },
+   "error": {
+    "message": "year 0 is out of range",
+    "type": "ValueError"
+   }
+  }
+ ],
+ "to_json": [
+  {
+   "doc": {},
+   "text": "{}\n"
+  },
+  {
+   "doc": {
+    "a": [
+     1,
+     2.5,
+     null,
+     true
+    ],
+    "b": 1,
+    "nested": {
+     "y": [],
+     "z": {}
+    },
+    "é": "ü\n\""
+   },
+   "text": "{\n  \"a\": [\n    1,\n    2.5,\n    null,\n    true\n  ],\n  \"b\": 1,\n  \"nested\": {\n    \"y\": [],\n    \"z\": {}\n  },\n  \"é\": \"ü\\n\\\"\"\n}\n"
+  },
+  {
+   "doc": {
+    "f": 1e+22,
+    "g": 1e-07,
+    "n": 100000000000000000000,
+    "neg": -0.0,
+    "title": "Harbour fire — what we know 🔥"
+   },
+   "text": "{\n  \"f\": 1e+22,\n  \"g\": 1e-07,\n  \"n\": 100000000000000000000,\n  \"neg\": -0.0,\n  \"title\": \"Harbour fire — what we know 🔥\"\n}\n"
+  }
+ ],
+ "wayback_snapshot": [
+  {
+   "base": "https://web.archive.org",
+   "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/20261010171001/https://example.org/news/harbour-fire",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:01Z",
+     "url": "https://web.archive.org/web/20261010171001/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "https://web.archive.org/save/https://example.org/news/harbour-fire",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "https://web.archive.org/web/20261010171000id_/https://example.org/news/harbour-fire?a=1&b=2",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire?a=1&b=2"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/2026101017100/x",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/2026101017100/x",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/20261010171000/",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/20261010171000/",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/20261010171000X/x",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/20261010171000X/x",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/x/web/20261010171000im_/https://example.org/news/harbour-fire#frag",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/x/web/20261010171000im_/https://example.org/news/harbour-fire#frag",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/https://example.org/news/harbour-fire"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "web/20261010171000/x",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "web/20261010171000/x",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/20261010171000/a/web/20261010171001/b",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/a/web/20261010171001/b"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/20261010171000/a/web/20261010171001/b",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/a/web/20261010171001/b"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/99999999999999/x",
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/99999999999999/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/99999999999999/x",
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/99999999999999/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "//host/web/20261010171000/x",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "//host/web/20261010171000/x",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "url": "http://[::1/web/20261010171000/x"
+  },
+  {
+   "base": "https://web.archive.org//",
+   "error": {
+    "message": "Invalid IPv6 URL",
+    "type": "ValueError"
+   },
+   "url": "http://[::1/web/20261010171000/x"
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/٢٠٢٦١٠١٠١٧١٩٠٠/x",
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/٢٠٢٦١٠١٠١٧١٩٠٠/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/٢٠٢٦١٠١٠١٧١٩٠٠/x",
+   "value": {
+    "snapshot": {
+     "archived_at": null,
+     "url": "https://web.archive.org/web/٢٠٢٦١٠١٠١٧١٩٠٠/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "",
+   "value": null
+  },
+  {
+   "base": "https://web.archive.org",
+   "url": "/web/20261010171000_/x?",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/x"
+    }
+   }
+  },
+  {
+   "base": "https://web.archive.org//",
+   "url": "/web/20261010171000_/x?",
+   "value": {
+    "snapshot": {
+     "archived_at": "2026-10-10T17:10:00Z",
+     "url": "https://web.archive.org/web/20261010171000/x"
+    }
+   }
+  }
+ ],
+ "wayback_time": [
+  {
+   "ts": "20261010171900",
+   "value": "2026-10-10T17:19:00Z"
+  },
+  {
+   "ts": "20260229000000",
+   "value": null
+  },
+  {
+   "ts": "20240229235959",
+   "value": "2024-02-29T23:59:59Z"
+  },
+  {
+   "ts": "00010101000000",
+   "value": "1-01-01T00:00:00Z"
+  },
+  {
+   "ts": "00000101000000",
+   "value": null
+  },
+  {
+   "ts": "20261310000000",
+   "value": null
+  },
+  {
+   "ts": "2026101017190",
+   "value": "2026-10-10T17:19:00Z"
+  },
+  {
+   "ts": "202610101719000",
+   "value": null
+  },
+  {
+   "ts": "20261010171960",
+   "value": null
+  },
+  {
+   "ts": "20261010246000",
+   "value": null
+  },
+  {
+   "ts": "",
+   "value": null
+  },
+  {
+   "ts": "abc",
+   "value": null
+  },
+  {
+   "ts": "2026101017190x",
+   "value": null
+  },
+  {
+   "ts": "20261032000000",
+   "value": null
+  },
+  {
+   "ts": "20260431000000",
+   "value": null
+  },
+  {
+   "ts": "９９９９1231235959",
+   "value": "9999-12-31T23:59:59Z"
+  },
+  {
+   "ts": "2026 1 1 1 1 1",
+   "value": null
+  },
+  {
+   "ts": "202611 1010101",
+   "value": "2026-11-01T01:01:01Z"
+  },
+  {
+   "ts": "20261 010101",
+   "value": null
+  },
+  {
+   "ts": "99991231235959",
+   "value": "9999-12-31T23:59:59Z"
+  },
+  {
+   "ts": "2026010100000",
+   "value": "2026-01-01T00:00:00Z"
+  },
+  {
+   "ts": "20260101000",
+   "value": "2026-01-01T00:00:00Z"
+  },
+  {
+   "ts": "2026010100",
+   "value": null
+  },
+  {
+   "ts": "20261231240000",
+   "value": null
+  },
+  {
+   "ts": "٢٠٢٦١٠١٠١٧١٩٠٠",
+   "value": null
+  },
+  {
+   "ts": "2026101017190٠",
+   "value": "2026-10-10T17:19:00Z"
+  }
+ ]
+}

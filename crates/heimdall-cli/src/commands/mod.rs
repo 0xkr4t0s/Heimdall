@@ -4,6 +4,7 @@ pub mod account;
 pub mod ai;
 pub mod catalogue;
 pub mod db;
+pub mod eval;
 pub mod evidence;
 pub mod geoint;
 pub mod map;
@@ -49,7 +50,7 @@ pub async fn dispatch(
         Command::AiCheck { policy, embed } => {
             ai::ai_check(&policy, embed.embed, console, &settings(environ)?, environ).await
         }
-        Command::AiEval { .. } => Err(held("ai-eval", "R23", "heimdall-ai-eval")),
+        Command::AiEval(args) => eval::ai_eval(args, console, environ).await,
         Command::Openapi => catalogue::openapi(console),
         Command::Adapters => catalogue::adapters(console, environ),
         Command::Canaries(CanariesCommand::Record) => catalogue::canaries_record(console, environ).await,
@@ -78,11 +79,4 @@ pub async fn dispatch(
             catalogue::selectors_lock(&adapter, &adapters_dir, console)
         }
     }
-}
-
-/// A command whose crate isn't on `main` yet.
-fn held(command: &str, card: &str, krate: &str) -> CliError {
-    CliError::usage(format!(
-        "`heimdall {command}` comes with card {card} ({krate}); until then run the Python reference's"
-    ))
 }

@@ -1,0 +1,15 @@
+# Page capture (04 §5.2). Targets are arbitrary sites, so only generic challenge pages are listed;
+# a match hands the page to the operator once before the capture. archive.today's pages too.
+version: 1
+verified_at: 2026-10-10
+challenge:
+  - 'iframe[src*="challenges.cloudflare.com"]'
+  - '#challenge-form'
+  - '#challenge-stage'
+  - 'iframe[src*="recaptcha"]'
+  - 'iframe[src*="hcaptcha.com"]'
+  - 'iframe[src*="captcha-delivery.com"]'
+consent: []
+archive_today:
+  # The finished snapshot page states when it was taken (not verified live yet; optional).
+  snapshot_time: 'time[itemprop="pubdate"]'

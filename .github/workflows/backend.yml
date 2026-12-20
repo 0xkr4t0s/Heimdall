@@ -74,12 +74,16 @@ on:
       - "adapters/heimdall-adapter-media-transcribe/tests/fixtures/**"
       - "scripts/rust_parity/browser_warmup_fixtures.py"
       - "adapters/heimdall-adapter-browser-warmup/tests/fixtures/**"
+      - "scripts/rust_parity/revimg_google_lens_fixtures.py"
+      - "adapters/heimdall-adapter-revimg-google-lens/tests/fixtures/**"
       - "scripts/rust_parity/geo_overpass_fixtures.py"
       - "adapters/heimdall-adapter-geo-overpass/tests/fixtures/**"
       - "scripts/rust_parity/sdk_pyjson_fixtures.py"
       - "crates/heimdall-adapter-sdk/tests/fixtures/pyjson.json"
       - "scripts/rust_parity/geo_suncalc_fixtures.py"
       - "adapters/heimdall-adapter-geo-suncalc/tests/fixtures/**"
+      - "scripts/rust_parity/web_search_fixtures.py"
+      - "adapters/heimdall-adapter-web-search/tests/fixtures/**"
       - "scripts/rust_parity/geo_terrain_fixtures.py"
       - "adapters/heimdall-adapter-geo-terrain/tests/fixtures/**"
       - "adapters/heimdall-adapter-geo-terrain/data/**"
@@ -93,6 +97,16 @@ on:
       - "adapters/heimdall-adapter-inv-username/tests/fixtures/**"
       - "scripts/rust_parity/revimg_yandex_fixtures.py"
       - "adapters/heimdall-adapter-revimg-yandex/tests/fixtures/**"
+      - "scripts/rust_parity/geo_streetview_fixtures.py"
+      - "adapters/heimdall-adapter-geo-streetview/tests/fixtures/**"
+      - "scripts/rust_parity/ai_extract_fixtures.py"
+      - "adapters/heimdall-adapter-ai-extract/tests/fixtures/**"
+      - "adapters/heimdall-adapter-ai-extract/data/**"
+      - "scripts/rust_parity/ai_eval_fixtures.py"
+      - "crates/heimdall-ai-eval/tests/fixtures/**"
+      - "crates/heimdall-cli/tests/fixtures/ai_eval.json"
+      - "scripts/rust_parity/capture_page_fixtures.py"
+      - "adapters/heimdall-adapter-capture-page/tests/fixtures/**"
 
 permissions:
   contents: read
@@ -214,6 +228,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/media_metadata_fixtures.py --check
       - name: Rust media_transcribe fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/media_transcribe_fixtures.py --check
+      - name: Rust revimg_google_lens fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/revimg_google_lens_fixtures.py --check
       - name: Rust geo_overpass fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_overpass_fixtures.py --check
       - name: Rust SDK pyjson fixtures match CPython's json module
@@ -221,6 +237,8 @@ jobs:
       # Doubles from glibc's libm through CPython's math: the same Ubuntu as the Rust test job.
       - name: Rust geo_suncalc fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_suncalc_fixtures.py --check
+      - name: Rust web_search fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/web_search_fixtures.py --check
       # numpy's AVX-512 maths is switched off by the script itself, so any runner writes glibc's results.
       - name: Rust geo_terrain fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/geo_terrain_fixtures.py --check
@@ -237,6 +255,18 @@ jobs:
         run: uv run python ../scripts/rust_parity/browser_warmup_fixtures.py --check
       - name: Rust revimg_yandex fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/revimg_yandex_fixtures.py --check
+      # Doubles from glibc's libm (`pow`, not `x * x`), Unicode 15 for `re`, a virtual clock.
+      - name: Rust geo_streetview fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/geo_streetview_fixtures.py --check
+      # Also writes the crate's Unicode case tables (data/pycase.json) from this Python.
+      - name: Rust ai_extract fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_extract_fixtures.py --check
+      # The eval's corpus reader, scoring and runs, and `heimdall ai-eval`'s output (scripted provider).
+      - name: Rust AI eval fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/ai_eval_fixtures.py --check
+      # The adapter itself on a scripted page (no browser), a virtual clock and counters for ids.
+      - name: Rust capture_page fixtures match the Python reference
+        run: uv run python ../scripts/rust_parity/capture_page_fixtures.py --check
       - name: Rust worker fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/worker_fixtures.py --check
       # The Rust API's routing and SPA answers, asked of the real Python application (no service needed).

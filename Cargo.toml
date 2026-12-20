@@ -43,13 +43,16 @@ heimdall-api = { path = "crates/heimdall-api" }
 heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
+heimdall-adapter-ai-extract = { path = "adapters/heimdall-adapter-ai-extract" }
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
+heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
+heimdall-adapter-geo-streetview = { path = "adapters/heimdall-adapter-geo-streetview" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
 heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
@@ -61,10 +64,12 @@ heimdall-adapter-media-metadata = { path = "adapters/heimdall-adapter-media-meta
 heimdall-adapter-media-ocr = { path = "adapters/heimdall-adapter-media-ocr" }
 heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs" }
 heimdall-adapter-media-transcribe = { path = "adapters/heimdall-adapter-media-transcribe" }
+heimdall-adapter-revimg-google-lens = { path = "adapters/heimdall-adapter-revimg-google-lens" }
 heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yandex" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
+heimdall-adapter-web-search = { path = "adapters/heimdall-adapter-web-search" }
 
 # Async runtime
 tokio = { version = "1.54", features = ["full"] }
