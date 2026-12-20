@@ -33,12 +33,7 @@ use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 /// The recording's exchanges that can't be answered as recorded until another card lands, by name,
 /// with why. Exchanges that only differ because an earlier listed one did are listed with it.
 const STILL_TO_COME: &[(&str, &str)] = &[
-    // The capture input is checked by capture_page (A23).
-    ("captures/internal-address", "A23 capture_page: not in the catalogue"),
-    // Pivots list the adapters that take an entity (a domain's are all in since A4).
-    ("graph/pivots-image", "adapter cards A5–A27: pivots come from the catalogue"),
-    // The adapter catalogue holds only demo_echo (each adapter card A2–A27 adds its own).
-    ("adapters/list", "adapter cards A2–A27: the catalogue lists only demo_echo"),
+    // The adapter list after runs (the list itself is answered since every adapter card is in).
     ("adapters/list-after-runs", "adapter cards A2–A27: the catalogue lists only demo_echo"),
     // The AI summary and suggestion routes (this crate, once A20 and A21 are in).
     ("ai/summary-none", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
