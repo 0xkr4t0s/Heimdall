@@ -157,6 +157,7 @@ Shared helpers live in `heimdall_adapter_sdk::browser_kit` (Python: `heimdall.ad
 - `Selectors::from_yaml(include_str!("../selectors.yaml"))` (or `load_selectors(dir)`) reads `selectors.yaml` as PyYAML reads it (YAML 1.1); `sel.at("results.ready")`, `at_str`, `at_list` look up a path.
 - `wait_for_ready(ctx, &sel, ready, WaitOptions::default())` waits for `ready`, dismisses `consent` matches, and on a `challenge` match calls `ctx.needs_human()`. After the operator resumes it gives the page up to `settle` (10 s) to leave the challenge before counting another one (at most `max_handoffs`, then `ChallengeRequired`). It returns `Timeout` if nothing appears.
 - `pause(low, high)` / `pause_default()` (0.5–2.5 s), `first_match`, `dismiss_consent`, and `capture_page(ctx)` (full-page PNG plus rendered HTML as evidence).
+- For `capture_page` (card A23) the page also gives `goto_response` (the navigation's response), `wait_for_state` (`LoadState`), `on_response`/`remove_response_listener` (every response as a `PageResponse`: headers, body, redirect chain, TLS details), `devtools()` (a `DevTools` session: `send`, `detach`), `viewport_size`, `get_attribute` and `title`.
 
 ### 5.2 Selectors as data
 `selectors.yaml` holds all DOM knowledge, so fixing a broken engine usually means editing YAML, not code:
