@@ -39,10 +39,10 @@ axum routes on the raw path and lets a parameter be empty; uvicorn decodes the p
 
 `tests/openapi.rs` holds the merged document to the frozen `frontend/src/api/openapi.json` without the not-yet-mounted paths (and the schemas only they use), and checks that every listed operation but sign-in and health needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
 
-`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 331 of the 348 exchanges are answered as recorded. The other 17 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
+`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 333 of the 348 exchanges are answered as recorded. The other 15 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
 
 - R21 again after A20 and A21: the AI summary and suggestion routes read those adapters' results.
-- The other adapter cards: the adapter list and pivots depend on the catalogue (the extraction exchanges pass since A19, `ai_extract`, and the capture input check since A23, `capture_page`).
+- The adapter list after runs still differs; the adapter list, image pivots, extraction (A19, `ai_extract`) and the capture input check (A23, `capture_page`) are answered since every adapter card is in the catalogue.
 
 ## Ported as Python does it, although it looks wrong
 
