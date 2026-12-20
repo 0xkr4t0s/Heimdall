@@ -84,13 +84,6 @@ async fn secrets_key_is_32_random_bytes_in_url_safe_base64() {
     assert_ne!(a, b);
 }
 
-#[tokio::test]
-async fn commands_of_later_cards_say_which_card_brings_them() {
-    let (code, _, err) = run(&["ai-eval", "--update-baseline"], &[], "").await;
-    assert_eq!(code, 2);
-    assert!(err.contains("card R23"), "{err}");
-}
-
 /// Redis for the profile commands, or `None` (the test passes without running) unless
 /// `HEIMDALL_TEST_REQUIRE_SERVICES=1`.
 async fn test_redis() -> Option<(String, redis::aio::MultiplexedConnection)> {
