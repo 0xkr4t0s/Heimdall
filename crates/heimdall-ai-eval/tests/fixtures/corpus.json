@@ -9643,6 +9643,82 @@
   {
    "line": "{\"entities\": [{\"id\": \"v1\", \"schema\": \"Vessel\", \"names\": [\"Amber Crest\", \"9312457\"]}, {\"id\": \"c1\", \"schema\": [\"Company\", \"Organization\"], \"names\": [\"Silverline Bulk Shipping Ltd\", \"Silverline Bulk Shipping\"]}, {\"id\": \"c2\", \"schema\": [\"Company\", \"Organization\"], \"names\": [\"Coraline Ship Management\"]}, {\"id\": \"o1\", \"schema\": [\"Organization\"], \"names\": [\"International Transport Workers' Federation\"]}, {\"id\": \"p1\", \"schema\": \"Person\", \"names\": [\"Rhiannon Pryce\"]}, {\"id\": \"d1\", \"schema\": \"HdDomain\", \"names\": [\"coraline-shipmgmt.example\"], \"optional\": true}, {\"id\": \"x1\", \"schema\": \"UserAccount\", \"names\": [\"ops@coraline-shipmgmt.example\"], \"optional\": true}, {\"id\": \"ad1\", \"schema\": \"Address\", \"names\": [\"Rotterdam\"], \"optional\": true}, {\"id\": \"ad2\", \"schema\": \"Address\", \"names\": [\"Limassol\"], \"optional\": true}, [\"Company\", \"Organization\"]], \"relations\": [{\"schema\": \"Vessel\", \"prop\": \"owner\", \"from\": \"v1\", \"to\": \"c1\"}, {\"schema\": \"Vessel\", \"prop\": \"operator\", \"from\": \"v1\", \"to\": \"c2\"}, {\"schema\": [\"Employment\", \"Membership\"], \"from\": \"p1\", \"to\": \"o1\"}], \"from_\": \"02_news_vessel_detained.txt\"}",
    "error": "3 validation errors for ExpectedDoc\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value='02_news_vessel_detained.txt', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\ndoc\n  Field required [type=missing, input_value={'entities': [{'id': 'v1'...ws_vessel_detained.txt'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nentities.9\n  Input should be an object [type=model_type, input_value=['Company', 'Organization'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"x.y\": 1, \"a b\": 2, \".\": 3}",
+   "error": "3 validation errors for ExpectedDoc\n`x.y`\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\na b\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\n`.`\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"entities\": [{\"id\": \"p\", \"schema\": \"Person\", \"names\": [\"a\"], \"optional\": 1000000000000000000}]}",
+   "error": "1 validation error for ExpectedDoc\nentities.0.optional\n  Input should be a valid boolean [type=bool_type, input_value=1000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"entities\": [{\"id\": \"p\", \"schema\": \"Person\", \"names\": [\"a\"], \"optional\": 999999999999999999}]}",
+   "error": "1 validation error for ExpectedDoc\nentities.0.optional\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=999999999999999999, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"relations\": [{\"schema\": \"Family\", \"from\": \"a\", \"to\": \"b\", \"optional\": -9223372036854775808}]}",
+   "error": "1 validation error for ExpectedDoc\nrelations.0.optional\n  Input should be a valid boolean [type=bool_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"relations\": [{\"schema\": \"Family\", \"from\": \"a\", \"to\": \"b\", \"optional\": 2.0}]}",
+   "error": "1 validation error for ExpectedDoc\nrelations.0.optional\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"relations\": [{\"schema\": \"Family\", \"from\": \"a\", \"to\": \"b\", \"optional\": 9.3e18}]}",
+   "error": "1 validation error for ExpectedDoc\nrelations.0.optional\n  Input should be a valid boolean [type=bool_type, input_value=9.3e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"relations\": [{\"schema\": \"Family\", \"from_\": 2, \"to\": \"a\"}]}",
+   "error": "1 validation error for ExpectedDoc\nrelations.0.from_\n  Input should be a valid string [type=string_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+  },
+  {
+   "line": "{\"doc\": \"a.txt\", \"entities\": [{\"id\": \"p\", \"schemata\": [3], \"names\": [\"a\"]}]}",
+   "error": "1 validation error for ExpectedDoc\nentities.0.schemata.0\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+  },
+  {
+   "line": "{\"doc\": NaN\"0\"}",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: expected `,` or `}` at line 1 column 12 [type=json_invalid, input_value='{\"doc\": NaN\"0\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "1E400[]",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: trailing characters at line 1 column 6 [type=json_invalid, input_value='1E400[]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "-Infinity{}",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: trailing characters at line 1 column 10 [type=json_invalid, input_value='-Infinity{}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "{\"doc\": \"\\ud800\", \"doc\": \"a\"}",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: unexpected end of hex escape at line 1 column 16 [type=json_invalid, input_value='{\"doc\": \"\\\\ud800\", \"doc\": \"a\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "-Inf\"0\"",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: expected ident at line 1 column 5 [type=json_invalid, input_value='-Inf\"0\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "[Inf",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: EOF while parsing a value at line 1 column 4 [type=json_invalid, input_value='[Inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "NaX",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: expected ident at line 1 column 3 [type=json_invalid, input_value='NaX', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "-NaN",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: invalid number at line 1 column 2 [type=json_invalid, input_value='-NaN', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "1e-Infinity1",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: invalid number at line 1 column 4 [type=json_invalid, input_value='1e-Infinity1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "{\"a\": I}",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: expected ident at line 1 column 8 [type=json_invalid, input_value='{\"a\": I}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+  },
+  {
+   "line": "{\"doc\": \"a\", \"x\": 1.Infinity}",
+   "error": "1 validation error for ExpectedDoc\n  Invalid JSON: invalid number at line 1 column 21 [type=json_invalid, input_value='{\"doc\": \"a\", \"x\": 1.Infinity}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
   }
  ],
  "corpora": [

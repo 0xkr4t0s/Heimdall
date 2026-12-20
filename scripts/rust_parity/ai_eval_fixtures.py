@@ -174,7 +174,35 @@ def line_cases(rng: random.Random, n: int) -> list[dict[str, Any]]:
             for _ in range(rng.choice([1, 1, 2, 3])):
                 value = mutate_json(rng, value)
             cases.append(validated(json.dumps(value, ensure_ascii=rng.random() < 0.5)))
-    return cases
+    return cases + [validated(line) for line in REVIEW_LINES]
+
+
+# Found by the review's own fuzz: a field name with a dot (pydantic prints it between backticks),
+# booleans from integers of 19 digits or more (jiter's big ints) and from whole floats, errors
+# reported under the key the field was found by (`from_`, `schemata`), and where jiter stops on
+# tokens serde_json refuses (NaN, Infinity, numbers past f64, keywords cut short, a lone surrogate
+# overwritten by a duplicate key).
+REVIEW_LINES = [
+    '{"doc": "a.txt", "x.y": 1, "a b": 2, ".": 3}',
+    '{"doc": "a.txt", "entities": [{"id": "p", "schema": "Person", "names": ["a"], "optional": 1000000000000000000}]}',
+    '{"doc": "a.txt", "entities": [{"id": "p", "schema": "Person", "names": ["a"], "optional": 999999999999999999}]}',
+    '{"doc": "a.txt", "relations": [{"schema": "Family", "from": "a", "to": "b", "optional": -9223372036854775808}]}',
+    '{"doc": "a.txt", "relations": [{"schema": "Family", "from": "a", "to": "b", "optional": 2.0}]}',
+    '{"doc": "a.txt", "relations": [{"schema": "Family", "from": "a", "to": "b", "optional": 9.3e18}]}',
+    '{"doc": "a.txt", "relations": [{"schema": "Family", "from_": 2, "to": "a"}]}',
+    '{"doc": "a.txt", "entities": [{"id": "p", "schemata": [3], "names": ["a"]}]}',
+    '{"doc": NaN"0"}',
+    "1E400[]",
+    "-Infinity{}",
+    '{"doc": "\\ud800", "doc": "a"}',
+    '-Inf"0"',
+    "[Inf",
+    "NaX",
+    "-NaN",
+    "1e-Infinity1",
+    '{"a": I}',
+    '{"doc": "a", "x": 1.Infinity}',
+]  # fmt: skip
 
 
 def fold_cases(rng: random.Random, n: int) -> list[list[str]]:

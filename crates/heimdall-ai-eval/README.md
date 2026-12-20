@@ -50,10 +50,12 @@ heimdall-ai-eval --test parity` runs on them (an absolute path). Seven seeds at 
 
 ## Differences from Python
 
-- pydantic parses `expected.jsonl` lines with jiter. Its error messages are serde_json's, with one
-  exception handled (the column of a `\u` escape whose digits aren't hex). Lines that break JSON in
-  two places at once, one of them a `NaN` or `Infinity` jiter accepts, may be reported at a
-  different place.
+- pydantic parses `expected.jsonl` lines with jiter. Its error messages are serde_json's, with the
+  exceptions handled here: the column of a `\u` escape whose digits aren't hex, and the tokens jiter
+  reads and serde_json refuses (`NaN`, `Infinity`, `-Infinity`, numbers past f64's range), which
+  are blanked out before serde_json looks for the error; a value that starts like `NaN` or
+  `Infinity` and isn't is reported as jiter reports a cut-short keyword. 170,000 reviewer-fuzzed
+  lines (broken JSON, wide values) match.
 - A baseline whose metric or support values aren't numbers: Python reads it and fails later with a
   `TypeError` traceback; here reading fails (exit 1). A `dict()` over a list of pairs is read as
   Python reads it.
