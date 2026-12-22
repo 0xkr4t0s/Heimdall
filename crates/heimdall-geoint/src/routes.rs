@@ -22,6 +22,7 @@ use axum::extract::{FromRef, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use heimdall_evidence::FilesystemBlobStore;
 use heimdall_geoint_types::{Budget, CandidateIn, ClueIn, Phase, lax};
 use heimdall_graph::routes::output;
 use heimdall_http::problem::LocPart;
@@ -31,6 +32,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::{Postgres, Transaction};
 
+use crate::bundle::{self, BundleRequest};
 use crate::input::{self, Body, to_value};
 use crate::service::{self, Confirmation, GeointError, InvestigationChanges, NewInvestigation, Writer};
 
@@ -62,6 +64,8 @@ impl AgentHook for NoAgent {
 pub struct GeointRoutes {
     /// The runtime role's pool.
     pub db: Database,
+    /// Where a verification bundle's parts are read from and stored.
+    pub store: FilesystemBlobStore,
     /// A new investigation's budget when the request names none (`HEIMDALL_GEOINT__*`).
     pub default_budget: Budget,
     pub agent: Arc<dyn AgentHook>,
@@ -97,6 +101,7 @@ where
         .route("/geoint/clues/{clue_id}/decide", post(decide_clue))
         .route("/geoint/investigations/{investigation_id}/candidates", post(add_candidate))
         .route("/geoint/candidates/{candidate_id}/confirm", post(confirm_candidate))
+        .route("/geoint/candidates/{candidate_id}/confirm-with-bundle", post(confirm_with_bundle))
         .route("/geoint/candidates/{candidate_id}/reject", post(reject_candidate))
 }
 
@@ -104,6 +109,11 @@ where
 /// it: their paths and the schemas they use.
 pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
+}
+
+/// The part for confirming with a verification bundle, which `heimdall-api` merges.
+pub fn openapi_added() -> Value {
+    serde_json::from_str(include_str!("../data/openapi_added.json")).unwrap_or(Value::Null)
 }
 
 /// Why a route failed.
@@ -370,12 +380,49 @@ async fn confirm_candidate(State(st): State<GeointRoutes>, path: PathParams, bod
         evidence_sha256: body.evidence_sha256,
         accuracy_m: body.accuracy_m,
         label: body.label,
+        ..Confirmation::default()
     };
     let mut tx = begin(&st.db).await?;
     let cand = service::confirm_candidate(&mut tx, &id, &how).await?;
     tx.commit().await?;
     st.agent.advance(&cand.investigation_id).await?;
     Ok(output::json(StatusCode::OK, &cand))
+}
+
+/// `BundleConfirm`, once checked.
+#[derive(Deserialize)]
+struct BundleConfirm {
+    #[serde(default, deserialize_with = "lax::de_opt_f64")]
+    accuracy_m: Option<f64>,
+    #[serde(default)]
+    label: Option<String>,
+    #[serde(default, deserialize_with = "lax::de_opt_vec_f64")]
+    subject_box: Option<Vec<f64>>,
+    #[serde(default)]
+    reference_sha256: Option<String>,
+    #[serde(default, deserialize_with = "lax::de_opt_vec_f64")]
+    reference_box: Option<Vec<f64>>,
+    #[serde(default)]
+    note: String,
+}
+
+/// `POST /geoint/candidates/{candidate_id}/confirm-with-bundle`: the verification bundle is built and
+/// captured, the location enters the graph citing it, and the agent stops.
+async fn confirm_with_bundle(State(st): State<GeointRoutes>, path: PathParams, body: Body) -> Answer {
+    let id = param(&path, "candidate_id");
+    let (body, _) = body.read::<BundleConfirm>(input::bundle_confirm)?;
+    let region = |r: Option<Vec<f64>>| r.and_then(|r| r.try_into().ok());
+    let request = BundleRequest {
+        accuracy_m: body.accuracy_m,
+        label: body.label,
+        subject_box: region(body.subject_box),
+        reference_sha256: body.reference_sha256,
+        reference_box: region(body.reference_box),
+        note: body.note,
+    };
+    let (candidate, bundle) = bundle::confirm_with_bundle(&st.db, &st.store, &id, &request).await?;
+    st.agent.advance(&candidate.investigation_id).await?;
+    Ok(output::json(StatusCode::OK, &json!({ "candidate": candidate, "bundle": bundle })))
 }
 
 #[derive(Deserialize)]

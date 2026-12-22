@@ -23,7 +23,7 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 use heimdall_adapter_sdk::pystr;
 use heimdall_ftm::Props;
 use heimdall_geoint_types::{
-    AgentState, Budget, CandidateIn, CandidateScore, CandidateView, ClueIn, ClueView, GeointState,
+    AgentState, Budget, CandidateIn, CandidateScore, CandidateView, Challenge, ClueIn, ClueView, GeointState,
     InvestigationView, PyDateTime, SolverFacts, SolverSummary, StepView, Usage,
 };
 use heimdall_graph::GraphError;
@@ -594,9 +594,9 @@ fn writable(inv: &Investigation, w: &Writer) -> Result<()> {
     Ok(())
 }
 
-/// Appends to the trail. `inv` must come from [`locked`] in this transaction. A `tool_result`
-/// whose payload has a `solver` key (`SolverFacts`: what a tool found that the solver needs) makes
-/// the solver run again.
+/// Appends to the trail. `inv` must come from [`locked`] in this transaction. A `tool_result` or
+/// `runtime` step whose payload has a `solver` key (`SolverFacts`: what a tool or the challenge pass
+/// found that the solver needs) makes the solver run again.
 pub async fn add_step(
     conn: &mut PgConnection,
     inv: &mut Investigation,
@@ -606,9 +606,9 @@ pub async fn add_step(
     job_id: Option<&str>,
     live: &Live<'_>,
 ) -> Result<StepView> {
-    let solver_input = kind == "tool_result" && payload.contains_key("solver");
+    let solver_input = matches!(kind, "tool_result" | "runtime") && payload.contains_key("solver");
     if solver_input && let Some(msg) = payload.get("solver").and_then(input::solver_facts_error) {
-        return Err(GeointError::new(422, format!("tool_result solver input: {msg}")));
+        return Err(GeointError::new(422, format!("{kind} solver input: {msg}")));
     }
     let seq = sqlx::query_scalar!(
         r#"SELECT coalesce(max(seq), 0) AS "seq!" FROM geoint.step WHERE investigation_id = $1"#,
@@ -1352,7 +1352,10 @@ pub async fn score_candidates(
 
 /// Latitude, longitude and accuracy of a candidate: the point and its radius, or an area's centroid
 /// and the distance from it to the area's farthest point (metres, on the spheroid).
-async fn point_and_radius(conn: &mut PgConnection, cand: &CandidateView) -> Result<(f64, f64, Option<f64>)> {
+pub(crate) async fn point_and_radius(
+    conn: &mut PgConnection,
+    cand: &CandidateView,
+) -> Result<(f64, f64, Option<f64>)> {
     let row = sqlx::query!(
         r#"SELECT ST_Y(c) AS "lat!", ST_X(c) AS "lon!",
                   CASE WHEN GeometryType(g) = 'POINT' THEN NULL
@@ -1408,24 +1411,45 @@ pub struct Confirmation {
     pub evidence_sha256: Option<String>,
     pub accuracy_m: Option<f64>,
     pub label: Option<String>,
+    /// Why, in the operator's words; kept in the trail when there is one.
+    pub note: String,
+    /// The parts of the verification bundle `evidence_sha256` is the manifest of, as
+    /// `{role, sha256, mime}` ([`crate::bundle`]); kept in the trail when there are any.
+    pub bundle: Vec<Value>,
+}
+
+/// The candidate and its investigation, if the operator can confirm the candidate now. `lock` holds
+/// the investigation as [`locked`] does, so the answer stays true until the transaction ends.
+pub(crate) async fn confirmable(
+    conn: &mut PgConnection,
+    candidate_id: &str,
+    lock: bool,
+) -> Result<(Investigation, CandidateView)> {
+    let missing = || GeointError::new(404, "candidate not found");
+    let cand = fetch_candidate(conn, candidate_id).await?.ok_or_else(missing)?;
+    let inv = if lock {
+        locked(conn, &cand.investigation_id).await?
+    } else {
+        get_investigation(conn, &cand.investigation_id).await?
+    };
+    writable(&inv, &Writer::operator())?;
+    // Read again under the lock: another request may have decided it meanwhile.
+    let cand = fetch_candidate(conn, candidate_id).await?.ok_or_else(missing)?;
+    if cand.status == "confirmed" {
+        return Err(GeointError::new(409, "the candidate is already confirmed"));
+    }
+    Ok((inv, cand))
 }
 
 /// The operator confirms a location: it enters the graph as an operator `HdGeolocation` (subject →
-/// the media entity) citing `evidence_sha256` (the verification bundle, MG.8) or the subject
-/// itself, and the investigation becomes `confirmed` (13 §7, GEO-012).
+/// the media entity) citing `evidence_sha256` (the verification bundle, [`crate::bundle`]) or the
+/// subject itself, and the investigation becomes `confirmed` (13 §7, GEO-012).
 pub async fn confirm_candidate(
     conn: &mut PgConnection,
     candidate_id: &str,
     how: &Confirmation,
 ) -> Result<CandidateView> {
-    let Some(mut cand) = fetch_candidate(conn, candidate_id).await? else {
-        return Err(GeointError::new(404, "candidate not found"));
-    };
-    let mut inv = locked(conn, &cand.investigation_id).await?;
-    writable(&inv, &Writer::operator())?;
-    if cand.status == "confirmed" {
-        return Err(GeointError::new(409, "the candidate is already confirmed"));
-    }
+    let (mut inv, mut cand) = confirmable(conn, candidate_id, true).await?;
     let subject = evidence(conn, &inv.case_id, &inv.subject_sha256.clone(), "subject").await?;
     let cited = match how.evidence_sha256.as_deref().filter(|s| !s.is_empty()) {
         Some(sha) => Some(evidence(conn, &inv.case_id, sha, "evidence").await?.sha256),
@@ -1491,7 +1515,7 @@ pub async fn confirm_candidate(
         ],
     )
     .await?;
-    let payload = object(json!({
+    let mut payload = object(json!({
         "action": "candidate.confirm",
         "candidate_id": cand.id,
         "entity_id": entity_id,
@@ -1500,6 +1524,12 @@ pub async fn confirm_candidate(
         "accuracy_m": opt_float_value(accuracy),
         "evidence_sha256": evidence_sha256,
     }));
+    if !how.note.is_empty() {
+        payload.insert("note".to_owned(), json!(how.note));
+    }
+    if !how.bundle.is_empty() {
+        payload.insert("bundle".to_owned(), json!(how.bundle));
+    }
     add_step(conn, &mut inv, "operator", payload, None, None, &Live::default()).await?;
     fetch_candidate(conn, candidate_id).await?.ok_or_else(|| GeointError::new(404, "candidate not found"))
 }
@@ -1558,28 +1588,34 @@ pub async fn reject_candidate(
 
 // ---------- solver (13 §4.1, GEO-012) ----------
 
-/// Solver input from the trail: the `solver` key of every `tool_result` step, oldest first (the
-/// newest 50 feature searches).
+/// Solver input from the trail: the `solver` key of every `tool_result` and `runtime` step, oldest
+/// first (the newest 50 feature searches, and each candidate's newest challenge, 50 at most).
 async fn solver_facts(conn: &mut PgConnection, investigation_id: &str) -> Result<Option<SolverFacts>> {
     let payloads = sqlx::query_scalar!(
         r#"SELECT payload -> 'solver' AS "solver!" FROM geoint.step
-           WHERE investigation_id = $1 AND kind = 'tool_result' AND jsonb_exists(payload, 'solver')
+           WHERE investigation_id = $1 AND kind IN ('tool_result', 'runtime') AND jsonb_exists(payload, 'solver')
            ORDER BY seq"#,
         investigation_id
     )
     .fetch_all(&mut *conn)
     .await?;
     let mut hits = Vec::new();
+    let mut challenges: Vec<Challenge> = Vec::new();
     for payload in payloads {
         let facts = serde_json::from_value::<SolverFacts>(payload)
             .map_err(|e| GeointError::Internal(format!("stored solver input: {e}")))?;
         hits.extend(facts.near_feature);
+        for challenge in facts.challenges {
+            challenges.retain(|c| c.candidate_id != challenge.candidate_id);
+            challenges.push(challenge);
+        }
     }
-    if hits.is_empty() {
+    if hits.is_empty() && challenges.is_empty() {
         return Ok(None);
     }
-    let keep = hits.split_off(hits.len().saturating_sub(50));
-    Ok(Some(SolverFacts { near_feature: keep }))
+    let near_feature = hits.split_off(hits.len().saturating_sub(50));
+    let challenges = challenges.split_off(challenges.len().saturating_sub(50));
+    Ok(Some(SolverFacts { near_feature, challenges }))
 }
 
 fn substitute<T: Clone>(rows: Vec<T>, live: &[T], id: impl Fn(&T) -> &str) -> Vec<T> {

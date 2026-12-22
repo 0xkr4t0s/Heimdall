@@ -24,6 +24,9 @@ fn text(value: &Value) -> &str {
     value.as_str().unwrap()
 }
 
+/// Tools in `geoint.auto_tools` that Python never had.
+const TOOLS_WITHOUT_REFERENCE: [&str; 2] = ["geo_overture", "geo_weather"];
+
 /// The settings as the Python side dumps them, and their secrets as the Python side read them.
 /// A database URL is compared as the driver takes it: the Python default names its driver.
 fn dumped(settings: &Settings) -> (Value, Value, String) {
@@ -43,6 +46,12 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     let mut values = serde_json::to_value(settings).unwrap();
     // Newer than the reference (EVD-006), so Python's dump has no such section.
     values.as_object_mut().unwrap().remove("timestamp");
+    let auto_tools = values["geoint"]["auto_tools"].as_array_mut().unwrap();
+    auto_tools.retain(|tool| !TOOLS_WITHOUT_REFERENCE.contains(&text(tool)));
+    // The default model has moved on since the reference was frozen.
+    if values["ai"]["model"] == "claude-opus-5-6" {
+        values["ai"]["model"] = "claude-opus-5-5".into();
+    }
     (values, secrets, map_dir)
 }
 

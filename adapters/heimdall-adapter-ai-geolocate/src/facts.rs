@@ -1,4 +1,4 @@
-//! Hands what `geo_overpass` found to the solver (13 §4.1, "Input from tools").
+//! Hands what `geo_overpass` and `geo_overture` found to the solver (13 §4.1, "Input from tools").
 //!
 //! The runtime's `tool_result` step holds at most 20 hits and no solver input. The whole answer is
 //! evidence, so a round reads it from there and writes a second `tool_result` step for the same call
@@ -57,10 +57,43 @@ fn kept(result: &ToolResult) -> Vec<Position> {
     result.results.iter().filter_map(point).collect()
 }
 
+/// The country-wide search writes what it searched and found into its evidence, a GeoJSON file, along
+/// with whether the hits are all there are.
+async fn overture(ctx: &dyn RunContext, result: &ToolResult) -> Result<Option<SolverFacts>, AdapterError> {
+    let read = |raw: &[u8]| {
+        let file: Value = serde_json::from_slice(raw).ok()?;
+        let search = file.get("search")?;
+        let value: NearFeatureValue =
+            serde_json::from_value(search.get("constraint")?.get("value")?.clone()).ok()?;
+        let searched: Area = serde_json::from_value(search.get("searched")?.clone()).ok()?;
+        let place = |f: &Value| {
+            let at = f.get("geometry")?.get("coordinates")?;
+            Position::new(at.get(0)?.as_f64()?, at.get(1)?.as_f64()?).ok()
+        };
+        let mut points: Vec<Position> = file.get("features")?.as_array()?.iter().filter_map(place).collect();
+        let truncated = search.get("complete") != Some(&Value::Bool(true)) || points.len() > MAX_POINTS;
+        points.truncate(MAX_POINTS);
+        Some(FeatureHits { value, searched, points, truncated })
+    };
+    for e in result.evidence.iter().rev().filter(|e| e.mime.contains("json")) {
+        let Some(file) = ctx.read_evidence(&e.sha256).await? else { continue };
+        let Ok(raw) = tokio::fs::read(&file.path).await else { continue };
+        if let Some(hits) = read(&raw) {
+            return Ok(Some(SolverFacts { near_feature: vec![hits], ..SolverFacts::default() }));
+        }
+    }
+    Ok(None)
+}
+
 /// What a finished feature search tells the solver; `None` for any other call.
 pub async fn of(ctx: &dyn RunContext, result: &ToolResult) -> Result<Option<SolverFacts>, AdapterError> {
-    if result.tool != "geo_overpass" || result.status != ToolStatus::Succeeded {
+    if result.status != ToolStatus::Succeeded {
         return Ok(None);
+    }
+    match result.tool.as_str() {
+        "geo_overpass" => {}
+        "geo_overture" => return overture(ctx, result).await,
+        _ => return Ok(None),
     }
     let value = result.input.get("constraint").and_then(|c| c.get("value"));
     let value = value.and_then(|v| serde_json::from_value::<NearFeatureValue>(v.clone()).ok());
@@ -71,7 +104,8 @@ pub async fn of(ctx: &dyn RunContext, result: &ToolResult) -> Result<Option<Solv
     let found = i64::try_from(points.len()).unwrap_or(i64::MAX);
     let truncated = found != result.results_total || points.len() > MAX_POINTS;
     points.truncate(MAX_POINTS);
-    Ok(Some(SolverFacts { near_feature: vec![FeatureHits { value, searched, points, truncated }] }))
+    let near_feature = vec![FeatureHits { value, searched, points, truncated }];
+    Ok(Some(SolverFacts { near_feature, ..SolverFacts::default() }))
 }
 
 /// The payload of the step that carries `facts`: still a `ToolResult` of the same call, without the

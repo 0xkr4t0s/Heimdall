@@ -14,12 +14,26 @@ import type { MapConfig } from "@/api/gen/types.gen"
 
 export const BASEMAP_SOURCE = "protomaps"
 export const OVERLAY_SOURCE = "overlay"
+export const PICTURE_SOURCE = "picture"
 /** Overlay layers, bottom to top; a click asks these what it hit. */
 export const OVERLAY_LAYERS = [
   "overlay-areas",
   "overlay-lines",
   "overlay-points",
 ]
+
+/** A picture laid on the map, such as a heat layer. */
+export type MapPicture = {
+  /** Its address in the API. */
+  url: string
+  /** Longitude and latitude of its top left, top right, bottom right and bottom left. */
+  corners: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ]
+}
 
 /** Theme colours the map uses, already resolved to rgb(). */
 export type MapTokens = {
@@ -63,12 +77,14 @@ export type StyleOptions = {
   imagery: string | null
   /** The page's origin, e.g. "https://heimdall.tailnet.ts.net": MapLibre wants absolute URLs. */
   origin: string
+  /** A picture over the basemap and imagery, under the labels and the overlay. */
+  picture?: MapPicture | null
 }
 
 export function buildStyle(
   config: MapConfig,
   tokens: MapTokens,
-  { imagery, origin }: StyleOptions
+  { imagery, origin, picture }: StyleOptions
 ): StyleSpecification {
   const sources: Record<string, SourceSpecification> = {}
   let style: LayerSpecification[] = [
@@ -78,6 +94,13 @@ export function buildStyle(
       paint: { "background-color": tokens.canvas },
     },
   ]
+  // Pictures sit above the basemap's fills and lines and below its labels.
+  const addPicture = (layer: LayerSpecification) => {
+    const firstLabel = style.findIndex((l) => l.type === "symbol")
+    if (firstLabel < 0) style = [...style, layer]
+    else
+      style = [...style.slice(0, firstLabel), layer, ...style.slice(firstLabel)]
+  }
   const bm = config.basemap
   const flavorName = tokens.dark ? "dark" : "light"
   if (bm) {
@@ -100,17 +123,25 @@ export function buildStyle(
       maxzoom: raster.max_zoom,
       attribution: raster.attribution || raster.title,
     }
-    const layer: LayerSpecification = {
+    addPicture({
       id,
       type: "raster",
       source: id,
       paint: { "raster-fade-duration": 0 },
+    })
+  }
+  if (picture) {
+    sources[PICTURE_SOURCE] = {
+      type: "image",
+      url: absolute(origin, picture.url),
+      coordinates: picture.corners,
     }
-    // Imagery sits above the basemap's fills and lines and below its labels.
-    const firstLabel = style.findIndex((l) => l.type === "symbol")
-    if (firstLabel < 0) style = [...style, layer]
-    else
-      style = [...style.slice(0, firstLabel), layer, ...style.slice(firstLabel)]
+    addPicture({
+      id: PICTURE_SOURCE,
+      type: "raster",
+      source: PICTURE_SOURCE,
+      paint: { "raster-fade-duration": 0 },
+    })
   }
   sources[OVERLAY_SOURCE] = {
     type: "geojson",

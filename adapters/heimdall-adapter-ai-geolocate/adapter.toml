@@ -1,7 +1,7 @@
-# MG.7b (GEO-011, GEO-013, GEO-014; 13 §4): one round of the geolocation agent. The agent runtime
+# MG.7b, MG.7c (GEO-011, GEO-013, GEO-014, GEO-023, GEO-024; 13 §4): one round of the geolocation agent. The agent runtime
 # starts it with {investigation_id, round} (HEIMDALL_GEOINT__AGENT_ADAPTER, default ai_geolocate).
 name = "ai_geolocate"
-version = "1.0.0"
+version = "1.1.0"
 kind = "ai"
 title = "Geolocation agent (AI)"
 inputs = []
@@ -18,7 +18,8 @@ burst = 2
 concurrency = 2
 
 [timeouts]
-# One model call, up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).
+# At most two model calls (the round's and the challenge), each up to the provider's own timeout
+# (HEIMDALL_AI__TIMEOUT_S, 300 s).
 run_s = 900
 
 [egress]
@@ -31,6 +32,8 @@ max_attempts = 2
 on = ["RateLimited", "SourceUnavailable", "Timeout"]
 
 [config]
+leads = true               # GEO-023: search the web and follow the places its pages name; off: not offered
+challenge = true           # GEO-024: ask what speaks against the best candidate before the shortlist
 max_images = 6             # pictures per round: the subject and the newest pictures the tools returned
 max_skills = 8             # skills loaded per round, those triage and earlier rounds asked for first
 max_chars = 200000         # of the text a round gives the model; a local model's context can be less
@@ -39,5 +42,10 @@ max_clues = 20             # new clues per round
 max_candidates = 10        # new candidates per round
 max_tool_calls = 8         # tool calls per round (the runtime takes at most 20)
 triage_confidence = 0.3    # the most a first guess counts for
+max_leads = 5              # web leads followed per round, each a geo_nominatim call
+lead_confidence = 0.4      # the most a web lead counts for as a candidate
+max_pages = 40             # web pages listed per round
+page_chars = 6000          # of the text of a page that web_search opened
 triage_version = 0         # 0: the latest geolocate_triage.vN.md
 round_version = 0          # 0: the latest geolocate_round.vN.md
+challenge_version = 0      # 0: the latest geolocate_challenge.vN.md

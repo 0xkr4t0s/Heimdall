@@ -6,6 +6,8 @@ import { ResultView } from "./result-view"
 
 const SHA = "852b0022b732e58c7f422ffa2e5abd0cc3245098df64e21fa2205bc51b1731d6"
 
+const CASE = "01K6CASE0000000000000000001"
+
 function result(kind: string, payload: Record<string, unknown>): ResultOut {
   return {
     id: "01K6RESULT0000000000000001",
@@ -25,9 +27,40 @@ const created = {
 }
 
 describe("result views", () => {
+  it("shows a fact check with its publisher, rating and claim (MV-010)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("FactCheckHit", {
+          query: "the harbour bridge collapsed",
+          url: "https://checks.example.org/harbour-bridge",
+          title: "No, the harbour bridge did not collapse",
+          publisher: "Example Checks",
+          publisher_site: "checks.example.org",
+          rating: "False",
+          claim: "The harbour bridge collapsed on Monday",
+          claimant: "Viral posts",
+          claim_date: null,
+          review_date: "2026-11-03T00:00:00Z",
+        })}
+      />
+    )
+    expect(
+      screen.getByRole("link", {
+        name: "No, the harbour bridge did not collapse",
+      })
+    ).toHaveAttribute("href", "https://checks.example.org/harbour-bridge")
+    expect(screen.getByText("Example Checks · 2026-11-03")).toBeInTheDocument()
+    expect(screen.getByText("False")).toBeInTheDocument()
+    expect(
+      screen.getByText("The harbour bridge collapsed on Monday")
+    ).toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("MediaMetadata", {
           media_sha256: SHA,
           kind: "image",
@@ -135,7 +168,12 @@ describe("result views", () => {
   }
 
   it("shows signer, claims, status and what the status means (MV-017)", () => {
-    render(<ResultView result={result("ContentCredentials", credentials)} />)
+    render(
+      <ResultView
+        result={result("ContentCredentials", credentials)}
+        caseId={CASE}
+      />
+    )
     expect(
       screen.getByText(/intact, signer not on the trust list/)
     ).toBeInTheDocument()
@@ -171,6 +209,7 @@ describe("result views", () => {
     }
     const { unmount } = render(
       <ResultView
+        caseId={CASE}
         result={result("ContentCredentials", {
           ...empty,
           status: "none",
@@ -184,6 +223,7 @@ describe("result views", () => {
     unmount()
     render(
       <ResultView
+        caseId={CASE}
         result={result("ContentCredentials", {
           ...empty,
           status: "remote",
@@ -200,6 +240,7 @@ describe("result views", () => {
   it("shows a stripped file's warning", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("MediaMetadata", {
           media_sha256: SHA,
           kind: "image",
@@ -228,6 +269,7 @@ describe("result views", () => {
   it("lists OCR lines with their confidence (MV-016)", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("OcrText", {
           image_sha256: SHA,
           text_sha256: null,
@@ -250,6 +292,7 @@ describe("result views", () => {
   it("shows a username hit with its parsed profile (INV-001)", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("AccountHit", {
           platform: "GitHub",
           username: "alice_example",
@@ -281,8 +324,51 @@ describe("result views", () => {
     expect(document.querySelector("img")).toBeNull()
   })
 
+  const check = {
+    check: "copied_areas",
+    title: "Copied areas",
+    image_sha256: SHA,
+    overlay_sha256: "ab".repeat(32),
+    width: 640,
+    height: 480,
+    summary: "One area appears twice.",
+    reading: "Areas in the same colour match each other almost exactly.",
+    advisory: true,
+    regions: [
+      { label: "1a", x: 40, y: 60, width: 72, height: 64 },
+      { label: "1b", x: 300, y: 200, width: 72, height: 64 },
+    ],
+    measurements: { pairs: 1 },
+  }
+
+  it("shows a forensic check as an advisory overlay with its areas (MV-011)", () => {
+    render(<ResultView result={result("ForensicCheck", check)} caseId={CASE} />)
+    const overlay = screen.getByRole("img", { name: "Copied areas overlay" })
+    const url = `/api/evidence/${check.overlay_sha256}/content?case_id=${CASE}`
+    expect(overlay).toHaveAttribute("src", url)
+    expect(overlay.closest("a")).toHaveAttribute("href", url)
+    expect(screen.getByText("One area appears twice.")).toBeInTheDocument()
+    expect(screen.getByText(/advisory only/)).toBeInTheDocument()
+    expect(screen.getByText(check.reading)).toBeInTheDocument()
+    expect(screen.getByText(/72×64 px at 300, 200/)).toBeInTheDocument()
+  })
+
+  it("shows a forensic check that found nothing without an image (MV-011)", () => {
+    const nothing = {
+      ...check,
+      overlay_sha256: null,
+      regions: [],
+      summary: "No area was found twice.",
+    }
+    render(
+      <ResultView result={result("ForensicCheck", nothing)} caseId={CASE} />
+    )
+    expect(screen.getByText("No area was found twice.")).toBeInTheDocument()
+    expect(screen.queryByRole("img")).toBeNull()
+  })
+
   it("falls back to JSON for other kinds", () => {
-    render(<ResultView result={result("Echo", { step: 2 })} />)
+    render(<ResultView result={result("Echo", { step: 2 })} caseId={CASE} />)
     expect(screen.getByText('{"step":2}')).toBeInTheDocument()
   })
 })

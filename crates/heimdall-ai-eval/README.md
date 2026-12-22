@@ -11,7 +11,7 @@ It sends every document of the corpus (`corpus/`) to a provider exactly as
 settings and rate limit from `adapter.toml`, `chunks`, the `extract_entities` prompt, the
 `Extraction` output schema, `describe_source`, `locate`, `supports` and `plan`), scores entity and
 relation precision and recall per schema and citation validity, and checks the merge gate against
-the stored baseline (`baseline.json`, not stored yet).
+the stored baseline (`baseline.json`).
 
 ## API
 

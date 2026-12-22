@@ -11,6 +11,7 @@ use heimdall_geoint_types::{
 };
 use serde_json::{Map, Value};
 
+use crate::pages;
 use crate::pictures::{self, Picture};
 use crate::text::{clip, defuse, one_line};
 
@@ -82,6 +83,9 @@ fn place_line(n: usize, c: &CandidateView) -> String {
         let _ = write!(line, " | rank {rank}, score {score:.2}");
     }
     let _ = write!(line, " | confidence {:.2}", c.confidence);
+    if let Some(page) = c.ai_meta.as_ref().and_then(|m| m.get("lead")).and_then(Value::as_str) {
+        let _ = write!(line, " | a lead from {}", clip(page, 300));
+    }
     if !c.supports.is_empty() {
         let _ = write!(line, " | supported by {}", c.supports.join(", "));
     }
@@ -209,7 +213,11 @@ fn result_text(r: &ToolResult, subject: &str, shown: &[Picture], max: usize) -> 
         }
     }
     let mut left = max;
+    let web = pages::searches_web(&r.tool);
     for (i, result) in r.results.iter().enumerate() {
+        if web && result.contains_key("payload") {
+            continue; // in the list of pages
+        }
         let body = result.get("payload").map(Value::to_string);
         let body = body.or_else(|| result.get("text").and_then(Value::as_str).map(str::to_owned));
         let Some(body) = body else { continue };
@@ -228,13 +236,15 @@ fn result_text(r: &ToolResult, subject: &str, shown: &[Picture], max: usize) -> 
     out
 }
 
-/// The `<tool_results>` block: `fresh` in full, the older ones as one line each.
+/// The `<tool_results>` block: `fresh` in full, the older ones as one line each. `web` is the list of
+/// pages the fresh web searches found ([`pages::listing`]).
 pub fn results(
     fresh: &[ToolResult],
     older: &[ToolResult],
     subject: &str,
     shown: &[Picture],
     labels: &BTreeMap<String, String>,
+    web: Option<String>,
 ) -> String {
     let mut parts = Vec::new();
     if !fresh.is_empty() {
@@ -243,6 +253,7 @@ pub fn results(
         let each = (60_000 / fresh.len()).max(3_000);
         parts.extend(fresh.iter().map(|r| result_text(r, subject, shown, each)));
     }
+    parts.extend(web);
     if !older.is_empty() {
         let line = |r: &ToolResult| {
             let input = clip(&Value::Object(r.input.clone()).to_string(), 300);
@@ -273,6 +284,11 @@ fn hint(tool: &str) -> &'static str {
             "Finds OpenStreetMap features in a box or polygon of at most 2,500 km\u{b2}. The solver uses the \
              hits: a candidate inside the searched area with no hit near it is ruled out."
         }
+        "geo_overture" => {
+            "Finds features near others over a whole country or a large area, such as rail bridges over 100 m \
+             that cross a river. Knows roads, railways, water, land use, buildings and common places, not every \
+             OpenStreetMap tag. The solver uses the hits as it uses those of geo_overpass."
+        }
         "geo_streetlevel" => "Fetches street-level photos near a point.",
         "geo_streetview" => "Looks around at a point in a street view viewer and returns screenshots.",
         "geo_suncalc" => "Sun position for a place and time, or the times or latitudes a shadow fits.",
@@ -282,8 +298,12 @@ fn hint(tool: &str) -> &'static str {
         "media_metadata" => "Reads a file's metadata: camera, times, stored position.",
         "media_ocr" => "Reads the text in a picture; best on a crop.",
         "media_transcribe" => "Writes down the speech in a recording and names its language.",
-        "web_search" => "Searches the web for words.",
-        t if t.starts_with("revimg_") => "Searches the web for pictures like this one.",
+        "web_search" => {
+            "Searches the web for words. With read, it also opens the first results and returns their text."
+        }
+        t if t.starts_with("revimg_") => {
+            "Searches the web for pages with this picture or one like it; also takes a crop."
+        }
         _ => "",
     }
 }

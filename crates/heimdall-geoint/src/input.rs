@@ -990,6 +990,27 @@ pub fn candidate_confirm(v: &mut Validator, loc: &[LocPart], value: &Tree) {
     );
 }
 
+/// `BundleConfirm`: confirming with a verification bundle ([`crate::bundle`]).
+pub fn bundle_confirm(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    model(
+        v,
+        loc,
+        value,
+        &[
+            opt("accuracy_m", |v, l, t| opt_float(v, l, t, gt_le(0, 5_000_000))),
+            opt("label", |v, l, t| {
+                if *t != Tree::Null {
+                    str_max(v, l, t, 300);
+                }
+            }),
+            opt("subject_box", bbox_checked),
+            opt("reference_sha256", opt_sha256),
+            opt("reference_box", bbox_checked),
+            opt("note", |v, l, t| str_max(v, l, t, 2000)),
+        ],
+    );
+}
+
 /// `CandidateReject`.
 pub fn candidate_reject(v: &mut Validator, loc: &[LocPart], value: &Tree) {
     model(v, loc, value, &[opt("reason", |v, l, t| str_max(v, l, t, 2000))]);
@@ -1020,6 +1041,26 @@ fn feature_hits(v: &mut Validator, loc: &[LocPart], value: &Tree) {
     );
 }
 
+/// Any string: an id.
+fn id_text(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    string(v, loc, value, &StrRule::any());
+}
+
+fn contradiction(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    let ids: Field = opt("clue_ids", |v, l, t| {
+        list(v, l, t, (0, Some(100)), &id_text);
+    });
+    model(v, loc, value, &[ids, req("weight", unit)]);
+}
+
+/// What a challenge pass found against a candidate (GEO-024). The reference never had it.
+fn challenge(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    let found: Field = opt("contradictions", |v, l, t| {
+        list(v, l, t, (0, Some(50)), &contradiction);
+    });
+    model(v, loc, value, &[req("candidate_id", id_text), found]);
+}
+
 /// `SolverFacts`: the first error's message, as `add_step` reports it, or `None` when it passes.
 pub fn solver_facts_error(value: &Value) -> Option<String> {
     let mut v = Validator::new();
@@ -1027,14 +1068,22 @@ pub fn solver_facts_error(value: &Value) -> Option<String> {
         &mut v,
         &[],
         &from_value(value),
-        &[opt("near_feature", |v, l, t| {
-            list(v, l, t, (0, Some(50)), &feature_hits);
-        })],
+        &[
+            opt("near_feature", |v, l, t| {
+                list(v, l, t, (0, Some(50)), &feature_hits);
+            }),
+            opt("challenges", |v, l, t| {
+                list(v, l, t, (0, Some(50)), &challenge);
+            }),
+        ],
     );
     // `add_step` calls `SolverFacts.model_validate` without `from_attributes`, so a value that
     // is not an object names the model it should have been (a tagged union just wants a dict).
     v.errors().first().map(|e| match (e.msg.as_str(), e.loc.as_slice()) {
         (NOT_AN_OBJECT, []) => "Input should be a valid dictionary or instance of SolverFacts".to_owned(),
+        (NOT_AN_OBJECT, [LocPart::Key(k), _]) if k == "challenges" => {
+            "Input should be a valid dictionary or instance of Challenge".to_owned()
+        }
         (NOT_AN_OBJECT, [_, _]) => "Input should be a valid dictionary or instance of FeatureHits".to_owned(),
         (NOT_AN_OBJECT, [_, _, LocPart::Key(k)]) if k == "value" => {
             "Input should be a valid dictionary or instance of NearFeatureValue".to_owned()

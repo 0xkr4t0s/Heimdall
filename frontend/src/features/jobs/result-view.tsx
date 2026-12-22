@@ -1,9 +1,23 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-016 / MV-017 / AI-001 / INV-001: metadata, OCR, Content Credentials, extraction and
-// username results get a readable view; other kinds show their JSON.
-export function ResultView({ result }: { result: ResultOut }) {
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, fact-check, forensic
+// checks, OCR, Content Credentials, extraction and username results get a readable view; other
+// kinds show their JSON.
+export function ResultView({
+  result,
+  caseId,
+}: {
+  result: ResultOut
+  caseId: string
+}) {
+  if (result.kind === "ForensicCheck")
+    return (
+      <ForensicView
+        data={result.payload as unknown as ForensicCheck}
+        caseId={caseId}
+      />
+    )
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
   if (result.kind === "ContentCredentials")
@@ -12,6 +26,8 @@ export function ResultView({ result }: { result: ResultOut }) {
     )
   if (result.kind === "ExtractionResult")
     return <ExtractionView data={result.payload as unknown as Extraction} />
+  if (result.kind === "FactCheckHit")
+    return <FactCheckView data={result.payload as unknown as FactCheckHit} />
   if (result.kind === "MediaMetadata")
     return <MetadataView data={result.payload as unknown as MediaMetadata} />
   if (result.kind === "OcrText")
@@ -74,12 +90,45 @@ type AccountHit = {
   discovered: Record<string, string>
 }
 
+type FactCheckHit = {
+  query: string
+  url: string
+  title: string | null
+  publisher: string | null
+  publisher_site: string | null
+  rating: string | null
+  claim: string | null
+  claimant: string | null
+  claim_date: string | null
+  review_date: string | null
+}
+
 type OcrText = {
   image_sha256: string
   text: string
   languages: string[]
   lines: { text: string; confidence: number; box: number[] }[]
   mean_confidence: number | null
+}
+
+type ForensicCheck = {
+  check: string
+  title: string
+  image_sha256: string
+  overlay_sha256: string | null
+  width: number
+  height: number
+  summary: string
+  reading: string
+  advisory: boolean
+  regions: {
+    label: string
+    x: number
+    y: number
+    width: number
+    height: number
+  }[]
+  measurements: Record<string, unknown>
 }
 
 const ZONE: Record<Timestamp["zone"], string> = {
@@ -202,6 +251,67 @@ function MetadataView({ data }: { data: MediaMetadata }) {
             </div>
           ))}
         </dl>
+      </details>
+    </div>
+  )
+}
+
+function ForensicView({
+  data,
+  caseId,
+}: {
+  data: ForensicCheck
+  caseId: string
+}) {
+  const overlayUrl = data.overlay_sha256
+    ? `/api/evidence/${data.overlay_sha256}/content?case_id=${encodeURIComponent(caseId)}`
+    : null
+  return (
+    <div className="flex flex-col gap-2 font-sans break-normal">
+      <div className="font-medium">
+        {data.title} of image {shortHash(data.image_sha256)}
+        {data.advisory ? (
+          <span className="font-normal text-muted-foreground">
+            {" "}
+            · advisory only, not proof of an edit
+          </span>
+        ) : null}
+      </div>
+      <p>{data.summary}</p>
+      {overlayUrl ? (
+        <a
+          href={overlayUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          title="Open the overlay at full size"
+        >
+          <img
+            src={overlayUrl}
+            alt={`${data.title} overlay`}
+            loading="lazy"
+            className="max-h-72 w-full rounded-lg bg-media object-contain"
+          />
+        </a>
+      ) : null}
+      {data.regions.length ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {data.regions.map((r) => (
+            <li key={r.label} className="rounded-md border px-1.5 py-0.5">
+              <strong>{r.label}</strong> {r.width}×{r.height} px at {r.x}, {r.y}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {overlayUrl ? (
+        <p className="text-muted-foreground">{data.reading}</p>
+      ) : null}
+      <details>
+        <summary className="cursor-pointer text-muted-foreground">
+          Measurements
+        </summary>
+        <pre className="mt-1 font-mono break-all whitespace-pre-wrap">
+          {JSON.stringify(data.measurements, null, 2)}
+        </pre>
       </details>
     </div>
   )
@@ -377,6 +487,37 @@ function ManifestDetails({ manifest }: { manifest: CredentialsManifest }) {
 }
 
 // The avatar is only named, never loaded: the browser makes no request to a third party (06 §5).
+function FactCheckView({ data }: { data: FactCheckHit }) {
+  const day = (date: string | null) => date?.slice(0, 10)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <a
+        href={data.url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="font-medium break-words text-accent-foreground hover:underline"
+      >
+        {data.title ?? data.url}
+      </a>
+      <div className="text-muted-foreground">
+        {[data.publisher ?? data.publisher_site, day(data.review_date)]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      <dl className="flex flex-col gap-1">
+        <Row label="Rating">{data.rating ?? "none given"}</Row>
+        {data.claim && <Row label="Claim checked">{data.claim}</Row>}
+        {data.claimant && (
+          <Row label="Claimed by">
+            {[data.claimant, day(data.claim_date)].filter(Boolean).join(" · ")}
+          </Row>
+        )}
+        <Row label="Searched for">{data.query}</Row>
+      </dl>
+    </div>
+  )
+}
+
 function AccountView({ data }: { data: AccountHit }) {
   const via =
     data.depth > 0 ? ` · found via ${data.searched} (hop ${data.depth})` : ""

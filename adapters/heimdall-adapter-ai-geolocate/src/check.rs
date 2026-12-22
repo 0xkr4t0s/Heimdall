@@ -34,12 +34,12 @@ pub struct Dropped {
 pub struct Notes(pub Vec<Dropped>);
 
 impl Notes {
-    fn drop(&mut self, what: &str, item: &str, why: impl Into<String>) {
+    pub(crate) fn drop(&mut self, what: &str, item: &str, why: impl Into<String>) {
         self.0.push(Dropped { what: what.to_owned(), item: one_line(item, 120), why: why.into() });
     }
 }
 
-fn string<'a>(item: &'a Value, key: &str) -> &'a str {
+pub(crate) fn string<'a>(item: &'a Value, key: &str) -> &'a str {
     item.get(key).and_then(Value::as_str).unwrap_or("").trim()
 }
 
@@ -48,12 +48,12 @@ fn number(item: &Value, key: &str) -> Option<f64> {
     value.as_f64().or_else(|| value.as_str()?.trim().parse().ok()).filter(|v| v.is_finite())
 }
 
-fn array<'a>(item: &'a Value, key: &str) -> &'a [Value] {
+pub(crate) fn array<'a>(item: &'a Value, key: &str) -> &'a [Value] {
     item.get(key).and_then(Value::as_array).map_or(&[], Vec::as_slice)
 }
 
 /// A confidence the model gave, or 0.5 with a note: a 90 is not taken for certainty.
-fn confidence(item: &Value, what: &str, name: &str, notes: &mut Notes) -> f64 {
+pub(crate) fn confidence(item: &Value, what: &str, name: &str, notes: &mut Notes) -> f64 {
     match number(item, "confidence") {
         Some(v) if (0.0..=1.0).contains(&v) => v,
         _ => {
@@ -132,7 +132,7 @@ pub fn references(given: &[Value], loaded: &[SkillInfo], notes: &mut Notes) -> V
 // ---------- constraints ----------
 
 /// The codes models write that ISO doesn't use for the country they mean.
-fn iso(code: &str) -> String {
+pub(crate) fn iso(code: &str) -> String {
     match code.trim().to_uppercase().as_str() {
         "UK" => "GB".to_owned(),
         "EL" => "GR".to_owned(),

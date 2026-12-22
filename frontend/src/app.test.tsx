@@ -36,6 +36,7 @@ describe("app shell (UI-001)", () => {
       "Proposals",
       "Map",
       "Timeline",
+      "Incidents",
       "Evidence",
       "Jobs",
       "Notes",
@@ -147,7 +148,7 @@ describe("AI settings (AI-006)", () => {
     await renderApp("/settings")
     expect(await screen.findByText("Ready")).toBeInTheDocument()
     expect(screen.getByText("Not set up")).toBeInTheDocument()
-    expect(screen.getByText(/claude-opus-5-5, high effort/)).toBeInTheDocument()
+    expect(screen.getByText(/claude-opus-5-6, high effort/)).toBeInTheDocument()
   })
 })
 

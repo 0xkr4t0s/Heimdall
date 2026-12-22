@@ -9,7 +9,11 @@ import type {
   GeointState,
   InvestigationView,
   MapConfig,
+  SolverSummary,
   StepView,
+  ToolBox,
+  ToolCall,
+  ToolOffer,
 } from "@/api/gen/types.gen"
 import type { MapViewProps } from "@/features/map/map-view"
 import { FakeEventSource } from "@/test/event-source"
@@ -43,6 +47,20 @@ vi.mock("@/features/map/map-view", () => ({
         }
       >
         click ai candidate
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({
+            lng: 0,
+            lat: 0,
+            features: (overlay?.features ?? [])
+              .map((f) => f.properties ?? {})
+              .filter((p) => p.kind === "tool"),
+          })
+        }
+      >
+        click tool result
       </button>
     </div>
   ),
@@ -129,6 +147,50 @@ function candidate(over: Partial<CandidateView> = {}): CandidateView {
   }
 }
 
+const offer = (
+  tool: string,
+  title: string,
+  approval: ToolOffer["approval"]
+) => ({
+  tool,
+  title,
+  approval,
+  input_schema: {},
+})
+const toolBox: ToolBox = {
+  mode: "autopilot",
+  round: 0,
+  outside_tools: "ask",
+  rounds_left: 8,
+  tool_calls_left: 30,
+  input_tokens_left: 400000,
+  tools: [
+    offer("media_ocr", "OCR", "auto"),
+    offer("geo_overpass", "Feature search", "auto"),
+    offer("geo_streetview", "Street view", "needed"),
+    offer("web_search", "Web search", "needed"),
+  ],
+}
+
+function solver(over: Partial<SolverSummary["space"]> = {}): SolverSummary {
+  return {
+    digest: "d1",
+    text: "",
+    candidates: 0,
+    conflicts: [],
+    constraints: [],
+    eliminated: [],
+    ranked: [],
+    space: {
+      constrained: true,
+      empty: false,
+      area_km2: 312679.4,
+      country_count: 1,
+      ...over,
+    },
+  }
+}
+
 /** A small in-memory investigation behind the API routes the workspace uses. */
 function backend(initial: Partial<GeointState> = {}) {
   const state: GeointState = {
@@ -161,6 +223,26 @@ function backend(initial: Partial<GeointState> = {}) {
     return state.steps.at(-1)!
   }
   if (!initial.steps) addStep({ action: "open" })
+  /** Marks a candidate confirmed the way the server does. */
+  const confirmed = (id: unknown, extra: Record<string, unknown> = {}) => {
+    const found = state.candidates.find((c) => c.id === id)!
+    found.status = "confirmed"
+    found.entity_id = "geo-entity-1"
+    state.investigation.status = "confirmed"
+    addStep({
+      action: "candidate.confirm",
+      candidate_id: found.id,
+      latitude: 48.8584,
+      longitude: 2.2945,
+      ...extra,
+    })
+    return found
+  }
+  const control = (name: string) =>
+    http.post(api(`/geoint/investigations/:id/${name}`), () => {
+      record("control", name)
+      return HttpResponse.json(state.investigation)
+    })
   let gets = 0
   server.use(
     http.get(api("/map/config"), () => HttpResponse.json(mapConfig)),
@@ -212,19 +294,54 @@ function backend(initial: Partial<GeointState> = {}) {
           id: params.id,
           ...((await request.json()) as object),
         })
-        const found = state.candidates.find((c) => c.id === params.id)!
-        found.status = "confirmed"
-        found.entity_id = "geo-entity-1"
-        state.investigation.status = "confirmed"
-        addStep({
-          action: "candidate.confirm",
-          candidate_id: found.id,
-          latitude: 48.8584,
-          longitude: 2.2945,
-        })
-        return HttpResponse.json(found)
+        return HttpResponse.json(confirmed(params.id))
       }
     ),
+    http.post(
+      api("/geoint/candidates/:id/confirm-with-bundle"),
+      async ({ request, params }) => {
+        record("bundle", {
+          id: params.id,
+          ...((await request.json()) as object),
+        })
+        const trail = {
+          role: "trail",
+          sha256: "7".repeat(64),
+          mime: "application/json",
+        }
+        return HttpResponse.json({
+          candidate: confirmed(params.id, {
+            evidence_sha256: "8".repeat(64),
+            bundle: [trail],
+          }),
+          bundle: {
+            sha256: "8".repeat(64),
+            parts: [{ ...trail, size: 10 }],
+            left_out: [
+              { role: "side_by_side", why: "no reference was picked" },
+            ],
+          },
+        })
+      }
+    ),
+    http.get(api("/geoint/investigations/:id/tools"), () =>
+      HttpResponse.json(toolBox)
+    ),
+    http.get(api("/geoint/investigations/:id/space"), () =>
+      HttpResponse.json({
+        solver: state.solver,
+        geometry: { type: "MultiPolygon", coordinates: [] },
+      })
+    ),
+    ...[
+      "run",
+      "next",
+      "pause",
+      "resume",
+      "cancel",
+      "outside-tools/allow",
+      "outside-tools/withdraw",
+    ].map(control),
     http.post(
       api("/geoint/candidates/:id/reject"),
       async ({ request, params }) => {
@@ -276,7 +393,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     })
   })
 
-  it("shows the three panes, with mode, budget and AI policy read-only", async () => {
+  it("shows the three panes under the agent bar", async () => {
     backend({ clues: [clue()], candidates: [candidate()] })
     await renderApp(PAGE)
     const media = await screen.findByRole("region", { name: "Media" })
@@ -290,16 +407,23 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     ).toBeInTheDocument()
 
     const settings = screen.getByLabelText("Investigation settings")
-    expect(within(settings).getByText("Autopilot")).toBeInTheDocument()
+    const agent = screen.getByRole("group", { name: "Agent" })
+    expect(
+      within(agent).getByRole("button", { name: "Autopilot", pressed: true })
+    ).toBeInTheDocument()
+    expect(within(agent).getByRole("button", { name: "Run" })).toBeEnabled()
+    expect(
+      within(agent).queryByRole("button", { name: "Pause" })
+    ).not.toBeInTheDocument()
     expect(within(settings).getByText("0 of 8")).toBeInTheDocument()
     expect(within(settings).getByText("0 of 30")).toBeInTheDocument()
     expect(within(settings).getByText("0 of 400,000")).toBeInTheDocument()
-    expect(await within(settings).findByText("Claude API")).toBeInTheDocument()
-    // Nothing in the header runs or reconfigures the agent in this card.
-    expect(within(settings).queryByRole("button")).not.toBeInTheDocument()
     expect(
-      screen.queryByRole("button", { name: /next round|run|pause/i })
-    ).toBeNull()
+      await within(settings).findByText("AI use, whole case")
+    ).toBeVisible()
+    expect(within(settings).getByLabelText("AI for this case")).toHaveValue(
+      "hosted"
+    )
     expect(document.querySelector("[data-density=console]")).not.toBeNull()
   })
 
@@ -443,7 +567,16 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
       within(dialog).getByRole("button", { name: "Confirm location" })
     )
     expect(await within(list).findByText("Confirmed")).toBeInTheDocument()
-    expect(be.sent.confirm).toEqual([{ id: "K1", accuracy_m: 250 }])
+    expect(be.sent.bundle).toEqual([
+      {
+        id: "K1",
+        accuracy_m: 250,
+        subject_box: null,
+        reference_sha256: null,
+        reference_box: null,
+        note: "",
+      },
+    ])
     expect(
       await screen.findByText("Confirmed the location")
     ).toBeInTheDocument()
@@ -457,6 +590,34 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     expect(
       within(list).getByRole("link", { name: "Open in the graph" })
     ).toHaveAttribute("href", `/cases/${CASE}/graph?root=geo-entity-1`)
+  })
+
+  it("GEO-025: starts the run that works out when it was taken, once a place is confirmed", async () => {
+    backend({
+      investigation: investigation({ status: "confirmed" }),
+      candidates: [candidate({ status: "confirmed", entity_id: "geo-1" })],
+    })
+    const asked: unknown[] = []
+    server.use(
+      http.post(
+        api("/geoint/investigations/:id/chronolocate"),
+        ({ params }) => {
+          asked.push(params.id)
+          return HttpResponse.json({ job_id: "J-WHEN" }, { status: 202 })
+        }
+      )
+    )
+    const user = userEvent.setup()
+    const { router } = await renderApp(PAGE)
+    const list = await screen.findByRole("list", { name: "Candidates" })
+    await user.click(within(list).getByRole("button", { name: /Tower/ }))
+    await user.click(
+      within(list).getByRole("button", { name: "Work out when it was taken" })
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/cases/${CASE}/jobs/J-WHEN`)
+    )
+    expect(asked).toEqual([INV])
   })
 
   it("refuses coordinates that aren't a place, by keyboard", async () => {
@@ -510,7 +671,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     const list = screen.getByRole("list", { name: "Candidates" })
     expect(within(list).getByText("AI draft")).toBeInTheDocument()
     expect(within(list).getByText("#1")).toBeInTheDocument()
-    expect(within(list).getByText("0.72")).toBeInTheDocument()
+    expect(within(list).getAllByText(/0\.72/)).toHaveLength(2)
     expect(within(list).getByText("Tram and tiles")).toBeInTheDocument()
     const supporting = within(list).getByText("Supporting clues").parentElement!
     expect(
@@ -534,7 +695,12 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
         name: "Reject candidate",
       })
     )
-    expect(await within(list).findByText("Rejected")).toBeInTheDocument()
+    // It leaves the shortlist and stays on record beside it.
+    await user.click(
+      await screen.findByRole("button", { name: /Ruled out\s*1/ })
+    )
+    const out = screen.getByRole("list", { name: "Ruled out candidates" })
+    expect(within(out).getByText("Rejected")).toBeInTheDocument()
     expect(be.sent.reject).toEqual([{ id: "K-AI" }])
   })
 
@@ -649,7 +815,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
       const be = backend()
       be.addStep({ tool: "media_ocr" }, { kind: "tool_call", job_id: "JOB1" })
       await renderApp(PAGE)
-      expect(await screen.findByText("Asked for media_ocr")).toBeInTheDocument()
+      expect(await screen.findByText("Started OCR")).toBeInTheDocument()
       await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
       const source = FakeEventSource.latest()
       expect(source.url).toBe("/api/jobs/JOB1/events")
@@ -799,5 +965,450 @@ describe("Geolocate entry points (UI-006)", () => {
     await renderApp(`/cases/${CASE}/evidence`)
     expect(await screen.findByText("Download")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Geolocate" })).toBeNull()
+  })
+})
+
+describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => {
+  const WAIT = { detail: "", tools: [], since: "2026-12-22T10:00:00Z" }
+  const call = (over: Partial<ToolCall> = {}): ToolCall => ({
+    id: "T1",
+    round: 1,
+    tool: "web_search",
+    input: { query: "Harbour Café" },
+    reason: "The shop sign is readable",
+    outside: true,
+    state: "held",
+    ...over,
+  })
+  const controls = () => screen.getByRole("group", { name: "Agent" })
+
+  it("runs the agent and switches the mode", async () => {
+    const be = backend()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await screen.findByRole("region", { name: "Trail" })
+    await user.click(within(controls()).getByRole("button", { name: "Run" }))
+    await waitFor(() => expect(be.sent.control).toEqual(["run"]))
+    await user.click(
+      within(controls()).getByRole("button", { name: "Next round" })
+    )
+    await waitFor(() => expect(be.sent.control).toEqual(["run", "next"]))
+    await user.click(within(controls()).getByRole("button", { name: "Step" }))
+    await waitFor(() => expect(be.sent.patch).toEqual([{ mode: "step" }]))
+  })
+
+  it("pauses and stops a running agent, and says what it does", async () => {
+    const be = backend({
+      investigation: investigation({
+        status: "running",
+        agent: {
+          phase: "tools",
+          round: 2,
+          round_job_id: "R2",
+          calls: [
+            call({ tool: "media_ocr", state: "running", job_id: "T-JOB" }),
+          ],
+        },
+      }),
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    expect(
+      await screen.findByText("Round 2 is waiting for OCR.")
+    ).toBeInTheDocument()
+    expect(
+      within(controls()).queryByRole("button", { name: "Run" })
+    ).not.toBeInTheDocument()
+    // The tool in flight has its stream before the trail names its job.
+    await waitFor(() =>
+      expect(FakeEventSource.latest().url).toBe("/api/jobs/T-JOB/events")
+    )
+    await user.click(within(controls()).getByRole("button", { name: "Pause" }))
+    await waitFor(() => expect(be.sent.control).toEqual(["pause"]))
+    await user.click(within(controls()).getByRole("button", { name: "Stop" }))
+    await waitFor(() => expect(be.sent.control).toEqual(["pause", "cancel"]))
+  })
+
+  it("raises a spent budget and goes on", async () => {
+    const be = backend({
+      investigation: investigation({
+        status: "waiting",
+        used: { rounds: 8, tool_calls: 4, input_tokens: 90000 },
+        agent: {
+          phase: "idle",
+          round: 8,
+          wait: { ...WAIT, reason: "budget.rounds", detail: "8 of 8 rounds" },
+        },
+      }),
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("button", { name: "Raise the budget" })
+    )
+    const dialog = await screen.findByRole("dialog")
+    const rounds = within(dialog).getByLabelText(/^Rounds/)
+    await user.clear(rounds)
+    await user.type(rounds, "0")
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Rounds: a whole number from 1 to 100."
+    )
+    await user.clear(rounds)
+    await user.type(rounds, "12")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save and continue" })
+    )
+    await waitFor(() => expect(be.sent.control).toEqual(["resume"]))
+    expect(be.sent.patch).toEqual([
+      {
+        budget: {
+          max_rounds: 12,
+          max_tool_calls: 30,
+          max_input_tokens: 400000,
+        },
+      },
+    ])
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    )
+  })
+
+  it("doesn't start the agent while AI is off for the case, and changes the policy", async () => {
+    backend()
+    const sent: unknown[] = []
+    let policy: "disabled" | "local_only" = "disabled"
+    server.use(
+      http.get(api("/cases/:id"), () =>
+        HttpResponse.json(makeCase({ llm_policy: policy }))
+      ),
+      http.patch(api("/cases/:id"), async ({ request }) => {
+        sent.push(await request.json())
+        policy = "local_only"
+        return HttpResponse.json(makeCase({ llm_policy: policy }))
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    expect(
+      await screen.findByText(
+        "AI is off for this case, so the agent can't run."
+      )
+    ).toBeInTheDocument()
+    expect(
+      within(controls()).getByRole("button", { name: "Run" })
+    ).toBeDisabled()
+    await user.selectOptions(
+      screen.getByLabelText("AI for this case"),
+      "Local model only"
+    )
+    await waitFor(() =>
+      expect(
+        within(controls()).getByRole("button", { name: "Run" })
+      ).toBeEnabled()
+    )
+    expect(sent).toEqual([{ llm_policy: "local_only" }])
+  })
+
+  it("asks once for outside tools, naming what each call sends", async () => {
+    const be = backend({
+      investigation: investigation({
+        status: "waiting",
+        agent: {
+          phase: "tools",
+          round: 1,
+          outside_tools: "ask",
+          calls: [
+            call(),
+            call({
+              id: "T2",
+              tool: "geo_streetview",
+              input: { evidence_sha256: SUBJECT },
+            }),
+          ],
+          wait: { ...WAIT, reason: "outside_tools", tools: ["web_search"] },
+        },
+      }),
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const prompt = await screen.findByRole("region", {
+      name: "Allow outside tools",
+    })
+    expect(await within(prompt).findByText("Web search")).toBeInTheDocument()
+    expect(within(prompt).getByText("query: Harbour Café")).toBeInTheDocument()
+    expect(
+      within(prompt).getByAltText("Picture this call sends")
+    ).toHaveAttribute("src", expect.stringContaining(SUBJECT))
+    expect(prompt).toHaveTextContent(/for these tools: Street view, Web search/)
+    // Going on without them is this prompt's to offer, so the bar doesn't.
+    expect(
+      within(controls()).queryByRole("button", { name: /Continue|Next round/ })
+    ).not.toBeInTheDocument()
+    await user.click(
+      within(prompt).getByRole("button", { name: "Allow outside tools" })
+    )
+    await waitFor(() =>
+      expect(be.sent.control).toEqual(["outside-tools/allow"])
+    )
+    await user.click(
+      within(prompt).getByRole("button", { name: "Go on without them" })
+    )
+    await waitFor(() =>
+      expect(be.sent.control).toEqual(["outside-tools/allow", "resume"])
+    )
+  })
+
+  it("withdraws outside tools", async () => {
+    const be = backend({
+      investigation: investigation({
+        agent: {
+          outside_tools: "allowed",
+          outside_tools_allowed_at: "2026-12-22T09:00:00Z",
+        },
+      }),
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(await screen.findByRole("button", { name: "Withdraw" }))
+    await waitFor(() =>
+      expect(be.sent.control).toEqual(["outside-tools/withdraw"])
+    )
+  })
+
+  it("heads the trail by round, with a tool's evidence", async () => {
+    const be = backend()
+    be.addStep({ round: 1, reasoning: "A harbour" }, { kind: "triage" })
+    be.addStep(
+      {
+        round: 1,
+        tool: "geo_streetview",
+        status: "succeeded",
+        summary: "1 view",
+        results: [],
+        results_total: 0,
+        evidence: [
+          { sha256: "a".repeat(64), mime: "image/png", size: 1 },
+          { sha256: "b".repeat(64), mime: "text/html", size: 1 },
+        ],
+      },
+      { kind: "tool_result" }
+    )
+    be.addStep({ round: 2, reasoning: "Baltic" }, { kind: "round" })
+    await renderApp(PAGE)
+    const trail = await screen.findByRole("region", { name: "Trail" })
+    expect(
+      within(trail)
+        .getAllByRole("heading", { level: 3 })
+        .map((h) => h.textContent)
+    ).toEqual(["Round 1", "Round 2"])
+    expect(within(trail).getByText("First look")).toBeInTheDocument()
+    expect(
+      await within(trail).findByText("Result from Street view")
+    ).toBeInTheDocument()
+    expect(
+      within(trail).getByRole("link", { name: "Evidence aaaaaaaa" })
+    ).toHaveAttribute("href", expect.stringContaining("a".repeat(64)))
+    expect(
+      within(trail).getByRole("link", { name: "bbbbbbbb" })
+    ).toBeInTheDocument()
+  })
+
+  it("draws the space and what the tools found, reading a cut result from its job", async () => {
+    const hit = (osm_id: number) => ({
+      osm_type: "node",
+      osm_id,
+      lat: 54 + osm_id / 100,
+      lon: 18,
+      tags: { man_made: "crane", name: `Crane ${osm_id}` },
+      url: `https://www.openstreetmap.org/node/${osm_id}`,
+    })
+    const be = backend({ solver: solver() })
+    be.addStep(
+      {
+        round: 1,
+        call_id: "T1",
+        tool: "geo_overpass",
+        status: "succeeded",
+        results: [{ kind: "osm", payload: hit(1) }],
+        results_total: 3,
+        evidence: [],
+        job_id: "OSM",
+      },
+      { kind: "tool_result", job_id: "OSM" }
+    )
+    server.use(
+      http.get(api("/jobs/OSM/results"), () =>
+        HttpResponse.json(
+          [1, 2, 3].map((n) => ({
+            id: String(n),
+            run_id: "R",
+            kind: "osm",
+            payload: hit(n),
+            created_at: "2026-12-22T10:00:00Z",
+          }))
+        )
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await waitFor(() =>
+      expect(overlayKinds()).toEqual(["space", "tool", "tool", "tool"])
+    )
+    expect(
+      screen.getByText("312,679 km² left in 1 country")
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "click tool result" }))
+    const card = screen.getByRole("complementary", { name: "On the map" })
+    expect(within(card).getByText("Crane 1, crane")).toBeInTheDocument()
+    expect(
+      within(card).getByRole("link", { name: "Open the source" })
+    ).toHaveAttribute("href", "https://www.openstreetmap.org/node/1")
+
+    const layers = screen.getByRole("group", { name: "Tool layers" })
+    await user.click(
+      within(layers).getByRole("button", { name: "OpenStreetMap hits" })
+    )
+    expect(overlayKinds()).toEqual(["space"])
+    expect(
+      within(layers).queryByRole("button", { name: "Sun" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("splits the shortlist from what was ruled out, and says why", async () => {
+    backend({
+      clues: [clue({ id: "C1", summary: "Polish road sign" })],
+      candidates: [
+        candidate({
+          id: "K1",
+          label: "Gdansk",
+          rank: 1,
+          score: 2,
+          score_parts: { support: 2.5, challenge: -0.5 },
+          ai_meta: {
+            lead: "https://example.org/a",
+            lead_title: "Harbour news",
+            lead_evidence: "c".repeat(64),
+          },
+        }),
+        candidate({
+          id: "K-AI",
+          origin: "ai",
+          label: "Riga",
+          status: "eliminated",
+          eliminated_by: "C1#0:country_in",
+        }),
+      ],
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const short = await screen.findByRole("list", { name: "Candidates" })
+    expect(within(short).queryByText("Riga")).not.toBeInTheDocument()
+    expect(within(short).getByText("Web lead")).toBeInTheDocument()
+    await user.click(within(short).getByRole("button", { name: /Gdansk/ }))
+    expect(within(short).getByText(/Clues for it \+2\.50/)).toHaveTextContent(
+      "Challenge pass −0.50"
+    )
+    expect(
+      within(short).getByRole("link", { name: "Saved page" })
+    ).toBeInTheDocument()
+    // One clicked on the map opens in the list it is in.
+    await user.click(screen.getByRole("button", { name: "click ai candidate" }))
+    const out = await screen.findByRole("list", {
+      name: "Ruled out candidates",
+    })
+    expect(
+      within(out).getByText(/not in the countries it allows/)
+    ).toHaveTextContent("Polish road sign")
+  })
+
+  it("confirms with the regions and the reference that were compared", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+    } as DOMRect)
+    const view = "a".repeat(64)
+    const be = backend({ candidates: [candidate({ id: "K1" })] })
+    be.addStep(
+      {
+        tool: "geo_streetview",
+        status: "succeeded",
+        results: [],
+        results_total: 0,
+        evidence: [{ sha256: view, mime: "image/png", size: 1 }],
+      },
+      { kind: "tool_result" }
+    )
+    server.use(
+      http.get(api("/cases/:id/evidence"), () =>
+        HttpResponse.json({
+          items: [
+            makeEvidence(),
+            makeEvidence({ sha256: "d".repeat(64), original_name: "quay.jpg" }),
+            makeEvidence({
+              sha256: "e".repeat(64),
+              original_name: "side.png",
+              transform: { tool: "heimdall-geoint", op: "side_by_side" },
+            }),
+          ],
+          next_cursor: null,
+        })
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(await screen.findByRole("button", { name: /Tower/ }))
+    await user.click(screen.getByRole("button", { name: "Confirm location" }))
+    const dialog = await screen.findByRole("dialog")
+    // The tools' pictures come first; the subject and an earlier bundle's parts aren't offered.
+    await within(dialog).findByRole("button", { name: "quay.jpg" })
+    const choices = within(dialog).getByRole("list", {
+      name: "Reference pictures",
+    })
+    expect(
+      within(choices)
+        .getAllByRole("button")
+        .map((b) => b.textContent)
+    ).toEqual(["Street view", "quay.jpg"])
+    await user.click(
+      within(choices).getByRole("button", { name: "Street view" })
+    )
+
+    const drag = (testId: string, to: number) => {
+      const surface = within(dialog).getByTestId(testId)
+      fireEvent.pointerDown(surface, { clientX: 20, clientY: 10, button: 0 })
+      fireEvent.pointerMove(surface, { clientX: to, clientY: 50 })
+      fireEvent.pointerUp(surface, { clientX: to, clientY: 50 })
+    }
+    drag("compare-subject", 100)
+    drag("compare-reference", 160)
+    await user.type(
+      within(dialog).getByLabelText(/What matches/),
+      "Same roofline"
+    )
+    await user.click(
+      within(dialog).getByRole("button", { name: "Confirm location" })
+    )
+    await waitFor(() =>
+      expect(be.sent.bundle).toEqual([
+        {
+          id: "K1",
+          accuracy_m: 250,
+          subject_box: [0.1, 0.1, 0.5, 0.5],
+          reference_sha256: view,
+          reference_box: [0.1, 0.1, 0.8, 0.5],
+          note: "Same roofline",
+        },
+      ])
+    )
+    expect(
+      await screen.findAllByText(
+        /Without the side-by-side: no reference was picked/
+      )
+    ).not.toHaveLength(0)
+    expect(
+      await screen.findByText("Verification bundle saved")
+    ).toBeInTheDocument()
   })
 })

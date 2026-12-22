@@ -1,0 +1,144 @@
+{
+ "id": "S2B_MSIL2A_20261114T221759_N0513_R115_T04VDL_20261114T223616",
+ "bbox": [
+  -160.76847208052328,
+  58.54078550591164,
+  -159.72586146374817,
+  59.53275662284873
+ ],
+ "type": "Feature",
+ "links": [],
+ "assets": {},
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -159.72586146374817,
+     59.53275662284873
+    ],
+    [
+     -160.76847208052325,
+     59.52639875303964
+    ],
+    [
+     -160.7185624545036,
+     58.540785505911636
+    ],
+    [
+     -160.46412370682074,
+     58.54232137773683
+    ],
+    [
+     -159.72586146374817,
+     59.53275662284873
+    ]
+   ]
+  ]
+ },
+ "collection": "sentinel-2-l2a",
+ "properties": {
+  "gsd": 10,
+  "created": "2026-11-14T23:02:58.000000Z",
+  "expires": "2262-01-01T00:00:00.000000Z",
+  "updated": "2026-11-14T23:06:47.739988Z",
+  "_private": {
+   "visible": true,
+   "product_name": "S2B_MSIL2A_20261114T221759_N0513_R115_T04VDL_20261114T223616.SAFE",
+   "product_size": 407230608,
+   "product_uuid": "200091f7-a454-473f-9c8a-d1fcd328d3c2"
+  },
+  "datetime": "2026-11-14T22:17:59.024000Z",
+  "platform": "sentinel-2b",
+  "grid:code": "MGRS-04VDL",
+  "published": "2026-11-14T23:06:47.739988Z",
+  "statistics": {
+   "water": 30.440745,
+   "nodata": 66.53825,
+   "dark_area": 10.132534,
+   "vegetation": 4.48227,
+   "thin_cirrus": 0.972257,
+   "cloud_shadow": 0.0,
+   "unclassified": 0.020951,
+   "not_vegetated": 46.047765,
+   "high_proba_clouds": 0.00119,
+   "medium_proba_clouds": 0.011978,
+   "saturated_defective": 0.0
+  },
+  "instruments": [
+   "msi"
+  ],
+  "auth:schemes": {
+   "s3": {
+    "type": "s3"
+   },
+   "oidc": {
+    "type": "openIdConnect",
+    "openIdConnectUrl": "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/.well-known/openid-configuration"
+   }
+  },
+  "end_datetime": "2026-11-14T22:17:59.024000Z",
+  "product:type": "S2MSI2A",
+  "view:azimuth": 293.0067336335978,
+  "constellation": "sentinel-2",
+  "eo:snow_cover": 7.890314,
+  "eo:cloud_cover": 0.99,
+  "start_datetime": "2026-11-14T22:17:59.024000Z",
+  "sat:orbit_state": "descending",
+  "storage:schemes": {
+   "cdse-s3": {
+    "type": "custom-s3",
+    "class": "hot",
+    "title": "Copernicus Data Space Ecosystem S3",
+    "platform": "https://eodata.dataspace.copernicus.eu",
+    "description": "This endpoint provides access to EO data which is stored on the object storage of both CloudFerro Cloud and OpenTelekom Cloud (OTC). See the [documentation](https://documentation.dataspace.copernicus.eu/APIs/S3.html) for more information, including how to get credentials.",
+    "requester_pays": false
+   },
+   "creodias-s3": {
+    "type": "custom-s3",
+    "class": "hot",
+    "title": "CREODIAS S3",
+    "platform": "https://eodata.cloudferro.com",
+    "description": "Comprehensive Earth Observation Data (EODATA) archive offered by CREODIAS as a commercial part of CDSE, designed to provide users with access to a vast repository of satellite data without predefined quota limits.",
+    "requester_pays": true
+   }
+  },
+  "eopf:datatake_id": "GS2B_20261114T221759_050620_N05.13",
+  "processing:level": "L2",
+  "view:sun_azimuth": 178.926619384666,
+  "eopf:datastrip_id": "S2B_OPER_MSI_L2A_DS_2BPS_20261114T223616_S20261114T221800_N05.13",
+  "processing:version": "05.13",
+  "product:timeliness": "PT24H",
+  "sat:absolute_orbit": 50620,
+  "sat:relative_orbit": 115,
+  "view:sun_elevation": 12.538696598228299,
+  "processing:datetime": "2026-11-14T22:36:16.000000Z",
+  "processing:facility": "ESA",
+  "processing:software": {
+   "eometadatatool": "0"
+  },
+  "eopf:instrument_mode": "INS-NOBS",
+  "eopf:origin_datetime": "2026-11-14T23:02:58.000000Z",
+  "view:incidence_angle": 10.264847640556154,
+  "product:timeliness_category": "NRT",
+  "sat:platform_international_designator": "2017-013A"
+ },
+ "stac_extensions": [
+  "https://cs-si.github.io/eopf-stac-extension/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/authentication/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/eo/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/processing/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/product/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/sat/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/storage/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/timestamps/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/view/v1.1.0/schema.json"
+ ],
+ "stac_version": "1.1.0"
+}

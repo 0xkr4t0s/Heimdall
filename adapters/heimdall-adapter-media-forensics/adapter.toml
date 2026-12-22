@@ -1,0 +1,37 @@
+# W1.7 (MV-011): forensic checks of an image in the case, as advisory overlay images.
+name = "media_forensics"
+version = "1.0.0"
+kind = "tool"
+title = "Image forensics (advisory)"
+inputs = ["Evidence"]
+outputs = ["ForensicCheck"]
+source_key = "forensics"
+enabled_by_default = true
+requires = []
+queue = "media"
+
+[rate_limit]
+# Local work only; the limit just bounds CPU use.
+rate = 4
+per_seconds = 1
+burst = 4
+concurrency = 2
+
+[timeouts]
+run_s = 300
+
+[egress]
+# Reads a local file and opens nothing else.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+max_pixels = 100000000  # refuse to decode anything bigger (decompression bombs)
+ela_quality = 90        # the JPEG quality the error level check saves the image at (1-100)
+clone_max_edge = 1600   # look for copied areas on a copy no larger than this (px); bigger is slower
+
+[pivot]                 # input kind → input field (GRAPH-007)
+Image = "image_sha256"

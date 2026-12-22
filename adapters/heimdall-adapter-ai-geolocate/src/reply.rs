@@ -14,6 +14,8 @@ use heimdall_geoint_types::{CLUE_TYPES, CONSTRAINT_KINDS};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
+use crate::challenge::SEVERITIES;
+
 /// Round 1: what the scene is, the skills to load, the first guesses.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct TriageReply {
@@ -34,6 +36,9 @@ pub struct RoundReply {
     pub assessment: String,
     #[serde(default)]
     pub clues: Vec<Value>,
+    /// Places the listed web pages name (GEO-023).
+    #[serde(default)]
+    pub leads: Vec<Value>,
     #[serde(default)]
     pub places: Vec<Value>,
     #[serde(default)]
@@ -46,6 +51,14 @@ pub struct RoundReply {
     pub work_done: bool,
     #[serde(default)]
     pub work_done_reason: String,
+}
+
+/// The challenge pass: what speaks against one candidate (GEO-024).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct ChallengeReply {
+    pub assessment: String,
+    #[serde(default)]
+    pub contradictions: Vec<Value>,
 }
 
 /// An object with every key required.
@@ -125,6 +138,17 @@ impl StructuredOutput for RoundReply {
                 ])),
             ),
             (
+                "leads",
+                list(object(&[
+                    ("country", string("ISO 3166-1 alpha-2 code of the place's country, or empty")),
+                    ("confidence", number("0 to 1: that the picture was taken there")),
+                    ("page", string("The label of a listed page: W-...")),
+                    ("place", string("The place's name, as a map search would find it")),
+                    ("quote", string("The words on the page that name the place, exactly as written")),
+                    ("reasoning", string("Why the page is about this picture's place")),
+                ])),
+            ),
+            (
                 "places",
                 list(object(&[
                     ("label", string("The place, for a person")),
@@ -148,6 +172,26 @@ impl StructuredOutput for RoundReply {
             ),
             ("work_done", json!({"type": "boolean"})),
             ("work_done_reason", string("Why, or empty")),
+        ])
+    }
+}
+
+impl StructuredOutput for ChallengeReply {
+    const NAME: &'static str = "ChallengeReply";
+
+    fn json_schema() -> Value {
+        let severities: Vec<&str> = SEVERITIES.iter().map(|(name, _)| *name).collect();
+        object(&[
+            ("assessment", string("For the investigator, plain sentences")),
+            (
+                "contradictions",
+                list(object(&[
+                    ("clues", list(string("A listed clue it rests on: C1"))),
+                    ("picture", string("The label of the picture that shows it, or empty")),
+                    ("text", string("What speaks against the place, one or two sentences")),
+                    ("weight", json!({"type": "string", "enum": severities})),
+                ])),
+            ),
         ])
     }
 }

@@ -384,6 +384,118 @@ export type Budget = {
 };
 
 /**
+ * BundleConfirm
+ */
+export type BundleConfirm = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m?: number | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Reference Box
+     *
+     * The region of the reference that shows the place
+     */
+    reference_box?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+    /**
+     * Reference Sha256
+     *
+     * What it was compared with: live evidence of the case other than the subject
+     */
+    reference_sha256?: string | null;
+    /**
+     * Subject Box
+     *
+     * The region of the subject that was compared, [x0, y0, x1, y1] as shares of the picture; null: the whole picture
+     */
+    subject_box?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+};
+
+/**
+ * BundleConfirmed
+ */
+export type BundleConfirmed = {
+    bundle: BundleView;
+    candidate: CandidateView;
+};
+
+/**
+ * BundleLeftOut
+ *
+ * A part the bundle could have had, and why it has none.
+ */
+export type BundleLeftOut = {
+    /**
+     * Role
+     */
+    role: 'subject_crop' | 'reference' | 'side_by_side';
+    /**
+     * Why
+     */
+    why: string;
+};
+
+/**
+ * BundlePart
+ */
+export type BundlePart = {
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Role
+     */
+    role: 'subject_crop' | 'reference' | 'side_by_side' | 'trail';
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * BundleView
+ */
+export type BundleView = {
+    /**
+     * Left Out
+     */
+    left_out: Array<BundleLeftOut>;
+    /**
+     * Parts
+     */
+    parts: Array<BundlePart>;
+    /**
+     * Sha256
+     *
+     * The manifest's hash, which identifies the bundle
+     */
+    sha256: string;
+};
+
+/**
  * CanaryOut
  *
  * The adapter's live canary (08 §5), as scripts/run_canaries.py last recorded it.
@@ -824,6 +936,23 @@ export type CasePatch = {
 };
 
 /**
+ * ChronolocateIn
+ */
+export type ChronolocateIn = {
+    seen?: SeenWeather | null;
+};
+
+/**
+ * ChronolocationStarted
+ */
+export type ChronolocationStarted = {
+    /**
+     * Job Id
+     */
+    job_id: string;
+};
+
+/**
  * ClueDecision
  *
  * Accept or reject a clue; the optional fields correct it first.
@@ -995,6 +1124,64 @@ export type ClueView = {
     value: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * ConfirmedLocation
+ *
+ * A location the operator confirmed for a media item, one of its frames or a crop of it.
+ */
+export type ConfirmedLocation = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m: number | null;
+    /**
+     * Confirmed At
+     *
+     * As the graph states it; may be only a date.
+     */
+    confirmed_at: string | null;
+    /**
+     * Entity Id
+     *
+     * The `HdGeolocation`.
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     *
+     * What the location cites, while the case has it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Investigation Id
+     *
+     * `null` when the case has no such investigation.
+     */
+    investigation_id: string | null;
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
+    /**
+     * Method
+     */
+    method: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Subject Sha256
+     *
+     * The picture that was located: the media item, or a frame or crop of it.
+     */
+    subject_sha256: string;
 };
 
 /**
@@ -2123,6 +2310,215 @@ export type ImportProblem = {
 };
 
 /**
+ * IncidentIn
+ *
+ * A new incident.
+ */
+export type IncidentIn = {
+    /**
+     * Media
+     *
+     * Images and videos of the case, by SHA-256.
+     */
+    media?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Summary
+     */
+    summary?: string | null;
+};
+
+/**
+ * IncidentMedia
+ *
+ * An image or video of an incident.
+ */
+export type IncidentMedia = {
+    /**
+     * Apart From
+     *
+     * The other media items (SHA-256) that can't be from the same moment, by the best estimates.
+     */
+    apart_from: Array<string>;
+    /**
+     * Locations
+     *
+     * Newest first.
+     */
+    locations: Array<ConfirmedLocation>;
+    media: MediaTimeline;
+};
+
+/**
+ * IncidentMediaIn
+ *
+ * Images and videos to add to an incident.
+ */
+export type IncidentMediaIn = {
+    /**
+     * Media
+     *
+     * By SHA-256; a frame or crop stands for its original.
+     */
+    media: Array<string>;
+};
+
+/**
+ * IncidentOut
+ *
+ * One event with its images and videos.
+ */
+export type IncidentOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Date
+     */
+    date: Array<string>;
+    /**
+     * End Date
+     */
+    end_date: Array<string>;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Location
+     */
+    location: Array<string>;
+    /**
+     * Media
+     *
+     * Sorted as the case's timeline is.
+     */
+    media: Array<IncidentMedia>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Other Documents
+     */
+    other_documents: Array<OtherDocument>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Spread M
+     *
+     * Metres between the two confirmed locations that are farthest apart; `null` with fewer than two.
+     */
+    spread_m: number | null;
+    /**
+     * Start Date
+     *
+     * The event's own dates and places, as the graph states them.
+     */
+    start_date: Array<string>;
+    /**
+     * Summary
+     */
+    summary: Array<string>;
+    /**
+     * `null` with fewer than two media items.
+     */
+    together: IncidentTogether | null;
+};
+
+/**
+ * IncidentSummary
+ *
+ * One event of the case.
+ */
+export type IncidentSummary = {
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Located
+     *
+     * How many of them have a confirmed location.
+     */
+    located: number;
+    /**
+     * Media
+     *
+     * Its images and videos.
+     */
+    media: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Schema
+     *
+     * `Event`, or a schema that extends it.
+     */
+    schema: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * IncidentTogether
+ *
+ * When all media items of an incident can be from the same moment. Empty: never.
+ */
+export type IncidentTogether = {
+    /**
+     * Best
+     *
+     * From each item's best estimate.
+     */
+    best: Array<TimeSpan>;
+    /**
+     * Firm
+     *
+     * From the estimates without low-trust claims.
+     */
+    firm: Array<TimeSpan>;
+};
+
+/**
+ * IncidentsOut
+ *
+ * The incidents of a case, those with media first, then by their newest change.
+ */
+export type IncidentsOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Items
+     *
+     * At most 500.
+     */
+    items: Array<IncidentSummary>;
+    /**
+     * Total
+     *
+     * How many incidents the case has.
+     */
+    total: number;
+};
+
+/**
  * InvestigationIn
  */
 export type InvestigationIn = {
@@ -2825,6 +3221,26 @@ export type NotePatch = {
 };
 
 /**
+ * OtherDocument
+ *
+ * A document an event cites that is no image or video of the case.
+ */
+export type OtherDocument = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
  * PivotOut
  */
 export type PivotOut = {
@@ -3232,6 +3648,30 @@ export type SearchPage = {
      * Next Cursor
      */
     next_cursor?: string | null;
+};
+
+/**
+ * SeenWeather
+ *
+ * The weather a picture shows; what it doesn't show is left out.
+ */
+export type SeenWeather = {
+    /**
+     * Ground
+     */
+    ground?: 'dry' | 'wet' | 'snow' | null;
+    /**
+     * Precipitation
+     */
+    precipitation?: 'none' | 'rain' | 'snow' | null;
+    /**
+     * Sky
+     */
+    sky?: 'clear' | 'partly_cloudy' | 'overcast' | null;
+    /**
+     * Sun Out
+     */
+    sun_out?: boolean;
 };
 
 /**
@@ -5330,6 +5770,127 @@ export type ImportGraphResponses = {
 
 export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
 
+export type ListIncidentsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents';
+};
+
+export type ListIncidentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentsOut;
+};
+
+export type ListIncidentsResponse = ListIncidentsResponses[keyof ListIncidentsResponses];
+
+export type CreateIncidentData = {
+    body: IncidentIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents';
+};
+
+export type CreateIncidentResponses = {
+    /**
+     * Successful Response
+     */
+    201: IncidentOut;
+};
+
+export type CreateIncidentResponse = CreateIncidentResponses[keyof CreateIncidentResponses];
+
+export type GetIncidentData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}';
+};
+
+export type GetIncidentResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type GetIncidentResponse = GetIncidentResponses[keyof GetIncidentResponses];
+
+export type AddIncidentMediaData = {
+    body: IncidentMediaIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}/media';
+};
+
+export type AddIncidentMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type AddIncidentMediaResponse = AddIncidentMediaResponses[keyof AddIncidentMediaResponses];
+
+export type RemoveIncidentMediaData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}';
+};
+
+export type RemoveIncidentMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
+
 export type ListJobsData = {
     body?: never;
     path: {
@@ -6059,6 +6620,36 @@ export type ConfirmCandidateResponses = {
 
 export type ConfirmCandidateResponse = ConfirmCandidateResponses[keyof ConfirmCandidateResponses];
 
+export type ConfirmWithBundleData = {
+    body: BundleConfirm;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle';
+};
+
+export type ConfirmWithBundleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmWithBundleError = ConfirmWithBundleErrors[keyof ConfirmWithBundleErrors];
+
+export type ConfirmWithBundleResponses = {
+    /**
+     * Successful Response
+     */
+    200: BundleConfirmed;
+};
+
+export type ConfirmWithBundleResponse = ConfirmWithBundleResponses[keyof ConfirmWithBundleResponses];
+
 export type RejectCandidateData = {
     body: CandidateReject;
     path: {
@@ -6243,6 +6834,30 @@ export type AddCandidateResponses = {
 };
 
 export type AddCandidateResponse = AddCandidateResponses[keyof AddCandidateResponses];
+
+export type ChronolocateInvestigationData = {
+    /**
+     * Body
+     */
+    body?: ChronolocateIn | null;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/chronolocate';
+};
+
+export type ChronolocateInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    202: ChronolocationStarted;
+};
+
+export type ChronolocateInvestigationResponse = ChronolocateInvestigationResponses[keyof ChronolocateInvestigationResponses];
 
 export type AddClueData = {
     body: ClueIn;

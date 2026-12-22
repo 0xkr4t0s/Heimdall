@@ -311,7 +311,7 @@ async fn record(
     text: Option<String>,
     p: &Provenance,
 ) -> Result<EvidenceRef, EvidenceError> {
-    let existing = get_item(conn, &blob.sha256, case_id).await?;
+    let mut existing = get_item(conn, &blob.sha256, case_id).await?;
     if let Some(item) = &existing
         && item.deleted_at.is_none()
     {
@@ -321,11 +321,14 @@ async fn record(
     let bits = phash.as_deref().and_then(hex_to_bits);
     if existing.is_none() {
         let transform = p.transform.clone().map_or(Value::Null, Value::Object);
-        sqlx::query!(
+        // Another capture of the same bytes may be inserting this row right now. The insert waits for
+        // its transaction and does nothing if that one commits; its row is then the item.
+        let inserted = sqlx::query!(
             "INSERT INTO evidence.item (sha256, case_id, size, mime, original_name, captured_at, source_url, \
              origin, adapter, adapter_version, run_id, derived_from_sha256, transform, phash, text_content, \
              archive_urls) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::text::bit(64), $15, '{}'::jsonb)",
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::text::bit(64), $15, '{}'::jsonb) \
+             ON CONFLICT (sha256, case_id) DO NOTHING",
             blob.sha256,
             case_id,
             size,
@@ -343,8 +346,17 @@ async fn record(
             text,
         )
         .execute(&mut *conn)
-        .await?;
-    } else {
+        .await?
+        .rows_affected();
+        if inserted == 0 {
+            let item = get_item(conn, &blob.sha256, case_id).await?.ok_or(sqlx::Error::RowNotFound)?;
+            if item.deleted_at.is_none() {
+                return item.reference();
+            }
+            existing = Some(item);
+        }
+    }
+    if existing.is_some() {
         // Captured again after a tombstone delete: the record comes back, the deletion stays in the
         // audit log.
         sqlx::query!(
