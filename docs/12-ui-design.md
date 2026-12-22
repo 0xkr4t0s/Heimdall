@@ -281,6 +281,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Reverse search: start (pick, upload, paste or link an image or video) | `/cases/:id/reverse-search?images=` | MV-001, MV-006 | M1 |
 | Reverse search: video workspace (keyframes job) and results (search job) | `/cases/:id/jobs/:jobId?crops=` | MV-001…009 | M1 |
 | Overhead search: the heat layer on the map (switch to hide it, map layer choice), its scale, the best places as a list that moves the map, attribution, then the job itself | `/cases/:id/jobs/:jobId` | GEO-027 | W1 |
+| Satellite pictures over time: two dates to compare with a divider to swipe or side by side, zoom, **Save comparison**; a saved comparison opens in the same view; a scene search lists its scenes to draw; then the job itself | `/cases/:id/jobs/:jobId` | GEO-005 | W1 |
 | CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
 | Graph: entity list, Cytoscape canvas (double-click expands), type, source and time filters, entity panel with values, statements and provenance, pivots with Run, "In other cases" links (GRAPH-006), and `EntityResolution` (merge history with Undo, merge with another entity, split chosen statements off); `?root=` opens one entity's network | `/cases/:id/graph?root=` | GRAPH-002…007 | M2 |
 | AI proposals: one card per extracted entity with the not checked mark, model and prompt version, and each value with its quoted passage; tick, edit, accept or reject. Extract entities sits on text evidence and on notes | `/cases/:id/proposals` | AI-001/002 | M2 |
