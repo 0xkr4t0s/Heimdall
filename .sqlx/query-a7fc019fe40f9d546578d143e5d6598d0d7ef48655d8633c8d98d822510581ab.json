@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, ts, actor, action, case_id, subject_type, subject_id, details::text AS \"details!\",\n                  prev_hash, row_hash\n           FROM core.audit_log WHERE case_id = $1 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "actor",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "actor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "action",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "subject_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "subject_type"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "subject_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "subject_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "details!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "prev_hash",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "prev_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "row_hash",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "row_hash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "a7fc019fe40f9d546578d143e5d6598d0d7ef48655d8633c8d98d822510581ab"
+}
