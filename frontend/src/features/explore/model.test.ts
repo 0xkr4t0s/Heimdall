@@ -64,6 +64,24 @@ describe("a search as an address (GRAPH-011)", () => {
     )
   })
 
+  // Dropping them would show more than the saved set holds.
+  it("keeps sets with an open start, and those run from something", () => {
+    const start = { in: { start: { is: ["Person"] } } }
+    const run = {
+      in: { run: { set: { saved: "s1" }, from: { ids: ["e1"] } } },
+    }
+    expect([start, run].map((t) => isTest(t))).toEqual([true, true])
+    expect([start, run].map((t) => testText(t, words))).toEqual([
+      "In a start still to be chosen (Person)",
+      "In the set “Owners”, started from Jane Doe",
+    ])
+    expect(namedIds([start, run], words.kind)).toEqual({
+      ids: ["e1"],
+      saved: ["s1"],
+    })
+    expect(isTest({ in: { run: { set: { saved: "s1" } } } })).toBe(false)
+  })
+
   it("refuses shapes that couldn't be put into words", () => {
     for (const bad of [
       {},

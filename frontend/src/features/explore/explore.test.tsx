@@ -227,6 +227,7 @@ describe("Explorer (GRAPH-011)", () => {
             columns: [],
             sort: [],
             size: null,
+            starts_from: null,
             created_at: "2026-12-22T10:00:00Z",
             updated_at: "2026-12-22T10:00:00Z",
           } satisfies EntitySetOut,

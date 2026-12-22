@@ -273,6 +273,7 @@ pub fn check(
         saved,
         reading: inside.map(str::to_owned).into_iter().collect(),
         runs: Vec::new(),
+        sound: Vec::new(),
         starts: Vec::new(),
         open,
         tests: 0,
@@ -293,6 +294,9 @@ struct Checker<'a> {
     reading: Vec<String>,
     /// The runs being read, outermost first: each fills the start of what is inside it.
     runs: Vec<Filled<'a>>,
+    /// Starts of runs found to have nothing wrong with them, by where they stand. Without this, a
+    /// run in a run in a run is read twice as often with each of them.
+    sound: Vec<(*const Set, Loc)>,
     starts: Vec<Started>,
     open: bool,
     tests: usize,
@@ -360,13 +364,18 @@ impl<'a> Checker<'a> {
                 let loc = at(loc, "run");
                 let from = at(&loc, "from");
                 // Once here, for what is wrong with it. It counts where the start is.
-                let (before, tests, starts) = (self.errors.len(), self.tests, self.starts.len());
-                self.set(&run.from, &from);
-                self.tests = tests;
-                self.starts.truncate(starts);
-                if self.errors.len() > before {
-                    self.depth -= 1;
-                    return NOTHING;
+                let before = self.errors.len();
+                let place = (std::ptr::from_ref::<Set>(&run.from), from.clone());
+                if !self.sound.contains(&place) {
+                    let (tests, starts) = (self.tests, self.starts.len());
+                    self.set(&run.from, &from);
+                    self.tests = tests;
+                    self.starts.truncate(starts);
+                    if self.errors.len() > before {
+                        self.depth -= 1;
+                        return NOTHING;
+                    }
+                    self.sound.push(place);
                 }
                 let reading = self.reading.clone();
                 self.runs.push(Filled {

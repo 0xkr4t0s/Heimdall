@@ -65,6 +65,17 @@ function isSet(v: unknown, depth: number): v is ExploreSet {
     return false
   if ("ids" in v) return texts(v.ids)
   if ("saved" in v) return isText(v.saved)
+  if ("start" in v)
+    return (
+      isObject(v.start) && only(v.start, ["is"]) && optional(v.start.is, texts)
+    )
+  if ("run" in v)
+    return (
+      isObject(v.run) &&
+      only(v.run, ["set", "from"]) &&
+      isSet(v.run.set, depth + 1) &&
+      isSet(v.run.from, depth + 1)
+    )
   const find = v.find
   return (
     isObject(find) &&
@@ -460,6 +471,12 @@ function setText(set: ExploreSet | undefined, words: Words): string {
       ? or(names as string[])
       : `${set.ids.length.toLocaleString("en")} chosen ${set.ids.length === 1 ? "entity" : "entities"}`
   }
+  if ("start" in set)
+    return set.start.is?.length
+      ? `a start still to be chosen (${or(set.start.is.map(schemaLabel))})`
+      : "a start still to be chosen"
+  if ("run" in set)
+    return `${setText(set.run.set, words)}, started from ${setText(set.run.from, words)}`
   const tests = set.find.where ?? []
   return tests.length
     ? `(${tests.map((t) => testText(t, words)).join("; ")})`
@@ -544,7 +561,10 @@ export function namedIds(
     if ("saved" in set) saved.add(set.saved)
     else if ("ids" in set) {
       if (set.ids.length <= 2) set.ids.forEach((id) => ids.add(id))
-    } else (set.find.where ?? []).forEach(ofTest)
+    } else if ("run" in set) {
+      ofSet(set.run.set)
+      ofSet(set.run.from)
+    } else if ("find" in set) (set.find.where ?? []).forEach(ofTest)
   }
   const ofTest = (test: ExploreTest) => {
     if ("in" in test) ofSet(test.in)
