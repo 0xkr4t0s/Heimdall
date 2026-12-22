@@ -349,6 +349,22 @@ async fn too_big_an_area_is_refused_before_any_request() {
     assert!(bench.server.requests().is_empty());
 }
 
+/// Small in square kilometres, but its grid would have billions of cells, nearly all over nothing.
+#[tokio::test]
+async fn too_long_an_area_is_refused_before_its_grid_is_made() {
+    let bench = Bench::new().await;
+    let (_, lat) = place(0);
+    let strip = json!({"west": -60, "east": 100, "south": lat - 0.001, "north": lat + 0.001});
+    for (cells, message) in [(json!(null), "even at the coarsest cells"), (json!(10), "for 10 m cells")] {
+        let mut raw = similar(strip.clone());
+        raw["resolution_m"] = cells;
+        let error = bench.run(raw).await.1.unwrap_err();
+        assert_eq!(error.class, ErrorClass::InvalidInput);
+        assert!(error.message.contains("too big or too long"), "{error:?}");
+        assert!(error.message.contains(message), "{error:?}");
+    }
+}
+
 #[tokio::test]
 async fn only_ranges_of_the_files_needed_are_asked_for() {
     let bench = Bench::new().await;

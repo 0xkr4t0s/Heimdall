@@ -65,6 +65,9 @@ const GAP: u64 = 4096;
 /// Half the side of the box around the patch in which its files are looked for, degrees of latitude:
 /// more than the largest patch.
 const PATCH_REACH: f64 = 0.02;
+/// The most cells a grid may have, about twice what the default nine tiles hold. A long thin area can
+/// be small in square kilometres and still need a grid over half a zone.
+const MAX_CELLS: usize = 20_000_000;
 
 /// The heat layer: the adapter's first result.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -236,6 +239,10 @@ impl Search<'_> {
                 continue;
             }
             let grid = Grid::over(&self.area, &anchor.scene, cell);
+            // No cells at all: so far from the anchor's zone that its metres mean nothing.
+            if !(1..=MAX_CELLS).contains(&grid.cols.saturating_mul(grid.rows)) {
+                continue;
+            }
             let tiles =
                 self.years().into_iter().map(|y| plan::count_tiles(&grid, files, y, &self.area)).max();
             too_many = tiles.unwrap_or(0);
@@ -248,7 +255,12 @@ impl Search<'_> {
                 "at {asked} m cells this area takes {too_many} tiles a year, more than {}: choose bigger cells or a smaller area",
                 self.max_tiles
             )),
-            _ => AdapterError::invalid_input("the area is too big to be read, even at the coarsest cells"),
+            Some(asked) => AdapterError::invalid_input(format!(
+                "the area is too big or too long for {asked} m cells: choose bigger cells or a smaller area"
+            )),
+            None => AdapterError::invalid_input(
+                "the area is too big or too long to be read, even at the coarsest cells",
+            ),
         })
     }
 
