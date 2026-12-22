@@ -10,6 +10,8 @@ mod adapters;
 mod extract;
 mod jobs;
 
+pub use jobs::job_out;
+
 use std::sync::Arc;
 
 use axum::Router;

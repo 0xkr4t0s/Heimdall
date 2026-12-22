@@ -257,6 +257,9 @@ export const handlers = [
   http.get(api("/recipes"), () => HttpResponse.json([])),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
+  http.get(api("/mcp/access"), () =>
+    HttpResponse.json({ enabled: false, tokens: [] })
+  ),
   http.get(api("/helper"), () => HttpResponse.json(noHelper)),
   http.get(api("/code"), () => HttpResponse.json(noCode)),
   http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
