@@ -13,6 +13,8 @@ use time::format_description::well_known::Rfc3339;
 use crate::post::{ChannelPost, MAX_MEDIA, MAX_TEXT, PostMedia, some_text, text_of, title_of, utc};
 
 const TOO_BIG: &str = "Telegram shows it only in its app";
+/// The preview often says that a post was forwarded and leaves the name empty.
+const UNNAMED: &str = "a source Telegram doesn't name";
 
 /// One page of the preview.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -52,6 +54,9 @@ selectors! {
     MEDIA = ".tgme_widget_message_photo_wrap, .tgme_widget_message_video_player, .tgme_widget_message_roundvideo_player, .tgme_widget_message_voice_player, .tgme_widget_message_document_wrap";
     PLAYED = "video[src], audio[src]";
     UNSUPPORTED = ".message_media_not_supported";
+    // Around the text of a post with custom emoji, next to a notice for browsers that can't draw them.
+    // The post is shown in full.
+    SHOWN = ".media_supported_cont";
 }
 
 fn has_class(doc: &Document, id: usize, class: &str) -> bool {
@@ -92,7 +97,10 @@ fn media(doc: &Document, message: usize, page_url: &str) -> Vec<PostMedia> {
             out.push(found);
         }
     }
-    if out.is_empty() && doc.select_first(message, &UNSUPPORTED).is_some() {
+    if out.is_empty()
+        && doc.select_first(message, &UNSUPPORTED).is_some()
+        && doc.select_first(message, &SHOWN).is_none()
+    {
         out.push(PostMedia::missing("file", TOO_BIG));
     }
     out.truncate(MAX_MEDIA);
@@ -145,7 +153,9 @@ pub fn parse(html: &str, channel: &str, page_url: &str) -> Option<Page> {
             url: Some(format!("https://t.me/{name}/{number}")),
             posted_at,
             author: first(id, &AUTHOR),
-            forwarded_from: first(id, &FORWARDED),
+            forwarded_from: doc
+                .select_first(id, &FORWARDED)
+                .map(|from| line(from).unwrap_or_else(|| UNNAMED.to_owned())),
             title: title_of(text.as_deref(), &media, &post_id),
             post_id,
             text,

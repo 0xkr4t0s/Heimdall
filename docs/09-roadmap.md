@@ -503,7 +503,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W3.5 | Tracks and time slider on the shared map | GEO-003 (rest) | W3.3 | W3-B | Fable 5.2 medium | — |
 | W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows). **Built** (Rust, checked live; without ACLED, whose API needs an institution's account) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
 | W3.7 | Area alerts (enter, leave, dark, loiter) over the position series; whether Skylight's free vessel detections fit, recorded in 11 | GEO-007 | W3.1, W3.4 | W3-C | Fable 5.2 medium | — |
-| W3.8 | Channel archiving: a monitor that captures a followed public channel's new posts as evidence and queues new media for the `new_video` recipe. **Built** (2026-12-22): `capture_channel` (Telegram's web preview, YouTube, any RSS or Atom feed), `ctx.earlier_results`, and the monitors' `media`. Left: the live canaries | CORE-015 | W3.1 | W3-B | Fable 5.2 medium | migration 0019, ADR-0042 |
+| W3.8 | Channel archiving: a monitor that captures a followed public channel's new posts as evidence and queues new media for the `new_video` recipe. **Built** (2026-12-22): `capture_channel` (Telegram's web preview, YouTube, any RSS or Atom feed), `ctx.earlier_results`, and the monitors' `media`. The live canaries passed | CORE-015 | W3.1 | W3-B | Fable 5.2 medium | migration 0019, ADR-0042 |
 
 ### Any time
 

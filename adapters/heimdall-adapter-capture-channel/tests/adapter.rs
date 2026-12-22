@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use heimdall_adapter_capture_channel::{ADAPTER_TOML, ChannelInput, adapter, telegram};
+use heimdall_adapter_sdk::reqwest::{Client, redirect::Policy};
 use heimdall_adapter_sdk::testing::{FakeContext, Reply, ScriptedServer, SeenRequest, sniff};
 use heimdall_adapter_sdk::{Adapter, AdapterError, AdapterInput, AdapterMeta, ErrorClass, RunSummary};
 use pretty_assertions::assert_eq;
@@ -402,31 +403,58 @@ async fn a_cancelled_run_stops() {
 }
 
 /// What the site sends today, through the machine's own connection.
-async fn live(channel: &str) -> Run {
-    let input = ChannelInput::validate(&json!({"channel": channel, "save_media": false})).unwrap();
-    let ctx = FakeContext::new(&adapter()).with_loopback_http();
+/// As t.me sends it (seen 2026-12-22).
+#[test]
+fn core015_a_forward_without_a_name_is_still_a_forward() {
+    let page = r#"<div class="tgme_widget_message" data-post="harbour/1"><div class="tgme_widget_message_forwarded_from">Forwarded from&nbsp;<span class="tgme_widget_message_forwarded_from_name"><span dir="auto"></span></span></div><div class="tgme_widget_message_text js-message_text">Fog</div></div>"#;
+    let posts = telegram::parse(page, "https://t.me/harbour", "https://t.me/s/harbour").unwrap().posts;
+    assert_eq!(posts[0].forwarded_from.as_deref(), Some("a source Telegram doesn't name"));
+}
+
+/// As t.me sends them (seen 2026-12-22): the notice next to a text with custom emoji is for old
+/// browsers and hides nothing; the one on its own is all there is of the post's file.
+#[test]
+fn core015_a_notice_beside_a_text_that_is_shown_is_no_missing_file() {
+    let notice = r#"<div class="message_media_not_supported_wrap"><div class="message_media_not_supported"><div class="message_media_not_supported_label">Please open Telegram to view this post</div></div></div>"#;
+    let page = format!(
+        r#"<div class="tgme_widget_message" data-post="harbour/1"><div class="media_supported_cont"><div class="tgme_widget_message_text js-message_text">Fog <tg-emoji><i class="emoji"><b>x</b></i></tg-emoji></div></div><div class="media_not_supported_cont">{notice}</div></div>
+        <div class="tgme_widget_message" data-post="harbour/2">{notice}</div>"#
+    );
+    let posts = telegram::parse(&page, "https://t.me/harbour", "https://t.me/s/harbour").unwrap().posts;
+    assert_eq!((posts[0].text.as_deref(), posts[0].media.len()), (Some("Fog x"), 0));
+    assert_eq!(posts[1].media[0].left_out.as_deref(), Some("Telegram shows it only in its app"));
+}
+
+/// The canaries' own client: outside CI it may need the machine's proxy.
+#[allow(clippy::disallowed_methods)]
+fn web(redirects: Policy) -> Client {
+    Client::builder().timeout(std::time::Duration::from_secs(30)).redirect(redirects).build().unwrap()
+}
+
+async fn live(channel: &str, save_media: bool) -> Run {
+    let input = ChannelInput::validate(&json!({"channel": channel, "save_media": save_media})).unwrap();
+    let ctx = FakeContext::new(&adapter()).with_http(web(Policy::limited(20)), web(Policy::none()));
     let end = adapter().run(&ctx, input).await;
     Run { ctx, end }
 }
 
 #[tokio::test]
-#[ignore = "live: t.me"]
+#[ignore = "live: t.me, cdn4.telesco.pe"]
 async fn canary_telegram() {
-    let run = live("https://t.me/telegram").await;
+    let run = live("https://t.me/durov", true).await;
     run.end.clone().unwrap();
     let posts = run.posts();
     assert!(posts.len() > 5);
     assert!(posts.iter().all(|p| p["posted_at"].is_string()));
     assert!(posts.iter().any(|p| p["text"].is_string()));
-    assert!(
-        posts.iter().any(|p| p["media"].as_array().is_some_and(|m| m.iter().any(|m| m["url"].is_string())))
-    );
+    let media: Vec<&Value> = posts.iter().flat_map(|p| p["media"].as_array().unwrap()).collect();
+    assert!(media.iter().any(|m| m["kind"] == "image" && m["sha256"].is_string()));
 }
 
 #[tokio::test]
 #[ignore = "live: www.youtube.com"]
 async fn canary_youtube() {
-    let run = live("https://www.youtube.com/channel/UCBR8-60-B28hp2BmDPdntcQ").await;
+    let run = live("https://www.youtube.com/channel/UCBR8-60-B28hp2BmDPdntcQ", true).await;
     run.end.clone().unwrap();
     assert!(run.posts().iter().all(|p| p["platform"] == "youtube" && p["media"][0]["url"].is_string()));
 }
@@ -434,7 +462,15 @@ async fn canary_youtube() {
 #[tokio::test]
 #[ignore = "live: mastodon.social"]
 async fn canary_feed() {
-    let run = live("https://mastodon.social/@Mastodon").await;
+    let run = live("https://mastodon.social/@Mastodon", false).await;
+    run.end.clone().unwrap();
+    assert!(!run.posts().is_empty());
+}
+
+#[tokio::test]
+#[ignore = "live: bsky.app"]
+async fn canary_bluesky() {
+    let run = live("https://bsky.app/profile/bsky.app", false).await;
     run.end.clone().unwrap();
     assert!(!run.posts().is_empty());
 }

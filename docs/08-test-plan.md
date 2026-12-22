@@ -929,7 +929,8 @@ New in Rust, so there are no Python fixtures. The pages and feeds in the adapter
 - NFR-009: internal addresses are refused, also as the target of a redirect. A feed nested 200,000 deep, or with entities that grow, is read without harm.
 - CORE-015, the queue (`heimdall-monitors/tests/media.rs`): nothing from the first check; then one recipe at a time, the oldest first; two workers start one; a repost, and the same photo in another monitor of the case, aren't queued again; a refusal is told once and the next goes on; paused by the operator and archived cases wait; `keep` drops what waits.
 - Frontend: the form asks what to do with new photos only for tools that find any; the monitor's card shows how many wait and changes it; a post shows its saved photos and what wasn't saved.
-- Left: the live canaries (`t.me`, `www.youtube.com`, `mastodon.social`), `#[ignore = "live: …"]`.
+- The live canaries (`t.me` with `cdn4.telesco.pe`, `www.youtube.com`, `mastodon.social`, `bsky.app`), `#[ignore = "live: …"]`, passed on 2026-12-22. The Telegram one also saves photos and videos. Photos of other channels come from other `cdn<n>.telesco.pe` hosts.
+- Two findings of that run have a test: the notice Telegram puts beside a text with custom emoji is no missing file, and a forward without a name is still a forward.
 
 ### Critical test cases, `heimdall-monitors` (card W3.1)
 
