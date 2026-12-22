@@ -734,3 +734,12 @@ There is no Python adapter to match. `tests/common` writes a small bucket (GeoTI
 - `ctx.cache_dir()` outlives a run (`heimdall-jobs/tests/queue.rs`).
 - Frontend (`features/map/overhead.test.tsx`, `style.test.ts`, `map-view.test.tsx`): the layer sits under the labels and comes from the API; the places are listed with scale and attribution; a place is selected from the list and from the map; the layer can be hidden; a job without a layer shows the job alone.
 - Canaries (live, about 400 MB the first time): `cargo test -p heimdall-adapter-geo-embed --test live -- --ignored canary_a`. A solar farm in California finds the other one in its valley; the factory at Grünheide is the biggest change around it from 2019 to 2023.
+
+### Critical test cases, `heimdall-adapter-media-forensics` (card W1.7)
+
+There is no Python adapter to match. The tests make their own photos (texture at several scales plus noise, from a fixed seed) and edit them, so every answer is known and no picture is in the repository.
+
+- MV-011, the checks (`tests/checks.rs`): the DCT inverts; quality is read from quantisation tables, standard or not; damaged and cut-off headers give nothing; a pasted area shows in the error levels and a quieter one in the noise map; a copied area is found with its distance, also after a JPEG save and at a reduced size, and photos, edges, gradients and patterns that repeat at a short distance give no pair; a photo saved once has no ghost; an earlier save is named to within one quality step; an area with another past stands out, whether it or the rest was saved before; boxes turn with the EXIF orientation.
+- MV-011 / EVD-008, the run (`tests/adapter.rs`): each check is one advisory result with one derived PNG overlay and its `transform`; checks can be switched off, and none at all is refused; what isn't an image of the case, is too large or can't be read is refused; a cancelled run stops.
+- MV-011, the result view (`frontend/src/features/jobs/result-view.test.tsx`): the overlay is loaded from the case's evidence and marked advisory, areas are listed, and a check that found nothing shows no picture.
+- NFR-012: adapters without a Python reference are named in `heimdall_adapters::WITHOUT_REFERENCE`; the catalogue, CLI and contract tests compare the others only.

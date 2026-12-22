@@ -71,6 +71,7 @@ catalogue! {
     inv_username => heimdall_adapter_inv_username,
     media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
+    media_forensics => heimdall_adapter_media_forensics,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
     media_metadata => heimdall_adapter_media_metadata,
@@ -95,6 +96,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_streetlevel",  // MG.5c
     "geo_weather",      // W1.3
     "media_c2pa",       // W1.5
+    "media_forensics",  // W1.7
 ];
 
 /// An adapter as the registry, API and runner hold it.

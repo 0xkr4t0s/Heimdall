@@ -65,6 +65,7 @@ heimdall-adapter-geo-weather = { path = "adapters/heimdall-adapter-geo-weather" 
 heimdall-adapter-inv-username = { path = "adapters/heimdall-adapter-inv-username" }
 heimdall-adapter-media-c2pa = { path = "adapters/heimdall-adapter-media-c2pa" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
+heimdall-adapter-media-forensics = { path = "adapters/heimdall-adapter-media-forensics" }
 heimdall-adapter-media-ingest = { path = "adapters/heimdall-adapter-media-ingest" }
 heimdall-adapter-media-keyframes = { path = "adapters/heimdall-adapter-media-keyframes" }
 heimdall-adapter-media-metadata = { path = "adapters/heimdall-adapter-media-metadata" }
@@ -267,6 +268,10 @@ opt-level = 3
 
 # geo_embed scores some 10^6 cells in 64 bands per run.
 [profile.dev.package.heimdall-adapter-geo-embed]
+opt-level = 3
+
+# The forensic checks go over every pixel many times (15 to 45 qualities, 32 distances).
+[profile.dev.package.heimdall-adapter-media-forensics]
 opt-level = 3
 
 [profile.dev.package.png]
