@@ -3,7 +3,7 @@
 //!
 //! The server is set up as the recording's target must be: a freshly migrated database, an empty
 //! Redis database, default settings with a secrets key, empty evidence and map directories, no
-//! Anthropic key, the recording's operator, every compiled-in adapter, and a worker: a loop here
+//! Anthropic key, the recording's operator, every adapter the reference had, and a worker: a loop here
 //! claims queued runs from Postgres and runs them with `heimdall-jobs`' runner, as card R19's worker
 //! will.
 //!

@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (r.payload ->> 'media_sha256', page)\n                  r.id, r.payload ->> 'media_sha256' AS \"sha256!\", r.payload, r.run_id, a.adapter, a.job_id,\n                  coalesce(r.payload ->> 'webpage_url', r.payload ->> 'source_url', '') AS page\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           WHERE j.case_id = $1 AND r.kind = 'MediaItem' AND r.payload ->> 'media_sha256' IS NOT NULL\n           ORDER BY r.payload ->> 'media_sha256', page, r.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "sha256!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "job_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "page",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "55504624d03668579424dcb77bcc8c31b4e89a7b0ffc95546c1db2c52061c481"
+}

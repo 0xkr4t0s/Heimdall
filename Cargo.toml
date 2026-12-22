@@ -37,6 +37,7 @@ heimdall-fusion = { path = "crates/heimdall-fusion" }
 heimdall-maps = { path = "crates/heimdall-maps" }
 heimdall-browser = { path = "crates/heimdall-browser" }
 heimdall-jobs = { path = "crates/heimdall-jobs" }
+heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-worker = { path = "crates/heimdall-worker" }
 heimdall-api = { path = "crates/heimdall-api" }
@@ -53,6 +54,7 @@ heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
+heimdall-adapter-geo-streetlevel = { path = "adapters/heimdall-adapter-geo-streetlevel" }
 heimdall-adapter-geo-streetview = { path = "adapters/heimdall-adapter-geo-streetview" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
