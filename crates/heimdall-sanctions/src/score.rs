@@ -2,7 +2,7 @@
 //!
 //! The better of the best pair of names and a shared identifier, moved by what else both sides
 //! say: birth date, country, gender, LEI, numbers in an organisation's name. The rules and numbers
-//! are in docs/03 §10; they follow the shape of OpenSanctions' own `logic-v2` matcher (names carry
+//! are in docs/03 §11; they follow the shape of OpenSanctions' own `logic-v2` matcher (names carry
 //! the score, contradictions take from it), not its code.
 
 use std::collections::BTreeSet;

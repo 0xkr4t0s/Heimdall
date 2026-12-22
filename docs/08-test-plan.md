@@ -742,7 +742,7 @@ New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
 
 ### Critical test cases, `heimdall-sanctions` (card W2.11)
 
-New in Rust, so there are no Python fixtures; the rules are 03 §10. Every listed person and company in the tests is invented.
+New in Rust, so there are no Python fixtures; the rules are 03 §11. Every listed person and company in the tests is invented.
 
 - INV-006, the matcher (unit tests in `names` and `score`): a name fits in any order, script and usual spelling; a shared first name, a common business word, another plant number, a word that only sounds alike or a short name that isn't the same doesn't reach the default score; birth dates, countries and genders move it and what one side doesn't say changes nothing; an identifier links what no name does, but not across two countries' registers or two LEIs, and for less where registers aren't national; a weak alias counts only when it is the same.
 - INV-006, loading (`tests/screening.rs`, Postgres): nothing is fetched before the operator's first load; an unchanged version or checksum costs only the index; a refresh writes and deletes only what changed; a broken download goes on where it was; a wrong checksum, an unreadable line and an empty list keep the old rows and say why; two refreshes never run at once; a route that is down sends nothing.
@@ -865,6 +865,19 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - GEO-005 compare: the saved picture has the earlier one on the left whatever the input's order, and its `transform` names both by hash; pictures of another area, of the same moment, undated, not drawn by Heimdall or not in the case are refused and leave nothing. `heimdall-jobs/tests/queue.rs` checks that an adapter reads a capture's `transform` back, and `heimdall-adapters` that both sides agree on the picture's `op`.
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
+
+### Critical test cases, `heimdall-explore` (card Q2a)
+
+New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the crate's README. `tests/explore.rs` (Postgres) goes through the routes, on a graph written through the graph's own services; every request that is taken and every answer is held to the crate's OpenAPI part.
+
+- GRAPH-011, tests: a type covers its kinds; a value is compared as entities are matched, and `%` and `_` are only text; a date known by its year is in a month only with `maybe`; one value test is about one statement; links by relationship, property, direction, what the link says and how many; the four marks; unknown names are errors that suggest the right one.
+- AI-001: an entity known only from a proposal, a rejected value or retracted statements is not found, and a proposed value finds nothing.
+- GRAPH-004: a merged entity is one row under any of its ids, and two again after undo, in a search, a link, a count and a fixed list.
+- Pages: with ties and missing keys, seven orders give every entity once and in the same order as one long page; a cursor of another order is refused.
+- Counts: the test that comes with each bucket finds exactly as many as the bucket says.
+- Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
+- A scope keeps a search out of the other cases whatever it says.
+- `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
 
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 

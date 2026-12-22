@@ -20,6 +20,7 @@ heimdall-cases.workspace = true
 heimdall-collector.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
+heimdall-explore.workspace = true
 heimdall-fusion.workspace = true
 heimdall-geoint.workspace = true
 heimdall-geoint-types.workspace = true

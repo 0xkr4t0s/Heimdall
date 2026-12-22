@@ -1,6 +1,6 @@
 # heimdall-sanctions
 
-Sanctions and PEP screening (card W2.11, INV-006): OpenSanctions' `sanctions` and `peps` collections in Postgres, kept current, and a matcher that scores the people and organisations of a case against them. The rules are in [docs/03 §10](../../docs/03-data-model.md#10-sanctions-and-pep-screening); the first load is in [docs/10 §2](../../docs/10-runbook.md#2-first-time-setup).
+Sanctions and PEP screening (card W2.11, INV-006): OpenSanctions' `sanctions` and `peps` collections in Postgres, kept current, and a matcher that scores the people and organisations of a case against them. The rules are in [docs/03 §11](../../docs/03-data-model.md#11-sanctions-and-pep-screening); the first load is in [docs/10 §2](../../docs/10-runbook.md#2-first-time-setup).
 
 It is a platform crate and not an adapter because no request is about a case: the lists are fetched whole, on a schedule, and matched here.
 

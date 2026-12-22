@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.entity_set SET name = $2, note = $3, query = $4, view = $5, updated_at = $6 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "75bff30e59eeb1de1919fe06993c2bd0d40f7077dbb35d6e44f45fca86b98978"
+}
