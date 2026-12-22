@@ -1,0 +1,63 @@
+{
+  "adapter": "geo_nominatim",
+  "adapter_version": "1.0.0",
+  "recorded_at": "2026-12-22T03:22:03+00:00",
+  "input": {
+    "country_codes": [],
+    "language": null,
+    "latitude": null,
+    "limit": 10,
+    "longitude": null,
+    "query": "Tower of Buddhist Incense, Beijing",
+    "viewbox": null,
+    "zoom": 18
+  },
+  "refused": null,
+  "summary": "1 place; first: 佛香阁, 长廊, 坡上, 青龙桥街道, 海淀区, 北京市, 100093, 中国",
+  "tool_version": null,
+  "results": [
+    {
+      "kind": "NominatimPlace",
+      "payload": {
+        "address": {
+          "ISO3166-2-lvl4": "CN-BJ",
+          "building": "佛香阁",
+          "city": "海淀区",
+          "country": "中国",
+          "country_code": "cn",
+          "neighbourhood": "坡上",
+          "postcode": "100093",
+          "road": "长廊",
+          "suburb": "青龙桥街道"
+        },
+        "bbox": [
+          116.2678721,
+          39.9977426,
+          116.268092,
+          39.997911
+        ],
+        "category": "building",
+        "display_name": "佛香阁, 长廊, 坡上, 青龙桥街道, 海淀区, 北京市, 100093, 中国",
+        "importance": 0.00008344167238875436,
+        "lat": 39.9978268,
+        "lon": 116.267982,
+        "name": "佛香阁",
+        "osm_id": 43977851,
+        "osm_type": "way",
+        "place_rank": 30,
+        "type": "yes",
+        "url": "https://www.openstreetmap.org/way/43977851"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "bee111e6a242fb069603b9841f9b6110d02c0f65adf2779f00b73cfa36a50c3a",
+      "origin": "api",
+      "source_url": "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&q=Tower+of+Buddhist+Incense%2C+Beijing&limit=10",
+      "derived_from": null,
+      "transform": null,
+      "original_name": "nominatim_search.json"
+    }
+  ]
+}
