@@ -1,6 +1,6 @@
 # heimdall-worker
 
-Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), [ADR-0044](../../docs/adr/0044-runs-claimed-from-postgres.md)): the worker process of one queue. Ported from `backend/heimdall/workers/worker.py`; arq is replaced by runs claimed from Postgres.
+Layer 7 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), [ADR-0044](../../docs/adr/0044-runs-claimed-from-postgres.md)): the worker process of one queue. Ported from `backend/heimdall/workers/worker.py`; arq is replaced by runs claimed from Postgres.
 
 ## API
 

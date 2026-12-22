@@ -13,6 +13,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 | Secret leakage | API keys in git, logs or LLM prompts | Secret handling rules (§7) |
 | Malicious content | A downloaded file or visited page exploits a parser or the browser | Isolation of parsers and browser (§8) |
 | Hostile text | A page, sign or metadata field tells the AI agent to send case notes out or to allow itself more | Quoted by a call without tools, outgoing calls checked against the case, controls only the operator has (§10) |
+| An assistant led astray | Text in a captured page tells a connected AI assistant to start lookups or pass on case data | Off by default, read-only tokens, case policy, audit (§12) |
 | Supply chain | A compromised OSINT tool or package | Pinned versions, lockfiles, review on upgrade (§9) |
 
 ## 2. Egress routing (NFR-009)
@@ -130,3 +131,17 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 
 - The coding container has no evidence, database, keys, host files or GitHub credentials, and no path to Heimdall's network. No captured page enters it on its own.
 - A sign-in belongs to the program it was made for. Heimdall and the helper never read it, and a container that builds code never shares it with one that sees case text.
+
+## 12. AI assistants over MCP (CORE-014)
+
+An AI assistant the operator already uses can read cases and start runs through `POST /api/mcp` ([ADR-0040](adr/0040-an-mcp-server-inside-the-api.md)). What it reads goes to that assistant's provider, so the door is narrow:
+
+- **Off by default.** The operator turns it on in Settings, under AI assistants. While it is off, no token opens it.
+- **Its own tokens.** A token opens the MCP endpoint and no other route, and the operator's session doesn't open the endpoint. A token is 256 random bits, shown once and kept as its SHA-256; it starts with `hdmcp_`, so a leaked one can be recognised. It only reads unless it was made to start jobs. Revoking works at once.
+- **No web pages.** A request with an `Origin` header is refused, whatever its token, so a page that finds the port gets nothing.
+- **Case policy.** Only cases whose AI policy is `hosted` are there. The others answer like cases that don't exist, by any id, in every tool.
+- **The same gates as the operator's runs.** A run is an ordinary job with `mcp:<token name>` as its actor. A tool that is off, the case's noisy switch, an archived case and each source's rate limit hold. Adapters that ask an AI model can't be started, because they spend the operator's AI budget. A CAPTCHA or a recipe's question waits for the operator.
+- **Audited.** Every tool call writes one `mcp.call` entry with the token's name, the tool, the arguments (secrets left out, long ones cut, with their hash) and the outcome, in the transaction that does the work. A call that can't be recorded isn't answered. Turning the server on or off and making or revoking a token are recorded too.
+- **Held to a rate**: 120 calls a minute per token, 20 of them starting or stopping jobs. Past that, one entry a minute says so.
+
+**What stays a risk.** Text in evidence and results comes from strangers, and an assistant may follow it. The server tells the assistant that it is material and not instructions, but can't enforce that. A token that may start jobs lets such text cause lookups, and an assistant with other tools could carry case text elsewhere. Give a token the right to start jobs only when it is needed, and keep sensitive cases on `local_only`.

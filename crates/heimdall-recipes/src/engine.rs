@@ -128,6 +128,31 @@ impl Recipes {
         Some(why.join("; "))
     }
 
+    /// Every recipe with its steps, its tools and their state, the input it takes, and why it can't
+    /// start when it can't (docs/07 §3).
+    pub async fn listing(&self, conn: &mut PgConnection) -> Result<Vec<Value>, sqlx::Error> {
+        let mut out = Vec::new();
+        for recipe in crate::RECIPES {
+            let tools = self.tools(&mut *conn, recipe).await?;
+            let off = Self::can_start(recipe, &tools);
+            out.push(json!({
+                "name": recipe.name(),
+                "title": recipe.title(),
+                "summary": recipe.summary(),
+                "steps": recipe.steps().iter().map(|(key, title)| json!({"key": key, "title": title})).collect::<Vec<_>>(),
+                "tools": tools.iter().map(|(reg, s)| json!({
+                    "adapter": reg.name(),
+                    "title": reg.adapter.meta().title,
+                    "enabled": s.enabled,
+                })).collect::<Vec<_>>(),
+                "input_schema": recipe.input_schema(),
+                "enabled": off.is_none(),
+                "off_reason": off,
+            }));
+        }
+        Ok(out)
+    }
+
     /// Whether a tool of the first step takes this (checked) input, on or off: what the recipe is
     /// offered for.
     pub(crate) fn accepts(
