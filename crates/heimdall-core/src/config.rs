@@ -481,6 +481,34 @@ impl Default for TimestampSettings {
     }
 }
 
+/// Sanctions and PEP screening (INV-006): the OpenSanctions collections kept in the database. Nothing
+/// is fetched until `heimdall datasets refresh opensanctions` loads them once; the default worker
+/// keeps them current after that. New with the Rust backend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SanctionsSettings {
+    /// OpenSanctions' names of the collections to load.
+    pub datasets: Vec<String>,
+    /// Where the bulk data is published.
+    pub url: String,
+    /// Egress route of the download, which says nothing about any case (06 §2).
+    pub route: String,
+    /// Where a file is kept while it is loaded; default `<evidence_dir>/cache/datasets`,
+    /// which backups leave out.
+    pub dir: Option<PathBuf>,
+}
+
+impl Default for SanctionsSettings {
+    fn default() -> Self {
+        Self {
+            datasets: ["sanctions", "peps"].map(str::to_owned).to_vec(),
+            url: "https://data.opensanctions.org".to_owned(),
+            route: "direct".to_owned(),
+            dir: None,
+        }
+    }
+}
+
 /// How serious an alert is, least first (CORE-009).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -644,6 +672,7 @@ pub struct Settings {
     pub geoint: GeointSettings,
     pub map: MapSettings,
     pub timestamp: TimestampSettings,
+    pub sanctions: SanctionsSettings,
     pub alerts: AlertSettings,
     pub collector: CollectorSettings,
 
@@ -672,6 +701,7 @@ impl Default for Settings {
             geoint: GeointSettings::default(),
             map: MapSettings::default(),
             timestamp: TimestampSettings::default(),
+            sanctions: SanctionsSettings::default(),
             alerts: AlertSettings::default(),
             collector: CollectorSettings::default(),
             egress_routes: BTreeMap::from([("direct".to_owned(), EgressRoute::default())]),
@@ -705,6 +735,11 @@ impl Settings {
     /// Where the map's files live: `map.dir`, or `<evidence_dir>/map`.
     pub fn map_dir(&self) -> PathBuf {
         self.map.dir.clone().unwrap_or_else(|| self.evidence_dir.join("map"))
+    }
+
+    /// Where a dataset is kept while it is loaded: `sanctions.dir`, or `<evidence_dir>/cache/datasets`.
+    pub fn sanctions_dir(&self) -> PathBuf {
+        self.sanctions.dir.clone().unwrap_or_else(|| self.evidence_dir.join("cache").join("datasets"))
     }
 
     /// The range checks the types don't express.
@@ -875,6 +910,22 @@ mod tests {
         assert_eq!(settings.timestamp.url.as_deref(), Some("https://tsa.example/tsr"));
         assert_eq!(settings.timestamp.ca_file, Some(PathBuf::from("/run/tsa-root.pem")));
         assert_eq!((settings.timestamp.route.as_str(), settings.timestamp.interval_s), ("vpn", 2));
+    }
+
+    #[test]
+    fn inv006_the_sanctions_lists_are_set_by_name() {
+        let settings = load(&[("HEIMDALL_EVIDENCE_DIR", "/data")]).unwrap();
+        assert_eq!(settings.sanctions, SanctionsSettings::default());
+        assert_eq!(settings.sanctions_dir(), PathBuf::from("/data/cache/datasets"));
+        let settings = load(&[
+            ("HEIMDALL_SANCTIONS__DATASETS", r#"["sanctions"]"#),
+            ("HEIMDALL_SANCTIONS__ROUTE", "vpn"),
+            ("HEIMDALL_SANCTIONS__DIR", "/scratch"),
+        ])
+        .unwrap();
+        assert_eq!(settings.sanctions.datasets, ["sanctions"]);
+        assert_eq!(settings.sanctions.route, "vpn");
+        assert_eq!(settings.sanctions_dir(), PathBuf::from("/scratch"));
     }
 
     #[test]
