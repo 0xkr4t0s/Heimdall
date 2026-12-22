@@ -14,6 +14,7 @@ use heimdall_core::canonical::sha256_hex;
 use heimdall_ftm::Props;
 use heimdall_graph::routes::{EvidenceFiles, router, stream_router};
 use heimdall_graph::service::{Source, WriteOptions, write_entity};
+use heimdall_graph::stream::{Vocabulary, export_selected};
 use heimdall_store::testing::TestDatabase;
 use heimdall_store::{Database, sqlx};
 use pretty_assertions::assert_eq;
@@ -412,6 +413,31 @@ async fn graph008_export_holds_live_statements_only() {
     assert!(text.starts_with(&format!("{{\"id\":\"{ada}\",")), "{text}");
     assert_eq!(out[0]["first_seen"].as_str().unwrap().len(), "2026-01-02T03:04:05".len());
     assert_eq!(api.export(&api.case().await, "").await, "");
+    api.drop().await;
+}
+
+#[tokio::test]
+async fn core011_an_export_of_some_entities_holds_no_id_of_the_others() {
+    let Some(api) = Api::new().await else { return };
+    let case = api.case().await;
+    let op = Source::operator;
+    let ada = api.write(&case, "Person", &[("name", "Ada")], op()).await;
+    let bob = api.write(&case, "Person", &[("name", "Bob")], op()).await;
+    let firm = api.write(&case, "Company", &[("name", "Quay")], op()).await;
+    let owns = api.write(&case, "Ownership", &[("owner", &ada), ("asset", &firm)], op()).await;
+    let mail = api.write(&case, "Email", &[("title", "Hello"), ("emitters", &bob)], op()).await;
+    let only: BTreeSet<String> = [&ada, &firm, &owns, &mail].map(Clone::clone).into();
+    let mut conn = api.db.runtime().acquire().await.unwrap();
+    let export = export_selected(&mut conn, &case, Vocabulary::Heimdall, &only).await.unwrap();
+    let text = String::from_utf8(export.jsonl).unwrap();
+    let ids: BTreeSet<String> = lines(&text).iter().map(|e| e["id"].as_str().unwrap().to_owned()).collect();
+    assert_eq!(ids, only);
+    assert!(!text.contains(&bob), "{text}");
+    assert_eq!(
+        lines(&text).iter().find(|e| e["id"] == json!(owns)).unwrap()["properties"]["owner"],
+        json!([ada])
+    );
+    drop(conn);
     api.drop().await;
 }
 

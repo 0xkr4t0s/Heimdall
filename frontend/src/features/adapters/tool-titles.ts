@@ -6,7 +6,12 @@ import { listAdaptersOptions } from "@/api/gen/@tanstack/react-query.gen"
 // UI-009, docs/12 §9: screens name a tool by its title. Its id stays on Adapter health and in
 // console density.
 
-const NOT_TOOLS: Record<string, string> = { operator: "You", ai: "AI" }
+const NOT_TOOLS: Record<string, string> = {
+  operator: "You",
+  ai: "AI",
+  // Heimdall's own, so not in the list of tools (CORE-011).
+  case_export: "Case report",
+}
 
 /** Tool titles by id; empty until the list has loaded. */
 export function useToolTitles(): Record<string, string> {
