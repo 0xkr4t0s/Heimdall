@@ -290,6 +290,47 @@ describe("answering from the list (UI-007)", () => {
     expect(world.calls).toEqual(["/runs/R1/resume"])
   })
 
+  it("keeps a resumed run answered until the run itself goes on", async () => {
+    const world = backend({ waiting: [waitingRun()] })
+    const job = makeJob({ id: "J1" })
+    let resumes = 0
+    server.use(
+      http.get(api("/jobs/:id"), () =>
+        HttpResponse.json({
+          ...job,
+          runs: [{ ...job.runs[0], id: "R1", status: "needs_human" }],
+        })
+      ),
+      // The API only passes the resume on; the worker sees it a moment later.
+      http.post(api("/runs/R1/resume"), () => {
+        resumes += 1
+        setTimeout(() => {
+          world.inbox = { ...world.inbox, waiting: [], waiting_total: 0 }
+        }, 600)
+        return HttpResponse.json({}, { status: 202 })
+      })
+    )
+    await renderApp("/")
+    await list()
+    const resume = () => screen.getByRole("button", { name: /Resume/ })
+    await waitFor(() => expect(resume()).toBeEnabled())
+    const user = userEvent.setup()
+    await user.keyboard("{Enter}")
+    await waitFor(() => expect(resumes).toBe(1))
+    const reads = world.reads
+    await waitFor(() => expect(world.reads).toBeGreaterThan(reads))
+    expect(resume()).toBeDisabled()
+    await user.keyboard("{Enter}")
+    expect(
+      await screen.findByText(
+        "Nothing is waiting for you",
+        {},
+        { timeout: 3000 }
+      )
+    ).toBeInTheDocument()
+    expect(resumes).toBe(1)
+  })
+
   const held = geoint({
     agent: {
       phase: "tools",

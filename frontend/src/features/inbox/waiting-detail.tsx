@@ -62,6 +62,7 @@ import {
   proposedKinds,
   sentence,
 } from "./model"
+import { readUntilResumed } from "./resumed"
 import type { WaitingItem } from "./use-inbox"
 
 /** Keys that answer a question wait this long, so a double press can't answer the next one too. */
@@ -218,7 +219,10 @@ function RunDetail({
     job.data?.runs.filter(
       (r) => r.id !== item.run_id && !TERMINAL_JOB.has(r.status)
     ).length ?? 0
-  const resume = useAnswer(resumeRunMutation(), "Resuming the run")
+  const queryClient = useQueryClient()
+  const resume = useAnswer(resumeRunMutation(), "Resuming the run", () =>
+    readUntilResumed(queryClient, item.run_id)
+  )
   const cancel = useAnswer(cancelJobMutation(), "Cancelled the job")
   const pending = resume.isPending || cancel.isPending
   const about = aboutText(item.about)

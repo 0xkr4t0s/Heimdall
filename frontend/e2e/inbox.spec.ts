@@ -7,6 +7,7 @@ import { seeded, signIn } from "./login.ts"
 test.skip(!seeded, "run through scripts/e2e-smoke.sh, which seeds the operator")
 
 test("waiting for you: a run is answered from the list", async ({ page }) => {
+  test.setTimeout(120_000) // signing in can wait 30 s for a fresh code, and two waits follow
   await signIn(page)
   const me = await (await page.request.get("/api/auth/me")).json()
   const headers = { "X-CSRF-Token": me.csrf_token as string }
