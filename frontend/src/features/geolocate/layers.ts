@@ -18,6 +18,7 @@ export const LAYER_NAME: Record<LayerId, string> = {
 
 const TOOL_LAYER: Record<string, Exclude<LayerId, "space">> = {
   geo_overpass: "hits",
+  geo_overture: "hits",
   geo_suncalc: "sun",
   geo_streetview: "street",
   geo_streetlevel: "street",
@@ -116,6 +117,20 @@ export function hitName(tags: unknown): string {
   return [name, what].filter(Boolean).join(", ") || "Unnamed object"
 }
 
+/** A hit's title and where it comes from; a country-wide search (geo_overture) has no tags to show. */
+function hitText(tool: string, p: Rec): { title: string; detail: string } {
+  if (tool !== "geo_overture") {
+    const object = `OpenStreetMap ${text(p.osm_type)} ${String(p.osm_id ?? "")}`
+    return { title: hitName(p.tags), detail: object.trim() }
+  }
+  const kind = text(p.feature).split(": ").at(-1)?.replaceAll("_", " ")
+  const length = isNumber(p.length_m) ? `${Math.round(p.length_m)} m, ` : ""
+  return {
+    title: [text(p.name), kind].filter(Boolean).join(", ") || "Unnamed object",
+    detail: `${length}Overture Maps`,
+  }
+}
+
 function hitFeatures(source: LayerSource, colors: OverlayColors): Feature[] {
   return source.payloads.flatMap((p) => {
     const at = inRange(p.lon, p.lat)
@@ -129,9 +144,7 @@ function hitFeatures(source: LayerSource, colors: OverlayColors): Feature[] {
           color: colors.hits,
           radius: 4,
           strokeWidth: 1,
-          title: hitName(p.tags),
-          detail:
-            `OpenStreetMap ${text(p.osm_type)} ${String(p.osm_id ?? "")}`.trim(),
+          ...hitText(source.tool, p),
           url: text(p.url),
         }
       ),

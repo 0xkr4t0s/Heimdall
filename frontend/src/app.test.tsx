@@ -1,9 +1,9 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
-import { aiStatus, api, me, server } from "@/test/msw"
+import { aiStatus, api, makeEvidence, me, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 describe("app shell (UI-001)", () => {
@@ -46,6 +46,43 @@ describe("app shell (UI-001)", () => {
       "page"
     )
     expect(await screen.findByText("No evidence yet")).toBeInTheDocument()
+  })
+})
+
+describe("an error in one screen (UI-009)", () => {
+  it("leaves the rail and the case tabs, and Try again reads the data afresh", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    let broken = true
+    server.use(
+      http.get(api("/cases/:id/evidence"), () =>
+        HttpResponse.json({
+          // A date that can't be read makes the screen throw while it draws.
+          items: [makeEvidence(broken ? { captured_at: "not a date" } : {})],
+          next_cursor: null,
+        })
+      )
+    )
+    await renderApp("/cases/01K6CASE000000000000000001/evidence")
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("This screen couldn't be shown")
+    expect(
+      screen.getByRole("link", { name: "Adapter health" })
+    ).toBeInTheDocument()
+    const user = userEvent.setup()
+
+    // The other tabs still work.
+    await user.click(screen.getByRole("link", { name: "Jobs" }))
+    expect(await screen.findByText("No jobs yet")).toBeInTheDocument()
+    await user.click(screen.getByRole("link", { name: "Evidence" }))
+    await screen.findByText("This screen couldn't be shown")
+
+    broken = false
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    expect(
+      await screen.findByRole("complementary", { name: "Selected evidence" })
+    ).toBeInTheDocument()
+    expect(screen.queryByText("This screen couldn't be shown")).toBeNull()
   })
 })
 

@@ -14,6 +14,7 @@ import { StatusBadge, type Status } from "@/components/status-badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { useJobEvents } from "./use-job-events"
 
 type Connection = "connecting" | "connected" | "disconnected" | "error"
@@ -99,6 +100,7 @@ export function HandoffPage({
 }
 
 function LiveBrowser({ runId, adapter }: { runId: string; adapter: string }) {
+  const sourceTitle = useSourceTitle()
   const screen = React.useRef<HTMLDivElement>(null)
   const [attempt, setAttempt] = React.useState(0)
   const [connection, setConnection] = React.useState<Connection>("connecting")
@@ -160,7 +162,7 @@ function LiveBrowser({ runId, adapter }: { runId: string; adapter: string }) {
           {connection === "error" && `Can't open the live view: ${problem}`}
         </span>
         <span className="ml-auto">
-          {adapter}
+          {sourceTitle(adapter)}
           {profile ? (
             <>
               {" "}

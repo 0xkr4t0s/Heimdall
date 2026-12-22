@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import type { SearchHit } from "@/api/gen/types.gen"
-import { api, makeCase, makeEvidence, server } from "@/test/msw"
+import { api, demoAdapter, makeCase, makeEvidence, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 import { hitLabel } from "./search-page"
 
@@ -80,6 +80,13 @@ function recordSearches(pages: Record<string, SearchHit[]> = {}) {
 describe("global search (CORE-007)", () => {
   it("searches from the URL and shows where each hit came from", async () => {
     const seen = recordSearches()
+    server.use(
+      http.get(api("/adapters"), () =>
+        HttpResponse.json([
+          { ...demoAdapter, name: "revimg_yandex", title: "Yandex Images" },
+        ])
+      )
+    )
     await renderApp("/search?q=terminal")
     const results = await screen.findByRole("list", { name: "Results" })
     expect(seen[0].get("q")).toBe("terminal")
@@ -92,8 +99,8 @@ describe("global search (CORE-007)", () => {
       within(results).getByRole("link", { name: "frame.ocr.txt" })
     ).toHaveAttribute("href", `/cases/${CASE}/evidence?sha=${SHA}`)
     expect(
-      within(results).getByRole("link", {
-        name: "RevImgHit from revimg_yandex",
+      await within(results).findByRole("link", {
+        name: "RevImgHit from Yandex Images",
       })
     ).toHaveAttribute("href", `/cases/${CASE}/jobs/01K6JOB0000000000000000001`)
     expect(
