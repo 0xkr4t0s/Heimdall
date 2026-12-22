@@ -3,148 +3,20 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::File;
-use std::path::PathBuf;
 
-use axum::Router;
+mod support;
+
 use axum::body::Body;
-use axum::extract::FromRef;
 use axum::http::Request;
-use heimdall_core::canonical::sha256_hex;
-use heimdall_ftm::Props;
-use heimdall_graph::routes::{EvidenceFiles, router, stream_router};
-use heimdall_graph::service::{Source, WriteOptions, write_entity};
+use heimdall_graph::service::Source;
 use heimdall_graph::stream::{Vocabulary, export_selected};
-use heimdall_store::testing::TestDatabase;
-use heimdall_store::{Database, sqlx};
+use heimdall_store::sqlx;
 use pretty_assertions::assert_eq;
 use serde_json::{Value, json};
+use support::{Api, lines, stream};
 use tower::ServiceExt;
 
 const EVERY_SCHEMA: &str = include_str!("fixtures/stream/every_schema.jsonl");
-
-#[derive(Clone)]
-struct State {
-    db: Database,
-    files: EvidenceFiles,
-}
-
-impl FromRef<State> for Database {
-    fn from_ref(state: &State) -> Self {
-        state.db.clone()
-    }
-}
-
-impl FromRef<State> for EvidenceFiles {
-    fn from_ref(state: &State) -> Self {
-        state.files.clone()
-    }
-}
-
-struct Api {
-    app: Router,
-    db: TestDatabase,
-    dir: PathBuf,
-}
-
-impl Api {
-    async fn new() -> Option<Self> {
-        let db = TestDatabase::migrated().await?;
-        let dir = std::env::temp_dir().join(format!("heimdall-stream-{}", heimdall_core::new_id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let from = dir.clone();
-        let files = EvidenceFiles::new(move |sha256| File::open(from.join(sha256)));
-        let app = Router::new()
-            .nest("/api", router::<State>().merge(stream_router::<State>()))
-            .with_state(State { db: db.runtime(), files });
-        Some(Self { app, db, dir })
-    }
-
-    async fn drop(self) {
-        std::fs::remove_dir_all(&self.dir).unwrap();
-        self.db.drop().await;
-    }
-
-    async fn send(&self, method: &str, uri: &str, body: Option<Value>) -> (u16, String) {
-        let req = Request::builder().method(method).uri(uri).header("content-type", "application/json");
-        let req = req.body(body.map_or_else(Body::empty, |b| Body::from(b.to_string()))).unwrap();
-        let res = self.app.clone().oneshot(req).await.unwrap();
-        let status = res.status().as_u16();
-        let bytes = axum::body::to_bytes(res.into_body(), usize::MAX).await.unwrap();
-        (status, String::from_utf8(bytes.to_vec()).unwrap())
-    }
-
-    async fn case(&self) -> String {
-        let id = heimdall_core::new_id();
-        let mut conn = self.db.owner().acquire().await.unwrap();
-        sqlx::query(r#"INSERT INTO core."case" (id, title) VALUES ($1, 'Streams')"#)
-            .bind(&id)
-            .execute(&mut *conn)
-            .await
-            .unwrap();
-        id
-    }
-
-    /// The text as an evidence item of the case; returns its hash.
-    async fn evidence(&self, case_id: &str, text: &str) -> String {
-        let sha256 = sha256_hex(text);
-        std::fs::write(self.dir.join(&sha256), text).unwrap();
-        let mut conn = self.db.owner().acquire().await.unwrap();
-        sqlx::query(
-            "INSERT INTO evidence.item (sha256, case_id, size, mime, captured_at, origin, archive_urls) \
-             VALUES ($1, $2, $3, 'text/plain', now(), 'upload', '{}')",
-        )
-        .bind(&sha256)
-        .bind(case_id)
-        .bind(i64::try_from(text.len()).unwrap())
-        .execute(&mut *conn)
-        .await
-        .unwrap();
-        sha256
-    }
-
-    async fn try_import(&self, case_id: &str, sha256: &str, source: Option<&str>) -> (u16, Value) {
-        let body = json!({"evidence_sha256": sha256, "source": source});
-        let (status, text) =
-            self.send("POST", &format!("/api/cases/{case_id}/graph/import"), Some(body)).await;
-        (status, serde_json::from_str(&text).unwrap())
-    }
-
-    async fn import(&self, case_id: &str, text: &str, source: Option<&str>) -> Value {
-        let sha256 = self.evidence(case_id, text).await;
-        let (status, report) = self.try_import(case_id, &sha256, source).await;
-        assert_eq!(status, 200, "{report}");
-        report
-    }
-
-    async fn export(&self, case_id: &str, query: &str) -> String {
-        let (status, text) =
-            self.send("GET", &format!("/api/cases/{case_id}/graph/export{query}"), None).await;
-        assert_eq!(status, 200, "{text}");
-        text
-    }
-
-    async fn exported(&self, case_id: &str, query: &str) -> Vec<Value> {
-        lines(&self.export(case_id, query).await)
-    }
-
-    async fn write(&self, case_id: &str, schema: &str, props: &[(&str, &str)], source: Source) -> String {
-        let props: Props = props.iter().map(|(p, v)| (*p, [*v])).collect();
-        let mut tx = self.db.runtime().begin().await.unwrap();
-        let w = write_entity(&mut tx, case_id, schema, &props, &source, WriteOptions::default());
-        let id = w.await.unwrap().entity.id;
-        tx.commit().await.unwrap();
-        id
-    }
-}
-
-fn lines(text: &str) -> Vec<Value> {
-    text.lines().map(|l| serde_json::from_str(l).unwrap()).collect()
-}
-
-fn stream(entities: &[Value]) -> String {
-    entities.iter().map(|e| format!("{e}\n")).collect()
-}
 
 fn counts(report: &Value) -> [i64; 5] {
     ["created", "updated", "unchanged", "skipped", "problems_total"].map(|k| report[k].as_i64().unwrap())
@@ -214,7 +86,7 @@ async fn graph008_imported_statements_are_the_operators_and_cite_the_file() {
     assert_eq!(counts(&report), [3, 0, 0, 0, 0]);
     assert_eq!((&report["lines"], &report["statements"]), (&json!(3), &json!(8)));
     let sha256 = report["evidence_sha256"].as_str().unwrap();
-    let mut conn = api.db.owner().acquire().await.unwrap();
+    let mut conn = api.owner.acquire().await.unwrap();
     let sources: Vec<(String, Option<String>, f32, i64)> = sqlx::query_as(
         "SELECT origin, evidence_sha256, confidence, count(*) FROM graph.statement GROUP BY 1, 2, 3",
     )
@@ -427,7 +299,7 @@ async fn core011_an_export_of_some_entities_holds_no_id_of_the_others() {
     let owns = api.write(&case, "Ownership", &[("owner", &ada), ("asset", &firm)], op()).await;
     let mail = api.write(&case, "Email", &[("title", "Hello"), ("emitters", &bob)], op()).await;
     let only: BTreeSet<String> = [&ada, &firm, &owns, &mail].map(Clone::clone).into();
-    let mut conn = api.db.runtime().acquire().await.unwrap();
+    let mut conn = api.runtime.acquire().await.unwrap();
     let export = export_selected(&mut conn, &case, Vocabulary::Heimdall, &only).await.unwrap();
     let text = String::from_utf8(export.jsonl).unwrap();
     let ids: BTreeSet<String> = lines(&text).iter().map(|e| e["id"].as_str().unwrap().to_owned()).collect();
@@ -516,7 +388,7 @@ async fn graph008_a_file_that_cant_be_imported_changes_nothing() {
     assert_eq!(api.try_import(&case, &many, None).await.0, 413);
     assert_eq!(api.send("GET", &format!("/api/cases/{case}/graph/export?vocabulary=x"), None).await.0, 422);
     assert_eq!(api.send("GET", "/api/cases/nope/graph/export", None).await.0, 404);
-    let mut conn = api.db.owner().acquire().await.unwrap();
+    let mut conn = api.owner.acquire().await.unwrap();
     let written: i64 = sqlx::query_scalar(
         "SELECT (SELECT count(*) FROM graph.entity) + (SELECT count(*) FROM core.audit_log)",
     )

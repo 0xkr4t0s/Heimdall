@@ -36,9 +36,7 @@ pub fn read(data: &[u8]) -> Result<Batch> {
         }
     }
     match out.why_empty() {
-        Some(why) => {
-            Err(GraphError::new(422, format!("no FollowTheMoney entities in this file ({why})")))
-        }
+        Some(why) => Err(GraphError::new(422, format!("no FollowTheMoney entities in this file ({why})"))),
         None => Ok(out),
     }
 }

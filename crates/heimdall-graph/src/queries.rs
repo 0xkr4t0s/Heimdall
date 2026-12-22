@@ -240,8 +240,7 @@ pub async fn neighbourhood(
                 AND n.case_id = $2
                 AND n.merged_into IS NULL
                 AND (cardinality($3::varchar[]) = 0 OR n.schema = ANY($3::varchar[]))
-                AND (EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = n.id AND st.retracted_at IS NULL)
-                  OR NOT graph.emptied_by_undo(n.id))
+                AND NOT n.emptied
                 AND (NOT $6 OR EXISTS (
                    SELECT 1 FROM graph.statement st
                    WHERE st.entity_id = n.id
@@ -296,8 +295,7 @@ pub async fn case_graph(
                   e.created_at, e.updated_at
            FROM graph.entity e
            WHERE e.case_id = $1 AND e.merged_into IS NULL AND NOT (e.schema = ANY($2::varchar[]))
-             AND (EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL)
-                  OR NOT graph.emptied_by_undo(e.id))
+             AND NOT e.emptied
              AND (NOT $3 OR EXISTS (
                SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL
                  AND (st.ai_status IS NULL OR st.ai_status = 'accepted')
@@ -342,8 +340,7 @@ pub async fn facets(conn: &mut PgConnection, case_id: &str) -> Result<Facets> {
     let schemata = sqlx::query!(
         r#"SELECT e.schema, count(*) AS "n!" FROM graph.entity e
            WHERE e.case_id = $1 AND e.merged_into IS NULL AND NOT (e.schema = ANY($2::varchar[]))
-             AND (EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL)
-                  OR NOT graph.emptied_by_undo(e.id))
+             AND NOT e.emptied
            GROUP BY e.schema"#,
         case_id,
         &edge,

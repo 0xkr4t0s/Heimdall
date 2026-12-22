@@ -24,8 +24,8 @@ use serde_json::json;
 use sqlx::PgConnection;
 
 use crate::error::{GraphError, Result};
-use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::matching::{Matcher, Merge, Suggestion};
+use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::service::{
     cluster_of, compatible, entities_by_id, get_entity_locked, get_entity_row, key_of, lock_case, now, obj,
     own_props_of, recompute_fingerprint, refresh_entity, refresh_roots, root_of, roots_of, set_fingerprint,
@@ -264,6 +264,13 @@ pub async fn undo_merge(conn: &mut PgConnection, merge_id: &str, actor: &str) ->
     recompute_schema(conn, &merged.id).await?;
     refresh_entity(conn, &merged.id).await?;
     refresh_entity(conn, &log.kept_id).await?;
+    // One of the two may be all that was left of the other.
+    sqlx::query!(
+        r#"UPDATE graph.entity SET emptied = graph.emptied_by_undo(id) WHERE id = ANY($1::varchar[])"#,
+        &[root_of(conn, &log.kept_id).await?, merged.id.clone()] as &[String],
+    )
+    .execute(&mut *conn)
+    .await?;
     let moved = cluster_of(conn, &merged.id).await?;
     refresh_referrers(conn, &moved).await?;
     keep_apart(conn, &log.case_id, &log.kept_id, &log.merged_id, "merge undone").await?;
@@ -502,12 +509,7 @@ pub(crate) async fn resolve_many(
         ids.iter().filter_map(|id| matcher.root_of(id)).map(|root| root.id.clone()).collect();
     stale.extend(referrers(conn, &moved).await?);
     refresh_roots(conn, &Vec::from_iter(stale)).await?;
-    Ok(Resolved {
-        merged: merges.len(),
-        suggested: suggestions.len(),
-        suggestions_left_out: left_out,
-        audit,
-    })
+    Ok(Resolved { merged: merges.len(), suggested: suggestions.len(), suggestions_left_out: left_out, audit })
 }
 
 /// Ids that sort in the order given: those of one millisecond don't by themselves.
@@ -518,7 +520,11 @@ fn new_ids(n: usize) -> Vec<String> {
 }
 
 /// Write merges to the entities and the merge log. Returns their audit rows.
-pub(crate) async fn write_merges(conn: &mut PgConnection, case_id: &str, merges: &[Merge]) -> Result<Vec<Entry>> {
+pub(crate) async fn write_merges(
+    conn: &mut PgConnection,
+    case_id: &str,
+    merges: &[Merge],
+) -> Result<Vec<Entry>> {
     if merges.is_empty() {
         return Ok(Vec::new());
     }

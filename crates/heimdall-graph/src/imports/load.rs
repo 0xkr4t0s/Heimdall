@@ -84,8 +84,12 @@ pub async fn load(conn: &mut PgConnection, case_id: &str, batch: Batch, what: Lo
     .execute(&mut *conn)
     .await?;
     let shown = shown(conn, &entities).await?;
+    // Every row written is checked against the tables it points to. Those checks keep one plan: made
+    // anew for each row, they take longer than the writing.
+    sqlx::query("SET LOCAL plan_cache_mode = auto").execute(&mut *conn).await?;
     write_entities(conn, case_id, &entities, at).await?;
     let new = write_statements(conn, case_id, &id, evidence_sha256, &entities, &statements, at).await?;
+    sqlx::query("SET LOCAL plan_cache_mode = force_custom_plan").execute(&mut *conn).await?;
 
     let mut report = ImportReport {
         lines,
@@ -146,8 +150,13 @@ fn counts(report: &ImportReport) -> Map<String, Value> {
 /// new entries in bigger portions.
 pub(super) async fn plan_for_growth(conn: &mut PgConnection) -> Result<()> {
     for setting in [
+        // What this connection planned earlier, before any of this was said.
+        "DISCARD PLANS",
         "SET LOCAL plan_cache_mode = force_custom_plan",
         "SET LOCAL enable_seqscan = off",
+        // A plan that has to read a table whole all the same counts as so dear that Postgres would
+        // compile it, which takes longer than running it.
+        "SET LOCAL jit = off",
         "SET LOCAL gin_pending_list_limit = '64MB'",
         "SET LOCAL work_mem = '64MB'",
     ] {
@@ -216,13 +225,14 @@ async fn write_entities(
         let schemata: Vec<String> = chunk.iter().map(|e| e.schema.clone()).collect();
         let fingerprints: Vec<Option<String>> = chunk.iter().map(|e| e.fingerprint.clone()).collect();
         // A microsecond apart, so that "the older one is kept" goes by the order of the file.
-        let made: Vec<OffsetDateTime> = (nth..).take(chunk.len()).map(|n| at + Duration::microseconds(n)).collect();
+        let made: Vec<OffsetDateTime> =
+            (nth..).take(chunk.len()).map(|n| at + Duration::microseconds(n)).collect();
         nth += i64::try_from(chunk.len()).unwrap_or(0);
         sqlx::query!(
             "INSERT INTO graph.entity (id, case_id, schema, base_schema, caption, fingerprint, created_at, updated_at) \
              SELECT id, $5, schema, schema, '', fingerprint, made, made \
              FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::timestamptz[]) AS n(id, schema, fingerprint, made) \
-             ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at",
+             ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at, emptied = false",
             &ids,
             &schemata,
             &fingerprints as &[Option<String>],

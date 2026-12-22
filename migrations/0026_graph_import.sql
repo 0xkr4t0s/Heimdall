@@ -51,8 +51,12 @@ ALTER TABLE graph.statement ADD COLUMN import_only boolean DEFAULT false NOT NUL
 CREATE INDEX ix_graph_statement_reference ON graph.statement USING btree (value)
     WHERE (((prop_type)::text = 'entity'::text) AND (retracted_at IS NULL));
 
--- Whether undone loads are all that ever stated something about an entity (with what is merged into it):
--- the graph doesn't show it any more. One whose values were rejected by hand stays.
+-- True while nothing is stated about an entity (with what is merged into it) because the loads that did
+-- were undone: the graph doesn't show it. Kept on the entity that shows the cluster only. An entity whose
+-- values were rejected by hand stays.
+ALTER TABLE graph.entity ADD COLUMN emptied boolean DEFAULT false NOT NULL;
+
+-- What `emptied` has to be, worked out from the statements.
 CREATE FUNCTION graph.emptied_by_undo(entity character varying) RETURNS boolean
     LANGUAGE sql STABLE
     AS $$

@@ -425,7 +425,11 @@ async fn check_refs(conn: &mut PgConnection, case_id: &str, values: &[CleanValue
     Ok(())
 }
 
-pub(crate) async fn check_evidence(conn: &mut PgConnection, case_id: &str, sha256: Option<&str>) -> Result<()> {
+pub(crate) async fn check_evidence(
+    conn: &mut PgConnection,
+    case_id: &str,
+    sha256: Option<&str>,
+) -> Result<()> {
     let Some(sha256) = sha256 else { return Ok(()) };
     let found = sqlx::query_scalar!(
         "SELECT 1 AS one FROM evidence.item WHERE sha256 = $1 AND case_id = $2 AND deleted_at IS NULL",
@@ -568,7 +572,7 @@ pub async fn write_entity(
     let created = sqlx::query_scalar!(
         r#"INSERT INTO graph.entity (id, case_id, schema, base_schema, caption, fingerprint, created_at, updated_at)
            VALUES ($1, $2, $3, $3, '', $4, $5, $5)
-           ON CONFLICT (id) DO UPDATE SET updated_at = $5
+           ON CONFLICT (id) DO UPDATE SET updated_at = $5, emptied = false
            RETURNING (xmax = 0) AS "inserted!""#,
         entity_id,
         case_id,
@@ -704,7 +708,7 @@ async fn refresh_chunk(conn: &mut PgConnection, roots: &[String], out: &mut Vec<
     let place: HashMap<&str, usize> = roots.iter().enumerate().map(|(i, id)| (id.as_str(), i)).collect();
     entities.sort_by_key(|e| place.get(e.id.as_str()).copied());
     let at = now();
-    let (mut ids, mut captions) = (Vec::new(), Vec::new());
+    let (mut ids, mut captions, mut stated) = (Vec::new(), Vec::new(), Vec::new());
     let mut edges = Edges::default();
     for entity in &mut entities {
         let values = values.remove(entity.id.as_str()).unwrap_or_default();
@@ -712,16 +716,18 @@ async fn refresh_chunk(conn: &mut PgConnection, roots: &[String], out: &mut Vec<
         entity.updated_at = at;
         ids.push(entity.id.clone());
         captions.push(entity.caption.clone());
+        stated.push(!values.is_empty());
         for edge in edges_for(&entity.schema, &entity.id, &values) {
             edges.push(entity, edge);
         }
     }
     sqlx::query!(
-        "UPDATE graph.entity e SET caption = n.caption, updated_at = $3 \
-         FROM unnest($1::varchar[], $2::text[]) AS n(id, caption) WHERE e.id = n.id",
+        "UPDATE graph.entity e SET caption = n.caption, updated_at = $3, emptied = e.emptied AND NOT n.stated \
+         FROM unnest($1::varchar[], $2::text[], $4::boolean[]) AS n(id, caption, stated) WHERE e.id = n.id",
         &ids as &[String],
         &captions,
         at,
+        &stated,
     )
     .execute(&mut *conn)
     .await?;

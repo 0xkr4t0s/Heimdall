@@ -95,9 +95,20 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     let live: Vec<String> = members.iter().filter(|id| clusters.live.contains(*id)).cloned().collect();
     entries.extend(resolve_many(conn, case_id, &live, Some(SUGGESTIONS)).await?.audit);
     entries.extend(keep_named(conn, case_id, &clusters, &named).await?);
-    let mut stale: BTreeSet<String> = roots_of(conn, members.clone()).await?.into_values().collect();
+    let roots = roots_of(conn, members.clone()).await?;
+    let mut stale: BTreeSet<String> = roots.values().cloned().collect();
     stale.extend(referrers(conn, &members).await?);
     refresh_roots(conn, &Vec::from_iter(stale)).await?;
+    let stated: HashSet<&String> = live.iter().filter_map(|id| roots.get(id)).collect();
+    let emptied: BTreeSet<&String> = roots.values().filter(|root| !stated.contains(root)).collect();
+    // A proposal still waits for the operator on the entity it is about.
+    sqlx::query!(
+        "UPDATE graph.entity e SET emptied = true WHERE id = ANY($1::varchar[]) \
+         AND NOT EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL)",
+        &Vec::from_iter(emptied.into_iter().cloned()),
+    )
+    .execute(&mut *conn)
+    .await?;
     review_suggestions(conn, case_id, &members).await?;
 
     sqlx::query!(
@@ -112,7 +123,8 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     }
     let mut details = obj(serde_json::to_value(&report).unwrap_or_default());
     details.extend(obj(json!({"import_id": import_id})));
-    let entry = Entry::new(actor, "graph.import_undo").case(case_id).subject("evidence", &import.evidence_sha256);
+    let entry =
+        Entry::new(actor, "graph.import_undo").case(case_id).subject("evidence", &import.evidence_sha256);
     audit::append(conn, entry.details(details)).await?;
     get(conn, import_id).await
 }

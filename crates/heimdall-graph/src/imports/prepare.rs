@@ -104,8 +104,7 @@ pub(super) fn prepare(
     let mut state = |out: &mut Prepared, at: usize, values: Vec<CleanValue>, places: &Places| {
         for value in values {
             let id = &out.entities[at].id;
-            let key =
-                key_of(id, &value.prop, &value.value, "operator", None, Some(evidence_sha256), None);
+            let key = key_of(id, &value.prop, &value.value, "operator", None, Some(evidence_sha256), None);
             if keys.insert(key.clone()) {
                 let place = places.of(&value);
                 out.statements.push(Statement { entity: at, key, value, place });
@@ -121,7 +120,8 @@ pub(super) fn prepare(
         let entity = &entities[at];
         let existing = [&entity.id, &import_ids[at]].into_iter().find_map(|id| in_case.get_key_value(id));
         let schema = match existing {
-            Some((id, held)) if !held.blank => match model().common_schema(&held.schema, &entity.schema.name) {
+            Some((id, held)) if !held.blank => match model().common_schema(&held.schema, &entity.schema.name)
+            {
                 // A more specific schema than the entity has: it keeps its own, and properties only
                 // the other one has are reported.
                 Ok(_) => held.schema.as_str(),
@@ -199,8 +199,9 @@ pub(super) fn prepare(
         };
         let id = match existing {
             Some((id, _)) => id.clone(),
-            None if keyed => heimdall_ftm::entity_id(case_id, schema, &props)
-                .unwrap_or_else(|_| import_ids[at].clone()),
+            None if keyed => {
+                heimdall_ftm::entity_id(case_id, schema, &props).unwrap_or_else(|_| import_ids[at].clone())
+            }
             None => import_ids[at].clone(),
         };
         let place = *by_id.entry(id.clone()).or_insert_with(|| {
