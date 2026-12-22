@@ -14,6 +14,7 @@ import {
   initialView,
   OVERLAY_LAYERS,
   OVERLAY_SOURCE,
+  type MapPicture,
   type MapTokens,
 } from "./style"
 
@@ -49,6 +50,8 @@ export type MapViewProps = {
   imagery?: string | null
   /** Points and polygons drawn above the map; a feature's `color` property overrides the default. */
   overlay?: FeatureCollection
+  /** A picture laid on the map under the labels and the overlay, such as a heat layer. */
+  picture?: MapPicture | null
   onReady?: (map: maplibregl.Map) => void
   /** A click on the map: where, and the properties of the overlay features under it (topmost first). */
   onMapClick?: (click: MapClick) => void
@@ -69,6 +72,7 @@ export function MapView({
   config,
   imagery = null,
   overlay = EMPTY,
+  picture = null,
   onReady,
   onMapClick,
   cursor,
@@ -76,9 +80,23 @@ export function MapView({
 }: MapViewProps) {
   const container = React.useRef<HTMLDivElement>(null)
   const map = React.useRef<maplibregl.Map | null>(null)
-  const latest = React.useRef({ config, imagery, overlay, onReady, onMapClick })
+  const latest = React.useRef({
+    config,
+    imagery,
+    overlay,
+    picture,
+    onReady,
+    onMapClick,
+  })
   React.useEffect(() => {
-    latest.current = { config, imagery, overlay, onReady, onMapClick }
+    latest.current = {
+      config,
+      imagery,
+      overlay,
+      picture,
+      onReady,
+      onMapClick,
+    }
   })
 
   const applyOverlay = React.useCallback(() => {
@@ -89,9 +107,13 @@ export function MapView({
   const restyle = React.useCallback(() => {
     const m = map.current
     if (!m) return
-    const { config: c, imagery: i } = latest.current
+    const { config: c, imagery: i, picture: p } = latest.current
     m.setStyle(
-      buildStyle(c, readMapTokens(), { imagery: i, origin: location.origin })
+      buildStyle(c, readMapTokens(), {
+        imagery: i,
+        origin: location.origin,
+        picture: p,
+      })
     )
     m.once("style.load", applyOverlay)
   }, [applyOverlay])
@@ -99,13 +121,14 @@ export function MapView({
   React.useEffect(() => {
     if (!container.current) return
     setUpMapLibre()
-    const { config: c, imagery: i } = latest.current
+    const { config: c, imagery: i, picture: p } = latest.current
     const view = initialView(c)
     const instance = new maplibregl.Map({
       container: container.current,
       style: buildStyle(c, readMapTokens(), {
         imagery: i,
         origin: location.origin,
+        picture: p,
       }),
       center: view.center,
       zoom: view.zoom,
@@ -146,14 +169,19 @@ export function MapView({
     }
   }, [applyOverlay, restyle])
 
-  // A new config or imagery choice restyles; the first render already built the style.
-  const styled = React.useRef({ config, imagery })
+  // A new config, imagery choice or picture restyles; the first render already built the style.
+  const pictureUrl = picture?.url
+  const styled = React.useRef({ config, imagery, pictureUrl })
   React.useEffect(() => {
-    if (styled.current.config === config && styled.current.imagery === imagery)
+    if (
+      styled.current.config === config &&
+      styled.current.imagery === imagery &&
+      styled.current.pictureUrl === pictureUrl
+    )
       return
-    styled.current = { config, imagery }
+    styled.current = { config, imagery, pictureUrl }
     restyle()
-  }, [config, imagery, restyle])
+  }, [config, imagery, pictureUrl, restyle])
 
   React.useEffect(() => {
     applyOverlay()

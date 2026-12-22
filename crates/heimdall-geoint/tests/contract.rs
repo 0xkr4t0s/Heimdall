@@ -186,8 +186,10 @@ async fn send(
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn geoint_routes_answer_as_the_python_api_did() {
     let Some(test_db) = TestDatabase::migrated().await else { return };
+    let evidence = tempfile::tempdir().unwrap();
     let state = GeointRoutes {
         db: test_db.runtime(),
+        store: heimdall_evidence::FilesystemBlobStore::new(evidence.path()).unwrap(),
         default_budget: GeointRoutes::budget_of(&heimdall_core::config::GeointSettings::default()),
         agent: Arc::new(NoAgent),
     };

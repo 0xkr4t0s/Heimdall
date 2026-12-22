@@ -28,7 +28,7 @@ use heimdall_ai::prompts::{self, Prompts};
 use heimdall_ai::{AiError, AiErrorClass, LlmProvider, OutputSchema};
 use heimdall_core::config::AiSettings;
 use heimdall_core::{AdapterError, ErrorClass};
-use heimdall_imaging::vision::{DEFAULT_MAX_EDGE, prepare_image};
+use heimdall_imaging::{ImageLimits, prepare_image};
 use heimdall_store::Database;
 use serde_json::Value;
 use tokio::sync::OnceCell;
@@ -164,6 +164,10 @@ impl LlmSession for WorkerLlm {
         Ok(self.get().await?.vision())
     }
 
+    async fn image_limits(&self) -> Result<ImageLimits, AdapterError> {
+        Ok(self.get().await?.image_limits())
+    }
+
     async fn structured_value(&self, request: LlmRequest) -> Result<LlmReply<Value>, AdapterError> {
         let version = request.version.map(|v| u64::try_from(v).unwrap_or(0));
         let rendered = self
@@ -173,8 +177,11 @@ impl LlmSession for WorkerLlm {
             .map_err(|e| AdapterError::invalid_input(e.to_string()))?;
         // Re-encoded before anything else, so an undecodable picture fails without spending a token.
         let mut images = Vec::new();
-        for image in &request.images {
-            images.push(prepare_image(&image.data, &image.label, DEFAULT_MAX_EDGE)?);
+        if !request.images.is_empty() {
+            let limits = self.get().await?.image_limits();
+            for image in &request.images {
+                images.push(prepare_image(&image.data, &image.label, limits)?);
+            }
         }
         let rendered = rendered.with_images(images);
         self.rate.acquire().await?;

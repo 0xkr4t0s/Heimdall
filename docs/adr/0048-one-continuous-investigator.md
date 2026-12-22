@@ -29,4 +29,4 @@ Planned cards were about to build more on rounds: video (MG.9), event mode (W1.1
 - MG.9, MG.12a, W1.10, W2.1 to W2.3 and W2.5 wait (section U of [09](../09-roadmap.md)).
 - Two agent shapes are maintained until the eval has decided, and rounds remain for local models after that.
 - The session's stored history holds case material: it follows the case's deletion and backup rules like the trail.
-- Reserved for the cards: ADR-0049 (how a session is stored and resumed, U1b), ADR-0050 (guard rails, U2a), ADR-0051 (country-wide search data, U3); migrations 0022 (U0, if needed), 0023 (U1b), 0024 (U1d, if needed).
+- Reserved for the cards: ADR-0049 (how a session is stored and resumed, U1b), ADR-0050 (guard rails, U2a), ADR-0051 (country-wide search data, U3); migrations 0022 (kept for U0, which didn't need it), 0023 (U1b), 0024 (U1d, if needed).

@@ -14,13 +14,13 @@ heimdall-core.workspace = true
 heimdall-geoint-types.workspace = true
 heimdall-imaging.workspace = true
 async-trait.workspace = true
-image.workspace = true
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 
 [dev-dependencies]
+image.workspace = true
 pretty_assertions.workspace = true
 tempfile.workspace = true
 

@@ -229,7 +229,7 @@ async fn geo011_geo014_the_runtime_acts_as_the_python_code_did() {
     let deps = Deps {
         db: test_db.runtime(),
         redis: manager.clone(),
-        store,
+        store: store.clone(),
         registry,
         settings: settings.clone(),
         enqueuer: enqueuer.clone(),
@@ -242,6 +242,7 @@ async fn geo011_geo014_the_runtime_acts_as_the_python_code_did() {
     let state = AppState {
         geoint: GeointRoutes {
             db: test_db.runtime(),
+            store,
             default_budget: GeointRoutes::budget_of(&settings.geoint),
             agent: runtime.clone(),
         },

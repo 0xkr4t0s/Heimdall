@@ -6,8 +6,8 @@ import { TERMINAL_JOB, type RunEvent } from "@/features/jobs/job-events"
 
 /**
  * Live updates for an investigation (07 §4): an `ai` run that changes it sends a `geoint` event on
- * its job's stream. The jobs to listen to are the ones the trail names, so this follows the agent's
- * rounds and tool calls once they exist; the operator's own changes refresh through their mutations.
+ * its job's stream. The jobs to listen to are the round and tool calls in flight, then the newest the
+ * trail names; the operator's own changes refresh through their mutations.
  */
 export function useGeointEvents(investigationId: string, jobIds: string[]) {
   const queryClient = useQueryClient()

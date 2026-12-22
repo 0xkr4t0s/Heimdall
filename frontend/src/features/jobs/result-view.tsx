@@ -1,8 +1,9 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, forensic checks, OCR,
-// Content Credentials, extraction and username results get a readable view; other kinds show their JSON.
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, fact-check, forensic
+// checks, OCR, Content Credentials, extraction and username results get a readable view; other
+// kinds show their JSON.
 export function ResultView({
   result,
   caseId,
@@ -25,6 +26,8 @@ export function ResultView({
     )
   if (result.kind === "ExtractionResult")
     return <ExtractionView data={result.payload as unknown as Extraction} />
+  if (result.kind === "FactCheckHit")
+    return <FactCheckView data={result.payload as unknown as FactCheckHit} />
   if (result.kind === "MediaMetadata")
     return <MetadataView data={result.payload as unknown as MediaMetadata} />
   if (result.kind === "OcrText")
@@ -85,6 +88,19 @@ type AccountHit = {
   created_at: string | null
   links: string[]
   discovered: Record<string, string>
+}
+
+type FactCheckHit = {
+  query: string
+  url: string
+  title: string | null
+  publisher: string | null
+  publisher_site: string | null
+  rating: string | null
+  claim: string | null
+  claimant: string | null
+  claim_date: string | null
+  review_date: string | null
 }
 
 type OcrText = {
@@ -471,6 +487,37 @@ function ManifestDetails({ manifest }: { manifest: CredentialsManifest }) {
 }
 
 // The avatar is only named, never loaded: the browser makes no request to a third party (06 §5).
+function FactCheckView({ data }: { data: FactCheckHit }) {
+  const day = (date: string | null) => date?.slice(0, 10)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <a
+        href={data.url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="font-medium break-words text-accent-foreground hover:underline"
+      >
+        {data.title ?? data.url}
+      </a>
+      <div className="text-muted-foreground">
+        {[data.publisher ?? data.publisher_site, day(data.review_date)]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      <dl className="flex flex-col gap-1">
+        <Row label="Rating">{data.rating ?? "none given"}</Row>
+        {data.claim && <Row label="Claim checked">{data.claim}</Row>}
+        {data.claimant && (
+          <Row label="Claimed by">
+            {[data.claimant, day(data.claim_date)].filter(Boolean).join(" · ")}
+          </Row>
+        )}
+        <Row label="Searched for">{data.query}</Row>
+      </dl>
+    </div>
+  )
+}
+
 function AccountView({ data }: { data: AccountHit }) {
   const via =
     data.depth > 0 ? ` · found via ${data.searched} (hop ${data.depth})` : ""

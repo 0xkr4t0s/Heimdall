@@ -1,0 +1,19 @@
+{
+  "results": [
+    {
+      "claim": {
+        "text": "Photo shows the collapsed bridge",
+        "claimReview": [
+          {
+            "publisher": {"name": "Example Checks", "site": "checks.example.org"},
+            "url": "https://www.checks.example.org/old-photo",
+            "title": "This photo is from 2009",
+            "textualRating": "Miscaptioned",
+            "languageCode": "en"
+          }
+        ]
+      }
+    },
+    {}
+  ]
+}

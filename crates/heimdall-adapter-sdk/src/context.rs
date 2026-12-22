@@ -20,6 +20,7 @@ use heimdall_ftm::Props;
 use heimdall_geoint_types::{
     CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, ToolBox, ToolRequest, Usage,
 };
+use heimdall_imaging::ImageLimits;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -342,6 +343,9 @@ pub trait LlmSession: Send + Sync {
     async fn hosted(&self) -> Result<bool, AdapterError>;
     /// True when the case's model takes images (AI-008).
     async fn vision(&self) -> Result<bool, AdapterError>;
+    /// The size the runner fits each picture to before the model sees it. An adapter that reads
+    /// positions in a picture prepares its own copy with the same limits to know their scale.
+    async fn image_limits(&self) -> Result<ImageLimits, AdapterError>;
     /// The call, its output as the JSON the provider checked against `request.schema`. Each call
     /// takes a rate-limit token and is written to the spend ledger first (AI-011); a model without
     /// vision asked to look at images is `NotConfigured`.
@@ -539,6 +543,12 @@ pub trait RunContext: Send + Sync {
     fn egress(&self) -> &ResolvedRoute;
     /// A private working directory on the evidence filesystem, removed when the run ends.
     fn scratch_dir(&self) -> Result<PathBuf, AdapterError>;
+    /// A directory of the adapter's own that outlives its runs, on the evidence filesystem, for
+    /// public data that is slow to fetch again. It isn't evidence and isn't backed up: anything in it
+    /// may be gone the next time, and the adapter keeps its size in bounds itself.
+    fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
+        Err(AdapterError::not_configured("this context keeps no cache"))
+    }
 
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError>;
     /// One normalised result, as the JSON of the adapter's result type.

@@ -1,0 +1,17 @@
+{
+  "claims": [
+    {
+      "text": "Engineers warned about the bridge in 2024",
+      "claimReview": [
+        {
+          "publisher": {"name": "Third Desk", "site": "desk.example.com"},
+          "url": "https://desk.example.com/warned",
+          "title": "What the 2024 report said",
+          "reviewDate": "2026-11-05T09:30:00Z",
+          "textualRating": "Missing context",
+          "languageCode": "en"
+        }
+      ]
+    }
+  ]
+}

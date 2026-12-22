@@ -27,6 +27,36 @@ const created = {
 }
 
 describe("result views", () => {
+  it("shows a fact check with its publisher, rating and claim (MV-010)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("FactCheckHit", {
+          query: "the harbour bridge collapsed",
+          url: "https://checks.example.org/harbour-bridge",
+          title: "No, the harbour bridge did not collapse",
+          publisher: "Example Checks",
+          publisher_site: "checks.example.org",
+          rating: "False",
+          claim: "The harbour bridge collapsed on Monday",
+          claimant: "Viral posts",
+          claim_date: null,
+          review_date: "2026-11-03T00:00:00Z",
+        })}
+      />
+    )
+    expect(
+      screen.getByRole("link", {
+        name: "No, the harbour bridge did not collapse",
+      })
+    ).toHaveAttribute("href", "https://checks.example.org/harbour-bridge")
+    expect(screen.getByText("Example Checks · 2026-11-03")).toBeInTheDocument()
+    expect(screen.getByText("False")).toBeInTheDocument()
+    expect(
+      screen.getByText("The harbour bridge collapsed on Monday")
+    ).toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView
