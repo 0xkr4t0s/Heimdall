@@ -31,6 +31,7 @@ use heimdall_ftm::{CleanValue, Props};
 use heimdall_geoint_types::{
     CandidateIn, CandidateScore, ClueIn, GeointState, OutsideTools, StepKind, ToolBox, ToolRequest, Usage,
 };
+use heimdall_imaging::ImageLimits;
 use serde_json::{Map, Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -122,6 +123,7 @@ pub struct FakeLlm {
     pub is_hosted: bool,
     pub max_input_chars: Option<i64>,
     pub has_vision: bool,
+    pub image_limits: ImageLimits,
     pub calls: Mutex<Vec<LlmRequest>>,
 }
 
@@ -134,6 +136,7 @@ impl FakeLlm {
             is_hosted: true,
             max_input_chars: None,
             has_vision: true,
+            image_limits: ImageLimits::default(),
             calls: Mutex::new(Vec::new()),
         }
     }
@@ -151,6 +154,10 @@ impl LlmSession for FakeLlm {
 
     async fn vision(&self) -> Result<bool, AdapterError> {
         Ok(self.has_vision)
+    }
+
+    async fn image_limits(&self) -> Result<ImageLimits, AdapterError> {
+        Ok(self.image_limits)
     }
 
     async fn structured_value(&self, request: LlmRequest) -> Result<LlmReply<Value>, AdapterError> {
@@ -487,6 +494,7 @@ pub struct FakeContext {
     pub fake_geoint: FakeGeoint,
     pub fake_skills: FakeSkills,
     scratch: Option<PathBuf>,
+    cache: Option<PathBuf>,
     http: Option<Http>,
     route: ResolvedRoute,
     browser: Option<FakeBrowser>,
@@ -522,6 +530,7 @@ impl FakeContext {
             fake_geoint: FakeGeoint::default(),
             fake_skills: FakeSkills::default(),
             scratch: None,
+            cache: None,
             http: None,
             route: ResolvedRoute::new("direct", None),
             browser: None,
@@ -533,6 +542,12 @@ impl FakeContext {
 
     pub fn with_scratch(mut self, dir: impl Into<PathBuf>) -> Self {
         self.scratch = Some(dir.into());
+        self
+    }
+
+    /// The adapter's `cache_dir`; two contexts on one directory are two runs of a worker.
+    pub fn with_cache(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.cache = Some(dir.into());
         self
     }
 
@@ -744,6 +759,15 @@ impl RunContext for FakeContext {
         };
         std::fs::create_dir_all(dir)
             .map_err(|e| AdapterError::not_configured(format!("scratch: {}", e.kind())))?;
+        Ok(dir.clone())
+    }
+
+    fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
+        let Some(dir) = &self.cache else {
+            panic!("pass a cache directory (FakeContext::with_cache) to use it");
+        };
+        std::fs::create_dir_all(dir)
+            .map_err(|e| AdapterError::not_configured(format!("cache: {}", e.kind())))?;
         Ok(dir.clone())
     }
 

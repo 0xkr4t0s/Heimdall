@@ -18,13 +18,87 @@ use crate::decode::{self, PILLOW_MAX_IMAGE_PIXELS};
 use crate::pytext::{py_isspace, py_repr};
 use crate::resample::{lanczos_u8_box, reduce};
 
-/// The hosted model resizes anything larger than about this on its long edge, so sending more only
-/// costs upload time; local vision models take less, and the provider's setting wins.
+/// The long edge a picture is fitted to when the model's own limits aren't known (local models).
 pub const DEFAULT_MAX_EDGE: u32 = 1568;
 /// Refuse decompression bombs before decoding.
 pub const MAX_SOURCE_PIXELS: u64 = 100_000_000;
 pub const JPEG_QUALITY: u8 = 90;
 const LABEL_MAX: usize = 200;
+
+/// The side of the square of pixels Claude counts as one visual token.
+const CLAUDE_PATCH: u32 = 28;
+/// The Claude API refuses a picture whose base64 text is over 10 MB: this many bytes before encoding.
+const CLAUDE_MAX_BYTES: usize = 7_500_000;
+
+/// The largest picture a model takes as it is. The Claude API downscales a larger one before the model
+/// sees it, so the pixels the model answers in would no longer be those of the picture that was sent;
+/// a picture fitted to these limits first is seen exactly as sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ImageLimits {
+    /// Pixels on the long edge.
+    pub max_edge: u32,
+    /// Visual tokens, one for each started 28 x 28 pixel square. For most photos this limit is
+    /// reached before the edge is.
+    pub max_tokens: Option<u32>,
+    /// Bytes of the encoded picture.
+    pub max_bytes: Option<usize>,
+}
+
+impl ImageLimits {
+    /// Claude 4.7 and later.
+    pub const CLAUDE_HIGH_RESOLUTION: Self =
+        Self { max_edge: 2576, max_tokens: Some(4784), max_bytes: Some(CLAUDE_MAX_BYTES) };
+    /// Every other Claude model.
+    pub const CLAUDE_STANDARD: Self =
+        Self { max_edge: 1568, max_tokens: Some(1568), max_bytes: Some(CLAUDE_MAX_BYTES) };
+
+    /// Only the long edge counts.
+    pub const fn edge(max_edge: u32) -> Self {
+        Self { max_edge, max_tokens: None, max_bytes: None }
+    }
+
+    /// The size a picture is shrunk to, its aspect kept; `None` when it already fits.
+    pub fn fit(&self, width: u32, height: u32) -> Option<(u32, u32)> {
+        match self.max_tokens {
+            None => thumbnail_size(width, height, self.max_edge),
+            Some(max_tokens) => claude_size(width, height, self.max_edge, max_tokens),
+        }
+    }
+}
+
+impl Default for ImageLimits {
+    fn default() -> Self {
+        Self::edge(DEFAULT_MAX_EDGE)
+    }
+}
+
+/// The size the Claude API resizes a picture to, as its vision guide publishes the rule: the largest
+/// that keeps the aspect and stays within both limits, with halves rounded to even.
+fn claude_size(width: u32, height: u32, max_edge: u32, max_tokens: u32) -> Option<(u32, u32)> {
+    let fits = |w: u32, h: u32| {
+        let (across, down) = (w.div_ceil(CLAUDE_PATCH), h.div_ceil(CLAUDE_PATCH));
+        across.max(down) <= max_edge / CLAUDE_PATCH
+            && u64::from(across) * u64::from(down) <= max_tokens.into()
+    };
+    if fits(width, height) {
+        return None;
+    }
+    let (long, short) = (width.max(height), width.min(height));
+    let aspect = f64::from(long) / f64::from(short);
+    let short_for = |long: u32| ((f64::from(long) / aspect).round_ties_even() as u32).max(1);
+    // One pixel always fits and the whole length never does.
+    let (mut fitting, mut too_long) = (1, long);
+    while fitting + 1 < too_long {
+        let middle = fitting + (too_long - fitting) / 2;
+        if fits(middle, short_for(middle)) {
+            fitting = middle;
+        } else {
+            too_long = middle;
+        }
+    }
+    let short = short_for(fitting);
+    Some(if height > width { (short, fitting) } else { (fitting, short) })
+}
 
 /// What a prepared image is encoded as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,6 +125,7 @@ pub struct ImagePart {
     data: Vec<u8>,
     width: u32,
     height: u32,
+    source_size: (u32, u32),
 }
 
 impl ImagePart {
@@ -68,6 +143,10 @@ impl ImagePart {
     }
     pub fn height(&self) -> u32 {
         self.height
+    }
+    /// Width and height of the picture it was made from, upright and before any shrinking.
+    pub fn source_size(&self) -> (u32, u32) {
+        self.source_size
     }
 }
 
@@ -127,9 +206,15 @@ fn unpremultiply(pixels: &mut [u8]) {
 /// picture is resized premultiplied through a call that drops `reducing_gap`, so it is never reduced.
 const REDUCING_GAP: f64 = 2.0;
 
-/// `pixels.thumbnail((max_edge, max_edge), LANCZOS)` on interleaved RGB or RGBA.
-fn thumbnail(pixels: Vec<u8>, width: u32, height: u32, bands: usize, max_edge: u32) -> (Vec<u8>, u32, u32) {
-    let Some((tw, th)) = thumbnail_size(width, height, max_edge) else {
+/// `pixels.thumbnail(size, LANCZOS)` on interleaved RGB or RGBA, to the size `limits` gives.
+fn thumbnail(
+    pixels: Vec<u8>,
+    width: u32,
+    height: u32,
+    bands: usize,
+    limits: ImageLimits,
+) -> (Vec<u8>, u32, u32) {
+    let Some((tw, th)) = limits.fit(width, height) else {
         return (pixels, width, height);
     };
     let (w, h, tw_, th_) = (width as usize, height as usize, tw as usize, th as usize);
@@ -160,9 +245,10 @@ struct Pixels {
     width: u32,
     height: u32,
     alpha: bool,
+    source_size: (u32, u32),
 }
 
-fn pixels_for_prompt(raw: &[u8], label: &str, max_edge: u32) -> Result<Pixels, AdapterError> {
+fn pixels_for_prompt(raw: &[u8], label: &str, limits: ImageLimits) -> Result<Pixels, AdapterError> {
     let undecodable =
         || AdapterError::invalid_input(format!("image {} could not be decoded", py_repr(label)));
     // Python turns Pillow's decompression-bomb warning into an error, so anything over Pillow's
@@ -178,31 +264,40 @@ fn pixels_for_prompt(raw: &[u8], label: &str, max_edge: u32) -> Result<Pixels, A
     let alpha = decode::pillow_has_alpha(raw, &decoded);
     let mut upright: DynamicImage = decoded.image;
     upright.apply_orientation(decoded.orientation);
-    let (width, height) = (upright.width(), upright.height());
+    let source_size @ (width, height) = (upright.width(), upright.height());
     let pixels = decode::rgb_or_rgba(&upright, alpha);
     drop(upright);
-    let (data, width, height) = thumbnail(pixels, width, height, if alpha { 4 } else { 3 }, max_edge);
-    Ok(Pixels { data, width, height, alpha })
+    let (data, width, height) = thumbnail(pixels, width, height, if alpha { 4 } else { 3 }, limits);
+    Ok(Pixels { data, width, height, alpha, source_size })
 }
 
 /// The interleaved RGB or RGBA picture [`prepare_image`] encodes, its size and whether it has
 /// alpha. For the parity tests: the encoded bytes depend on the encoder, these must not.
 #[doc(hidden)]
 pub fn pixels_before_encoding(raw: &[u8], max_edge: u32) -> Result<(Vec<u8>, u32, u32, bool), AdapterError> {
-    let p = pixels_for_prompt(raw, "image", max_edge)?;
+    let p = pixels_for_prompt(raw, "image", ImageLimits::edge(max_edge))?;
     Ok((p.data, p.width, p.height, p.alpha))
 }
 
-/// Decode `raw`, apply its orientation, fit it inside `max_edge` and re-encode it bare.
-pub fn prepare_image(raw: &[u8], label: &str, max_edge: u32) -> Result<ImagePart, AdapterError> {
+/// Decode `raw`, apply its orientation, fit it inside `limits` and re-encode it bare.
+pub fn prepare_image(raw: &[u8], label: &str, limits: ImageLimits) -> Result<ImagePart, AdapterError> {
     let label = normalise_label(label);
     if label.is_empty() {
         return Err(AdapterError::invalid_input("an image in a prompt needs a label"));
     }
-    if max_edge < 64 {
+    if limits.max_edge < 64 {
         return Err(AdapterError::invalid_input("max_edge is too small to be useful"));
     }
-    let Pixels { data: pixels, width, height, alpha } = pixels_for_prompt(raw, &label, max_edge)?;
+    let mut part = encode_within(raw, &label, limits)?;
+    // A photo with transparency stays a PNG, which can come out larger than the model takes.
+    while limits.max_bytes.is_some_and(|max| part.data.len() > max) {
+        part = encode_within(raw, &label, ImageLimits::edge(part.width.max(part.height) / 5 * 4))?;
+    }
+    Ok(part)
+}
+
+fn encode_within(raw: &[u8], label: &str, limits: ImageLimits) -> Result<ImagePart, AdapterError> {
+    let Pixels { data: pixels, width, height, alpha, source_size } = pixels_for_prompt(raw, label, limits)?;
 
     // A new image from the raw pixel buffer carries no metadata at all (no exif, icc, comments).
     let mut out = Cursor::new(Vec::new());
@@ -221,7 +316,7 @@ pub fn prepare_image(raw: &[u8], label: &str, max_edge: u32) -> Result<ImagePart
     };
     let data = out.into_inner();
     assert_metadata_free(&data)?;
-    Ok(ImagePart { label, media_type, data, width, height })
+    Ok(ImagePart { label: label.to_owned(), media_type, data, width, height, source_size })
 }
 
 /// Raise unless `data` is a JPEG or PNG with no metadata segments or chunks.
@@ -309,6 +404,43 @@ mod tests {
         assert_eq!(thumbnail_size(1000, 3000, 1000), Some((333, 1000)));
         assert_eq!(thumbnail_size(1000, 1000, 1000), None);
         assert_eq!(thumbnail_size(1, 99_999, 64), Some((1, 64)));
+    }
+
+    #[test]
+    fn ai008_claude_limits_give_the_sizes_the_api_resizes_to() {
+        let (high, standard) = (ImageLimits::CLAUDE_HIGH_RESOLUTION, ImageLimits::CLAUDE_STANDARD);
+        // The examples of the API's vision guides, as their published function gives them.
+        assert_eq!(high.fit(3840, 2160), Some((2576, 1449)));
+        assert_eq!(high.fit(1920, 1080), None);
+        assert_eq!(high.fit(2000, 1500), None);
+        assert_eq!(standard.fit(1920, 1080), Some((1456, 819)));
+        assert_eq!(standard.fit(2000, 1500), Some((1270, 952)));
+        assert_eq!(standard.fit(1075, 1520), Some((924, 1307)));
+        assert_eq!(standard.fit(1092, 1092), None);
+        // A phone photo reaches the token limit before the edge, either way up.
+        let (w, h) = high.fit(4032, 3024).unwrap();
+        assert!(w < 2576 && w.div_ceil(28) * h.div_ceil(28) <= 4784, "{w} x {h}");
+        assert_eq!(high.fit(3024, 4032), Some((h, w)));
+        assert_eq!(high.fit(w, h), None);
+        assert_eq!(high.fit(1, 99_999), Some((1, 2576)));
+        assert_eq!(ImageLimits::edge(1568).fit(3136, 2000), Some((1568, 1000)));
+    }
+
+    #[test]
+    fn ai008_a_picture_too_large_to_send_is_shrunk_until_it_fits() {
+        // Noise with transparency: a PNG that hardly compresses.
+        let mut state = 1u32;
+        let noise = image::RgbaImage::from_fn(400, 300, |_, _| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            image::Rgba(state.to_be_bytes())
+        });
+        let mut raw = Cursor::new(Vec::new());
+        noise.write_to(&mut raw, image::ImageFormat::Png).unwrap();
+        let limits = ImageLimits { max_bytes: Some(200_000), ..ImageLimits::CLAUDE_HIGH_RESOLUTION };
+        let part = prepare_image(raw.get_ref(), "subject", limits).unwrap();
+        assert_eq!(part.media_type(), MediaType::Png);
+        assert!(part.data().len() <= 200_000 && part.width() < 400, "{} bytes", part.data().len());
+        assert_eq!(part.source_size(), (400, 300));
     }
 
     #[test]
