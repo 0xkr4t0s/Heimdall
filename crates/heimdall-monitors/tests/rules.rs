@@ -240,8 +240,11 @@ async fn core016_nothing_a_rule_started_starts_a_rule() {
 async fn core016_a_rule_starts_only_so_often_a_day() {
     let Some(env) = env().await else { return };
     let uri = rule(&env, json!({"day_starts": 2, "run_usd": 0, "day_usd": 0})).await;
-    // Midday, so that the hours below fall into the days they mean.
+    // Midday and the midnight after it, so that each falls into the day it means and no alert is a day old.
     let noon = now().replace_time(time::macros::time!(12:00));
+    let next_day = noon + hours(12);
+    // At any time of the day, the rule was made before the first tick.
+    env.sql("UPDATE monitors.rule SET updated_at = date_trunc('day', now(), 'UTC')").await;
     for title in ["a", "b", "c", "d"] {
         news(&env, &[title]).await;
     }
@@ -255,9 +258,9 @@ async fn core016_a_rule_starts_only_so_often_a_day() {
     // Said once, not once per alert.
     assert_eq!(env.text("SELECT times::text FROM monitors.alert WHERE kind = 'rule'").await, "1");
     // What was over the limit isn't made up for the next day.
-    assert_eq!(tick(&env, noon + hours(13)).await, did(0, 0, 0));
+    assert_eq!(tick(&env, next_day).await, did(0, 0, 0));
     news(&env, &["e"]).await;
-    assert_eq!(tick(&env, noon + hours(13)).await, did(1, 0, 0));
+    assert_eq!(tick(&env, next_day).await, did(1, 0, 0));
     // It works again, so nobody needs to look.
     assert_eq!(told(&env).await, []);
     let (_, all) = env.call("GET", "/api/rules", None).await;
