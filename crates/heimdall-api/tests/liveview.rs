@@ -189,6 +189,7 @@ impl Live {
         if cookie {
             h.insert("Cookie", HeaderValue::from_str(&format!("heimdall_session={}", self.session)).unwrap());
         }
+        #[allow(clippy::disallowed_methods)] // to the API under test, on loopback
         let (ws, response) = tokio_tungstenite::connect_async(req).await?;
         let protocol =
             response.headers().get("sec-websocket-protocol").and_then(|v| v.to_str().ok()).map(str::to_owned);

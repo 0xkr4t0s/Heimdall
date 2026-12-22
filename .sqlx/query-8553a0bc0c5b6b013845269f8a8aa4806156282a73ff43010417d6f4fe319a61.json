@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ts AS \"ts!\", lat AS \"lat!\", lon AS \"lon!\", sog_kt, cog_deg, heading_deg, nav_status,\n                  method AS \"method!\", source AS \"source!\"\n           FROM (\n               SELECT ts, lat, lon, sog_kt, cog_deg, heading_deg, nav_status, method, source\n               FROM geo.vessel_position\n               WHERE mmsi = $1 AND ts BETWEEN $2 AND $3 AND NOT $4\n               UNION\n               SELECT ts, lat, lon, sog_kt, cog_deg, heading_deg, nav_status, method, source\n               FROM geo.vessel_sample\n               WHERE mmsi = $1 AND ts BETWEEN $2 AND $3\n                   AND bucket BETWEEN $2::timestamptz - interval '1 day' AND $3\n           ) p\n           ORDER BY ts DESC LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ts!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "lat!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "lon!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "sog_kt",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "cog_deg",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "heading_deg",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "nav_status",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "method!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "source!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8553a0bc0c5b6b013845269f8a8aa4806156282a73ff43010417d6f4fe319a61"
+}

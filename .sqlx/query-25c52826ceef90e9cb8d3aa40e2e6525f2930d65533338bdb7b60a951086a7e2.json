@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (mmsi) mmsi, ts, lat, lon\n         FROM geo.vessel_position WHERE ts > now() - interval '2 hours'\n         ORDER BY mmsi, ts DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "mmsi"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lon"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "25c52826ceef90e9cb8d3aa40e2e6525f2930d65533338bdb7b60a951086a7e2"
+}

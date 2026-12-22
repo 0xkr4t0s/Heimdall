@@ -80,7 +80,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - Runtime (`tests/integration/test_browser.py`, real runner and headless Chromium): a profile is leased to one run at a time and keeps its state between runs; `Blocked` and repeated failures recycle it; a challenge sets the run to `needs_human` and it succeeds after resume; the Chromium version is the run's `tool_version`. CI installs the Chromium of the driver `playwright-rs` pins.
 
 ### Geo
-- GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
+- GEO-002: a stand-in AIS network drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs (`heimdall-collector`, `tests/ships.rs`).
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected (`heimdall-collector`, `tests/flights.rs`).
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
 - GEO-013 (`tests/unit/test_geoint_registry.py`): Heimdall ships no skills, so these tests use fixture packages; the skill pack's own CI runs `heimdall geoint skills lint` on every real skill (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text, pinned in the pack's `skills.lock.json`). The lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; each skill directory is checked against its own lock and `--update-lock` writes it; `heimdall geoint skills lint` exits 1 on errors.
@@ -854,7 +854,7 @@ There is no Python adapter to match. The tests make their own photos (texture at
 - MV-011, the result view (`frontend/src/features/jobs/result-view.test.tsx`): the overlay is loaded from the case's evidence and marked advisory, areas are listed, and a check that found nothing shows no picture.
 - NFR-012: adapters without a Python reference are named in `heimdall_adapters::WITHOUT_REFERENCE`; the catalogue, CLI and contract tests compare the others only.
 
-### Critical test cases, `heimdall-collector` (card W3.3)
+### Critical test cases, `heimdall-collector` (cards W3.3 and W3.4)
 
 New in Rust. Stand-in services on loopback, the test Postgres and Redis.
 
@@ -862,8 +862,11 @@ New in Rust. Stand-in services on loopback, the test Postgres and Redis.
 - GEO-001, rounds (`tests/flights.rs`): nothing watched asks nobody; an area and watched aircraft become a time series, without what lies outside the area and without repeats, also after a restart; each key goes to its own service alone; a source that needs a key isn't asked without one; 5xx, 403, 429, a page instead of JSON and a dropped connection each rest the source as long as they should and the next one answers; what is switched off or in an archived case isn't asked about; a route that is down asks nobody.
 - NFR-005: no 24 hours hold more requests to adsb.lol or airplanes.live than the quota; a 429 is followed to the end of the wait it names; a source without tokens is passed over and not counted as failed.
 - NFR-010 (`tests/series.rs`): positions 100 days old are dropped and their samples stay, on TimescaleDB (settled chunks are compressed) and on a plain Postgres; the old track is still told, coarser.
+- GEO-002, reading (`src/ais.rs`, `src/ships.rs`): "not available" is never a value; static data is no sighting though the server adds a place to it; a message the server rebuilt from memory is no sighting and blanks no voyage; coast stations, buoys and positions over an hour old are left out; a subscription stays within what the server allows, and one with nothing left in it is never sent, as it would mean every ship.
+- GEO-002, the connection (`tests/ships.rs`): ships in an area and watched ones are stored, without what is in the box but not in the area; a refused and a broken connection are opened again and subscribe with an area drawn meanwhile, and what the server repeats isn't stored twice; a change of areas or limits goes out on the open connection; with nothing watched it hangs up; a refused token rests an hour and is in no answer; silence ends the connection and a ping doesn't count as silence; what the database didn't take is stored later; a route that is down asks nobody.
+- NFR-009 (`heimdall-egress`, `tests/egress.rs`): a WebSocket goes only to the route's proxy, follows no redirect, and its errors never hold the address.
 - The routes: every answer is held to the crate's part of the OpenAPI document; areas and watches are audited; a long track is thinned, then cut; the map at a past moment.
-- Live canaries, by hand: `cargo test -p heimdall-collector --test live -- --ignored`. Not run yet.
+- Live canaries, by hand: `cargo test -p heimdall-collector --test live -- --ignored`. adsb.lol, adsb.fi and Open Waters (`canary_openwaters_brings_ships`) passed on 2026-12-22; airplanes.live was not run yet.
 
 ### Critical test cases, `heimdall-adapter-geo-opensky` (card W3.3)
 

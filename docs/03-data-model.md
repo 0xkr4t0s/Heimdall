@@ -186,12 +186,16 @@ aircraft(icao24 pk, registration, type_code, military, callsign, first_seen, las
 aircraft_position(ts timestamptz, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign,
                   squawk, method, source)                             -- pk (icao24, ts); hypertable on ts
 aircraft_sample(bucket, <the columns of aircraft_position>)           -- pk (icao24, bucket); hypertable on bucket
-vessel_position(ts, mmsi, lat, lon, sog_kt, cog_deg, heading, nav_status, source, geom) -- hypertable
-vessel_static(mmsi pk, imo, name, callsign, ship_type, dim jsonb, updated_at)
+vessel(mmsi pk, name, callsign, imo, ship_type, length_m, beam_m, draught_m, destination, eta,
+       first_seen, last_seen)
+vessel_position(ts timestamptz, lat, lon, mmsi, sog_kt, cog_deg, heading_deg, nav_status, method,
+                source)                                               -- pk (mmsi, ts); hypertable on ts
+vessel_sample(bucket, <the columns of vessel_position>)               -- pk (mmsi, bucket); hypertable on bucket
+ais_credit(source_kind pk, license, attribution)
 conflict_event(source, source_event_id, ts, geom, event_type, payload jsonb)
 imagery_scene(id, provider, collection, scene_id, datetime, cloud_cover, footprint geometry, assets jsonb)
 ```
-Migration `0018` (W3.3, [ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)) has the areas, watches and aircraft tables; vessels, events and scenes come with their cards. `aircraft_position` is dropped by age (NFR-010); `aircraft_sample` holds the first position of each aircraft in each interval, unchanged, and is kept. Without TimescaleDB both are ordinary tables. `icao24` starts with `~` for an address that isn't an ICAO one, `method` says how the position was made (`adsb_icao`, `mlat`, ...), and `aircraft` is what the sources last said of it. The runtime role drops, compresses and measures the series through the functions `geo.drop_positions_before`, `geo.compress_next_chunk` and `geo.series_bytes`.
+Migration `0018` (W3.3, [ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)) has the areas, watches and aircraft tables, `0020` (W3.4, [ADR-0063](adr/0063-ships-come-from-open-waters-over-one-connection.md)) the vessels'; events and scenes come with their cards. `aircraft_position` is dropped by age (NFR-010); `aircraft_sample` holds the first position of each aircraft in each interval, unchanged, and is kept. Without TimescaleDB both are ordinary tables. `icao24` starts with `~` for an address that isn't an ICAO one, `method` says how the position was made (`adsb_icao`, `mlat`, ...), and `aircraft` is what the sources last said of it. The vessel tables are laid out the same way. A `vessel` is what its crew typed in, so any field can be missing or wrong; draught, destination and `eta` (`MM-DD HH:MM`, AIS has no year) are of the current voyage and replaced together. `method` is the kind of report (`class_a`, `class_b`, `long_range`), `ship_type` and `nav_status` are the AIS codes, and the part of `source` before a colon is a row of `ais_credit`. The runtime role drops, compresses and measures the series through the functions `geo.drop_positions_before`, `geo.compress_next_chunk` and `geo.series_bytes`.
 
 Positions aren't entities. A track becomes evidence (a GeoJSON export, hashed) only when the operator saves it to a case, and the `Airplane`/`Vessel` entity links to that evidence.
 

@@ -2,6 +2,7 @@
 //! The helper here is a stand-in made of `heimdall-helper-protocol`, so a test can also be a wrong
 //! one; the real one has its own tests in `tools/helper/`.
 #![allow(clippy::unwrap_used)]
+#![allow(clippy::disallowed_methods)] // WebSockets to the API under test, on loopback
 
 use std::time::Duration;
 

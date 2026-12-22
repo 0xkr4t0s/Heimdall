@@ -45,7 +45,7 @@ import {
 
 // Aircraft beside the case map (GEO-001, GEO-003): the watched ones and where each was at the
 // slider's moment, the areas the collector asks about, and what is wrong with the collection. Ships
-// (W3.4) join the same lists.
+// are collected too (W3.4), but not drawn yet, so watched ships are left out here.
 
 const iso = (ms: number) => new Date(ms).toISOString()
 
@@ -77,7 +77,9 @@ export function TrackingSection({
   view: ViewBounds | null
 }) {
   const [adding, setAdding] = React.useState(false)
-  const watches = movers.watches.data?.items ?? []
+  const watches = (movers.watches.data?.items ?? []).filter(
+    (w) => w.kind === "aircraft"
+  )
   const areas = movers.areas.data?.items ?? []
   const keyOf = (w: WatchOut) =>
     w.aircraft ? moverKey("aircraft", w.aircraft.icao24) : null
@@ -462,7 +464,9 @@ function WatchThis({ caseId, icao24 }: { caseId: string; icao24: string }) {
   )
 }
 
-const ID_TYPE: Record<WatchIn["id_type"], { label: string; example: string }> =
+type AircraftId = Exclude<WatchIn["id_type"], "mmsi">
+
+const ID_TYPE: Record<AircraftId, { label: string; example: string }> =
   {
     registration: { label: "Registration", example: "G-KELS" },
     callsign: { label: "Callsign", example: "DLH7YA" },
@@ -471,7 +475,7 @@ const ID_TYPE: Record<WatchIn["id_type"], { label: string; example: string }> =
 
 function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
   const queryClient = useQueryClient()
-  const [idType, setIdType] = React.useState<WatchIn["id_type"]>("registration")
+  const [idType, setIdType] = React.useState<AircraftId>("registration")
   const [identifier, setIdentifier] = React.useState("")
   const [label, setLabel] = React.useState("")
   const create = useMutation({
@@ -497,7 +501,7 @@ function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
           By
           <select
             value={idType}
-            onChange={(e) => setIdType(e.target.value as WatchIn["id_type"])}
+            onChange={(e) => setIdType(e.target.value as AircraftId)}
             className={inputClass}
           >
             {Object.entries(ID_TYPE).map(([value, t]) => (

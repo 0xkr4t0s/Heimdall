@@ -35,6 +35,8 @@ Satellite scenes ([13 §6.5](13-geolocation.md#65-satellite-scenes-geo_cdse-geo-
 
 Flight tracking ([02 §6.4](02-architecture.md#64-continuous-collection-geo-001002)): the `collector` container needs no account. It asks nobody until there is an area or a watched aircraft; until the map can draw them (W3.5), add them through the API (`POST /api/aois`, `POST /api/watches`, [07](07-api-spec.md)). `GET /api/geo/collector` shows which source answers. adsb.lol allows 500 requests a day without a key, one every three minutes; adsb.fi, which needs no key, fills in between. airplanes.live is asked last, and only with the key of a paid plan (`HEIMDALL_COLLECTOR__AIRPLANESLIVE_API_KEY`; `__AIRPLANESLIVE_REQUESTS_PER_DAY`, 8000, fits its smallest). With a free key from its site set `HEIMDALL_COLLECTOR__ADSBLOL_API_KEY` and `HEIMDALL_COLLECTOR__ADSBLOL_REQUESTS_PER_DAY=1000`. Settings, all `HEIMDALL_COLLECTOR__…`: `POLL_S` (30), `FLIGHT_SOURCES` (a JSON list, in the order they are tried; `[]` turns tracking off), `ROUTE` (`direct`), `RETENTION_DAYS` (90), `SAMPLE_S` (300). Restart the collector and the API after a change.
 
+Ship tracking (GEO-002): the same container keeps one connection to [Open Waters AIS](https://openwaters.io/ais/) while there is an area or a watched vessel (`POST /api/watches` with `id_type` `mmsi`). It needs no account: without one the areas may cover 100 square degrees together, with 10 watched vessels and 20 messages a second. A free [personal token](https://openwaters.io/ais/token/) in `HEIMDALL_COLLECTOR__AIS_API_KEY` raises that to 400, 50 and 50. `ships` in `GET /api/geo/collector` says whether the connection stands and which areas and vessels it has no room for; the oldest go first, so switch off what you don't need. `HEIMDALL_COLLECTOR__AIS_URL` names another aiscast server, or nothing to turn ships off. Coverage is good along busy coasts and thin far out at sea. Check it from the checkout, with the test services running: `cargo test -p heimdall-collector --test live -- --ignored canary_openwaters`.
+
 Flight history (`geo_opensky`, GEO-008): make a free account at the [OpenSky Network](https://opensky-network.org), create an API client on its account page, and put its id and secret in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_ID` and `HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_SECRET`. Then run its canary (`python3 scripts/run_canaries.py geo_opensky`).
 
 Past ship activity (`geo_gfw`, GEO-030): make a free account at [Global Fishing Watch](https://globalfishingwatch.org/our-apis/), create an API access token there, put it in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_GFW__API_TOKEN` and restart the stack. Then run its canary (`python3 scripts/run_canaries.py geo_gfw`). Start **Ships in an area on past dates (Global Fishing Watch)** from New job with a box and at most 31 days; the data is about four days behind.
@@ -86,6 +88,10 @@ Its limits are in `config.toml` in its folder (`~/Library/Application Support/he
   | One aircraft, 10 hours in the air | 1,200 | 0.2 MB | 0.04 MB | 4 MB | 0.02 MB a day, 7 MB a year |
   | An area with 50 aircraft at any time | 144,000 | 26 MB | 5 MB | 0.5 GB | 2 MB a day, 0.8 GB a year |
   | An area with 500 aircraft at any time | 1.4 million | 260 MB | 50 MB | 5 GB | 20 MB a day, 8 GB a year |
+  | One ship, under way all day | 2,900 | 0.5 MB | 0.1 MB | 10 MB | 0.05 MB a day, 20 MB a year |
+  | An area with 100 ships, a quarter of them under way | 83,000 | 15 MB | 3 MB | 0.3 GB | 3 MB a day, 1.2 GB a year |
+
+  A ship's row takes as much as an aircraft's (180 bytes, a sample 190; measured 2026-12-22); the compressed size is assumed to be the same too.
 
 ### Connecting an AI assistant
 

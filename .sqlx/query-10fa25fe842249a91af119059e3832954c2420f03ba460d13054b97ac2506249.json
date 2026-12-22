@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT geo.series_bytes('aircraft_position') AS \"positions_bytes!\",\n                  geo.series_bytes('aircraft_sample') AS \"samples_bytes!\",\n                  geo.series_bytes('vessel_position') AS \"vessel_positions_bytes!\",\n                  geo.series_bytes('vessel_sample') AS \"vessel_samples_bytes!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "positions_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "samples_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "vessel_positions_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "vessel_samples_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "10fa25fe842249a91af119059e3832954c2420f03ba460d13054b97ac2506249"
+}

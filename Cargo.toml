@@ -139,6 +139,11 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "stream",
 ] }
 
+# WebSockets to sources. Without `connect`: heimdall-egress opens them through its own HTTP client, and
+# clippy.toml disallows the crate's connectors. The version axum serves with; the tests of
+# heimdall-api and heimdall-helper-link add `connect`.
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["handshake"] }
+
 # RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
 # crypto provider reqwest's TLS already uses.
 rustls-pki-types = { version = "1.16", features = ["std"] }
@@ -266,8 +271,6 @@ rpassword = "7.5"
 # Tests
 tempfile = "3.27"
 wiremock = "0.6.5"
-# A WebSocket client for the live-view tests (heimdall-api), the version axum serves with.
-tokio-tungstenite = "0.29.0"
 insta = { version = "1.49", features = ["json"] }
 pretty_assertions = "1.4.1"
 
