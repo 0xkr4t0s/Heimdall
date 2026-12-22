@@ -5,7 +5,7 @@
 - **Related requirements:** UI-007, UI-008, UI-009 (new); GEO-012, AI-002
 
 ## Context
-The screens were built around tools and jobs. The agent now works on its own to a shortlist (GEO-014), so what is left for the operator is mostly checking, and the screens make that the hard part. Opened at 1440 × 900 with a sample case:
+The screens were built around tools and jobs. The agent now works on its own to a shortlist (GEO-011), so what is left for the operator is mostly checking, and the screens make that the hard part. Opened at 1440 × 900 with a sample case:
 
 - A finished investigation shows outside its own screen only as "Waiting for you" beside a link on the case's Map tab. The case list, the overview, the rail and the page title say nothing.
 - The photo covers 4% of the Geolocate workspace.
