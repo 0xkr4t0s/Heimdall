@@ -33,9 +33,11 @@ def test_every_adapter_has_a_canary() -> None:
         path.name.removeprefix("heimdall-adapter-").replace("-", "_")
         for path in (RC.ROOT / "adapters").glob("heimdall-adapter-*")
     }
-    # The AI adapters are measured by `heimdall ai-eval` (08 §6); the others ask no outside source.
-    without = {"ai_extract", "ai_suggest", "ai_summary", "demo_geolocate", "geo_suncalc", "geo_tiles"}
-    assert adapters - set(RC.discover()) <= without | {"media_transcribe"}
+    # The AI adapters are measured by `heimdall ai-eval` (08 §6). `ai_geolocate`'s live run costs money,
+    # so it is started by hand (`heimdall-worker`'s tests/geolocate.rs). The others ask no outside source.
+    ai = {"ai_extract", "ai_geolocate", "ai_suggest", "ai_summary"}
+    without = {"demo_geolocate", "geo_suncalc", "geo_tiles", "media_transcribe"}
+    assert adapters - set(RC.discover()) <= ai | without
 
 
 def test_discover_finds_only_live_tests(tmp_path: Path) -> None:
