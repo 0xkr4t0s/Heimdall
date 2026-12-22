@@ -138,6 +138,39 @@ function mockGraph(onQuery: (q: URLSearchParams) => GraphOut) {
 }
 
 describe("graph view (GRAPH-005)", () => {
+  it("shows a set from the Explorer, and says what is missing (GRAPH-011)", async () => {
+    mockGraph((q) => {
+      const root = q.get("root")
+      if (!root) return { nodes: [jane, photo], edges: [], truncated: false }
+      return { nodes: [jane, account], edges: [], truncated: false }
+    })
+    server.use(
+      http.get(api(`/cases/${CASE}/graph`), ({ request }) =>
+        new URL(request.url).searchParams.get("root") === "e-gone"
+          ? HttpResponse.json(
+              { title: "Not Found", status: 404, detail: "no such entity" },
+              { status: 404 }
+            )
+          : undefined
+      )
+    )
+    const ids = encodeURIComponent(JSON.stringify([jane.id, "e-gone"]))
+    await renderApp(`/cases/${CASE}/graph?ids=${ids}`)
+    const list = await screen.findByRole("navigation", {
+      name: "Entities in view",
+    })
+    expect(await within(list).findByText("Jane Doe")).toBeInTheDocument()
+    // A neighbour that wasn't chosen stays out.
+    expect(within(list).queryByText("jdoe")).not.toBeInTheDocument()
+    expect(
+      screen.getByText(/1 of the chosen entities could not be shown/)
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole("button", { name: /show whole case/ })
+    )
+    expect(await screen.findByText("photo.png")).toBeInTheDocument()
+  })
+
   it("filters by source and type and expands an entity's neighbours", async () => {
     const queries: URLSearchParams[] = []
     mockGraph((q) => {

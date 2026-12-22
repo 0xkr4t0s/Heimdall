@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.dossier_block SET placed = $3, placed_at = $4 WHERE dossier_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Jsonb",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "30b9e78f446afa73ac2d390bc434eaff0d4a92387d902191c7bf1bc0729767a3"
+}

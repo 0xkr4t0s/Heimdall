@@ -16,6 +16,7 @@ futures.workspace = true
 heimdall-adapter-sdk.workspace = true
 heimdall-ai.workspace = true
 heimdall-core.workspace = true
+heimdall-ftm.workspace = true
 heimdall-geoint.workspace = true
 heimdall-geoint-types.workspace = true
 heimdall-graph.workspace = true

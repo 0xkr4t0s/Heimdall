@@ -13,14 +13,16 @@ use heimdall_adapter_sdk::{
     RunSummary,
 };
 use heimdall_http::FieldError;
-use heimdall_jobs::{Enqueuer, PgEnqueuer};
-use heimdall_monitors::Engine;
+use heimdall_jobs::service::{JobRequest, StagedJob, stage_job};
+use heimdall_jobs::{Enqueuer, JobError, PgEnqueuer};
 use heimdall_monitors::engine::Tick;
 use heimdall_monitors::routes::{MonitorsState, router};
+use heimdall_monitors::{Engine, MediaRecipe};
 use heimdall_store::Database;
 use heimdall_store::testing::TestDatabase;
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
+use sqlx::PgConnection;
 use time::{Duration, OffsetDateTime};
 use tower::ServiceExt;
 
@@ -70,6 +72,35 @@ fn stand(name: &str, source: &str, queue: &str, enabled: bool) -> Arc<dyn DynAda
     Arc::new(Stand(AdapterMeta::from_toml(&toml).unwrap()))
 }
 
+/// Stands in for the `new_video` recipe: a job of one run. It refuses the evidence `refused`.
+struct Recipe<'a>(&'a Registry);
+
+#[async_trait]
+impl MediaRecipe for Recipe<'_> {
+    async fn stage(
+        &self,
+        conn: &mut PgConnection,
+        case_id: &str,
+        input: Map<String, Value>,
+        geolocate: bool,
+    ) -> Result<StagedJob, JobError> {
+        let refused = input.get("evidence_sha256") == Some(&json!("refused"));
+        let mut request = JobRequest {
+            case_id: case_id.to_owned(),
+            adapters: vec!["demo_echo".to_owned()],
+            input,
+            recipe: Some("new_video".to_owned()),
+            actor: Some("system".to_owned()),
+            ..JobRequest::default()
+        };
+        request.input.insert("query".to_owned(), json!("x"));
+        request.input.insert("geolocate".to_owned(), json!(geolocate));
+        let staged = stage_job(conn, self.0, &request).await?;
+        // After writing, so that what it wrote has to be undone.
+        if refused { Err(JobError::refused(409, "the file is deleted")) } else { Ok(staged) }
+    }
+}
+
 pub struct Env {
     pub test: TestDatabase,
     pub db: Database,
@@ -88,9 +119,12 @@ pub async fn env() -> Option<Env> {
         .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
     let registry = Registry::new(
         vec![
+            stand("capture_channel", "channels", "default", true),
             stand("web_search", "web", "browser", true),
             stand("fact_google", "google", "default", true),
             stand("ti_rdap", "rdap", "default", true),
+            stand("ti_crtsh", "crtsh", "default", true),
+            stand("ti_dns", "dns", "default", true),
             stand("inv_username", "maigret", "default", true),
             stand("demo_echo", "demo", "default", true),
         ],
@@ -188,6 +222,7 @@ impl Env {
             redis: &self.redis,
             registry: &self.registry,
             enqueuer: self.enqueuer.as_ref(),
+            media: Some(&Recipe(&self.registry)),
         };
         engine.tick(now).await.unwrap()
     }

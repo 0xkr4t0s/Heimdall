@@ -2,9 +2,18 @@
 // into things to put on the map. Unit-tested.
 import type { Feature, FeatureCollection } from "geojson"
 
-import type { EntityDetail, JobOut, ResultOut } from "@/api/gen/types.gen"
+import type {
+  EntityDetail,
+  InvestigationView,
+  JobOut,
+  MediaTimeline,
+  ResultOut,
+} from "@/api/gen/types.gen"
+import { canBeFrom, daySpan, type Span, type TimeWindow } from "./time-window"
 
 export const GEOLOCATION_SCHEMA = "HdGeolocation"
+/** Other entities that can have coordinates of their own. */
+export const PLACE_SCHEMATA = ["Address", "RealEstate"]
 export const METADATA_ADAPTER = "media_metadata"
 export const CONFLICT_ADAPTER = "geo_gdelt"
 
@@ -42,6 +51,29 @@ export function confirmedLocation(e: EntityDetail): ConfirmedLocation | null {
     accuracyM: Number.isFinite(accuracy) && accuracy > 0 ? accuracy : null,
     method: first(e, "method") ?? null,
     investigationId: first(e, "investigation") ?? null,
+  }
+}
+
+/** An entity of the graph that says where it is, such as an address (GEO-003). */
+export type GraphPlace = {
+  entityId: string
+  name: string
+  schema: string
+  latitude: number
+  longitude: number
+}
+
+export function graphPlace(e: EntityDetail): GraphPlace | null {
+  if (!PLACE_SCHEMATA.includes(e.schema) || e.merged_into) return null
+  const latitude = coordinate(first(e, "latitude"), 90)
+  const longitude = coordinate(first(e, "longitude"), 180)
+  if (latitude === null || longitude === null) return null
+  return {
+    entityId: e.id,
+    name: e.caption || e.schema,
+    schema: e.schema,
+    latitude,
+    longitude,
   }
 }
 
@@ -152,8 +184,43 @@ export function conflictPlaces(results: ResultOut[]): ConflictPlace[] {
   return out.sort((a, b) => b.reports.length - a.reports.length)
 }
 
+// ---------- when (docs/03 §7: the timeline's estimates) ----------
+
+const spanOf = (w: { start: string | null; end: string | null }): Span => ({
+  start: w.start === null ? null : Date.parse(w.start),
+  end: w.end === null ? null : Date.parse(w.end),
+})
+
+/** When each image or video of the case can have been made, by its hash. */
+export function mediaTimes(items: MediaTimeline[]): Map<string, Span[]> {
+  return new Map(items.map((i) => [i.sha256, i.best.windows.map(spanOf)]))
+}
+
+/** The times of a confirmed location: those of the media its investigation is about. */
+export function locationTimes(
+  l: ConfirmedLocation,
+  investigations: Pick<InvestigationView, "id" | "subject_sha256">[],
+  times: Map<string, Span[]>
+): Span[] {
+  const subject = investigations.find((i) => i.id === l.investigationId)
+  return (subject && times.get(subject.subject_sha256)) ?? []
+}
+
+/** The places with only their reports from the window, up to its moment. */
+export function conflictsDuring(
+  places: ConflictPlace[],
+  time: TimeWindow | null
+): ConflictPlace[] {
+  if (!time) return places
+  return places.flatMap((p) => {
+    const reports = p.reports.filter((r) => canBeFrom([daySpan(r.date)], time))
+    return reports.length ? [{ ...p, reports }] : []
+  })
+}
+
 export type CaseMapColors = {
   confirmed: string
+  place: string
   gps: string
   conflict: string
   ring: string
@@ -162,6 +229,7 @@ export type CaseMapColors = {
 /** Map key of a list entry, so a click on the map and a click in the list select the same thing. */
 export const locationKey = (l: ConfirmedLocation) => `loc:${l.entityId}`
 export const gpsKey = (g: EvidenceGps) => `gps:${g.sha256}`
+export const placeKey = (p: GraphPlace) => `place:${p.entityId}`
 export const conflictKey = (p: ConflictPlace) =>
   `conflict:${p.latitude},${p.longitude}`
 
@@ -173,6 +241,7 @@ export function caseOverlay(
   locations: ConfirmedLocation[],
   gps: EvidenceGps[],
   conflicts: ConflictPlace[],
+  places: GraphPlace[],
   selected: string | null,
   colors: CaseMapColors
 ): FeatureCollection {
@@ -199,6 +268,14 @@ export function caseOverlay(
           radius: conflictRadius(p),
           strokeColor: colors.ring,
           strokeWidth: conflictKey(p) === selected ? 3 : 1,
+        })
+      ),
+      ...places.map((p) =>
+        point(placeKey(p), p.longitude, p.latitude, {
+          color: colors.place,
+          radius: placeKey(p) === selected ? 7 : 5,
+          strokeColor: colors.ring,
+          strokeWidth: placeKey(p) === selected ? 3 : 1,
         })
       ),
       ...gps.map((g) =>

@@ -1,5 +1,5 @@
 //! `heimdall collector`: the long-running process (02 §3). It writes its heartbeat, tracks flights and
-//! looks after the position series.
+//! ships and looks after the position series.
 
 use std::future::Future;
 use std::sync::Arc;
@@ -16,6 +16,7 @@ use redis::AsyncCommands;
 use redis::aio::ConnectionLike;
 
 use crate::flights::Flights;
+use crate::ships::Ships;
 use crate::store;
 
 /// The heartbeat, in Unix seconds.
@@ -121,6 +122,7 @@ pub async fn run_collector(
         module = "collector",
         sources = ?collector.flight_sources.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
         poll_s = collector.poll_s,
+        ships = !collector.ais_url.is_empty(),
         "collector.started"
     );
     let work = async {
@@ -130,6 +132,7 @@ pub async fn run_collector(
                 Flights::new(db.clone(), redis.clone(), settings.clone()),
                 Duration::from_secs(u64::from(collector.poll_s))
             ),
+            async { Ships::new(db.clone(), redis.clone(), settings.clone()).run().await },
             look_after(db.clone(), collector.retention_days),
         )
     };

@@ -10,10 +10,9 @@ use std::time::Duration;
 
 use common::{Answer, CrtShMock, context, serve};
 use heimdall_adapter_sdk::testing::FakeContext;
-use heimdall_adapter_sdk::testing::loopback_client;
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass};
 use heimdall_adapter_ti_crtsh::{
-    CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, parse_entries, subdomains,
+    CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, parse_entries, subdomains, word,
 };
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -37,6 +36,12 @@ fn pem() -> Vec<u8> {
 /// Carries the CT poison extension.
 fn precert() -> Vec<u8> {
     fixture("2026-10-12_precert_9002.pem")
+}
+
+/// The live tests' own client. It takes the proxy of the environment, which the loopback one doesn't.
+fn live_client() -> heimdall_adapter_sdk::reqwest::Client {
+    #[allow(clippy::disallowed_methods)]
+    heimdall_adapter_sdk::reqwest::Client::builder().build().unwrap()
 }
 
 /// `openssl x509 -fingerprint -sha256`.
@@ -131,6 +136,79 @@ fn input_refuses_what_is_not_a_domain() {
 fn graph007_pivots_from_a_domain_entity() {
     let field = adapter().meta().pivot["HdDomain"].clone();
     assert_eq!(input(json!({field: "*.Example.COM."})).domain, "example.com");
+}
+
+// ---- the start of a name, and a monitor's check (TI-006) ----
+
+#[test]
+fn ti006_the_start_of_a_name_stands_in_for_a_domain() {
+    for (text, read) in
+        [("acme%", "acme%"), (" Acme* ", "acme%"), ("api.%", "api.%"), ("acme-pay%", "acme-pay%")]
+    {
+        assert_eq!(input(json!({"domain": text})).domain, read);
+    }
+    for bad in ["ac%", "%acme%", "%", "a b c%", "-acme%", "acme..%", "фирма%"] {
+        assert_eq!(word(bad), None);
+        let errors = CrtShInput::validate(&json!({"domain": bad})).unwrap_err();
+        assert!(errors[0].msg.contains("the start of a name needs 3 or more"), "{bad}: {}", errors[0].msg);
+    }
+}
+
+#[test]
+fn ti006_a_word_is_in_scope_where_a_label_starts_with_it() {
+    let entries = parse_entries(
+        br#"[{"id": 1, "name_value": "acme-login.example\nwww.acmepay.example\nmyacme.example\n*.acme.test"}]"#,
+    )
+    .unwrap();
+    let names: Vec<String> = subdomains(&entries, "acme%").into_iter().map(|s| s.name).collect();
+    assert_eq!(names, ["acme-login.example", "acme.test", "www.acmepay.example"]);
+}
+
+#[tokio::test]
+async fn ti006_a_word_is_one_query_and_names_no_domain_of_its_own() {
+    let mock = crtsh(&[("exam%", Answer::ok(&apex()))], &[]);
+    let server = serve(&mock).await;
+    let ctx = context(&server, None);
+    adapter().run(&ctx, input(json!({"domain": "exam%", "max_certificates": 0}))).await.unwrap();
+    let seen = mock.seen();
+    assert_eq!(seen.iter().map(|p| param(p, "q").unwrap()).collect::<Vec<_>>(), ["exam%"]);
+    let names: BTreeSet<String> = emits_of(&ctx, "HdDomain")
+        .iter()
+        .map(|e| json!(e.props.iter().collect::<Vec<_>>()).to_string())
+        .collect();
+    assert!(
+        names.iter().any(|n| n.contains("example.com")) && !names.iter().any(|n| n.contains('%')),
+        "{names:?}"
+    );
+}
+
+#[tokio::test]
+async fn ti006_a_monitors_check_lists_certificates_without_downloading_them() {
+    let mock = crtsh(&[], &[]);
+    let server = serve(&mock).await;
+    let ctx = context(&server, None);
+    let summary = adapter().run(&ctx, input(json!({"domain": "example.com", "watch": true}))).await.unwrap();
+    let seen = mock.seen();
+    assert_eq!(seen.iter().map(|p| param(p, "q")).collect::<Vec<_>>(), [Some("%.example.com")]);
+    assert_eq!(param(&seen[0], "exclude"), Some("expired"));
+    assert!(ctx.emits.lock().unwrap().is_empty());
+    let results = ctx.results();
+    assert_eq!(summary.results, i64::try_from(results.len()).unwrap());
+    let first = results.iter().find(|r| r["crtsh_id"] == 9001).unwrap();
+    assert_eq!(first["url"], json!(format!("{}/?id=9001", server.url())));
+    assert_eq!(first["names"], json!(["www.example.com", "example.com"]));
+    assert_eq!(first["evidence_sha256"], json!(ctx.captures()[0].sha256));
+    assert_eq!(first["not_before"], "2026-09-20T07:32:51");
+}
+
+/// Seen on the real crt.sh on 2026-12-22: 404 for a question that it answers before and after.
+#[tokio::test]
+async fn ti006_a_404_for_a_question_is_worth_another_try() {
+    let mock = crtsh(&[("example.com", Answer::status(404))], &[]);
+    let server = serve(&mock).await;
+    let ctx = context(&server, None);
+    let err = adapter().run(&ctx, CrtShInput::new("example.com")).await.unwrap_err();
+    assert_eq!((err.class, err.message.as_str()), (ErrorClass::SourceUnavailable, "crt.sh: HTTP 404"));
 }
 
 // ---- contract ----
@@ -366,7 +444,7 @@ async fn ti001_timeouts_and_connection_errors() {
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let mut ctx = FakeContext::new(&adapter());
     ctx.config.insert("base_url".to_owned(), json!(format!("http://127.0.0.1:{port}")));
-    let ctx = ctx.with_http(loopback_client(true), loopback_client(false));
+    let ctx = ctx.with_http(live_client(), live_client());
     let error = adapter().run(&ctx, CrtShInput::new("example.com")).await.unwrap_err();
     assert_eq!(
         (error.class, error.message.as_str()),
@@ -406,7 +484,7 @@ async fn core005_cancelled_run_stops_cleanly() {
 async fn canary() {
     let mut ctx = FakeContext::new(&adapter());
     ctx.config.insert("query_timeout_s".to_owned(), json!(180));
-    let ctx = ctx.with_http(loopback_client(true), loopback_client(false));
+    let ctx = ctx.with_http(live_client(), live_client());
     let raw = json!({"domain": "example.com", "max_certificates": 1, "max_subdomains": 50});
     let summary = adapter().run(&ctx, input(raw)).await.unwrap();
     let results = ctx.results();
@@ -417,4 +495,20 @@ async fn canary() {
     assert_eq!(certs.len(), 1);
     assert_eq!(certs[0]["sha256"].as_str().unwrap().len(), 64);
     assert_eq!(summary.evidence, 3);
+}
+
+#[tokio::test]
+#[ignore = "live: queries crt.sh"]
+async fn ti006_canary_live_start_of_a_name() {
+    let mut ctx = FakeContext::new(&adapter());
+    ctx.config.insert("query_timeout_s".to_owned(), json!(180));
+    let ctx = ctx.with_http(live_client(), live_client());
+    adapter().run(&ctx, input(json!({"domain": "crt.sh%", "watch": true}))).await.unwrap();
+    let results = ctx.results();
+    assert!(!results.is_empty());
+    let named = |r: &Value| {
+        r["names"].as_array().unwrap().iter().any(|n| n.as_str().unwrap().to_lowercase().contains("crt.sh"))
+    };
+    assert!(results.iter().all(named));
+    assert!(results.iter().all(|r| r["serial"].is_string() && r["not_before"].is_string()));
 }

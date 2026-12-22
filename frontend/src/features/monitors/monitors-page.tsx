@@ -12,6 +12,7 @@ import { errorMessage } from "@/api/errors"
 import {
   checkMonitorMutation,
   deleteMonitorMutation,
+  listMonitorKindsOptions,
   listMonitorsOptions,
   markAlertsSeenMutation,
   updateMonitorMutation,
@@ -34,7 +35,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { AlertCard } from "./alert-card"
-import { inputText, intervalText, invalidateMonitors } from "./model"
+import { MEDIA, inputText, intervalText, invalidateMonitors } from "./model"
 import { NewMonitorDialog } from "./new-monitor-dialog"
 
 /** The worker looks for checks that are due once a minute. */
@@ -183,6 +184,10 @@ function State({ monitor: m }: { monitor: MonitorOut }) {
 function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
   const queryClient = useQueryClient()
   const tool = useSourceTitle()(m.adapter)
+  const kinds = useQuery(listMonitorKindsOptions())
+  const hasMedia = kinds.data?.items.some(
+    (k) => k.adapter === m.adapter && k.media
+  )
   const [deleting, setDeleting] = React.useState(false)
   const done = () => invalidateMonitors(queryClient)
   const failed = (e: unknown) => {
@@ -253,6 +258,34 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
             ? ` · ${m.unseen_alerts} new ${m.unseen_alerts === 1 ? "alert" : "alerts"}`
             : null}
         </p>
+        {hasMedia ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <label htmlFor={`media-${m.id}`}>New photos and videos</label>
+            <select
+              id={`media-${m.id}`}
+              value={m.media}
+              disabled={update.isPending}
+              onChange={(e) =>
+                update.mutate({
+                  path,
+                  body: { media: e.target.value as MonitorOut["media"] },
+                })
+              }
+              className="h-8 max-w-full rounded-md border border-input bg-transparent px-2"
+            >
+              {Object.entries(MEDIA).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            {m.media_waiting ? (
+              <span className="text-muted-foreground">
+                {m.media_waiting} waiting to be searched
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         {m.last_error || m.error_class ? (
           <p className="text-sm break-words">{m.last_error || m.error_class}</p>
         ) : null}

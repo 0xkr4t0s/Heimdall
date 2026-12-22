@@ -53,10 +53,21 @@ describe("map marks", () => {
       kind: "hatch",
       color,
     })
+
+    const movers = layers.find((l) => l.id === "overlay-movers")
+    const look =
+      movers?.type === "symbol" ? movers.layout?.["icon-image"] : null
+    expect(imageSpec(imageName(look, { mover: "aircraft", color }))).toEqual({
+      kind: "mover",
+      mover: "aircraft",
+      color,
+      back: tokens.canvas,
+    })
   })
 
   it("leaves other images alone", () => {
     expect(imageSpec("airport")).toBeNull()
     expect(imageSpec("mark|unknown|true|red|white")).toBeNull()
+    expect(imageSpec("mover|balloon|red|white")).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-collector"
-description = "Layer 3: the collector process and what it collects (GEO-001, NFR-010). Areas of interest and watched aircraft, aircraft positions from three ADS-B services with fallback, their storage and retention, and the routes over them."
+description = "Layer 3: the collector process and what it collects (GEO-001, GEO-002, NFR-010). Areas of interest, watched aircraft and vessels, aircraft positions from three ADS-B services with fallback, vessel positions from an AIS network, their storage and retention, and the routes over them."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 axum.workspace = true
+futures.workspace = true
 heimdall-core.workspace = true
 heimdall-egress.workspace = true
 heimdall-evidence.workspace = true

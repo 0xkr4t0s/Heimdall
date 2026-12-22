@@ -1,0 +1,35 @@
+# W3.8 (CORE-015): the posts of a followed public channel, each saved once.
+name = "capture_channel"
+version = "1.0.0"
+kind = "api"
+title = "Channel posts (Telegram, YouTube and web feeds)"
+inputs = ["Url"]
+outputs = ["ChannelPost", "FollowedChannel"]
+source_key = "channels"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per page and per file. No site here publishes a limit (11-data-sources).
+rate = 1
+per_seconds = 1
+burst = 5
+concurrency = 1
+
+[timeouts]
+run_s = 1800
+
+[egress]
+default_route = "vpn"  # the site sees who follows the channel
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+telegram_url = "https://t.me"  # where Telegram's web preview is
+max_pages = 10          # pages of 20 posts read back to the last post seen (Telegram)
+max_posts = 50          # posts of one feed, newest first
+max_file_mb = 50        # a photo or video
+max_run_mb = 500        # all files of one run
+max_page_mb = 10        # a page or a feed

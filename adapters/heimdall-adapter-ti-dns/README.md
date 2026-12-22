@@ -38,6 +38,10 @@ answers and 990 runs each). Review rerun on 2026-12-19: three more seeds, plus a
 4,000 inputs (odd unicode, dots, lengths, types) and 20,500 answers (splices, stray compression
 pointers, counts, flags, random bytes), all matching.
 
+## Added since the port (card W3.2, TI-006)
+
+`watch: true`, set by `heimdall-monitors` and not in the schema: the run also emits a `DnsRecordSet` per asked type that was answered (all its values, sorted; an SOA without its serial). NXDOMAIN gives empty sets, a failed type gives none, and a run in which no type was answered fails with `SourceUnavailable`, so a domain whose servers are broken shows up as a failing monitor.
+
 ## Where it differs from the reference
 
 - Record types dnspython reads with a class of its own that this port doesn't have (DNSSEC

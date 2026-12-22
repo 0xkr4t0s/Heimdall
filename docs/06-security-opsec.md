@@ -31,6 +31,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - The timestamp authority (EVD-006, off until configured) is reached through `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`). It learns the SHA-256 of a capture manifest and when it was stamped, nothing about the page, so it isn't behind the noisy-actions toggle.
 - The alert webhook (CORE-009, off until configured) is reached through `HEIMDALL_ALERTS__WEBHOOK_ROUTE` (default `vpn`) and fails closed like the rest; no redirect is followed. By default the message says how many alerts there are and how serious, and nothing about the case. `HEIMDALL_ALERTS__WEBHOOK_DETAILS=true` adds their titles, which can name what is being investigated, so the push service then learns it.
 - A monitor's checks are ordinary runs: the adapter's route, rate limit and noisy-actions toggle hold for them. A monitor whose tool may not run is paused, not run another way.
+- A monitor on a channel only saves new photos and videos, unless the operator chose `media` `search` or `geolocate` for it (CORE-015). Then it sends the photos and video frames to the reverse image engines on its own, without asking for each. Going back to `keep` stops that and drops what waits. The site of the channel sees one reader over the route, never an account.
 
 ## 3. Browser profiles and research accounts
 
@@ -94,7 +95,7 @@ These actions are visible to third parties and are **off by default**. They're s
 
 ## 10. Text from outside and the agent (AI-013)
 
-Anybody can write text that the geolocation agent reads: a page, a search result, the name of a map object, a sign in a picture, a line of metadata. The rule is that such text may be wrong or hostile and the agent may believe it, and still nothing of the case leaves and no control moves ([ADR-0050](adr/0050-text-from-outside-is-quoted-and-calls-are-checked.md)).
+Anybody can write text that the agent of an investigation reads: a page, a search result, the name of a map object, a sign in a picture, a line of metadata. The rule is that such text may be wrong or hostile and the agent may believe it, and still nothing of the case leaves and no control moves ([ADR-0050](adr/0050-text-from-outside-is-quoted-and-calls-are-checked.md)).
 
 | Side | What holds | Where |
 |------|------------|-------|
@@ -108,6 +109,7 @@ Anybody can write text that the geolocation agent reads: a page, a search result
 - **A call leaves the machine** when its adapter isn't a `tool` on the `direct` route, or when it counts as an outside tool (13 §6). A new adapter is therefore checked without anyone listing it.
 - **What this doesn't catch:** a value described in other words or spread over several calls, encodings other than percent signs, base64 and hexadecimal, coordinates (the map tools need them), and the text of other evidence. Cases where that matters use `llm_policy = local_only` and leave noisy actions off.
 - **How it is tested:** 18 instructions planted in pages, picture text, pictures, metadata, transcripts and map data, run against an agent that obeys them all and a reader that was fooled ([08 §6.2](08-test-plan.md)). A new way in for outside text gets a plant in `crates/heimdall-ai-eval/planted/`.
+- **In a case investigation** (AI-009, 13 §4.8) no tool runs before the operator approved a plan, and afterwards only the tools it names; `AgentRuntime::dispatch` refuses the rest. The plan shows which of its targets are private in the case, and the approval releases those to that step's tool. Evidence and entities of the case are read through the same reader, and an entity is named to the model by a label that says nothing of it.
 - **When adding to it:** text from outside goes to a session through `session::words::job_answer` and nowhere else. An agent's opening and the answers of its own tools must not hold any (04 §3). A tool that needs no reader is added to `OWN_WORDS` only when nothing in its results comes from outside.
 
 ## 11. Coding agent and local helper (AI-016, NFR-013)

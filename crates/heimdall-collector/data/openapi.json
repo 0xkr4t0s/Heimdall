@@ -406,6 +406,125 @@
         ]
       }
     },
+    "/api/geo/vessel-tracks": {
+      "get": {
+        "description": "Where a vessel was, oldest point first. The last 24 hours unless told otherwise.",
+        "operationId": "get_vessel_track",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mmsi",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mmsi"
+            },
+            "description": "Nine digits, the first 2 to 9."
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselTrackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Vessel Track",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/vessel-positions": {
+      "get": {
+        "description": "The vessels in a box at one moment, now unless told otherwise.",
+        "operationId": "get_vessel_positions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bbox",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bbox"
+            },
+            "description": "`west,south,east,north` in degrees."
+          },
+          {
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselPositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Vessel Positions",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
     "/api/geo/collector": {
       "get": {
         "description": "Whether the collector runs, which sources answer, and how much is stored.",
@@ -1023,7 +1142,7 @@
       "WatchOut": {
         "title": "WatchOut",
         "type": "object",
-        "description": "A watched aircraft (GEO-001).",
+        "description": "A watched aircraft or vessel (GEO-001, GEO-002).",
         "properties": {
           "id": {
             "type": "string",
@@ -1043,7 +1162,8 @@
           "kind": {
             "type": "string",
             "enum": [
-              "aircraft"
+              "aircraft",
+              "vessel"
             ],
             "title": "Kind"
           },
@@ -1052,7 +1172,8 @@
             "enum": [
               "icao24",
               "registration",
-              "callsign"
+              "callsign",
+              "mmsi"
             ],
             "title": "Id Type"
           },
@@ -1089,6 +1210,18 @@
             ],
             "description": "The aircraft seen last under this identifier.",
             "title": "Aircraft"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vessel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The vessel with this MMSI, once it was heard.",
+            "title": "Vessel"
           }
         },
         "required": [
@@ -1101,13 +1234,14 @@
           "active",
           "created_at",
           "updated_at",
-          "aircraft"
+          "aircraft",
+          "vessel"
         ]
       },
       "WatchesOut": {
         "title": "WatchesOut",
         "type": "object",
-        "description": "Watched aircraft, oldest first.",
+        "description": "Watched aircraft and vessels, oldest first.",
         "properties": {
           "items": {
             "type": "array",
@@ -1124,14 +1258,15 @@
       "WatchIn": {
         "title": "WatchIn",
         "type": "object",
-        "description": "An aircraft to watch, by ICAO address, registration or callsign.",
+        "description": "An aircraft to watch, by ICAO address, registration or callsign, or a vessel, by MMSI.",
         "properties": {
           "id_type": {
             "type": "string",
             "enum": [
               "icao24",
               "registration",
-              "callsign"
+              "callsign",
+              "mmsi"
             ],
             "title": "Id Type"
           },
@@ -1317,17 +1452,27 @@
           "samples_bytes": {
             "type": "integer",
             "title": "Samples Bytes"
+          },
+          "vessel_positions_bytes": {
+            "type": "integer",
+            "title": "Vessel Positions Bytes"
+          },
+          "vessel_samples_bytes": {
+            "type": "integer",
+            "title": "Vessel Samples Bytes"
           }
         },
         "required": [
           "positions_bytes",
-          "samples_bytes"
+          "samples_bytes",
+          "vessel_positions_bytes",
+          "vessel_samples_bytes"
         ]
       },
       "CollectorOut": {
         "title": "CollectorOut",
         "type": "object",
-        "description": "How the collector is doing (GEO-001, NFR-010).",
+        "description": "How the collector is doing (GEO-001, GEO-002, NFR-010).",
         "properties": {
           "running": {
             "type": "boolean",
@@ -1352,11 +1497,12 @@
           },
           "active_watches": {
             "type": "integer",
-            "title": "Active Watches"
+            "title": "Active Watches",
+            "description": "Aircraft; vessels are counted in `ships`."
           },
           "stale": {
             "type": "boolean",
-            "description": "Something is watched and no source has answered for five minutes.",
+            "description": "Something is watched and no ADS-B service has answered for five minutes.",
             "title": "Stale"
           },
           "last_answer": {
@@ -1379,6 +1525,9 @@
             "description": "Empty before the first round.",
             "title": "Sources"
           },
+          "ships": {
+            "$ref": "#/components/schemas/ShipsOut"
+          },
           "settings": {
             "$ref": "#/components/schemas/CollectorSettingsOut"
           },
@@ -1394,8 +1543,623 @@
           "stale",
           "last_answer",
           "sources",
+          "ships",
           "settings",
           "storage"
+        ]
+      },
+      "Vessel": {
+        "title": "Vessel",
+        "type": "object",
+        "description": "What a vessel last said it is. The crew types it in, so any of it can be missing or wrong.",
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "description": "Nine digits, the first 2 to 9.",
+            "title": "Mmsi"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "imo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imo"
+          },
+          "ship_type": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AIS code: 30 fishing, 60 to 69 passengers, 70 to 79 cargo, 80 to 89 tanker, ...",
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M"
+          },
+          "beam_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beam M"
+          },
+          "draught_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draught M"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it expects to arrive, `MM-DD HH:MM` in UTC.",
+            "title": "Eta"
+          },
+          "first_seen": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First Seen"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Seen"
+          }
+        },
+        "required": [
+          "mmsi",
+          "name",
+          "callsign",
+          "imo",
+          "ship_type",
+          "length_m",
+          "beam_m",
+          "draught_m",
+          "destination",
+          "eta",
+          "first_seen",
+          "last_seen"
+        ]
+      },
+      "VesselPoint": {
+        "title": "VesselPoint",
+        "type": "object",
+        "description": "Where a vessel was at one moment.",
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the position was heard.",
+            "title": "Ts"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "sog_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Speed over the ground in knots.",
+            "title": "Sog Kt"
+          },
+          "cog_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Cog Deg"
+          },
+          "heading_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the bow points, degrees from true north.",
+            "title": "Heading Deg"
+          },
+          "nav_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...",
+            "title": "Nav Status"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "class_a",
+              "class_b",
+              "long_range"
+            ],
+            "description": "The kind of report.",
+            "title": "Method"
+          },
+          "source": {
+            "type": "string",
+            "description": "The receiver or feed that heard it.",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "ts",
+          "lat",
+          "lon",
+          "sog_kt",
+          "cog_deg",
+          "heading_deg",
+          "nav_status",
+          "method",
+          "source"
+        ]
+      },
+      "VesselTrackOut": {
+        "title": "VesselTrackOut",
+        "type": "object",
+        "description": "A vessel's track, oldest point first (GEO-002).",
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "description": "Nine digits, the first 2 to 9.",
+            "title": "Mmsi"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "To"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vessel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` when it was never heard.",
+            "title": "Vessel"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VesselPoint"
+            },
+            "title": "Points"
+          },
+          "sampled": {
+            "type": "boolean",
+            "description": "The window holds more positions than one answer, so there is one per sampling interval.",
+            "title": "Sampled"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "It holds more than that, too; the newest are here.",
+            "title": "Truncated"
+          }
+        },
+        "required": [
+          "mmsi",
+          "from",
+          "to",
+          "vessel",
+          "points",
+          "sampled",
+          "truncated"
+        ]
+      },
+      "VesselPosition": {
+        "title": "VesselPosition",
+        "type": "object",
+        "description": "The last position of a vessel before a moment.",
+        "properties": {
+          "mmsi": {
+            "type": "integer",
+            "description": "Nine digits, the first 2 to 9.",
+            "title": "Mmsi"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "ship_type": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship Type"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the position was heard.",
+            "title": "Ts"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "sog_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Speed over the ground in knots.",
+            "title": "Sog Kt"
+          },
+          "cog_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Cog Deg"
+          },
+          "heading_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the bow points, degrees from true north.",
+            "title": "Heading Deg"
+          },
+          "nav_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...",
+            "title": "Nav Status"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "class_a",
+              "class_b",
+              "long_range"
+            ],
+            "description": "The kind of report.",
+            "title": "Method"
+          },
+          "source": {
+            "type": "string",
+            "description": "The receiver or feed that heard it.",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "mmsi",
+          "name",
+          "ship_type",
+          "length_m",
+          "ts",
+          "lat",
+          "lon",
+          "sog_kt",
+          "cog_deg",
+          "heading_deg",
+          "nav_status",
+          "method",
+          "source"
+        ]
+      },
+      "VesselPositionsOut": {
+        "title": "VesselPositionsOut",
+        "type": "object",
+        "description": "The vessels in a box at one moment (GEO-002).",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VesselPosition"
+            },
+            "title": "Items"
+          },
+          "sampled": {
+            "type": "boolean",
+            "description": "Taken from the samples, because the positions of that time are gone.",
+            "title": "Sampled"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "required": [
+          "at",
+          "items",
+          "sampled",
+          "truncated"
+        ]
+      },
+      "ShipSource": {
+        "title": "ShipSource",
+        "type": "object",
+        "description": "How the connection to the AIS network is doing.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "description": "Its home page, to credit it with.",
+            "title": "Url"
+          },
+          "connected": {
+            "type": "boolean",
+            "title": "Connected"
+          },
+          "last_message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last ship was heard.",
+            "title": "Last Message"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last failure, until a connection stands.",
+            "title": "Error"
+          },
+          "resting_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It is not tried before this.",
+            "title": "Resting Until"
+          },
+          "areas_left_out": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the active areas that are more than the network allows this connection.",
+            "title": "Areas Left Out"
+          },
+          "vessels_left_out": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "MMSIs of the watched vessels that are.",
+            "title": "Vessels Left Out"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "connected",
+          "last_message",
+          "error_class",
+          "error",
+          "resting_until",
+          "areas_left_out",
+          "vessels_left_out"
+        ]
+      },
+      "ShipsOut": {
+        "title": "ShipsOut",
+        "type": "object",
+        "description": "How ship tracking is doing (GEO-002).",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "A server is set.",
+            "title": "Enabled"
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "The collector runs and its connection stands.",
+            "title": "Connected"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "Something is watched and the connection does not stand.",
+            "title": "Stale"
+          },
+          "active_watches": {
+            "type": "integer",
+            "title": "Active Watches",
+            "description": "Watched vessels."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShipSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` before the first try.",
+            "title": "Source"
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The credits to show with the vessels' positions.",
+            "title": "Credits"
+          }
+        },
+        "required": [
+          "enabled",
+          "connected",
+          "stale",
+          "active_watches",
+          "source",
+          "credits"
         ]
       }
     }

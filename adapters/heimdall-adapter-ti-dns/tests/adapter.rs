@@ -328,6 +328,83 @@ fn pivots_from_a_domain() {
     assert!(DnsInput::validate(&json!({"domain": "example.com"})).is_ok());
 }
 
+// ---------- a monitor's check (TI-006) ----------
+
+async fn sets(domain: &str, rrtypes: &[&str], reply: fn(&Seen) -> Reply) -> Vec<(String, Value)> {
+    let resolver = common::resolver(reply).await;
+    let ctx = common::ctx_for(&resolver);
+    let input = DnsInput { watch: true, ..DnsInput::with_types(domain, rrtypes) };
+    adapter().run(&ctx, input).await.unwrap();
+    let evidence = ctx.captures()[0].sha256.clone();
+    let sets = ctx.results().into_iter().filter(|r| r.get("values").is_some());
+    sets.map(|r| {
+        assert_eq!((&r["domain"], &r["evidence_sha256"]), (&json!(domain), &json!(evidence)));
+        (r["rrtype"].as_str().unwrap().to_owned(), r["values"].clone())
+    })
+    .collect()
+}
+
+fn set(rrtype: &str, values: Value) -> (String, Value) {
+    (rrtype.to_owned(), values)
+}
+
+#[tokio::test]
+async fn ti006_a_check_gives_the_values_of_each_type() {
+    assert_eq!(
+        sets("example.com", &["MX", "SOA", "CNAME"], fixture_reply).await,
+        [
+            set("MX", json!(["10 mail.example.com", "20 mx2.example.net"])),
+            // Without its serial, 2026101201.
+            set("SOA", json!(["ns.icann.org noc.dns.icann.org 7200 3600 1209600 3600"])),
+            set("CNAME", json!([])),
+        ]
+    );
+    // The addresses at the end of a chain are the name's; the chain's own names aren't among them.
+    assert_eq!(sets("www.example.com", &["A"], fixture_reply).await, [set("A", json!(["192.0.2.20"]))]);
+}
+
+#[tokio::test]
+async fn ti006_a_type_without_an_answer_has_no_set() {
+    let reply = |req: &Seen| match req.rrtype().as_str() {
+        "MX" => Some((503, Vec::new(), Vec::new())),
+        "TXT" => ok(servfail_for(&req.body)),
+        _ => fixture_reply(req),
+    };
+    let found = sets("example.com", &["A", "MX", "TXT"], reply).await;
+    assert_eq!(found, [set("A", json!(["192.0.2.10", "192.0.2.11"]))]);
+}
+
+#[tokio::test]
+async fn ti006_a_name_that_does_not_exist_has_no_values_of_any_type() {
+    assert_eq!(
+        sets("nothing-here.example", &["A", "NS"], fixture_reply).await,
+        [set("A", json!([])), set("NS", json!([]))]
+    );
+    // NXDOMAIN at the end of a chain: the CNAME is there all the same.
+    assert_eq!(
+        sets("old.example.com", &["A", "CNAME"], fixture_reply).await,
+        [set("A", json!([])), set("CNAME", json!(["gone-app.example-cloud.net"]))]
+    );
+}
+
+#[tokio::test]
+async fn ti006_a_check_without_any_answer_fails() {
+    let resolver = common::resolver(|req| ok(servfail_for(&req.body))).await;
+    let ctx = common::ctx_for(&resolver);
+    let input = DnsInput { watch: true, ..DnsInput::with_types("example.com", &["TXT"]) };
+    let err = adapter().run(&ctx, input).await.unwrap_err();
+    assert_eq!(err.class, ErrorClass::SourceUnavailable);
+    assert_eq!(err.message, "no DNS answer about example.com (SERVFAIL)");
+}
+
+#[tokio::test]
+async fn ti006_an_operators_run_has_no_sets() {
+    let resolver = common::resolver(fixture_reply).await;
+    let ctx = common::ctx_for(&resolver);
+    adapter().run(&ctx, DnsInput::with_types("example.com", &["MX"])).await.unwrap();
+    assert!(ctx.results().iter().all(|r| r.get("values").is_none()));
+}
+
 // ---------- canary ----------
 
 #[tokio::test]
@@ -340,4 +417,11 @@ async fn canary_live_resolver() {
     let summary = adapter().run(&ctx, DnsInput::with_types("example.com", &["A", "NS"])).await.unwrap();
     assert!(summary.results >= 2);
     assert!(ctx.results().iter().any(|r| r["rrtype"] == "NS"));
+
+    let ctx = heimdall_adapter_sdk::testing::FakeContext::new(&adapter()).with_http(client(), client());
+    adapter().run(&ctx, DnsInput { watch: true, ..DnsInput::new("example.com") }).await.unwrap();
+    let results = ctx.results();
+    let sets: Vec<&Value> = results.iter().filter(|r| r.get("values").is_some()).collect();
+    assert_eq!(sets.len(), 8);
+    assert!(sets.iter().any(|s| s["rrtype"] == "NS" && !s["values"].as_array().unwrap().is_empty()));
 }

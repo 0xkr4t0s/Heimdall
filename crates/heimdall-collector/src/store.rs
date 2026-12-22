@@ -1,6 +1,6 @@
-//! The `geo` schema (03 §2): areas, watches and the aircraft position series. Everything that asks
-//! about positions reads both series, so an answer doesn't change when old positions are dropped,
-//! beyond getting coarser.
+//! The `geo` schema (03 §2): areas, watches and the aircraft position series; the vessels' are in
+//! [`crate::fleet`]. Everything that asks about positions reads both series, so an answer doesn't
+//! change when old positions are dropped, beyond getting coarser.
 
 use heimdall_core::ids::new_id;
 use heimdall_graph::routes::output::time as as_time;
@@ -12,6 +12,7 @@ use time::{Duration, OffsetDateTime};
 
 use crate::adsb::Sighting;
 use crate::area::Area;
+use crate::fleet::{self, Vessel};
 use crate::thin::Last;
 
 /// How a watched aircraft is named.
@@ -39,7 +40,39 @@ impl IdType {
     }
 }
 
-/// What the collector asks about.
+/// What a watch follows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Subject {
+    Aircraft(IdType),
+    /// A ship, by its MMSI.
+    Vessel,
+}
+
+impl Subject {
+    pub const NAMES: [&'static str; 4] = ["icao24", "registration", "callsign", "mmsi"];
+
+    /// The table's `id_type`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Aircraft(id_type) => id_type.as_str(),
+            Self::Vessel => "mmsi",
+        }
+    }
+
+    /// The table's `kind`.
+    pub fn kind(self) -> &'static str {
+        match self {
+            Self::Aircraft(_) => "aircraft",
+            Self::Vessel => "vessel",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        if name == "mmsi" { Some(Self::Vessel) } else { IdType::from_name(name).map(Self::Aircraft) }
+    }
+}
+
+/// What the collector asks the ADS-B services about.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Targets {
     pub areas: Vec<Area>,
@@ -55,23 +88,7 @@ impl Targets {
 /// The active areas and aircraft, without those of archived cases. An aircraft watched in two cases
 /// is there once.
 pub async fn targets(conn: &mut PgConnection) -> Result<Targets, sqlx::Error> {
-    let shapes = sqlx::query!(
-        r#"SELECT a.id, ST_AsGeoJSON(a.geom)::jsonb AS "geometry!"
-           FROM geo.aoi a LEFT JOIN core."case" c ON c.id = a.case_id
-           WHERE a.active AND (c.id IS NULL OR c.status <> 'archived')
-           ORDER BY a.id"#
-    )
-    .fetch_all(&mut *conn)
-    .await?;
-    let mut areas = Vec::with_capacity(shapes.len());
-    for shape in shapes {
-        match Area::from_geojson(&shape.geometry) {
-            Ok(area) => areas.push(area),
-            Err(error) => {
-                tracing::warn!(module = "collector", aoi_id = shape.id, error, "collector.area_unusable");
-            }
-        }
-    }
+    let areas = active_areas(&mut *conn).await?.into_iter().map(|(_, area)| area).collect();
     let watched = sqlx::query!(
         r#"SELECT DISTINCT w.id_type, w.identifier
            FROM geo.watch w LEFT JOIN core."case" c ON c.id = w.case_id
@@ -83,6 +100,28 @@ pub async fn targets(conn: &mut PgConnection) -> Result<Targets, sqlx::Error> {
     let watched =
         watched.into_iter().filter_map(|w| Some((IdType::from_name(&w.id_type)?, w.identifier))).collect();
     Ok(Targets { areas, watched })
+}
+
+/// The active areas with their ids, oldest first, without those of archived cases.
+pub async fn active_areas(conn: &mut PgConnection) -> Result<Vec<(String, Area)>, sqlx::Error> {
+    let shapes = sqlx::query!(
+        r#"SELECT a.id, ST_AsGeoJSON(a.geom)::jsonb AS "geometry!"
+           FROM geo.aoi a LEFT JOIN core."case" c ON c.id = a.case_id
+           WHERE a.active AND (c.id IS NULL OR c.status <> 'archived')
+           ORDER BY a.id"#
+    )
+    .fetch_all(conn)
+    .await?;
+    let mut areas = Vec::with_capacity(shapes.len());
+    for shape in shapes {
+        match Area::from_geojson(&shape.geometry) {
+            Ok(area) => areas.push((shape.id, area)),
+            Err(error) => {
+                tracing::warn!(module = "collector", aoi_id = shape.id, error, "collector.area_unusable");
+            }
+        }
+    }
+    Ok(areas)
 }
 
 /// The newest stored position of each aircraft seen in the last two hours, for a collector that starts.
@@ -185,8 +224,8 @@ pub async fn save(
     Ok(())
 }
 
-/// Drops positions older than `cutoff`; the samples stay. Returns how many chunks went, or rows where
-/// the series is a plain table.
+/// Drops the positions of aircraft and vessels older than `cutoff`; the samples stay. Returns how many
+/// chunks went, or rows where the series are plain tables.
 pub async fn drop_positions_before(
     conn: &mut PgConnection,
     cutoff: OffsetDateTime,
@@ -202,15 +241,25 @@ pub async fn compress_next_chunk(
     sqlx::query_scalar!(r#"SELECT geo.compress_next_chunk($1) AS "more!""#, cutoff).fetch_one(conn).await
 }
 
-/// Bytes on disk of the positions and of the samples.
-pub async fn series_bytes(conn: &mut PgConnection) -> Result<(i64, i64), sqlx::Error> {
-    let row = sqlx::query!(
-        r#"SELECT geo.series_bytes('aircraft_position') AS "positions!",
-                  geo.series_bytes('aircraft_sample') AS "samples!""#
+/// Bytes on disk of each series.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct SeriesBytes {
+    pub positions_bytes: i64,
+    pub samples_bytes: i64,
+    pub vessel_positions_bytes: i64,
+    pub vessel_samples_bytes: i64,
+}
+
+pub async fn series_bytes(conn: &mut PgConnection) -> Result<SeriesBytes, sqlx::Error> {
+    sqlx::query_as!(
+        SeriesBytes,
+        r#"SELECT geo.series_bytes('aircraft_position') AS "positions_bytes!",
+                  geo.series_bytes('aircraft_sample') AS "samples_bytes!",
+                  geo.series_bytes('vessel_position') AS "vessel_positions_bytes!",
+                  geo.series_bytes('vessel_sample') AS "vessel_samples_bytes!""#
     )
     .fetch_one(conn)
-    .await?;
-    Ok((row.positions, row.samples))
+    .await
 }
 
 /// What the sources say an aircraft is.
@@ -256,14 +305,29 @@ pub struct Point {
     pub source: String,
 }
 
-/// An aircraft's track.
+/// An aircraft's or a vessel's track.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Track {
-    pub points: Vec<Point>,
+pub struct Track<P = Point> {
+    pub points: Vec<P>,
     /// The window holds more positions than asked for, so these are one per sampling interval.
     pub sampled: bool,
     /// It holds more samples than that, too: the newest are here.
     pub truncated: bool,
+}
+
+impl<P> Track<P> {
+    /// Turns what was read, newest first and up to one more than `limit`, into a track. `samples` are
+    /// there when the positions were too many.
+    pub(crate) fn cut(positions: Vec<P>, samples: Option<Vec<P>>, limit: i64) -> Self {
+        let sampled = samples.is_some();
+        let mut points = samples.unwrap_or(positions);
+        let truncated = i64::try_from(points.len()).is_ok_and(|n| n > limit);
+        if truncated {
+            points.pop();
+        }
+        points.reverse();
+        Self { points, sampled, truncated }
+    }
 }
 
 /// Where an aircraft was from `from` to `to`, oldest first, at most `limit` points.
@@ -274,19 +338,10 @@ pub async fn track(
     to: OffsetDateTime,
     limit: i64,
 ) -> Result<Track, sqlx::Error> {
-    let mut sampled = false;
-    let mut points = read_track(&mut *conn, icao24, from, to, false, limit + 1).await?;
-    let over = |points: &[Point]| i64::try_from(points.len()).is_ok_and(|n| n > limit);
-    if over(&points) {
-        sampled = true;
-        points = read_track(conn, icao24, from, to, true, limit + 1).await?;
-    }
-    let truncated = over(&points);
-    if truncated {
-        points.pop();
-    }
-    points.reverse();
-    Ok(Track { points, sampled, truncated })
+    let positions = read_track(&mut *conn, icao24, from, to, false, limit + 1).await?;
+    let over = i64::try_from(positions.len()).is_ok_and(|n| n > limit);
+    let samples = if over { Some(read_track(conn, icao24, from, to, true, limit + 1).await?) } else { None };
+    Ok(Track::cut(positions, samples, limit))
 }
 
 /// Newest first. A sample is the same row as its position, so the union holds it once.
@@ -530,7 +585,7 @@ pub async fn delete_aoi(conn: &mut PgConnection, id: &str) -> Result<bool, Audit
     Ok(true)
 }
 
-/// A watched aircraft, with what was last seen under its identifier.
+/// A watched aircraft or vessel, with what was last seen under its identifier.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Watch {
     pub id: String,
@@ -546,6 +601,8 @@ pub struct Watch {
     pub updated_at: OffsetDateTime,
     /// The aircraft seen last under this identifier.
     pub aircraft: Option<Aircraft>,
+    /// The vessel with this MMSI, once heard.
+    pub vessel: Option<Vessel>,
 }
 
 /// The watches, oldest first: all of them, those of `case_id`, or the one with `id`.
@@ -570,9 +627,16 @@ pub async fn watches(
         case_id,
         id
     )
-    .fetch_all(conn)
+    .fetch_all(&mut *conn)
     .await?;
+    let mmsi = |identifier: &str| identifier.parse::<i32>().ok();
+    let ships: Vec<i32> =
+        rows.iter().filter(|r| r.kind == "vessel").filter_map(|r| mmsi(&r.identifier)).collect();
+    let ships = fleet::vessels(conn, &ships).await?;
     let watch = rows.into_iter().map(|r| {
+        let vessel = (r.kind == "vessel")
+            .then(|| ships.iter().find(|v| mmsi(&r.identifier) == Some(v.mmsi)).cloned())
+            .flatten();
         let aircraft = match (r.icao24, r.first_seen, r.last_seen) {
             (Some(icao24), Some(first_seen), Some(last_seen)) => Some(Aircraft {
                 icao24,
@@ -596,16 +660,17 @@ pub async fn watches(
             created_at: r.created_at,
             updated_at: r.updated_at,
             aircraft,
+            vessel,
         }
     });
     Ok(watch.collect())
 }
 
-/// Starts to watch an aircraft. `None` when the case watches it already.
+/// Starts to watch an aircraft or a vessel. `None` when the case watches it already.
 pub async fn create_watch(
     conn: &mut PgConnection,
     case_id: Option<&str>,
-    id_type: IdType,
+    subject: Subject,
     identifier: &str,
     label: &str,
     active: bool,
@@ -613,10 +678,11 @@ pub async fn create_watch(
     let id = new_id();
     let done = sqlx::query!(
         "INSERT INTO geo.watch (id, case_id, kind, id_type, identifier, label, active)
-         VALUES ($1, $2, 'aircraft', $3, $4, $5, $6) ON CONFLICT DO NOTHING",
+         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING",
         id,
         case_id,
-        id_type.as_str(),
+        subject.kind(),
+        subject.as_str(),
         identifier,
         label,
         active
@@ -627,7 +693,7 @@ pub async fn create_watch(
         return Ok(None);
     }
     let entry = entry("watch.create", case_id, "watch", &id)
-        .detail("id_type", id_type.as_str())
+        .detail("id_type", subject.as_str())
         .detail("identifier", identifier)
         .detail("active", active);
     audit::append(conn, entry).await?;

@@ -1,0 +1,179 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, case_id, coalesce(subject_sha256, '') AS \"subject_sha256!\", subject_kind, goal, title,\n                      status, mode, budget, used, skills, agent, created_at, updated_at\n               FROM geoint.investigation WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject_sha256!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "subject_kind",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "subject_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "goal",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "goal"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "mode",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "mode"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "budget",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "budget"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "used",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "used"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "skills",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "skills"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "agent",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "agent"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "aed2a8e29cde579eb63d2b9b3b5880b8bc1c98feb3ffd19f4a2de904bb58d73c"
+}

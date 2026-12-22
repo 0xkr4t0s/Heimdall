@@ -29,6 +29,9 @@ str_enum! {
         /// Calls are held because their input would send something of the case out of the machine; the
         /// operator sends them as they are, or goes on without (AI-013).
         PrivateValues = "private_values",
+        /// The agent of a case investigation proposes a plan: the operator approves it or sends it back
+        /// (AI-009).
+        Plan = "plan",
         /// The round budget is used up.
         BudgetRounds = "budget.rounds",
         /// The tool-call budget is used up.
@@ -109,6 +112,55 @@ pub struct ReleasedValue {
     pub tool: String,
     /// [`PrivateValue::value`].
     pub value: String,
+}
+
+/// One step of a case investigation's plan: a tool, and what for (AI-009).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+pub struct PlanStep {
+    /// The adapter.
+    pub tool: String,
+    /// The adapter's title.
+    #[serde(default)]
+    pub title: String,
+    /// What the step should find out.
+    pub purpose: String,
+    /// What it is about to be asked, as far as that is known: names, addresses, places.
+    #[serde(default)]
+    pub targets: Vec<String>,
+    /// Its input leaves the machine.
+    #[serde(default, deserialize_with = "lax::de_bool")]
+    pub leaves: bool,
+    /// It leaves a trace outside; approving the plan allows it.
+    #[serde(default, deserialize_with = "lax::de_bool")]
+    pub outside: bool,
+    /// What of the case is in the targets; approving the plan lets the tool send it (AI-013).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub private: Vec<PrivateValue>,
+}
+
+/// The plan of a case investigation. Only the tools of the approved one run (AI-009).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+pub struct Plan {
+    /// Names this plan: the operator decides on exactly the one they saw.
+    pub id: String,
+    /// The approach in a few sentences.
+    #[serde(default)]
+    pub summary: String,
+    /// The steps, in order.
+    pub steps: Vec<PlanStep>,
+    /// When it was proposed, or approved once it is.
+    pub since: PyDateTime,
+}
+
+impl Plan {
+    /// The step that covers a tool; of several, one that allows it to leave a trace.
+    pub fn step(&self, tool: &str) -> Option<&PlanStep> {
+        let mut steps = self.steps.iter().filter(|s| s.tool == tool);
+        let first = steps.next()?;
+        Some(steps.find(|s| s.outside).filter(|_| !first.outside).unwrap_or(first))
+    }
 }
 
 /// The most tool calls one round may ask for.
@@ -234,6 +286,12 @@ pub struct AgentState {
     /// The private values of the case the operator released, each for one tool (AI-013).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub released: Vec<ReleasedValue>,
+    /// A case investigation's approved plan (AI-009).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<Plan>,
+    /// The plan that waits for the operator.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposed_plan: Option<Plan>,
 }
 
 #[allow(clippy::derivable_impls)] // the enum comes from `str_enum!`, which derives no Default
@@ -372,6 +430,8 @@ crate::lax::object_only!(
     ToolRequest,
     PrivateValue,
     ReleasedValue,
+    PlanStep,
+    Plan,
     ToolCall,
     Wait,
     AgentState,

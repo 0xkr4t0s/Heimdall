@@ -67,7 +67,12 @@ struct Source {
 
 /// How long a source rests after its `failures`th failure in a row. `jitter` is from 0 to 1.
 pub fn rest_after(error: &AdapterError, failures: u32, jitter: f64) -> Duration {
-    let backoff = REST.saturating_mul(1 << failures.saturating_sub(1).min(10)).min(MAX_REST);
+    backoff(REST, error, failures, jitter)
+}
+
+/// The same, with a first rest of `first`.
+pub(crate) fn backoff(first: Duration, error: &AdapterError, failures: u32, jitter: f64) -> Duration {
+    let backoff = first.saturating_mul(1 << failures.saturating_sub(1).min(10)).min(MAX_REST);
     let rest = match error.class {
         ErrorClass::Blocked => BLOCKED_REST,
         ErrorClass::RateLimited => error.retry_after.unwrap_or_default().min(MAX_RETRY_AFTER).max(backoff),
@@ -93,7 +98,7 @@ pub struct Flights<C> {
     settings: Arc<Settings>,
     sources: Vec<Source>,
     client: Option<(Client, Instant)>,
-    known: Option<Known>,
+    known: Option<Known<String>>,
 }
 
 impl<C: ConnectionLike + Clone + Send + Sync> Flights<C> {
@@ -176,7 +181,8 @@ impl<C: ConnectionLike + Clone + Send + Sync> Flights<C> {
         let mut tx = self.db.begin().await?;
         store::save(&mut tx, source.as_str(), &new, self.settings.collector.sample_s).await?;
         tx.commit().await?;
-        known.stored(&new, utcnow());
+        known.stored(new.iter().map(Into::into));
+        known.forget(utcnow());
         Ok(new.len())
     }
 

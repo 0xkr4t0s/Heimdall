@@ -1,0 +1,186 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT st.id, st.entity_id, st.case_id, st.prop, st.prop_type, left(st.value, $3) AS \"value!\",\n                      length(st.value) > $3 AS \"cut!\",\n                      CASE WHEN st.prop_type = 'entity' THEN st.value ELSE coalesce(st.value_norm, md5(st.value)) END AS \"key!\",\n                      coalesce(st.adapter, st.origin) AS \"source!\", st.origin, st.run_id, st.evidence_sha256, st.confidence,\n                      greatest(st.first_seen, st.decided_at, e.created_at) AS \"known_since!\", st.last_seen,\n                      st.retracted_at\n               FROM graph.statement st JOIN graph.entity e ON e.id = st.entity_id\n               WHERE st.entity_id = ANY($1::varchar[])\n                 AND graph.known_at(st.first_seen, st.retracted_at, st.ai_status, st.decided_at, $2)\n               ORDER BY st.id LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "prop",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "prop_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "value!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "cut!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "source!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "origin",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "evidence_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "evidence_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "confidence",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "confidence"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "known_since!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "last_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "retracted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "retracted_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      false,
+      true,
+      true,
+      false,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "3eba7fd4dc38a1dc77958c4304c891068b258d7d31ce5bdabce50f222cbbb248"
+}

@@ -1,6 +1,7 @@
-//! GRAPH-011: random searches over a random graph, each compared with a second implementation that
-//! reads the tables whole and goes through them entity by entity. It shares only the FollowTheMoney
-//! model with the crate. Skipped without the test Postgres (docs/08 §8).
+//! GRAPH-011 and GRAPH-012: random searches, chains and rankings over a random graph, each compared
+//! with a second implementation that reads the tables whole and goes through them entity by entity.
+//! It shares only the FollowTheMoney model with the crate, and what matches across cases
+//! (GRAPH-006). Skipped without the test Postgres (docs/08 §8).
 //! `HEIMDALL_EXPLORE_SEED` tries another graph and other searches.
 #![allow(clippy::unwrap_used)]
 
@@ -8,9 +9,12 @@ mod kit;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use heimdall_explore::query::{Count, Set, View};
+use heimdall_explore::chains::{self, Hub};
+use heimdall_explore::connected;
+use heimdall_explore::query::{Chains, Connected, Count, Set, View};
 use heimdall_explore::run::{self, Asked};
 use heimdall_ftm::{PropertyType, model, pivot_forms, value_norm};
+use heimdall_graph::crosscase::cross_case_matches;
 use heimdall_graph::service::{Source, retract_statement};
 use heimdall_store::testing::TestDatabase;
 use kit::{Kit, model_says, tool};
@@ -49,6 +53,10 @@ const DATES: [&str; 8] =
 const NUMBERS: [&str; 6] = ["1", "9.5", "10", "-3", "1,250", "60"];
 const COUNTRIES: [&str; 3] = ["ru", "de", "fr"];
 const SOURCES: [&str; 4] = ["ti_a", "ti_b", "operator", "ai_extract"];
+const EMAILS: [&str; 5] =
+    ["a@mail.example", "A@mail.example", "b@mail.example", "office@quay.example", "c@mail.example"];
+const PHONES: [&str; 4] = ["+4930123456", "+49 30 123456", "+4930999999", "+79161234567"];
+const CODES: [&str; 3] = ["529900T8BM49AURSDO55", "5493001KJTIIGC8Y1R12", "HWUPKR0MPOU8FGXBT394"];
 const NOTES: [&str; 3] = ["Seen at the QUAY", "a_b", "nothing of note"];
 
 fn source(dice: &mut Dice) -> Source {
@@ -88,6 +96,15 @@ async fn grown(kit: &Kit, dice: &mut Dice) {
             }
             if dice.one_in(3) {
                 props["notes"] = json!(dice.pick(&NOTES));
+            }
+            if schema != "RealEstate" && dice.one_in(4) {
+                props["email"] = json!(dice.pick(&EMAILS));
+            }
+            if schema != "RealEstate" && dice.one_in(6) {
+                props["phone"] = json!(dice.some(&PHONES, 1));
+            }
+            if schema == "Company" && dice.one_in(3) {
+                props["leiCode"] = json!(dice.pick(&CODES));
             }
             let id = kit.say(None, case, schema, props, &source(dice)).await;
             if dice.one_in(3) && schema != "UserAccount" {
@@ -205,6 +222,7 @@ struct Statement {
 
 #[derive(sqlx::FromRow)]
 struct Edge {
+    entity_id: String,
     source_id: String,
     target_id: String,
     rel_entity_id: Option<String>,
@@ -219,6 +237,8 @@ struct World {
     said: BTreeMap<String, Vec<Statement>>,
     edges: Vec<Edge>,
     suggested: BTreeSet<String>,
+    /// The same thing in two cases, both ways, with why.
+    same: BTreeMap<(String, String), &'static str>,
 }
 
 fn texts(value: &Value) -> Vec<&str> {
@@ -253,7 +273,7 @@ impl World {
         .await
         .unwrap();
         let edges = sqlx::query_as(
-            "SELECT source_id, target_id, rel_entity_id, schema, prop, directed FROM graph.edge",
+            "SELECT entity_id, source_id, target_id, rel_entity_id, schema, prop, directed FROM graph.edge",
         )
         .fetch_all(pool)
         .await
@@ -265,7 +285,15 @@ impl World {
         .await
         .unwrap();
         let entities = entities.into_iter().map(|e| (e.id.clone(), e)).collect();
-        let mut world = Self { entities, said: BTreeMap::new(), edges, suggested: BTreeSet::new() };
+        let mut same = BTreeMap::new();
+        let mut tx = kit.db.begin().await.unwrap();
+        for case in CASES {
+            for found in cross_case_matches(&mut tx, case, None, usize::MAX).await.unwrap().items {
+                same.insert((found.entity.id, found.other.id), found.reason);
+            }
+        }
+        drop(tx);
+        let mut world = Self { entities, said: BTreeMap::new(), edges, suggested: BTreeSet::new(), same };
         world.suggested = suggested.iter().map(|id| world.root(id).to_owned()).collect();
         for st in said {
             let root = world.root(&st.entity_id).to_owned();
@@ -401,14 +429,6 @@ impl World {
                 [(&edge.source_id, &edge.target_id, "out"), (&edge.target_id, &edge.source_id, "in")]
             {
                 let direction = test["direction"].as_str().unwrap_or("either");
-                let by = |name: &str| match (name.split_once(':'), &edge.prop) {
-                    (Some((schema, prop)), Some(held)) => {
-                        prop == held && model().get(&edge.schema).unwrap().is_a(schema)
-                    }
-                    (None, Some(held)) => name == held,
-                    (None, None) => model().get(&edge.schema).unwrap().is_a(name),
-                    (Some(_), None) => false,
-                };
                 let alive = |id: &str| self.live(id).next().is_some();
                 let itself = |tests: &Value| {
                     let Some(rel) = &edge.rel_entity_id else { return false };
@@ -417,7 +437,7 @@ impl World {
                 };
                 if near == id
                     && (direction == "either" || direction == way || !edge.directed)
-                    && test.get("by").is_none_or(|names| texts(names).into_iter().any(by))
+                    && by(test, edge)
                     && test.get("to").is_none_or(|to| alive(other) && self.has(to, other))
                     && test.get("link").is_none_or(itself)
                 {
@@ -427,6 +447,137 @@ impl World {
         }
         far.len() >= usize::try_from(test["at_least"].as_u64().unwrap_or(1)).unwrap()
     }
+
+    /// The set as a chain sees it: its things.
+    fn things(&self, set: &Value) -> BTreeSet<String> {
+        let mut found = self.members(set);
+        found.retain(|id| !self.is_link(id));
+        found
+    }
+
+    fn is_link(&self, id: &str) -> bool {
+        model().get(&self.entities[id].schema).unwrap().edge
+    }
+
+    /// Every link a question about chains lets count, between two different entities, with its kind
+    /// and its name: a relationship's is its entity.
+    fn links(&self, asked: &Value) -> Vec<(&str, &str, Named)> {
+        let mut out = Vec::new();
+        for edge in self.edges.iter().filter(|edge| edge.source_id != edge.target_id && by(asked, edge)) {
+            let name = match &edge.prop {
+                Some(prop) => ("property", prop.clone()),
+                None => ("relation", edge.entity_id.clone()),
+            };
+            out.push((edge.source_id.as_str(), edge.target_id.as_str(), name));
+        }
+        for (value, holders) in self.held(asked) {
+            if holders.len() <= hub(asked) {
+                for a in &holders {
+                    out.extend(
+                        holders.iter().filter(|b| a < *b).map(|b| (*a, *b, ("value", value.2.clone()))),
+                    );
+                }
+            }
+        }
+        if asked["across"] != false {
+            let once = self.same.iter().filter(|((a, b), _)| a < b);
+            out.extend(once.map(|((a, b), why)| (a.as_str(), b.as_str(), ("same", (*why).to_owned()))));
+        }
+        out
+    }
+
+    /// Who holds each value of the properties a question about chains compares, by case and kind.
+    fn held(&self, asked: &Value) -> BTreeMap<(&str, &str, String), BTreeSet<&str>> {
+        let shared = match asked.get("shared") {
+            Some(shared) => texts(shared),
+            None if asked.get("by").is_none() => vec!["email", "phone", "username", "leiCode"],
+            None => Vec::new(),
+        };
+        let mut out: BTreeMap<_, BTreeSet<&str>> = BTreeMap::new();
+        for id in self.said.keys() {
+            for st in self.live(id).filter(|st| shared.contains(&st.prop.as_str())) {
+                let base = model().get(&self.entities[&st.entity_id].base_schema).unwrap();
+                let norm = value_norm(base, base.get(&st.prop).unwrap(), &st.value).unwrap_or_default();
+                let case = self.entities[id].case_id.as_str();
+                if !norm.is_empty() {
+                    out.entry((case, st.prop_type.as_str(), norm)).or_default().insert(id);
+                }
+            }
+        }
+        out
+    }
+
+    fn degree(&self, asked: &Value, id: &str) -> usize {
+        let edges = self.edges.iter().filter(|edge| edge.source_id != edge.target_id && by(asked, edge));
+        edges.filter(|edge| edge.source_id == id || edge.target_id == id).count()
+    }
+
+    /// Every chain of up to `most` links, by length: all ways are tried.
+    fn chains(&self, asked: &Value, most: usize) -> BTreeSet<(usize, Vec<String>)> {
+        let from = self.things(&asked["from"]);
+        let to = asked.get("to").map_or_else(|| from.clone(), |to| self.things(to));
+        let avoid = asked.get("avoid").map(|avoid| self.members(avoid)).unwrap_or_default();
+        let through: Vec<&str> = texts(&asked["through"]).into_iter().map(|id| self.root(id)).collect();
+        let mut near: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for (a, b, _) in self.links(asked) {
+            near.entry(a).or_default().insert(b);
+            near.entry(b).or_default().insert(a);
+        }
+        let way: BTreeSet<&str> = near
+            .keys()
+            .copied()
+            .filter(|id| !from.contains(*id) && !to.contains(*id) && !avoid.contains(*id))
+            .filter(|id| self.live(id).next().is_some() && !self.is_link(id))
+            .filter(|id| through.contains(id) || self.degree(asked, id) <= hub(asked))
+            .collect();
+        let mut out = BTreeSet::new();
+        let mut open: Vec<Vec<&str>> = from.iter().map(|id| vec![id.as_str()]).collect();
+        while let Some(chain) = open.pop() {
+            for next in near.get(chain[chain.len() - 1]).into_iter().flatten().copied() {
+                if chain.contains(&next) {
+                    continue;
+                }
+                let longer = [&chain[..], &[next]].concat();
+                // Both ways round it is one chain, from the end that comes first.
+                let twice = from.contains(next) && to.contains(chain[0]) && next < chain[0];
+                if to.contains(next) && !twice {
+                    out.insert((chain.len(), longer.iter().map(|id| (*id).to_owned()).collect()));
+                }
+                if way.contains(next) && chain.len() < most {
+                    open.push(longer);
+                }
+            }
+        }
+        out
+    }
+}
+
+/// The kind of a link and what tells it from others of its kind.
+type Named = (&'static str, String);
+
+fn hub(asked: &Value) -> usize {
+    usize::try_from(asked["hub"].as_u64().unwrap_or(100)).unwrap()
+}
+
+/// Whether a test or a question lets the edge count.
+fn by(asked: &Value, edge: &Edge) -> bool {
+    let named = |name: &str| match (name.split_once(':'), &edge.prop) {
+        (Some((schema, prop)), Some(held)) => prop == held && model().get(&edge.schema).unwrap().is_a(schema),
+        (None, Some(held)) => name == held,
+        (None, None) => model().get(&edge.schema).unwrap().is_a(name),
+        (Some(_), None) => false,
+    };
+    asked.get("by").is_none_or(|names| texts(names).into_iter().any(named))
+}
+
+/// The set with every open start in it replaced by `from`.
+fn filled(set: &Value, from: &Value) -> Value {
+    match set {
+        Value::Object(map) if map.contains_key("start") => from.clone(),
+        Value::Object(map) => map.iter().map(|(key, value)| (key.clone(), filled(value, from))).collect(),
+        Value::Array(list) => list.iter().map(|value| filled(value, from)).collect(),
+        other => other.clone(),
+    }
 }
 
 // --- random searches ------------------------------------------------------------------------------
@@ -434,10 +585,17 @@ impl World {
 struct Asker<'a> {
     dice: Dice,
     ids: &'a [String],
+    /// Those that are in the graph and aren't relationships.
+    things: &'a [String],
+    /// Sets can be the open start of a search.
+    open: bool,
 }
 
 impl Asker<'_> {
     fn set(&mut self, depth: usize) -> Value {
+        if self.open && depth < 3 && self.dice.one_in(2) {
+            return json!({"start": {}});
+        }
         if self.dice.one_in(6) {
             return json!({"ids": self.dice.some(self.ids, 40)});
         }
@@ -542,6 +700,45 @@ impl Asker<'_> {
         }
         test
     }
+
+    /// A set to look for chains from: few, or some of a kind.
+    fn end(&mut self) -> Value {
+        if self.dice.one_in(3) { self.set(1) } else { json!({"ids": self.dice.some(self.things, 5)}) }
+    }
+
+    fn chains(&mut self) -> Value {
+        let mut asked = json!({"from": self.end(), "limit": 100});
+        if !self.dice.one_in(6) {
+            asked["to"] = self.end();
+        }
+        if self.dice.one_in(5) {
+            let by = ["Ownership", "Interest", "Family", "owner", "UserAccount:owner"];
+            asked["by"] = json!(self.dice.some(&by, 3));
+        }
+        if self.dice.one_in(3) {
+            let some = ["email", "phone", "username", "country", "name", "leiCode"];
+            asked["shared"] = json!(self.dice.some(&some, 2));
+        }
+        if self.dice.one_in(4) {
+            asked["across"] = json!(false);
+        }
+        if !self.dice.one_in(3) {
+            asked["hub"] = json!(self.dice.roll(10) + 2);
+        }
+        if self.dice.one_in(4) {
+            asked["through"] = json!(self.dice.some(self.ids, 40));
+        }
+        if self.dice.one_in(4) {
+            asked["avoid"] = self.set(1);
+        }
+        if self.dice.one_in(3) {
+            asked["max_links"] = json!(self.dice.roll(5) + 1);
+        }
+        if self.dice.one_in(3) {
+            asked["longer"] = json!(self.dice.roll(3));
+        }
+        asked
+    }
 }
 
 async fn members(tx: &mut sqlx::PgConnection, set: &Value) -> BTreeSet<String> {
@@ -563,7 +760,8 @@ async fn graph011_random_searches_find_what_a_second_implementation_finds() {
     grown(&kit, &mut dice).await;
     let world = World::read(&kit).await;
     let ids: Vec<String> = world.entities.keys().cloned().collect();
-    let mut asker = Asker { dice, ids: &ids };
+    let things: Vec<String> = world.things(&json!({"find": {"where": []}})).into_iter().collect();
+    let mut asker = Asker { dice, ids: &ids, things: &things, open: false };
 
     let mut tx = run::begin(&kit.db).await.unwrap();
     let (mut some, mut all) = (0, 0);
@@ -613,4 +811,196 @@ async fn graph011_random_searches_find_what_a_second_implementation_finds() {
     }
     // Searches that find nothing prove little.
     assert!(some * 3 > all, "only {some} of {all} found anything");
+}
+
+#[tokio::test]
+async fn graph012_random_chains_are_those_a_second_implementation_finds() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let kit = Kit::new(db.runtime());
+    let seed = std::env::var("HEIMDALL_EXPLORE_SEED").map_or(20_261_222, |seed| seed.parse().unwrap());
+    let mut dice = Dice(seed);
+    grown(&kit, &mut dice).await;
+    let world = World::read(&kit).await;
+    let ids: Vec<String> = world.entities.keys().cloned().collect();
+    let things: Vec<String> = world.things(&json!({"find": {"where": []}})).into_iter().collect();
+    let mut asker = Asker { dice, ids: &ids, things: &things, open: false };
+
+    let mut tx = run::begin(&kit.db).await.unwrap();
+    // How many questions had an answer of each length, one across cases, and a hub to go round.
+    let (mut lengths, mut across, mut hubs) = ([0; 6], 0, 0);
+    for n in 0..250 {
+        let asked = asker.chains();
+        let at = format!("seed {seed}, question {n}: {asked}");
+        let query: Chains = serde_json::from_value(asked.clone()).unwrap();
+        assert_eq!(serde_json::from_value::<Chains>(serde_json::to_value(&query).unwrap()).unwrap(), query);
+        let found =
+            chains::chains(&mut tx, &query, &[], None).await.unwrap_or_else(|e| panic!("{at}: {e:?}"));
+
+        let number = |name: &str, or: u64| usize::try_from(asked[name].as_u64().unwrap_or(or)).unwrap();
+        let most = number("max_links", 5);
+        let all = world.chains(&asked, most);
+        let shortest = all.first().map(|(length, _)| *length);
+        let most = shortest.map_or(most, |shortest| most.min(shortest + number("longer", 0)));
+        let expected: BTreeSet<_> = all.into_iter().filter(|(length, _)| *length <= most).collect();
+        assert_eq!((found.total, found.more), (expected.len(), false), "{at}");
+        assert_eq!((found.searched, found.stopped), (most, None), "{at}");
+        let listed: Vec<(usize, Vec<String>)> = found
+            .chains
+            .iter()
+            .map(|chain| (chain.links.len(), chain.things.iter().map(|thing| thing.id.clone()).collect()))
+            .collect();
+        assert!(listed.is_sorted_by_key(|(length, _)| *length), "{at}");
+        assert_eq!(listed.len(), expected.len().min(100), "{at}");
+        let distinct: BTreeSet<_> = listed.iter().cloned().collect();
+        assert_eq!(distinct.len(), listed.len(), "{at}");
+        assert!(distinct.is_subset(&expected), "{at}");
+        // Of a length that isn't listed whole, the shorter ones are.
+        let last = listed.last().map_or(0, |(length, _)| *length);
+        assert!(expected.iter().all(|chain| chain.0 >= last || distinct.contains(chain)), "{at}");
+
+        let from = world.things(&asked["from"]);
+        let to = asked.get("to").map(|to| world.things(to));
+        assert_eq!((found.from, found.to), (from.len(), to.as_ref().unwrap_or(&from).len()), "{at}");
+        assert_eq!(found.both, to.map_or(0, |to| to.intersection(&from).count()), "{at}");
+
+        // Each link of each chain, with nothing left out.
+        let mut links: BTreeMap<(&str, &str), BTreeSet<Named>> = BTreeMap::new();
+        for (a, b, name) in world.links(&asked) {
+            links.entry((a.min(b), a.max(b))).or_default().insert(name);
+        }
+        for chain in &found.chains {
+            for (two, given) in chain.things.windows(2).zip(&chain.links) {
+                let (a, b) = (two[0].id.as_str(), two[1].id.as_str());
+                let expected = &links[&(a.min(b), a.max(b))];
+                let count = |kind: &str| expected.iter().filter(|(k, _)| *k == kind).count();
+                let named: BTreeSet<(&str, &str)> = given
+                    .iter()
+                    .map(|link| match link.kind.name() {
+                        "relation" => ("relation", link.relation.as_deref().unwrap()),
+                        "property" => ("property", link.name.as_str()),
+                        kind => (kind, link.label.as_str()),
+                    })
+                    .collect();
+                for (kind, name) in expected.iter().filter(|(kind, _)| *kind != "value") {
+                    assert!(named.contains(&(*kind, name.as_str())), "{at}: {kind} {name} in {given:?}");
+                }
+                for kind in ["relation", "value", "same"] {
+                    let given = given.iter().filter(|link| link.kind.name() == kind).count();
+                    assert_eq!(given, count(kind), "{at}: {kind}");
+                }
+                for link in given {
+                    assert_eq!(link.seen.is_none(), link.kind.name() == "same", "{at}: {link:?}");
+                    assert_eq!(link.sources.is_empty(), link.kind.name() == "same", "{at}: {link:?}");
+                }
+            }
+        }
+
+        // What it went round is a hub, and is counted right.
+        let held = world.held(&asked);
+        for named in &found.hubs {
+            let (given, n) = match named {
+                Hub::Thing(thing, n) => (*n, world.degree(&asked, &thing.id)),
+                Hub::Value { case_id, kind, n, .. } => {
+                    let of = held.iter().filter(|(key, _)| (key.0, key.1) == (case_id, kind));
+                    let sizes: BTreeSet<usize> = of.map(|(_, holders)| holders.len()).collect();
+                    let n = *n;
+                    assert!(sizes.contains(&usize::try_from(n).unwrap()), "{at}: {named:?}");
+                    (n, usize::try_from(n).unwrap())
+                }
+            };
+            assert_eq!(usize::try_from(given).unwrap(), n, "{at}: {named:?}");
+            assert!(n > hub(&asked), "{at}: {named:?}");
+        }
+        assert_eq!(found.hubs.len(), found.hubs_total.min(chains::MAX_NAMED), "{at}");
+
+        lengths[shortest.unwrap_or(0)] += 1;
+        across += usize::from(
+            found
+                .chains
+                .iter()
+                .any(|chain| chain.links.iter().flatten().any(|link| link.kind.name() == "same")),
+        );
+        hubs += usize::from(!found.hubs.is_empty());
+    }
+    // Questions without an answer prove little.
+    let long: usize = lengths[3..].iter().sum();
+    assert!(long > 1 && lengths[0] < 200, "questions by the length of the shortest chain: {lengths:?}");
+    assert!(across > 3 && hubs > 10, "{across} across cases, {hubs} with hubs");
+}
+
+#[tokio::test]
+async fn graph012_random_starts_and_rankings_agree_with_a_second_implementation() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let kit = Kit::new(db.runtime());
+    let seed = std::env::var("HEIMDALL_EXPLORE_SEED").map_or(20_261_222, |seed| seed.parse().unwrap());
+    let mut dice = Dice(seed);
+    grown(&kit, &mut dice).await;
+    let world = World::read(&kit).await;
+    let ids: Vec<String> = world.entities.keys().cloned().collect();
+    let things: Vec<String> = world.things(&json!({"find": {"where": []}})).into_iter().collect();
+    let mut asker = Asker { dice, ids: &ids, things: &things, open: true };
+
+    let mut tx = run::begin(&kit.db).await.unwrap();
+    let (mut ran, mut some) = (0, 0);
+    while ran < 100 {
+        asker.open = true;
+        let set = asker.set(3);
+        if !set.to_string().contains("start\":{}") {
+            continue;
+        }
+        asker.open = false;
+        let from = asker.end();
+        let expected = world.members(&filled(&set, &from));
+        let run = json!({"run": {"set": set, "from": from}});
+        assert_eq!(members(&mut tx, &run).await, expected, "seed {seed}: {run}");
+        ran += 1;
+        some += usize::from(!expected.is_empty());
+    }
+    assert!(some * 5 > ran, "only {some} of {ran} found anything");
+
+    for n in 0..100 {
+        let mut asked = asker.link(1);
+        asked.as_object_mut().unwrap().retain(|key, _| ["to", "by", "direction"].contains(&key.as_str()));
+        asked["set"] = asker.set(1);
+        let query: Connected = serde_json::from_value(asked.clone()).unwrap();
+        let found = connected::connected(&mut tx, &query, 10_000, &[], None).await.unwrap();
+        let set = world.members(&asked["set"]);
+        let to = asked.get("to").map(|to| world.members(to));
+        let mut expected: Vec<(String, usize, usize, BTreeMap<String, usize>)> = Vec::new();
+        for id in &set {
+            let (mut things, mut ways) = (BTreeSet::new(), BTreeMap::new());
+            for edge in world.edges.iter().filter(|edge| edge.source_id != edge.target_id && by(&asked, edge))
+            {
+                for (near, far, way) in
+                    [(&edge.source_id, &edge.target_id, "out"), (&edge.target_id, &edge.source_id, "in")]
+                {
+                    let direction = asked["direction"].as_str().unwrap_or("either");
+                    if near == id
+                        && (direction == "either" || direction == way || !edge.directed)
+                        && to.as_ref().is_none_or(|to| to.contains(far))
+                        && world.live(far).next().is_some()
+                        && !world.is_link(far)
+                    {
+                        things.insert(far);
+                        *ways.entry(edge.prop.clone().unwrap_or(edge.schema.clone())).or_default() += 1;
+                    }
+                }
+            }
+            if !things.is_empty() {
+                expected.push((id.clone(), things.len(), ways.values().sum(), ways));
+            }
+        }
+        expected.sort_by(|a, b| (b.1, b.2, &a.0).cmp(&(a.1, a.2, &b.0)));
+        let count = |n: i64| usize::try_from(n).unwrap();
+        assert_eq!((count(found.total), count(found.linked)), (set.len(), expected.len()), "{n}: {asked}");
+        let found: Vec<_> = found
+            .items
+            .into_iter()
+            .map(|item| {
+                let ways = item.by.into_iter().map(|way| (way.name, count(way.links))).collect();
+                (item.id, count(item.things), count(item.links), ways)
+            })
+            .collect();
+        assert_eq!(found, expected, "seed {seed}, {n}: {asked}");
+    }
 }

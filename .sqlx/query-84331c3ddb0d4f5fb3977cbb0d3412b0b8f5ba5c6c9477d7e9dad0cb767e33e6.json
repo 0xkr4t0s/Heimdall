@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT CASE WHEN entity_a = ANY($1::varchar[]) THEN entity_b ELSE entity_a END AS \"id!\"\n           FROM graph.kept_apart WHERE graph.stood_at(since, until, $2)\n             AND (entity_a = ANY($1::varchar[]) OR entity_b = ANY($1::varchar[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "84331c3ddb0d4f5fb3977cbb0d3412b0b8f5ba5c6c9477d7e9dad0cb767e33e6"
+}

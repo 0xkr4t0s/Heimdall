@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geo.vessel AS v (mmsi, name, callsign, imo, ship_type, length_m, beam_m, draught_m,\n                                      destination, eta, first_seen, last_seen)\n         SELECT mmsi, name, callsign, imo, ship_type, length_m, beam_m, draught_m, destination, eta, first_seen,\n                last_seen\n         FROM unnest($1::int4[], $2::text[], $3::text[], $4::int4[], $5::int2[], $6::int2[], $7::int2[],\n                     $8::float4[], $9::text[], $10::text[], $11::timestamptz[], $12::timestamptz[])\n             AS s (mmsi, name, callsign, imo, ship_type, length_m, beam_m, draught_m, destination, eta, first_seen,\n                   last_seen)\n         ORDER BY mmsi\n         ON CONFLICT (mmsi) DO UPDATE SET\n             name = COALESCE(EXCLUDED.name, v.name),\n             callsign = COALESCE(EXCLUDED.callsign, v.callsign),\n             imo = COALESCE(EXCLUDED.imo, v.imo),\n             ship_type = COALESCE(EXCLUDED.ship_type, v.ship_type),\n             length_m = COALESCE(EXCLUDED.length_m, v.length_m),\n             beam_m = COALESCE(EXCLUDED.beam_m, v.beam_m),\n             last_seen = GREATEST(EXCLUDED.last_seen, v.last_seen)\n         WHERE EXCLUDED.last_seen > v.last_seen + interval '1 minute'\n             OR (COALESCE(EXCLUDED.name, v.name), COALESCE(EXCLUDED.callsign, v.callsign),\n                 COALESCE(EXCLUDED.imo, v.imo), COALESCE(EXCLUDED.ship_type, v.ship_type),\n                 COALESCE(EXCLUDED.length_m, v.length_m), COALESCE(EXCLUDED.beam_m, v.beam_m))\n                IS DISTINCT FROM (v.name, v.callsign, v.imo, v.ship_type, v.length_m, v.beam_m)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "Int4Array",
+        "Int2Array",
+        "Int2Array",
+        "Int2Array",
+        "Float4Array",
+        "TextArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TimestamptzArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f41b017e083bf46508b410cad45ee8aa68092b5632f27dc65bc234440a1dc818"
+}

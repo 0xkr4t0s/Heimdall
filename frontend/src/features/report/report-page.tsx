@@ -29,7 +29,9 @@ export function ReportPage({ caseId }: { caseId: string }) {
     return <Skeleton className="h-64 w-full" />
   if (exports.isError)
     return <p className="text-destructive">{errorMessage(exports.error)}</p>
-  const archived = kase.data?.status === "archived"
+  if (kase.isError)
+    return <p className="text-destructive">{errorMessage(kase.error)}</p>
+  const archived = kase.data.status === "archived"
 
   return (
     <div className="flex max-w-[900px] flex-col gap-5">
@@ -43,7 +45,7 @@ export function ReportPage({ caseId }: { caseId: string }) {
           This case is archived. Reopen it to make a new report.
         </p>
       ) : (
-        <ExportForm caseId={caseId} caseTitle={kase.data?.title ?? ""} />
+        <ExportForm kase={kase.data} />
       )}
       <h2 className="mt-2 text-lg font-semibold">Reports made</h2>
       {exports.data.length === 0 ? (

@@ -49,15 +49,19 @@ pub async fn load(
                WHERE case_id = $1 AND retracted_at IS NULL AND origin = 'operator' AND prop_type = 'text'
            UNION ALL SELECT s.payload->>'text'
                FROM geoint.step s JOIN geoint.investigation i ON i.id = s.investigation_id
-               WHERE i.case_id = $1 AND i.id <> $2 AND s.kind = 'operator' AND s.payload->>'text' IS NOT NULL"#,
+               WHERE i.case_id = $1 AND i.id <> $2 AND s.kind = 'operator' AND s.payload->>'text' IS NOT NULL
+           UNION ALL SELECT goal FROM geoint.investigation
+               WHERE case_id = $1 AND id <> $2 AND goal IS NOT NULL"#,
         case_id,
         investigation_id
     )
     .fetch_all(&mut *conn)
     .await?;
     let asked = sqlx::query_scalar!(
-        r#"SELECT payload->>'text' AS "text!" FROM geoint.step
-               WHERE investigation_id = $1 AND kind = 'operator' AND payload->>'action' = 'feedback'
+        r#"SELECT goal AS "text!" FROM geoint.investigation WHERE id = $1 AND goal IS NOT NULL
+           UNION ALL SELECT payload->>'text' FROM geoint.step
+               WHERE investigation_id = $1 AND kind = 'operator'
+                 AND payload->>'action' IN ('feedback', 'plan.approve', 'plan.send_back')
                  AND payload->>'text' IS NOT NULL
            UNION ALL SELECT summary || ' ' || value::text FROM geoint.clue
                WHERE investigation_id = $1 AND origin = 'operator'"#,
@@ -93,7 +97,7 @@ pub async fn other_evidence(
                FROM line l JOIN evidence.item i ON i.case_id = $1 AND i.sha256 = l.derived_from_sha256)
            SELECT named AS "named!" FROM line GROUP BY named
            HAVING NOT bool_or(
-               sha256 = (SELECT subject_sha256 FROM geoint.investigation WHERE id = $2)
+               sha256 IS NOT DISTINCT FROM (SELECT subject_sha256 FROM geoint.investigation WHERE id = $2)
                OR (derived_from_sha256 IS NULL AND EXISTS (
                    SELECT 1 FROM jobs.adapter_run r JOIN jobs.job j ON j.id = r.job_id
                    WHERE r.id = line.run_id AND j.investigation_id = $2)))"#,

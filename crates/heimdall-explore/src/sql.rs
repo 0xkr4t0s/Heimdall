@@ -369,26 +369,7 @@ fn links(sql: &mut Sql, linked: &Linked, scope: &Scope, level: usize) {
             sql.push(" AND NOT ed.directed");
         }
         in_scope(sql, "ed", scope);
-        if !linked.by.is_empty() {
-            sql.push(" AND (false");
-            for by in &linked.by {
-                sql.push(" OR (");
-                match by {
-                    By::Relation(schemata) => {
-                        sql.push("ed.prop IS NULL AND ed.schema = ANY(").push_bind(schemata.clone());
-                        sql.push("::varchar[])");
-                    }
-                    By::Prop(prop, holders) => {
-                        sql.push("ed.prop = ").push_bind(prop.clone());
-                        if let Some(holders) = holders {
-                            sql.push(" AND ed.schema = ANY(").push_bind(holders.clone()).push("::varchar[])");
-                        }
-                    }
-                }
-                sql.push(")");
-            }
-            sql.push(")");
-        }
+        named(sql, &linked.by);
     }
     sql.push(") l WHERE true");
     for (column, picks) in [("l.far", &linked.to), ("l.rel", &linked.link)] {
@@ -401,4 +382,35 @@ fn links(sql: &mut Sql, linked: &Linked, scope: &Scope, level: usize) {
     if linked.at_least > 1 {
         sql.push(" GROUP BY l.near HAVING count(DISTINCT l.far) >= ").push_bind(i64::from(linked.at_least));
     }
+}
+
+/// ` AND` the edge `ed` is one of these; nothing when there are none.
+pub fn named(sql: &mut Sql, by: &[By]) {
+    if by.is_empty() {
+        return;
+    }
+    sql.push(" AND (false");
+    for by in by {
+        sql.push(" OR (");
+        match by {
+            By::Relation(schemata) => {
+                sql.push("ed.prop IS NULL AND ed.schema = ANY(").push_bind(schemata.clone());
+                sql.push("::varchar[])");
+            }
+            By::Prop(prop, holders) => {
+                sql.push("ed.prop = ").push_bind(prop.clone());
+                if let Some(holders) = holders {
+                    sql.push(" AND ed.schema = ANY(").push_bind(holders.clone()).push("::varchar[])");
+                }
+            }
+        }
+        sql.push(")");
+    }
+    sql.push(")");
+}
+
+/// `SELECT` of every entity of the set, for a statement that has the common tables.
+pub fn all_of(sql: &mut Sql, picks: &Picks, scope: &Scope) {
+    sql.push("SELECT e.id FROM graph.entity e");
+    members(sql, picks, scope, 0);
 }

@@ -347,17 +347,20 @@ async fn posts(
     Ok(())
 }
 
-/// Every investigated picture is a media item, claims or none.
+/// Every investigated picture is a media item, claims or none. Investigations of a goal or a text (AI-009)
+/// have no media, here and in the queries below.
 async fn investigations(
     conn: &mut PgConnection,
     case_id: &str,
     items: &Items,
     claims: &mut BTreeMap<String, Vec<Claim>>,
 ) -> Result<(), sqlx::Error> {
-    let subjects =
-        sqlx::query_scalar!("SELECT subject_sha256 FROM geoint.investigation WHERE case_id = $1", case_id)
-            .fetch_all(conn)
-            .await?;
+    let subjects = sqlx::query_scalar!(
+        r#"SELECT subject_sha256 AS "subject!" FROM geoint.investigation WHERE case_id = $1 AND goal IS NULL"#,
+        case_id
+    )
+    .fetch_all(conn)
+    .await?;
     for subject in subjects {
         of(items, claims, &subject);
     }
@@ -375,7 +378,8 @@ async fn sun_checks(
     let mut rows = sqlx::query!(
         r#"SELECT DISTINCT ON (i.id, a.input)
                   r.id, r.payload -> 'windows' AS "windows!", r.payload -> 'windows_total' AS total,
-                  a.input, r.run_id, a.adapter, a.job_id, i.id AS investigation_id, i.subject_sha256,
+                  a.input, r.run_id, a.adapter, a.job_id, i.id AS investigation_id,
+                  i.subject_sha256 AS "subject_sha256!",
                   EXISTS (
                     SELECT 1 FROM geoint.candidate c
                     WHERE c.investigation_id = i.id AND c.status = 'confirmed'
@@ -388,7 +392,7 @@ async fn sun_checks(
            FROM jobs.run_result r
            JOIN jobs.adapter_run a ON a.id = r.run_id
            JOIN jobs.job j ON j.id = a.job_id
-           JOIN geoint.investigation i ON i.id = j.investigation_id
+           JOIN geoint.investigation i ON i.id = j.investigation_id AND i.goal IS NULL
            WHERE j.case_id = $1 AND r.kind = 'SunResult' AND r.payload ->> 'mode' = 'times'
              AND r.payload -> 'windows' IS NOT NULL
            ORDER BY i.id, a.input, r.id DESC"#,
@@ -427,9 +431,9 @@ async fn clues(
     let rows = sqlx::query!(
         r#"SELECT c.id, c.investigation_id, c.type AS kind, c.summary, c.status, c.constraints, c.run_id,
                   coalesce(c.evidence_sha256, c.frame_sha256, i.subject_sha256) AS "evidence!",
-                  i.subject_sha256, a.adapter AS "adapter?", a.job_id AS "job_id?"
+                  i.subject_sha256 AS "subject_sha256!", a.adapter AS "adapter?", a.job_id AS "job_id?"
            FROM geoint.clue c
-           JOIN geoint.investigation i ON i.id = c.investigation_id
+           JOIN geoint.investigation i ON i.id = c.investigation_id AND i.goal IS NULL
            LEFT JOIN jobs.adapter_run a ON a.id = c.run_id
            WHERE i.case_id = $1 AND c.status <> 'rejected'
            ORDER BY c.id"#,
@@ -464,12 +468,12 @@ async fn street_views(
 ) -> Result<(), sqlx::Error> {
     let rows = sqlx::query!(
         r#"SELECT DISTINCT ON (i.subject_sha256, pano)
-                  r.id, r.payload, r.run_id, a.adapter, a.job_id, i.id AS investigation_id, i.subject_sha256,
-                  coalesce(r.payload ->> 'pano_id', r.id) AS pano
+                  r.id, r.payload, r.run_id, a.adapter, a.job_id, i.id AS investigation_id,
+                  i.subject_sha256 AS "subject_sha256!", coalesce(r.payload ->> 'pano_id', r.id) AS pano
            FROM jobs.run_result r
            JOIN jobs.adapter_run a ON a.id = r.run_id
            JOIN jobs.job j ON j.id = a.job_id
-           JOIN geoint.investigation i ON i.id = j.investigation_id
+           JOIN geoint.investigation i ON i.id = j.investigation_id AND i.goal IS NULL
            WHERE j.case_id = $1 AND r.kind = 'StreetView' AND r.payload ->> 'capture_date' IS NOT NULL
            ORDER BY i.subject_sha256, pano, r.id"#,
         case_id

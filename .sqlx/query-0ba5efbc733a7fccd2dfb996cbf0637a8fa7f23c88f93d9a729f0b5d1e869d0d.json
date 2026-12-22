@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE up(id) AS (\n               SELECT unnest($1::varchar[])\n             UNION\n               SELECT l.kept_id FROM up JOIN graph.merge_log l ON l.merged_id = up.id\n               WHERE graph.stood_at(l.ts, l.undone_at, $2)\n           ), down(root, id, into_id) AS (\n               SELECT up.id, up.id, NULL::varchar FROM up\n               WHERE NOT EXISTS (SELECT 1 FROM graph.merge_log l\n                                 WHERE l.merged_id = up.id AND graph.stood_at(l.ts, l.undone_at, $2))\n             UNION\n               SELECT down.root, l.merged_id, l.kept_id FROM down JOIN graph.merge_log l ON l.kept_id = down.id\n               WHERE graph.stood_at(l.ts, l.undone_at, $2)\n           )\n           SELECT down.root AS \"root!\", down.id AS \"id!\", down.into_id, e.case_id, e.base_schema\n           FROM down JOIN graph.entity e ON e.id = down.id\n           WHERE e.created_at <= $2 AND ($3::varchar[] IS NULL OR e.case_id = ANY($3::varchar[]))\n           ORDER BY down.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "root!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "into_id",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "base_schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "base_schema"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "0ba5efbc733a7fccd2dfb996cbf0637a8fa7f23c88f93d9a729f0b5d1e869d0d"
+}

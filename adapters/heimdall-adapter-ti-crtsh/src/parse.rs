@@ -303,6 +303,30 @@ pub struct CtCertificate {
     pub evidence_sha256: String,
 }
 
+/// A certificate as crt.sh lists it, not downloaded: what a monitor compares (TI-006).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CtListing {
+    pub crtsh_id: i64,
+    /// Its page on crt.sh.
+    pub url: String,
+    pub issuer: Option<String>,
+    /// With the issuer, what identifies the certificate: a precertificate has the same two, while the
+    /// crt.sh ID is another one.
+    pub serial: Option<String>,
+    /// The common name crt.sh lists.
+    pub subject: Option<String>,
+    pub names: Vec<String>,
+    #[serde(serialize_with = "ser_time")]
+    pub not_before: Option<Naive>,
+    #[serde(serialize_with = "ser_time")]
+    pub not_after: Option<Naive>,
+    /// When a CT log took it. crt.sh stopped giving it for `deduplicate=Y` (seen 2026-12-22).
+    #[serde(serialize_with = "ser_time")]
+    pub entry_timestamp: Option<Naive>,
+    /// The answer that lists it.
+    pub evidence_sha256: String,
+}
+
 /// crt.sh's JSON list, one entry per crt.sh ID (first wins). `ParseError` for anything else, e.g.
 /// the HTML error page crt.sh serves with status 200 when a query times out on its side.
 pub fn parse_entries(raw: &[u8]) -> Result<Vec<CtEntry>, ParseError> {
@@ -340,8 +364,27 @@ pub fn host_name(identity: &str) -> Option<(String, bool)> {
     Some((name, wildcard))
 }
 
+/// The fewest characters of a [`word`]: fewer would match a good part of all certificates.
+pub const MIN_WORD: usize = 3;
+
+/// The start of a name, asked for as `acme%` or `acme*`: `acme%`, or `None` when it isn't one.
+/// crt.sh's index finds a word only from its start, so `%acme%` can't be asked.
+pub fn word(text: &str) -> Option<String> {
+    let lowered = pystr::strip(text).to_lowercase();
+    let start = lowered.strip_suffix(['%', '*'])?;
+    let fits = start.len() >= MIN_WORD
+        && start.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && !start.contains("..")
+        && start.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'));
+    fits.then(|| format!("{start}%"))
+}
+
+/// Whether `name` is `root` or under it; for a [`word`], whether a label of it starts there.
 pub fn in_scope(name: &str, root: &str) -> bool {
-    name == root || name.strip_suffix(root).is_some_and(|head| head.ends_with('.'))
+    match root.strip_suffix('%') {
+        Some(start) => name.starts_with(start) || name.contains(&format!(".{start}")),
+        None => name == root || name.strip_suffix(root).is_some_and(|head| head.ends_with('.')),
+    }
 }
 
 /// The entry's DNS names at or under `root`, normalised, wildcards folded onto their parent.

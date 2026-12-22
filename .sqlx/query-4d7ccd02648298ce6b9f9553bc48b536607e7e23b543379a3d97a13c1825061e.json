@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT payload->'ai' AS \"ai!\" FROM geoint.step\n           WHERE investigation_id = $1 AND kind = 'round' AND payload ? 'ai' ORDER BY seq DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ai!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4d7ccd02648298ce6b9f9553bc48b536607e7e23b543379a3d97a13c1825061e"
+}

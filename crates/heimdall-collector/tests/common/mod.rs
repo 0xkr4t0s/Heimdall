@@ -1,5 +1,5 @@
-//! A database and Redis for one test, stand-in ADS-B services on loopback, and the routes with the
-//! check of their answers against the crate's part of the OpenAPI document.
+//! A database and Redis for one test, stand-in ADS-B services on loopback, messages of ships, and the
+//! routes with the check of their answers against the crate's part of the OpenAPI document.
 #![allow(clippy::unwrap_used, dead_code)]
 
 use std::sync::Arc;
@@ -9,6 +9,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use heimdall_adapter_sdk::testing::{Reply, ScriptedServer};
 use heimdall_collector::flights::STATUS_KEY;
+use heimdall_collector::ships::SHIPS_STATUS_KEY;
 use heimdall_collector::{CollectorState, Endpoint, Flights, HEARTBEAT_KEY};
 use heimdall_core::config::{FlightSource, Settings};
 use heimdall_core::timeutil::utcnow;
@@ -18,6 +19,7 @@ use redis::AsyncCommands;
 use redis::aio::ConnectionManager;
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 use tower::ServiceExt;
 
 /// The Redis of `deploy/docker-compose.test.yml`, with what the collector keeps there forgotten. Each
@@ -29,8 +31,15 @@ pub async fn redis(number: u8) -> ConnectionManager {
     let mut redis = ConnectionManager::new(client)
         .await
         .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
-    let keys =
-        [HEARTBEAT_KEY, STATUS_KEY, "ratelimit:adsb.lol", "ratelimit:airplanes.live", "ratelimit:adsb.fi"];
+    let keys = [
+        HEARTBEAT_KEY,
+        STATUS_KEY,
+        SHIPS_STATUS_KEY,
+        "ratelimit:adsb.lol",
+        "ratelimit:airplanes.live",
+        "ratelimit:adsb.fi",
+        "ratelimit:openwaters",
+    ];
     let _: () = redis.del(&keys).await.unwrap();
     redis
 }
@@ -130,6 +139,33 @@ pub fn answer_at(now: OffsetDateTime, planes: &[Value]) -> Reply {
     let body =
         json!({"ac": planes, "msg": "No error", "now": i64::try_from(now).unwrap(), "total": planes.len()});
     Reply::ok(body.to_string()).header("content-type", "application/json")
+}
+
+/// A message of a ship as an aiscast server relays it, heard at `ts`.
+pub fn ship_event(mmsi: i32, ts: OffsetDateTime, kind: &str, message: Value) -> Value {
+    let (lat, lon) = (message["Latitude"].clone(), message["Longitude"].clone());
+    json!({"type": "event", "id": "0", "time": ts.format(&Rfc3339).unwrap(), "source": "kystverket",
+           "license": "NLOD-2.0", "attribution": "Contains data from Kystverket", "station": "", "channel": "A",
+           "mmsi": mmsi, "msg_type": kind, "lat": lat, "lon": lon, "message": message, "synthesized": false})
+}
+
+/// A position report of a ship under way.
+pub fn ship(mmsi: i32, ts: OffsetDateTime, lat: f64, lon: f64) -> Value {
+    let report = json!({"Valid": true, "UserID": mmsi, "NavigationalStatus": 0, "Sog": 12.5, "Cog": 90.0,
+                        "TrueHeading": 91, "Latitude": lat, "Longitude": lon});
+    ship_event(mmsi, ts, "PositionReport", report)
+}
+
+/// The full report of a cargo ship, relayed with the last place the server knows.
+pub fn ship_static(mmsi: i32, ts: OffsetDateTime, name: &str, lat: f64, lon: f64) -> Value {
+    let report = json!({"Valid": true, "UserID": mmsi, "ImoNumber": 9_321_483, "CallSign": "LABC", "Name": name,
+        "Type": 70, "Dimension": {"A": 150, "B": 30, "C": 12, "D": 16},
+        "Eta": {"Month": 12, "Day": 24, "Hour": 6, "Minute": 0}, "MaximumStaticDraught": 9.8,
+        "Destination": "BERGEN"});
+    let mut event = ship_event(mmsi, ts, "ShipStaticData", report);
+    event["lat"] = json!(lat);
+    event["lon"] = json!(lon);
+    event
 }
 
 /// Holds `answer` to the document's schema `name`.
