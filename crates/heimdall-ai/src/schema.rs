@@ -45,15 +45,16 @@ fn object(value: &Value) -> Result<Map<String, Value>, SchemaError> {
     }
 }
 
-/// Whether an object somewhere in the schema takes fields the schema doesn't name. [`transform_schema`]
-/// closes such an object, as strict output needs, and then nothing but `{}` fits it.
+/// Whether an object somewhere in the schema takes fields the schema doesn't name: it says so
+/// (`additionalProperties`), or it declares no fields at all, such as a GeoJSON polygon.
+/// [`transform_schema`] closes such an object, as strict output needs, and then nothing but `{}` fits it.
 pub fn open_ended(schema: &Value) -> bool {
     match schema {
         Value::Object(o) => {
             let open = match o.get("additionalProperties") {
                 Some(Value::Bool(open)) => *open,
                 Some(rest) => rest.is_object(),
-                None => false,
+                None => !o.contains_key("properties"),
             };
             (open && o.get("type").and_then(Value::as_str) == Some("object")) || o.values().any(open_ended)
         }

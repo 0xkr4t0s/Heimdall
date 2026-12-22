@@ -333,6 +333,9 @@ async fn ai012_a_tool_with_fields_the_caller_names_keeps_them() {
         json!({"type": "object", "additionalProperties": {"type": "string"}, "description": "OSM tags"});
     let open = json!({"type": "object", "properties": {"where": {"anyOf": [tags, {"type": "null"}]}},
         "required": ["where"], "additionalProperties": false});
+    let bare = json!({"type": "object", "properties": {"polygon": {"anyOf": [{"type": "object"}, {"type": "null"}]}},
+        "required": ["polygon"], "additionalProperties": false});
+    let empty = json!({"type": "object", "properties": {}, "required": []});
     let closed = json!({"type": "object", "properties": {"q": {"type": "string", "maxLength": 5}},
         "required": ["q"], "additionalProperties": false});
     let tool = |name: &str, input_schema: &Value| Tool {
@@ -341,14 +344,17 @@ async fn ai012_a_tool_with_fields_the_caller_names_keeps_them() {
         input_schema: input_schema.clone(),
     };
     let prompt = RenderedPrompt::new("test.v1", "", "Find it.");
-    let mut conversation =
-        Conversation::new(&prompt, &[tool("features", &open), tool("search", &closed)]).unwrap();
+    let tools =
+        [tool("features", &open), tool("search", &closed), tool("fires", &bare), tool("frames", &empty)];
+    let mut conversation = Conversation::new(&prompt, &tools).unwrap();
     let api = Api::answering(vec![reply("end_turn", &[DONE])]).await;
     turn(&api.claude(), &mut conversation).await.unwrap();
     let body = api.sent()[0].json();
     // Strict output would close the tags, and then only `{}` fits them.
     assert_eq!((&body["tools"][0]["input_schema"], body["tools"][0].get("strict")), (&open, None));
     assert_eq!(body["tools"][1]["strict"], true);
+    assert_eq!((&body["tools"][2]["input_schema"], body["tools"][2].get("strict")), (&bare, None));
+    assert_eq!(body["tools"][3]["strict"], true);
 }
 
 #[tokio::test]
