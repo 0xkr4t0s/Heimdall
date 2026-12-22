@@ -487,6 +487,7 @@ pub struct FakeContext {
     pub fake_geoint: FakeGeoint,
     pub fake_skills: FakeSkills,
     scratch: Option<PathBuf>,
+    cache: Option<PathBuf>,
     http: Option<Http>,
     route: ResolvedRoute,
     browser: Option<FakeBrowser>,
@@ -522,6 +523,7 @@ impl FakeContext {
             fake_geoint: FakeGeoint::default(),
             fake_skills: FakeSkills::default(),
             scratch: None,
+            cache: None,
             http: None,
             route: ResolvedRoute::new("direct", None),
             browser: None,
@@ -533,6 +535,12 @@ impl FakeContext {
 
     pub fn with_scratch(mut self, dir: impl Into<PathBuf>) -> Self {
         self.scratch = Some(dir.into());
+        self
+    }
+
+    /// The adapter's `cache_dir`; two contexts on one directory are two runs of a worker.
+    pub fn with_cache(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.cache = Some(dir.into());
         self
     }
 
@@ -744,6 +752,15 @@ impl RunContext for FakeContext {
         };
         std::fs::create_dir_all(dir)
             .map_err(|e| AdapterError::not_configured(format!("scratch: {}", e.kind())))?;
+        Ok(dir.clone())
+    }
+
+    fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
+        let Some(dir) = &self.cache else {
+            panic!("pass a cache directory (FakeContext::with_cache) to use it");
+        };
+        std::fs::create_dir_all(dir)
+            .map_err(|e| AdapterError::not_configured(format!("cache: {}", e.kind())))?;
         Ok(dir.clone())
     }
 

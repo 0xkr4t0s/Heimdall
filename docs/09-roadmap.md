@@ -193,7 +193,8 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | W1.1, W1.2 | a new crate, `heimdall-report` | MG.8b; W1.2 after W1.1 |
 | W1.3 | a new adapter crate | MG.7b, A15 |
 | W1.4, W1.12 | a new crate, `heimdall-timeline` | G1; W1.12 after W1.4 |
-| W1.5, W1.6, W1.7, W1.8, W1.11 | a new adapter crate each | G1 |
+| W1.5, W1.6, W1.7, W1.8 | a new adapter crate each | G1 |
+| W1.11 | `heimdall-adapter-geo-embed`, plus its view in the frontend | G1 |
 | W1.9 | a new adapter crate | W1.8 |
 | W1.10 | `heimdall-agent` | MG.7c |
 | W2.1 | docs | MG done |
@@ -324,7 +325,7 @@ Turn a confirmed location into something a reader can check.
 | W1.8 | Sentinel search and render `geo_cdse`: Copernicus catalogue search for Sentinel-2 and -1 by area, dates and cloud cover, rendering through Sentinel Hub, scenes as evidence and as a tile source; needs the owner's free account | GEO-004 | — | W1-A | Fable 5.2 medium | — |
 | W1.9 | Before and after compare (swipe view, saved as evidence) and `geo_satellite_history` as an agent tool | GEO-005 | W1.8 | W1-B | Fable 5.2 medium | — |
 | W1.10 | Event mode: an investigation whose subject is text; triage extracts place and time hints, searches with `web_search`, geocodes, and uses the same solver, trail and shortlist; every candidate cites its pages | GEO-026 | MG.7c | W1-A | Fable 5.2 medium | migration 0013 (if needed) |
-| W1.11 | Overhead similarity `geo_embed`: windows of the public AlphaEarth satellite embedding files read by range request through `ctx.http`, a capped per-area cache, similarity to a picked patch and year-to-year change as a heat layer with top matches; no account, no training | GEO-027 | — | W1-A | Fable 5.2 medium | ADR-0037 |
+| W1.11 | Overhead similarity `geo_embed`: windows of the public AlphaEarth satellite embedding files read by range request through `ctx.http`, a capped per-area cache, similarity to a picked patch and year-to-year change as a heat layer with top matches; no account, no training. **Built** (Rust; live canaries passed 2026-12-22) | GEO-027 | — | W1-A | Fable 5.2 medium | [ADR-0037](adr/0037-overhead-search-reads-public-embeddings-by-range.md) |
 | W1.12 | Incident view: several media items of one event (an FtM `Event`) with each confirmed geolocation and verified time on one map and timeline; no video time alignment | MV-019 | W1.4, MG.8a | W1-B | Fable 5.2 medium | — |
 
 ### W2 — Who is behind it

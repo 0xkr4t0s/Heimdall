@@ -436,6 +436,12 @@ impl RunContext for WorkerRunContext {
         Ok(dir)
     }
 
+    fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
+        let dir = self.store.root().join("cache").join(&self.meta.name);
+        std::fs::create_dir_all(&dir).map_err(|e| self.failure.internal("OSError", e))?;
+        Ok(dir)
+    }
+
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError> {
         let pct = round1(pct.clamp(0.0, 100.0));
         self.emit("progress", json!({"pct": pct, "msg": msg})).await

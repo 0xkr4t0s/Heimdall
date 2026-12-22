@@ -56,6 +56,7 @@ catalogue! {
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
+    geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_streetview => heimdall_adapter_geo_streetview,
@@ -82,6 +83,7 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate", // MG.7b
+    "geo_embed",    // W1.11
 ];
 
 /// An adapter as the registry, API and runner hold it.

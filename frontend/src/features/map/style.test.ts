@@ -5,6 +5,8 @@ import {
   BASEMAP_SOURCE,
   buildStyle,
   initialView,
+  PICTURE_SOURCE,
+  type MapPicture,
   type MapTokens,
 } from "./style"
 
@@ -48,6 +50,31 @@ const config: MapConfig = {
 }
 
 describe("buildStyle", () => {
+  it("lays a picture from the API over the imagery and under the labels (GEO-027)", () => {
+    const corners: MapPicture["corners"] = [
+      [13, 53],
+      [14, 53],
+      [14, 52],
+      [13, 52],
+    ]
+    const style = buildStyle(config, tokens, {
+      imagery: "sat",
+      origin: ORIGIN,
+      picture: { url: "/api/evidence/ab/content?case_id=1", corners },
+    })
+    expect(style.sources[PICTURE_SOURCE]).toEqual({
+      type: "image",
+      url: `${ORIGIN}/api/evidence/ab/content?case_id=1`,
+      coordinates: corners,
+    })
+    const ids = style.layers.map((l) => l.id)
+    const at = ids.indexOf(PICTURE_SOURCE)
+    expect(ids[at - 1]).toBe("imagery-sat")
+    expect(style.layers[at + 1].type).toBe("symbol")
+    const bare = buildStyle(config, tokens, { imagery: null, origin: ORIGIN })
+    expect(bare.sources[PICTURE_SOURCE]).toBeUndefined()
+  })
+
   it("points every resource at the API, never a third party (12 §10)", () => {
     const style = buildStyle(config, tokens, { imagery: "sat", origin: ORIGIN })
     const urls = [
