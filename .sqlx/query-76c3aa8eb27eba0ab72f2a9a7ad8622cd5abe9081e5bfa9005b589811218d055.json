@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geoint.session SET ended_at = now(), ended_why = $2 WHERE id = $1 AND ended_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76c3aa8eb27eba0ab72f2a9a7ad8622cd5abe9081e5bfa9005b589811218d055"
+}

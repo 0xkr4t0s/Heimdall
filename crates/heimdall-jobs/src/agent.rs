@@ -5,12 +5,20 @@
 //! - the runner and the cancel route, once an investigation's job has ended (`advance`);
 //! - `ctx.geoint.tools` and `ctx.geoint.finish_round` of a round's run.
 //!
+//! `ctx.session` (AI-012) goes there too: a round that carries on the investigation's session.
+//!
 //! [`NoAgent`] is what a process without the runtime gets: advancing does nothing, and a round's
 //! calls fail as the reference fails a run that has no runtime.
 
+use std::time::Instant;
+
 use async_trait::async_trait;
+use heimdall_adapter_sdk::{RunContext, SessionAgent, SessionEnd};
 use heimdall_core::AdapterError;
 use heimdall_geoint_types::{ToolBox, ToolRequest};
+
+use crate::context::Failure;
+use crate::llm::WorkerLlm;
 
 /// What a round asks for when it ends.
 #[derive(Debug, Clone, PartialEq)]
@@ -21,6 +29,19 @@ pub struct RoundEnd {
     pub run_id: String,
     pub tool_calls: Vec<ToolRequest>,
     pub done: Option<String>,
+}
+
+/// A run that carries on its investigation's session (`ctx.session`).
+pub struct SessionRun<'a> {
+    pub ctx: &'a dyn RunContext,
+    /// The case's model, under its policy.
+    pub llm: &'a WorkerLlm,
+    pub adapter: &'a str,
+    pub investigation_id: &'a str,
+    pub agent: &'a dyn SessionAgent,
+    /// When the runner stops the run.
+    pub deadline: Instant,
+    pub failure: &'a Failure,
 }
 
 /// A refusal of the runtime (the reference's `GeointError`, shown to the adapter as `ParseError`)
@@ -42,6 +63,8 @@ pub trait AgentHook: Send + Sync {
     async fn tools(&self, investigation_id: &str, case_id: &str) -> Result<ToolBox, AgentError>;
     /// Ends a round with the tool calls it asks for, or `done`.
     async fn finish_round(&self, end: RoundEnd) -> Result<(), AgentError>;
+    /// Carries on the session until it waits or is done, and ends the round with it.
+    async fn session(&self, run: SessionRun<'_>) -> Result<SessionEnd, AdapterError>;
 }
 
 /// No agent runtime in this process.
@@ -62,6 +85,10 @@ impl AgentHook for NoAgent {
 
     async fn finish_round(&self, _end: RoundEnd) -> Result<(), AgentError> {
         Err(AgentError::Failed(NO_RUNTIME.to_owned()))
+    }
+
+    async fn session(&self, _run: SessionRun<'_>) -> Result<SessionEnd, AdapterError> {
+        Err(AdapterError::parse_error(NO_RUNTIME))
     }
 }
 
