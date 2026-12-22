@@ -670,6 +670,13 @@ async fn ai014_a_plan_is_chosen_in_place_of_the_claude_api_and_never_falls_back(
     assert_eq!((hosted.name().as_str(), hosted.model(), hosted.hosted()), ("glm", "glm-5.4", true));
     let glm = hosted.as_any().downcast_ref::<PlanProvider>().unwrap();
     assert!(glm.secrets().contains(KEY) && glm.secrets().contains("sk-ant-environment-key"));
+    // The plan stands in for the hosted model only: a local case waits for a local model, or uses it.
+    for policy in ["local_only", "disabled"] {
+        assert!(load(&b.settings).await.for_policy(policy).is_err(), "{policy}");
+    }
+    let mut local = b.settings.clone();
+    local.ai.ollama_url = Some("http://127.0.0.1:9".to_owned());
+    assert_eq!(load(&local).await.for_policy("local_only").unwrap().name().as_str(), "ollama");
     // A plan that can't be used stops AI runs rather than sending the case to Anthropic.
     let other = Settings { secrets_key: Some(new_master_key()), ..b.settings.clone() };
     assert!(load(&other).await.for_policy("hosted").is_err());
