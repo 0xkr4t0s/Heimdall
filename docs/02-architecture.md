@@ -101,6 +101,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | File types | The system libmagic through the `magic` crate, as python-magic uses it (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
 | Python that remains | Separate programs under `tools/py/`, each in its own hash-locked environment, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper (`heimdall-transcribe`). The tools image (`deploy/images/tools.Dockerfile`) holds them with ffmpeg, ExifTool, Tesseract and the Whisper model, and the Rust image is built on it ([`tools/py/README.md`](../tools/py/README.md)) | 0043, card R24 |
+| Content Credentials | `heimdall-c2pa` (`tools/c2pa/`), a separate Rust program around the `c2pa` crate with no HTTP client compiled in: linked into the backend, that crate would turn on serde_json's `preserve_order` for the whole workspace ([`tools/c2pa/README.md`](../tools/c2pa/README.md)) | card W1.5 |
 | Lint / types / tests | rustfmt, clippy (warnings are errors), `cargo test`, `cargo deny`, `cargo xtask check-layers` | [08 §8](08-test-plan.md) |
 
 ## 5. Repository layout
@@ -182,6 +183,7 @@ heimdall/
 ├── migrations/                # SQL migrations run by sqlx: 0012_baseline.sql, then one file per change (ADR-0045)
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
+├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── scripts/rust_parity/       # fixture generators: the Python reference writes what the crates must match
 └── backend/                   # the Python reference, frozen; deleted at gate G3

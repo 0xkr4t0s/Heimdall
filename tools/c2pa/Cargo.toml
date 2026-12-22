@@ -1,0 +1,32 @@
+# heimdall-c2pa (card W1.5): reads the C2PA Content Credentials of one file and prints them as JSON.
+# A program of its own, with its own lock file, outside the backend's workspace: the c2pa crate turns
+# on serde_json's `preserve_order`, which Cargo would then apply to every crate of the workspace, and
+# canonical JSON and evidence bytes depend on sorted keys. The adapter media_c2pa starts it through
+# the SDK's tool kit.
+[workspace]
+
+[package]
+name = "heimdall-c2pa"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0-NoAITraining"
+publish = false
+
+[dependencies]
+# Without the default features no HTTP client is compiled in: a manifest kept elsewhere, OCSP and
+# did:web lookups can't reach the network. rust_native_crypto replaces OpenSSL.
+c2pa = { version = "=0.92.9", default-features = false, features = ["file_io", "rust_native_crypto"] }
+# Runs the reader's async half (CAWG identity assertions are checked only there) on this thread.
+pollster = "1.0"
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"
