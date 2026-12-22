@@ -875,6 +875,14 @@ New in Rust, so there is no parity to prove. No service was reachable when it wa
 - Frontend (`features/map/case-map.test.tsx`, `features/jobs/result-view.test.tsx`): reports of several jobs are gathered by place, each once; the list says that nobody checked them and links the articles; the switch takes the dots off the map.
 - Live canary: `cargo test -p heimdall-adapter-geo-gdelt -- --ignored canary` (passed 2026-12-22, 97 files in about 2 s).
 
+### Critical test cases, tracks and the time slider (card W3.5)
+
+Frontend only, `features/map/`: `movers.test.ts`, `time-window.test.ts` and `case-map.test.tsx`, on made-up positions behind MSW.
+
+- GEO-003: a track stands at its last received position, never in between; it is held longer where positions are stored less often, breaks where nothing was heard, is faint after the slider's moment, and crosses the date line without going round the world.
+- GEO-003: aircraft, reports and pictures follow the slider; what can't be from the chosen time leaves the map and stays in the list; a report's day is the whole day in UTC; playing starts at the beginning and stops when the slider is moved; wrong dates are explained.
+- GEO-001: watched aircraft show with the last day's track and with those around them; an area is drawn with clicks on the map, a refusal of the server is shown in words, an area is deleted only after a question; the list says when no new positions come in.
+
 ### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
 
 New in Rust, so there is no parity to prove. The answer in `tests/fixtures/` is written by hand.

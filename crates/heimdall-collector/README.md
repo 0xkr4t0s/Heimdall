@@ -17,7 +17,8 @@ Layer 3 of the Rust backend (card W3.3, [ADR-0053](../../docs/adr/0053-flight-so
 ## For the cards after this
 
 - **W3.4 (ships):** `geo.watch` already takes `kind = 'vessel'`, `id_type = 'mmsi'`; the routes refuse it until then. Add a loop beside `track` in `process.rs`, and give the vessel series the same pair of tables. `geo.compress_next_chunk` and `geo.series_bytes` name the aircraft tables, so they need the new ones too.
-- **W3.5 (map):** `/geo/tracks` and `/geo/positions` have what the time slider needs. `/geo/collector` has each source's home page, to credit it on the map.
+- **Ships on the map (W3.4):** the case Map tab (W3.5, `frontend/src/features/map/`) draws every moving thing the same way. For ships add a `MoverKind` with its two converters in `movers.ts` (beside `aircraftTrack` and `aircraftMover`), a shape in `marks.ts`, the queries in `use-movers.ts`, and their rows and the watch form's kind in `tracking-section.tsx`. The slider, playback and track drawing need no change.
+- **Parked aircraft in `/geo/positions`:** they are stored every ten minutes and the route looks five minutes back, so one that isn't watched comes and goes on the map. Watched ones don't: the map reads their tracks.
 - **W3.7 (alerts):** read `geo.aircraft_position`; new rows are never older than an hour.
 
 ## Not obvious
