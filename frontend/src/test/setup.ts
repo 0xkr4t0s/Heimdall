@@ -8,9 +8,8 @@ import { server } from "./msw"
 
 setupApiClient()
 
-// A whole screen can take over a second to load and draw on a busy CI runner. Only a query that
-// never finds its element waits this long.
-configure({ asyncUtilTimeout: 4_000 })
+// The default second is too short for a whole screen on a busy CI machine.
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
 afterEach(() => {

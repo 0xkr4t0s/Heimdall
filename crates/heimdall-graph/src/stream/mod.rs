@@ -10,6 +10,6 @@ mod export;
 mod import;
 mod read;
 
-pub use export::{Export, Vocabulary, export};
+pub use export::{Export, Vocabulary, export, export_selected};
 pub use import::{ImportReport, import};
 pub use read::{ImportProblem, MAX_ENTITIES, MAX_FILE_BYTES, MAX_VALUES, Stream, read};

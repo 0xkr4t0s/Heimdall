@@ -93,6 +93,26 @@ struct Held {
 /// accepted. A merged cluster is one entity under its root's id, its other ids in `referents`, and
 /// references to any of them name the root.
 pub async fn export(conn: &mut PgConnection, case_id: &str, vocabulary: Vocabulary) -> Result<Export> {
+    write(conn, case_id, vocabulary, None).await
+}
+
+/// [`export`] of some entities, named by their roots' ids. A reference to an entity that isn't among
+/// them is left out, so the stream says nothing about what was not chosen.
+pub async fn export_selected(
+    conn: &mut PgConnection,
+    case_id: &str,
+    vocabulary: Vocabulary,
+    only: &BTreeSet<String>,
+) -> Result<Export> {
+    write(conn, case_id, vocabulary, Some(only)).await
+}
+
+async fn write(
+    conn: &mut PgConnection,
+    case_id: &str,
+    vocabulary: Vocabulary,
+    only: Option<&BTreeSet<String>>,
+) -> Result<Export> {
     let rows = sqlx::query!("SELECT id, schema, merged_into FROM graph.entity WHERE case_id = $1", case_id)
         .fetch_all(&mut *conn)
         .await?;
@@ -119,6 +139,9 @@ pub async fn export(conn: &mut PgConnection, case_id: &str, vocabulary: Vocabula
     let mut unknown: BTreeSet<String> = BTreeSet::new();
     for st in statements {
         let root = root_of(&st.entity_id);
+        if only.is_some_and(|only| !only.contains(&root)) {
+            continue;
+        }
         let Some(schema) = schemata.get(&root).and_then(|name| vocabulary.schema(name)) else {
             unknown.insert(root);
             continue;

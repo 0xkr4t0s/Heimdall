@@ -26,7 +26,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     css: false,
-    testTimeout: 20_000, // whole screens on a busy CI runner; setup.ts has the wait for one element
+    testTimeout: 20_000,
     exclude: ["e2e/**", "node_modules/**", "dist/**"],
   },
 })

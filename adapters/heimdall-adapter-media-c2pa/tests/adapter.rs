@@ -5,12 +5,11 @@
 //! (crashes, broken output, cancellation) runs a shell script in its place.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use heimdall_adapter_media_c2pa::{C2paInput, adapter};
-use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::{FakeContext, fake_tool};
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass};
 use pretty_assertions::assert_eq;
 use serde_json::{Value, json};
@@ -201,9 +200,7 @@ async fn healthcheck_names_the_tool_and_its_trust_list() {
 /// A tool that answers `--version` and otherwise runs `body`.
 fn script(dir: &Path, body: &str) -> String {
     let path = dir.join("tool");
-    std::fs::write(&path, format!("#!/bin/sh\n[ \"$1\" = --version ] && echo fake 1 && exit 0\n{body}\n"))
-        .unwrap();
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    fake_tool(&path, &format!("[ \"$1\" = --version ] && echo fake 1 && exit 0\n{body}\n")).unwrap();
     path.to_str().unwrap().to_owned()
 }
 

@@ -60,6 +60,7 @@ const CASE_PAGES = [
   { to: "/cases/$caseId/evidence", label: "Case evidence" },
   { to: "/cases/$caseId/jobs", label: "Case jobs" },
   { to: "/cases/$caseId/notes", label: "Case notes" },
+  { to: "/cases/$caseId/report", label: "Case report" },
   { to: "/cases/$caseId/reverse-search", label: "Reverse search" },
 ] as const
 

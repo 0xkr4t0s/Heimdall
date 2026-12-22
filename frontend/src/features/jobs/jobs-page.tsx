@@ -105,6 +105,10 @@ export function jobTitle(
   return `${tools.join(", ") || "Job"}${message}`
 }
 
+/** Started from the Report tab only (CORE-011), so it can't be retried here. */
+const isExportJob = (job: JobOut) =>
+  job.runs.some((r) => r.adapter === "case_export")
+
 const RETRYABLE = new Set(["failed", "partial", "cancelled"])
 
 // Retry re-runs only the adapters that did not succeed, with the same input. A job with `each`
@@ -193,7 +197,7 @@ export function JobCard({
               Cancel
             </Button>
           ) : null}
-          {RETRYABLE.has(status) ? (
+          {RETRYABLE.has(status) && !isExportJob(job) ? (
             <Button
               variant="outline"
               size="sm"

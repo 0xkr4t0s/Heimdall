@@ -26,6 +26,7 @@ heimdall-graph.workspace = true
 heimdall-http.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
+heimdall-report.workspace = true
 heimdall-store.workspace = true
 heimdall-timeline.workspace = true
 heimdall-inbox.workspace = true

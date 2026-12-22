@@ -39,6 +39,7 @@ describe("app shell (UI-001)", () => {
       "Evidence",
       "Jobs",
       "Notes",
+      "Report",
     ])
     expect(screen.getByRole("link", { name: "Evidence" })).toHaveAttribute(
       "aria-current",

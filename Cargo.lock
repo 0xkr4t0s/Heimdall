@@ -2199,6 +2199,7 @@ dependencies = [
  "heimdall-inbox",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-report",
  "heimdall-store",
  "heimdall-timeline",
  "hex",
@@ -2666,6 +2667,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-report"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-cases",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-ftm",
+ "heimdall-geoint",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-imaging",
+ "heimdall-jobs",
+ "heimdall-store",
+ "hex",
+ "image",
+ "pretty_assertions",
+ "redis",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "zip",
+]
+
+[[package]]
 name = "heimdall-solver"
 version = "0.1.0"
 dependencies = [
@@ -2740,6 +2777,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-report",
  "heimdall-store",
  "image",
  "pretty_assertions",
