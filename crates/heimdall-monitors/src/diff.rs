@@ -153,6 +153,7 @@ mod tests {
         title: |r| r["name"].as_str().unwrap_or_default().to_owned(),
         url: None,
         reports: Reports { new: true, changed: true, gone: true },
+        media: None,
     };
 
     fn found(items: &[(&str, &str)]) -> Vec<Found> {

@@ -1,7 +1,7 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-009: metadata, fact-check,
+// CORE-015 / MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-009: metadata, fact-check,
 // forensic checks, OCR, Content Credentials, extraction, username and phone results get a readable
 // view; other kinds show their JSON.
 export function ResultView({
@@ -20,6 +20,13 @@ export function ResultView({
     )
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
+  if (result.kind === "ChannelPost")
+    return (
+      <PostView
+        data={result.payload as unknown as ChannelPost}
+        caseId={caseId}
+      />
+    )
   if (result.kind === "ContentCredentials")
     return (
       <CredentialsView data={result.payload as unknown as ContentCredentials} />
@@ -28,6 +35,8 @@ export function ResultView({
     return <ExtractionView data={result.payload as unknown as Extraction} />
   if (result.kind === "FactCheckHit")
     return <FactCheckView data={result.payload as unknown as FactCheckHit} />
+  if (result.kind === "FollowedChannel")
+    return <ChannelView data={result.payload as unknown as FollowedChannel} />
   if (result.kind === "MediaMetadata")
     return <MetadataView data={result.payload as unknown as MediaMetadata} />
   if (result.kind === "OcrText")
@@ -103,6 +112,35 @@ type FactCheckHit = {
   claimant: string | null
   claim_date: string | null
   review_date: string | null
+}
+
+type PostMedia = {
+  kind: "image" | "video" | "audio" | "file"
+  url: string | null
+  sha256: string | null
+  left_out: string | null
+}
+
+type ChannelPost = {
+  channel: string
+  channel_title: string | null
+  url: string | null
+  posted_at: string | null
+  author: string | null
+  forwarded_from: string | null
+  title: string
+  text: string | null
+  media: PostMedia[]
+  new: boolean
+}
+
+type FollowedChannel = {
+  title: string | null
+  description: string | null
+  url: string
+  posts: number
+  new_posts: number
+  gap: boolean
 }
 
 type PhoneNumber = {
@@ -497,6 +535,112 @@ function ManifestDetails({ manifest }: { manifest: CredentialsManifest }) {
         </Row>
       ))}
     </dl>
+  )
+}
+
+const MEDIA_KIND: Record<PostMedia["kind"], string> = {
+  image: "Photo",
+  video: "Video",
+  audio: "Recording",
+  file: "File",
+}
+
+const LINK = "break-words text-accent-foreground hover:underline"
+
+function Outside({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer noopener" className={LINK}>
+      {children}
+    </a>
+  )
+}
+
+// Only saved files are shown: the browser makes no request to the channel's site (06 §5).
+function PostView({ data, caseId }: { data: ChannelPost; caseId: string }) {
+  return (
+    <div className="flex flex-col gap-1.5 font-sans break-normal">
+      <div className="font-medium">
+        {data.url ? (
+          <Outside href={data.url}>{data.title}</Outside>
+        ) : (
+          data.title
+        )}
+      </div>
+      <div className="text-muted-foreground">
+        {[
+          data.channel_title ?? data.channel,
+          data.author,
+          data.posted_at?.replace("T", " ").replace("Z", " UTC"),
+          data.forwarded_from ? `forwarded from ${data.forwarded_from}` : null,
+          data.new ? null : "saved by an earlier run",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      {data.text && data.text !== data.title ? (
+        <p className="break-words whitespace-pre-line">{data.text}</p>
+      ) : null}
+      {data.media.length ? (
+        <ul className="flex flex-wrap items-end gap-2">
+          {data.media.map((m, i) => {
+            const file = m.sha256
+              ? `/api/evidence/${m.sha256}/content?case_id=${encodeURIComponent(caseId)}`
+              : null
+            return (
+              <li key={m.sha256 ?? m.url ?? i}>
+                {file ? (
+                  <a
+                    href={file}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className={LINK}
+                  >
+                    {m.kind === "image" ? (
+                      <img
+                        src={file}
+                        alt={`Photo ${i + 1} of the post`}
+                        loading="lazy"
+                        className="h-32 rounded-lg bg-media object-contain"
+                      />
+                    ) : (
+                      `Open the ${MEDIA_KIND[m.kind].toLowerCase()}`
+                    )}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">
+                    {MEDIA_KIND[m.kind]} not saved
+                    {m.left_out ? `: ${m.left_out}` : ""}
+                  </span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
+function ChannelView({ data }: { data: FollowedChannel }) {
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="font-medium">
+        <Outside href={data.url}>{data.title ?? data.url}</Outside>
+      </div>
+      {data.description ? (
+        <p className="break-words whitespace-pre-line">{data.description}</p>
+      ) : null}
+      <div className="text-muted-foreground">
+        {data.posts} {data.posts === 1 ? "post" : "posts"} read,{" "}
+        {data.new_posts} new
+      </div>
+      {data.gap ? (
+        <p>
+          Older posts since the last check may be missing: this run didn’t reach
+          back to it.
+        </p>
+      ) : null}
+    </div>
   )
 }
 

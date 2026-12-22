@@ -211,24 +211,27 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 - Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the manifest of its verification bundle (13 §7.1), or the subject itself when it was confirmed without one. The `candidate.confirm` step then also carries the operator's `note`, `bundle` (`[{role, sha256, mime}]`) and `marks` (`[{clue_id, verdict}]`), and its `evidence_sha256` is the manifest.
 
 ### `monitors`
-Migration `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)).
+Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)) and `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)).
 ```
-monitor(id, case_id, name, adapter, input jsonb, every_s, severity, active, paused_by ['operator'|'system'] null,
+monitor(id, case_id, name, adapter, input jsonb, every_s, severity, media ['keep'|'search'|'geolocate'], active, paused_by ['operator'|'system'] null,
         next_run_at, job_id null, last_job_id null, last_run_at, last_ok_at, failures, error_class, last_error,
         created_at, updated_at)
 item(monitor_id, key, title, url null, watched jsonb, first_seen, last_seen, gone_at null)   PK (monitor_id, key)
+media(id, monitor_id, title, url null, input jsonb, found_at, job_id null, started_at null, error null)   UNIQUE (monitor_id, input)
 alert(id, monitor_id null, case_id null, kind, severity ['info'|'warning'|'critical'], title, payload jsonb,
       dedupe_key null, times, ts, seen_at null, pushed_at null, push_attempts, push_after, push_error null)
 ```
 - A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
 - `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data.
+- `media` holds the photos and videos of new posts (CORE-015). `input` is what the `new_video` recipe starts from: `{evidence_sha256}`, or `{url}` for a page yt-dlp reads. A row waits while `started_at` and `error` are null; `error` says why it couldn't be started. What `monitor.media` is `keep` for is never queued, and changing it to `keep` deletes what waits.
+- `ix_jobs_run_result_key` (on `jobs.run_result`, `md5(payload->>'key')`) serves `ctx.earlier_results` ([04 §3](04-adapter-spec.md)).
 - An alert's `payload`, by `kind`:
   - `changes`: `{monitor, adapter, job_id, counts {new, changed, gone}, changes [{change, title, url, evidence_sha256, fields [{field, before, after}]}]}`, at most 50 changes; `counts` has them all.
-  - `monitor` (it stopped, or keeps failing): `{monitor, adapter, job_id, error_class, error}`.
+  - `monitor` (it stopped, keeps failing, or a photo or video couldn't be searched): `{monitor, adapter, job_id, error_class, error}`.
   - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
   - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
 - One unseen alert per `dedupe_key` (a unique partial index): a condition that lasts is raised again on the same row, which counts `times` and takes the new `ts`.
-- Deleting a case deletes its monitors and alerts. Deleting a monitor deletes its items; its alerts and its checks' jobs stay.
+- Deleting a case deletes its monitors and alerts. Deleting a monitor deletes its items and what waits in `media`; its alerts and its checks' jobs stay.
 
 ## 5. Adapter output → graph
 

@@ -51,6 +51,7 @@ Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm 
   ```
   Only `ALERT` and `ERROR` lines go to stderr, so cron mails just those (exit code 2 means an adapter failed twice in a row).
 - **Monitors** in the rail lists the new alerts; they also count in "waiting for you". Mark one as seen once you have dealt with it. A monitor that says "Stopped, needs you" met a refusal, a CAPTCHA or a missing setting: read the reason, fix it, press Resume.
+- **To follow a channel**, create a monitor with the tool "Channel posts" and the channel's address: `t.me/name` or `@name`, a YouTube channel, or a site with an RSS or Atom feed. Each new post is saved with its photos and videos. "New photos and videos" decides what happens to them: searched and opened as a geolocation, only searched, or only saved. They are searched one at a time; the monitor says how many wait. Choose a shorter interval for a channel that posts a lot: a check reads back at most 200 posts on Telegram, and says so when it didn't reach the last one it knew.
 - Alerts on your phone (optional): set `HEIMDALL_ALERTS__WEBHOOK_URL` in `deploy/.env` and recreate the default worker.
   - ntfy: `https://ntfy.sh/<a long random topic>` or your own server; `HEIMDALL_ALERTS__WEBHOOK_TOKEN` for a protected topic.
   - Telegram: `https://api.telegram.org/bot<token>/sendMessage`, `HEIMDALL_ALERTS__WEBHOOK_FORMAT=telegram` and `HEIMDALL_ALERTS__TELEGRAM_CHAT_ID`.

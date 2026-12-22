@@ -411,6 +411,23 @@
             "title": "Severity",
             "default": "info",
             "description": "Of the alerts about changes."
+          },
+          "media": {
+            "title": "Media",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "keep",
+                  "search",
+                  "geolocate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation. Null: `geolocate` where the tool finds photos and videos, else `keep`."
           }
         },
         "required": [
@@ -467,6 +484,23 @@
               }
             ]
           },
+          "media": {
+            "title": "Media",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "keep",
+                  "search",
+                  "geolocate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`keep` also drops what is still waiting."
+          },
           "active": {
             "title": "Active",
             "anyOf": [
@@ -522,6 +556,21 @@
               "critical"
             ],
             "title": "Severity"
+          },
+          "media": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "search",
+              "geolocate"
+            ],
+            "title": "Media",
+            "description": "What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation."
+          },
+          "media_waiting": {
+            "type": "integer",
+            "title": "Media Waiting",
+            "description": "Photos and videos that are still to be searched."
           },
           "active": {
             "type": "boolean",
@@ -647,6 +696,8 @@
           "input",
           "every_s",
           "severity",
+          "media",
+          "media_waiting",
           "active",
           "paused_by",
           "next_run_at",
@@ -716,6 +767,11 @@
               "type": "string"
             },
             "title": "Watched"
+          },
+          "media": {
+            "type": "boolean",
+            "title": "Media",
+            "description": "Its results have photos and videos, so `media` can be other than `keep`."
           }
         },
         "required": [
@@ -725,7 +781,8 @@
           "new",
           "changed",
           "gone",
-          "watched"
+          "watched",
+          "media"
         ]
       },
       "MonitorKindsOut": {
@@ -822,7 +879,7 @@
             "type": "object",
             "additionalProperties": true,
             "title": "Payload",
-            "description": "By `kind`: docs/03 \u00a74, monitors."
+            "description": "By `kind`: docs/03 §4, monitors."
           },
           "times": {
             "type": "integer",

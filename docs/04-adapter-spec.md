@@ -64,6 +64,7 @@ pub trait RunContext: Send + Sync {
     fn cache_dir(&self) -> Result<PathBuf, AdapterError>;             // the adapter's own, outlives its runs
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError>;
     async fn result_value(&self, result: Value) -> Result<(), AdapterError>;   // emit_result(ctx, &r) takes any Serialize
+    async fn earlier_results(&self, kind: &str, keys: &[String]) -> Result<Vec<Value>, AdapterError>;   // the newest per payload `key`, of any run in the case (ADR-0042)
     async fn capture(&self, data: CaptureData, options: CaptureOptions) -> Result<EvidenceRef, AdapterError>;
     async fn read_evidence(&self, sha256: &str) -> Result<Option<EvidenceFile>, AdapterError>;
     async fn map_tile(&self, source: Option<&str>, z: i64, x: i64, y: i64) -> Result<Option<MapTile>, AdapterError>;

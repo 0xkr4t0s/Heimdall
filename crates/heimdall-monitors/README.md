@@ -9,6 +9,7 @@ Monitors and alerts (card W3.1, CORE-008, CORE-009, [ADR-0041](../../docs/adr/00
 | `schedule` | When the next check is due, and what a failure means for it. Pure |
 | `store` | The monitors: create, list, change, delete, check now |
 | `engine` | `Engine::tick(now)`: settles the checks that ended, starts the ones due. The default worker calls it every minute |
+| `media` | The photos and videos of new posts, on their way to the `new_video` recipe (CORE-015, [ADR-0042](../../docs/adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)); `MediaRecipe`, the hook `heimdall-worker` fills. Migration `0019` |
 | `alerts` | `raise`, `clear`, `list`, `unseen`, `mark_seen` |
 | `integrity` | The alerts of the integrity check (EVD-005) and the audit chain (CORE-006) |
 | `push` | `push_alerts`: the optional webhook, every minute |
@@ -18,6 +19,8 @@ Monitors and alerts (card W3.1, CORE-008, CORE-009, [ADR-0041](../../docs/adr/00
 
 1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result.
 2. Add a result to `result_of` in `tests/watch.rs`, made from the adapter's own type, so a renamed field fails there.
+
+If its results have photos or videos, name the field that lists them in `media`: `[{kind, url, sha256, left_out}]`, as `capture_channel` writes it. Its monitors can then search and geolocate new ones.
 
 Nothing else changes: the API, the form and the worker read the table. Choose the key so that it survives a rerun (no rank, time or evidence hash in it), and set `gone` only when the source's answer is complete.
 
@@ -31,8 +34,9 @@ Nothing else changes: the API, the form and the worker read the table. Choose th
 - **Holds back:** one check in flight per `source_key`, two per queue, one on the browser queue. The longest due goes first.
 - **Pauses** itself after `Blocked`, `ChallengeRequired`, `InvalidInput` or `NotConfigured`, or when the check can't be started. Resuming clears the failure and checks at once.
 - **Backs off** after any other failure: the wait doubles up to a day; one alert at the third in a row, cleared when a check succeeds.
+- **Starts one `new_video` recipe at a time** on what waits in `monitors.media`, over all monitors, the longest waiting first. One that can't be started keeps its reason, raises one alert and makes room for the next.
 - An archived case's monitors rest. A cancelled check is no failure.
 
 ## Tests
 
-`tests/monitors.rs` and `tests/alerts.rs` need the test Postgres and Redis; the webhook is a loopback server behind the route's proxy. Every answer is held to `data/openapi.json`.
+`tests/monitors.rs`, `tests/media.rs` and `tests/alerts.rs` need the test Postgres and Redis; the webhook is a loopback server behind the route's proxy. Every answer is held to `data/openapi.json`.

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT m.id, m.case_id, c.title AS case_title, m.name, m.adapter, m.input, m.every_s, m.severity, m.active,\n                  m.paused_by, m.next_run_at, m.job_id, m.last_job_id, m.last_run_at, m.last_ok_at, m.failures,\n                  m.error_class, m.last_error, m.created_at,\n                  (SELECT count(*) FROM monitors.item i WHERE i.monitor_id = m.id AND i.gone_at IS NULL) AS \"items!\",\n                  (SELECT count(*) FROM monitors.alert a WHERE a.monitor_id = m.id AND a.seen_at IS NULL)\n                    AS \"unseen_alerts!\"\n           FROM monitors.monitor m JOIN core.\"case\" c ON c.id = m.case_id\n           WHERE ($1::varchar IS NULL OR m.case_id = $1) AND ($2::varchar IS NULL OR m.id = $2)\n           ORDER BY lower(m.name), m.id",
+  "query": "SELECT m.id, m.case_id, c.title AS case_title, m.name, m.adapter, m.input, m.every_s, m.severity, m.media, m.active,\n                  m.paused_by, m.next_run_at, m.job_id, m.last_job_id, m.last_run_at, m.last_ok_at, m.failures,\n                  m.error_class, m.last_error, m.created_at,\n                  (SELECT count(*) FROM monitors.item i WHERE i.monitor_id = m.id AND i.gone_at IS NULL) AS \"items!\",\n                  (SELECT count(*) FROM monitors.alert a WHERE a.monitor_id = m.id AND a.seen_at IS NULL)\n                    AS \"unseen_alerts!\",\n                  (SELECT count(*) FROM monitors.media q\n                    WHERE q.monitor_id = m.id AND q.started_at IS NULL AND q.error IS NULL) AS \"media_waiting!\"\n           FROM monitors.monitor m JOIN core.\"case\" c ON c.id = m.case_id\n           WHERE ($1::varchar IS NULL OR m.case_id = $1) AND ($2::varchar IS NULL OR m.id = $2)\n           ORDER BY lower(m.name), m.id",
   "describe": {
     "columns": [
       {
@@ -93,6 +93,17 @@
       },
       {
         "ordinal": 8,
+        "name": "media",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "media"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
         "name": "active",
         "type_info": "Bool",
         "origin": {
@@ -103,7 +114,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "paused_by",
         "type_info": "Varchar",
         "origin": {
@@ -114,7 +125,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "next_run_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -125,7 +136,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "job_id",
         "type_info": "Varchar",
         "origin": {
@@ -136,7 +147,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "last_job_id",
         "type_info": "Varchar",
         "origin": {
@@ -147,7 +158,7 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "last_run_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -158,7 +169,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "last_ok_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -169,7 +180,7 @@
         }
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "failures",
         "type_info": "Int4",
         "origin": {
@@ -180,7 +191,7 @@
         }
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "error_class",
         "type_info": "Varchar",
         "origin": {
@@ -191,7 +202,7 @@
         }
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "last_error",
         "type_info": "Text",
         "origin": {
@@ -202,7 +213,7 @@
         }
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -213,14 +224,20 @@
         }
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "items!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "unseen_alerts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "media_waiting!",
         "type_info": "Int8",
         "origin": "Expression"
       }
@@ -241,6 +258,7 @@
       false,
       false,
       false,
+      false,
       true,
       false,
       true,
@@ -252,8 +270,9 @@
       true,
       false,
       null,
+      null,
       null
     ]
   },
-  "hash": "8d63ec20eb5af28c06625e0d76b3d6997e413c4bb61ff26b3773a739a8d59d0b"
+  "hash": "2f75d73d89898018fdf002a398d48a53809da6feec112a7c0b37580e96cb6af9"
 }

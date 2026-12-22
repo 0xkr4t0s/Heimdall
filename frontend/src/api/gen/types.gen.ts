@@ -4605,6 +4605,12 @@ export type MonitorIn = {
         [key: string]: unknown;
     };
     /**
+     * Media
+     *
+     * What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation. Null: `geolocate` where the tool finds photos and videos, else `keep`.
+     */
+    media?: 'keep' | 'search' | 'geolocate' | null;
+    /**
      * Name
      */
     name: string;
@@ -4636,6 +4642,12 @@ export type MonitorKind = {
      * Reports results that are no longer there.
      */
     gone: boolean;
+    /**
+     * Media
+     *
+     * Its results have photos and videos, so `media` can be other than `keep`.
+     */
+    media: boolean;
     /**
      * New
      *
@@ -4755,6 +4767,18 @@ export type MonitorOut = {
      */
     last_run_at: string | null;
     /**
+     * Media
+     *
+     * What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation.
+     */
+    media: 'keep' | 'search' | 'geolocate';
+    /**
+     * Media Waiting
+     *
+     * Photos and videos that are still to be searched.
+     */
+    media_waiting: number;
+    /**
      * Name
      */
     name: string;
@@ -4790,6 +4814,12 @@ export type MonitorPatch = {
      * Every S
      */
     every_s?: number | null;
+    /**
+     * Media
+     *
+     * `keep` also drops what is still waiting.
+     */
+    media?: 'keep' | 'search' | 'geolocate' | null;
     /**
      * Name
      */

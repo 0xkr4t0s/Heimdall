@@ -54,6 +54,7 @@ catalogue! {
     ai_suggest => heimdall_adapter_ai_suggest,
     ai_summary => heimdall_adapter_ai_summary,
     browser_warmup => heimdall_adapter_browser_warmup,
+    capture_channel => heimdall_adapter_capture_channel,
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
@@ -96,6 +97,7 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",          // MG.7b
+    "capture_channel",       // W3.8
     "fact_google",           // W1.6
     "geo_cdse",              // W1.8
     "geo_chronolocate",      // W1.3

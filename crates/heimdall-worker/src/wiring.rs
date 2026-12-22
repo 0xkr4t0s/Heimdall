@@ -14,7 +14,8 @@
 //!   database, added to the compiled-in adapters here and nowhere else.
 //! - **The recipes** (card W2.4, `heimdall-recipes`,
 //!   [ADR-0039](../../../docs/adr/0039-recipes-are-one-job-the-worker-moves-along.md)): every worker
-//!   moves the recipe of a job along when it ends the job's last run.
+//!   moves the recipe of a job along when it ends the job's last run. The default worker's monitors
+//!   start `new_video` on the photos and videos of followed channels (card W3.8).
 
 use std::sync::Arc;
 
@@ -25,14 +26,18 @@ use heimdall_agent::AgentRuntime;
 use heimdall_browser::BrowserRuntime;
 use heimdall_core::Settings;
 use heimdall_evidence::FilesystemBlobStore;
-use heimdall_jobs::Enqueuer;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
 use heimdall_jobs::recipe::RecipeHook;
 use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
-use heimdall_recipes::Recipes;
+use heimdall_jobs::service::StagedJob;
+use heimdall_jobs::{Enqueuer, JobError};
+use heimdall_monitors::MediaRecipe;
+use heimdall_recipes::{Recipes, Start};
 use heimdall_report::ExportCase;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
+use serde_json::{Map, Value, json};
+use sqlx::PgConnection;
 
 use crate::error::{Result, WorkerError};
 
@@ -104,6 +109,39 @@ pub fn agent(r: &AgentResources) -> AgentWiring {
 /// The recipes on this worker's adapters (card W2.4).
 pub fn recipes(registry: &Arc<Registry>, settings: &Settings) -> Arc<dyn RecipeHook> {
     Arc::new(Recipes::new(registry.clone(), &settings.geoint))
+}
+
+/// The `new_video` recipe for the photos and videos of followed channels (card W3.8): `heimdall-monitors`
+/// can't call its neighbour `heimdall-recipes`, so its hook is implemented here.
+pub struct ChannelMedia(Recipes);
+
+impl ChannelMedia {
+    pub fn new(registry: &Arc<Registry>, settings: &Settings) -> Self {
+        Self(Recipes::new(registry.clone(), &settings.geoint))
+    }
+}
+
+#[async_trait]
+impl MediaRecipe for ChannelMedia {
+    async fn stage(
+        &self,
+        conn: &mut PgConnection,
+        case_id: &str,
+        mut input: Map<String, Value>,
+        geolocate: bool,
+    ) -> Result<StagedJob, JobError> {
+        // Nobody is there to pick the frames.
+        input.insert("frames".to_owned(), json!("auto"));
+        input.insert("geolocate".to_owned(), json!(geolocate));
+        let start = Start {
+            case_id: case_id.to_owned(),
+            recipe: "new_video".to_owned(),
+            input,
+            actor: Some("system".to_owned()),
+            ..Start::default()
+        };
+        self.0.stage(conn, &start).await
+    }
 }
 
 /// The browser runtime of the browser worker (the reference: `BrowserRuntime(settings, redis) if

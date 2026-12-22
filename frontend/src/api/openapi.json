@@ -7907,6 +7907,23 @@
             "title": "Input",
             "type": "object"
           },
+          "media": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "search",
+                  "geolocate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation. Null: `geolocate` where the tool finds photos and videos, else `keep`.",
+            "title": "Media"
+          },
           "name": {
             "maxLength": 200,
             "minLength": 1,
@@ -7951,6 +7968,11 @@
             "title": "Gone",
             "type": "boolean"
           },
+          "media": {
+            "description": "Its results have photos and videos, so `media` can be other than `keep`.",
+            "title": "Media",
+            "type": "boolean"
+          },
           "new": {
             "description": "Reports results no earlier check had.",
             "title": "New",
@@ -7980,7 +8002,8 @@
           "new",
           "changed",
           "gone",
-          "watched"
+          "watched",
+          "media"
         ],
         "title": "MonitorKind",
         "type": "object"
@@ -8127,6 +8150,21 @@
             ],
             "title": "Last Run At"
           },
+          "media": {
+            "description": "What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation.",
+            "enum": [
+              "keep",
+              "search",
+              "geolocate"
+            ],
+            "title": "Media",
+            "type": "string"
+          },
+          "media_waiting": {
+            "description": "Photos and videos that are still to be searched.",
+            "title": "Media Waiting",
+            "type": "integer"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -8175,6 +8213,8 @@
           "input",
           "every_s",
           "severity",
+          "media",
+          "media_waiting",
           "active",
           "paused_by",
           "next_run_at",
@@ -8217,6 +8257,23 @@
               }
             ],
             "title": "Every S"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "search",
+                  "geolocate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`keep` also drops what is still waiting.",
+            "title": "Media"
           },
           "name": {
             "anyOf": [

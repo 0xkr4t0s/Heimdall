@@ -7,7 +7,7 @@
 //! holds the field names to what the adapter really writes.
 
 use heimdall_core::canonical::{canonical_json, sha256_hex};
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 /// The most characters of a title that are kept.
 const MAX_TITLE: usize = 300;
@@ -39,12 +39,26 @@ pub struct Watch {
     pub title: fn(&Value) -> String,
     pub url: Option<&'static str>,
     pub reports: Reports,
+    /// The field that lists a result's photos and videos, for the `new_video` recipe ([`crate::media`]).
+    pub media: Option<&'static str>,
 }
 
 const NEW_ONLY: Reports = Reports { new: true, changed: false, gone: false };
 
 /// Every adapter that can be watched, by name.
 pub const WATCHES: &[Watch] = &[
+    Watch {
+        adapter: "capture_channel",
+        result: "ChannelPost",
+        noun: ("post", "posts"),
+        key: &["key"],
+        watched: &[],
+        title: |r| first(r, &["title", "url"]),
+        url: Some("url"),
+        // A page of a channel never says that a post is gone.
+        reports: NEW_ONLY,
+        media: Some("media"),
+    },
     Watch {
         adapter: "fact_google",
         result: "FactCheckHit",
@@ -55,6 +69,7 @@ pub const WATCHES: &[Watch] = &[
         title: |r| first(r, &["title", "claim", "url"]),
         url: Some("url"),
         reports: Reports { new: true, changed: true, gone: false },
+        media: None,
     },
     Watch {
         adapter: "inv_username",
@@ -65,6 +80,7 @@ pub const WATCHES: &[Watch] = &[
         title: |r| format!("{} on {}", first(r, &["username"]), first(r, &["platform"])),
         url: Some("profile_url"),
         reports: NEW_ONLY,
+        media: None,
     },
     Watch {
         adapter: "ti_rdap",
@@ -77,6 +93,7 @@ pub const WATCHES: &[Watch] = &[
         url: None,
         // The registrar's record is missing whenever its server doesn't answer: its return is no news.
         reports: Reports { new: false, changed: true, gone: false },
+        media: None,
     },
     Watch {
         adapter: "web_search",
@@ -87,6 +104,7 @@ pub const WATCHES: &[Watch] = &[
         title: |r| first(r, &["title", "url"]),
         url: Some("url"),
         reports: NEW_ONLY,
+        media: None,
     },
 ];
 
@@ -116,6 +134,8 @@ pub struct Found {
     pub watched: Map<String, Value>,
     /// The evidence item the result names, if it names one.
     pub evidence_sha256: Option<String>,
+    /// What the `new_video` recipe can start from: a saved photo or video, or a page with a video.
+    pub media: Vec<Value>,
 }
 
 impl Watch {
@@ -138,6 +158,12 @@ impl Watch {
                 .map(str::to_owned),
             watched,
             evidence_sha256: result.get("evidence_sha256").and_then(Value::as_str).map(str::to_owned),
+            media: self
+                .media
+                .and_then(|f| result.get(f))
+                .and_then(Value::as_array)
+                .map(|items| items.iter().filter_map(start_of).collect())
+                .unwrap_or_default(),
         })
     }
 
@@ -145,6 +171,17 @@ impl Watch {
     pub fn noun(&self, n: usize) -> &'static str {
         if n == 1 { self.noun.0 } else { self.noun.1 }
     }
+}
+
+/// The recipe's input for one item of a result's media: `{kind, url, sha256, left_out}`.
+fn start_of(item: &Value) -> Option<Value> {
+    let text = |name: &str| item.get(name).and_then(Value::as_str).filter(|s| !s.is_empty());
+    if !matches!(text("kind"), Some("image" | "video")) || text("left_out").is_some() {
+        return None;
+    }
+    text("sha256")
+        .map(|sha256| json!({"evidence_sha256": sha256}))
+        .or_else(|| text("url").map(|url| json!({"url": url})))
 }
 
 /// A list of texts in a fixed order: servers give name servers and statuses in any order.
@@ -162,8 +199,6 @@ fn settled(value: Value) -> Value {
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
-    use serde_json::json;
-
     use super::*;
 
     #[test]
@@ -183,6 +218,24 @@ mod tests {
         let a = w.read(&json!({"ldh_name": "a.example", "nameservers": ["ns2.x", "ns1.x"]})).unwrap();
         let b = w.read(&json!({"ldh_name": "a.example", "nameservers": ["ns1.x", "ns2.x"]})).unwrap();
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn core015_only_photos_and_videos_that_can_be_opened_are_queued() {
+        let w = watch_of("capture_channel").unwrap();
+        let found = w
+            .read(&json!({"key": "c/1", "title": "T", "media": [
+                {"kind": "image", "url": "https://a.example/1.jpg", "sha256": "ab"},
+                {"kind": "video", "url": "https://v.example/watch", "sha256": null, "left_out": null},
+                {"kind": "video", "url": "https://a.example/big.mp4", "left_out": "bigger than 50 MB"},
+                {"kind": "audio", "sha256": "cd"},
+                {"kind": "file"},
+            ]}))
+            .unwrap();
+        assert_eq!(
+            found.media,
+            [json!({"evidence_sha256": "ab"}), json!({"url": "https://v.example/watch"})]
+        );
     }
 
     #[test]

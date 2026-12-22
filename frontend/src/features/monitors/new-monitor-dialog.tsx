@@ -9,7 +9,7 @@ import {
   listCasesOptions,
   listMonitorKindsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { AlertOut } from "@/api/gen/types.gen"
+import type { AlertOut, MonitorOut } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -31,7 +31,13 @@ import {
   defaultsOf,
   type FormValues,
 } from "@/features/jobs/schema-form"
-import { INTERVALS, SEVERITY, invalidateMonitors, reportsText } from "./model"
+import {
+  INTERVALS,
+  MEDIA,
+  SEVERITY,
+  invalidateMonitors,
+  reportsText,
+} from "./model"
 
 const SELECT =
   "h-9 rounded-md border border-input bg-transparent px-2.5 text-base"
@@ -62,6 +68,7 @@ export function NewMonitorDialog({
   const [tool, setTool] = React.useState("")
   const [everyS, setEveryS] = React.useState(86_400)
   const [severity, setSeverity] = React.useState<AlertOut["severity"]>("info")
+  const [media, setMedia] = React.useState<MonitorOut["media"]>("geolocate")
   // Form values per tool, starting from each tool's schema defaults.
   const [edited, setEdited] = React.useState<Record<string, FormValues>>({})
   const inCase = openCases.find((c) => c.id === caseId) ?? openCases[0]
@@ -104,6 +111,7 @@ export function NewMonitorDialog({
                   input: values,
                   every_s: everyS,
                   severity,
+                  ...(chosen.kind.media ? { media } : {}),
                 },
               })
           }}
@@ -175,6 +183,32 @@ export function NewMonitorDialog({
                   setEdited((all) => ({ ...all, [chosen.adapter.name]: next }))
                 }
               />
+              {chosen.kind.media ? (
+                <Field>
+                  <FieldLabel htmlFor="monitor-media">
+                    New photos and videos
+                  </FieldLabel>
+                  <select
+                    id="monitor-media"
+                    value={media}
+                    onChange={(e) =>
+                      setMedia(e.target.value as MonitorOut["media"])
+                    }
+                    className={SELECT}
+                  >
+                    {Object.entries(MEDIA).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldDescription>
+                    Searching sends the photo, or frames of the video, to the
+                    search engines without asking each time. One is searched at
+                    a time.
+                  </FieldDescription>
+                </Field>
+              ) : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field>
                   <FieldLabel htmlFor="monitor-every">Check</FieldLabel>

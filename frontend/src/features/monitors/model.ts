@@ -14,6 +14,13 @@ export const SEVERITY: Record<AlertOut["severity"], string> = {
   critical: "Critical",
 }
 
+/** What can happen to the photos and videos of new posts (CORE-015). */
+export const MEDIA: Record<MonitorOut["media"], string> = {
+  geolocate: "Search them and open a geolocation",
+  search: "Search them on the reverse image engines",
+  keep: "Only save them",
+}
+
 export const INTERVALS: { value: number; label: string }[] = [
   { value: 900, label: "Every 15 minutes" },
   { value: 3600, label: "Every hour" },
@@ -45,7 +52,10 @@ export function reportsText(kind: MonitorKind): string {
       : null,
     kind.gone ? `${kind.nouns} that are gone` : null,
   ].filter(Boolean)
-  return `Alerts you to ${parts.join(" and ")}. The first check only records what is there now.`
+  const first = kind.media
+    ? "The first check only saves what is there now."
+    : "The first check only records what is there now."
+  return `Alerts you to ${parts.join(" and ")}. ${first}`
 }
 
 /** What a monitor looks at: its input's texts. */

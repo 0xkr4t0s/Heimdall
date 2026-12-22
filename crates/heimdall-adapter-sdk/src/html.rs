@@ -48,7 +48,17 @@ impl Document {
         let dom = parse_document(RcDom::default(), Default::default()).one(html);
         let quirks = matches!(dom.quirks_mode.get(), html5ever::tree_builder::QuirksMode::Quirks);
         let mut doc = Document { nodes: Vec::new(), quirks };
-        doc.add(&dom.document, None);
+        // In document order with a stack of its own, so that a page nested a million deep can't use up
+        // the thread's.
+        let mut todo: Vec<(Handle, Option<usize>)> = vec![(dom.document.clone(), None)];
+        while let Some((handle, parent)) = todo.pop() {
+            let id = doc.add(&handle, parent);
+            if let Some(parent) = parent {
+                doc.nodes[parent].children.push(id);
+            }
+            // A template's contents live in their own fragment, not among its children.
+            todo.extend(handle.children.borrow().iter().rev().map(|child| (child.clone(), Some(id))));
+        }
         doc
     }
 
@@ -70,11 +80,6 @@ impl Document {
         };
         let id = self.nodes.len();
         self.nodes.push(Node { kind, parent, children: Vec::new() });
-        // A template's contents live in their own fragment, not among its children.
-        for child in handle.children.borrow().iter() {
-            let child_id = self.add(child, Some(id));
-            self.nodes[id].children.push(child_id);
-        }
         id
     }
 

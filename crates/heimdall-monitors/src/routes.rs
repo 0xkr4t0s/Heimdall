@@ -28,6 +28,7 @@ use time::OffsetDateTime;
 
 use crate::alerts::{self, Alert, Filter};
 use crate::engine::Engine;
+use crate::media::Media;
 use crate::schedule::{MAX_EVERY_S, MIN_EVERY_S};
 use crate::store::{self, Monitor, MonitorPatch, NewMonitor};
 use crate::watch::WATCHES;
@@ -139,6 +140,8 @@ struct MonitorIn {
     every_s: i64,
     #[serde(default)]
     severity: AlertSeverity,
+    #[serde(default)]
+    media: Option<Media>,
 }
 
 /// Watches something: its first check starts at once and records what is there now (CORE-008).
@@ -160,6 +163,7 @@ async fn create_monitor(State(state): State<MonitorsState>, raw: RawBody) -> Ans
         input: input.input,
         every_s,
         severity: input.severity,
+        media: input.media,
     };
     let mut tx = state.db.begin().await?;
     let (id, staged) = store::create(&mut tx, &state.registry, new, now()).await?;
@@ -169,6 +173,8 @@ async fn create_monitor(State(state): State<MonitorsState>, raw: RawBody) -> Ans
         redis: &state.redis,
         registry: &state.registry,
         enqueuer: state.enqueuer.as_ref(),
+        // Only the worker's tick starts recipes.
+        media: None,
     };
     engine.launch(&staged).await;
     show(&state, &id, StatusCode::CREATED).await
@@ -188,6 +194,8 @@ struct MonitorPatchIn {
     #[serde(default)]
     severity: Option<AlertSeverity>,
     #[serde(default)]
+    media: Option<Media>,
+    #[serde(default)]
     active: Option<bool>,
 }
 
@@ -204,6 +212,7 @@ async fn update_monitor(State(state): State<MonitorsState>, path: PathParams, ra
             name: input.name.map(|n| n.trim().to_owned()),
             every_s: input.every_s.map(|s| check_every(&mut v, s)),
             severity: input.severity,
+            media: input.media,
             active: input.active,
         };
     }
@@ -242,6 +251,8 @@ struct MonitorKind {
     gone: bool,
     /// The fields whose change is reported.
     watched: &'static [&'static str],
+    /// Its results have photos and videos, which can be searched and geolocated.
+    media: bool,
 }
 
 #[derive(Serialize)]
@@ -264,6 +275,7 @@ async fn list_monitor_kinds(State(state): State<MonitorsState>) -> Response {
             changed: w.reports.changed,
             gone: w.reports.gone,
             watched: w.watched,
+            media: w.media.is_some(),
         })
         .collect();
     output::json(

@@ -117,7 +117,7 @@ async fn core008_checks_hold_back_for_the_source_and_the_queue() {
     assert_eq!(env.tick(later).await.started, 0);
     // As one ends, the next takes its place.
     env.end(&ids[0], "succeeded", None, &[]).await;
-    assert_eq!(env.tick(later).await, Tick { settled: 1, started: 1, refused: 0 });
+    assert_eq!(env.tick(later).await, Tick { settled: 1, started: 1, refused: 0, media: 0 });
     assert!(!env.monitor(&ids[1]).await["job_id"].is_null());
     env.test.drop().await;
 }
@@ -228,7 +228,7 @@ async fn core008_a_check_that_cant_start_pauses_and_leaves_no_job() {
     env.found(&id, &[]).await;
     env.tick(now()).await;
     env.adapter_off("web_search").await;
-    assert_eq!(env.tick(now() + hours(2)).await, Tick { settled: 0, started: 0, refused: 1 });
+    assert_eq!(env.tick(now() + hours(2)).await, Tick { settled: 0, started: 0, refused: 1, media: 0 });
     assert_eq!(env.text("SELECT count(*)::text FROM jobs.job").await, "1");
     let m = env.monitor(&id).await;
     assert_eq!(m["paused_by"], "system");

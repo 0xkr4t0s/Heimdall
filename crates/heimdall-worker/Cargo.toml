@@ -24,6 +24,7 @@ heimdall-recipes.workspace = true
 heimdall-report.workspace = true
 heimdall-store.workspace = true
 redis.workspace = true
+serde_json.workspace = true
 sqlx.workspace = true
 thiserror.workspace = true
 time.workspace = true
@@ -38,7 +39,6 @@ heimdall-geoint-types.workspace = true
 image.workspace = true
 pretty_assertions.workspace = true
 serde.workspace = true
-serde_json.workspace = true
 tempfile.workspace = true
 
 [lints]

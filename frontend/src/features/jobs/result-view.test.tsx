@@ -57,6 +57,60 @@ describe("result views", () => {
     ).toBeInTheDocument()
   })
 
+  it("shows a post with its saved photo, and says what wasn't saved (CORE-015)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("ChannelPost", {
+          channel: "https://t.me/harbour",
+          channel_title: "Harbour Watch",
+          url: "https://t.me/harbour/7",
+          posted_at: "2026-12-21T12:30:00Z",
+          author: null,
+          forwarded_from: "Port News",
+          title: "The new crane",
+          text: "The new crane\nfrom the ferry",
+          media: [
+            { kind: "image", url: "https://cdn.example/7.jpg", sha256: SHA },
+            { kind: "video", url: null, sha256: null, left_out: "too big" },
+          ],
+          new: false,
+        })}
+      />
+    )
+    expect(screen.getByRole("link", { name: "The new crane" })).toHaveAttribute(
+      "href",
+      "https://t.me/harbour/7"
+    )
+    expect(
+      screen.getByText(
+        "Harbour Watch · 2026-12-21 12:30:00 UTC · forwarded from Port News · saved by an earlier run"
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("img", { name: "Photo 1 of the post" })
+    ).toHaveAttribute("src", `/api/evidence/${SHA}/content?case_id=${CASE}`)
+    expect(screen.getByText("Video not saved: too big")).toBeInTheDocument()
+  })
+
+  it("says when a channel's older posts may be missing (CORE-015)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("FollowedChannel", {
+          title: "Harbour Watch",
+          description: null,
+          url: "https://t.me/harbour",
+          posts: 200,
+          new_posts: 200,
+          gap: true,
+        })}
+      />
+    )
+    expect(screen.getByText("200 posts read, 200 new")).toBeInTheDocument()
+    expect(screen.getByText(/may be missing/)).toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView
