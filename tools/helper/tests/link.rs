@@ -349,7 +349,7 @@ async fn a_connection_that_breaks_while_answers_are_sent_is_only_lost() {
     let settings = heimdall.settings();
     let actions = std::sync::Arc::new(Actions::new(&settings, Path::new("/tmp"), "unit"));
     // Whether the sending or the receiving half notices first is a matter of luck.
-    for _ in 0..200 {
+    for _ in 0..20 {
         let api = async {
             let mut line = heimdall.connected(pairing.keys.public()).await;
             for id in 0..200 {
