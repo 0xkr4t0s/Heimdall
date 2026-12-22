@@ -161,6 +161,7 @@ async def test_geo015_hits_are_results_with_query_and_answer_as_evidence() -> No
 
     [req] = seen
     assert req.method == "POST" and str(req.url) == ENDPOINT
+    assert req.headers["user-agent"] == "Heimdall-geolocation/1.0"  # a browser's gets HTTP 406
     assert sent_query(req) == fixture("golden_three_features.overpassql").decode()
 
     query_cap, answer_cap = ctx.captures

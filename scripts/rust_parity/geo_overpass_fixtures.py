@@ -26,8 +26,8 @@ What it writes:
   `ParseError`'s message, or the exception Python would raise), `build_query` on made-up features
   and areas (the text, or the `InvalidInput`'s message) and `ring_area_km2` on made-up rings.
 - `runs.json`: runs of the adapter under made-up Overpass answers, inputs and configs: the requests
-  it sent (method, URL, the form's `data`), captures, results, progress calls, and the summary or the
-  error's class, message and `retry_after`.
+  it sent (method, URL, User-Agent, the form's `data`), captures, results, progress calls, and the
+  summary or the error's class, message and `retry_after`.
 """
 
 from __future__ import annotations
@@ -702,7 +702,8 @@ async def run_one(case: dict[str, Any]) -> dict[str, Any]:
 
     def handler(request: httpx.Request) -> httpx.Response:
         form = parse_qs(request.content.decode(), keep_blank_values=True)
-        seen.append({"method": request.method, "url": str(request.url), "form": form})
+        agent = request.headers.get("user-agent")
+        seen.append({"method": request.method, "url": str(request.url), "user_agent": agent, "form": form})
         spec = case["answer"]
         return httpx.Response(spec["status"], headers=spec["headers"], content=base64.b64decode(spec["body"]))
 

@@ -105,6 +105,7 @@ class GeoOverpass(Adapter):
             endpoint,
             label="Overpass",
             data={"data": ql},
+            headers={"User-Agent": str(ctx.config["client_name"])},
             timeout_s=timeout_s + 15,
             max_bytes=int(ctx.config["max_bytes"]),
         )
