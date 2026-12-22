@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import { FakeEventSource } from "@/test/event-source"
-import { api, makeJob, server } from "@/test/msw"
+import { demoAdapter, api, makeJob, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 const CASE = "01K6CASE000000000000000001"
@@ -222,5 +222,33 @@ describe("jobs panel (UI-002)", () => {
       adapters: ["demo_echo"],
       input: { message: "harbour fire", steps: 2, ask_human: false },
     })
+  })
+
+  it("keeps what was typed in a list with the tool it was typed for", async () => {
+    const tool = (name: string) => ({
+      ...demoAdapter,
+      name,
+      title: `Tool ${name}`,
+      input_schema: {
+        type: "object",
+        properties: {
+          bbox: { type: "array", items: { type: "number" }, title: "Box" },
+        },
+      },
+    })
+    server.use(
+      http.get(api("/adapters"), () =>
+        HttpResponse.json([tool("a"), tool("b")])
+      )
+    )
+    await renderApp(`/cases/${CASE}`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "New job" }))
+    const dialog = within(await screen.findByRole("dialog"))
+    await user.type(await dialog.findByLabelText(/Box/), "1, 2")
+    await user.selectOptions(dialog.getByLabelText("Tool"), "b")
+    expect(dialog.getByLabelText(/Box/)).toHaveValue("")
+    await user.selectOptions(dialog.getByLabelText("Tool"), "a")
+    expect(dialog.getByLabelText(/Box/)).toHaveValue("1, 2")
   })
 })
