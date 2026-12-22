@@ -9,10 +9,10 @@
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
-//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report`, `heimdall-recipes`,
-//!   `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser hand-off of
-//!   `heimdall-browser` are nested under `/api` inside this crate's, beside its own case summary and
-//!   suggestion routes ([`case_ai`]), and so are the Settings and Code panel routes of
+//!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
+//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser
+//!   hand-off of `heimdall-browser` are nested under `/api` inside this crate's, beside its own case
+//!   summary and suggestion routes ([`case_ai`]), and so are the Settings and Code panel routes of
 //!   `heimdall-helper-link`. The WebSockets of the live view (`heimdall-browser`) and of the Code
 //!   panel's terminal (`heimdall-helper-link`) check the session themselves, the local helper's
 //!   (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint (`heimdall-mcp`) takes
@@ -121,6 +121,7 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
+        .merge(heimdall_sanctions::router::<AppState>())
         .merge(heimdall_collector::router::<AppState>(CollectorState {
             db: state.db.clone(),
             redis: state.redis.clone(),

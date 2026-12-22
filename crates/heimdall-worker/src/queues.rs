@@ -22,6 +22,8 @@ pub enum CronTask {
     VerifyIntegrity,
     /// Trusted timestamps for new capture manifests (EVD-006). Not in the reference.
     StampEvidence,
+    /// The loaded sanctions and PEP collections brought up to date (INV-006). Not in the reference.
+    RefreshSanctions,
     /// Settles the monitors' checks that ended and starts the ones that are due (CORE-008).
     RunMonitors,
     /// Sends new alerts to the webhook, when one is set (CORE-009).
@@ -81,6 +83,15 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
                 name: "cron:stamp_evidence",
                 task: CronTask::StampEvidence,
                 schedule: CronSchedule { second: Some(40), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
+            // Off the hour, when bulk downloads crowd. Nothing is due until the operator has loaded a
+            // collection.
+            CronJob {
+                name: "cron:refresh_sanctions",
+                task: CronTask::RefreshSanctions,
+                schedule: CronSchedule { hour: Some(4), minute: Some(23), ..CronSchedule::default() },
                 run_at_startup: false,
                 unique: true,
             },
