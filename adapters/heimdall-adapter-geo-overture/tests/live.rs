@@ -2,7 +2,8 @@
 //! `cargo test --release -p heimdall-adapter-geo-overture --test live -- --ignored --nocapture`
 //!
 //! Set `GEO_OVERTURE_DIR` to keep the cache between runs and to get the evidence as a file, and
-//! `GEO_OVERTURE_INPUT` (a job input as JSON) to try a search of your own with `canary_own_input`.
+//! `GEO_OVERTURE_INPUT` (a job input as JSON) to try a search of your own with `canary_own_input`;
+//! `GEO_OVERTURE_MAX_MB` is its `max_read_mb`.
 #![allow(clippy::unwrap_used, clippy::print_stdout)]
 
 use std::path::PathBuf;
@@ -17,7 +18,14 @@ async fn run(name: &str, raw: Value) -> (Value, Vec<OvertureHit>) {
     let dir = std::env::var_os("GEO_OVERTURE_DIR").map_or(temporary.path().to_owned(), PathBuf::from);
     #[allow(clippy::disallowed_methods)] // a live canary's own client, outside CI
     let client = reqwest::Client::builder().build().unwrap();
-    let ctx = FakeContext::new(&adapter()).with_http(client.clone(), client).with_cache(dir.join("cache"));
+    let mut config = Adapter::meta(&adapter()).config.clone();
+    if let Ok(most) = std::env::var("GEO_OVERTURE_MAX_MB") {
+        config.insert("max_read_mb".to_owned(), json!(most.parse::<u64>().unwrap()));
+    }
+    let ctx = FakeContext::new(&adapter())
+        .with_config(config)
+        .with_http(client.clone(), client)
+        .with_cache(dir.join("cache"));
     let started = std::time::Instant::now();
     let outcome = adapter().run(&ctx, OvertureInput::validate(&raw).unwrap()).await;
     let (seconds, requests) = (started.elapsed().as_secs_f64(), ctx.tokens());
