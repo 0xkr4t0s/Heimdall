@@ -3,6 +3,7 @@
 import type {
   AgentState,
   InvestigationView,
+  SessionBudgetView,
   ToolCall,
 } from "@/api/gen/types.gen"
 import { type WaitReason, formatLatLon, label } from "./model"
@@ -136,10 +137,14 @@ export function agentLine(
         }
       case "budget.usd":
       case "budget.minutes":
-        return {
-          tone: "warning",
-          text: `Stopped by the session's budget${detail ? `: ${detail}` : ""}.`,
-        }
+        // A model without a price stops here too, and no budget helps that.
+        return detail?.startsWith("no price")
+          ? { tone: "warning", text: `Stopped: ${detail}.` }
+          : {
+              tone: "warning",
+              budget: true,
+              text: `Out of budget${detail ? `: ${detail}` : ""}. Raise it to go on.`,
+            }
       case "round_failed":
         return {
           tone: "warning",
@@ -250,4 +255,33 @@ export type BudgetKey = (typeof BUDGET_FIELDS)[number]["key"]
 export function parseCount(text: string): number | null {
   const plain = text.trim().replaceAll(/[,\s]/g, "")
   return /^\d{1,10}$/.test(plain) ? Number(plain) : null
+}
+
+/** An amount typed as "7.50", "$7.50" or "1,000"; null for anything else. */
+export function parseDollars(text: string): number | null {
+  const plain = text.trim().replace(/^\$/, "").replaceAll(/[,\s]/g, "")
+  return /^\d{1,6}(\.\d{1,2})?$/.test(plain) ? Number(plain) : null
+}
+
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+
+/** What an investigation that runs as one conversation has used of its budget (AI-012). */
+export function sessionBudgetFacts(budget: SessionBudgetView) {
+  const minutes = Math.floor(budget.used_minutes).toLocaleString("en")
+  const spent = dollars.format(budget.used_usd)
+  return [
+    {
+      name: "Spent",
+      used: spent,
+      line: `${spent} of ${dollars.format(budget.max_usd)}`,
+    },
+    {
+      name: "Minutes",
+      used: minutes,
+      line: `${minutes} of ${budget.max_minutes.toLocaleString("en")}`,
+    },
+  ]
 }

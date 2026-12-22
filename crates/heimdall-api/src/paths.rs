@@ -65,6 +65,9 @@ pub async fn normalize(spa_mounted: bool, mut req: Request, next: Next) -> Respo
             Some(shorter) => Routed::Pass(shorter),
             None => return StatusCode::FORBIDDEN.into_response(),
         }
+    } else if decoded == heimdall_mcp::endpoint::PATH {
+        // It answers every method itself: MCP clients expect 405 where the catch-all says 404.
+        Routed::Pass(None)
     } else {
         route(&decoded, req.method(), spa_mounted)
     };

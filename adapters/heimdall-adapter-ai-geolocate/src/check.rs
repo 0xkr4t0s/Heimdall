@@ -177,14 +177,32 @@ pub fn constraint(item: &Value) -> Result<Constraint, String> {
 
 // ---------- clues ----------
 
+/// A clue that a place names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Named {
+    pub id: String,
+    pub summary: String,
+}
+
 /// The new clues of a round, and what the model called them.
 #[derive(Debug, Default)]
 pub struct Clues {
     pub add: Vec<ClueIn>,
     /// The model's name for each clue in `add`.
     pub names: Vec<String>,
-    /// Names of clues the investigation already has, to their ids.
-    pub known: BTreeMap<String, String>,
+    /// Names of clues the investigation already has.
+    pub known: BTreeMap<String, Named>,
+}
+
+impl Clues {
+    /// The model's names, once the clues in `add` have their `ids`.
+    pub fn named(&self, ids: &[String]) -> BTreeMap<String, Named> {
+        let new = self.names.iter().zip(ids).zip(&self.add);
+        let new = new.map(|((name, id), clue)| {
+            (name.clone(), Named { id: id.clone(), summary: clue.summary.clone() })
+        });
+        self.known.clone().into_iter().chain(new).collect()
+    }
 }
 
 fn same_text(a: &str, b: &str) -> bool {
@@ -223,7 +241,7 @@ pub fn clues(
                 notes.drop("clue", &shown, "the operator rejected this clue");
             } else {
                 notes.drop("clue", &shown, "already listed");
-                out.known.insert(name, old.id.clone());
+                out.known.insert(name, Named { id: old.id.clone(), summary: old.summary.clone() });
             }
             continue;
         }
@@ -320,12 +338,27 @@ fn same_place(a: ((f64, f64), f64), b: ((f64, f64), f64)) -> bool {
     large <= 2.0 * small && distance_m(a.0, b.0) <= (0.1 * small).max(50.0)
 }
 
-/// Reads candidate places. `clue_id` finds the clue a name stands for; `cap` is the most a
-/// candidate's confidence may be.
+/// The reasoning, with the clues that fit the place and many others.
+fn with_fits(reasoning: &str, fits: &[Named]) -> String {
+    let said: Vec<String> =
+        fits.iter().filter(|c| !c.summary.is_empty()).map(|c| one_line(&c.summary, 200)).collect();
+    if said.is_empty() {
+        return clip(reasoning, 4000);
+    }
+    let also = clip(&format!("Also fits, as many other places would: {}.", said.join("; ")), 1000);
+    clip(format!("{}\n{also}", clip(reasoning, 2990)).trim(), 4000)
+}
+
+/// Reads candidate places. `clue` finds the clue a name stands for; `cap` is the most a candidate's
+/// confidence may be.
+///
+/// The solver counts every clue in `supports`, so a few general ones would lift a guess at one spot over
+/// a well-founded region. Clues the model says many places fit (`fits`) are therefore kept out of it, and
+/// are only named in the reasoning.
 pub fn places(
     given: &[Value],
     refs: &Refs<'_>,
-    clue_id: &dyn Fn(&str) -> Option<String>,
+    clue: &dyn Fn(&str) -> Option<Named>,
     cap: f64,
     max: usize,
     notes: &mut Notes,
@@ -348,11 +381,11 @@ pub fn places(
             notes.drop("place", &shown, "no usable radius_m");
             continue;
         }
-        let mut names = |key: &str| -> Vec<String> {
-            let mut ids: Vec<String> = Vec::new();
+        let mut names = |key: &str| -> Vec<Named> {
+            let mut found: Vec<Named> = Vec::new();
             for name in array(item, key) {
-                match name.as_str().and_then(clue_id) {
-                    Some(id) if !ids.contains(&id) && ids.len() < 100 => ids.push(id),
+                match name.as_str().and_then(clue) {
+                    Some(c) if !found.contains(&c) && found.len() < 100 => found.push(c),
                     Some(_) => {}
                     None => notes.drop(
                         "clue_ref",
@@ -361,10 +394,15 @@ pub fn places(
                     ),
                 }
             }
-            ids
+            found
         };
-        let (supports, mut contradicts) = (names("supports"), names("contradicts"));
-        contradicts.retain(|id| !supports.contains(id));
+        let (supports, fits, contradicts) = (names("supports"), names("fits"), names("contradicts"));
+        let ids = |given: &[Named], but: &[&[Named]]| -> Vec<String> {
+            let left = given.iter().filter(|c| !but.iter().any(|b| b.contains(c)));
+            left.map(|c| c.id.clone()).collect()
+        };
+        let contradicts = ids(&contradicts, &[&supports]);
+        let supports = ids(&supports, &[&fits]);
 
         let here = ((lat, lon), radius);
         let twin =
@@ -396,7 +434,7 @@ pub fn places(
             label,
             supports,
             contradicts,
-            reasoning: clip(string(item, "reasoning"), 4000),
+            reasoning: with_fits(string(item, "reasoning"), &fits),
         });
     }
     out

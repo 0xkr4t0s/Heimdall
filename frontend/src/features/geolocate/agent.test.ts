@@ -152,13 +152,17 @@ describe("what the agent is doing", () => {
       budget: true,
       text: "Out of budget: 8 of 8 rounds. Raise it to go on.",
     })
-    // A session's budget isn't the one the dialog sets (AI-012).
+    // AI-012: a conversation's budget, and a model without a price, which no budget helps.
     const spent = wait("budget.usd", "$5.00 of $5.00 used")
-    const line = agentLine(inv({ round: 8, wait: spent }))
-    expect(line?.text).toBe(
-      "Stopped by the session's budget: $5.00 of $5.00 used."
-    )
-    expect(line?.budget).toBeUndefined()
+    expect(agentLine(inv({ round: 8, wait: spent }))).toMatchObject({
+      budget: true,
+      text: "Out of budget: $5.00 of $5.00 used. Raise it to go on.",
+    })
+    const unpriced = wait("budget.usd", "no price is set for claude-x")
+    expect(agentLine(inv({ round: 8, wait: unpriced }))).toEqual({
+      tone: "warning",
+      text: "Stopped: no price is set for claude-x.",
+    })
     expect(
       agentLine(inv({ round: 3, wait: wait("round_failed", "timed out") }))
         ?.text
