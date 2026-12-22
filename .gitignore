@@ -3,7 +3,6 @@ deploy/.env
 *.env.local
 
 # Python
-backend/.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -27,3 +26,6 @@ deploy/.env.restored
 
 # Default mount point for the private geolocation skill pack (ADR-0029)
 deploy/skills/
+
+# Timestamp authority certificates the operator adds (05 §6)
+deploy/certs/

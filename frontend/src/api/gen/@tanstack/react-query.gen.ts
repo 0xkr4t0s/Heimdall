@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, chronolocateInvestigation, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, evidenceContent, exportGraph, extractEntities, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getIncident, getInvestigation, getJob, getMapConfig, getSpace, getSprite, getThumb, getTile, getTimeline, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listIncidents, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, removeIncidentMedia, resumeAgent, resumeRun, runAgent, search, setAnthropicKey, setSpendLimits, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, chronolocateInvestigation, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, endSession, evidenceContent, exportGraph, extractEntities, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getSession, getSpace, getSprite, getThumb, getTile, getTimeline, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listIncidents, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, removeIncidentMedia, resumeAgent, resumeRun, runAgent, search, setAnthropicKey, setSpendLimits, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, updateSessionBudget, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EndSessionData, EndSessionError, EndSessionResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -759,6 +759,27 @@ export const getGraphOptions = (options: Options<GetGraphData>) => queryOptions<
     queryKey: getGraphQueryKey(options)
 });
 
+export const exportGraphQueryKey = (options: Options<ExportGraphData>) => createQueryKey('exportGraph', options);
+
+/**
+ * Export Graph
+ *
+ * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
+ * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
+ */
+export const exportGraphOptions = (options: Options<ExportGraphData>) => queryOptions<ExportGraphResponse, ExportGraphError, ExportGraphResponse, ReturnType<typeof exportGraphQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await exportGraph({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: exportGraphQueryKey(options)
+});
+
 export const getGraphFacetsQueryKey = (options: Options<GetGraphFacetsData>) => createQueryKey('getGraphFacets', options);
 
 /**
@@ -776,6 +797,123 @@ export const getGraphFacetsOptions = (options: Options<GetGraphFacetsData>) => q
     },
     queryKey: getGraphFacetsQueryKey(options)
 });
+
+/**
+ * Import Graph
+ *
+ * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
+ * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
+ */
+export const importGraphMutation = (options?: Partial<Options<ImportGraphData>>): UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> => {
+    const mutationOptions: UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await importGraph({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listIncidentsQueryKey = (options: Options<ListIncidentsData>) => createQueryKey('listIncidents', options);
+
+/**
+ * List Incidents
+ *
+ * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
+ */
+export const listIncidentsOptions = (options: Options<ListIncidentsData>) => queryOptions<ListIncidentsResponse, DefaultError, ListIncidentsResponse, ReturnType<typeof listIncidentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listIncidents({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listIncidentsQueryKey(options)
+});
+
+/**
+ * Create Incident
+ *
+ * A new incident: an `Event` entity the operator states, with its first images and videos.
+ */
+export const createIncidentMutation = (options?: Partial<Options<CreateIncidentData>>): UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> => {
+    const mutationOptions: UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createIncident({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getIncidentQueryKey = (options: Options<GetIncidentData>) => createQueryKey('getIncident', options);
+
+/**
+ * Get Incident
+ *
+ * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
+ */
+export const getIncidentOptions = (options: Options<GetIncidentData>) => queryOptions<GetIncidentResponse, DefaultError, GetIncidentResponse, ReturnType<typeof getIncidentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getIncident({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getIncidentQueryKey(options)
+});
+
+/**
+ * Add Incident Media
+ *
+ * Adds images and videos of the case to the incident. One that is already there stays as it is.
+ */
+export const addIncidentMediaMutation = (options?: Partial<Options<AddIncidentMediaData>>): UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> => {
+    const mutationOptions: UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addIncidentMedia({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove Incident Media
+ *
+ * Takes an image or video off the incident. The item itself stays in the case.
+ */
+export const removeIncidentMediaMutation = (options?: Partial<Options<RemoveIncidentMediaData>>): UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> => {
+    const mutationOptions: UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeIncidentMedia({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const listJobsQueryKey = (options: Options<ListJobsData>) => createQueryKey('listJobs', options);
 
@@ -958,6 +1096,26 @@ export const createNoteMutation = (options?: Partial<Options<CreateNoteData>>): 
     };
     return mutationOptions;
 };
+
+export const getTimelineQueryKey = (options: Options<GetTimelineData>) => createQueryKey('getTimeline', options);
+
+/**
+ * Get Timeline
+ *
+ * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
+ */
+export const getTimelineOptions = (options: Options<GetTimelineData>) => queryOptions<GetTimelineResponse, DefaultError, GetTimelineResponse, ReturnType<typeof getTimelineQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTimeline({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTimelineQueryKey(options)
+});
 
 /**
  * Merge Entities
@@ -1237,6 +1395,25 @@ export const confirmCandidateMutation = (options?: Partial<Options<ConfirmCandid
 };
 
 /**
+ * Confirm With Bundle
+ *
+ * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
+ */
+export const confirmWithBundleMutation = (options?: Partial<Options<ConfirmWithBundleData>>): UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> => {
+    const mutationOptions: UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await confirmWithBundle({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Reject Candidate
  */
 export const rejectCandidateMutation = (options?: Partial<Options<RejectCandidateData>>): UseMutationOptions<RejectCandidateResponse, RejectCandidateError, Options<RejectCandidateData>> => {
@@ -1339,6 +1516,25 @@ export const addCandidateMutation = (options?: Partial<Options<AddCandidateData>
     const mutationOptions: UseMutationOptions<AddCandidateResponse, AddCandidateError, Options<AddCandidateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await addCandidate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Chronolocate Investigation
+ *
+ * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
+ */
+export const chronolocateInvestigationMutation = (options?: Partial<Options<ChronolocateInvestigationData>>): UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> => {
+    const mutationOptions: UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await chronolocateInvestigation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1508,6 +1704,64 @@ export const runAgentMutation = (options?: Partial<Options<RunAgentData>>): UseM
     return mutationOptions;
 };
 
+/**
+ * End Session
+ *
+ * Ends the open session, so that the next run opens a new conversation from what the investigation has on record. 409 while the agent is running.
+ */
+export const endSessionMutation = (options?: Partial<Options<EndSessionData>>): UseMutationOptions<EndSessionResponse, EndSessionError, Options<EndSessionData>> => {
+    const mutationOptions: UseMutationOptions<EndSessionResponse, EndSessionError, Options<EndSessionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await endSession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getSessionQueryKey = (options: Options<GetSessionData>) => createQueryKey('getSession', options);
+
+/**
+ * Get Session
+ *
+ * The investigation's newest session (AI-012): one stored conversation with the case's model, and what its sessions have used of their budget.
+ */
+export const getSessionOptions = (options: Options<GetSessionData>) => queryOptions<GetSessionResponse, GetSessionError, GetSessionResponse, ReturnType<typeof getSessionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSession({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSessionQueryKey(options)
+});
+
+/**
+ * Update Session Budget
+ *
+ * Sets what the investigation's sessions may spend. It holds from the next turn on; an investigation that waits for its budget goes on with `resume`.
+ */
+export const updateSessionBudgetMutation = (options?: Partial<Options<UpdateSessionBudgetData>>): UseMutationOptions<UpdateSessionBudgetResponse, UpdateSessionBudgetError, Options<UpdateSessionBudgetData>> => {
+    const mutationOptions: UseMutationOptions<UpdateSessionBudgetResponse, UpdateSessionBudgetError, Options<UpdateSessionBudgetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateSessionBudget({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getSpaceQueryKey = (options: Options<GetSpaceData>) => createQueryKey('getSpace', options);
 
 /**
@@ -1588,6 +1842,26 @@ export const healthOptions = (options?: Options<HealthData>) => queryOptions<Hea
         return data;
     },
     queryKey: healthQueryKey(options)
+});
+
+export const getInboxQueryKey = (options?: Options<GetInboxData>) => createQueryKey('getInbox', options);
+
+/**
+ * Get Inbox
+ *
+ * What waits for the operator in every case, what is running, and the jobs that ended after `since` (UI-007). Computed on each call.
+ */
+export const getInboxOptions = (options?: Options<GetInboxData>) => queryOptions<GetInboxResponse, GetInboxError, GetInboxResponse, ReturnType<typeof getInboxQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getInbox({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getInboxQueryKey(options)
 });
 
 export const getJobQueryKey = (options: Options<GetJobData>) => createQueryKey('getJob', options);
@@ -1899,199 +2173,3 @@ export const getThumbOptions = (options: Options<GetThumbData>) => queryOptions<
     },
     queryKey: getThumbQueryKey(options)
 });
-
-/**
- * Confirm With Bundle
- *
- * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
- */
-export const confirmWithBundleMutation = (options?: Partial<Options<ConfirmWithBundleData>>): UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> => {
-    const mutationOptions: UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await confirmWithBundle({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const exportGraphQueryKey = (options: Options<ExportGraphData>) => createQueryKey('exportGraph', options);
-
-/**
- * Export Graph
- *
- * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
- * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
- */
-export const exportGraphOptions = (options: Options<ExportGraphData>) => queryOptions<ExportGraphResponse, ExportGraphError, ExportGraphResponse, ReturnType<typeof exportGraphQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await exportGraph({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: exportGraphQueryKey(options)
-});
-
-/**
- * Import Graph
- *
- * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
- * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
- */
-export const importGraphMutation = (options?: Partial<Options<ImportGraphData>>): UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> => {
-    const mutationOptions: UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await importGraph({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getTimelineQueryKey = (options: Options<GetTimelineData>) => createQueryKey('getTimeline', options);
-
-/**
- * Get Timeline
- *
- * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
- */
-export const getTimelineOptions = (options: Options<GetTimelineData>) => queryOptions<GetTimelineResponse, DefaultError, GetTimelineResponse, ReturnType<typeof getTimelineQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getTimeline({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getTimelineQueryKey(options)
-});
-
-export const listIncidentsQueryKey = (options: Options<ListIncidentsData>) => createQueryKey('listIncidents', options);
-
-/**
- * List Incidents
- *
- * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
- */
-export const listIncidentsOptions = (options: Options<ListIncidentsData>) => queryOptions<ListIncidentsResponse, DefaultError, ListIncidentsResponse, ReturnType<typeof listIncidentsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listIncidents({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listIncidentsQueryKey(options)
-});
-
-/**
- * Create Incident
- *
- * A new incident: an `Event` entity the operator states, with its first images and videos.
- */
-export const createIncidentMutation = (options?: Partial<Options<CreateIncidentData>>): UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> => {
-    const mutationOptions: UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await createIncident({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getIncidentQueryKey = (options: Options<GetIncidentData>) => createQueryKey('getIncident', options);
-
-/**
- * Get Incident
- *
- * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
- */
-export const getIncidentOptions = (options: Options<GetIncidentData>) => queryOptions<GetIncidentResponse, DefaultError, GetIncidentResponse, ReturnType<typeof getIncidentQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getIncident({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getIncidentQueryKey(options)
-});
-
-/**
- * Add Incident Media
- *
- * Adds images and videos of the case to the incident. One that is already there stays as it is.
- */
-export const addIncidentMediaMutation = (options?: Partial<Options<AddIncidentMediaData>>): UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> => {
-    const mutationOptions: UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await addIncidentMedia({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * Remove Incident Media
- *
- * Takes an image or video off the incident. The item itself stays in the case.
- */
-export const removeIncidentMediaMutation = (options?: Partial<Options<RemoveIncidentMediaData>>): UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> => {
-    const mutationOptions: UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await removeIncidentMedia({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * Chronolocate Investigation
- *
- * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
- */
-export const chronolocateInvestigationMutation = (options?: Partial<Options<ChronolocateInvestigationData>>): UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> => {
-    const mutationOptions: UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await chronolocateInvestigation({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};

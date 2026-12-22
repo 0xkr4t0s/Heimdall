@@ -18,6 +18,7 @@ import type {
 } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Segmented } from "@/components/segmented"
+import { StateMark } from "@/components/state-mark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MapView, type MapClick } from "@/features/map/map-view"
@@ -26,6 +27,7 @@ import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
 import { toolName } from "./agent"
 import { ChronolocateButton } from "./chronolocate-button"
+import { placeClues } from "./check"
 import { ConfirmLocationDialog } from "./confirm-location"
 import {
   LAYER_NAME,
@@ -38,7 +40,6 @@ import {
 import {
   boundsOf,
   buildOverlay,
-  CANDIDATE_STATUS,
   candidateName,
   centreOf,
   circlePolygon,
@@ -51,6 +52,7 @@ import {
   formatPoints,
   parseArea,
   isOut,
+  markOf,
   leadOf,
   parsePoint,
   scoreParts,
@@ -61,7 +63,7 @@ import {
   type OverlayColors,
 } from "./model"
 import {
-  CANDIDATE_TONE,
+  FromAgent,
   inputClass,
   PaneHeader,
   Pill,
@@ -69,7 +71,7 @@ import {
 } from "./parts"
 import { useLayerSwitches, useMapLayers } from "./use-map-layers"
 
-// The map pane (13 §8, §11): candidates coloured by status, the areas clues rule in or out, what
+// The map pane (13 §8, §11): candidates with their state marks, the areas clues rule in or out, what
 // the tools found as layers that switch on and off, the ranked shortlist, and the tools to add a
 // candidate or an area by hand. A click on the map only fills the tool's form, so
 // everything can also be typed; the list under the map names every candidate and its status.
@@ -81,16 +83,12 @@ const LAYER_PREF = "map.layer"
 
 function readColors(): OverlayColors {
   return {
-    proposed: token("--primary", "#3d66d6"),
-    ai: token("--ai", "#5b3fb0"),
-    confirmed: token("--success", "#1f6b45"),
-    rejected: token("--destructive", "#a8321f"),
-    eliminated: token("--muted-foreground", "#5f6b7a"),
-    within: token("--primary", "#3d66d6"),
-    notWithin: token("--destructive", "#a8321f"),
+    notChecked: token("--ai", "#5b3fb0"),
+    checked: token("--success", "#1f6b45"),
+    ruledOut: token("--muted-foreground", "#5f6b7a"),
     draft: token("--foreground", "#1f2933"),
     ring: token("--canvas", "#fcfcfc"),
-    // Not violet (AI only) nor the accent (the operator's own candidates).
+    // Not violet nor green: those are the state marks.
     space: token("--chart-5", "#56616d"),
     hits: token("--chart-3", "#2b8a7e"),
     sun: token("--chart-2", "#b9772a"),
@@ -337,7 +335,7 @@ export function MapPane({
             }}
           />
         ) : config.isError ? (
-          <p className="p-4 text-sm text-destructive">
+          <p className="p-4 text-base text-destructive">
             Couldn't load the map settings.
           </p>
         ) : (
@@ -424,7 +422,7 @@ function LayerSwitches({
           onClick={() => onToggle(layer)}
           className={cn(
             "flex h-7 items-center gap-1.5 rounded-md border bg-card/95 px-2 text-xs font-medium",
-            !on.has(layer) && "text-muted-foreground line-through"
+            !on.has(layer) && "text-muted-foreground"
           )}
         >
           <span
@@ -454,7 +452,7 @@ function PickedCard({
   return (
     <aside
       aria-label="On the map"
-      className="absolute right-2.5 bottom-9 flex max-w-72 flex-col gap-1.5 rounded-lg border bg-card p-2.5 text-[13px] shadow-sm"
+      className="absolute right-2.5 bottom-9 flex max-w-72 flex-col gap-1.5 rounded-lg border bg-card p-2.5 text-sm shadow-sm"
     >
       {picked.sha256 ? (
         <Link
@@ -803,10 +801,14 @@ function CandidateList({
   const view = out.length === 0 ? "shortlist" : chosen
   const shown = view === "out" ? out : short
   const top = topScore(clues)
+  const checkable =
+    !readOnly &&
+    investigation.status !== "confirmed" &&
+    short.some((c) => c.status === "proposed")
 
   return (
     <div className="flex max-h-[42%] min-h-24 shrink-0 flex-col overflow-y-auto border-t bg-card">
-      {out.length || space ? (
+      {out.length || space || checkable ? (
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5">
           {out.length ? (
             <Segmented
@@ -824,10 +826,25 @@ function CandidateList({
               {space}
             </span>
           ) : null}
+          {checkable ? (
+            <Link
+              to="/cases/$caseId/geolocate/$investigationId/check"
+              params={{
+                caseId: investigation.case_id,
+                investigationId: investigation.id,
+              }}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "ml-auto"
+              )}
+            >
+              Check side by side
+            </Link>
+          ) : null}
         </div>
       ) : null}
       {shown.length === 0 ? (
-        <p className="p-3 text-[13px] text-muted-foreground">
+        <p className="p-3 text-sm text-muted-foreground">
           {out.length
             ? "Nothing is left on the shortlist. Look at what was ruled out, or give the agent a note and another round."
             : "No candidates yet. Run the agent, or use Add candidate to put your first guess on the map."}
@@ -858,7 +875,12 @@ function CandidateList({
                       #{c.rank}
                     </span>
                   ) : null}
-                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">
+                  <span
+                    className={cn(
+                      "min-w-0 flex-1 truncate text-sm font-medium",
+                      isOut(c) && "text-muted-foreground line-through"
+                    )}
+                  >
                     {candidateName(c)}
                   </span>
                   {c.score != null && !isOut(c) ? (
@@ -883,10 +905,8 @@ function CandidateList({
                     </span>
                   ) : null}
                   {leadOf(c) ? <Pill tone="neutral">Web lead</Pill> : null}
-                  {c.origin === "ai" ? <Pill tone="ai">AI draft</Pill> : null}
-                  <Pill tone={CANDIDATE_TONE[c.status] ?? "neutral"}>
-                    {CANDIDATE_STATUS[c.status] ?? c.status}
-                  </Pill>
+                  <FromAgent origin={c.origin} />
+                  <StateMark state={markOf(c.status)} />
                 </button>
                 {on ? (
                   <CandidateDetail
@@ -931,7 +951,7 @@ function ClueRefs({
               <button
                 type="button"
                 onClick={() => onSelectClue(clue.id)}
-                className="rounded-sm text-left text-[13px] underline-offset-4 hover:underline"
+                className="rounded-sm text-left text-sm underline-offset-4 hover:underline"
               >
                 {clueName(clue)}
               </button>
@@ -939,7 +959,7 @@ function ClueRefs({
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-muted-foreground">None</p>
+        <p className="text-sm text-muted-foreground">None</p>
       )}
     </div>
   )
@@ -992,7 +1012,7 @@ function CandidateDetail({
 
   return (
     <div className="flex flex-col gap-2.5 px-3 pb-3">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-muted-foreground">
           {isArea ? "Centre" : "Position"}
         </dt>
@@ -1045,6 +1065,12 @@ function CandidateDetail({
             </dd>
           </>
         ) : null}
+        {c.status === "rejected" ? (
+          <>
+            <dt className="text-muted-foreground">Ruled out by</dt>
+            <dd>You</dd>
+          </>
+        ) : null}
         {lead ? (
           <>
             <dt className="text-muted-foreground">Found on</dt>
@@ -1067,7 +1093,7 @@ function CandidateDetail({
           </>
         ) : null}
       </dl>
-      {c.reasoning ? <p className="text-[13px]">{c.reasoning}</p> : null}
+      {c.reasoning ? <p className="text-sm">{c.reasoning}</p> : null}
       <div className="grid grid-cols-2 gap-3">
         <ClueRefs
           title="Supporting clues"
@@ -1083,7 +1109,17 @@ function CandidateDetail({
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        {canConfirm ? (
+        {canConfirm && placeClues(c, clues).length ? (
+          // A place with clues is confirmed where they are compared one by one (UI-008).
+          <Link
+            to="/cases/$caseId/geolocate/$investigationId/check"
+            params={{ caseId, investigationId: investigation.id }}
+            search={{ candidate: c.id }}
+            className={buttonVariants({ size: "sm" })}
+          >
+            Confirm location
+          </Link>
+        ) : canConfirm ? (
           <Button size="sm" onClick={() => setConfirming(true)}>
             Confirm location
           </Button>
@@ -1138,7 +1174,7 @@ function CandidateDetail({
         open={rejecting}
         onOpenChange={setRejecting}
         title="Reject this candidate?"
-        description="It stays on the map and in the trail, marked as rejected. This can't be undone, but you can add the place again."
+        description="It stays on the map and in the trail, marked as ruled out. This can't be undone, but you can add the place again."
         confirmLabel="Reject candidate"
         pending={reject.isPending}
         onConfirm={() =>

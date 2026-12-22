@@ -37,8 +37,7 @@ was fetched, the zoom, the extent and the point's pixel. Port of
 
 ## Parity
 
-`scripts/rust_parity/geo_tiles_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`: pydantic's verdict on 243 raw inputs and the JSON schema, and
+`scripts/rust_parity/geo_tiles_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: pydantic's verdict on 243 raw inputs and the JSON schema, and
 76 runs of the adapter on its test kit over 34 tile images made with Pillow or by hand, each with
 its tile requests, progress, summary, error or uncaught exception, capture arguments, result and
 the mosaic's chunk types, IHDR, decompressed stream and pixels. `--fuzz N --seed S --out DIR` writes

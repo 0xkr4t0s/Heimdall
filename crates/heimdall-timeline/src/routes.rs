@@ -39,8 +39,7 @@ where
         .route("/cases/{case_id}/incidents/{event_id}/media/{sha256}", delete(remove_incident_media))
 }
 
-/// These routes' part of the API's OpenAPI document (paths and schemas). The Python API never had
-/// them, so they aren't in the frozen document; `frontend/openapi-ts.config.ts` reads the same file.
+/// These routes' part of the API's OpenAPI document (paths and schemas), which `heimdall-api` merges.
 pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }

@@ -16,7 +16,7 @@ use async_trait::async_trait;
 use heimdall_adapter_sdk::{
     AdapterKind, AdapterMeta, BoundLog, BrowserSession, CaptureData, CaptureOptions, CaseFindings,
     EmitOptions, Emitted, GeointSession, Http, LlmSession, MapTile, RateGate, ReadCase, Registry, RunContext,
-    SkillSession, cancel::Cancelled, context::LogLevel,
+    SessionAgent, SessionEnd, SkillSession, cancel::Cancelled, context::LogLevel,
 };
 use heimdall_core::AdapterError;
 use heimdall_core::config::TileEncoding;
@@ -40,6 +40,7 @@ use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 
+use crate::agent::SessionRun;
 use crate::events::{add_event, publish};
 use crate::findings;
 use crate::geoint::WorkerGeoint;
@@ -241,6 +242,7 @@ pub struct WorkerRunContext {
     log: RunLog,
     cancelled: Cancelled,
     human_wait: Mutex<Duration>,
+    started: Instant,
     pub results: AtomicI64,
     pub evidence: AtomicI64,
     pub failure: Arc<Failure>,
@@ -275,6 +277,7 @@ impl WorkerRunContext {
             log,
             cancelled: Cancelled::new(),
             human_wait: Mutex::new(Duration::ZERO),
+            started: Instant::now(),
             results: AtomicI64::new(0),
             evidence: AtomicI64::new(0),
             failure: parts.failure,
@@ -442,6 +445,28 @@ impl RunContext for WorkerRunContext {
         Ok(dir)
     }
 
+    async fn session(
+        &self,
+        investigation_id: &str,
+        agent: &dyn SessionAgent,
+    ) -> Result<SessionEnd, AdapterError> {
+        let llm = self
+            .llm
+            .as_ref()
+            .ok_or_else(|| AdapterError::not_configured("only ai adapters carry on a session"))?;
+        let run_s = Duration::try_from_secs_f64(self.meta.timeouts.run_s).unwrap_or_default();
+        let run = SessionRun {
+            ctx: self,
+            llm,
+            adapter: &self.meta.name,
+            investigation_id,
+            agent,
+            deadline: self.started + run_s,
+            failure: &self.failure,
+        };
+        self.geoint.agent.session(run).await
+    }
+
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError> {
         let pct = round1(pct.clamp(0.0, 100.0));
         self.emit("progress", json!({"pct": pct, "msg": msg})).await
@@ -555,6 +580,7 @@ impl RunContext for WorkerRunContext {
             origin: item.origin,
             source_url: item.source_url,
             original_name: item.original_name,
+            transform: item.transform.and_then(|t| t.as_object().cloned()),
         }))
     }
 

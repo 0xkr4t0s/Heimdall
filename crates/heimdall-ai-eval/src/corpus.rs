@@ -33,12 +33,10 @@ use crate::py::{self, py_repr};
 
 pub const EXPECTED: &str = "expected.jsonl";
 
-/// The corpus in this repository: `backend/tests/ai_eval/corpus/` (it moves with the Python
-/// reference's removal, card R26).
+/// The corpus in this repository: `crates/heimdall-ai-eval/corpus/`, as the checkout this was built
+/// from has it.
 pub fn corpus_dir() -> PathBuf {
-    let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let root = crate_dir.parent().and_then(Path::parent).unwrap_or(crate_dir);
-    root.join("backend/tests/ai_eval/corpus")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus")
 }
 
 /// The document types the corpus holds, by file extension.

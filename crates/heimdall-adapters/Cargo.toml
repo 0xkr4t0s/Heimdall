@@ -21,6 +21,7 @@ heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-demo-geolocate.workspace = true
 heimdall-adapter-fact-google.workspace = true
 heimdall-adapter-geo-cdse.workspace = true
+heimdall-adapter-geo-compare.workspace = true
 heimdall-adapter-geo-embed.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
 heimdall-adapter-geo-overpass.workspace = true
@@ -54,12 +55,15 @@ flate2.workspace = true
 futures.workspace = true
 heimdall-browser.workspace = true
 hex.workspace = true
+image.workspace = true
 playwright-rs.workspace = true
 pretty_assertions.workspace = true
+regex.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
+url.workspace = true
 
 [lints]
 workspace = true

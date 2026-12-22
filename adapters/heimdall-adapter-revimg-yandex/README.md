@@ -28,8 +28,7 @@ implements over Playwright.
 
 ## Parity
 
-`scripts/rust_parity/revimg_yandex_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/parity/`: pydantic's verdict on 49 raw inputs and the JSON
+`scripts/rust_parity/revimg_yandex_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/parity/`: pydantic's verdict on 49 raw inputs and the JSON
 schema; `parse_sites` on the four recorded pages with several limits, base URLs and evidence hashes
 and on 60 made-up Sites lists (relative, protocol-relative, `javascript:` and over-long links, IDN
 and IPv6 hosts, `^` in paths, sizes in other scripts, missing elements); and `sites_url` on 125

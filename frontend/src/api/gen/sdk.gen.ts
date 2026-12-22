@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddCandidateData, AddCandidateErrors, AddCandidateResponses, AddClueData, AddClueErrors, AddClueResponses, AddFeedbackData, AddFeedbackErrors, AddFeedbackResponses, AddIncidentMediaData, AddIncidentMediaResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, AgentToolsData, AgentToolsErrors, AgentToolsResponses, AllowOutsideToolsData, AllowOutsideToolsErrors, AllowOutsideToolsResponses, CancelAgentData, CancelAgentErrors, CancelAgentResponses, CancelJobData, CancelJobErrors, CancelJobResponses, ChronolocateInvestigationData, ChronolocateInvestigationResponses, ClearAnthropicKeyData, ClearAnthropicKeyResponses, ClearSpendLimitsData, ClearSpendLimitsResponses, ConfirmCandidateData, ConfirmCandidateErrors, ConfirmCandidateResponses, ConfirmWithBundleData, ConfirmWithBundleErrors, ConfirmWithBundleResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateIncidentData, CreateIncidentResponses, CreateInvestigationData, CreateInvestigationErrors, CreateInvestigationResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DecideClueData, DecideClueErrors, DecideClueResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExportGraphData, ExportGraphErrors, ExportGraphResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, GetAiStatusData, GetAiStatusResponses, GetAiUsageData, GetAiUsageResponses, GetBasemapData, GetBasemapResponses, GetCaseAiUsageData, GetCaseAiUsageErrors, GetCaseAiUsageResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGlyphsData, GetGlyphsErrors, GetGlyphsResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetIncidentData, GetIncidentResponses, GetInvestigationData, GetInvestigationErrors, GetInvestigationResponses, GetJobData, GetJobErrors, GetJobResponses, GetMapConfigData, GetMapConfigResponses, GetSpaceData, GetSpaceErrors, GetSpaceResponses, GetSpriteData, GetSpriteErrors, GetSpriteResponses, GetThumbData, GetThumbErrors, GetThumbResponses, GetTileData, GetTileErrors, GetTileResponses, GetTimelineData, GetTimelineResponses, HealthData, HealthResponses, ImportGraphData, ImportGraphErrors, ImportGraphResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListIncidentsData, ListIncidentsResponses, ListInvestigationsData, ListInvestigationsErrors, ListInvestigationsResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, ListStepsData, ListStepsErrors, ListStepsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, NextRoundData, NextRoundErrors, NextRoundResponses, PauseAgentData, PauseAgentErrors, PauseAgentResponses, RejectCandidateData, RejectCandidateErrors, RejectCandidateResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, RemoveIncidentMediaData, RemoveIncidentMediaResponses, ResumeAgentData, ResumeAgentErrors, ResumeAgentResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, RunAgentData, RunAgentErrors, RunAgentResponses, SearchData, SearchErrors, SearchResponses, SetAnthropicKeyData, SetAnthropicKeyErrors, SetAnthropicKeyResponses, SetSpendLimitsData, SetSpendLimitsErrors, SetSpendLimitsResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateInvestigationData, UpdateInvestigationErrors, UpdateInvestigationResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses, WithdrawOutsideToolsData, WithdrawOutsideToolsErrors, WithdrawOutsideToolsResponses } from './types.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddCandidateData, AddCandidateErrors, AddCandidateResponses, AddClueData, AddClueErrors, AddClueResponses, AddFeedbackData, AddFeedbackErrors, AddFeedbackResponses, AddIncidentMediaData, AddIncidentMediaResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, AgentToolsData, AgentToolsErrors, AgentToolsResponses, AllowOutsideToolsData, AllowOutsideToolsErrors, AllowOutsideToolsResponses, CancelAgentData, CancelAgentErrors, CancelAgentResponses, CancelJobData, CancelJobErrors, CancelJobResponses, ChronolocateInvestigationData, ChronolocateInvestigationResponses, ClearAnthropicKeyData, ClearAnthropicKeyResponses, ClearSpendLimitsData, ClearSpendLimitsResponses, ConfirmCandidateData, ConfirmCandidateErrors, ConfirmCandidateResponses, ConfirmWithBundleData, ConfirmWithBundleErrors, ConfirmWithBundleResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateIncidentData, CreateIncidentResponses, CreateInvestigationData, CreateInvestigationErrors, CreateInvestigationResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DecideClueData, DecideClueErrors, DecideClueResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, EndSessionData, EndSessionErrors, EndSessionResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExportGraphData, ExportGraphErrors, ExportGraphResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, GetAiStatusData, GetAiStatusResponses, GetAiUsageData, GetAiUsageResponses, GetBasemapData, GetBasemapResponses, GetCaseAiUsageData, GetCaseAiUsageErrors, GetCaseAiUsageResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGlyphsData, GetGlyphsErrors, GetGlyphsResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetInboxData, GetInboxErrors, GetInboxResponses, GetIncidentData, GetIncidentResponses, GetInvestigationData, GetInvestigationErrors, GetInvestigationResponses, GetJobData, GetJobErrors, GetJobResponses, GetMapConfigData, GetMapConfigResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSpaceData, GetSpaceErrors, GetSpaceResponses, GetSpriteData, GetSpriteErrors, GetSpriteResponses, GetThumbData, GetThumbErrors, GetThumbResponses, GetTileData, GetTileErrors, GetTileResponses, GetTimelineData, GetTimelineResponses, HealthData, HealthResponses, ImportGraphData, ImportGraphErrors, ImportGraphResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListIncidentsData, ListIncidentsResponses, ListInvestigationsData, ListInvestigationsErrors, ListInvestigationsResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, ListStepsData, ListStepsErrors, ListStepsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, NextRoundData, NextRoundErrors, NextRoundResponses, PauseAgentData, PauseAgentErrors, PauseAgentResponses, RejectCandidateData, RejectCandidateErrors, RejectCandidateResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, RemoveIncidentMediaData, RemoveIncidentMediaResponses, ResumeAgentData, ResumeAgentErrors, ResumeAgentResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, RunAgentData, RunAgentErrors, RunAgentResponses, SearchData, SearchErrors, SearchResponses, SetAnthropicKeyData, SetAnthropicKeyErrors, SetAnthropicKeyResponses, SetSpendLimitsData, SetSpendLimitsErrors, SetSpendLimitsResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateInvestigationData, UpdateInvestigationErrors, UpdateInvestigationResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UpdateSessionBudgetData, UpdateSessionBudgetErrors, UpdateSessionBudgetResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses, WithdrawOutsideToolsData, WithdrawOutsideToolsErrors, WithdrawOutsideToolsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -356,9 +356,81 @@ export const createInvestigation = <ThrowOnError extends boolean = false>(option
 export const getGraph = <ThrowOnError extends boolean = false>(options: Options<GetGraphData, ThrowOnError>): RequestResult<GetGraphResponses, GetGraphErrors, ThrowOnError> => (options.client ?? client).get<GetGraphResponses, GetGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph', ...options });
 
 /**
+ * Export Graph
+ *
+ * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
+ * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
+ */
+export const exportGraph = <ThrowOnError extends boolean = false>(options: Options<ExportGraphData, ThrowOnError>): RequestResult<ExportGraphResponses, ExportGraphErrors, ThrowOnError> => (options.client ?? client).get<ExportGraphResponses, ExportGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/export', ...options });
+
+/**
  * Get Graph Facets
  */
 export const getGraphFacets = <ThrowOnError extends boolean = false>(options: Options<GetGraphFacetsData, ThrowOnError>): RequestResult<GetGraphFacetsResponses, GetGraphFacetsErrors, ThrowOnError> => (options.client ?? client).get<GetGraphFacetsResponses, GetGraphFacetsErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/facets', ...options });
+
+/**
+ * Import Graph
+ *
+ * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
+ * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
+ */
+export const importGraph = <ThrowOnError extends boolean = false>(options: Options<ImportGraphData, ThrowOnError>): RequestResult<ImportGraphResponses, ImportGraphErrors, ThrowOnError> => (options.client ?? client).post<ImportGraphResponses, ImportGraphErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/graph/import',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Incidents
+ *
+ * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
+ */
+export const listIncidents = <ThrowOnError extends boolean = false>(options: Options<ListIncidentsData, ThrowOnError>): RequestResult<ListIncidentsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListIncidentsResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents', ...options });
+
+/**
+ * Create Incident
+ *
+ * A new incident: an `Event` entity the operator states, with its first images and videos.
+ */
+export const createIncident = <ThrowOnError extends boolean = false>(options: Options<CreateIncidentData, ThrowOnError>): RequestResult<CreateIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateIncidentResponses, unknown, ThrowOnError>({
+    url: '/api/cases/{case_id}/incidents',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Incident
+ *
+ * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
+ */
+export const getIncident = <ThrowOnError extends boolean = false>(options: Options<GetIncidentData, ThrowOnError>): RequestResult<GetIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetIncidentResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}', ...options });
+
+/**
+ * Add Incident Media
+ *
+ * Adds images and videos of the case to the incident. One that is already there stays as it is.
+ */
+export const addIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<AddIncidentMediaData, ThrowOnError>): RequestResult<AddIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddIncidentMediaResponses, unknown, ThrowOnError>({
+    url: '/api/cases/{case_id}/incidents/{event_id}/media',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove Incident Media
+ *
+ * Takes an image or video off the incident. The item itself stays in the case.
+ */
+export const removeIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<RemoveIncidentMediaData, ThrowOnError>): RequestResult<RemoveIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveIncidentMediaResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}', ...options });
 
 /**
  * List Jobs
@@ -425,6 +497,13 @@ export const createNote = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * Get Timeline
+ *
+ * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
+ */
+export const getTimeline = <ThrowOnError extends boolean = false>(options: Options<GetTimelineData, ThrowOnError>): RequestResult<GetTimelineResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetTimelineResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/timeline', ...options });
 
 /**
  * Merge Entities
@@ -564,6 +643,20 @@ export const confirmCandidate = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Confirm With Bundle
+ *
+ * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
+ */
+export const confirmWithBundle = <ThrowOnError extends boolean = false>(options: Options<ConfirmWithBundleData, ThrowOnError>): RequestResult<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError> => (options.client ?? client).post<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError>({
+    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Reject Candidate
  */
 export const rejectCandidate = <ThrowOnError extends boolean = false>(options: Options<RejectCandidateData, ThrowOnError>): RequestResult<RejectCandidateResponses, RejectCandidateErrors, ThrowOnError> => (options.client ?? client).post<RejectCandidateResponses, RejectCandidateErrors, ThrowOnError>({
@@ -624,6 +717,20 @@ export const cancelAgent = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const addCandidate = <ThrowOnError extends boolean = false>(options: Options<AddCandidateData, ThrowOnError>): RequestResult<AddCandidateResponses, AddCandidateErrors, ThrowOnError> => (options.client ?? client).post<AddCandidateResponses, AddCandidateErrors, ThrowOnError>({
     url: '/api/geoint/investigations/{investigation_id}/candidates',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Chronolocate Investigation
+ *
+ * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
+ */
+export const chronolocateInvestigation = <ThrowOnError extends boolean = false>(options: Options<ChronolocateInvestigationData, ThrowOnError>): RequestResult<ChronolocateInvestigationResponses, unknown, ThrowOnError> => (options.client ?? client).post<ChronolocateInvestigationResponses, unknown, ThrowOnError>({
+    url: '/api/geoint/investigations/{investigation_id}/chronolocate',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -709,6 +816,34 @@ export const resumeAgent = <ThrowOnError extends boolean = false>(options: Optio
 export const runAgent = <ThrowOnError extends boolean = false>(options: Options<RunAgentData, ThrowOnError>): RequestResult<RunAgentResponses, RunAgentErrors, ThrowOnError> => (options.client ?? client).post<RunAgentResponses, RunAgentErrors, ThrowOnError>({ url: '/api/geoint/investigations/{investigation_id}/run', ...options });
 
 /**
+ * End Session
+ *
+ * Ends the open session, so that the next run opens a new conversation from what the investigation has on record. 409 while the agent is running.
+ */
+export const endSession = <ThrowOnError extends boolean = false>(options: Options<EndSessionData, ThrowOnError>): RequestResult<EndSessionResponses, EndSessionErrors, ThrowOnError> => (options.client ?? client).delete<EndSessionResponses, EndSessionErrors, ThrowOnError>({ url: '/api/geoint/investigations/{investigation_id}/session', ...options });
+
+/**
+ * Get Session
+ *
+ * The investigation's newest session (AI-012): one stored conversation with the case's model, and what its sessions have used of their budget.
+ */
+export const getSession = <ThrowOnError extends boolean = false>(options: Options<GetSessionData, ThrowOnError>): RequestResult<GetSessionResponses, GetSessionErrors, ThrowOnError> => (options.client ?? client).get<GetSessionResponses, GetSessionErrors, ThrowOnError>({ url: '/api/geoint/investigations/{investigation_id}/session', ...options });
+
+/**
+ * Update Session Budget
+ *
+ * Sets what the investigation's sessions may spend. It holds from the next turn on; an investigation that waits for its budget goes on with `resume`.
+ */
+export const updateSessionBudget = <ThrowOnError extends boolean = false>(options: Options<UpdateSessionBudgetData, ThrowOnError>): RequestResult<UpdateSessionBudgetResponses, UpdateSessionBudgetErrors, ThrowOnError> => (options.client ?? client).patch<UpdateSessionBudgetResponses, UpdateSessionBudgetErrors, ThrowOnError>({
+    url: '/api/geoint/investigations/{investigation_id}/session',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Get Space
  *
  * The solver's current pass with the candidate space drawn (13 §4.1, GEO-012): what is left of
@@ -737,6 +872,13 @@ export const agentTools = <ThrowOnError extends boolean = false>(options: Option
  * Liveness and dependency status (NFR-006). Public.
  */
 export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
+
+/**
+ * Get Inbox
+ *
+ * What waits for the operator in every case, what is running, and the jobs that ended after `since` (UI-007). Computed on each call.
+ */
+export const getInbox = <ThrowOnError extends boolean = false>(options?: Options<GetInboxData, ThrowOnError>): RequestResult<GetInboxResponses, GetInboxErrors, ThrowOnError> => (options?.client ?? client).get<GetInboxResponses, GetInboxErrors, ThrowOnError>({ url: '/api/inbox', ...options });
 
 /**
  * Get Job
@@ -832,110 +974,3 @@ export const search = <ThrowOnError extends boolean = false>(options: Options<Se
  * `media_thumbs` fetched it through the egress route; 404 until it has.
  */
 export const getThumb = <ThrowOnError extends boolean = false>(options: Options<GetThumbData, ThrowOnError>): RequestResult<GetThumbResponses, GetThumbErrors, ThrowOnError> => (options.client ?? client).get<GetThumbResponses, GetThumbErrors, ThrowOnError>({ url: '/api/thumbs', ...options });
-
-/**
- * Confirm With Bundle
- *
- * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
- */
-export const confirmWithBundle = <ThrowOnError extends boolean = false>(options: Options<ConfirmWithBundleData, ThrowOnError>): RequestResult<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError> => (options.client ?? client).post<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError>({
-    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Export Graph
- *
- * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
- * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
- */
-export const exportGraph = <ThrowOnError extends boolean = false>(options: Options<ExportGraphData, ThrowOnError>): RequestResult<ExportGraphResponses, ExportGraphErrors, ThrowOnError> => (options.client ?? client).get<ExportGraphResponses, ExportGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/export', ...options });
-
-/**
- * Import Graph
- *
- * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
- * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
- */
-export const importGraph = <ThrowOnError extends boolean = false>(options: Options<ImportGraphData, ThrowOnError>): RequestResult<ImportGraphResponses, ImportGraphErrors, ThrowOnError> => (options.client ?? client).post<ImportGraphResponses, ImportGraphErrors, ThrowOnError>({
-    url: '/api/cases/{case_id}/graph/import',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Get Timeline
- *
- * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
- */
-export const getTimeline = <ThrowOnError extends boolean = false>(options: Options<GetTimelineData, ThrowOnError>): RequestResult<GetTimelineResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetTimelineResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/timeline', ...options });
-
-/**
- * List Incidents
- *
- * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
- */
-export const listIncidents = <ThrowOnError extends boolean = false>(options: Options<ListIncidentsData, ThrowOnError>): RequestResult<ListIncidentsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListIncidentsResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents', ...options });
-
-/**
- * Create Incident
- *
- * A new incident: an `Event` entity the operator states, with its first images and videos.
- */
-export const createIncident = <ThrowOnError extends boolean = false>(options: Options<CreateIncidentData, ThrowOnError>): RequestResult<CreateIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateIncidentResponses, unknown, ThrowOnError>({
-    url: '/api/cases/{case_id}/incidents',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Get Incident
- *
- * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
- */
-export const getIncident = <ThrowOnError extends boolean = false>(options: Options<GetIncidentData, ThrowOnError>): RequestResult<GetIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetIncidentResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}', ...options });
-
-/**
- * Add Incident Media
- *
- * Adds images and videos of the case to the incident. One that is already there stays as it is.
- */
-export const addIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<AddIncidentMediaData, ThrowOnError>): RequestResult<AddIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddIncidentMediaResponses, unknown, ThrowOnError>({
-    url: '/api/cases/{case_id}/incidents/{event_id}/media',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Remove Incident Media
- *
- * Takes an image or video off the incident. The item itself stays in the case.
- */
-export const removeIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<RemoveIncidentMediaData, ThrowOnError>): RequestResult<RemoveIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveIncidentMediaResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}', ...options });
-
-/**
- * Chronolocate Investigation
- *
- * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
- */
-export const chronolocateInvestigation = <ThrowOnError extends boolean = false>(options: Options<ChronolocateInvestigationData, ThrowOnError>): RequestResult<ChronolocateInvestigationResponses, unknown, ThrowOnError> => (options.client ?? client).post<ChronolocateInvestigationResponses, unknown, ThrowOnError>({
-    url: '/api/geoint/investigations/{investigation_id}/chronolocate',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});

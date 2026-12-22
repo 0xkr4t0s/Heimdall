@@ -8,24 +8,13 @@ repos:
     rev: v0.16.10
     hooks:
       - id: ruff
-        args: [--fix]
-        files: ^backend/
+        args: [--fix, --config, tools/py/ruff.toml]
+        files: ^tools/py/
       - id: ruff-format
-        files: ^backend/
+        args: [--config, tools/py/ruff.toml]
+        files: ^tools/py/
   - repo: local
     hooks:
-      - id: pyright
-        name: pyright
-        entry: bash -c 'cd backend && uv run pyright'
-        language: system
-        files: ^backend/.*\.py$
-        pass_filenames: false
-      - id: import-linter
-        name: import-linter
-        entry: bash -c 'cd backend && uv run lint-imports'
-        language: system
-        files: ^backend/heimdall/
-        pass_filenames: false
       - id: rustfmt
         name: rustfmt
         entry: cargo fmt --all --check

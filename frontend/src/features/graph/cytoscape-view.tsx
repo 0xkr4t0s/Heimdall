@@ -12,6 +12,8 @@ import { edgeKey, propLabel, schemaLabel, schemaToken } from "./model"
 type Props = {
   nodes: GraphNode[]
   edges: GraphEdge[]
+  /** Entities with values nobody has checked: drawn with a dashed outline. */
+  unchecked: ReadonlyMap<string, number>
   selected: string | null
   onSelect: (id: string | null) => void
   onExpand: (id: string) => void
@@ -22,6 +24,7 @@ function stylesheet(): cytoscape.StylesheetJson {
   const muted = token("--muted-foreground", "#5f6b7a")
   const canvas = token("--canvas", "#fcfcfc")
   const ring = token("--ring", "#3d66d6")
+  const ai = token("--ai", "#5b3fb0")
   const border = token("--border", "#d5dbe1")
   const families = Object.fromEntries(
     ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5"].map(
@@ -37,7 +40,7 @@ function stylesheet(): cytoscape.StylesheetJson {
         label: "data(label)",
         color: fg,
         "font-family": "Instrument Sans Variable, system-ui, sans-serif",
-        "font-size": 11,
+        "font-size": 12,
         "text-valign": "bottom",
         "text-margin-y": 4,
         "text-wrap": "ellipsis",
@@ -52,6 +55,15 @@ function stylesheet(): cytoscape.StylesheetJson {
     },
     { selector: "node[depth = 0]", style: { width: 28, height: 28 } },
     {
+      selector: "node[?unchecked]",
+      style: {
+        "outline-color": ai,
+        "outline-style": "dashed",
+        "outline-width": 2,
+        "outline-offset": 3,
+      },
+    },
+    {
       selector: "node:selected",
       style: { "border-color": ring, "border-width": 3 },
     },
@@ -63,7 +75,7 @@ function stylesheet(): cytoscape.StylesheetJson {
         "target-arrow-color": border,
         "curve-style": "bezier",
         label: "data(label)",
-        "font-size": 9,
+        "font-size": 12,
         color: muted,
         "text-rotation": "autorotate",
         "text-outline-color": canvas,
@@ -77,12 +89,13 @@ function stylesheet(): cytoscape.StylesheetJson {
   ]
 }
 
-function nodeData(n: GraphNode) {
+function nodeData(n: GraphNode, unchecked: ReadonlyMap<string, number>) {
   return {
     id: n.id,
     label: n.caption || schemaLabel(n.schema),
     token: schemaToken(n.schema),
     depth: n.depth,
+    unchecked: unchecked.has(n.id),
   }
 }
 
@@ -102,6 +115,7 @@ const reducedMotion = () =>
 export function CytoscapeView({
   nodes,
   edges,
+  unchecked,
   selected,
   onSelect,
   onExpand,
@@ -187,7 +201,7 @@ export function CytoscapeView({
       for (const n of nodes) {
         const el = instance.getElementById(n.id)
         if (el.nonempty()) {
-          el.data(nodeData(n))
+          el.data(nodeData(n, unchecked))
           continue
         }
         const at = near(n.id)
@@ -195,7 +209,7 @@ export function CytoscapeView({
           x: at.x + (Math.random() - 0.5) * 120,
           y: at.y + (Math.random() - 0.5) * 120,
         }
-        instance.add({ group: "nodes", data: nodeData(n), position })
+        instance.add({ group: "nodes", data: nodeData(n, unchecked), position })
         changed = true
       }
       for (const e of edges)
@@ -220,7 +234,7 @@ export function CytoscapeView({
       componentSpacing: 90,
     } as cytoscape.LayoutOptions)
     layout.current.run()
-  }, [nodes, edges])
+  }, [nodes, edges, unchecked])
 
   React.useEffect(() => {
     const instance = cy.current
@@ -233,7 +247,7 @@ export function CytoscapeView({
     <div
       ref={container}
       role="img"
-      aria-label={`Graph of ${nodes.length} entities and ${edges.length} links. Double-click an entity to expand it.`}
+      aria-label={`Graph of ${nodes.length} entities and ${edges.length} links${unchecked.size ? `, ${unchecked.size} with values you haven't checked` : ""}. Double-click an entity to expand it.`}
       className="h-full min-h-[420px] w-full"
     />
   )

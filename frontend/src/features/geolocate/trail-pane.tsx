@@ -159,11 +159,11 @@ function TrailStep({
         <span className="flex-1" />
         <Time value={step.ts} />
       </div>
-      <span className={cn("text-[13.5px]", entry.failed && "text-destructive")}>
+      <span className={cn("text-sm", entry.failed && "text-destructive")}>
         {entry.title}
       </span>
       {entry.detail ? (
-        <span className="text-[13px] break-words whitespace-pre-line text-text-secondary">
+        <span className="text-sm break-words whitespace-pre-line text-text-secondary">
           {entry.detail}
         </span>
       ) : null}
@@ -173,7 +173,7 @@ function TrailStep({
         </span>
       ) : null}
       {entry.notes?.length ? (
-        <ul className="flex flex-col gap-0.5 text-[13px] text-text-secondary">
+        <ul className="flex flex-col gap-0.5 text-sm text-text-secondary">
           {entry.notes.map((note, i) => (
             <li key={i} className="break-words">
               {note}

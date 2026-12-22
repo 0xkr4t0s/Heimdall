@@ -1,23 +1,19 @@
-import * as React from "react"
-
 import type { ClueView } from "@/api/gen/types.gen"
+import { MARK_LABEL } from "@/components/state-mark"
 import { cn } from "@/lib/utils"
-import {
-  boxBetween,
-  boxFromPercent,
-  clueName,
-  isBbox,
-  type Bbox,
-} from "./model"
-import { CLUE_STATUS, inputClass } from "./parts"
+import { boxFromPercent, clueName, isBbox, markOf, type Bbox } from "./model"
+import { inputClass } from "./parts"
+import { boxStyle, useBoxDrag } from "./use-box-drag"
 
 // A picture with regions on it, and the same regions as numbers: used for clues in the media pane
-// and for what is compared in the confirm dialog.
+// and for what is compared in the confirm dialog. The check screen has its own (compare-picture.tsx).
 
-const BOX_STYLE: Record<string, string> = {
-  proposed: "border-ai border-dashed",
-  accepted: "border-primary",
-  rejected: "border-muted-foreground border-dashed opacity-60",
+// The state marks as boxes (12 §6): dashed, solid, struck through.
+const BOX_STYLE: Record<ReturnType<typeof markOf>, string> = {
+  not_checked: "border-ai border-dashed",
+  checked: "border-success",
+  ruled_out:
+    "border-muted-foreground bg-[linear-gradient(to_top_right,transparent_calc(50%-1px),var(--muted-foreground)_calc(50%-1px),var(--muted-foreground)_calc(50%+1px),transparent_calc(50%+1px))]",
 }
 
 /** A picture to mark a region on by dragging, with the clue boxes it already carries. */
@@ -43,18 +39,7 @@ export function Picture({
   /** Sizes the image; the default fits the media pane. */
   className?: string
 }) {
-  const surface = React.useRef<HTMLDivElement>(null)
-  const start = React.useRef<{ x: number; y: number } | null>(null)
-  const [dragBox, setDragBox] = React.useState<Bbox | null>(null)
-
-  const at = (e: React.PointerEvent) => {
-    const rect = surface.current?.getBoundingClientRect()
-    if (!rect || rect.width === 0 || rect.height === 0) return null
-    return {
-      x: (e.clientX - rect.left) / rect.width,
-      y: (e.clientY - rect.top) / rect.height,
-    }
-  }
+  const { surface, dragBox, handlers } = useBoxDrag(onDraw)
   const shown = dragBox ?? draftBox
 
   return (
@@ -63,32 +48,11 @@ export function Picture({
         ref={surface}
         data-testid={testId}
         className={cn(
-          "relative touch-none select-none",
+          // The dark theme's colours in both themes: the light ones are too dark to see on a photo.
+          "dark relative touch-none select-none",
           onDraw && "cursor-crosshair"
         )}
-        onPointerDown={(e) => {
-          if (!onDraw || e.button !== 0) return
-          if ((e.target as HTMLElement).closest("button")) return
-          const p = at(e)
-          if (!p) return
-          e.currentTarget.setPointerCapture?.(e.pointerId)
-          start.current = p
-        }}
-        onPointerMove={(e) => {
-          const p = at(e)
-          if (start.current && p) setDragBox(boxBetween(start.current, p))
-        }}
-        onPointerUp={(e) => {
-          const p = at(e)
-          const box = start.current && p ? boxBetween(start.current, p) : null
-          start.current = null
-          setDragBox(null)
-          if (box) onDraw?.(box)
-        }}
-        onPointerCancel={() => {
-          start.current = null
-          setDragBox(null)
-        }}
+        {...handlers}
       >
         <img
           src={src}
@@ -104,7 +68,7 @@ export function Picture({
             <button
               key={clue.id}
               type="button"
-              aria-label={`Clue: ${clueName(clue)}, ${CLUE_STATUS[clue.status] ?? clue.status}`}
+              aria-label={`Clue: ${clueName(clue)}, ${MARK_LABEL[markOf(clue.status)]}`}
               aria-pressed={clue.id === selectedClueId}
               title={clueName(clue)}
               onClick={() =>
@@ -112,7 +76,7 @@ export function Picture({
               }
               className={cn(
                 "absolute cursor-pointer rounded-[3px] border-2 bg-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.35)] outline-offset-2",
-                BOX_STYLE[clue.status] ?? "border-primary",
+                BOX_STYLE[markOf(clue.status)],
                 clue.id === selectedClueId &&
                   "bg-primary/15 shadow-[0_0_0_2px_var(--ring)]"
               )}
@@ -131,15 +95,6 @@ export function Picture({
       </div>
     </div>
   )
-}
-
-function boxStyle([x0, y0, x1, y1]: Bbox): React.CSSProperties {
-  return {
-    left: `${x0 * 100}%`,
-    top: `${y0 * 100}%`,
-    width: `${(x1 - x0) * 100}%`,
-    height: `${(y1 - y0) * 100}%`,
-  }
 }
 
 const BOX_FIELDS = ["Left", "Top", "Right", "Bottom"] as const
@@ -178,7 +133,7 @@ export function RegionFields({
         {BOX_FIELDS.map((name, i) => (
           <label
             key={name}
-            className="flex flex-col gap-0.5 text-[11px] text-muted-foreground"
+            className="flex flex-col gap-0.5 text-xs text-muted-foreground"
           >
             {name}
             <input

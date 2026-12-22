@@ -1,7 +1,9 @@
+import { StateMark } from "@/components/state-mark"
 import { cn } from "@/lib/utils"
 
 // One badge for every job, run and adapter state: docs/12-ui-design.md §6.
-// Colour never carries meaning alone; the label always states the state.
+// Colour never carries meaning alone; the label always states the state. A run that waits for the
+// operator shows the "needs you" mark, the only thing drawn in amber.
 export type Status =
   | "queued"
   | "running"
@@ -16,15 +18,17 @@ export type Status =
   | "off"
   | "not_configured"
 
-const STATUS: Record<Status, { label: string; className: string }> = {
+const STATUS: Record<
+  Exclude<Status, "needs_human">,
+  { label: string; className: string }
+> = {
   queued: { label: "Queued", className: "bg-secondary text-muted-foreground" },
   running: { label: "Running", className: "bg-accent text-accent-foreground" },
-  needs_human: {
-    label: "Needs you",
-    className: "bg-warning-muted text-warning",
-  },
   succeeded: { label: "Succeeded", className: "bg-success-muted text-success" },
-  partial: { label: "Partial", className: "bg-warning-muted text-warning" },
+  partial: {
+    label: "Partial",
+    className: "bg-destructive-muted text-destructive",
+  },
   failed: {
     label: "Failed",
     className: "bg-destructive-muted text-destructive",
@@ -40,7 +44,7 @@ const STATUS: Record<Status, { label: string; className: string }> = {
   },
   reconnecting: {
     label: "Reconnecting",
-    className: "bg-warning-muted text-warning",
+    className: "bg-secondary text-muted-foreground",
   },
   off: { label: "Off", className: "bg-secondary text-muted-foreground" },
   not_configured: {
@@ -59,6 +63,15 @@ export function StatusBadge({
   label?: string
   className?: string
 }) {
+  if (status === "needs_human")
+    return (
+      <StateMark
+        state="needs_you"
+        label={label}
+        data-status={status}
+        className={cn("h-6", className)}
+      />
+    )
   const { label: defaultLabel, className: tone } = STATUS[status]
   return (
     <span
@@ -69,7 +82,16 @@ export function StatusBadge({
         className
       )}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-1.5 rounded-full",
+          // Half of it failed: half a dot.
+          status === "partial"
+            ? "bg-[linear-gradient(to_right,currentColor_50%,transparent_50%)] ring-1 ring-current"
+            : "bg-current"
+        )}
+      />
       {label ?? defaultLabel}
     </span>
   )

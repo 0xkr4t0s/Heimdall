@@ -1,9 +1,0 @@
-id 0
-opcode QUERY
-rcode NOERROR
-flags QR RD RA
-;QUESTION
-example.com. IN A
-;ANSWER
-example.com. 300 IN A 192.0.2.10
-example.com. 300 IN A 192.0.2.11

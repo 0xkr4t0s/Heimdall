@@ -1,5 +1,5 @@
 //! The OpenAPI document as FastAPI writes it, so the document the Rust API serves can be compared
-//! with the frozen `frontend/src/api/openapi.json` (docs/07, card R21). Each domain crate describes
+//! with the one Python served (`heimdall-contract`'s `recording/openapi.json`, docs/07). Each domain crate describes
 //! its operations; [`finish_document`] then adds what FastAPI adds on its own.
 
 use serde_json::{Map, Value, json};

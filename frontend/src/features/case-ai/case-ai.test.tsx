@@ -108,7 +108,7 @@ function suggestions(items: NextStepOut[]): GeneratedSuggestions {
 }
 
 describe("case summary (AI-003, AI-002)", () => {
-  it("shows the summary as an AI draft with its citations", async () => {
+  it("shows the summary as AI's and not checked with its citations", async () => {
     server.use(
       http.get(api("/cases/:id/ai/summary"), () =>
         HttpResponse.json({ latest: summary(), pending_job_id: null })
@@ -123,7 +123,8 @@ describe("case summary (AI-003, AI-002)", () => {
         "Northwind Shipping Ltd owns the trawler Morning Star."
       )
     ).toBeInTheDocument()
-    expect(within(card).getByText("AI draft")).toBeInTheDocument()
+    expect(within(card).getByText("Not checked")).toBeInTheDocument()
+    expect(within(card).getByText("Written by AI")).toBeInTheDocument()
     expect(
       within(card).getByText("claude-test · case_summary.v1")
     ).toBeInTheDocument()

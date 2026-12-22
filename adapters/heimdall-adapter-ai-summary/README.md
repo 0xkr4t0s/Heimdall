@@ -23,8 +23,7 @@ isn't a `SummaryDraft` is the SDK's `ParseError("case_summary.vN: output does no
 
 ## Parity
 
-`scripts/rust_parity/ai_summary_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/drafts.json` (the output schema and pydantic's verdict on 160 model
+`scripts/rust_parity/ai_summary_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/drafts.json` (the output schema and pydantic's verdict on 160 model
 outputs) and `runs.json` (99 runs on the Python test kit over the harbour case and random findings
 from `adapter_sdk_fixtures.py`, with random replies, configs, model limits, providers, focuses and a
 cancelled flag: summary or error, result, progress, case read, model calls and log lines).

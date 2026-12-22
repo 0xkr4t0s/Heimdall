@@ -126,35 +126,6 @@ fn prompts_match_python() {
     assert!(ops > 50, "{ops}");
 }
 
-/// Prompts written in Rust first, for adapters Python never had. One file per line, in name order.
-const WITHOUT_REFERENCE: &[&str] = &[
-    "geolocate_challenge.v1.md", // MG.7c
-    "geolocate_judge.v1.md",     // MG.11a
-    "geolocate_round.v1.md",     // MG.7b
-    "geolocate_round.v2.md",     // MG.7c
-    "geolocate_triage.v1.md",    // MG.7b
-];
-
-#[test]
-fn shipped_prompts_are_the_python_files() {
-    let backend = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../backend/heimdall/ai/prompts");
-    if !backend.exists() {
-        return; // the Python reference is gone (R26)
-    }
-    for (file, text) in heimdall_ai::prompts::SHIPPED {
-        if WITHOUT_REFERENCE.contains(&file) {
-            assert!(!backend.join(file).exists(), "{file} is in the reference");
-            continue;
-        }
-        assert_eq!(std::fs::read_to_string(backend.join(file)).unwrap(), text, "{file}");
-    }
-    let count = std::fs::read_dir(&backend)
-        .unwrap()
-        .filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "md"))
-        .count();
-    assert_eq!(count + WITHOUT_REFERENCE.len(), heimdall_ai::prompts::SHIPPED.len());
-}
-
 // --- guard ----------------------------------------------------------------------------------------
 
 fn png(kind: &str) -> Vec<u8> {

@@ -13,6 +13,9 @@ Layer 5 of the Rust backend (card R20, [ADR-0043](../../docs/adr/0043-rust-backe
 - `router::<S>()` (needs `AgentRoutes: FromRef<S>`): `POST /geoint/investigations/{id}/run`, `/next`, `/pause`, `/resume`, `/cancel`, `/outside-tools/allow`, `/outside-tools/withdraw`, and `GET .../tools`. `routes::openapi()` is these 8 paths' part of the frozen OpenAPI document.
 - `rules`: `matches`, `is_tool`, `is_auto`, `unique_requests`, `cut`, `cut_result`, `py_dumps_jsonb` and the limits (`RESULTS_MAX`, `RESULT_CHARS`, `EVIDENCE_MAX`, `DETAIL_CHARS`).
 
+- `session` (AI-012, card U1b, [ADR-0049](../../docs/adr/0049-a-session-is-stored-message-by-message-and-sleeps-between-jobs.md), [13 §4.6](../../docs/13-geolocation.md)): an investigation as one stored conversation. An adapter reaches it through `ctx.session(id, &agent)`; the module docs say how a run goes. `AgentRuntime::{session, set_session_budget, end_session}` are the operator's routes `GET`, `PATCH` and `DELETE .../session` (`routes::openapi_added()`). `session::words::job_answer` is the only way a tool's output reaches the model.
+- `testing::ScriptedAgent`: an `ai` adapter on a session, for tests here and in crates above.
+
 ### Wiring (cards R19 and R21)
 
 The worker's line is in (`heimdall_worker::wiring::agent`, added when R19 and R20 were merged); the API's comes with R21:
@@ -22,7 +25,7 @@ The worker's line is in (`heimdall_worker::wiring::agent`, added when R19 and R2
 
 ## How parity is proven
 
-`scripts/rust_parity/agent_fixtures.py` (run from `backend/` on Python 3.12 with the test Postgres and Redis; `--check` in `backend.yml`) writes:
+`scripts/rust_parity/agent_fixtures.py` (run from `backend/` on Python 3.12 with the test Postgres and Redis; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes:
 
 - `tests/fixtures/adapters.json`: 8 test adapters, built again in `tests/common/mod.rs`. `ai_georound` (kind `ai`) runs the plan the scenario step gives it: `tools`, `finish` (with calls or `done`, its refusal logged), `fail`. The tools (`geo_suncalc`, `geo_overpass`, `web_search`, `revimg_test`, `media_crop`, `geo_tiles` that is off) are named as the tool list names them; `t_echo` is not a tool.
 - `tests/fixtures/rules.json`: the rules on about 800 hand-picked and seeded cases. A `cut_result` case gives the payload as Postgres prints the `jsonb` it is stored in. `--rules-fuzz N --seed S --out FILE` writes more; `AGENT_RULES_FIXTURE=FILE cargo test -p heimdall-agent --test rules` runs on them (9,000 more matched).

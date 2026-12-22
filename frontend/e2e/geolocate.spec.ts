@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { seeded, signIn } from "./login.ts"
 
-// MG.8a, MG.8b (UI-006, GEO-010, GEO-012, GEO-003 part): a geolocation investigation worked by hand.
+// MG.8a, MG.8b, V4a (UI-006, UI-008, GEO-010, GEO-012, GEO-003 part): a geolocation investigation worked by hand.
 // Open it from Evidence, mark a clue on the picture, put a candidate on the map, confirm it against
 // a second picture, and find the location on the case Map tab and in the graph. Then the same tools by keyboard, in the dark theme.
 // 1280 px wide throughout: the three panes have to fit beside the sidebar.
@@ -124,7 +124,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await clueForm.getByRole("button", { name: "Add clue" }).click()
   await expect(
     media.getByRole("button", {
-      name: "Clue: Blue street sign, white text, Accepted",
+      name: "Clue: Blue street sign, white text, Checked by you",
     })
   ).toBeVisible()
   await expect(trail.getByText("Added a clue")).toBeVisible()
@@ -149,34 +149,52 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await candidateForm.getByLabel("Blue street sign, white text").check()
   await candidateForm.getByRole("button", { name: "Save candidate" }).click()
   const candidates = mapPane.getByRole("list", { name: "Candidates" })
-  await expect(candidates.getByText("Proposed")).toBeVisible()
+  await expect(candidates.getByText("Not checked")).toBeVisible()
   await expect(
     candidates.getByRole("button", { name: "Blue street sign, white text" })
   ).toBeVisible() // its supporting clue
 
-  // Confirm it.
-  await candidates.getByRole("button", { name: "Confirm location" }).click()
-  const confirm = page.getByRole("dialog")
-  await expect(confirm.getByLabel(/Accuracy in metres/)).toHaveValue("250")
-  await confirm.getByRole("button", { name: "reference.png" }).click()
-  await confirm.getByLabel(/What matches/).fill("Same gate")
-  await confirm.getByRole("button", { name: "Confirm location" }).click()
-  // The Python API has no bundle route; the dialog then offers to confirm without one.
-  const plain = confirm.getByRole("button", {
-    name: "Confirm without a bundle",
-  })
-  const saved = trail.getByText("Verification bundle saved")
-  await expect(plain.or(saved).first()).toBeVisible()
-  if (await plain.isVisible()) await plain.click()
-  else
-    await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()
-  await expect(candidates.getByText("Confirmed", { exact: true })).toBeVisible()
+  // Confirm it on the check screen: its one clue drawn on the reference and marked.
+  await candidates.getByRole("link", { name: "Confirm location" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Is this Harbour gate?" })
+  ).toBeVisible()
+  await expect(page.getByLabel(/Accuracy in metres/)).toHaveValue("250")
+  await expect(
+    page.getByRole("img", { name: "Reference: reference.png" })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Confirm (1 left to judge)" })
+  ).toBeDisabled()
+  await noSidewaysScroll(page)
+  const reference = (await page.getByTestId("check-reference").boundingBox())!
+  await page.mouse.move(reference.x + 40, reference.y + 40)
+  await page.mouse.down()
+  await page.mouse.move(reference.x + 160, reference.y + 120, { steps: 4 })
+  await page.mouse.up()
+  await expect(page.getByTestId("check-reference-region")).toBeVisible()
+  await page.keyboard.press("1")
+  await expect(page.getByRole("status")).toHaveText(
+    "1 same, 0 different, 0 can't tell"
+  )
+  await page.getByLabel(/What convinces you/).fill("Same gate")
+  await page.getByRole("button", { name: "Confirm Harbour gate" }).click()
+  await expect(page).toHaveURL(workspaceUrl)
+  await expect(
+    trail.getByText("Same gate. Same: Blue street sign, white text.")
+  ).toBeVisible()
+  await expect(trail.getByText("Verification bundle saved")).toBeVisible()
+  await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()
+  await expect(
+    candidates.getByText("Checked by you", { exact: true })
+  ).toBeVisible()
   await expect(trail.getByText("Confirmed the location")).toBeVisible()
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Confirmed"
+    "Checked by you"
   )
 
   // The case Map tab shows it.
+  await candidates.getByRole("button", { name: /Harbour gate/ }).click()
   await candidates.getByRole("link", { name: "Show on the case map" }).click()
   await expect(page).toHaveURL(/\/map$/)
   const onMap = page.getByRole("complementary", { name: "On this map" })
@@ -217,7 +235,9 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await page.keyboard.type("30")
   await page.keyboard.press("Enter")
   await expect(
-    media.getByRole("button", { name: "Clue: Left-hand traffic, Accepted" })
+    media.getByRole("button", {
+      name: "Clue: Left-hand traffic, Checked by you",
+    })
   ).toBeVisible()
 
   await mapPane.getByRole("button", { name: "Draw area" }).focus()
@@ -253,7 +273,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await expect(
     mapPane
       .getByRole("list", { name: "Ruled out candidates" })
-      .getByText("Rejected")
+      .getByText("Ruled out", { exact: true })
   ).toBeVisible()
 
   // The pane dividers move with the arrow keys.

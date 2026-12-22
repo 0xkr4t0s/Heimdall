@@ -25,8 +25,8 @@ files, nothing captured or emitted to the graph.
 The port follows the reference operation for operation, in the same order, so every double is
 Python's: the expressions keep Python's association, `math.degrees`/`radians` use CPython's
 constants, `x ** n` is `powf`, and both sides call glibc's libm. The parity tests compare bit for
-bit, so the generator and the tests must run on the same platform (CI: Ubuntu 24.04, glibc 2.39, for
-both the Rust test job and `backend.yml`'s `--check`).
+bit, so the tests must run on the platform the fixtures were written on (CI: Ubuntu 24.04,
+glibc 2.39).
 
 The generator (command in its docstring) writes `tests/fixtures/`: pydantic's verdict on 717 raw
 inputs and the JSON schema; 1,500 positions over years 1 to 9999 with offsets and microseconds, with

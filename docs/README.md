@@ -8,7 +8,7 @@ These documents are the **source of truth** for building Heimdall. Heimdall is b
 |---|----------|--------------|
 | 00 | [Vision & Scope](00-vision.md) | Always, first. What Heimdall is and isn't. |
 | 01 | [Requirements (SRS)](01-requirements.md) | Before implementing any feature. Every feature traces to a requirement ID. |
-| 02 | [Architecture](02-architecture.md) | Before touching structure, services, or the repo layout. §5.1 before any Rust crate: layers and workspace rules (ADR-0043). |
+| 02 | [Architecture](02-architecture.md) | Before touching structure, services, or the repo layout. §5.1 before any crate: layers and workspace rules (ADR-0043). |
 | 03 | [Data Model & Entity Schema](03-data-model.md) | Before writing anything that creates, stores, or links entities. |
 | 04 | [Adapter Specification](04-adapter-spec.md) | Before adding or changing any data source, search engine, or tool integration. |
 | 05 | [Evidence & Chain of Custody](05-evidence-spec.md) | Before writing anything that captures, stores, or exports evidence. |
@@ -34,7 +34,7 @@ These documents are the **source of truth** for building Heimdall. Heimdall is b
 
 - **Requirement IDs:** `<AREA>-<NNN>`. Areas: `CORE`, `EVD`, `GRAPH`, `MV` (media verification), `TI` (threat intel), `INV` (investigations), `GEO` (geospatial), `AI`, `UI`, `NFR` (non-functional).
 - **Milestones:** M0–M2 and MG, then waves W1–W3 (the rest of M3–M6 since 2026-12-18), U and V for the upgrades chosen on 2026-12-22, `any` for cards that can run at any time, M6+ for later. See [09](09-roadmap.md).
-- **Port cards:** `R<n>` (platform crate) and `A<n>` (adapter crate) rewrite the backend in Rust ([ADR-0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md)). They port what is built, so they carry no requirement IDs of their own; tests keep the IDs of the requirements they cover.
+- **Port cards:** `R<n>` (platform crate) and `A<n>` (adapter crate) rewrote the backend in Rust ([ADR-0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md)). They ported what was built, so they carry no requirement IDs of their own; tests keep the IDs of the requirements they cover.
 - **Priority (MoSCoW):** **M** must, **S** should, **C** could, **W** won't (for now).
 - **Status** (in the requirements table): `planned` → `in-progress` → `done`, or `dropped` (with a reason).
 - **ADR status:** `Proposed` → `Accepted` → `Superseded by NNNN` / `Deprecated`.

@@ -79,7 +79,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
         {kase.data ? <CaseSummaryCard kase={kase.data} /> : null}
         {kase.data ? <NextStepsCard kase={kase.data} /> : null}
         <section className={section} aria-labelledby="recent-jobs">
-          <h2 id="recent-jobs" className="text-base font-semibold">
+          <h2 id="recent-jobs" className="text-lg font-semibold">
             Recent jobs
           </h2>
           {jobs.data?.items.length ? (
@@ -95,7 +95,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
                   </span>
                   <Time
                     value={job.created_at}
-                    className="text-[13px] text-muted-foreground"
+                    className="text-sm text-muted-foreground"
                   />
                 </li>
               ))}
@@ -111,7 +111,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
         className={`${section} flex-[1_1_320px]`}
         aria-labelledby="in-case"
       >
-        <h2 id="in-case" className="text-base font-semibold">
+        <h2 id="in-case" className="text-lg font-semibold">
           In this case
         </h2>
         <div className="grid grid-cols-2 gap-3">
@@ -125,15 +125,13 @@ export function CaseOverview({ caseId }: { caseId: string }) {
               <span className="text-xl font-semibold tabular-nums">
                 {c.value ?? "–"}
               </span>
-              <span className="text-[13px] text-muted-foreground">
-                {c.label}
-              </span>
+              <span className="text-sm text-muted-foreground">{c.label}</span>
             </Link>
           ))}
         </div>
         {kase.data ? <LlmPolicyField kase={kase.data} /> : null}
         {kase.data ? (
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Created <Time value={kase.data.created_at} />. Last change{" "}
             <Time value={kase.data.updated_at} />.
           </p>
@@ -171,7 +169,7 @@ function Brief({
   return (
     <section className={section} aria-labelledby="brief">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="brief" className="text-base font-semibold">
+        <h2 id="brief" className="text-lg font-semibold">
           Brief
         </h2>
         {editing ? null : (

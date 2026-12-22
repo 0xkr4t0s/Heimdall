@@ -19,7 +19,7 @@ import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { invalidateGraph } from "./invalidate"
 
 const block = "flex flex-col gap-2"
-const heading = "text-[13px] font-semibold text-muted-foreground"
+const heading = "text-sm font-semibold text-muted-foreground"
 
 /**
  * Merge, split and undo for one entity (GRAPH-004), for the entity side panel. `onOpen` is called
@@ -34,7 +34,7 @@ export function EntityResolution({
 }) {
   if (entity.merged_into) {
     return (
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Merged into another entity.{" "}
         {onOpen ? (
           <button
@@ -84,16 +84,16 @@ function MergeRow({ merge: m }: { merge: MergeOut }) {
     onError: (e) => toast.error(errorMessage(e)),
   })
   return (
-    <li className="flex items-center gap-3 border-t py-2 text-sm first:border-t-0">
+    <li className="flex items-center gap-3 border-t py-2 text-base first:border-t-0">
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{m.merged.caption}</span>
-        <span className="text-[13px] text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {m.actor === "system" ? "Automatically: " : ""}
           {m.reason} · <Time value={m.ts} />
         </span>
       </div>
       {m.undone_at ? (
-        <span className="text-[13px] text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           Undone <Time value={m.undone_at} />
         </span>
       ) : (
@@ -154,7 +154,7 @@ function MergeWith({
             {others.map((e) => (
               <li
                 key={e.id}
-                className="flex items-center gap-3 border-t py-1.5 text-sm first:border-t-0"
+                className="flex items-center gap-3 border-t py-1.5 text-base first:border-t-0"
               >
                 <span className="min-w-0 flex-1 truncate">
                   {e.caption}{" "}
@@ -175,7 +175,7 @@ function MergeWith({
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No other entity matches.
           </p>
         )
@@ -217,13 +217,16 @@ function Split({
   return (
     <section className={block} aria-label="Split">
       <h3 className={heading}>Split</h3>
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Pick the statements that belong to something else. They move to a new
         entity; the originals stay on record as retracted.
       </p>
       <ul className="flex flex-col">
         {live.map((st) => (
-          <li key={st.id} className="border-t py-1.5 text-sm first:border-t-0">
+          <li
+            key={st.id}
+            className="border-t py-1.5 text-base first:border-t-0"
+          >
             <label className="flex items-center gap-2.5">
               <input
                 type="checkbox"
@@ -233,7 +236,7 @@ function Split({
               />
               <span className="text-muted-foreground">{st.prop}</span>
               <span className="min-w-0 flex-1 truncate">{st.value}</span>
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {sourceTitle(st.adapter ?? st.origin)}
               </span>
             </label>
