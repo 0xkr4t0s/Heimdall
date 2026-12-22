@@ -7,7 +7,8 @@ use serde_json::Value;
 use time::format_description::well_known::Rfc3339;
 use time::{Duration, OffsetDateTime};
 
-/// A position older than this when it arrives is not kept. The server replays up to half an hour.
+/// A position older than this when it arrives is not kept. The server repeats
+/// the ships it heard in the last half hour, and their last position can be older than that.
 const MAX_AGE: Duration = Duration::hours(1);
 /// Nor one from the future, beyond what clocks differ.
 const MAX_AHEAD: Duration = Duration::minutes(1);
@@ -275,9 +276,17 @@ fn report(event: &Value, now: OffsetDateTime) -> Option<Report> {
         return None;
     }
     let source = clipped(&event["source"], 200);
+    // After a restart the server makes up messages from what it remembers of a ship. Its position is
+    // one, but not as it was received (always class A), and what else it said is left blank. They have no
+    // `id`. The `synthesized` mark is wider: live messages of feeds that aren't raw AIS have it too.
+    let made_up = event["id"].is_null();
     let current = now - ts <= MAX_AGE && ts - now <= MAX_AHEAD;
-    let sighting = sighting(kind, message, mmsi, ts, &source).filter(|_| current);
-    let particulars = particulars(kind, message, mmsi);
+    let sighting = sighting(kind, message, mmsi, ts, &source).filter(|_| current && !made_up);
+    let mut particulars = particulars(kind, message, mmsi);
+    if made_up {
+        particulars.iter_mut().for_each(|said| said.voyage = None);
+        particulars = particulars.filter(|said| *said != Particulars::default());
+    }
     if sighting.is_none() && particulars.is_none() {
         return None;
     }
@@ -404,6 +413,29 @@ mod tests {
             "MaximumStaticDraught": 0, "Destination": ""});
         let said = reported(&event("ShipStaticData", blank)).unwrap().particulars.unwrap();
         assert_eq!(said, Particulars { voyage: Some(Voyage::default()), ..Particulars::default() });
+    }
+
+    #[test]
+    fn geo002_what_the_server_makes_up_blanks_no_voyage_and_is_no_sighting() {
+        let made_up = |kind, message| {
+            let mut event = event(kind, message);
+            event["synthesized"] = json!(true);
+            let live = reported(&event);
+            event.as_object_mut().unwrap().remove("id");
+            (live, reported(&event))
+        };
+        let named = json!({"Valid": true, "ImoNumber": 0, "CallSign": "", "Name": "NOORDZEE", "Type": 70,
+            "Dimension": {"A": 0, "B": 0, "C": 0, "D": 0}, "Eta": {"Month": 0, "Day": 0, "Hour": 0, "Minute": 0},
+            "MaximumStaticDraught": 0, "Destination": ""});
+        let (live, rebuilt) = made_up("ShipStaticData", named);
+        assert!(live.unwrap().particulars.unwrap().voyage.is_some());
+        let said = rebuilt.unwrap().particulars.unwrap();
+        assert_eq!((said.name.as_deref(), said.ship_type, said.voyage), (Some("NOORDZEE"), Some(70), None));
+        assert_eq!(made_up("ShipStaticData", json!({"Valid": true, "Name": "", "Type": 0})).1, None);
+        let here = json!({"Valid": true, "Latitude": 1.0, "Longitude": 2.0, "Sog": 3.0});
+        let (live, rebuilt) = made_up("PositionReport", here);
+        assert!(live.unwrap().sighting.is_some(), "a converted live message is one");
+        assert_eq!(rebuilt, None);
     }
 
     #[test]

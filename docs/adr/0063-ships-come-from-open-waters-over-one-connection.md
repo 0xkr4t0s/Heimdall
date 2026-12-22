@@ -13,7 +13,7 @@ A connection for this is not an HTTP request, and nothing in `heimdall-egress` o
 
 ## Decision
 - **Ships come from an aiscast server, Open Waters unless told otherwise.** `HEIMDALL_COLLECTOR__AIS_URL` is a setting, so the operator can name another server or run one beside an own receiver. Empty turns ship tracking off.
-- **We speak `/v1/stream`.** It works without a token, says on connecting what it allows, names the receiver and the credit of each message, and repeats the last half hour to a new subscription, which closes the gap after a reconnect. `/v0/stream` needs an account's token and leaves the source out.
+- **We speak `/v1/stream`.** It works without a token, says on connecting what it allows, names the receiver and the credit of each message, and repeats to a new subscription the last message of each ship heard in the last half hour, so the map is full at once. Messages it rebuilt from memory after a restart have no `id`, and their positions are not stored. `/v0/stream` needs an account's token and leaves the source out.
 - **One connection, one subscription** for all active areas and watched vessels, replaced on the same connection when they change. Nothing watched, no connection.
 - **We ask for no more than the server allows**, oldest areas and watches first, and say in `GET /api/geo/collector` what was left out. One box too many has the server refuse all of them, and an empty subscription means every ship in the world, so neither is ever sent.
 - **The connection counts as dead after 90 seconds of silence**; the server pings every 30. It is opened again after 5 seconds, doubled up to 5 minutes, with jitter, and an hour after a refused token.
@@ -28,7 +28,7 @@ A connection for this is not an HTTP request, and nothing in `heimdall-egress` o
 - **One table of vessels and aircraft together.** Their columns have little in common beyond place and time, and W3.5 builds on the aircraft's answers as they are.
 
 ## Consequences
-- Coverage is what the network hears: good along Norway and Finland, elsewhere as good as its volunteers and AISHub, and nothing far out at sea.
+- Coverage is what the network hears: good on the coasts tried on 2026-12-22 (Bergen, Helsinki, Rotterdam, Singapore: 3,100 ships in 150 seconds), little far out at sea. A quarter of those positions came through aisstream.io, which will be gone.
 - Without a token the areas may cover 100 square degrees together, with 10 watched vessels. A free token raises that to 400 and 50.
 - If Open Waters closes too, another aiscast server is a change of one setting. A service with another protocol needs a reader beside `ais.rs`.
 - Q5d and W3.7 read `geo.vessel_position` and `geo.vessel_sample`; both have an index by time.
