@@ -282,7 +282,7 @@ describe("What else was here (GEO-030)", () => {
 describe("adding a hit to the case (GEO-030)", () => {
   it("saves stored positions as evidence and says where the aircraft appears", async () => {
     const created = graph()
-    const uploads: File[] = []
+    const uploads: string[] = []
     holds({
       hits: [makeHit()],
       sources: [
@@ -298,7 +298,8 @@ describe("adding a hit to the case (GEO-030)", () => {
         })
       }),
       http.post(api("/cases/:id/evidence"), async ({ request }) => {
-        uploads.push((await request.formData()).get("file") as File)
+        // jsdom multipart bodies do not round-trip through formData(); keep the raw part.
+        uploads.push(await request.text())
         return HttpResponse.json(
           makeEvidence({
             sha256: "cd".repeat(32),
