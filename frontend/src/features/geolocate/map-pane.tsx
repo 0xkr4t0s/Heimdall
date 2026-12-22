@@ -25,6 +25,7 @@ import { readPreference, writePreference } from "@/lib/preferences"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
 import { toolName } from "./agent"
+import { ChronolocateButton } from "./chronolocate-button"
 import { ConfirmLocationDialog } from "./confirm-location"
 import {
   LAYER_NAME,
@@ -1110,6 +1111,12 @@ function CandidateDetail({
                 Open in the graph
               </Link>
             ) : null}
+            {readOnly ? null : (
+              <ChronolocateButton
+                caseId={caseId}
+                investigationId={investigation.id}
+              />
+            )}
           </>
         ) : null}
       </div>

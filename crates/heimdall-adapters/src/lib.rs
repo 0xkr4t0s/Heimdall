@@ -28,12 +28,13 @@ use std::sync::Arc;
 pub use heimdall_adapter_sdk::registry::DuplicateAdapter;
 use heimdall_adapter_sdk::{Adapter, DynAdapter, Registry};
 
-/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list.
+/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list. Where a
+/// crate holds a second adapter, it names that one's module (`crate::module`).
 macro_rules! catalogue {
-    ($($name:ident => $krate:ident),* $(,)?) => {
+    ($($name:ident => $($krate:ident)::+),* $(,)?) => {
         $(
             #[doc = concat!("The `", stringify!($name), "` adapter crate.")]
-            pub use $krate as $name;
+            pub use $($krate)::+ as $name;
         )*
 
         /// The names of the compiled-in adapters, in catalogue order.
@@ -57,6 +58,7 @@ catalogue! {
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
     fact_google => heimdall_adapter_fact_google,
+    geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
@@ -65,6 +67,7 @@ catalogue! {
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
+    geo_weather => heimdall_adapter_geo_weather,
     inv_username => heimdall_adapter_inv_username,
     media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
@@ -85,11 +88,13 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "ai_geolocate",    // MG.7b
-    "fact_google",     // W1.6
-    "geo_embed",       // W1.11
-    "geo_streetlevel", // MG.5c
-    "media_c2pa",      // W1.5
+    "ai_geolocate",     // MG.7b
+    "fact_google",      // W1.6
+    "geo_chronolocate", // W1.3
+    "geo_embed",        // W1.11
+    "geo_streetlevel",  // MG.5c
+    "geo_weather",      // W1.3
+    "media_c2pa",       // W1.5
 ];
 
 /// An adapter as the registry, API and runner hold it.

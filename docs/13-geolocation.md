@@ -298,7 +298,13 @@ Only tools whose adapter is installed are described to the model; a tool call fo
 
 The "runs without asking" set is a config list (`HEIMDALL_GEOINT__AUTO_TOOLS`); anything sending case media to a third party is outside it by default. **Outside tools are approved once per investigation** (owner decision 2026-12-18): the first time the agent asks for one, the investigation waits for the operator to allow outside tools for this investigation, listing which tools and what they send. Once allowed, the agent calls them freely for the rest of that investigation, each call still a job with its evidence and the noisy badge. The approval is an `operator` step in the trail and is recorded on the investigation (`agent.outside_tools_allowed_at`); the operator can withdraw it at any time, and a new investigation asks again. Until it is given, only local tools run. The case's noisy-actions switch applies as it does elsewhere: with it off, outside tools aren't offered at all.
 
-How the runtime applies it (MG.7a). A tool is *outside* when it isn't matched by `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names; a trailing `*` matches a prefix; the default is the "yes" rows above), or when the adapter itself calls that input noisy (04 §3). The investigation's decision is `agent.outside_tools`:
+Tools built in Rust after the port, which the Python reference doesn't have (they join the table above when `backend/` goes, card R26):
+
+| Tool | Adapter | Card | Runs without asking | Notes |
+|------|---------|------|---------------------|-------|
+| Weather on past days | `geo_weather` | W1.3 (GEO-025, §6.7) | yes | Open-Meteo's archive by place and dates: what the weather was each day, and which hours fit the sky, precipitation and ground a picture shows. Sends the place rounded to a hundredth of a degree and the dates, no case media. |
+
+How the runtime applies it (MG.7a). A tool is *outside* when it isn't matched by `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names; a trailing `*` matches a prefix; the default is the "yes" rows of both tables above), or when the adapter itself calls that input noisy (04 §3). The investigation's decision is `agent.outside_tools`:
 
 | State | Offered to the agent | A call to an outside tool |
 |-------|----------------------|---------------------------|
@@ -363,6 +369,37 @@ For "where else in this region is there a site like this one?" and "what was bui
 - **Places.** A place is its best step and everything joined to it that scores at least half way from the median, with its `area_km2`; so a large site is one place. The place the patch lies in isn't listed.
 - **Output.** One `OverheadLayer` result (the scale, median, share of the area with data, attribution, and `corners` in the order MapLibre's image source takes them), one `OverheadMatch` per place, best first, and one PNG evidence item: the heat layer. Its `transform` (`op: overhead_embedding`) names every file read with its version and a hash of the bytes used, so the search can be repeated and checked. The job page lays the layer on the map with the places beside it.
 - **Limits.** 10 m a pixel and a whole year in one description: good for solar farms, quarries, airfields, large buildings, clearings and kinds of farmland, not for vehicles, single houses or a date. A match is a lead to compare on imagery, not a finding.
+
+### 6.7 Past weather and when it was taken (`geo_weather`, `geo_chronolocate`, GEO-025)
+
+Two adapters in one crate, `heimdall-adapter-geo-weather`, on one source (11, Open-Meteo's archive).
+
+**What a picture shows** (`seen`) is said in four words, each optional: `sky` (`clear`, `partly_cloudy`, `overcast`), `precipitation` (`none`, `rain`, `snow`), `ground` (`dry`, `wet`, `snow`) and `sun_out` (true when something casts a shadow). A `weather_season` clue gives them under the same keys in its `value`; other keys are for people to read.
+
+**Which hours fit.** The archive is a model on a grid of 9 to 25 km, so an hour is ruled out only when it clearly disagrees, the hour before or after may match in its place, and an hour without data is kept and counted. "Clouds" are low and middle clouds, because high ones can pass for a clear sky.
+
+| Seen | An hour fits when |
+|------|-------------------|
+| `clear` | clouds cover at most 40% |
+| `partly_cloudy` | the whole sky is at least 10% covered, high clouds included, and clouds cover at most 95% |
+| `overcast` | the whole sky is at least 70% covered, high clouds included |
+| `sun_out` | clouds cover at most 90% |
+| `none` falling | at most 0.5 mm fell (models drizzle) |
+| `rain`, `snow` | at least 0.1 mm of rain, or 0.1 cm of snow, fell |
+| `dry` ground | at most 1 mm fell in the hour and the three before, and no more than 10 cm of snow lies (the model overstates it) |
+| `wet` ground | at least 0.2 mm fell from six hours before to one after, or at least 1 cm of snow lies |
+| `snow` on the ground | at least 1 cm of snow lies, or at least 0.1 cm fell in the day before |
+
+**`geo_weather`** takes a place, `date_from` and `date_to` (at most 366 days) and optionally `seen`. The result (`WeatherHistory`) has the weather by day (UTC), and with `seen` the days and windows that fit; the archive's answer is evidence. Lists are cut (14 days, 20 windows) and the totals say so. Nothing goes to the graph.
+
+**`geo_chronolocate`** answers "when was this taken" for a confirmed location. The operator starts it with **Work out when it was taken** on the confirmed candidate, or through the route in 07 §2; the agent isn't offered it, because it writes to the graph. The route gathers the input:
+
+- the media's time claims from the timeline ([03 §7](03-data-model.md#7-time-claims)): when Heimdall saved it, the upload, the earliest copies reverse search found, the dates of accepted clues. The file's own date and the dates of street and satellite pictures are compared with the outcome and set no limit; what a dated picture shows does, as a `change_over_time` clue with a `time_range`;
+- the `sun` constraints and the weather of accepted clues, or the weather in the request. What the agent only proposed has no say (AI-001).
+
+It then narrows the time left, one thing after the other: the claims from the most trusted to the least, the shadows, the weather. What would leave no time at all is `set_aside`, not used and named; the others are `narrowed` or `fits`. Shadows imply `sun_out`. Shadows and weather are checked back from the latest possible time over at most 1,096 days (`max_days`); when the claims allow an earlier time than that, the start stays open and the result says what was `searched`.
+
+The result (`Chronolocation`) has the `time_range` from the first to the last possible moment, the windows left inside it (often a few minutes on each of several days), every claim, shadow and the weather with its effect and evidence, and `trust`, the least among what narrowed the time. The whole working is captured as a JSON report derived from the media, whose `transform` lists the evidence it rests on. The finding is `timeRange` on the location's `HdGeolocation` (03 §2), citing that report, with confidence 0.95, 0.8 or 0.5 for high, medium or low trust. A second run, after another clue was accepted, adds its own.
 
 ## 7. Data model
 

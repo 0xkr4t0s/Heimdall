@@ -15,6 +15,9 @@ use heimdall_ftm::props::{Props, clean_props};
 use heimdall_ftm::types::PropertyType;
 use serde_json::Value;
 
+/// Properties of the extension schemata that Python never had.
+const WITHOUT_REFERENCE: [&str; 1] = ["HdGeolocation:timeRange"];
+
 /// The case every entity id in the fixtures was made in.
 const CASE: &str = "01JCASEA0000000000000000AA";
 
@@ -65,7 +68,7 @@ fn graph_model_is_generated_as_followthemoney_generates_it() {
             "edge_label": schema.edge_label,
             "temporal_start": schema.temporal_start,
             "temporal_end": schema.temporal_end,
-            "properties": schema.properties().map(|p| (p.name.clone(), p.qname.clone())).collect::<BTreeMap<_, _>>(),
+            "properties": schema.properties().filter(|p| !WITHOUT_REFERENCE.contains(&p.qname.as_str())).map(|p| (p.name.clone(), p.qname.clone())).collect::<BTreeMap<_, _>>(),
         });
         assert_eq!(&got, want, "schema {name}");
     }
@@ -89,7 +92,8 @@ fn graph_model_is_generated_as_followthemoney_generates_it() {
     }
     let known: usize =
         model.schemata().flat_map(|s| s.properties()).filter(|p| properties.contains_key(&p.qname)).count();
-    assert_eq!(known, model.schemata().map(|s| s.properties().count()).sum::<usize>());
+    let all = model.schemata().map(|s| s.properties().count()).sum::<usize>();
+    assert_eq!(known + WITHOUT_REFERENCE.len(), all);
 
     for case in expected["common_schema"].as_array().unwrap() {
         let (left, right) = (case[0].as_str().unwrap(), case[1].as_str().unwrap());
