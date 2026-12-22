@@ -63,6 +63,7 @@ catalogue! {
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_overture => heimdall_adapter_geo_overture,
     geo_streetlevel => heimdall_adapter_geo_streetlevel,
     geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
@@ -95,6 +96,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_cdse",         // W1.8
     "geo_chronolocate", // W1.3
     "geo_embed",        // W1.11
+    "geo_overture",     // U3
     "geo_streetlevel",  // MG.5c
     "geo_weather",      // W1.3
     "media_c2pa",       // W1.5

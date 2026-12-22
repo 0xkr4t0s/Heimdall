@@ -18,11 +18,12 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useToolTitles } from "@/features/adapters/tool-titles"
 import { agentBusy, liveJobIds } from "./agent"
 import { AgentBar } from "./agent-bar"
 import { MapPane } from "./map-pane"
 import { MediaPane } from "./media-pane"
-import { INVESTIGATION_STATUS, SUBJECT_KIND, trailJobIds } from "./model"
+import { statusText, SUBJECT_KIND, trailJobIds } from "./model"
 import { PaneLayout } from "./pane-layout"
 import { Pill, useGeointMutation, type Tone } from "./parts"
 import { TrailPane } from "./trail-pane"
@@ -44,8 +45,6 @@ const STATUS_TONE: Record<string, Tone> = {
   confirmed: "success",
   closed: "neutral",
 }
-
-const NO_TITLES: Record<string, string> = {}
 
 export function GeolocatePage({
   caseId,
@@ -83,12 +82,17 @@ export function GeolocatePage({
     agentToolsOptions({ path: { investigation_id: investigationId } })
   )
   const offers = tools.data?.tools ?? []
+  const installed = useToolTitles()
   const toolTitles = React.useMemo(
     () =>
-      tools.data
-        ? Object.fromEntries(tools.data.tools.map((t) => [t.tool, t.title]))
-        : NO_TITLES,
-    [tools.data]
+      // The agent's own list leaves out what it isn't offered now; the trail may still name it.
+      ({
+        ...installed,
+        ...Object.fromEntries(
+          (tools.data?.tools ?? []).map((t) => [t.tool, t.title])
+        ),
+      }),
+    [installed, tools.data]
   )
 
   if (
@@ -226,7 +230,7 @@ function Header({
         <h1 className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
           <span className="truncate">{title}</span>
           <Pill tone={STATUS_TONE[investigation.status] ?? "neutral"}>
-            {INVESTIGATION_STATUS[investigation.status] ?? investigation.status}
+            {statusText(investigation)}
           </Pill>
         </h1>
       </div>

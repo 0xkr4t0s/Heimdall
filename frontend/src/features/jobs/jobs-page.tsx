@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/empty"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { isOverheadJob } from "@/features/map/overhead"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { TERMINAL_JOB, type LiveRun } from "./job-events"
@@ -83,8 +84,11 @@ const RECIPE_TITLE: Record<string, string> = {
   reverse_image_search: "Reverse image search",
 }
 
-function jobTitle(job: JobOut): string {
-  const tools = [...new Set(job.runs.map((r) => r.adapter))].join(", ")
+/** What a job is called: its recipe where that has a name, else its tools by title. */
+export function jobTitle(
+  job: JobOut,
+  sourceTitle: (source: string) => string
+): string {
   if (job.recipe && RECIPE_TITLE[job.recipe]) {
     const step = isKeyframesJob(job)
       ? ": keyframes"
@@ -96,7 +100,8 @@ function jobTitle(job: JobOut): string {
   if (isExportJob(job)) return "Case report"
   const message =
     typeof job.input.message === "string" ? `: ${job.input.message}` : ""
-  return `${job.recipe ?? tools}${message}`
+  const tools = [...new Set(job.runs.map((r) => sourceTitle(r.adapter)))]
+  return `${tools.join(", ") || "Job"}${message}`
 }
 
 /** Started from the Report tab only (CORE-011), so it can't be retried here. */
@@ -133,6 +138,7 @@ export function JobCard({
   defaultOpen: boolean
 }) {
   const queryClient = useQueryClient()
+  const title = jobTitle(job, useSourceTitle())
   const [open, setOpen] = React.useState(defaultOpen)
   const [showResults, setShowResults] = React.useState(false)
   const active = !TERMINAL_JOB.has(job.status)
@@ -163,7 +169,7 @@ export function JobCard({
 
   return (
     <section
-      aria-label={jobTitle(job)}
+      aria-label={title}
       className={`flex flex-col gap-3.5 rounded-xl border bg-card px-5 py-4 ${status === "needs_human" ? "border-warning-border" : ""}`}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -174,9 +180,7 @@ export function JobCard({
           onClick={() => setOpen((o) => !o)}
           className="flex min-w-0 flex-1 basis-80 flex-col text-left"
         >
-          <span className="truncate text-[15px] font-semibold">
-            {jobTitle(job)}
-          </span>
+          <span className="truncate text-[15px] font-semibold">{title}</span>
           <span className="text-[13px] text-muted-foreground">
             Job {job.id.slice(-6)} · started <Time value={job.created_at} />
           </span>
@@ -274,6 +278,7 @@ function RunRow({
   jobId: string
 }) {
   const queryClient = useQueryClient()
+  const tool = useSourceTitle()(run.adapter)
   const status = (live?.status ?? run.status) as Status
   const errorClass = live?.errorClass ?? run.error_class
   const errorText = live?.errorMessage ?? run.error_message
@@ -291,7 +296,7 @@ function RunRow({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="min-w-40 font-medium">{run.adapter}</span>
+        <span className="min-w-40 font-medium">{tool}</span>
         <StatusBadge status={status} />
         {live?.message && status === "running" ? (
           <span className="truncate text-[13px] text-muted-foreground">
@@ -305,10 +310,7 @@ function RunRow({
         </span>
       </div>
       {status === "running" ? (
-        <Progress
-          value={live?.pct ?? 0}
-          aria-label={`${run.adapter} progress`}
-        />
+        <Progress value={live?.pct ?? 0} aria-label={`${tool} progress`} />
       ) : null}
       {status === "needs_human" ? (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-muted px-3.5 py-2.5">
