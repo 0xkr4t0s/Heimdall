@@ -12,10 +12,11 @@
 //!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
 //!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser
 //!   hand-off of `heimdall-browser` are nested under `/api` inside this crate's, beside its own case
-//!   summary and suggestion routes ([`case_ai`]), and so are the Settings routes of
-//!   `heimdall-helper-link`. The live view's WebSocket (`heimdall-browser`) checks the session itself,
-//!   the local helper's (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint
-//!   (`heimdall-mcp`) takes its own tokens and no session; all three are mounted outside it.
+//!   summary and suggestion routes ([`case_ai`]), and so are the Settings and Code panel routes of
+//!   `heimdall-helper-link`. The WebSockets of the live view (`heimdall-browser`) and of the Code
+//!   panel's terminal (`heimdall-helper-link`) check the session themselves, the local helper's
+//!   (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint (`heimdall-mcp`) takes
+//!   its own tokens and no session; all four are mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
 //!   `/api/...` catch-all's 404, HEAD refused, Starlette's trailing-slash redirect, and the SPA
@@ -81,6 +82,13 @@ pub fn routes(state: AppState) -> Router {
         redis: state.redis.clone(),
         sessions: state.sessions.clone(),
     };
+    let code = heimdall_helper_link::CodeState {
+        desk: state.code.clone(),
+        db: state.db.clone(),
+        settings: state.settings.clone(),
+        sessions: state.sessions.clone(),
+        sign_in_age: heimdall_helper_link::code::SIGN_IN_AGE,
+    };
     let jobs = JobsState {
         db: state.db.clone(),
         redis: state.redis.clone(),
@@ -141,6 +149,7 @@ pub fn routes(state: AppState) -> Router {
             redis: state.redis.clone(),
             settings: state.settings.auth.clone(),
         }))
+        .merge(heimdall_helper_link::code_router::<AppState>(code.clone()))
         .merge(heimdall_monitors::router::<AppState>(MonitorsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -179,6 +188,7 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_browser::routes::live_view_router(live_view))
         .merge(heimdall_helper_link::link_router(state.helper.clone()))
+        .merge(heimdall_helper_link::terminal_router(code))
         .merge(heimdall_mcp::endpoint(mcp))
         .nest("/api", behind_sign_in)
 }

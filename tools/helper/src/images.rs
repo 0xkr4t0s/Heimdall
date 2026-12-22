@@ -32,6 +32,28 @@ pub static TEST: Image = Image {
     ],
 };
 
+/// The coding container: Claude Code, the toolchains and what Heimdall's tests need (AI-016).
+pub static CODE: Image = Image {
+    name: "code",
+    files: &[
+        (DOCKERFILE, include_str!("../images/code/Dockerfile")),
+        ("package.json", include_str!("../images/code/package.json")),
+        ("package-lock.json", include_str!("../images/code/package-lock.json")),
+        ("managed-settings.json", include_str!("../images/code/managed-settings.json")),
+        ("CLAUDE.md", include_str!("../images/code/CLAUDE.md")),
+        ("clone.sh", include_str!("../images/code/clone.sh")),
+        ("session.sh", include_str!("../images/code/session.sh")),
+        ("services.sh", include_str!("../images/code/services.sh")),
+        ("terminal.py", include_str!("../images/code/terminal.py")),
+    ],
+};
+
+/// Every image of this version.
+pub static ALL: [&Image; 3] = [&PROXY, &TEST, &CODE];
+
+/// What the names of the helper's images start with.
+pub const PREFIX: &str = "heimdall-helper/";
+
 impl Image {
     /// The image's name with a tag made from its files, so that a changed one is built again.
     pub fn tag(&self) -> String {
@@ -42,7 +64,7 @@ impl Image {
                 hasher.update(part);
             }
         }
-        format!("heimdall-helper/{}:{}", self.name, &hex::encode(hasher.finalize())[..16])
+        format!("{PREFIX}{}:{}", self.name, &hex::encode(hasher.finalize())[..16])
     }
 }
 
@@ -52,13 +74,35 @@ mod tests {
 
     #[test]
     fn every_base_image_is_named_by_its_digest() {
-        for image in [&PROXY, &TEST] {
+        for image in ALL {
             let from: Vec<_> = image.files[0].1.lines().filter(|l| l.starts_with("FROM ")).collect();
             assert!(!from.is_empty());
             for line in from {
                 assert!(line.contains("@sha256:") || line == "FROM scratch", "{line}");
             }
             assert!(image.files[0].1.contains("\nUSER 65534:65534\n"), "{} runs as root", image.name);
+        }
+    }
+
+    /// The coding container is of no use when it can't build the source it is given.
+    #[test]
+    fn the_coding_image_has_the_toolchain_of_the_source() {
+        let toolchain = include_str!("../../../rust-toolchain.toml");
+        let channel = toolchain.lines().find_map(|l| l.strip_prefix("channel = ")).unwrap().trim_matches('"');
+        let dockerfile = CODE.files[0].1;
+        assert!(dockerfile.contains(&format!("\nFROM rust:{channel}-slim-bookworm@sha256:")), "{channel}");
+    }
+
+    #[test]
+    fn claude_code_is_pinned_by_checksum() {
+        let file = |name| CODE.files.iter().find(|(n, _)| *n == name).unwrap().1;
+        let wanted: serde_json::Value = serde_json::from_str(file("package.json")).unwrap();
+        let version = wanted["dependencies"]["@anthropic-ai/claude-code"].as_str().unwrap();
+        assert!(version.chars().all(|c| c.is_ascii_digit() || c == '.'), "{version}");
+        let lock: serde_json::Value = serde_json::from_str(file("package-lock.json")).unwrap();
+        for (name, package) in lock["packages"].as_object().unwrap().iter().filter(|(n, _)| !n.is_empty()) {
+            assert_eq!(package["version"], version, "{name}");
+            assert!(package["integrity"].as_str().unwrap().starts_with("sha512-"), "{name}");
         }
     }
 

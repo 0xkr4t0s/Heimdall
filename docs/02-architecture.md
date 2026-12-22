@@ -61,7 +61,7 @@ flowchart TB
 | `tor` | SOCKS5 proxy for the Tor egress route. | 1 |
 | `ollama` | Optional local LLM and embeddings. | 0–1 |
 
-Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
+Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these. One of them runs Claude Code on a copy of the source for the **Code** panel ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
 
 ## 4. Technology stack
 
@@ -112,7 +112,7 @@ heimdall/
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
 ├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
-├── tools/helper/              # heimdall-helper, the program on the operator's computer that starts sealed containers: its own workspace and lock file (card K1)
+├── tools/helper/              # heimdall-helper, the program on the operator's computer that starts sealed containers: its own workspace and lock file (cards K1, K2)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── frontend/
 │   ├── package.json
@@ -142,13 +142,13 @@ heimdall/
 
 | Layer | Crate | Holds | Python origin |
 |-------|-------|-------|---------------|
-| 0 | `heimdall-helper-protocol` | What Heimdall and the local helper say to each other: the pairing code, the encrypted channel, the messages and the fixed list of actions (NFR-013). `tools/helper` uses it too | new in Rust (K1) |
+| 0 | `heimdall-helper-protocol` | What Heimdall and the local helper say to each other: the pairing code, the encrypted channel, the messages and the fixed list of actions (NFR-013), with those of a coding session (AI-016). `tools/helper` uses it too | new in Rust (K1, K2) |
 | 0 | `heimdall-core` | Settings from the same `HEIMDALL_` variables, typed adapter errors, ULIDs, canonical JSON, logging with secret redaction, the vault, evidence reference types | `core/` config, errors, ids, canonical, logging, vault; `evidence/types.py` |
 | 1 | `heimdall-store` | Postgres pool, migrations and their runner (`run`, `adopt`, `status`), transactions, the audit log and its hash chain, scratch databases for tests | `alembic/`, `audit/`, session setup |
 | 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
 | 1 | `heimdall-ftm` | FollowTheMoney schema loaded from its YAML, the `Hd*` extension, property cleaning, entity ids, captions | the `followthemoney` library, `graph/model.py`, `props.py`, `normalize.py` |
 | 1 | `heimdall-imaging` | Perceptual hash, crops, re-encode without metadata, thumbnails, tile maths, sun position | `core/imaging.py`, `solar.py`, `tilemath.py`, `ai/images.py` |
-| 1 | `heimdall-http` | Problem responses, request parameters checked with FastAPI's and pydantic's errors, session and CSRF guard (the session store is a trait `heimdall-auth` implements), security headers and fallbacks, pagination and cursors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py`, the middleware and catch-all of `api/app.py` |
+| 1 | `heimdall-http` | Problem responses, request parameters checked with FastAPI's and pydantic's errors, session and CSRF guard (the session store is a trait `heimdall-auth` implements), the `Origin` check of the WebSockets, security headers and fallbacks, pagination and cursors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py`, the middleware and catch-all of `api/app.py` |
 | 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
 | 1 | `heimdall-contract` | The exchanges recorded from the Python API (every route, ids and timestamps as variables) and the test harness that replays them against any base URL and reports each difference | new |
 | 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, trusted timestamps (EVD-006), routes | `evidence/` |
@@ -162,7 +162,7 @@ heimdall/
 | 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); routes | new in Rust (Q2a) |
-| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; routes and the helper's WebSocket | new in Rust (K1) |
+| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; the coding session and its terminal (AI-016); routes, the helper's WebSocket and the terminal's | new in Rust (K1, K2) |
 | 3 | `heimdall-collector` | The collector process: areas and watched aircraft, polling the ADS-B services with fallback, the position series and its retention (GEO-001, NFR-010); routes | new in Rust (W3.3) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 3 | `heimdall-sanctions` | Sanctions and PEP screening (INV-006): the OpenSanctions collections loaded into Postgres and kept current, the matcher that scores people and organisations of a case against them; the reference shelf (INV-011): any public dataset of FollowTheMoney lines, matched the same way, and one record copied into a case; routes | new in Rust (W2.11, Q6) |
@@ -250,7 +250,7 @@ The collector (`heimdall-collector`) reads the active AOIs and watches from Post
 
 - `deploy/docker-compose.yml` defines all containers. Volumes: `pgdata`, `evidence`, `browser-profiles`, `redis`.
 - The API is published only on `127.0.0.1:8080` by default; it's the only published port (the live view goes through it, ADR-0013). Remote access goes through Tailscale or an SSH tunnel, never a public port.
-- Images: `heimdall` (api, workers, collector: the binary, the SPA, ffmpeg, ExifTool, Tesseract, yt-dlp, faster-whisper with its `small` model, Maigret, Sherlock) and `heimdall-browser` (adds Playwright's driver and Chromium, Xvfb, x11vnc and fonts). Both are targets (`heimdall`, `browser`) of `deploy/images/heimdall.Dockerfile`, so they share one source tree and one binary; its `tools` target holds only the external programs.
+- Images: `heimdall` (api, workers, collector: the binary, the SPA, ffmpeg, ExifTool, Tesseract, yt-dlp, faster-whisper with its `small` model, Maigret, Sherlock) and `heimdall-browser` (adds Playwright's driver and Chromium, Xvfb, x11vnc and fonts). Both are targets (`heimdall`, `browser`) of `deploy/images/heimdall.Dockerfile`, so they share one source tree and one binary; its `tools` target holds only the external programs. GitHub builds both, and `heimdall-tor`, for arm64 and publishes them (`.github/workflows/images.yml`, [ADR-0065](adr/0065-images-are-built-on-github-and-downloaded.md)); a deployment downloads them or builds its own ([10 §4](10-runbook.md#4-updating)).
 - A database the Python backend built is taken over with `heimdall db adopt` ([10 §4.1](10-runbook.md#41-switching-from-the-python-backend)).
 - The browser worker runs with `shm_size: 1gb` and the seccomp profile `deploy/seccomp/chromium.json` so Chromium's sandbox works ([ADR-0012](adr/0012-browser-runtime.md)).
 

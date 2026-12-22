@@ -9,7 +9,7 @@
 //! - [`secure`]: how the two prove who they are, and the encrypted channel that follows.
 //! - [`message`]: the messages inside that channel, and typed failures.
 //! - [`action`]: the fixed list of things Heimdall may ask for, each with its input, the parts it
-//!   streams and its output.
+//!   streams and its output. Those of the coding container are in [`coding`].
 //!
 //! The order on a connection: the helper opens the WebSocket at [`PATH`] and sends an
 //! [`secure::Opening`] as text, then both exchange the handshake's messages, and from then on every
@@ -17,10 +17,11 @@
 
 pub mod action;
 pub mod code;
+pub mod coding;
 pub mod message;
 pub mod secure;
 
-pub use action::{Action, Status, TestContainer};
+pub use action::{Action, Interactive, Status, TestContainer};
 pub use code::PairingCode;
 pub use message::{Failure, FailureCode, FromHelper, HelperInfo, ToHelper};
 pub use secure::{Handshake, Keys, Opening, PublicKey, Purpose, Reader, SecureError, Writer};

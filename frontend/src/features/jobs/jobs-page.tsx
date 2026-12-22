@@ -388,6 +388,15 @@ function RunRow({
           ) : null}
         </p>
       ) : null}
+      {status === "failed" ? (
+        <Link
+          to="/code"
+          search={{ job: jobId, run: run.id }}
+          className={`self-start ${buttonVariants({ variant: "outline", size: "sm" })}`}
+        >
+          Fix this tool
+        </Link>
+      ) : null}
     </div>
   )
 }

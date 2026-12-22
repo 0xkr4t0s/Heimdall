@@ -13,7 +13,9 @@ use std::time::Instant;
 use heimdall_core::new_id;
 use heimdall_core::secret::Secret;
 use heimdall_core::vault::{Vault, VaultError};
-use heimdall_helper_protocol::{Action, Failure, FailureCode, HelperInfo, Keys, PairingCode, ToHelper};
+use heimdall_helper_protocol::{
+    Action, Failure, FailureCode, HelperInfo, Interactive, Keys, PairingCode, ToHelper,
+};
 use heimdall_store::Database;
 use heimdall_store::audit::{self, Entry};
 use serde_json::Value;
@@ -412,6 +414,14 @@ impl RawCall {
             _ => Err(connection_lost()),
         }
     }
+
+    /// Sends a message to the action, for one that takes them ([`Interactive`]). Only after its first
+    /// event, so that a helper that doesn't know the action never gets one. Lost once the call is over.
+    pub fn say(&self, message: Value) {
+        if let Some(out) = &self.cancel {
+            let _ = out.send(ToHelper::Message { id: self.id, message });
+        }
+    }
 }
 
 impl Drop for RawCall {
@@ -449,6 +459,17 @@ impl<A: Action> Call<A> {
             if let Step::Done(output) = self.next().await? {
                 return Ok(output);
             }
+        }
+    }
+}
+
+impl<A: Interactive> Call<A> {
+    /// [`RawCall::say`] with the action's own type.
+    pub fn say(&self, message: &A::Message) {
+        match serde_json::to_value(message) {
+            Ok(message) => self.raw.say(message),
+            // The error, never the message: it may be what the operator typed.
+            Err(e) => tracing::error!(module = "helper", action = A::NAME, error = %e, "helper.unwritable"),
         }
     }
 }

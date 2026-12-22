@@ -68,6 +68,11 @@ impl Docker {
         self.command(args).spawn().map_err(|e| self.not_started(&e))
     }
 
+    /// [`Docker::start`] with its input open too.
+    pub fn start_with(&self, args: &[&str]) -> Result<Child, Failure> {
+        self.command(args).stdin(Stdio::piped()).spawn().map_err(|e| self.not_started(&e))
+    }
+
     /// Runs `docker` to its end, however it ends.
     pub async fn output(&self, args: &[&str], patience: Duration) -> Result<Output, Failure> {
         match timeout(patience, self.command(args).output()).await {
@@ -78,7 +83,12 @@ impl Docker {
 
     /// What `docker` prints, or a failure with what it says went wrong.
     pub async fn text(&self, args: &[&str]) -> Result<String, Failure> {
-        let output = self.output(args, PATIENCE).await?;
+        self.text_within(args, PATIENCE).await
+    }
+
+    /// [`Docker::text`] for a command that takes longer.
+    pub async fn text_within(&self, args: &[&str], patience: Duration) -> Result<String, Failure> {
+        let output = self.output(args, patience).await?;
         if output.status.success() {
             return Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned());
         }
