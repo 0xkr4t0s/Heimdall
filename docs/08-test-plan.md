@@ -776,6 +776,18 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - Private, shared, documentation and multicast addresses are refused as input, so the pivot isn't offered for them.
 - The canary is `#[ignore = "live: …"]`, needs no key and passed on 2026-12-22.
 
+### Critical test cases, `heimdall-adapter-ti-pdns-virustotal` and `heimdall-adapter-ti-censys` (card W2.14)
+
+New in Rust, so there are no parity fixtures. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`. All answers are written by hand after the services' documentation (`tests/fixtures/README.md` of each).
+
+- TI-001 / TI-002, passive DNS (`tests/adapter.rs`): a domain gives its past addresses over two pages and an address the domains seen at it; each resolution is a result, a dated record and a dated link that cite their page; an entry about another name or address is left out; a pair listed twice counts once.
+- `max_results` bounds the requests whatever cursor the API keeps giving, and the message says how many more are listed. A quota spent after the first page keeps what was found; another failure gives no result yet, so a retry lists none twice.
+- TI-002, Censys (`tests/adapter.rs`): one record gives the services by port with programs and certificate, network, place and names; the graph gets the network at 1.0 and the country at 0.8; a record of another address is refused.
+- NFR-008: key and token are in one header and in no URL, capture, result, log line or message. Without them the adapters are off and send nothing.
+- Private addresses, bare host names and paths are refused as input. A target the service doesn't know is an answer with evidence, not an error; refusals become typed errors; an unreadable answer is kept as evidence.
+- Frontend (`features/jobs/result-view.test.tsx`): a resolution and a host report are shown as text, not JSON.
+- The canaries are `#[ignore = "live: …"]` and need the key and the token.
+
 ### Critical test cases, `heimdall-adapter-geo-embed` (card W1.11)
 
 There is no Python adapter to match. `tests/common` writes a small bucket (GeoTIFFs over two UTM zones and a Parquet index) and serves it with range requests; the header of a real file, the footer of the real index and 60 positions converted by PROJ are fixtures, recorded 2026-12-22.

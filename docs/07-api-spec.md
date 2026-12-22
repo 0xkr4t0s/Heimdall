@@ -121,7 +121,7 @@ A recipe is a named, server-defined job template that wires several adapters and
 | `username_sweep` | `username`, `depth` (1), `avatars` (true) | `inv_username` (Maigret + Sherlock) → `inv_avatar` on the accounts' profile pictures; accounts sharing one are linked when it ends |
 | `new_video` | `url` or `evidence_sha256`, `frames` (`pick` or `auto`), `auto_frames` (4), `engines`, `geolocate` (false) | `media_ingest` → `media_keyframes`, `media_metadata`, `media_c2pa` → *(operator picks frames; `auto` takes some spread over the video)* → `revimg_*` × frames, with fusion → a geolocation investigation on the first frame, when asked for. An image is its own only frame |
 
-No adapter matches `ti_pdns_*` and `ti_ip_*` before W2.14; those steps pick them up by name. A tool that is off, refuses its input or is noisy in a case that doesn't allow it is left out, and the step's `notes` say so. A step that fails doesn't stop the ones that can still work with what was found.
+`ti_pdns_*` and `ti_ip_*` stand for every adapter whose name starts so. A tool that is off, refuses its input or is noisy in a case that doesn't allow it is left out, and the step's `notes` say so. A step that fails doesn't stop the ones that can still work with what was found.
 
 `recipe_run` (and `GET /jobs/{job_id}/recipe`) has the `phase` (`running`, `waiting`, `done`, `cancelled`, `failed`), the `steps`, each `pending`, `running`, `waiting`, `done`, `failed`, `skipped` or `cancelled` with its `runs`, `notes`, `chosen` and `investigation_id`, and while it waits the `question` (`step`, `prompt`, `min`, `max`). The job stays `running` while it waits, holds no worker, and has no deadline. Cancelling it ends the chain.
 

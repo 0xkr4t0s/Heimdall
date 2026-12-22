@@ -88,10 +88,12 @@ heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs
 heimdall-adapter-media-transcribe = { path = "adapters/heimdall-adapter-media-transcribe" }
 heimdall-adapter-revimg-google-lens = { path = "adapters/heimdall-adapter-revimg-google-lens" }
 heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yandex" }
+heimdall-adapter-ti-censys = { path = "adapters/heimdall-adapter-ti-censys" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-hibp = { path = "adapters/heimdall-adapter-ti-hibp" }
 heimdall-adapter-ti-ip-enrich = { path = "adapters/heimdall-adapter-ti-ip-enrich" }
+heimdall-adapter-ti-pdns-virustotal = { path = "adapters/heimdall-adapter-ti-pdns-virustotal" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
 heimdall-adapter-ti-urlscan = { path = "adapters/heimdall-adapter-ti-urlscan" }
 heimdall-adapter-web-search = { path = "adapters/heimdall-adapter-web-search" }

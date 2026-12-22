@@ -11,7 +11,7 @@ import {
 } from "./company-view"
 
 // MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-003 / INV-004 / INV-005 /
-// INV-009 / TI-001 / TI-003 / TI-005 / GEO-006: results with a readable view of their own; other
+// INV-009 / TI-001 / TI-002 / TI-003 / TI-005 / GEO-006: results with a readable view of their own; other
 // kinds show their JSON.
 export function ResultView({
   result,
@@ -64,10 +64,14 @@ export function ResultView({
     return <ExtractionView data={result.payload as unknown as Extraction} />
   if (result.kind === "FactCheckHit")
     return <FactCheckView data={result.payload as unknown as FactCheckHit} />
+  if (result.kind === "HostReport")
+    return <HostView data={result.payload as unknown as HostReport} />
   if (result.kind === "MediaMetadata")
     return <MetadataView data={result.payload as unknown as MediaMetadata} />
   if (result.kind === "OcrText")
     return <OcrView data={result.payload as unknown as OcrText} />
+  if (result.kind === "PassiveDnsHit")
+    return <PassiveDnsView data={result.payload as unknown as PassiveDnsHit} />
   if (result.kind === "PhoneNumber")
     return <PhoneView data={result.payload as unknown as PhoneNumber} />
   if (result.kind === "WebsiteScan")
@@ -190,6 +194,31 @@ type BreachHit = {
   spam_list: boolean
   malware: boolean
   stealer_log: boolean
+}
+
+type PassiveDnsHit = {
+  domain: string
+  ip_address: string
+  seen_at: string | null
+  resolver: string | null
+}
+
+type HostReport = {
+  ip: string
+  asn: string | null
+  network: string | null
+  location: string | null
+  operating_system: string | null
+  names: string[]
+  labels: string[]
+  services: {
+    port: number
+    transport: string | null
+    protocol: string | null
+    software: string[]
+    certificate_sha256: string | null
+    scanned_at: string | null
+  }[]
 }
 
 type PhoneNumber = {
@@ -732,6 +761,58 @@ function ConflictView({ data }: { data: ConflictReport }) {
           </Row>
         )}
       </dl>
+    </div>
+  )
+}
+
+function PassiveDnsView({ data }: { data: PassiveDnsHit }) {
+  return (
+    <div className="font-sans">
+      <span className="font-medium break-all">{data.domain}</span> at{" "}
+      <span className="font-medium break-all">{data.ip_address}</span>
+      <div className="text-muted-foreground">
+        {data.seen_at ? `Seen ${data.seen_at.slice(0, 10)}` : "No date given"}
+        {data.resolver ? ` · ${data.resolver}` : ""}
+      </div>
+    </div>
+  )
+}
+
+function HostView({ data }: { data: HostReport }) {
+  const network = [data.network, data.asn].filter(Boolean).join(" · ")
+  return (
+    <div className="flex flex-col gap-2 font-sans break-normal">
+      <div className="font-medium break-all">{data.ip}</div>
+      <dl className="flex flex-col gap-1">
+        {network && <Row label="Network">{network}</Row>}
+        {data.location && <Row label="Location">{data.location}</Row>}
+        {data.operating_system && (
+          <Row label="System">{data.operating_system}</Row>
+        )}
+        {data.names.length > 0 && (
+          <Row label="Names">{data.names.join(", ")}</Row>
+        )}
+        {data.labels.length > 0 && (
+          <Row label="Labels">{data.labels.join(", ")}</Row>
+        )}
+        {data.services.map((s) => (
+          <Row
+            key={`${s.port}/${s.transport}`}
+            label={`${s.port}/${s.transport ?? "?"}`}
+          >
+            {[s.protocol ?? "unknown service", ...s.software].join(" · ")}
+            <span className="text-muted-foreground">
+              {s.scanned_at ? ` · seen ${s.scanned_at.slice(0, 10)}` : ""}
+              {s.certificate_sha256
+                ? ` · certificate ${shortHash(s.certificate_sha256)}`
+                : ""}
+            </span>
+          </Row>
+        ))}
+      </dl>
+      {data.services.length === 0 && (
+        <p className="text-muted-foreground">No open services seen.</p>
+      )}
     </div>
   )
 }

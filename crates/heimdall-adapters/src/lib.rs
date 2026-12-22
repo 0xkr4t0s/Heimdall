@@ -90,10 +90,12 @@ catalogue! {
     media_transcribe => heimdall_adapter_media_transcribe,
     revimg_google_lens => heimdall_adapter_revimg_google_lens,
     revimg_yandex => heimdall_adapter_revimg_yandex,
+    ti_censys => heimdall_adapter_ti_censys,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
     ti_hibp => heimdall_adapter_ti_hibp,
     ti_ip_enrich => heimdall_adapter_ti_ip_enrich,
+    ti_pdns_virustotal => heimdall_adapter_ti_pdns_virustotal,
     ti_rdap => heimdall_adapter_ti_rdap,
     ti_urlscan => heimdall_adapter_ti_urlscan,
     web_search => heimdall_adapter_web_search,
@@ -120,8 +122,10 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "ti_censys",             // W2.14
     "ti_hibp",               // W2.15
     "ti_ip_enrich",          // W2.14
+    "ti_pdns_virustotal",    // W2.14
     "ti_urlscan",            // W2.15
 ];
 

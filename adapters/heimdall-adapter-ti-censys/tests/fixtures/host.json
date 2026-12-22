@@ -1,0 +1,96 @@
+{
+  "result": {
+    "extensions": {},
+    "resource": {
+      "ip": "8.8.4.4",
+      "autonomous_system": {
+        "asn": 64500,
+        "bgp_prefix": "8.8.4.0/24",
+        "country_code": "US",
+        "description": "EXAMPLE-NET",
+        "name": "EXAMPLE-NET",
+        "organization": "Example Hosting Ltd"
+      },
+      "location": {
+        "city": "Rotterdam",
+        "province": "South Holland",
+        "country": "Netherlands",
+        "country_code": "NL",
+        "continent": "Europe",
+        "coordinates": {
+          "latitude": 51.9,
+          "longitude": 4.5
+        },
+        "timezone": "Europe/Amsterdam"
+      },
+      "dns": {
+        "names": [
+          "harbour.example.com",
+          "mail.example.com"
+        ],
+        "reverse_dns": {
+          "names": [
+            "mail.example.com"
+          ],
+          "resolve_time": "2026-12-20T00:00:00Z"
+        }
+      },
+      "labels": [
+        {
+          "value": "REMOTE_ACCESS",
+          "source": "censys"
+        }
+      ],
+      "operating_system": {
+        "vendor": "Debian",
+        "product": "debian_linux",
+        "part": "o"
+      },
+      "service_count": 3,
+      "services": [
+        {
+          "port": 443,
+          "transport_protocol": "tcp",
+          "protocol": "HTTP",
+          "software": [
+            {
+              "vendor": "nginx",
+              "product": "nginx",
+              "version": "1.24.0"
+            },
+            {
+              "vendor": "nginx",
+              "product": "nginx",
+              "version": "1.24.0"
+            },
+            {
+              "vendor": "Example",
+              "product": "Shop"
+            }
+          ],
+          "cert": {
+            "fingerprint_sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "scan_time": "2026-12-21T04:05:06Z"
+        },
+        {
+          "port": 22,
+          "transport_protocol": "tcp",
+          "protocol": "SSH",
+          "software": null,
+          "scan_time": "2026-12-20T01:02:03Z"
+        },
+        {
+          "port": 53,
+          "transport_protocol": "udp",
+          "protocol": "UNKNOWN"
+        }
+      ],
+      "whois": {
+        "network": {
+          "name": "EXAMPLE"
+        }
+      }
+    }
+  }
+}
