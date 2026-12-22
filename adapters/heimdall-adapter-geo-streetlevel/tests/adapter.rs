@@ -289,7 +289,7 @@ async fn geo017_a_photo_that_cannot_be_fetched_is_still_listed() {
 }
 
 #[tokio::test]
-async fn geo017_a_used_up_quota_ends_the_run_and_keeps_what_was_listed() {
+async fn geo017_a_used_up_quota_stops_the_captures_and_every_photo_is_listed_once() {
     let lookups = AtomicUsize::new(0);
     let server = mapillary(move |r| {
         if is_search(r) {
@@ -302,8 +302,16 @@ async fn geo017_a_used_up_quota_ends_the_run_and_keeps_what_was_listed() {
     })
     .await;
     let ctx = context(&server, json!({}));
-    assert_eq!(run(&ctx, json!({})).await.unwrap_err().class, ErrorClass::RateLimited);
-    assert_eq!(ids(&ctx), ['4']);
+    let summary = run(&ctx, json!({})).await.unwrap();
+    assert_eq!(
+        summary.message,
+        "4 photos within 50 m, 1 captured, 3 could not be fetched (Mapillary: HTTP 400: Application request \
+         limit reached)"
+    );
+    assert_eq!(ids(&ctx), ['4', '2', '3', '1']);
+    assert!(results(&ctx)[1..].iter().all(|r| r.capture_error.as_ref().unwrap().contains("limit reached")));
+    // The search, two requests for the first photo and the refused one: nothing more is asked.
+    assert_eq!(server.requests().len(), 4);
 }
 
 #[tokio::test]

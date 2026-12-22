@@ -403,27 +403,31 @@ impl Adapter for GeoStreetLevel {
         let wanted = captures.min(listed);
 
         let (mut captured, mut failed) = (0_i64, 0_i64);
+        // What would meet every further photo too: a used-up quota or a refused token.
+        let mut stopped: Option<String> = None;
         for (i, (photo, distance, search_sha256)) in photos.into_iter().enumerate() {
             let mut image = result_of(photo, distance);
             if i < wanted {
-                match capture_photo(&api, &input, &image, &search_sha256).await {
+                let outcome = match &stopped {
+                    Some(reason) => Err(AdapterError::source_unavailable(reason.clone())),
+                    None => capture_photo(&api, &input, &image, &search_sha256).await,
+                };
+                match outcome {
                     Ok(sha256) => {
                         captured += 1;
                         image.evidence_sha256 = Some(sha256);
                     }
-                    // These would meet the next photo too. Anything else is this photo's own trouble.
-                    Err(e)
-                        if is_cancelled(&e)
-                            || matches!(e.class, ErrorClass::RateLimited | ErrorClass::NotConfigured) =>
-                    {
-                        return Err(e);
-                    }
+                    Err(e) if is_cancelled(&e) => return Err(e),
+                    // Not an error of the run: a retry would list the photos already listed again.
                     Err(e) => {
                         failed += 1;
                         ctx.log().info(
                             "streetlevel.capture_failed",
                             &[("id", json!(image.id)), ("reason", json!(e.message))],
                         );
+                        if matches!(e.class, ErrorClass::RateLimited | ErrorClass::NotConfigured) {
+                            stopped = Some(e.message.clone());
+                        }
                         image.capture_error = Some(e.message);
                     }
                 }
@@ -444,6 +448,9 @@ impl Adapter for GeoStreetLevel {
         message.push_str(&format!(", {captured} captured"));
         if failed > 0 {
             message.push_str(&format!(", {failed} could not be fetched"));
+        }
+        if let Some(reason) = stopped {
+            message.push_str(&format!(" ({reason})"));
         }
         match nearby.complete_m {
             Some(radius) if radius < input.radius_m => {

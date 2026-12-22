@@ -636,6 +636,6 @@ There is no Python adapter to match; a scripted server plays the API and its pic
 - GEO-017: photos within the radius are listed nearest first and the first `capture` are evidence, each naming its search answer; corrected positions and angles win over the camera's; an unknown angle or date is null.
 - Only numbers are sent. The token goes to the API as a header, never in a URL, to the picture store, into evidence or into an error text.
 - A full or refused search is narrowed until complete, and the summary says how far the list is complete.
-- Bad token, used-up quota, block, outage and an unreadable answer become their typed errors from the body's error code; a photo that can't be fetched is listed with the reason; a cancelled run stops waiting.
+- Bad token, used-up quota, block, outage and an unreadable answer become their typed errors from the body's error code; a photo that can't be fetched is listed with the reason; a quota used up while capturing stops the captures and not the run, so a retry lists nothing twice; a cancelled run stops waiting.
 - Search boxes hold their circle, stay under Mapillary's area limit up to 85° and split at the antimeridian.
 - Left: the live canary (`cargo test -p heimdall-adapter-geo-streetlevel -- --ignored canary`), once a token is set.

@@ -17,7 +17,8 @@
 //!
 //! The name on the left is the adapter's name (`adapter.toml` `name`); the crate is then reachable as
 //! `heimdall_adapters::demo_echo`, and the tests check that the two agree and that the adapter is one
-//! the Python reference has, or is named in [`WITHOUT_REFERENCE`]. Lines are kept in name order; two cards that add lines at once keep both.
+//! the Python reference has, or is named in [`WITHOUT_REFERENCE`]. Lines are kept in name order; two
+//! cards that add lines at once keep both.
 
 use std::sync::Arc;
 
