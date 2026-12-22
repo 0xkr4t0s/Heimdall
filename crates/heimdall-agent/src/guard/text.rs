@@ -1,6 +1,8 @@
 //! Text in the form in which it is compared, so that case, accents, punctuation, spacing and the common
 //! ways to encode a value don't hide it.
 
+use std::collections::BTreeSet;
+
 use base64::Engine as _;
 use base64::alphabet;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
@@ -20,6 +22,8 @@ pub const MIN_DIGITS: usize = 7;
 const LAST_DIGITS: usize = 8;
 /// The shortest stretch that is read as base64 or hexadecimal.
 const ENCODED: usize = 8;
+/// How many encodings on top of each other are undone.
+const DEPTH: usize = 3;
 
 /// A text ready to compare.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -163,19 +167,26 @@ impl Plain {
     }
 }
 
-/// The readings of a text: as it is, and what is written in it with `%` signs, in base64 or in hexadecimal.
+/// The readings of a text: as it is, and what is written in it with `%` signs, in base64 or in hexadecimal,
+/// also when it was encoded more than once.
 pub fn readings(text: &str) -> Vec<Plain> {
     let mut out = vec![Plain::new(text)];
-    if let Some(decoded) = percent(text) {
-        out.push(Plain::new(&decoded));
+    let mut texts = vec![text.to_owned()];
+    for _ in 0..DEPTH {
+        texts = texts.iter().flat_map(|t| decoded(t)).collect();
+        out.extend(texts.iter().map(|t| Plain::new(t)));
     }
-    for part in text.split(|c: char| !(c.is_ascii_alphanumeric() || "+/-_=".contains(c))) {
-        let part = part.trim_end_matches('=');
-        if part.len() < ENCODED {
-            continue;
-        }
-        let decoded = [hexadecimal(part), base64_text(part)];
-        out.extend(decoded.into_iter().flatten().map(|t| Plain::new(&t)));
+    out
+}
+
+fn decoded(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = percent(text).into_iter().collect();
+    // `/`, `-`, `+` and `_` can be base64's own, or stand between it and the rest of an address.
+    let whole = text.split(|c: char| !(c.is_ascii_alphanumeric() || "+/-_".contains(c)));
+    let parts = text.split(|c: char| !c.is_ascii_alphanumeric());
+    let long: BTreeSet<&str> = whole.chain(parts).filter(|part| part.len() >= ENCODED).collect();
+    for part in long {
+        out.extend([hexadecimal(part), base64_text(part)].into_iter().flatten());
     }
     out
 }
@@ -245,6 +256,10 @@ mod tests {
             "see SmFuZSBEb2U= there",
             "SmFuZSBEb2U",
             "4a616e6520446f65",
+            "https://x.test/?q=Jane%252520Doe",
+            "https://x.test/?q=SmFuZSBEb2U%3D",
+            "https://x.test/a/SmFuZSBEb2U=?b=1",
+            "https://x.test/id_4a616e6520446f65",
         ] {
             assert!(has(text, "Jane Doe"), "{text}");
         }

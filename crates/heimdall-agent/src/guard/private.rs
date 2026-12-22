@@ -18,6 +18,8 @@ const PASSAGE_WEIGHT: usize = 16;
 const NAMED: usize = 20;
 /// The most of a value that is named.
 const SHOWN: usize = 200;
+/// The most words of a passage that are named, and so released, as one.
+const PIECE: usize = 25;
 
 /// A value the case has on record.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -148,7 +150,7 @@ impl Private {
             for known in self.known.iter().filter(|k| readings.iter().any(|r| r.has(&k.plain))) {
                 add(known.kind, &known.shown, field);
             }
-            for passage in self.passages_in(text) {
+            for passage in readings.iter().flat_map(|r| self.passages_in(r)) {
                 add(PrivateKind::Note, &passage, field);
             }
         }
@@ -159,9 +161,10 @@ impl Private {
         found.into_iter().filter(|(_, plain)| kept(plain)).map(|(v, _)| v).take(NAMED).collect()
     }
 
-    /// The stretches of a text that are word for word in the case's own texts.
-    fn passages_in(&self, text: &str) -> Vec<String> {
-        let words = words(text);
+    /// The stretches of a text that are word for word in the case's own texts. A long one is named in
+    /// pieces and never cut: what is named is what a release covers, so a cut one would let its rest go too.
+    fn passages_in(&self, text: &Plain) -> Vec<String> {
+        let words: Vec<String> = text.as_words().split_whitespace().map(str::to_owned).collect();
         let mut hits: Vec<(usize, usize)> = passages(&words)
             .filter(|(_, _, p)| self.passages.contains(p))
             .map(|(from, to, _)| (from, to))
@@ -174,7 +177,7 @@ impl Private {
                 _ => out.push((from, to)),
             }
         }
-        out.into_iter().map(|(from, to)| words[from..to].join(" ").chars().take(SHOWN).collect()).collect()
+        out.into_iter().flat_map(|(from, to)| words[from..to].chunks(PIECE)).map(|w| w.join(" ")).collect()
     }
 }
 
@@ -320,6 +323,23 @@ mod tests {
         for free in ["2026-12-01", "blue boat", "under the bridge", "an old quay with a crane", "photo"] {
             assert_eq!(kinds(free), [], "{free}");
         }
+    }
+
+    #[test]
+    fn ai013_a_passage_is_found_encoded_and_released_no_further_than_named() {
+        let note: Vec<String> = (0..80).map(|n| format!("word{n}")).collect();
+        let case = Private::new([], &[note.join(" ")], &[]);
+        let start = note[..30].join("%20");
+        for q in [format!("https://x.test/?d={start}"), note[..30].join("+")] {
+            assert_eq!(found(&case, json!({"q": q}))[0].1, note[..25].join(" "));
+        }
+        let find = |words: &[String], released: &[ReleasedValue]| {
+            case.find("web_search", json!({"q": words.join(" ")}).as_object().unwrap(), released)
+        };
+        let release = |v: PrivateValue| ReleasedValue { tool: "web_search".into(), value: v.value };
+        let released: Vec<ReleasedValue> = find(&note[..30], &[]).into_iter().map(release).collect();
+        assert_eq!(find(&note[..30], &released), []);
+        assert_eq!(find(&note, &released)[0].value, note[25..50].join(" "));
     }
 
     #[test]
