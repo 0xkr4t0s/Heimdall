@@ -1,9 +1,18 @@
 import type { ResultOut } from "@/api/gen/types.gen"
+import type { ConflictReport } from "@/features/map/case-map"
 import { shortHash } from "@/lib/format"
+import {
+  type CompanyCandidate,
+  CompanyCandidateView,
+  type CompanyLookup,
+  CompanyLookupView,
+  type CompanyRecord,
+  CompanyRecordView,
+} from "./company-view"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-009: metadata, fact-check,
-// forensic checks, OCR, Content Credentials, extraction, username and phone results get a readable
-// view; other kinds show their JSON.
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-003 / INV-004 / INV-005 /
+// INV-009 / TI-001 / TI-002 / TI-003 / TI-005 / GEO-006: results with a readable view of their own; other
+// kinds show their JSON.
 export function ResultView({
   result,
   caseId,
@@ -20,20 +29,53 @@ export function ResultView({
     )
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
+  if (result.kind === "AccountAvatar")
+    return (
+      <AvatarView
+        data={result.payload as unknown as AccountAvatar}
+        caseId={caseId}
+      />
+    )
+  if (result.kind === "CompanyLookup")
+    return (
+      <CompanyLookupView data={result.payload as unknown as CompanyLookup} />
+    )
+  if (result.kind === "CompanyRecord")
+    return (
+      <CompanyRecordView data={result.payload as unknown as CompanyRecord} />
+    )
+  if (result.kind === "CompanyCandidate")
+    return (
+      <CompanyCandidateView
+        data={result.payload as unknown as CompanyCandidate}
+      />
+    )
+  if (result.kind === "ConflictEvent")
+    return <ConflictView data={result.payload as unknown as ConflictReport} />
+  if (result.kind === "BreachHit")
+    return <BreachView data={result.payload as unknown as BreachHit} />
   if (result.kind === "ContentCredentials")
     return (
       <CredentialsView data={result.payload as unknown as ContentCredentials} />
     )
+  if (result.kind === "EmailAccount")
+    return <EmailAccountView data={result.payload as unknown as EmailAccount} />
   if (result.kind === "ExtractionResult")
     return <ExtractionView data={result.payload as unknown as Extraction} />
   if (result.kind === "FactCheckHit")
     return <FactCheckView data={result.payload as unknown as FactCheckHit} />
+  if (result.kind === "HostReport")
+    return <HostView data={result.payload as unknown as HostReport} />
   if (result.kind === "MediaMetadata")
     return <MetadataView data={result.payload as unknown as MediaMetadata} />
   if (result.kind === "OcrText")
     return <OcrView data={result.payload as unknown as OcrText} />
+  if (result.kind === "PassiveDnsHit")
+    return <PassiveDnsView data={result.payload as unknown as PassiveDnsHit} />
   if (result.kind === "PhoneNumber")
     return <PhoneView data={result.payload as unknown as PhoneNumber} />
+  if (result.kind === "WebsiteScan")
+    return <WebsiteScanView data={result.payload as unknown as WebsiteScan} />
   return <>{JSON.stringify(result.payload)}</>
 }
 
@@ -73,6 +115,19 @@ type MediaMetadata = {
   tags: Record<string, unknown>
 }
 
+type AccountAvatar = {
+  account: string
+  platform: string
+  username: string
+  url: string
+  sha256: string
+  phash: string | null
+  width: number
+  height: number
+  compared: boolean
+  note: string | null
+}
+
 type AccountHit = {
   platform: string
   username: string
@@ -92,6 +147,26 @@ type AccountHit = {
   discovered: Record<string, string>
 }
 
+type EmailAccount = {
+  platform: string
+  found_by: "gravatar" | "holehe"
+  email: string
+  username: string | null
+  profile_url: string | null
+  method: string | null
+  control: "not_registered" | "unanswered" | null
+  recovery_email: string | null
+  recovery_phone: string | null
+  name: string | null
+  bio: string | null
+  location: string | null
+  job_title: string | null
+  company: string | null
+  avatar_url: string | null
+  created_at: string | null
+  links: { service: string | null; url: string }[]
+}
+
 type FactCheckHit = {
   query: string
   url: string
@@ -103,6 +178,47 @@ type FactCheckHit = {
   claimant: string | null
   claim_date: string | null
   review_date: string | null
+}
+
+type BreachHit = {
+  email: string
+  name: string
+  title: string | null
+  domain: string | null
+  breach_date: string | null
+  accounts: number | null
+  data_classes: string[]
+  description: string | null
+  verified: boolean
+  fabricated: boolean
+  spam_list: boolean
+  malware: boolean
+  stealer_log: boolean
+}
+
+type PassiveDnsHit = {
+  domain: string
+  ip_address: string
+  seen_at: string | null
+  resolver: string | null
+}
+
+type HostReport = {
+  ip: string
+  asn: string | null
+  network: string | null
+  location: string | null
+  operating_system: string | null
+  names: string[]
+  labels: string[]
+  services: {
+    port: number
+    transport: string | null
+    protocol: string | null
+    software: string[]
+    certificate_sha256: string | null
+    scanned_at: string | null
+  }[]
 }
 
 type PhoneNumber = {
@@ -118,6 +234,23 @@ type PhoneNumber = {
   extension: string | null
   variants: { style: string; text: string }[]
   search_query: string
+}
+
+type WebsiteScan = {
+  report_url: string
+  scanned_at: string | null
+  url: string
+  final_url: string
+  title: string | null
+  status: number | null
+  ip: string | null
+  asn: string | null
+  asn_org: string | null
+  country: string | null
+  server: string | null
+  visibility: string | null
+  source: string | null
+  tags: string[]
 }
 
 type OcrText = {
@@ -532,6 +665,158 @@ function FactCheckView({ data }: { data: FactCheckHit }) {
   )
 }
 
+// The case's own copy, from this origin.
+function AvatarView({ data, caseId }: { data: AccountAvatar; caseId: string }) {
+  return (
+    <div className="flex items-center gap-3 font-sans break-normal">
+      <img
+        src={`/api/evidence/${data.sha256}/content?case_id=${encodeURIComponent(caseId)}`}
+        alt={`Avatar of ${data.username} on ${data.platform}`}
+        loading="lazy"
+        className="size-12 shrink-0 rounded-md bg-media object-contain"
+      />
+      <div className="min-w-0">
+        <div className="font-medium break-words">
+          {data.platform} · {data.username}
+        </div>
+        <div className="text-muted-foreground">
+          {data.width}×{data.height} px
+          {data.compared
+            ? " · compared with the case's other avatars"
+            : ` · not compared: ${data.note ?? "no reason given"}`}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// The scanned site is shown as text, not as a link: opening it would show its owner a visit.
+function WebsiteScanView({ data }: { data: WebsiteScan }) {
+  const network = [data.asn, data.asn_org, data.country].filter(Boolean)
+  const labels = [data.source, ...data.tags].filter(Boolean)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <a
+        href={data.report_url}
+        target="_blank"
+        rel="noreferrer noopener"
+        title="Open the scan's report on urlscan.io"
+        className="font-medium break-words text-accent-foreground hover:underline"
+      >
+        {data.title ?? data.final_url}
+      </a>
+      <div className="text-muted-foreground">
+        {[
+          data.scanned_at
+            ? `scanned ${data.scanned_at.slice(0, 16).replace("T", " ")} UTC`
+            : "scan time unknown",
+          data.status != null ? `HTTP ${data.status}` : null,
+          data.visibility !== "public" ? data.visibility : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      <dl className="flex flex-col gap-1">
+        <Row label="Address">{data.url}</Row>
+        {data.final_url !== data.url && (
+          <Row label="Ended on">{data.final_url}</Row>
+        )}
+        {data.ip && (
+          <Row label="Served from">{[data.ip, ...network].join(" · ")}</Row>
+        )}
+        {data.server && <Row label="Server">{data.server}</Row>}
+        {labels.length > 0 && <Row label="Tags">{labels.join(" · ")}</Row>}
+      </dl>
+    </div>
+  )
+}
+
+function ConflictView({ data }: { data: ConflictReport }) {
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="font-medium break-words">
+        {data.event_type}, {data.place}
+      </div>
+      <div className="text-muted-foreground">
+        {data.date} · {data.lat.toFixed(4)}, {data.lon.toFixed(4)}
+        {data.precision === "place"
+          ? ""
+          : ` (the middle of the ${data.precision})`}
+      </div>
+      <dl className="flex flex-col gap-1">
+        {data.actors.length > 0 && (
+          <Row label="Named">{data.actors.join(", ")}</Row>
+        )}
+        <Row label="Mentions">{data.mentions}</Row>
+        {data.url && (
+          <Row label="Article">
+            <a
+              href={data.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="text-accent-foreground hover:underline"
+            >
+              {data.url}
+            </a>
+          </Row>
+        )}
+      </dl>
+    </div>
+  )
+}
+
+function PassiveDnsView({ data }: { data: PassiveDnsHit }) {
+  return (
+    <div className="font-sans">
+      <span className="font-medium break-all">{data.domain}</span> at{" "}
+      <span className="font-medium break-all">{data.ip_address}</span>
+      <div className="text-muted-foreground">
+        {data.seen_at ? `Seen ${data.seen_at.slice(0, 10)}` : "No date given"}
+        {data.resolver ? ` · ${data.resolver}` : ""}
+      </div>
+    </div>
+  )
+}
+
+function HostView({ data }: { data: HostReport }) {
+  const network = [data.network, data.asn].filter(Boolean).join(" · ")
+  return (
+    <div className="flex flex-col gap-2 font-sans break-normal">
+      <div className="font-medium break-all">{data.ip}</div>
+      <dl className="flex flex-col gap-1">
+        {network && <Row label="Network">{network}</Row>}
+        {data.location && <Row label="Location">{data.location}</Row>}
+        {data.operating_system && (
+          <Row label="System">{data.operating_system}</Row>
+        )}
+        {data.names.length > 0 && (
+          <Row label="Names">{data.names.join(", ")}</Row>
+        )}
+        {data.labels.length > 0 && (
+          <Row label="Labels">{data.labels.join(", ")}</Row>
+        )}
+        {data.services.map((s) => (
+          <Row
+            key={`${s.port}/${s.transport}`}
+            label={`${s.port}/${s.transport ?? "?"}`}
+          >
+            {[s.protocol ?? "unknown service", ...s.software].join(" · ")}
+            <span className="text-muted-foreground">
+              {s.scanned_at ? ` · seen ${s.scanned_at.slice(0, 10)}` : ""}
+              {s.certificate_sha256
+                ? ` · certificate ${shortHash(s.certificate_sha256)}`
+                : ""}
+            </span>
+          </Row>
+        ))}
+      </dl>
+      {data.services.length === 0 && (
+        <p className="text-muted-foreground">No open services seen.</p>
+      )}
+    </div>
+  )
+}
+
 function AccountView({ data }: { data: AccountHit }) {
   const via =
     data.depth > 0 ? ` · found via ${data.searched} (hop ${data.depth})` : ""
@@ -577,6 +862,51 @@ function AccountView({ data }: { data: AccountHit }) {
           )}
         </dl>
       ) : null}
+    </div>
+  )
+}
+
+function BreachView({ data }: { data: BreachHit }) {
+  const notes = [
+    data.fabricated
+      ? "Probably made up"
+      : data.verified
+        ? null
+        : "Not verified",
+    data.spam_list && "A spam list, not a breach of a service",
+    data.stealer_log
+      ? "Taken from people's machines by password-stealing malware"
+      : data.malware && "Data from malware",
+  ].filter(Boolean)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="font-medium">{data.title ?? data.name}</div>
+      <div className="text-muted-foreground">
+        {[
+          data.domain,
+          data.breach_date,
+          data.accounts != null &&
+            `${data.accounts.toLocaleString("en")} accounts`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      {notes.map((note) => (
+        <p key={String(note)} className="font-medium">
+          {note}
+        </p>
+      ))}
+      {data.description && <p>{data.description}</p>}
+      <dl className="flex flex-col gap-1">
+        <Row label="Address">{data.email}</Row>
+        {data.data_classes.length > 0 && (
+          <Row label="Data leaked">{data.data_classes.join(" · ")}</Row>
+        )}
+      </dl>
+      <p className="text-sm text-muted-foreground">
+        The breach as a whole held this data; which of it is about this address
+        isn't known. Source: Have I Been Pwned.
+      </p>
     </div>
   )
 }
@@ -647,6 +977,61 @@ function PhoneView({ data }: { data: PhoneNumber }) {
         From the country&apos;s numbering plan. It doesn&apos;t show whether the
         number is in use, who has it, or whether it moved to another carrier.
       </p>
+    </div>
+  )
+}
+
+function EmailAccountView({ data }: { data: EmailAccount }) {
+  const rows: [string, string | null][] = [
+    ["Name", data.name],
+    ["Bio", data.bio],
+    ["Location", data.location],
+    ["Work", [data.job_title, data.company].filter(Boolean).join(", ")],
+    ["Joined", data.created_at],
+    ["Avatar", data.avatar_url],
+    [
+      "Links",
+      data.links
+        .map((l) => (l.service ? `${l.service} ${l.url}` : l.url))
+        .join(" · "),
+    ],
+    ["Recovery email", data.recovery_email],
+    ["Recovery phone", data.recovery_phone],
+  ]
+  const known = rows.filter(([, value]) => value)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="font-medium">{data.platform}</span>
+        {data.profile_url ? (
+          <a
+            href={data.profile_url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="break-all text-accent-foreground hover:underline"
+          >
+            {data.profile_url}
+          </a>
+        ) : (
+          <span className="break-all">{data.email}</span>
+        )}
+      </div>
+      <div className="text-muted-foreground">
+        {data.found_by}
+        {data.method ? ` · asked by ${data.method}` : ""}
+        {data.control === "unanswered"
+          ? " · less certain: it gave no answer about a made-up address"
+          : ""}
+      </div>
+      {known.length > 0 && (
+        <dl className="flex flex-col gap-1">
+          {known.map(([label, value]) => (
+            <Row key={label} label={label}>
+              {value}
+            </Row>
+          ))}
+        </dl>
+      )}
     </div>
   )
 }

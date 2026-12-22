@@ -57,6 +57,127 @@ describe("result views", () => {
     ).toBeInTheDocument()
   })
 
+  it("shows a past scan with a link to its report and none to the site (TI-005)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("WebsiteScan", {
+          report_url: "https://urlscan.io/result/0195a000/",
+          scanned_at: "2026-11-20T08:00:00.000Z",
+          url: "http://example.com/",
+          final_url: "https://www.example.com/",
+          title: "Example Domain",
+          status: 200,
+          ip: "93.184.215.14",
+          asn: "AS15133",
+          asn_org: "EDGECAST, US",
+          country: "US",
+          server: null,
+          visibility: "public",
+          source: "phishtank",
+          tags: ["phishing"],
+        })}
+      />
+    )
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    expect(
+      screen.getByRole("link", { name: "Example Domain" })
+    ).toHaveAttribute("href", "https://urlscan.io/result/0195a000/")
+    expect(
+      screen.getByText("scanned 2026-11-20 08:00 UTC · HTTP 200")
+    ).toBeInTheDocument()
+    expect(screen.getByText("https://www.example.com/")).toBeInTheDocument()
+    expect(
+      screen.getByText("93.184.215.14 · AS15133 · EDGECAST, US · US")
+    ).toBeInTheDocument()
+    expect(screen.getByText("phishtank · phishing")).toBeInTheDocument()
+  })
+
+  it("shows a breach and says when it isn't verified (TI-003)", () => {
+    const breach = {
+      email: "alice@example.com",
+      name: "ExampleForum",
+      title: "Example Forum",
+      domain: "forum.example.com",
+      breach_date: "2019-05-01",
+      accounts: 1234567,
+      data_classes: ["Email addresses", "Passwords"],
+      description: "In May 2019, the forum was breached.",
+      verified: true,
+      fabricated: false,
+      spam_list: false,
+      malware: false,
+      stealer_log: false,
+    }
+    const { rerender } = render(
+      <ResultView caseId={CASE} result={result("BreachHit", breach)} />
+    )
+    expect(screen.getByText("Example Forum")).toBeInTheDocument()
+    expect(
+      screen.getByText("forum.example.com · 2019-05-01 · 1,234,567 accounts")
+    ).toBeInTheDocument()
+    expect(screen.getByText("Email addresses · Passwords")).toBeInTheDocument()
+    expect(screen.queryByText("Not verified")).not.toBeInTheDocument()
+    rerender(
+      <ResultView
+        caseId={CASE}
+        result={result("BreachHit", { ...breach, verified: false })}
+      />
+    )
+    expect(screen.getByText("Not verified")).toBeInTheDocument()
+  })
+
+  it("shows a past address with the day it was seen (TI-001)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("PassiveDnsHit", {
+          domain: "harbour.example.com",
+          ip_address: "8.8.4.4",
+          seen_at: "2020-09-07T09:35:48+00:00",
+          resolver: "VirusTotal",
+        })}
+      />
+    )
+    expect(screen.getByText("harbour.example.com")).toBeInTheDocument()
+    expect(screen.getByText("8.8.4.4")).toBeInTheDocument()
+    expect(screen.getByText("Seen 2020-09-07 · VirusTotal")).toBeInTheDocument()
+  })
+
+  it("lists what runs on an address by port (TI-002)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("HostReport", {
+          ip: "8.8.4.4",
+          asn: "AS64500",
+          network: "Example Hosting Ltd",
+          location: null,
+          operating_system: null,
+          names: ["mail.example.com"],
+          labels: [],
+          services: [
+            {
+              port: 443,
+              transport: "tcp",
+              protocol: "HTTP",
+              software: ["nginx 1.24.0"],
+              certificate_sha256: null,
+              scanned_at: "2026-12-21T04:05:06Z",
+            },
+          ],
+        })}
+      />
+    )
+    expect(
+      screen.getByText("Example Hosting Ltd · AS64500")
+    ).toBeInTheDocument()
+    expect(screen.getByText("443/tcp").nextSibling).toHaveTextContent(
+      "HTTP · nginx 1.24.0 · seen 2026-12-21"
+    )
+    expect(screen.queryByText("Location")).not.toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView
@@ -324,6 +445,101 @@ describe("result views", () => {
     expect(document.querySelector("img")).toBeNull()
   })
 
+  it("shows the accounts of an email address (INV-004)", () => {
+    const empty = {
+      email: "alice@example.com",
+      username: null,
+      profile_url: null,
+      method: null,
+      control: null,
+      recovery_email: null,
+      recovery_phone: null,
+      name: null,
+      bio: null,
+      location: null,
+      job_title: null,
+      company: null,
+      avatar_url: null,
+      created_at: null,
+      links: [],
+    }
+    const { rerender } = render(
+      <ResultView
+        caseId={CASE}
+        result={result("EmailAccount", {
+          ...empty,
+          platform: "Gravatar",
+          found_by: "gravatar",
+          username: "aliceexample",
+          profile_url: "https://gravatar.com/aliceexample",
+          job_title: "Photographer",
+          company: "Example Pictures",
+          links: [{ service: "GitHub", url: "https://github.com/alice" }],
+        })}
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: "https://gravatar.com/aliceexample" })
+    ).toHaveAttribute("rel", "noreferrer noopener")
+    expect(
+      screen.getByText("Photographer, Example Pictures")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText("GitHub https://github.com/alice")
+    ).toBeInTheDocument()
+
+    rerender(
+      <ResultView
+        caseId={CASE}
+        result={result("EmailAccount", {
+          ...empty,
+          platform: "shop.example",
+          found_by: "holehe",
+          method: "register",
+          control: "unanswered",
+          recovery_phone: "+44 *** 12",
+        })}
+      />
+    )
+    expect(screen.getByText("shop.example")).toBeInTheDocument()
+    expect(screen.getByText("alice@example.com")).toBeInTheDocument()
+    expect(
+      screen.getByText(/holehe · asked by register · less certain/)
+    ).toBeInTheDocument()
+    expect(screen.getByText("+44 *** 12")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+  })
+
+  it("shows an avatar from the case's copy and why it isn't compared (INV-003)", () => {
+    const avatar = {
+      account: "hd-1",
+      platform: "GitHub",
+      username: "alice_example",
+      url: "https://avatars.example/u/1",
+      sha256: SHA,
+      phash: "00ff00ff00ff00ff",
+      width: 460,
+      height: 460,
+      compared: true,
+      note: null as string | null,
+    }
+    const { rerender } = render(
+      <ResultView caseId={CASE} result={result("AccountAvatar", avatar)} />
+    )
+    expect(
+      screen.getByRole("img", { name: "Avatar of alice_example on GitHub" })
+    ).toHaveAttribute("src", `/api/evidence/${SHA}/content?case_id=${CASE}`)
+    expect(screen.getByText(/· compared with/)).toBeInTheDocument()
+    const note = "a plain picture, such as an initial on a colour"
+    rerender(
+      <ResultView
+        caseId={CASE}
+        result={result("AccountAvatar", { ...avatar, compared: false, note })}
+      />
+    )
+    expect(screen.getByText(new RegExp(`not compared: ${note}`))).toBeVisible()
+  })
+
   const check = {
     check: "copied_areas",
     title: "Copied areas",
@@ -365,6 +581,31 @@ describe("result views", () => {
     )
     expect(screen.getByText("No area was found twice.")).toBeInTheDocument()
     expect(screen.queryByRole("img")).toBeNull()
+  })
+
+  it("shows a conflict event with its place and article (GEO-006)", () => {
+    const event = {
+      event_id: "1",
+      date: "2026-12-20",
+      event_type: "Air strike",
+      actors: ["RUSSIA"],
+      lat: 49,
+      lon: 32,
+      place: "Ukraine",
+      precision: "country",
+      url: "https://news.test/a",
+      mentions: 17,
+    }
+    render(<ResultView result={result("ConflictEvent", event)} caseId={CASE} />)
+    expect(screen.getByText("Air strike, Ukraine")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /2026-12-20 · 49.0000, 32.0000 \(the middle of the country\)/
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "https://news.test/a" })
+    ).toHaveAttribute("href", "https://news.test/a")
   })
 
   const phone = {
