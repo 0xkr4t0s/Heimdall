@@ -466,6 +466,56 @@ async fn ui007_proposals_wait_by_run_and_merge_suggestions_one_by_one() {
 }
 
 #[tokio::test]
+async fn core009_unseen_alerts_wait_by_monitor_and_checks_are_not_listed() {
+    let Some(test_db) = TestDatabase::migrated().await else { return };
+    let db = test_db.runtime();
+    let seed = seeded(&db).await;
+    let (early, late) = ("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z");
+    seed.sql(
+        "INSERT INTO monitors.monitor (id, case_id, name, adapter, input, every_s, severity, next_run_at)
+         VALUES ($1, 'c1', 'Quay', 'web_search', '{}', 3600, 'info', now())",
+        &["m1"],
+    )
+    .await;
+    for (id, monitor, case, kind, severity, key, at, seen) in [
+        ("a1", "m1", "c1", "changes", "warning", "", early, ""),
+        ("a2", "m1", "c1", "changes", "info", "", late, ""),
+        ("a3", "m1", "c1", "changes", "critical", "", late, late),
+        ("a4", "", "", "integrity", "critical", "integrity:blobs", late, ""),
+        // Its monitor is deleted.
+        ("a5", "", "c2", "changes", "info", "", early, ""),
+        ("a6", "", "old", "changes", "critical", "", early, ""),
+    ] {
+        seed.sql(
+            "INSERT INTO monitors.alert (id, monitor_id, case_id, kind, severity, dedupe_key, ts, seen_at, title)
+             VALUES ($1, nullif($2, ''), nullif($3, ''), $4, $5, nullif($6, ''), $7::text::timestamptz,
+                     nullif($8, '')::timestamptz, 'Alert ' || $1)",
+            &[id, monitor, case, kind, severity, key, at, seen],
+        )
+        .await;
+    }
+    for (job, status, end) in [("j1", "running", ""), ("j2", "failed", late)] {
+        seed.job(job, "c1", status, (early, end), "", &json!({})).await;
+        seed.run(&format!("r{job}"), job, "web_search", status, &json!({})).await;
+        seed.sql("UPDATE jobs.job SET recipe = 'monitor' WHERE id = $1", &[job]).await;
+    }
+
+    let answer = inbox(&db).await;
+    assert_eq!(ids(&answer["waiting"]), ["alerts:integrity:blobs", "alerts:m1", "alerts:a5"]);
+    assert_eq!(answer["waiting_total"], 3);
+    assert_eq!(answer["waiting"][0]["case"], Value::Null);
+    assert_eq!(
+        answer["waiting"][1],
+        json!({
+            "kind": "alerts", "id": "alerts:m1", "case": {"id": "c1", "title": "Port Verra"}, "since": late,
+            "monitor_id": "m1", "alert_kind": "changes", "title": "Alert a2", "severity": "warning",
+            "alert_ids": ["a2", "a1"], "alerts": 2,
+        })
+    );
+    assert_eq!((&answer["running_total"], &answer["finished_total"]), (&json!(0), &json!(0)));
+}
+
+#[tokio::test]
 async fn ui007_what_ended_is_listed_since_the_time_asked_for_with_its_failures() {
     let Some(test_db) = TestDatabase::migrated().await else { return };
     let db = test_db.runtime();

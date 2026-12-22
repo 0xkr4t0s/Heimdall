@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.item SET gone_at = $3 WHERE monitor_id = $1 AND key = ANY($2::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "476e77ed5acb210057f29c242874a0e0c40b742dacb36b9fc8018bba9da06369"
+}

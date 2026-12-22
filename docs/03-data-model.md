@@ -73,7 +73,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 - `migrations/0012_baseline.sql` is the whole schema as Alembic left it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
 - Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
 - sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
-- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the five schemas and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the six schemas (`monitors` came with `0017`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
 
 ### `core`
 ```
@@ -203,10 +203,24 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 - Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the manifest of its verification bundle (13 §7.1), or the subject itself when it was confirmed without one. The `candidate.confirm` step then also carries the operator's `note` and `bundle` (`[{role, sha256, mime}]`), and its `evidence_sha256` is the manifest.
 
 ### `monitors`
+Migration `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)).
 ```
-monitor(id, case_id, kind, params jsonb, schedule cron, last_run_at, active)
-alert(id, monitor_id, case_id, ts, severity, title, payload jsonb, seen_at null)
+monitor(id, case_id, name, adapter, input jsonb, every_s, severity, active, paused_by ['operator'|'system'] null,
+        next_run_at, job_id null, last_job_id null, last_run_at, last_ok_at, failures, error_class, last_error,
+        created_at, updated_at)
+item(monitor_id, key, title, url null, watched jsonb, first_seen, last_seen, gone_at null)   PK (monitor_id, key)
+alert(id, monitor_id null, case_id null, kind, severity ['info'|'warning'|'critical'], title, payload jsonb,
+      dedupe_key null, times, ts, seen_at null, pushed_at null, push_attempts, push_after, push_error null)
 ```
+- A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
+- `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data.
+- An alert's `payload`, by `kind`:
+  - `changes`: `{monitor, adapter, job_id, counts {new, changed, gone}, changes [{change, title, url, evidence_sha256, fields [{field, before, after}]}]}`, at most 50 changes; `counts` has them all.
+  - `monitor` (it stopped, or keeps failing): `{monitor, adapter, job_id, error_class, error}`.
+  - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
+  - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
+- One unseen alert per `dedupe_key` (a unique partial index): a condition that lasts is raised again on the same row, which counts `times` and takes the new `ts`.
+- Deleting a case deletes its monitors and alerts. Deleting a monitor deletes its items; its alerts and its checks' jobs stay.
 
 ## 5. Adapter output → graph
 

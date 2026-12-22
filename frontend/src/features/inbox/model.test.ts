@@ -15,6 +15,7 @@ import {
 import {
   finishedJob,
   runningJob,
+  waitingAlerts,
   waitingInvestigation,
   waitingMerge,
   waitingProposals,
@@ -101,6 +102,17 @@ group("what an item asks (UI-007)", () => {
     )
   })
 
+  it("says what an alert is about, and how many there are (CORE-009)", () => {
+    expect(describe(waitingAlerts(), tool)).toEqual({
+      title: "Harbour news: 1 new page",
+      detail: "Found by a monitor, the newest of 2 alerts",
+    })
+    expect(
+      describe(waitingAlerts({ alert_kind: "integrity", alerts: 1 }), tool)
+        .detail
+    ).toBe("Stored evidence is damaged or missing")
+  })
+
   it("shows a file without a name by its hash", () => {
     const subject = { sha256: "a".repeat(64), name: null }
     expect(describe(waitingInvestigation({ subject }), tool).title).toBe(
@@ -141,6 +153,10 @@ group("the list", () => {
   it("sums up things and cases", () => {
     const inbox = splitInbox(makeInbox({ waiting: [run, waitingProposals()] }))
     expect(summary(inbox)).toBe("2 things in 2 cases")
+    const damage = waitingAlerts({ case: null })
+    expect(summary(splitInbox(makeInbox({ waiting: [damage] })))).toBe(
+      "1 thing"
+    )
   })
 })
 

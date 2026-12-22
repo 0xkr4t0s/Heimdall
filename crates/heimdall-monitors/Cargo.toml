@@ -1,0 +1,39 @@
+[package]
+name = "heimdall-monitors"
+description = "Layer 5: monitors (CORE-008), adapters run again on a schedule with what is new, changed or gone since the last check, and alerts (CORE-009), kept for the operator and optionally pushed to a webhook."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-egress.workspace = true
+heimdall-evidence.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-jobs.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+async-trait.workspace = true
+heimdall-adapters.workspace = true
+pretty_assertions.workspace = true
+tempfile.workspace = true
+tower.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true

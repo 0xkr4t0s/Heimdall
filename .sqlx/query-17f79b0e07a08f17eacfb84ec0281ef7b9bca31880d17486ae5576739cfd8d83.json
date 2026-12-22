@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.monitor SET active = false, paused_by = coalesce(paused_by, 'system'), failures = failures + 1, error_class = $2, last_error = $3, updated_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "17f79b0e07a08f17eacfb84ec0281ef7b9bca31880d17486ae5576739cfd8d83"
+}

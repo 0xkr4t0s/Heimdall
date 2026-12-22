@@ -108,6 +108,8 @@ export function jobTitle(
         : ""
     return `${RECIPE_TITLE[job.recipe]}${step}`
   }
+  if (job.recipe === "monitor")
+    return `Monitor check: ${job.runs.map((r) => sourceTitle(r.adapter)).join(", ")}`
   const message =
     typeof job.input.message === "string" ? `: ${job.input.message}` : ""
   const tools = [...new Set(job.runs.map((r) => sourceTitle(r.adapter)))]

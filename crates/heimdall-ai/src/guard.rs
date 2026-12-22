@@ -45,6 +45,8 @@ pub fn secret_values<K: AsRef<str>, V: AsRef<str>>(
         settings.ai.anthropic_api_key.as_ref(),
         Some(&settings.redis_url),
         settings.secrets_key.as_ref(),
+        settings.alerts.webhook_url.as_ref(),
+        settings.alerts.webhook_token.as_ref(),
     ];
     found.extend(secret_settings.into_iter().flatten().map(|s| s.expose().to_owned()));
     for route in settings.egress_routes.values() {

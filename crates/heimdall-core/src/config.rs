@@ -481,6 +481,75 @@ impl Default for TimestampSettings {
     }
 }
 
+/// How serious an alert is, least first (CORE-009).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AlertSeverity {
+    #[default]
+    Info,
+    Warning,
+    Critical,
+}
+
+impl AlertSeverity {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Info => "info",
+            Self::Warning => "warning",
+            Self::Critical => "critical",
+        }
+    }
+}
+
+/// How a webhook wants its message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WebhookFormat {
+    /// The text as the body, the severity as ntfy's `Priority`.
+    #[default]
+    Ntfy,
+    /// The Bot API's `sendMessage`: `{chat_id, text}`.
+    Telegram,
+    /// One JSON object with the alert's fields.
+    Json,
+}
+
+/// Pushing alerts to a webhook (CORE-009, ADR-0041). Off while `webhook_url` is unset. New with the
+/// Rust backend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AlertSettings {
+    /// Where alerts are posted. A secret: an ntfy topic or a Telegram bot token in it is all that
+    /// is needed to read or send messages.
+    pub webhook_url: Option<Secret>,
+    pub webhook_format: WebhookFormat,
+    /// Sent as `Authorization: Bearer`, e.g. an ntfy access token.
+    pub webhook_token: Option<Secret>,
+    /// The chat the Telegram bot writes to.
+    pub telegram_chat_id: Option<String>,
+    /// Egress route the webhook is reached through.
+    pub webhook_route: String,
+    /// The lowest severity that is pushed.
+    pub webhook_min_severity: AlertSeverity,
+    /// Puts the alert's title, which can name what is being investigated, in the message. Without it
+    /// the message only says that there is an alert and how serious it is.
+    pub webhook_details: bool,
+}
+
+impl Default for AlertSettings {
+    fn default() -> Self {
+        Self {
+            webhook_url: None,
+            webhook_format: WebhookFormat::Ntfy,
+            webhook_token: None,
+            telegram_chat_id: None,
+            webhook_route: "vpn".to_owned(),
+            webhook_min_severity: AlertSeverity::Info,
+            webhook_details: false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -503,6 +572,7 @@ pub struct Settings {
     pub geoint: GeointSettings,
     pub map: MapSettings,
     pub timestamp: TimestampSettings,
+    pub alerts: AlertSettings,
 
     /// Set as one JSON object in `HEIMDALL_EGRESS__ROUTES` (06 §2).
     pub egress_routes: BTreeMap<String, EgressRoute>,
@@ -529,6 +599,7 @@ impl Default for Settings {
             geoint: GeointSettings::default(),
             map: MapSettings::default(),
             timestamp: TimestampSettings::default(),
+            alerts: AlertSettings::default(),
             egress_routes: BTreeMap::from([("direct".to_owned(), EgressRoute::default())]),
             upload_max_bytes_video: 4 * 1024 * 1024 * 1024,
             upload_max_bytes_other: 100 * 1024 * 1024,
@@ -705,6 +776,24 @@ mod tests {
         assert_eq!(settings.timestamp.url.as_deref(), Some("https://tsa.example/tsr"));
         assert_eq!(settings.timestamp.ca_file, Some(PathBuf::from("/run/tsa-root.pem")));
         assert_eq!((settings.timestamp.route.as_str(), settings.timestamp.interval_s), ("vpn", 2));
+    }
+
+    #[test]
+    fn core009_the_webhook_is_off_until_set_and_its_address_never_prints() {
+        assert_eq!(load(&[]).unwrap().alerts, AlertSettings::default());
+        let settings = load(&[
+            ("HEIMDALL_ALERTS__WEBHOOK_URL", "https://api.telegram.org/bot1:hunter2/sendMessage"),
+            ("HEIMDALL_ALERTS__WEBHOOK_FORMAT", "telegram"),
+            ("HEIMDALL_ALERTS__TELEGRAM_CHAT_ID", "42"),
+            ("HEIMDALL_ALERTS__WEBHOOK_DETAILS", "true"),
+        ])
+        .unwrap();
+        assert_eq!(settings.alerts.webhook_format, WebhookFormat::Telegram);
+        assert_eq!(settings.alerts.telegram_chat_id.as_deref(), Some("42"));
+        assert!(settings.alerts.webhook_details);
+        assert!(!format!("{settings:?}").contains("hunter2"));
+        let err = load(&[("HEIMDALL_ALERTS__WEBHOOK_FORMAT", "pager")]).unwrap_err();
+        assert_eq!(err.variable, "HEIMDALL_ALERTS__WEBHOOK_FORMAT");
     }
 
     #[test]

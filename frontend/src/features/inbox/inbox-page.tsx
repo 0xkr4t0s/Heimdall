@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
 import {
+  BellIcon,
   BotIcon,
   CopyIcon,
   InboxIcon,
@@ -189,6 +190,7 @@ function Lists({
 
 const ICON = {
   run: MonitorIcon,
+  alerts: BellIcon,
   recipe: ImagesIcon,
   investigation: BotIcon,
   proposals: SparklesIcon,
@@ -266,7 +268,7 @@ function WaitingList({
                 </span>
               ) : null}
               <span className="truncate text-xs text-muted-foreground">
-                {w.case.title}
+                {w.case?.title ?? "Across cases"}
               </span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground">

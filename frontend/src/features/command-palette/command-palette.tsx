@@ -46,6 +46,7 @@ const PAGES = [
   { to: "/cases", label: "Cases" },
   { to: "/search", label: "Search" },
   { to: "/map", label: "Map" },
+  { to: "/monitors", label: "Monitors" },
   { to: "/adapters", label: "Adapter health" },
   { to: "/settings", label: "Settings" },
 ] as const

@@ -19,13 +19,16 @@ import {
   getInvestigationOptions,
   getInvestigationQueryKey,
   getJobOptions,
+  listAlertsOptions,
   listProposalsOptions,
+  markAlertsSeenMutation,
   nextRoundMutation,
   rejectMergeSuggestionMutation,
   resumeAgentMutation,
   resumeRunMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type {
+  InboxAlerts,
   InboxInvestigation,
   InboxMerge,
   InboxProposals,
@@ -53,6 +56,8 @@ import {
 import { HeldCalls } from "@/features/geolocate/outside-tools"
 import { schemaLabel } from "@/features/graph/model"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
+import { AlertBody } from "@/features/monitors/alert-card"
+import { invalidateMonitors } from "@/features/monitors/model"
 import { keyFor } from "./keys"
 import {
   aboutText,
@@ -71,6 +76,7 @@ import type { WaitingItem } from "./use-inbox"
 const READ_FIRST_MS = 700
 const PLACES_SHOWN = 4
 const NAMES_SHOWN = 8
+const ALERTS_SHOWN = 3
 
 type Shared = { later: boolean; onLater: () => void }
 
@@ -84,6 +90,8 @@ export function WaitingDetail({
   switch (item.kind) {
     case "run":
       return <RunDetail item={item} now={now} {...shared} />
+    case "alerts":
+      return <AlertsDetail item={item} {...shared} />
     case "recipe":
       return <RecipeDetail item={item} {...shared} />
     case "investigation":
@@ -111,6 +119,7 @@ function Heading({ title, text }: { title: string; text?: React.ReactNode }) {
 }
 
 function CaseLink({ item }: { item: WaitingItem }) {
+  if (!item.case) return null
   return (
     <p className="text-sm text-muted-foreground">
       In{" "}
@@ -318,6 +327,75 @@ function RecipeDetail({ item, ...shared }: { item: InboxRecipe } & Shared) {
           onClick={() => cancel.mutate({ path: { job_id: item.job_id } })}
         >
           Cancel the job
+        </Button>
+      </Actions>
+    </div>
+  )
+}
+
+// ---------- alerts ----------
+
+function AlertsDetail({ item, ...shared }: { item: InboxAlerts } & Shared) {
+  const queryClient = useQueryClient()
+  const sourceTitle = useSourceTitle()
+  const alerts = useQuery(
+    listAlertsOptions({
+      query: {
+        seen: false,
+        limit: 200,
+        ...(item.monitor_id ? { monitor_id: item.monitor_id } : {}),
+      },
+    })
+  )
+  const seen = useAnswer(markAlertsSeenMutation(), "Marked as seen", () =>
+    invalidateMonitors(queryClient)
+  )
+  const own = alerts.data?.items.filter((a) => item.alert_ids.includes(a.id))
+  const shown = own?.slice(0, ALERTS_SHOWN)
+  const more = item.alerts - (shown?.length ?? 0)
+  const { title, detail } = describe(item, sourceTitle)
+  return (
+    <div className="flex flex-col gap-3.5">
+      <Heading title={title} text={`${detail}.`} />
+      {alerts.isError ? (
+        <LoadError error={alerts.error} />
+      ) : shown ? (
+        shown.map((a) => (
+          <div key={a.id} className="flex flex-col gap-2 border-t pt-3">
+            {shown.length > 1 ? (
+              <p className="text-sm font-medium break-words">{a.title}</p>
+            ) : null}
+            <AlertBody alert={a} />
+          </div>
+        ))
+      ) : (
+        <Skeleton className="h-24 w-full" />
+      )}
+      {shown && more > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          And {count(more, "more alert")}, on the Monitors screen.
+        </p>
+      ) : null}
+      <CaseLink item={item} />
+      <Actions {...shared}>
+        <Link
+          to="/monitors"
+          className={buttonVariants()}
+          {...pressedBy("Enter")}
+        >
+          Open Monitors
+          <Key name="Enter" />
+        </Link>
+        <Button
+          variant="outline"
+          disabled={!own || seen.isPending}
+          onClick={() => seen.mutate({ body: { ids: item.alert_ids } })}
+          {...pressedBy("Y")}
+        >
+          {item.alert_ids.length > 1
+            ? `Mark ${item.alert_ids.length} as seen`
+            : "Mark as seen"}
+          <Key name="Y" />
         </Button>
       </Actions>
     </div>

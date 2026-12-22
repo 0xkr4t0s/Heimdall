@@ -46,7 +46,13 @@ Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm 
   30 3 * * * cd /path/to/Heimdall && xvfb-run -a python3 scripts/run_canaries.py >/dev/null
   ```
   Only `ALERT` and `ERROR` lines go to stderr, so cron mails just those (exit code 2 means an adapter failed twice in a row).
-- **Alerts** badge: review the monitors' alerts.
+- **Monitors** in the rail lists the new alerts; they also count in "waiting for you". Mark one as seen once you have dealt with it. A monitor that says "Stopped, needs you" met a refusal, a CAPTCHA or a missing setting: read the reason, fix it, press Resume.
+- Alerts on your phone (optional): set `HEIMDALL_ALERTS__WEBHOOK_URL` in `deploy/.env` and recreate the default worker.
+  - ntfy: `https://ntfy.sh/<a long random topic>` or your own server; `HEIMDALL_ALERTS__WEBHOOK_TOKEN` for a protected topic.
+  - Telegram: `https://api.telegram.org/bot<token>/sendMessage`, `HEIMDALL_ALERTS__WEBHOOK_FORMAT=telegram` and `HEIMDALL_ALERTS__TELEGRAM_CHAT_ID`.
+  - Anything else: `HEIMDALL_ALERTS__WEBHOOK_FORMAT=json` posts `{text, severity, count}`.
+  - It goes out through the `vpn` route unless `HEIMDALL_ALERTS__WEBHOOK_ROUTE` names another. The message names no case unless `HEIMDALL_ALERTS__WEBHOOK_DETAILS=true`.
+  - To try it, create a monitor on something that changes, or wait for the next alert. A push that failed says why on its alert, and is tried again for about five hours.
 - Disk: the dashboard shows evidence volume size and Timescale chunk sizes. Retention runs nightly (NFR-010).
 
 ## 4. Updating
@@ -138,6 +144,8 @@ scripts/restore.sh <snapshot-id|latest> [--yes] [--with-profiles]
 Monthly restore test: `scripts/backup-restore-smoke.sh` builds a throwaway compose project, adds a case and an evidence file, backs it up into its own repository, deletes the blob and adds a case, restores, and checks that the blob is back, the later case is gone and verification passes. It uses port 8080, so stop the main stack first. Record the result in `docs/ops-log.md`.
 
 ## 8. Incident: integrity alert
+
+The alert is critical, names the files and the cases that use them, and stays until you mark it as seen.
 
 1. **Don't** change anything in the evidence volume.
 2. Run `heimdall verify --sha256 <hash>` to confirm. Check disk health (SMART) and recent host events.

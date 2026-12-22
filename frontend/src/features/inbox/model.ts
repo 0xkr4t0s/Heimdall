@@ -2,6 +2,7 @@
 // Pure helpers, unit-tested.
 import type {
   InboxAbout,
+  InboxAlerts,
   InboxEvidence,
   InboxFinishedJob,
   InboxInvestigation,
@@ -180,12 +181,27 @@ function describeInvestigation(
   }
 }
 
+const ALERT: Record<InboxAlerts["alert_kind"], string> = {
+  changes: "Found by a monitor",
+  monitor: "The monitor needs a look",
+  integrity: "Stored evidence is damaged or missing",
+  audit: "The record of what was done can't be trusted from there on",
+}
+
 export function describe(item: WaitingItem, sourceTitle: SourceTitle): Asks {
   switch (item.kind) {
     case "run":
       return {
         title: `${sourceTitle(item.adapter)} needs a person`,
         detail: sentence(item.reason) || "It stopped and waits for you",
+      }
+    case "alerts":
+      return {
+        title: item.title,
+        detail:
+          item.alerts > 1
+            ? `${ALERT[item.alert_kind]}, the newest of ${count(item.alerts, "alert")}`
+            : ALERT[item.alert_kind],
       }
     case "recipe":
       return {
@@ -207,10 +223,11 @@ export function describe(item: WaitingItem, sourceTitle: SourceTitle): Asks {
   }
 }
 
-/** "4 things in 2 cases" */
+/** "4 things in 2 cases". Damaged evidence is about no single case. */
 export function summary({ waiting, total }: Inbox): string {
-  const cases = new Set(waiting.map((w) => w.case.id)).size
-  return `${count(total, "thing")} in ${count(cases, "case")}`
+  const cases = new Set(waiting.flatMap((w) => w.case?.id ?? [])).size
+  const things = count(total, "thing")
+  return cases ? `${things} in ${count(cases, "case")}` : things
 }
 
 export type Outcome = { text: string; failed: boolean }

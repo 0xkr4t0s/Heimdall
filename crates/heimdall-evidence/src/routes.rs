@@ -7,6 +7,7 @@
 //! others. Responses are written as FastAPI writes their response models ([`crate::pydantic`]).
 
 use std::path::PathBuf;
+use std::pin::Pin;
 
 use axum::Router;
 use axum::body::Body;
@@ -32,7 +33,7 @@ use crate::blobstore::FilesystemBlobStore;
 use crate::file_response::{FileResponse, internal_error};
 use crate::neardup::{self, DEFAULT_MAX_DISTANCE, MAX_DISTANCE_LIMIT, NearDupError};
 use crate::pydantic::{Obj, list};
-use crate::service::{self, EvidenceError, EvidenceItem, Provenance};
+use crate::service::{self, EvidenceError, EvidenceItem, Provenance, VerifyOutcome};
 use crate::{mime, pyiso};
 
 /// Starts of the media types a browser shows in place; anything else is downloaded.
@@ -51,12 +52,20 @@ impl UploadLimits {
     }
 }
 
+/// Called with a check that failed, in its transaction. Alerts live in a higher crate, so the API
+/// plugs in what raises one (`heimdall_monitors::integrity`, EVD-005).
+pub type OnDamage = for<'c> fn(
+    &'c mut PgConnection,
+    &'c VerifyOutcome,
+) -> Pin<Box<dyn Future<Output = Result<(), sqlx::Error>> + Send + 'c>>;
+
 /// What the routes need.
 pub struct EvidenceState<O> {
     pub db: Database,
     pub store: FilesystemBlobStore,
     pub limits: UploadLimits,
     pub sessions: Sessions<O>,
+    pub on_damage: OnDamage,
 }
 
 impl<O> Clone for EvidenceState<O> {
@@ -66,6 +75,7 @@ impl<O> Clone for EvidenceState<O> {
             store: self.store.clone(),
             limits: self.limits,
             sessions: self.sessions.clone(),
+            on_damage: self.on_damage,
         }
     }
 }
@@ -648,6 +658,9 @@ async fn verify_evidence<O: SignedIn>(
     in_transaction!(state.db, |conn| {
         live_item(conn, &sha256, None).await?;
         let outcome = service::verify_blob(conn, &state.store, &sha256).await?;
+        if !outcome.ok {
+            (state.on_damage)(conn, &outcome).await?;
+        }
         let body = Obj::new()
             .str("sha256", &sha256)
             .bool("ok", outcome.ok)

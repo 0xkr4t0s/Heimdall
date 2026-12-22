@@ -3,13 +3,14 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import type { GeointState, InboxOut } from "@/api/gen/types.gen"
+import type { AlertOut, GeointState, InboxOut } from "@/api/gen/types.gen"
 import { writePreference } from "@/lib/preferences"
 import { api, makeCase, makeInbox, makeJob, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 import {
   finishedJob,
   runningJob,
+  waitingAlerts,
   waitingInvestigation,
   waitingMerge,
   waitingProposals,
@@ -256,6 +257,73 @@ describe("Waiting for you (UI-007)", () => {
 })
 
 describe("answering from the list (UI-007)", () => {
+  it("shows what alerts say and marks them all as seen (CORE-009)", async () => {
+    const sha = "c".repeat(64)
+    const alert: AlertOut = {
+      id: "AL1",
+      ts: "2026-10-03T08:55:00Z",
+      kind: "integrity",
+      severity: "critical",
+      title: "Integrity check failed for 1 file",
+      payload: {
+        files: [
+          {
+            sha256: sha,
+            detail: "blob file is missing",
+            cases: [{ id: "C9", title: "Harbour" }],
+          },
+        ],
+      },
+      monitor_id: null,
+      case_id: null,
+      case_title: null,
+      times: 1,
+      seen_at: null,
+      pushed_at: null,
+      push_error: null,
+    }
+    const damage = waitingAlerts({
+      case: null,
+      monitor_id: null,
+      alert_kind: "integrity",
+      title: alert.title,
+      severity: "critical",
+      alert_ids: ["AL1"],
+      alerts: 1,
+    })
+    const world = backend({ waiting: [damage] })
+    let body: unknown
+    server.use(
+      http.get(api("/alerts"), () =>
+        HttpResponse.json({
+          items: [{ ...alert, id: "other", payload: {} }, alert],
+          next_cursor: null,
+          unseen_total: 2,
+        })
+      ),
+      http.post(api("/alerts/seen"), async ({ request }) => {
+        body = await request.json()
+        world.inbox = makeInbox()
+        return HttpResponse.json({ seen: 1, unseen_total: 1 })
+      })
+    )
+    await renderApp("/")
+    expect(await options()).toEqual([alert.title])
+    expect(chosen()).toHaveTextContent("Across cases")
+    expect(
+      await within(detail()).findByRole("link", { name: "Harbour" })
+    ).toHaveAttribute("href", `/cases/C9/evidence?sha=${sha}`)
+    expect(
+      within(detail()).getByRole("link", { name: /Open Monitors/ })
+    ).toHaveAttribute("href", "/monitors")
+    await readIt()
+    await userEvent.setup().keyboard("y")
+    expect(
+      await screen.findByText("Nothing is waiting for you")
+    ).toBeInTheDocument()
+    expect(body).toEqual({ ids: ["AL1"] })
+  })
+
   it("opens the live browser of a run, and says when it gives up", async () => {
     backend({ waiting: [waitingRun()] })
     await renderApp("/")

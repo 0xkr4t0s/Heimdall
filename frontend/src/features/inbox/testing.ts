@@ -1,4 +1,5 @@
 import type {
+  InboxAlerts,
   InboxFinishedJob,
   InboxInvestigation,
   InboxMerge,
@@ -31,6 +32,22 @@ export function waitingRun(over: Partial<InboxRun> = {}): InboxRun {
       evidence_total: 1,
       text: null,
     },
+    ...over,
+  }
+}
+
+export function waitingAlerts(over: Partial<InboxAlerts> = {}): InboxAlerts {
+  return {
+    kind: "alerts",
+    id: "alerts:MON1",
+    case: kase,
+    since: "2026-10-03T08:55:00Z",
+    monitor_id: "MON1",
+    alert_kind: "changes",
+    title: "Harbour news: 1 new page",
+    severity: "info",
+    alert_ids: ["AL2", "AL1"],
+    alerts: 2,
     ...over,
   }
 }

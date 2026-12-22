@@ -9,9 +9,9 @@
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
-//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report`, `heimdall-recipes` and the browser hand-off of
-//!   `heimdall-browser` are nested under `/api` inside this crate's, beside its own case summary and
-//!   suggestion routes ([`case_ai`]). The live
+//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report`, `heimdall-recipes`,
+//!   `heimdall-monitors` and the browser hand-off of `heimdall-browser` are nested under `/api`
+//!   inside this crate's, beside its own case summary and suggestion routes ([`case_ai`]). The live
 //!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
@@ -57,6 +57,7 @@ use heimdall_http::require_operator;
 use heimdall_http::security::security_headers;
 use heimdall_jobs::JobsState;
 use heimdall_maps::MapsState;
+use heimdall_monitors::routes::MonitorsState;
 use heimdall_recipes::RecipesState;
 use tower_http::catch_panic::CatchPanicLayer;
 
@@ -114,6 +115,12 @@ pub fn routes(state: AppState) -> Router {
             enqueuer: state.enqueuer.clone(),
         }))
         .merge(heimdall_inbox::router::<AppState>())
+        .merge(heimdall_monitors::router::<AppState>(MonitorsState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            registry: state.registry.clone(),
+            enqueuer: state.enqueuer.clone(),
+        }))
         .merge(case_ai::router())
         .route_layer(guard)
         .with_state(state.clone());
@@ -132,6 +139,9 @@ pub fn routes(state: AppState) -> Router {
             store: state.store.clone(),
             limits: UploadLimits::from_settings(&state.settings),
             sessions: state.sessions.clone(),
+            on_damage: |conn, outcome| {
+                Box::pin(heimdall_monitors::integrity::raise_for_blobs(conn, std::slice::from_ref(outcome)))
+            },
         }))
         .merge(heimdall_ai::routes::router(heimdall_ai::routes::AiState {
             db: state.db.clone(),

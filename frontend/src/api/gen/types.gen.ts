@@ -308,6 +308,120 @@ export type AiUsageOut = {
 };
 
 /**
+ * AlertOut
+ */
+export type AlertOut = {
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Case Title
+     */
+    case_title: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    /**
+     * Monitor Id
+     */
+    monitor_id: string | null;
+    /**
+     * Payload
+     *
+     * By `kind`: docs/03 §4, monitors.
+     */
+    payload: {
+        [key: string]: unknown;
+    };
+    /**
+     * Push Error
+     *
+     * Why the last try to send it failed.
+     */
+    push_error: string | null;
+    /**
+     * Pushed At
+     *
+     * When the webhook took it.
+     */
+    pushed_at: string | null;
+    /**
+     * Seen At
+     */
+    seen_at: string | null;
+    /**
+     * Severity
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Times
+     *
+     * How often it was raised while unseen.
+     */
+    times: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Ts
+     */
+    ts: string;
+};
+
+/**
+ * AlertsOut
+ */
+export type AlertsOut = {
+    /**
+     * Items
+     */
+    items: Array<AlertOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+    /**
+     * Unseen Total
+     *
+     * In every case, whatever the filter.
+     */
+    unseen_total: number;
+};
+
+/**
+ * AlertsSeenIn
+ */
+export type AlertsSeenIn = {
+    /**
+     * Ids
+     */
+    ids: Array<string>;
+};
+
+/**
+ * AlertsSeenOut
+ */
+export type AlertsSeenOut = {
+    /**
+     * Seen
+     *
+     * How many were unseen until now.
+     */
+    seen: number;
+    /**
+     * Unseen Total
+     */
+    unseen_total: number;
+};
+
+/**
  * AnthropicKeyIn
  */
 export type AnthropicKeyIn = {
@@ -2720,6 +2834,68 @@ export type InboxAbout = {
 };
 
 /**
+ * InboxAlerts
+ *
+ * The unseen alerts of one monitor, or about one lasting condition (CORE-009).
+ */
+export type InboxAlerts = {
+    /**
+     * Alert Ids
+     *
+     * The newest 200.
+     */
+    alert_ids: Array<string>;
+    /**
+     * Alert Kind
+     *
+     * The newest alert's.
+     */
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    /**
+     * Alerts
+     *
+     * How many there are.
+     */
+    alerts: number;
+    /**
+     * Null when they are about no single case.
+     */
+    case: InboxCase | null;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'alerts';
+    /**
+     * Monitor Id
+     */
+    monitor_id: string | null;
+    /**
+     * Severity
+     *
+     * The worst of them.
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Since
+     *
+     * When the newest came.
+     */
+    since: string;
+    /**
+     * Title
+     *
+     * The newest alert's.
+     */
+    title: string;
+};
+
+/**
  * InboxCase
  */
 export type InboxCase = {
@@ -2989,7 +3165,7 @@ export type InboxOut = {
     /**
      * Waiting
      */
-    waiting: Array<InboxRun | InboxRecipe | InboxInvestigation | InboxProposals | InboxMerge>;
+    waiting: Array<InboxRun | InboxAlerts | InboxRecipe | InboxInvestigation | InboxProposals | InboxMerge>;
     /**
      * Waiting Total
      *
@@ -3954,6 +4130,236 @@ export type MergeOut = {
      * Undone At
      */
     undone_at: string | null;
+};
+
+/**
+ * MonitorIn
+ */
+export type MonitorIn = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Every S
+     */
+    every_s: number;
+    /**
+     * Input
+     *
+     * The tool's input, as for a job.
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Severity
+     *
+     * Of the alerts about changes.
+     */
+    severity?: 'info' | 'warning' | 'critical';
+};
+
+/**
+ * MonitorKind
+ */
+export type MonitorKind = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Changed
+     *
+     * Reports a new value of a `watched` field.
+     */
+    changed: boolean;
+    /**
+     * Gone
+     *
+     * Reports results that are no longer there.
+     */
+    gone: boolean;
+    /**
+     * New
+     *
+     * Reports results no earlier check had.
+     */
+    new: boolean;
+    /**
+     * Noun
+     *
+     * What one result is called.
+     */
+    noun: string;
+    /**
+     * Nouns
+     */
+    nouns: string;
+    /**
+     * Watched
+     */
+    watched: Array<string>;
+};
+
+/**
+ * MonitorKindsOut
+ */
+export type MonitorKindsOut = {
+    /**
+     * Items
+     */
+    items: Array<MonitorKind>;
+    /**
+     * Max Every S
+     */
+    max_every_s: number;
+    /**
+     * Min Every S
+     */
+    min_every_s: number;
+};
+
+/**
+ * MonitorOut
+ */
+export type MonitorOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Every S
+     */
+    every_s: number;
+    /**
+     * Failures
+     *
+     * Checks that failed since the last one that succeeded.
+     */
+    failures: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Items
+     *
+     * What it knows of now.
+     */
+    items: number;
+    /**
+     * Job Id
+     *
+     * The check in flight.
+     */
+    job_id: string | null;
+    /**
+     * Last Error
+     */
+    last_error: string | null;
+    /**
+     * Last Job Id
+     */
+    last_job_id: string | null;
+    /**
+     * Last Ok At
+     *
+     * The last check that succeeded; null until the first one.
+     */
+    last_ok_at: string | null;
+    /**
+     * Last Run At
+     */
+    last_run_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Next Run At
+     */
+    next_run_at: string;
+    /**
+     * Paused By
+     *
+     * Null while active. `system`: a check couldn't go on, see `error_class`.
+     */
+    paused_by: 'operator' | 'system' | null;
+    /**
+     * Severity
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Unseen Alerts
+     */
+    unseen_alerts: number;
+};
+
+/**
+ * MonitorPatch
+ */
+export type MonitorPatch = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Every S
+     */
+    every_s?: number | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Severity
+     */
+    severity?: 'info' | 'warning' | 'critical' | null;
+};
+
+/**
+ * MonitorsOut
+ */
+export type MonitorsOut = {
+    /**
+     * Items
+     */
+    items: Array<MonitorOut>;
 };
 
 /**
@@ -6327,6 +6733,83 @@ export type GetAiUsageResponses = {
 };
 
 export type GetAiUsageResponse = GetAiUsageResponses[keyof GetAiUsageResponses];
+
+export type ListAlertsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+        /**
+         * Monitor Id
+         *
+         * Only this monitor's.
+         */
+        monitor_id?: string | null;
+        /**
+         * Seen
+         *
+         * Only those seen, or only those not seen.
+         */
+        seen?: boolean | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/alerts';
+};
+
+export type ListAlertsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListAlertsError = ListAlertsErrors[keyof ListAlertsErrors];
+
+export type ListAlertsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlertsOut;
+};
+
+export type ListAlertsResponse = ListAlertsResponses[keyof ListAlertsResponses];
+
+export type MarkAlertsSeenData = {
+    body: AlertsSeenIn;
+    path?: never;
+    query?: never;
+    url: '/api/alerts/seen';
+};
+
+export type MarkAlertsSeenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MarkAlertsSeenError = MarkAlertsSeenErrors[keyof MarkAlertsSeenErrors];
+
+export type MarkAlertsSeenResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlertsSeenOut;
+};
+
+export type MarkAlertsSeenResponse = MarkAlertsSeenResponses[keyof MarkAlertsSeenResponses];
 
 export type LoginData = {
     body: LoginIn;
@@ -9229,6 +9712,142 @@ export type UndoMergeResponses = {
 };
 
 export type UndoMergeResponse = UndoMergeResponses[keyof UndoMergeResponses];
+
+export type ListMonitorKindsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/monitor-kinds';
+};
+
+export type ListMonitorKindsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MonitorKindsOut;
+};
+
+export type ListMonitorKindsResponse = ListMonitorKindsResponses[keyof ListMonitorKindsResponses];
+
+export type ListMonitorsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/monitors';
+};
+
+export type ListMonitorsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MonitorsOut;
+};
+
+export type ListMonitorsResponse = ListMonitorsResponses[keyof ListMonitorsResponses];
+
+export type CreateMonitorData = {
+    body: MonitorIn;
+    path?: never;
+    query?: never;
+    url: '/api/monitors';
+};
+
+export type CreateMonitorErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateMonitorError = CreateMonitorErrors[keyof CreateMonitorErrors];
+
+export type CreateMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    201: MonitorOut;
+};
+
+export type CreateMonitorResponse = CreateMonitorResponses[keyof CreateMonitorResponses];
+
+export type DeleteMonitorData = {
+    body?: never;
+    path: {
+        /**
+         * Monitor Id
+         */
+        monitor_id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{monitor_id}';
+};
+
+export type DeleteMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteMonitorResponse = DeleteMonitorResponses[keyof DeleteMonitorResponses];
+
+export type UpdateMonitorData = {
+    body: MonitorPatch;
+    path: {
+        /**
+         * Monitor Id
+         */
+        monitor_id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{monitor_id}';
+};
+
+export type UpdateMonitorErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateMonitorError = UpdateMonitorErrors[keyof UpdateMonitorErrors];
+
+export type UpdateMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    200: MonitorOut;
+};
+
+export type UpdateMonitorResponse = UpdateMonitorResponses[keyof UpdateMonitorResponses];
+
+export type CheckMonitorData = {
+    body?: never;
+    path: {
+        /**
+         * Monitor Id
+         */
+        monitor_id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{monitor_id}/check';
+};
+
+export type CheckMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    202: MonitorOut;
+};
+
+export type CheckMonitorResponse = CheckMonitorResponses[keyof CheckMonitorResponses];
 
 export type DeleteNoteData = {
     body?: never;

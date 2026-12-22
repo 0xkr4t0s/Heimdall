@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router"
 import {
   ActivityIcon,
+  BellIcon,
   CommandIcon,
   FolderIcon,
   InboxIcon,
@@ -32,11 +33,12 @@ import { useInbox } from "@/features/inbox/use-inbox"
 import { useActivity } from "@/features/inbox/visit"
 import { PageTitle } from "./page-title"
 
-// The rail from docs/12-ui-design.md §2. Monitors join it when they are built.
+// The rail from docs/12-ui-design.md §2.
 const NAV = [
   { to: "/cases", label: "Cases", icon: FolderIcon },
   { to: "/search", label: "Search", icon: SearchIcon },
   { to: "/map", label: "Map", icon: MapIcon },
+  { to: "/monitors", label: "Monitors", icon: BellIcon },
   { to: "/adapters", label: "Adapter health", icon: ActivityIcon },
 ] as const
 

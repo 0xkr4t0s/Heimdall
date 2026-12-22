@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO monitors.item (monitor_id, key, title, url, watched, first_seen, last_seen) SELECT $1, f.key, f.title, f.url, f.watched, $6, $6 FROM unnest($2::text[], $3::text[], $4::text[], $5::jsonb[]) AS f(key, title, url, watched) ON CONFLICT (monitor_id, key) DO UPDATE SET title = EXCLUDED.title, url = EXCLUDED.url, watched = EXCLUDED.watched, last_seen = EXCLUDED.last_seen, gone_at = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "JsonbArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "90c715a655501a54bdfbbf4faef89ba7c8d12a7259cae476f42a1617bef80161"
+}

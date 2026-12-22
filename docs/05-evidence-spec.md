@@ -60,12 +60,12 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 ## 3. Audit log (CORE-006)
 
 - Table `core.audit_log` is **append-only**. The DB role used by the app has `INSERT, SELECT` on it but no `UPDATE`/`DELETE`, and a trigger rejects modifications.
-- **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and alerts on any break.
+- **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and raises a critical alert on any break.
 - Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), entity stream import (`graph.import`, on the file), case export (`case.export`, on the ZIP, with the choice and the counts).
 
 ## 4. Integrity verification (EVD-005)
 
-- A weekly cron job re-hashes every blob and records it in `evidence.integrity_check`. Any mismatch or missing file raises a critical alert.
+- A weekly cron job re-hashes every blob and records it in `evidence.integrity_check`. Any mismatch or missing file raises a critical alert (`heimdall_monitors::integrity`), which names the files and the cases that use them. `heimdall verify` and the Verify button raise the same alert. A later clean check doesn't take it back: the operator marks it as seen.
 - An on-demand "verify" button runs the same check for one item or a whole case.
 - After restoring a backup, the runbook requires a full integrity pass ([10-runbook.md](10-runbook.md)).
 

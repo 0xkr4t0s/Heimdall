@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.alert a SET push_error = $4, push_after = t.after FROM unnest($1::text[], $2::timestamptz[]) AS t(id, after) WHERE a.id = t.id AND a.push_after = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TimestamptzArray",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1fb66a2d5a72740bea28a621dacddc0eff0e55e4989d8bfbc16b5678642e6ed8"
+}

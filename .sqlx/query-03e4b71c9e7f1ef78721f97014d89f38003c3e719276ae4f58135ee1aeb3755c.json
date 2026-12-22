@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT j.id, j.case_id, c.title, j.recipe, j.input, j.status,\n                  coalesce(j.started_at, j.created_at) AS \"since!\", w.adapters AS \"adapters!\",\n                  w.runs AS \"runs!\", w.ended AS \"ended!\", count(*) OVER () AS \"total!\"\n           FROM jobs.job j\n           JOIN core.\"case\" c ON c.id = j.case_id\n           CROSS JOIN LATERAL (\n               SELECT array_agg(DISTINCT adapter) AS adapters, count(*) AS runs,\n                      count(*) FILTER (WHERE status IN ('succeeded', 'failed', 'cancelled')) AS ended\n               FROM jobs.adapter_run WHERE job_id = j.id\n           ) w\n           WHERE j.investigation_id IS NULL AND j.status IN ('queued', 'running')\n             AND j.id IN (SELECT job_id FROM jobs.adapter_run WHERE status IN ('queued', 'running'))\n           ORDER BY \"since!\", j.id LIMIT $1",
+  "query": "SELECT j.id, j.case_id, c.title, j.recipe, j.input, j.status,\n                  coalesce(j.started_at, j.created_at) AS \"since!\", w.adapters AS \"adapters!\",\n                  w.runs AS \"runs!\", w.ended AS \"ended!\", count(*) OVER () AS \"total!\"\n           FROM jobs.job j\n           JOIN core.\"case\" c ON c.id = j.case_id\n           CROSS JOIN LATERAL (\n               SELECT array_agg(DISTINCT adapter) AS adapters, count(*) AS runs,\n                      count(*) FILTER (WHERE status IN ('succeeded', 'failed', 'cancelled')) AS ended\n               FROM jobs.adapter_run WHERE job_id = j.id\n           ) w\n           WHERE j.investigation_id IS NULL AND j.recipe IS DISTINCT FROM 'monitor'\n             AND j.status IN ('queued', 'running')\n             AND j.id IN (SELECT job_id FROM jobs.adapter_run WHERE status IN ('queued', 'running'))\n           ORDER BY \"since!\", j.id LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -119,5 +119,5 @@
       null
     ]
   },
-  "hash": "3bb37bd8aeb68d3c8506693a499ed2cb34e3859f2e2445d8ae79c3cd2c19f023"
+  "hash": "03e4b71c9e7f1ef78721f97014d89f38003c3e719276ae4f58135ee1aeb3755c"
 }
