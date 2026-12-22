@@ -1,0 +1,36 @@
+# W1.11 (GEO-027, 13 §6.6, ADR-0037): places in an area that look like a picked patch from above, or
+# that changed between two years, from the public AlphaEarth Foundations satellite embeddings.
+name = "geo_embed"
+version = "1.0.0"
+kind = "api"
+title = "Overhead similarity and change"
+inputs = []
+outputs = ["OverheadLayer", "OverheadMatch"]
+source_key = "alphaearth"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: a public Cloud Storage bucket with no published limit. A run is several hundred
+# range requests of about 0.7 MB, eight at a time; one run at a time.
+rate = 40
+per_seconds = 1
+burst = 80
+concurrency = 1
+
+[timeouts]
+run_s = 1200
+
+[egress]
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+endpoint = "https://storage.googleapis.com/alphaearth_foundations"
+index = "satellite_embedding/v1/annual/aef_index.parquet"
+max_area_km2 = 10000      # widest search area; bigger ones are refused before any request
+max_tiles = 9             # file tiles read per year (about 45 MB each); sets the finest cell that fits
+cache_mb = 2048           # downloaded parts kept on the evidence volume, least recently used go first

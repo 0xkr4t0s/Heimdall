@@ -45,6 +45,10 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     values.as_object_mut().unwrap().remove("timestamp");
     // So is this tool (GEO-029).
     values["geoint"]["auto_tools"].as_array_mut().unwrap().retain(|tool| tool != "geo_overture");
+    // The default model has moved on since the reference was frozen.
+    if values["ai"]["model"] == "claude-opus-5-6" {
+        values["ai"]["model"] = "claude-opus-5-5".into();
+    }
     (values, secrets, map_dir)
 }
 

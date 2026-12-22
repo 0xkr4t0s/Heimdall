@@ -52,6 +52,8 @@ heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-wa
 heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
+heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" }
+heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
 heimdall-adapter-geo-overture = { path = "adapters/heimdall-adapter-geo-overture" }
@@ -191,6 +193,7 @@ zlib-rs = "0.6.10"
 # The index of the satellite embedding files is a Parquet table, read a few columns at a time, and the
 # files' tiles are zstd (geo_embed). Without the arrow layer.
 parquet = { version = "60.2", default-features = false, features = ["snap", "zstd"] }
+zstd = "0.14.5"
 
 # Logging
 tracing = "0.1.45"
@@ -260,6 +263,10 @@ opt-level = 3
 # A skyline samples some 10^6 points per view, and the geo_terrain parity runs cut, write and read
 # hundreds of PNG tiles and render 30-odd views.
 [profile.dev.package.heimdall-adapter-geo-terrain]
+opt-level = 3
+
+# geo_embed scores some 10^6 cells in 64 bands per run.
+[profile.dev.package.heimdall-adapter-geo-embed]
 opt-level = 3
 
 [profile.dev.package.png]

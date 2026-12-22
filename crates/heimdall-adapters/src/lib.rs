@@ -56,6 +56,8 @@ catalogue! {
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
+    fact_google => heimdall_adapter_fact_google,
+    geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_overture => heimdall_adapter_geo_overture,
@@ -85,6 +87,8 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",    // MG.7b
+    "fact_google",     // W1.6
+    "geo_embed",       // W1.11
     "geo_overture",    // U3
     "geo_streetlevel", // MG.5c
     "media_c2pa",      // W1.5

@@ -6,13 +6,16 @@
 //!   triggers; confirming a candidate into the graph as an `HdGeolocation`.
 //! - [`routes`]: the operator's routes, with [`routes::AgentHook`] for the two that hand over to the
 //!   agent runtime (card R20), which owns the agent's own routes.
+//! - [`bundle`]: the verification bundle a location is confirmed with (card MG.8b, new in Rust).
 //! - [`input`]: request bodies checked as the reference's pydantic models check them.
 //! - [`registry`]: the geolocation skills registry and its lint (13 §5, GEO-013).
 //!
 //! `tests/scenario.rs` and `tests/registry.rs` hold the crate to fixtures the Python code wrote
 //! (`scripts/rust_parity/geoint_fixtures.py`).
 
+pub mod bundle;
 pub mod input;
+mod picture;
 pub mod pyval;
 pub mod registry;
 pub mod routes;

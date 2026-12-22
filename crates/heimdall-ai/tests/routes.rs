@@ -212,7 +212,7 @@ async fn ai011_spend_limits_through_the_api() {
 
     let (status, text) = call(&api, "PUT", "/api/ai/spend-limits", Some(json!({"day_usd": 5}))).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert!(text.contains("a dollar cap needs a price for claude-opus-5-5"), "{text}");
+    assert!(text.contains("a dollar cap needs a price for claude-opus-5-6"), "{text}");
     let body = json!({"day_usd": 5, "prices": {"claude-opus-5": {"input": 5, "output": 25}}});
     let (status, text) = call(&api, "PUT", "/api/ai/spend-limits", Some(body)).await;
     assert_eq!(status, StatusCode::OK, "{text}");
@@ -231,7 +231,7 @@ async fn ai011_spend_limits_through_the_api() {
         .unwrap();
     sqlx::query(
         "INSERT INTO core.ai_usage (case_id, adapter, provider, model, prompt, hosted, input_tokens, cost_micros, pending)
-         VALUES ($1, 'ai_summary', 'anthropic', 'claude-opus-5-5', 'p.v1', true, 1000, 5000001, false)",
+         VALUES ($1, 'ai_summary', 'anthropic', 'claude-opus-5-6', 'p.v1', true, 1000, 5000001, false)",
     )
     .bind(&case_id)
     .execute(db.pool())

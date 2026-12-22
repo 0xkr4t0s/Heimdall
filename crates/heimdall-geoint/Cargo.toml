@@ -12,13 +12,16 @@ publish.workspace = true
 axum.workspace = true
 heimdall-adapter-sdk.workspace = true
 heimdall-core.workspace = true
+heimdall-evidence.workspace = true
 heimdall-ftm.workspace = true
 heimdall-geoint-types.workspace = true
 heimdall-graph.workspace = true
 heimdall-http.workspace = true
+heimdall-imaging.workspace = true
 heimdall-solver.workspace = true
 heimdall-store.workspace = true
 hex.workspace = true
+image.workspace = true
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -33,6 +36,7 @@ ulid.workspace = true
 
 [dev-dependencies]
 heimdall-contract.workspace = true
+pretty_assertions.workspace = true
 tempfile.workspace = true
 tower.workspace = true
 url.workspace = true
