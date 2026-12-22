@@ -13,7 +13,7 @@ The protocol changed on 2026-07-28: each request now stands alone, with its vers
 - **One endpoint of the API**, `POST /api/mcp`, in the crate `heimdall-mcp`. It is off until the operator turns it on in Settings.
 - **Tokens of its own.** They open this endpoint and nothing else, and the operator's session doesn't open it. The operator makes one per assistant, named, reading only unless they allow it to start jobs, and can revoke it. Tokens and the switch are rows of `core.setting`, with the token as a SHA-256, so there is no migration.
 - **Requests with an `Origin` header are refused.** The programs this is for don't send one, web pages do, and this closes DNS rebinding.
-- **A fixed set of 20 tools**: 17 that read and three that start or stop a job. Adapters and recipes aren't tools themselves. The assistant looks one up and names it.
+- **A fixed set of 23 tools**: 20 that read and three that start or stop a job. Adapters and recipes aren't tools themselves. The assistant looks one up and names it.
 - **A run is an ordinary job.** It is made by the code that makes the operator's, with `mcp:<token name>` as its actor, so every existing gate holds. An assistant can cancel only jobs that an assistant started, can't start adapters that ask an AI model (they spend the operator's budget on a second model), and can't answer for the operator when a job waits.
 - **Only cases with the AI policy `hosted` exist here.** That policy already says whether case text may go to a hosted model, and the assistant's model is one as far as Heimdall can tell.
 - **The audit entry is written in the transaction that does the work.** A call that can't be recorded gets no answer and starts nothing.
@@ -32,4 +32,5 @@ The protocol changed on 2026-07-28: each request now stands alone, with its vers
 - Assistants that run in a browser or on their provider's servers can't connect.
 - A new adapter or recipe is offered without a change here. A new kind of case data needs a tool.
 - Clients that only speak 2025-03-26 or older are not served as such; `initialize` offers them 2025-11-25.
-- The graph query of card Q2a becomes one more read when it is built. When card K1's one-time code check for sensitive changes is on `main`, making a token can ask for it too.
+- The graph query ([ADR-0056](0056-one-typed-query-over-the-graph.md)) runs with the open cases as its scope. It can't use saved sets, because one may be the question of a case that isn't open.
+- Making a token takes the operator's session and no fresh authenticator code. Pairing a local helper asks for one ([ADR-0062](0062-coding-agent-behind-a-local-helper.md)); making a token could do the same.

@@ -15,6 +15,7 @@ heimdall-adapter-sdk.workspace = true
 heimdall-cases.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
+heimdall-explore.workspace = true
 heimdall-graph.workspace = true
 heimdall-http.workspace = true
 heimdall-imaging.workspace = true

@@ -26,7 +26,7 @@ use crate::McpState;
 use crate::access::Client;
 
 /// The one policy that lets a case's content leave for a model this server doesn't run.
-const HOSTED: &str = "hosted";
+pub(crate) const HOSTED: &str = "hosted";
 /// Characters of evidence text per call.
 const TEXT_PART: i32 = 20_000;
 /// The longest note or description that is given in full.
@@ -36,7 +36,7 @@ const MAX_STATEMENTS: usize = 200;
 /// The largest image file that is opened.
 const MAX_IMAGE_BYTES: i64 = 64 * 1024 * 1024;
 
-const NO_CASE: &str = "there is no such case, or its AI policy keeps it from hosted models";
+pub(crate) const NO_CASE: &str = "there is no such case, or its AI policy keeps it from hosted models";
 
 impl From<GraphError> for Failed {
     fn from(error: GraphError) -> Self {

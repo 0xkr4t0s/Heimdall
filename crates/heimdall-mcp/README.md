@@ -9,7 +9,7 @@ Heimdall as an MCP server (card W2.6, CORE-014): AI assistants read cases and st
 | `access` | The switch and the tokens, rows of `core.setting` |
 | `limits` | Calls and runs a minute per token, in Redis |
 | `tools` | The list, and `call`: the rate, the tool and its audit entry in one transaction |
-| `tools::reads`, `tools::runs` | The tools |
+| `tools::reads`, `tools::explore`, `tools::runs` | The tools. `explore` is the graph query of `heimdall-explore`, held to the open cases |
 | `routes` | `router()`, the operator's side in Settings; `openapi()`, this crate's part of the document (`data/openapi.json`) |
 
 `heimdall-api` builds `McpState::new(&jobs_state)` and mounts `router()` behind the sign-in and `endpoint()` beside it.

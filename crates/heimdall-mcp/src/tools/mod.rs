@@ -4,14 +4,16 @@
 //! transaction, and writes the audit entry in that transaction before anything goes out, so there is
 //! no answer without its entry. A refused or failed call is rolled back and then recorded on its own.
 
+mod explore;
 mod reads;
 mod runs;
 
+use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use heimdall_core::canonical::sha256_hex;
 use heimdall_core::logging::redact;
-use heimdall_http::LocPart;
+use heimdall_http::{FieldError, LocPart};
 use heimdall_jobs::JobError;
 use heimdall_jobs::service::{Staged, StagedJob};
 use heimdall_store::audit::{self, AuditError, Entry};
@@ -96,20 +98,25 @@ impl From<JobError> for Failed {
     fn from(error: JobError) -> Self {
         let Some(problem) = error.problem() else { return Self::Broken(error.to_string()) };
         let JobError::Refused { detail, errors, .. } = error else { return Self::Broken(problem.detail) };
-        let mut why = detail;
-        for error in errors {
-            let at: Vec<String> = error
-                .loc
-                .iter()
-                .map(|part| match part {
-                    LocPart::Key(key) => key.clone(),
-                    LocPart::Index(index) => index.to_string(),
-                })
-                .collect();
-            why.push_str(&format!("\n- {}: {}", at.join("."), error.msg));
-        }
-        Self::Refused(why)
+        Self::Refused(explained(&detail, &errors))
     }
+}
+
+/// `why`, with where each error is and what it says.
+pub(crate) fn explained(why: &str, errors: &[FieldError]) -> String {
+    let mut out = why.to_owned();
+    for error in errors {
+        let at: Vec<String> = error
+            .loc
+            .iter()
+            .map(|part| match part {
+                LocPart::Key(key) => key.clone(),
+                LocPart::Index(index) => index.to_string(),
+            })
+            .collect();
+        let _ = write!(out, "\n- {}: {}", at.join("."), error.msg);
+    }
+    out
 }
 
 pub(crate) type Outcome<T> = Result<T, Failed>;
@@ -192,6 +199,9 @@ async fn run(
         "list_entities" => reads::list_entities(conn, arguments(args)?).await,
         "get_entity" => reads::get_entity(conn, arguments(args)?).await,
         "get_graph" => reads::get_graph(conn, arguments(args)?).await,
+        "find_entities" => explore::find_entities(conn, arguments(args)?).await,
+        "count_entities" => explore::count_entities(conn, arguments(args)?).await,
+        "get_entity_types" => explore::get_entity_types(&arguments(args)?),
         "list_evidence" => reads::list_evidence(conn, arguments(args)?).await,
         "read_evidence_text" => reads::read_evidence_text(conn, arguments(args)?).await,
         "view_image" => reads::view_image(state, conn, arguments(args)?).await,
@@ -390,7 +400,7 @@ mod tests {
     #[test]
     fn core014_a_reading_token_is_not_offered_the_tools_that_run() {
         let (reads, all) = (names(&client(false)), names(&client(true)));
-        assert_eq!(all.len(), 20);
+        assert_eq!(all.len(), 23);
         assert!(RUN_TOOLS.iter().all(|t| all.iter().any(|n| n == t) && !reads.iter().any(|n| n == t)));
         assert_eq!(reads.len(), all.len() - RUN_TOOLS.len());
     }

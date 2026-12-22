@@ -998,6 +998,7 @@ New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messag
 - CORE-014, audit: every tool answers and leaves one entry, refusals included; a call that can't be recorded has no answer and leaves no job.
 - CORE-014, runs: an ordinary job with the token as its actor; not for a reading token, a tool that is off, a noisy tool in a case that doesn't allow it, an archived case or an AI adapter; only jobs an assistant started can be cancelled.
 - AI-006: a case that isn't open to hosted models answers like one that doesn't exist, in every tool and by every id.
+- GRAPH-011, AI-006: a graph query reads the open cases only, also through a link, by id or without a case; naming a case that isn't open says what naming a missing one says; saved sets are refused; an error says which test is wrong; pages join up.
 - AI-008: an image goes out without its metadata. NFR-008: a token is shown once, kept as a hash, and secrets in arguments stay out of the audit log.
 - The rate per token, and one audit entry a minute past it.
 - Both generations of the protocol: `initialize`, and version, method and name in each request with their headers checked.

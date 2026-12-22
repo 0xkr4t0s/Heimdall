@@ -106,6 +106,9 @@ fn sample(tool: &str, held: &Held) -> Value {
     let case = held.case;
     match tool {
         "list_cases" | "list_adapters" | "list_recipes" => json!({}),
+        "get_entity_types" => json!({"type": "Person"}),
+        "find_entities" => json!({"case_id": case, "where": [{"type": {"is": ["Person"]}}]}),
+        "count_entities" => json!({"case_id": case, "by": [{"by": {"field": "type"}}]}),
         "read_case" | "list_notes" | "list_entities" | "get_graph" | "list_evidence" | "get_timeline"
         | "list_jobs" => json!({"case_id": case}),
         "search_case" => json!({"case_id": case, "query": "crane"}),
@@ -242,7 +245,7 @@ async fn ai006_a_case_kept_from_hosted_models_is_not_there() {
         image: "0".repeat(64),
         job: "01JF0000000000000000000JB9".into(),
     };
-    let keyless = ["list_cases", "list_adapters", "list_recipes", "get_adapter"];
+    let keyless = ["list_cases", "list_adapters", "list_recipes", "get_adapter", "get_entity_types"];
     for tool in tools.iter().filter(|t| !keyless.contains(&t.as_str())) {
         let missing = env.refused(&token, tool, sample(tool, &nowhere)).await;
         for held in &env.cases[1..] {
@@ -260,6 +263,85 @@ async fn ai006_a_case_kept_from_hosted_models_is_not_there() {
     // The policy holds from the next call.
     env.sql(r#"UPDATE core."case" SET llm_policy = 'local_only'"#).await;
     env.refused(&token, "read_case", json!({"case_id": OPEN})).await;
+    env.db.drop().await;
+}
+
+/// GRAPH-011 over MCP: a query reads the open cases and no others, however it is put.
+#[tokio::test]
+async fn ai006_a_graph_query_stays_in_the_open_cases() {
+    let Some(env) = env().await else { return };
+    let token = env.token("Desk", false).await;
+    let (open, local) = (&env.cases[0], &env.cases[1]);
+    let person = json!({"type": {"is": ["Person"]}});
+    let ids = |found: &Value| -> Vec<String> {
+        let items = found["items"].as_array().unwrap();
+        items.iter().map(|i| i["id"].as_str().unwrap().to_owned()).collect()
+    };
+
+    // The same person is in all three cases; without a case, only the open one counts.
+    let found = env.ok(&token, "find_entities", json!({"where": [person], "columns": ["name"]})).await;
+    assert_eq!((ids(&found), &found["total"]), (vec![open.person.clone()], &json!(1)));
+    assert_eq!(found["items"][0]["values"]["name"]["values"][0]["value"], "Crane Driver");
+    let counted =
+        env.ok(&token, "count_entities", json!({"where": [person], "by": [{"by": {"field": "case"}}]})).await;
+    assert_eq!(counted["total"], 1);
+    assert_eq!(counted["counts"][0]["buckets"].as_array().unwrap().len(), 1);
+    assert_eq!(counted["counts"][0]["buckets"][0]["value"], open.case);
+
+    // Through a link, and by the ids of the other case.
+    let linked = json!({"linked": {"by": ["owner"], "to": {"find": {"where": [person]}}}});
+    let found = env.ok(&token, "find_entities", json!({"where": [linked]})).await;
+    assert_eq!((&found["total"], &found["items"][0]["schema"]), (&json!(1), &json!("UserAccount")));
+    let theirs = json!({"in": {"ids": [local.person]}});
+    assert_eq!(env.ok(&token, "find_entities", json!({"where": [theirs]})).await["total"], 0);
+
+    // Naming a case that isn't open says what naming one that isn't there says, at any depth.
+    let naming = |id: &str| {
+        let inner = json!({"linked": {"to": {"find": {"where": [{"not": {"case": [id]}}]}}}});
+        json!({"where": [inner]})
+    };
+    let missing = env.refused(&token, "find_entities", naming("01JF0000000000000000000CA9")).await;
+    assert_eq!(env.refused(&token, "find_entities", naming(local.case)).await, missing);
+    env.ok(&token, "find_entities", naming(open.case)).await;
+
+    // A saved set may be another case's question.
+    let saved = env.refused(&token, "find_entities", json!({"where": [{"in": {"saved": "x"}}]})).await;
+    assert!(saved.contains("saved sets"), "{saved}");
+    env.db.drop().await;
+}
+
+/// What doesn't fit the model is answered with what would, and a page goes on where it ended.
+#[tokio::test]
+async fn graph011_a_query_explains_itself_and_pages() {
+    let Some(env) = env().await else { return };
+    let token = env.token("Desk", false).await;
+    let wrong = json!({"where": [{"type": {"is": ["Persn"]}}]});
+    let why = env.refused(&token, "find_entities", wrong).await;
+    assert!(why.contains("- where.0.type.is.0: no type is called Persn"), "{why}");
+    let why = env.refused(&token, "find_entities", json!({"columns": ["nam"]})).await;
+    assert!(why.contains("- columns.0: "), "{why}");
+    env.refused(&token, "find_entities", json!({"where": [{"nonsense": 1}]})).await;
+
+    let all = env.ok(&token, "find_entities", json!({"case_id": OPEN})).await;
+    let mut seen = Vec::new();
+    let mut cursor = json!("");
+    while !cursor.is_null() {
+        let page = json!({"case_id": OPEN, "limit": 1, "cursor": cursor});
+        let page = env.ok(&token, "find_entities", page).await;
+        seen.extend(page["items"].as_array().unwrap().clone());
+        cursor = page["next_cursor"].clone();
+    }
+    assert_eq!(json!(seen), all["items"]);
+    assert_eq!(all["total"], seen.len());
+
+    let types = env.ok(&token, "get_entity_types", json!({})).await;
+    assert!(types["things"].as_array().unwrap().contains(&json!("HdDomain")));
+    assert!(types["links"].as_array().unwrap().contains(&json!("Ownership")));
+    let person = env.ok(&token, "get_entity_types", json!({"type": "Person"})).await;
+    let names: Vec<&str> =
+        person["properties"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
+    assert!(names.contains(&"birthDate") && names.contains(&"name"), "{names:?}");
+    env.refused(&token, "get_entity_types", json!({"type": "Nothing"})).await;
     env.db.drop().await;
 }
 
@@ -393,7 +475,7 @@ async fn both_generations_of_clients_are_served() {
     let found = env.ask(&token, "server/discover", json!({})).await;
     assert_eq!(found.body["result"]["capabilities"], json!({"tools": {}}));
     let list = env.ask(&token, "tools/list", json!({})).await;
-    assert_eq!((&list.body["result"]["cacheScope"], listed(&list).len()), (&json!("private"), 17));
+    assert_eq!((&list.body["result"]["cacheScope"], listed(&list).len()), (&json!("private"), 20));
     let gone = env.ask(&token, "resources/list", json!({})).await;
     assert_eq!((gone.status, &gone.body["error"]["code"]), (404, &json!(-32601)));
     let odd = env.ask(&token, "tools/call", json!({"name": "drop_table"})).await;

@@ -3113,6 +3113,7 @@ dependencies = [
  "heimdall-cases",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-explore",
  "heimdall-ftm",
  "heimdall-graph",
  "heimdall-http",

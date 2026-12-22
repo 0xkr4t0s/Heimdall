@@ -406,7 +406,7 @@ Chosen by the owner on 2026-12-22 ([ADR-0054](adr/0054-load-ask-and-act-inside-o
 
 **Beside other cards**
 
-- **W2.6** (MCP server) was built before Q2a was on `main`, so Q2a adds its query to `heimdall-mcp` as one more read.
+- **W2.6** (MCP server) offers Q2a's query as `find_entities` and `count_entities`.
 - **W3.7** raises alerts on what ships and aircraft do from now on; Q5d answers for the past. Whichever comes second uses the first one's SQL for "within a distance of each other".
 - **W1.2** drafts the report's text. After Q9a its draft is a text block in a dossier.
 - **V4b, V3b:** marks and "Waiting for you" are used as they are.
