@@ -26,24 +26,25 @@ A run takes exactly one of:
 A site a scan was redirected to is in the web result's `url`, not in the infrastructure.
 
 When a later page of a search fails, the run ends with what it has and its message says it stopped
-early. When urlscan.io limits how far back the account may search, the message says that too.
+early.
 
-The key (`HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY`) is sent in the `api-key` header, so it is in no URL
-or capture. Without it the adapter is off. With a key, urlscan also returns the account's own unlisted
-and private scans; `visibility` tells them apart.
+No key is needed. Without one, urlscan.io allows 30 searches a minute for each address and searches
+only the last 30 days (both seen on 2026-12-22); the run's message names the limit that urlscan gives.
+A key (`HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY`) uses the account's own quota instead. It is sent in the
+`api-key` header, so it is in no URL or capture. With a key, urlscan also returns the account's own
+unlisted and private scans; `visibility` tells them apart.
 
 | File | What it holds |
 |------|---------------|
 | `src/input.rs` | The input, its schema and the search query |
 | `src/parse.rs` | Answers and refusals (pure) |
 | `src/lib.rs` | The run |
-| `tests/fixtures/` | Written by hand, see its `README.md` |
+| `tests/fixtures/` | Recorded and hand-written answers, see its `README.md` |
 
-## Not checked live
+## Checked live, 2026-12-22, without a key
 
-With a key, run the canary
-(`HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY=… cargo test -p heimdall-adapter-ti-urlscan -- --ignored`),
-then record real answers over the hand-written ones and check: the account's quota (urlscan.io shows
-it to a signed-in user), that the endpoint answers without a redirect, that `page.url.keyword` finds
-an address with capital letters or a long query, and how a wrong key and a used-up quota are answered
-(401 and 429 are assumed).
+The canary passed (`cargo test -p heimdall-adapter-ti-urlscan -- --ignored`): searching a domain and an
+address, and paging. An address is matched without regard to capitals. At most 100 scans come in one
+answer. A wrong key is a 401. Not checked: a real key, how far back it searches, and what a used-up
+quota answers (a 429 is assumed; urlscan names the wait in `X-Rate-Limit-Reset-After`, which the
+shared request helper doesn't read, so the runner's own backoff applies).

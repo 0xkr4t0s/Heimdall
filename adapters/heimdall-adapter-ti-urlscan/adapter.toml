@@ -7,12 +7,12 @@ inputs = ["HdDomain", "Url"]
 outputs = ["HdDomain", "HdIpAddress", "HdResolvesTo", "HdWebResult"]
 source_key = "urlscan"
 enabled_by_default = true
-requires = ["HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY"]
+requires = []                      # HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY is optional: more quota
 
 [rate_limit]
-# 11-data-sources: the quota is the account's and not published; one token per request.
+# 11-data-sources: 30 searches a minute for an address without a key; one token per request.
 rate = 1
-per_seconds = 2
+per_seconds = 3
 burst = 3
 concurrency = 1
 

@@ -6,7 +6,7 @@
 //! served from.
 //!
 //! Search only: this crate asks for no scan, and it opens neither the site nor urlscan's report or
-//! picture of it. The API key goes in a header, so it is in no URL, capture or message.
+//! picture of it. It works without an API key; one that is set goes in a header, so it is in no URL, capture or message.
 
 pub mod input;
 pub mod parse;
@@ -70,23 +70,23 @@ struct Kept {
     seen: HashSet<String>,
     answers: i64,
     total: Option<i64>,
+    /// How far back urlscan searched, when it says that it is limited.
     limit_days: Option<i64>,
 }
 
 /// One search request, its answer's body if urlscan accepted it.
 async fn ask(ctx: &dyn RunContext, params: Vec<(String, String)>) -> Result<(String, Vec<u8>), AdapterError> {
-    let key = config_str(ctx, "api_key")
-        .ok_or_else(|| AdapterError::not_configured(format!("{LABEL}: set {API_KEY}")))?;
     let endpoint = config_str(ctx, "endpoint")
         .ok_or_else(|| AdapterError::not_configured("ti_urlscan: endpoint is empty"))?;
     let mut req = OsmRequest::new(Method::GET, endpoint, LABEL);
     req.params = params;
-    req.headers =
-        vec![("api-key".to_owned(), key.to_owned()), ("Accept".to_owned(), "application/json".to_owned())];
+    req.headers = vec![("Accept".to_owned(), "application/json".to_owned())];
+    // urlscan answers without a key too, with a smaller quota.
+    req.headers.extend(config_str(ctx, "api_key").map(|key| ("api-key".to_owned(), key.to_owned())));
     req.max_bytes = config_count(ctx, "max_bytes")?;
     let answer = request(ctx, &req).await.map_err(|mut e| {
         if e.class == ErrorClass::Blocked {
-            e.message += " (the key's plan may not allow this search, or the egress address is blocked)";
+            e.message += " (it may not allow this search without a key, or the egress address is blocked)";
         }
         e
     })?;
@@ -274,7 +274,7 @@ fn describe(input: &UrlscanInput, kept: &Kept, pages: usize, stopped: Option<&Ad
         message += &format!(" (newest of {total}{})", if total >= 10_000 { " or more" } else { "" });
     }
     if let Some(days) = kept.limit_days {
-        message += &format!("; this urlscan.io account can search only the last {days} days");
+        message += &format!("; urlscan.io searched only the last {days} days");
     }
     if let Some(e) = stopped {
         message += &format!("; stopped early: {}", e.message);

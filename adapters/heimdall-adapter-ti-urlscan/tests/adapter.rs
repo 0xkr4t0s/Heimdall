@@ -137,6 +137,22 @@ fn ti005_an_answer_gives_one_scan_per_entry() {
 }
 
 #[test]
+fn ti005_a_recorded_answer_is_read() {
+    let page = parse::parse_page(&fixture("2026-12-22_iana.org.json")).unwrap();
+    assert_eq!((page.scans.len(), page.skipped, page.total, page.limit_days), (3, 0, Some(67), Some(30)));
+    assert_eq!(page.next.as_deref(), Some("1797844611469,01a297e3-9620-777e-a3d4-01fe49dd8e82"));
+    let (first, last) = (&page.scans[0], &page.scans[2]);
+    assert_eq!(
+        (first.url.as_str(), first.final_url.as_str()),
+        ("https://iana.org/", "https://www.iana.org/")
+    );
+    assert_eq!((first.status, first.country.as_deref()), (Some(200), None));
+    assert_eq!((first.asn.as_deref(), first.ip.as_deref()), (Some("AS13335"), Some("104.18.24.232")));
+    assert_eq!((last.country.as_deref(), last.ip.as_deref()), (Some("US"), Some("2606:4700::6812:19e8")));
+    assert!(page.scans.iter().all(|s| s.screenshot_url.is_some() && s.scanned_at.is_some()));
+}
+
+#[test]
 fn odd_answers_are_read_as_far_as_they_go() {
     for raw in [&b"<html>"[..], b"[]", b"{}", br#"{"results": {}}"#] {
         assert!(parse::parse_page(raw).is_err(), "{}", String::from_utf8_lossy(raw));
@@ -159,8 +175,9 @@ fn odd_answers_are_read_as_far_as_they_go() {
 
 #[test]
 fn refusals_give_urlscans_words() {
-    let raw = br#"{"message": "Bad query", "description": "Unbalanced bracket", "status": 400}"#;
-    assert_eq!(parse::parse_refusal(raw), "Bad query: Unbalanced bracket");
+    let recorded = |name| parse::parse_refusal(&fixture(name));
+    assert_eq!(recorded("2026-12-22_bad_key.json"), "API key supplied but not found in database!");
+    assert!(recorded("2026-12-22_bad_query.json").ends_with("but end of input found."));
     assert_eq!(parse::parse_refusal(b"oops"), "no reason given");
 }
 
@@ -174,7 +191,7 @@ async fn ti005_a_domain_gives_its_past_scans_and_the_graph() {
     assert_eq!(
         summary.message,
         "4 past scans of 3 pages for 'example.com' (newest of 5); \
-         this urlscan.io account can search only the last 1095 days"
+         urlscan.io searched only the last 1095 days"
     );
     assert_eq!((summary.results, summary.evidence, ctx.tokens()), (4, 2, 2));
     assert_eq!(sent(&server, "size"), ["3", "3"]);
@@ -241,6 +258,19 @@ async fn nfr008_the_key_goes_in_a_header_and_nowhere_else() {
         assert!(!capture.options.source_url.unwrap().contains(KEY));
     }
     assert!(!format!("{:?}{:?}", ctx.results(), ctx.log_lines()).contains(KEY));
+}
+
+#[tokio::test]
+async fn ti005_a_search_works_without_a_key() {
+    for unset in [json!(null), json!(""), json!(" ")] {
+        let server = serve_pages().await;
+        let ctx = context(&server);
+        let mut config = ctx.config.clone();
+        config.insert("api_key".to_owned(), unset);
+        let ctx = ctx.with_config(config);
+        assert_eq!(run(&ctx, json!({"domain": "example.com"})).await.unwrap().results, 4);
+        assert!(server.requests().iter().all(|r| r.header("api-key").is_none()));
+    }
 }
 
 #[tokio::test]
@@ -356,14 +386,13 @@ async fn a_cancelled_run_sends_nothing() {
 // ---------- manifest ----------
 
 #[test]
-fn the_adapter_is_off_without_a_key_and_a_pivot_from_domains_and_urls() {
+fn the_adapter_is_on_without_a_key_and_a_pivot_from_domains_and_urls() {
     let registry =
         |environ: &[(String, String)]| Registry::new(vec![std::sync::Arc::new(adapter())], environ).unwrap();
     let name = "HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY".to_owned();
-    assert_eq!(registry(&[]).get("ti_urlscan").unwrap().missing_requirements, std::slice::from_ref(&name));
+    assert!(registry(&[]).get("ti_urlscan").unwrap().missing_requirements.is_empty());
     let set = registry(&[(name, KEY.to_owned())]);
     let set = set.get("ti_urlscan").unwrap();
-    assert!(set.missing_requirements.is_empty());
     assert_eq!(set.config["api_key"], json!(KEY)); // where the run reads it
     let meta = adapter().meta().clone();
     for (kind, value) in [("HdDomain", "example.com"), ("Url", "https://example.com/a")] {
@@ -373,14 +402,14 @@ fn the_adapter_is_off_without_a_key_and_a_pivot_from_domains_and_urls() {
         std::fs::read_to_string(format!("{}/../../docs/11-data-sources.md", env!("CARGO_MANIFEST_DIR")))
             .unwrap();
     let row = doc.lines().find(|l| l.contains("`ti_urlscan`")).unwrap();
-    assert!(row.contains("1 request per 2 s, burst 3"), "{row}");
-    assert_eq!((meta.rate_limit.rate, meta.rate_limit.per_seconds, meta.rate_limit.burst), (1.0, 2.0, 3));
+    assert!(row.contains("1 request per 3 s, burst 3"), "{row}");
+    assert_eq!((meta.rate_limit.rate, meta.rate_limit.per_seconds, meta.rate_limit.burst), (1.0, 3.0, 3));
 }
 
 // ---------- canary ----------
 
 #[tokio::test]
-#[ignore = "live: queries urlscan.io with HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY"]
+#[ignore = "live: queries urlscan.io, with HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY if it is set"]
 async fn canary_example_com_has_past_scans() {
     #[allow(clippy::disallowed_methods)] // a live canary's own client, outside CI
     let client = heimdall_adapter_sdk::reqwest::Client::builder()
@@ -389,8 +418,9 @@ async fn canary_example_com_has_past_scans() {
         .unwrap();
     let ctx = FakeContext::new(&adapter());
     let mut config = ctx.config.clone();
-    config
-        .insert("api_key".to_owned(), json!(std::env::var("HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY").unwrap()));
+    if let Ok(key) = std::env::var("HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY") {
+        config.insert("api_key".to_owned(), json!(key));
+    }
     config.insert("page_size".to_owned(), json!(5));
     let ctx = ctx.with_config(config).with_http(client.clone(), client);
     let summary = run(&ctx, json!({"domain": "example.com", "max_results": 10})).await.unwrap();

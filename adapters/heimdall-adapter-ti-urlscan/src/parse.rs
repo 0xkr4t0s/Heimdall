@@ -59,7 +59,7 @@ pub struct Page {
     pub total: Option<i64>,
     /// Where the next page starts (`search_after`).
     pub next: Option<String>,
-    /// How far back this account may search, when urlscan says that it is limited.
+    /// How far back this caller may search, when urlscan says that it is limited.
     pub limit_days: Option<i64>,
 }
 

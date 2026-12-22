@@ -415,7 +415,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
 
-**Status (2026-12-22), W2.15:** the `ti_urlscan` half is built, waiting for a key (TI-005). It searches urlscan.io for past scans of a domain (with the names under it) or of one address, and never submits one. The answers it is tested on are written by hand after urlscan's field reference. Open: the live canary, recorded answers and the account's quota (the crate's README lists them). The `ti_hibp` half (TI-003) is a crate and thread of its own.
+**Status (2026-12-22), W2.15:** the `ti_urlscan` half is done (TI-005). It searches urlscan.io for past scans of a domain (with the names under it) or of one address, and never submits one. It needs no key: urlscan.io then searches only the last 30 days, and the run says so. The live canary passed without a key. Open: whether a free account's key reaches further back. The `ti_hibp` half (TI-003) is a crate and thread of its own.
 
 ### W3 — Watch over time
 
