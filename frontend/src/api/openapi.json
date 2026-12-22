@@ -3917,6 +3917,230 @@
         "title": "EntityRef",
         "type": "object"
       },
+      "EntitySetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The case it belongs to. It never reaches outside it, and goes with it.",
+            "title": "Case Id"
+          },
+          "columns": {
+            "description": "Properties to show the values of, at most 30.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "fixed": {
+            "default": false,
+            "description": "Keep the entities the set has now, not the query. Naming `ids` always does.",
+            "title": "Fixed",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "From 1 to 200 characters.",
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "sort": {
+            "description": "First key first, at most three; newest change first when empty.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreSort"
+            },
+            "title": "Sort",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "set"
+        ],
+        "title": "EntitySetIn",
+        "type": "object"
+      },
+      "EntitySetList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EntitySetOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "EntitySetList",
+        "type": "object"
+      },
+      "EntitySetOut": {
+        "description": "A saved set.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "query",
+              "list"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreSet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it finds; null for a fixed list, which is read with `{\"saved\": id}`.",
+            "title": "Set"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many entities a fixed list was given; null for a query.",
+            "title": "Size"
+          },
+          "sort": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreSort"
+            },
+            "title": "Sort",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "name",
+          "note",
+          "kind",
+          "set",
+          "columns",
+          "sort",
+          "size",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "EntitySetOut",
+        "type": "object"
+      },
+      "EntitySetPatch": {
+        "additionalProperties": false,
+        "description": "What is left out stays as it is.",
+        "properties": {
+          "add": {
+            "description": "Entities to put into a fixed list.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Add",
+            "type": "array"
+          },
+          "columns": {
+            "description": "Properties to show the values of, at most 30.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "remove": {
+            "description": "Entities to take out of it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Remove",
+            "type": "array"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "A new query, for a set that is one."
+          },
+          "sort": {
+            "description": "First key first, at most three; newest change first when empty.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreSort"
+            },
+            "title": "Sort",
+            "type": "array"
+          }
+        },
+        "title": "EntitySetPatch",
+        "type": "object"
+      },
       "EvidenceOut": {
         "properties": {
           "adapter": {
@@ -4085,6 +4309,1091 @@
           "next_cursor"
         ],
         "title": "EvidencePage",
+        "type": "object"
+      },
+      "ExploreBucket": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value in words, where it is an id or a type.",
+            "title": "Label"
+          },
+          "n": {
+            "description": "Entities of the set that have it. One with several values counts once for each.",
+            "title": "N",
+            "type": "integer"
+          },
+          "test": {
+            "$ref": "#/components/schemas/ExploreTest"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label",
+          "n",
+          "test"
+        ],
+        "title": "ExploreBucket",
+        "type": "object"
+      },
+      "ExploreCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ExploreCase",
+        "type": "object"
+      },
+      "ExploreCell": {
+        "properties": {
+          "total": {
+            "description": "How many different values it has; at most 20 are listed.",
+            "title": "Total",
+            "type": "integer"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total",
+          "values"
+        ],
+        "title": "ExploreCell",
+        "type": "object"
+      },
+      "ExploreCount": {
+        "additionalProperties": false,
+        "description": "One way to count a set.",
+        "properties": {
+          "by": {
+            "$ref": "#/components/schemas/ExploreCountKey"
+          },
+          "per": {
+            "description": "For dates: count whole years, months or days.",
+            "enum": [
+              "year",
+              "month",
+              "day"
+            ],
+            "title": "Per",
+            "type": "string"
+          }
+        },
+        "required": [
+          "by"
+        ],
+        "title": "ExploreCount",
+        "type": "object"
+      },
+      "ExploreCountKey": {
+        "description": "What to count by.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "enum": [
+                  "type",
+                  "case",
+                  "source",
+                  "mark",
+                  "prop",
+                  "first_seen",
+                  "last_seen"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "title": "ExploreCountKeyField",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "description": "Each value of this property.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "prop"
+            ],
+            "title": "ExploreCountKeyProp",
+            "type": "object"
+          }
+        ],
+        "title": "ExploreCountKey"
+      },
+      "ExploreCounted": {
+        "properties": {
+          "buckets": {
+            "description": "The commonest values first.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreBucket"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
+          "by": {
+            "$ref": "#/components/schemas/ExploreCount"
+          },
+          "values": {
+            "description": "Different values.",
+            "title": "Values",
+            "type": "integer"
+          },
+          "with": {
+            "description": "Entities that have any value of it.",
+            "title": "With",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by",
+          "with",
+          "values",
+          "buckets"
+        ],
+        "title": "ExploreCounted",
+        "type": "object"
+      },
+      "ExploreCounts": {
+        "properties": {
+          "counts": {
+            "description": "One for each of `by`, in that order.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreCounted"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "total": {
+            "description": "All entities of the set.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "counts"
+        ],
+        "title": "ExploreCounts",
+        "type": "object"
+      },
+      "ExploreCountsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "description": "At most 10.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreCount"
+            },
+            "title": "By",
+            "type": "array"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Values of each, from 1 to 200.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          }
+        },
+        "required": [
+          "set",
+          "by"
+        ],
+        "title": "ExploreCountsIn",
+        "type": "object"
+      },
+      "ExploreEnds": {
+        "properties": {
+          "directed": {
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "from": {
+            "description": "The property at the end the link runs from (`owner`).",
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "directed"
+        ],
+        "title": "ExploreEnds",
+        "type": "object"
+      },
+      "ExploreFind": {
+        "additionalProperties": false,
+        "description": "Every entity that passes all of `where`; with none, every entity there is.",
+        "properties": {
+          "of": {
+            "default": "things",
+            "description": "`things` leaves out the relationships that FollowTheMoney keeps as entities (an `Ownership`, a `Directorship`); `links` is only those.",
+            "enum": [
+              "things",
+              "links"
+            ],
+            "title": "Of",
+            "type": "string"
+          },
+          "where": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreTest"
+            },
+            "title": "Where",
+            "type": "array"
+          }
+        },
+        "title": "ExploreFind",
+        "type": "object"
+      },
+      "ExploreIn": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "Properties to show the values of, at most 30.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`next_cursor` of the page before.",
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 50,
+            "description": "From 1 to 500.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "sort": {
+            "description": "First key first, at most three; newest change first when empty.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreSort"
+            },
+            "title": "Sort",
+            "type": "array"
+          }
+        },
+        "required": [
+          "set"
+        ],
+        "title": "ExploreIn",
+        "type": "object"
+      },
+      "ExploreItem": {
+        "description": "An entity of the set.",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/ExploreCase"
+          },
+          "first_seen": {
+            "format": "date-time",
+            "title": "First Seen",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreMark"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Who says something about it: tools, `operator`, `ai`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExploreCell"
+            },
+            "description": "The columns asked for that it has values of, by property.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption",
+          "marks",
+          "sources",
+          "first_seen",
+          "last_seen",
+          "updated_at",
+          "values"
+        ],
+        "title": "ExploreItem",
+        "type": "object"
+      },
+      "ExploreLinkTest": {
+        "additionalProperties": false,
+        "description": "It is linked to something. Links never leave a case.",
+        "properties": {
+          "at_least": {
+            "default": 1,
+            "description": "To at least this many different ones of them: 2 finds what they share.",
+            "title": "At Least",
+            "type": "integer"
+          },
+          "by": {
+            "description": "By one of these: a relationship (`Ownership`; `Interest` covers the kinds of it), or a property that names another entity (`owner`, or `UserAccount:owner` for that type's only).",
+            "items": {
+              "type": "string"
+            },
+            "title": "By",
+            "type": "array"
+          },
+          "direction": {
+            "default": "either",
+            "description": "Which way it runs, seen from the entity being tested: `out` from it, `in` to it. A link without a direction counts both ways.",
+            "enum": [
+              "either",
+              "out",
+              "in"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "link": {
+            "description": "The relationship itself passes all of these (`percentage` from 50).",
+            "items": {
+              "$ref": "#/components/schemas/ExploreTest"
+            },
+            "title": "Link",
+            "type": "array"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "To something in this set; to anything when left out."
+          }
+        },
+        "title": "ExploreLinkTest",
+        "type": "object"
+      },
+      "ExploreMark": {
+        "description": "`needs_you`: a merge suggestion about it is open. `not_checked`: a model proposed a value nobody has looked at. `checked`: the operator stated or accepted a value. `ruled_out`: the operator turned a proposed value down.",
+        "enum": [
+          "needs_you",
+          "not_checked",
+          "checked",
+          "ruled_out"
+        ],
+        "title": "ExploreMark",
+        "type": "string"
+      },
+      "ExploreNamed": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption"
+        ],
+        "title": "ExploreNamed",
+        "type": "object"
+      },
+      "ExplorePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null on the last page.",
+            "title": "Next Cursor"
+          },
+          "total": {
+            "description": "All entities of the set.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "total"
+        ],
+        "title": "ExplorePage",
+        "type": "object"
+      },
+      "ExploreProperty": {
+        "description": "Listed once, with the type that defines it; the kinds of that type have it too.",
+        "properties": {
+          "kind": {
+            "description": "The kind of value (`email`, `date`, `entity`).",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "of": {
+            "title": "Of",
+            "type": "string"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a property that names another entity, the type of it.",
+            "title": "Range"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "of",
+          "kind",
+          "range"
+        ],
+        "title": "ExploreProperty",
+        "type": "object"
+      },
+      "ExploreSet": {
+        "description": "Which entities. An object with one key.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "find": {
+                "$ref": "#/components/schemas/ExploreFind"
+              }
+            },
+            "required": [
+              "find"
+            ],
+            "title": "ExploreSetFind",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "description": "These entities. One that was merged into another counts as the other; an unknown id counts for nothing. At most 10,000.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "ids"
+            ],
+            "title": "ExploreSetIds",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "saved": {
+                "description": "A saved set, by its id, as it is when the query runs.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "saved"
+            ],
+            "title": "ExploreSetSaved",
+            "type": "object"
+          }
+        ],
+        "title": "ExploreSet"
+      },
+      "ExploreSort": {
+        "additionalProperties": false,
+        "description": "A sort key. An entity without it comes last, whichever way.",
+        "properties": {
+          "by": {
+            "$ref": "#/components/schemas/ExploreSortKey"
+          },
+          "desc": {
+            "default": false,
+            "title": "Desc",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "by"
+        ],
+        "title": "ExploreSort",
+        "type": "object"
+      },
+      "ExploreSortKey": {
+        "description": "What to sort by.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "enum": [
+                  "caption",
+                  "type",
+                  "case",
+                  "first_seen",
+                  "last_seen",
+                  "updated"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "title": "ExploreSortKeyField",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "description": "The lowest value of this property, or the highest when sorting down.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "prop"
+            ],
+            "title": "ExploreSortKeyProp",
+            "type": "object"
+          }
+        ],
+        "title": "ExploreSortKey"
+      },
+      "ExploreSpan": {
+        "additionalProperties": false,
+        "description": "A stretch of time, both ends included: a day (`2026-12-22`, all of it, in UTC) or a time with its zone.",
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "title": "ExploreSpan",
+        "type": "object"
+      },
+      "ExploreTest": {
+        "description": "Something that is true or false of one entity. An object with one key.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/ExploreTypeTest"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "ExploreTestType",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "description": "It belongs to one of these cases.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "case"
+            ],
+            "title": "ExploreTestCase",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "$ref": "#/components/schemas/ExploreValueTest"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "title": "ExploreTestValue",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "linked": {
+                "$ref": "#/components/schemas/ExploreLinkTest"
+              }
+            },
+            "required": [
+              "linked"
+            ],
+            "title": "ExploreTestLinked",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "mark": {
+                "description": "It carries one of these marks.",
+                "items": {
+                  "$ref": "#/components/schemas/ExploreMark"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "mark"
+            ],
+            "title": "ExploreTestMark",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "in": {
+                "$ref": "#/components/schemas/ExploreSet"
+              }
+            },
+            "required": [
+              "in"
+            ],
+            "title": "ExploreTestIn",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "all": {
+                "description": "Every one of these holds.",
+                "items": {
+                  "$ref": "#/components/schemas/ExploreTest"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "all"
+            ],
+            "title": "ExploreTestAll",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "any": {
+                "description": "At least one of these holds.",
+                "items": {
+                  "$ref": "#/components/schemas/ExploreTest"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "any"
+            ],
+            "title": "ExploreTestAny",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "not": {
+                "$ref": "#/components/schemas/ExploreTest"
+              }
+            },
+            "required": [
+              "not"
+            ],
+            "title": "ExploreTestNot",
+            "type": "object"
+          }
+        ],
+        "title": "ExploreTest"
+      },
+      "ExploreType": {
+        "properties": {
+          "featured": {
+            "description": "The properties to show first, in order.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Featured",
+            "type": "array"
+          },
+          "is_abstract": {
+            "description": "Only its kinds occur, never it.",
+            "title": "Is Abstract",
+            "type": "boolean"
+          },
+          "kind_of": {
+            "description": "Everything it is a kind of, itself left out.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Kind Of",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreEnds"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a relationship, its two ends.",
+            "title": "Link"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plural": {
+            "title": "Plural",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "plural",
+          "kind_of",
+          "is_abstract",
+          "featured",
+          "link"
+        ],
+        "title": "ExploreType",
+        "type": "object"
+      },
+      "ExploreTypeTest": {
+        "additionalProperties": false,
+        "description": "What kind of thing it is.",
+        "properties": {
+          "exact": {
+            "default": false,
+            "description": "Only the types named, without the kinds of them.",
+            "title": "Exact",
+            "type": "boolean"
+          },
+          "is": {
+            "description": "Types. One covers the kinds of it: `LegalEntity` is people, companies and organisations.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Is",
+            "type": "array"
+          }
+        },
+        "required": [
+          "is"
+        ],
+        "title": "ExploreTypeTest",
+        "type": "object"
+      },
+      "ExploreValue": {
+        "description": "One value, and who says it.",
+        "properties": {
+          "cut": {
+            "description": "`value` is only its first 1,000 characters.",
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreNamed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity it names, when it names one.",
+            "title": "Entity"
+          },
+          "evidence": {
+            "description": "The evidence it cites (SHA-256).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "cut",
+          "entity",
+          "sources",
+          "evidence"
+        ],
+        "title": "ExploreValue",
+        "type": "object"
+      },
+      "ExploreValueTest": {
+        "additionalProperties": false,
+        "description": "The entity has one value of which everything given here is true. It is one and the same value: \"an email that ti_rdap gave\" is one test, \"an email, and something from ti_rdap\" is two.",
+        "properties": {
+          "contains": {
+            "description": "It has this text in it, in any case.",
+            "title": "Contains",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "It cites one of these evidence items (SHA-256).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "first_seen": {
+            "$ref": "#/components/schemas/ExploreSpan",
+            "description": "When Heimdall first had it."
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The lowest it may be: a number, or a date as text, as exact as it is known (`1980`, `1980-05`).",
+            "title": "From"
+          },
+          "is": {
+            "description": "It is one of these, compared the way entities are matched. For a property that names an entity: its id.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Is",
+            "type": "array"
+          },
+          "kinds": {
+            "description": "It is of one of these kinds of value, whatever the property: `name` covers aliases, `country` covers nationality.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "last_seen": {
+            "$ref": "#/components/schemas/ExploreSpan",
+            "description": "When Heimdall last saw it stated."
+          },
+          "maybe": {
+            "default": false,
+            "description": "Take a date that is only known roughly when it could lie in the range. Without it, a date has to lie in the range for certain.",
+            "title": "Maybe",
+            "type": "boolean"
+          },
+          "min_confidence": {
+            "description": "From 0 to 1.",
+            "title": "Min Confidence",
+            "type": "number"
+          },
+          "props": {
+            "description": "It is of one of these properties (`email`, `birthDate`).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Props",
+            "type": "array"
+          },
+          "runs": {
+            "description": "One of these runs stated it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "sources": {
+            "description": "One of these says so: a tool (`ti_rdap`), or `operator` or `ai`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "starts_with": {
+            "description": "It starts with this text, in any case.",
+            "title": "Starts With",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The highest it may be, itself included.",
+            "title": "To"
+          }
+        },
+        "title": "ExploreValueTest",
+        "type": "object"
+      },
+      "ExploreVocabulary": {
+        "description": "The types and properties a query can name.",
+        "properties": {
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreProperty"
+            },
+            "title": "Properties",
+            "type": "array"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreType"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "types",
+          "properties"
+        ],
+        "title": "ExploreVocabulary",
         "type": "object"
       },
       "ExportIn": {
@@ -16089,6 +17398,118 @@
         ]
       }
     },
+    "/api/explore": {
+      "post": {
+        "description": "One page of a set of entities, of one case or of all (GRAPH-011). Changes nothing; a query is too long for a URL.",
+        "operationId": "explore",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplorePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Explore",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/explore/counts": {
+      "post": {
+        "description": "How many entities of a set have each value of a property, a type, a source or a date (GRAPH-011). Each value comes with the test that keeps exactly its entities. Changes nothing.",
+        "operationId": "explore_counts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreCountsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreCounts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Explore Counts",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/explore/vocabulary": {
+      "get": {
+        "description": "The types and properties a query can name.",
+        "operationId": "explore_vocabulary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreVocabulary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Explore Vocabulary",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
     "/api/fusion/{job_id}": {
       "get": {
         "description": "The search job's hits from every engine and frame, grouped by page and by thumbnail and\nranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the\nresults so far while the job runs. `entity_ids` lists the group's pages already in the graph.",
@@ -18892,6 +20313,240 @@
         "summary": "Search",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/api/sets": {
+      "get": {
+        "description": "The saved sets, last changed first (GRAPH-011).",
+        "operationId": "list_sets",
+        "parameters": [
+          {
+            "description": "Only those a search in this case can use: its own, and those of no case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitySetList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sets",
+        "tags": [
+          "sets"
+        ]
+      },
+      "post": {
+        "description": "Save a set, as a query or as a fixed list of at most 10,000 entities.",
+        "operationId": "create_set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntitySetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitySetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Create Set",
+        "tags": [
+          "sets"
+        ]
+      }
+    },
+    "/api/sets/{set_id}": {
+      "delete": {
+        "description": "Delete a saved set. Its entities stay.",
+        "operationId": "delete_set",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such saved set."
+          },
+          "409": {
+            "description": "Another saved set is made from it."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Set",
+        "tags": [
+          "sets"
+        ]
+      },
+      "get": {
+        "description": "One saved set.",
+        "operationId": "get_set",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitySetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such saved set."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Set",
+        "tags": [
+          "sets"
+        ]
+      },
+      "patch": {
+        "description": "Rename a saved set, change its query, or add to and remove from its list.",
+        "operationId": "update_set",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntitySetPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitySetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such saved set."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Set",
+        "tags": [
+          "sets"
         ]
       }
     },
