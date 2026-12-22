@@ -19,8 +19,9 @@ use crate::question::{Question, Window};
 
 /// Positions read of one series. A busy harbour or airport has some 100,000 a day.
 const MAX_POSITIONS: usize = 500_000;
-/// Earlier results read of one kind.
+/// Earlier results read of one kind. Each aircraft brings up to 200 positions, so fewer of them.
 const MAX_RESULTS: i64 = 20_000;
+const MAX_ARCHIVED: i64 = 4_000;
 /// How long one of the reads may take before that source counts as failed.
 const READ_TIMEOUT: &str = "20s";
 /// How far outside the place positions are read, for how something came and went.
@@ -79,6 +80,7 @@ async fn earlier(
     kind: &str,
     window: &Window,
     cases: Option<&[String]>,
+    most: i64,
 ) -> Result<Vec<Row>, sqlx::Error> {
     let day = |at: OffsetDateTime| at.date().to_string();
     sqlx::query_as!(
@@ -102,7 +104,7 @@ async fn earlier(
         cases,
         day(window.from - Duration::DAY),
         day(window.to + Duration::DAY),
-        MAX_RESULTS,
+        most,
     )
     .fetch_all(conn)
     .await
@@ -323,10 +325,11 @@ async fn of_source(
     cases: Option<&[String]>,
     movers: &mut Movers,
 ) -> Result<(Source, Vec<Hit>)> {
-    let rows = earlier(conn, kind_of(name), &q.window, cases).await?;
+    let most = if name == "geo_adsb_archive" { MAX_ARCHIVED } else { MAX_RESULTS };
+    let rows = earlier(conn, kind_of(name), &q.window, cases, most).await?;
     let mut source = Source::new(name, title);
     source.message = Some("from earlier searches only".to_owned());
-    if i64::try_from(rows.len()).is_ok_and(|n| n >= MAX_RESULTS) {
+    if i64::try_from(rows.len()).is_ok_and(|n| n >= most) {
         source = source.with(State::Incomplete, "earlier searches found more than was read".to_owned());
     }
     let read = read(&rows.iter().collect::<Vec<_>>(), q, false, movers);
