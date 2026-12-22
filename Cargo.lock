@@ -1428,6 +1428,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-fact-google"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-nominatim"
 version = "0.1.0"
 dependencies = [
@@ -1864,6 +1881,7 @@ dependencies = [
  "heimdall-adapter-capture-page",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
+ "heimdall-adapter-fact-google",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
  "heimdall-adapter-geo-streetlevel",

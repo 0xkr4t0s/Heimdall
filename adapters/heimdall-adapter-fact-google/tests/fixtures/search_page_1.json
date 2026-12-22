@@ -1,0 +1,40 @@
+{
+  "claims": [
+    {
+      "text": "The harbour bridge collapsed on Monday",
+      "claimant": "Viral posts",
+      "claimDate": "2026-11-02T00:00:00Z",
+      "claimReview": [
+        {
+          "publisher": {"name": "Example Checks", "site": "checks.example.org"},
+          "url": "https://www.checks.example.org/harbour-bridge/?utm_source=feed",
+          "title": "No, the harbour bridge did not collapse",
+          "reviewDate": "2026-11-03T00:00:00Z",
+          "textualRating": "False",
+          "languageCode": "en"
+        },
+        {
+          "publisher": {"site": "fakten.example.net"},
+          "url": "https://fakten.example.net/hafenbruecke",
+          "textualRating": "Größtenteils falsch",
+          "languageCode": "de"
+        }
+      ]
+    },
+    {"text": "A claim nobody reviewed yet"},
+    {
+      "text": "The bridge was closed for a week",
+      "claimReview": [
+        {"publisher": {"name": "No Link"}, "textualRating": "True"},
+        {
+          "publisher": {"name": "Example Checks", "site": "checks.example.org"},
+          "url": "https://www.checks.example.org/harbour-bridge/",
+          "title": "No, the harbour bridge did not collapse",
+          "textualRating": "Half true",
+          "languageCode": "en"
+        }
+      ]
+    }
+  ],
+  "nextPageToken": "CAo"
+}
