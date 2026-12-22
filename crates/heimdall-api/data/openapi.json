@@ -4168,6 +4168,17 @@
      "status": {
       "title": "Status",
       "type": "string"
+     },
+     "recipe_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RecipeBrief"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only on the job of a server-side recipe: its steps, and what it waits for"
      }
     },
     "required": [

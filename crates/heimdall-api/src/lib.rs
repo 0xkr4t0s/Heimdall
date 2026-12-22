@@ -9,7 +9,7 @@
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
-//!   `heimdall-timeline` and the browser hand-off of `heimdall-browser` are nested under `/api` inside
+//!   `heimdall-timeline`, `heimdall-recipes` and the browser hand-off of `heimdall-browser` are nested under `/api` inside
 //!   this crate's, beside its own case summary and suggestion routes ([`case_ai`]). The live
 //!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
@@ -56,6 +56,7 @@ use heimdall_http::require_operator;
 use heimdall_http::security::security_headers;
 use heimdall_jobs::JobsState;
 use heimdall_maps::MapsState;
+use heimdall_recipes::RecipesState;
 use tower_http::catch_panic::CatchPanicLayer;
 
 pub use spa::Spa;
@@ -71,6 +72,16 @@ pub fn routes(state: AppState) -> Router {
         redis: state.redis.clone(),
         sessions: state.sessions.clone(),
     };
+    let jobs = JobsState {
+        db: state.db.clone(),
+        redis: state.redis.clone(),
+        pubsub: state.pubsub.clone(),
+        enqueuer: state.enqueuer.clone(),
+        registry: state.registry.clone(),
+        settings: state.settings.clone(),
+        store: state.store.clone(),
+        agent: state.agent.clone(),
+    };
     let behind_sign_in: Router = Router::new()
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
@@ -78,16 +89,8 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_geoint::router::<AppState>())
         .merge(heimdall_agent::router::<AppState>())
         .merge(chronolocation::router().with_state::<AppState>(state.clone()))
-        .merge(heimdall_jobs::router::<AppState>(JobsState {
-            db: state.db.clone(),
-            redis: state.redis.clone(),
-            pubsub: state.pubsub.clone(),
-            enqueuer: state.enqueuer.clone(),
-            registry: state.registry.clone(),
-            settings: state.settings.clone(),
-            store: state.store.clone(),
-            agent: state.agent.clone(),
-        }))
+        .merge(heimdall_recipes::router::<AppState>(RecipesState::new(&jobs)))
+        .merge(heimdall_jobs::router::<AppState>(jobs))
         .merge(heimdall_fusion::router::<AppState>(FusionState {
             db: state.db.clone(),
             store: state.store.clone(),

@@ -5,8 +5,11 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 
 use serde_json::Value;
 use sqlx::PgConnection;
+use sqlx::types::Json;
 use time::OffsetDateTime;
 use ulid::{Generator, Ulid};
+
+use crate::recipe::RecipeState;
 
 pub const JOB_STATUSES: [&str; 6] = ["queued", "running", "succeeded", "partial", "failed", "cancelled"];
 pub const RUN_STATUSES: [&str; 6] = ["queued", "running", "needs_human", "succeeded", "failed", "cancelled"];
@@ -50,6 +53,8 @@ pub struct Job {
     pub created_at: OffsetDateTime,
     pub started_at: Option<OffsetDateTime>,
     pub finished_at: Option<OffsetDateTime>,
+    /// A server-side recipe's steps (ADR-0039); null for every other job.
+    pub recipe_state: Option<Json<RecipeState>>,
 }
 
 /// A row of `jobs.adapter_run` (without the run-claim columns, which only the queue reads).
@@ -96,8 +101,8 @@ pub struct RunResult {
 pub async fn get_job(conn: &mut PgConnection, job_id: &str) -> Result<Option<Job>, sqlx::Error> {
     sqlx::query_as!(
         Job,
-        "SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at, \
-         finished_at FROM jobs.job WHERE id = $1",
+        r#"SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at,
+                  finished_at, recipe_state AS "recipe_state: Json<RecipeState>" FROM jobs.job WHERE id = $1"#,
         job_id
     )
     .fetch_optional(conn)
@@ -108,8 +113,8 @@ pub async fn get_job(conn: &mut PgConnection, job_id: &str) -> Result<Option<Job
 pub async fn lock_job(conn: &mut PgConnection, job_id: &str) -> Result<Option<Job>, sqlx::Error> {
     sqlx::query_as!(
         Job,
-        "SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at, \
-         finished_at FROM jobs.job WHERE id = $1 FOR NO KEY UPDATE",
+        r#"SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at,
+                  finished_at, recipe_state AS "recipe_state: Json<RecipeState>" FROM jobs.job WHERE id = $1 FOR NO KEY UPDATE"#,
         job_id
     )
     .fetch_optional(conn)
@@ -188,12 +193,14 @@ pub async fn save_run(conn: &mut PgConnection, run: &AdapterRun) -> Result<(), s
 /// Writes the columns of a job that change after it is made.
 pub async fn save_job(conn: &mut PgConnection, job: &Job) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "UPDATE jobs.job SET status = $2, cancel_requested = $3, started_at = $4, finished_at = $5 WHERE id = $1",
+        "UPDATE jobs.job SET status = $2, cancel_requested = $3, started_at = $4, finished_at = $5, \
+         recipe_state = $6 WHERE id = $1",
         job.id,
         job.status,
         job.cancel_requested,
         job.started_at,
         job.finished_at,
+        job.recipe_state.as_ref() as Option<&Json<RecipeState>>,
     )
     .execute(conn)
     .await?;
