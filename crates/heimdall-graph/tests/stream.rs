@@ -356,7 +356,7 @@ async fn graph008_ids_belong_to_their_file_unless_it_names_a_source() {
     // A clash with what the case holds is reported.
     let clash = stream(&[
         json!({"id": bob, "schema": "Company", "properties": {"name": ["Bob Ltd"]}}),
-        out[0].clone(),
+        of["Ada"].clone(),
     ]);
     let report = api.import(&case, &clash, None).await;
     assert_eq!(counts(&report)[3..], [1, 1]);
