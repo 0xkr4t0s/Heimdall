@@ -1274,6 +1274,26 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     ).not.toBeInTheDocument()
   })
 
+  const bar = (name: string) => {
+    const row = screen.getByRole("button", { name: new RegExp(name) })
+    const track = within(row).getByTestId("score-bar")
+    return (track.firstElementChild as HTMLElement).style.width
+  }
+
+  it("draws a weak best candidate's score as weak (UI-009)", async () => {
+    backend({
+      clues: [clue({ id: "C1" }), clue({ id: "C2" }), clue({ id: "C3" })],
+      candidates: [
+        candidate({ id: "K1", label: "Gdansk", rank: 1, score: 1 }),
+        candidate({ id: "K2", label: "Riga", rank: 2, score: -0.4 }),
+      ],
+    })
+    await renderApp(PAGE)
+    await screen.findByRole("list", { name: "Candidates" })
+    expect(bar("Gdansk")).toBe("25%")
+    expect(bar("Riga")).toBe("0%")
+  })
+
   it("splits the shortlist from what was ruled out, and says why", async () => {
     backend({
       clues: [clue({ id: "C1", summary: "Polish road sign" })],
@@ -1304,6 +1324,8 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     const short = await screen.findByRole("list", { name: "Candidates" })
     expect(within(short).queryByText("Riga")).not.toBeInTheDocument()
     expect(within(short).getByText("Web lead")).toBeInTheDocument()
+    // One clue that stands and full certainty make 2 the most a place could score.
+    expect(bar("Gdansk")).toBe("100%")
     await user.click(within(short).getByRole("button", { name: /Gdansk/ }))
     expect(within(short).getByText(/Clues for it \+2\.50/)).toHaveTextContent(
       "Challenge pass −0.50"
@@ -1340,19 +1362,44 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
       },
       { kind: "tool_result" }
     )
+    // A crop the agent made of the subject, which the case lists on its second page.
+    const crop = "b".repeat(64)
+    be.addStep(
+      {
+        tool: "media_crop",
+        status: "succeeded",
+        results: [],
+        results_total: 0,
+        evidence: [{ sha256: crop, mime: "image/png", size: 1 }],
+      },
+      { kind: "tool_result" }
+    )
     server.use(
-      http.get(api("/cases/:id/evidence"), () =>
+      http.get(api("/cases/:id/evidence"), ({ request }) =>
         HttpResponse.json({
-          items: [
-            makeEvidence(),
-            makeEvidence({ sha256: "d".repeat(64), original_name: "quay.jpg" }),
-            makeEvidence({
-              sha256: "e".repeat(64),
-              original_name: "side.png",
-              transform: { tool: "heimdall-geoint", op: "side_by_side" },
-            }),
-          ],
-          next_cursor: null,
+          items: new URL(request.url).searchParams.get("cursor")
+            ? [
+                makeEvidence({
+                  sha256: crop,
+                  original_name: "crop.png",
+                  derived_from_sha256: SUBJECT,
+                }),
+              ]
+            : [
+                makeEvidence(),
+                makeEvidence({
+                  sha256: "d".repeat(64),
+                  original_name: "quay.jpg",
+                }),
+                makeEvidence({
+                  sha256: "e".repeat(64),
+                  original_name: "side.png",
+                  transform: { tool: "heimdall-geoint", op: "side_by_side" },
+                }),
+              ],
+          next_cursor: new URL(request.url).searchParams.get("cursor")
+            ? null
+            : "p2",
         })
       )
     )
@@ -1361,7 +1408,7 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     await user.click(await screen.findByRole("button", { name: /Tower/ }))
     await user.click(screen.getByRole("button", { name: "Confirm location" }))
     const dialog = await screen.findByRole("dialog")
-    // The tools' pictures come first; the subject and an earlier bundle's parts aren't offered.
+    // The tools' pictures come first; the subject, its crops and an earlier bundle's parts aren't offered.
     await within(dialog).findByRole("button", { name: "quay.jpg" })
     const choices = within(dialog).getByRole("list", {
       name: "Reference pictures",

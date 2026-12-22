@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 
 export type HitKind = SearchHit["kind"]
 export type SearchParams = { q?: string; case?: string; kind?: HitKind }
@@ -216,6 +217,7 @@ function HitCard({ hit }: { hit: SearchHit }) {
 }
 
 function HitLink({ hit }: { hit: SearchHit }) {
+  const sourceTitle = useSourceTitle()
   const className = "font-semibold text-foreground hover:underline"
   const params = { caseId: hit.case_id }
   if (hit.kind === "entity")
@@ -248,7 +250,7 @@ function HitLink({ hit }: { hit: SearchHit }) {
       className={className}
     >
       {hit.title}
-      {hit.adapter ? ` from ${hit.adapter}` : ""}
+      {hit.adapter ? ` from ${sourceTitle(hit.adapter)}` : ""}
     </Link>
   ) : (
     <span className={className}>{hit.title}</span>
