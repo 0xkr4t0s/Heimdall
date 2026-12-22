@@ -5,7 +5,7 @@
 //! An adapter offers pivots through `[pivot]` in its adapter.toml (04 §4), which maps an input kind
 //! to the field of its input that receives the value:
 //!
-//! - `Url`: each URL-typed value of the entity.
+//! - `Url`, `Phone`: each value of the entity of that type.
 //! - `Image`, `Video`, `Audio`, `Text`, `Evidence`: the case's evidence item an entity stands for, named by
 //!   its SHA-256 in `contentHash`; the kind follows the item's MIME type, and `Evidence` takes any
 //!   live item.
@@ -28,7 +28,7 @@ use sqlx::PgConnection;
 use crate::adapter_state::{AdapterState, adapter_state};
 
 /// Statement types that give pivot values besides the caption.
-pub const PIVOT_TYPES: [&str; 2] = ["url", "checksum"];
+pub const PIVOT_TYPES: [&str; 3] = ["url", "phone", "checksum"];
 pub const MEDIA_KINDS: [(&str, &str); 4] =
     [("image/", "Image"), ("video/", "Video"), ("audio/", "Audio"), ("text/", "Text")];
 
@@ -91,6 +91,8 @@ pub async fn pivot_values(
         }
         if st.prop_type == "url" {
             add("Url", &st.value);
+        } else if st.prop_type == "phone" {
+            add("Phone", &st.value);
         } else if st.prop_type == "checksum" && SHA256.is_match(&st.value.to_lowercase()) {
             hashes.push(st.value.to_lowercase());
         }

@@ -138,7 +138,7 @@ on = ["RateLimited", "SourceUnavailable", "Timeout"]
 Image = "image_sha256"
 ```
 
-`[pivot]` makes the adapter a pivot from entities in the graph view (GRAPH-007, `heimdall.jobs.pivots`). Each key is an input kind and each value the field of the adapter's input that receives the entity's value; the other fields keep their defaults. Kinds: `Url` (each URL-typed value of the entity), `Image`, `Video`, `Audio`, `Text` (the case's evidence item the entity stands for, by its SHA-256 in `contentHash`, matched on MIME type), `Evidence` (any such item), or an FtM/`Hd*` schema name (the entity's caption, for that schema and its descendants). A pivot is offered only when the resulting input validates. An adapter without `[pivot]` offers none, e.g. one whose input needs more than one value (`media_crop`).
+`[pivot]` makes the adapter a pivot from entities in the graph view (GRAPH-007, `heimdall.jobs.pivots`). Each key is an input kind and each value the field of the adapter's input that receives the entity's value; the other fields keep their defaults. Kinds: `Url` and `Phone` (each value of the entity of that type), `Image`, `Video`, `Audio`, `Text` (the case's evidence item the entity stands for, by its SHA-256 in `contentHash`, matched on MIME type), `Evidence` (any such item), or an FtM/`Hd*` schema name (the entity's caption, for that schema and its descendants). A pivot is offered only when the resulting input validates. An adapter without `[pivot]` offers none, e.g. one whose input needs more than one value (`media_crop`).
 
 ## 5. Browser adapters
 

@@ -100,11 +100,22 @@ pub(crate) static ENUMS: LazyLock<Enums> =
 #[derive(Debug, Deserialize)]
 pub(crate) struct PhoneDesc(pub String, pub Vec<i32>, pub Vec<i32>);
 
+/// How numbers of a pattern are written: `[pattern, template, leading digits, national prefix rule]`.
+#[derive(Debug, Deserialize)]
+pub(crate) struct PhoneFormat(pub String, pub String, pub Option<String>, pub Option<String>);
+
 #[derive(Debug, Deserialize)]
 pub(crate) struct PhoneRegion {
     pub country_code: u32,
     pub general: Option<PhoneDesc>,
-    pub types: Vec<PhoneDesc>,
+    /// By number type (`fixed_line`, `mobile`, ...); a type the region doesn't have is left out.
+    pub types: HashMap<String, PhoneDesc>,
+    pub formats: Vec<PhoneFormat>,
+    /// Where the international format differs from the national one.
+    #[serde(default)]
+    pub intl_formats: Vec<PhoneFormat>,
+    #[serde(default)]
+    pub same_mobile_and_fixed_line: bool,
     pub international_prefix: Option<String>,
     pub national_prefix_for_parsing: Option<String>,
     pub national_prefix_transform_rule: Option<String>,

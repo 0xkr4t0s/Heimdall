@@ -178,7 +178,7 @@ The backend was ported from Python crate by crate and switched at gate G3 ([09](
 5. **A changed query or migration refreshes `.sqlx/`.** With a database of the test Postgres that the owner role owns and that has PostGIS installed: `export DATABASE_URL=postgres://heimdall:test-owner@127.0.0.1:55432/<database>`, `cargo sqlx migrate run`, `cargo sqlx prepare --workspace` (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`). Tests and the test kit use the unchecked `sqlx::query`, so `.sqlx/` holds library queries only.
 6. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
 
-**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. The `test` job also checks, builds and tests `heimdall-c2pa` (`tools/c2pa/`, its own workspace) and puts it on `PATH` for `media_c2pa`'s tests. The Python that remains (`tools/py/`, card R24) has its own workflow, `tools-py.yml`: ruff, the tests (the canary runner's and the fixture scrubber's too) and the two generators that never needed Heimdall's Python code (`sdk_pyjson_fixtures.py --check`, `ftm_stream_fixtures.py --check`); each tool's lock installed with its hashes and the tool started (the transcription CLI's tests on Whisper tiny); the image's `tools-nomodel` stage built and each tool started in it.
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. The `test` job also checks, builds and tests `heimdall-c2pa` (`tools/c2pa/`, its own workspace) and puts it on `PATH` for `media_c2pa`'s tests. The Python that remains (`tools/py/`, card R24) has its own workflow, `tools-py.yml`: ruff, the tests (the canary runner's and the fixture scrubber's too) and the three generators that never needed Heimdall's Python code (`sdk_pyjson_fixtures.py`, `ftm_stream_fixtures.py` and `phone_data.py`, each with `--check`); each tool's lock installed with its hashes and the tool started (the transcription CLI's tests on Whisper tiny); the image's `tools-nomodel` stage built and each tool started in it.
 
 ### Critical test cases, `heimdall-core` (card R0)
 
@@ -794,3 +794,13 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
+
+### Critical test cases, `heimdall-adapter-inv-phone` (card W2.9)
+
+There is no Python adapter to match, but the reading and formatting are held to the Python `phonenumbers` library: `scripts/phone_data.py` writes the numbering plans and the cases, and CI runs it with `--check`.
+
+- INV-009, the library's answers (`heimdall-ftm/tests/phone.rs`): the example number of every region and type, in E.164 and as dialled at home, and 600 changed ones give the same calling code, region, type, length check, validity, extension and three formats. `--fuzz` writes more; 40,000 agreed on 2026-12-22.
+- INV-009, a result (`tests/adapter.rs`): country, line type and each written form once; `(0)` only where a 0 is dialled at home and not from abroad; a national number needs its country, given by code or name; a number the plan doesn't have says why; a shared calling code names its countries; a number of no country is one.
+- A run gives one result, captures nothing and emits nothing. Text that can't be read as a number is refused when the job is made.
+- GRAPH-007: every phone number of an entity is offered as `Phone`, an AI proposal isn't (`heimdall-jobs/tests/pivots.rs`).
+- Frontend (`features/jobs/result-view.test.tsx`): country, line type, the search text and the written forms; an invalid number says what is wrong and which countries it may be of.

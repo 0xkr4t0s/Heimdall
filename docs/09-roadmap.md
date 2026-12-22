@@ -404,7 +404,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
 | W2.7 | Avatar capture and perceptual hashing; merge suggestions for accounts sharing an avatar | INV-003 | — | W2-A | Opus 5.5 medium | — |
 | W2.8 | Email pivot `inv_email`: holehe in its own locked environment (as ADR-0027) plus Gravatar | INV-004 | — | W2-A | Opus 5.5 medium | — |
-| W2.9 | Phone pivot (local, libphonenumber) | INV-009 | — | W2-A | Opus 5.5 medium | — |
+| W2.9 | Phone pivot (local, libphonenumber). **Done** (2026-12-22): `inv_phone` on `heimdall_ftm::phone`, a new pivot kind `Phone`, and a readable result in the job view; no network, nothing written to the graph | INV-009 | — | W2-A | Opus 5.5 medium | — |
 | W2.10 | Company lookup: Companies House, GLEIF, OpenCorporates when a key is set; FtM companies, officers and ownership | INV-005 | — | W2-A | Fable 5.2 medium | — |
 | W2.11 | Sanctions and PEP screening: bulk loader and local matcher for OpenSanctions (sanctions and PEP collections only; size on disk in the PR), scheduled refresh, scored matches | INV-006 | — | W2-A | Fable 5.2 medium | migration 0014 |
 | W2.12 | Social profile capture `capture_social_profile` with per-platform extractors by selector file (two platforms first) | INV-007 | — | W2-A | Fable 5.2 medium | — |
