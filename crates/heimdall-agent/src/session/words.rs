@@ -24,8 +24,9 @@ pub const SAY_SOMETHING: &str =
     "You ended your turn without saying anything. Go on, or write your conclusion.";
 
 /// A tool on offer as the model sees it, or `None` when its input schema can't be given to a model.
-/// `leaves`: whether its input goes out of the machine.
-pub fn job_tool(offer: &ToolOffer, leaves: bool) -> Option<SessionTool> {
+/// `leaves`: whether its input goes out of the machine. `planned`: it runs only as a step of an approved
+/// plan (AI-009).
+pub fn job_tool(offer: &ToolOffer, leaves: bool, planned: bool) -> Option<SessionTool> {
     let mut schema = offer.input_schema.clone();
     if !schema.get("properties").is_some_and(Value::is_object) {
         schema.insert("properties".into(), json!({}));
@@ -47,12 +48,20 @@ pub fn job_tool(offer: &ToolOffer, leaves: bool) -> Option<SessionTool> {
     transform_schema(&schema).ok()?;
     let mut description =
         format!("{}. Runs as a job; you get its result when every call of your turn has ended.", offer.title);
-    if offer.approval != ToolApproval::Auto {
+    if planned {
+        description.push_str(" It runs only as a step of the plan the operator approved.");
+    }
+    if offer.approval != ToolApproval::Auto && !planned {
         description.push_str(
             " It leaves traces outside this machine, so its first call waits for the operator's approval.",
         );
     }
-    if leaves {
+    if leaves && planned {
+        description.push_str(
+            " Its input goes out, so a call with a name, address, number or note on record in the case waits \
+             for the operator, unless it was a target of the plan.",
+        );
+    } else if leaves {
         description.push_str(
             " Its input goes out, so a call with a name, address, number or note on record in the case waits \
              for the operator.",
@@ -195,18 +204,18 @@ mod tests {
     fn ai012_a_job_tool_asks_for_a_reason_and_the_job_never_sees_it() {
         let own = json!({"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]});
         let offered = offer(own);
-        let tool = job_tool(&offered, false).unwrap();
+        let tool = job_tool(&offered, false, false).unwrap();
         assert_eq!(tool.input_schema["required"], json!(["q", "reason"]));
         let (input, reason) = job_input(&json!({"q": "a", "reason": "why"}), &offered.input_schema);
         assert_eq!((json!(input), reason.as_str()), (json!({"q": "a"}), "why"));
         // Its own field of that name stays its own.
         let offered = offer(json!({"type": "object", "properties": {"reason": {"type": "string"}}}));
-        assert_eq!(job_tool(&offered, false).unwrap().input_schema, json!(offered.input_schema));
+        assert_eq!(job_tool(&offered, false, false).unwrap().input_schema, json!(offered.input_schema));
         let (input, reason) = job_input(&json!({"reason": "why"}), &offered.input_schema);
         assert_eq!((json!(input), reason.as_str()), (json!({"reason": "why"}), ""));
         // No fields at all, and a schema no model takes.
-        assert!(job_tool(&offer(json!({"type": "object"})), true).is_some());
-        assert!(job_tool(&offer(json!({"type": "object", "properties": {"q": {}}})), true).is_none());
+        assert!(job_tool(&offer(json!({"type": "object"})), true, true).is_some());
+        assert!(job_tool(&offer(json!({"type": "object", "properties": {"q": {}}})), true, false).is_none());
     }
 
     #[test]

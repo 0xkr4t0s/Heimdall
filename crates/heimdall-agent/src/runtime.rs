@@ -24,8 +24,10 @@ use std::sync::Arc;
 
 use heimdall_adapter_sdk::Registry;
 use heimdall_core::config::Settings;
-use heimdall_geoint::service::{self, GeointError, Investigation, Live};
+use heimdall_geoint::routes::GeointRoutes;
+use heimdall_geoint::service::{self, GeointError, Investigation, Live, NewCaseInvestigation};
 use heimdall_geoint_types::datetime::PyDateTime;
+use heimdall_geoint_types::vocab::CASE_OUTSIDE_TOOLS;
 use heimdall_geoint_types::{
     AgentState, Budget, CallState, InvestigationView, MAX_CALLS_PER_ROUND, OutsideTools, Phase, PrivateKind,
     PrivateValue, ReleasedValue, ToolApproval, ToolBox, ToolCall, ToolEvidence, ToolOffer, ToolResult,
@@ -47,6 +49,10 @@ use crate::guard::{self, case};
 use crate::rules::{self, DETAIL_CHARS, EVIDENCE_MAX, RESULTS_MAX, cut};
 use crate::session::budget::{self, Spend};
 use crate::session::recover;
+
+mod plan;
+
+pub use plan::PlanDecision;
 
 /// A round's job recipe.
 pub const ROUND_RECIPE: &str = "geolocate_round";
@@ -201,6 +207,8 @@ enum Op {
     Withdraw,
     /// These held calls may send the private details they were held for.
     Release(Vec<String>),
+    /// The operator approves the proposed plan of a case investigation, or sends it back.
+    Decide(PlanDecision),
     Finish(heimdall_jobs::agent::RoundEnd),
     Advance,
 }
@@ -278,6 +286,38 @@ impl AgentRuntime {
         self.run(investigation_id, Op::Release(calls)).await
     }
 
+    /// Open an investigation on a goal or a text of the case (AI-009, GEO-026). Its agent runs once it is
+    /// started, and asks for approval of its plan before any tool does.
+    pub async fn open_case_investigation(
+        &self,
+        case_id: &str,
+        new: &NewCaseInvestigation,
+    ) -> Result<InvestigationView> {
+        let mut tx = self.db.begin().await?;
+        let budget = GeointRoutes::budget_of(&self.settings.geoint);
+        let inv = service::create_case_investigation(&mut tx, case_id, new, &budget).await?;
+        let view = inv.view()?;
+        tx.commit().await?;
+        Ok(view)
+    }
+
+    /// The case's investigations of a goal or a text.
+    pub async fn case_investigations(&self, case_id: &str) -> Result<Vec<InvestigationView>> {
+        let mut conn = self.db.acquire().await?;
+        let found = service::list_case_investigations(&mut conn, case_id).await?;
+        found.iter().map(Investigation::view).collect()
+    }
+
+    /// Decide on the plan a case investigation waits with (AI-009). Until one is approved none of its
+    /// tools runs, and after that only the tools the plan names.
+    pub async fn decide_plan(
+        &self,
+        investigation_id: &str,
+        decision: PlanDecision,
+    ) -> Result<InvestigationView> {
+        self.run(investigation_id, Op::Decide(decision)).await
+    }
+
     /// What the agent is offered now and what is left of the budget (`ctx.geoint.tools`). With
     /// `case_id`, an investigation of another case is not found.
     pub async fn tools(&self, investigation_id: &str, case_id: Option<&str>) -> Result<ToolBox> {
@@ -293,7 +333,7 @@ impl AgentRuntime {
         Ok(ToolBox {
             round: st.round,
             mode: inv.mode.clone(),
-            tools: self.offers(&mut conn, &case, &st).await?,
+            tools: self.offers(&mut conn, &case, &st, inv.goal.is_some()).await?,
             outside_tools: st.outside_tools,
             rounds_left: (budget.max_rounds - used.rounds).max(0),
             tool_calls_left: (budget.max_tool_calls - used.tool_calls).max(0),
@@ -400,6 +440,7 @@ impl AgentRuntime {
                 if tx.st.phase == Phase::Round || tx.st.calls.iter().any(|c| c.state == CallState::Running) {
                     return Err(refused(409, "the agent is still running; wait for it, or pause it"));
                 }
+                plan::undecided(tx)?;
                 tx.st.once = true;
                 let details = go_on_without(tx).await?;
                 self.operator(tx, "agent.next", details).await?;
@@ -426,6 +467,7 @@ impl AgentRuntime {
                     ));
                 }
                 if !tx.st.paused {
+                    plan::undecided(tx)?;
                     tx.st.once = false;
                 }
                 let details = go_on_without(tx).await?;
@@ -460,7 +502,7 @@ impl AgentRuntime {
                 }
                 tx.st.outside_tools = OutsideTools::Allowed;
                 tx.st.outside_tools_allowed_at = Some(now());
-                let offers = self.offers(tx.conn, &tx.case, &tx.st).await?;
+                let offers = self.offers(tx.conn, &tx.case, &tx.st, tx.inv.goal.is_some()).await?;
                 let mut details = Map::new();
                 details.insert(
                     "tools".into(),
@@ -494,7 +536,8 @@ impl AgentRuntime {
             }
             Op::Withdraw => {
                 operable(tx)?;
-                if tx.st.outside_tools != OutsideTools::Allowed {
+                let planned = plan::withdraw_outside(&mut tx.st);
+                if tx.st.outside_tools != OutsideTools::Allowed && !planned {
                     return Err(refused(409, "outside tools aren't allowed for this investigation"));
                 }
                 let outside: Vec<ToolCall> = tx
@@ -555,6 +598,10 @@ impl AgentRuntime {
                 }
                 Ok(())
             }
+            Op::Decide(decision) => {
+                operable(tx)?;
+                self.decide(tx, decision).await
+            }
             Op::Finish(end) => end_round(&tx.inv, &mut tx.st, end),
             Op::Advance => {
                 if tx.st.phase == Phase::Idle {
@@ -577,12 +624,15 @@ impl AgentRuntime {
 
     /// An operator decision about the agent: audited, and an `operator` step in the trail.
     async fn operator(&self, tx: &mut Tx<'_>, action: &str, details: Map<String, Value>) -> Result<()> {
+        // The operator's own words are in the trail only, as those of a note are.
+        let mut logged = details.clone();
+        logged.remove("text");
         audit::append(
             tx.conn,
             Entry::new(OPERATOR, format!("geoint.{action}"))
                 .case(&tx.inv.case_id)
                 .subject("investigation", &tx.inv.id)
-                .details(details.clone()),
+                .details(logged),
         )
         .await?;
         let mut payload = Map::new();
@@ -624,6 +674,9 @@ impl AgentRuntime {
                 })
                 .collect();
             payload.insert("calls".into(), Value::Array(held));
+        }
+        if let Some(plan) = tx.st.proposed_plan.as_ref().filter(|_| reason == WaitReason::Plan) {
+            payload.insert("plan".into(), json!(plan));
         }
         tx.step("runtime", payload, None, None).await
     }
@@ -672,6 +725,9 @@ impl AgentRuntime {
                 return self.wait(tx, reason, "", &held).await;
             }
         }
+        if tx.st.proposed_plan.is_some() {
+            return self.wait_for_plan(tx).await;
+        }
         // Every call of the round has its result: the round is over.
         tx.st.phase = Phase::Idle;
         tx.st.calls.clear();
@@ -706,6 +762,7 @@ impl AgentRuntime {
         tx.st.phase = Phase::Idle;
         tx.st.calls.clear();
         tx.st.done = None;
+        tx.st.proposed_plan = None;
         let mut payload = Map::new();
         payload.insert("event".into(), json!("round_failed"));
         payload.insert("round".into(), json!(tx.st.round));
@@ -766,7 +823,10 @@ impl AgentRuntime {
         }
         let mut staged = None;
         if refusal.is_none() {
-            let agent = self.settings.geoint.agent_adapter.clone();
+            let geoint = &self.settings.geoint;
+            let agent =
+                if tx.inv.goal.is_some() { &geoint.case_agent_adapter } else { &geoint.agent_adapter };
+            let agent = agent.clone();
             let mut input = Map::new();
             input.insert("investigation_id".into(), json!(tx.inv.id));
             input.insert("round".into(), json!(tx.st.round + 1));
@@ -844,10 +904,14 @@ impl AgentRuntime {
     /// reason as its result (false). The one place where a tool call becomes a job, in rounds and
     /// sessions alike.
     async fn dispatch(&self, tx: &mut Tx<'_>, c: &mut ToolCall) -> Result<bool> {
+        let case = tx.inv.goal.is_some();
         let reg = self.registry.get(&c.tool);
-        let Some(reg) = reg.filter(|_| rules::is_tool(&c.tool)) else {
+        let Some(reg) = reg.filter(|_| rules::is_offered(&c.tool, case)) else {
             return refuse(tx, c, format!("{} is not a tool on offer", c.tool)).await;
         };
+        if case && !tx.st.plan.as_ref().is_some_and(|p| p.step(&c.tool).is_some()) {
+            return refuse(tx, c, format!("{} is not in a plan the operator approved", c.tool)).await;
+        }
         let state = adapter_state(tx.conn, reg).await?;
         if !state.enabled {
             let reason = state.reason.as_deref().unwrap_or("None");
@@ -864,7 +928,7 @@ impl AgentRuntime {
                 return refuse(tx, c, detail).await;
             }
         };
-        c.outside = !rules::is_auto(&c.tool, &self.settings.geoint.auto_tools) || reg.adapter.noisy(&valid);
+        c.outside = self.is_outside(&c.tool, case) || reg.adapter.noisy(&valid);
         if c.outside {
             if !tx.case.noisy_actions {
                 return refuse(
@@ -874,12 +938,12 @@ impl AgentRuntime {
                 )
                 .await;
             }
-            if tx.st.outside_tools == OutsideTools::Declined {
+            if tx.st.outside_tools == OutsideTools::Declined && !plan::allows_outside(&tx.st, &c.tool) {
                 return refuse(tx, c, "outside tools were not allowed for this investigation".into()).await;
             }
         }
         c.private = if c.outside || guard::leaves(reg.adapter.meta()) {
-            private_values(tx, c).await?
+            private_values(tx, &c.tool, &c.input).await?
         } else {
             Vec::new()
         };
@@ -961,30 +1025,34 @@ impl AgentRuntime {
         tx.st.budget_stop = false;
         tx.st.done = None;
         tx.st.wait = None;
+        tx.st.proposed_plan = None;
         Ok(cancelled)
     }
 
     // ---------- tools on offer ----------
 
     /// Installed adapters that are on and in the tool list. Outside tools are left out when the
-    /// case's noisy-actions switch is off, or the operator went on without them.
+    /// case's noisy-actions switch is off, or the operator went on without them. `investigates`: a case
+    /// investigation, which has more tools and asks for them with its plan.
     async fn offers(
         &self,
         conn: &mut PgConnection,
         case: &CaseRow,
         st: &AgentState,
+        investigates: bool,
     ) -> Result<Vec<ToolOffer>> {
         let mut offers = Vec::new();
         for reg in self.registry.iter() {
             let name = reg.name();
-            if !rules::is_tool(name) || !adapter_state(conn, reg).await?.enabled {
+            if !rules::is_offered(name, investigates) || !adapter_state(conn, reg).await?.enabled {
                 continue;
             }
-            let approval = if rules::is_auto(name, &self.settings.geoint.auto_tools) {
+            let planned = plan::allows_outside(st, name);
+            let approval = if !self.is_outside(name, investigates) {
                 ToolApproval::Auto
-            } else if !case.noisy_actions || st.outside_tools == OutsideTools::Declined {
+            } else if !case.noisy_actions || (st.outside_tools == OutsideTools::Declined && !planned) {
                 continue;
-            } else if st.outside_tools == OutsideTools::Allowed {
+            } else if st.outside_tools == OutsideTools::Allowed || planned {
                 ToolApproval::Allowed
             } else {
                 ToolApproval::Needed
@@ -997,6 +1065,15 @@ impl AgentRuntime {
             });
         }
         Ok(offers)
+    }
+
+    /// Whether every run of the tool leaves a trace outside, whatever its input.
+    pub(crate) fn is_outside(&self, tool: &str, investigates: bool) -> bool {
+        // The tools a case investigation has on top are lookups, except those that are named.
+        if investigates && !rules::is_tool(tool) {
+            return rules::matches(tool, &CASE_OUTSIDE_TOOLS);
+        }
+        !rules::is_auto(tool, &self.settings.geoint.auto_tools)
     }
 }
 
@@ -1057,20 +1134,23 @@ fn operable(tx: &Tx<'_>) -> Result<()> {
 /// Whether the call waits for the approval of outside tools; a held call that doesn't is held for what is
 /// private in it.
 fn needs_approval(st: &AgentState, c: &ToolCall) -> bool {
-    c.outside && st.outside_tools == OutsideTools::Ask
+    c.outside && st.outside_tools == OutsideTools::Ask && !plan::allows_outside(st, &c.tool)
 }
 
-/// What the call would send of the case that the operator hasn't released for this tool.
-async fn private_values(tx: &mut Tx<'_>, c: &ToolCall) -> Result<Vec<PrivateValue>> {
+/// What a call with this input would send of the case that the operator hasn't released for this tool.
+async fn private_values(
+    tx: &mut Tx<'_>,
+    tool: &str,
+    input: &Map<String, Value>,
+) -> Result<Vec<PrivateValue>> {
     if tx.private.is_none() {
         tx.private = Some(case::load(tx.conn, &tx.inv.case_id, &tx.inv.id).await?);
     }
     let released = &tx.st.released;
-    let mut found = tx.private.as_ref().map_or_else(Vec::new, |p| p.find(&c.tool, &c.input, released));
-    let files = case::other_evidence(tx.conn, &tx.inv.case_id, &tx.inv.id, &c.input).await?;
-    found.extend(
-        files.into_iter().filter(|f| !released.iter().any(|r| r.tool == c.tool && r.value == f.value)),
-    );
+    let mut found = tx.private.as_ref().map_or_else(Vec::new, |p| p.find(tool, input, released));
+    let files = case::other_evidence(tx.conn, &tx.inv.case_id, &tx.inv.id, input).await?;
+    found
+        .extend(files.into_iter().filter(|f| !released.iter().any(|r| r.tool == tool && r.value == f.value)));
     Ok(found)
 }
 

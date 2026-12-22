@@ -13,6 +13,7 @@ heimdall-adapter-sdk.workspace = true
 # Adapter crates, one line per adapter card, in the order of `catalogue!` in src/lib.rs.
 heimdall-adapter-ai-extract.workspace = true
 heimdall-adapter-ai-geolocate.workspace = true
+heimdall-adapter-ai-investigate.workspace = true
 heimdall-adapter-ai-suggest.workspace = true
 heimdall-adapter-ai-summary.workspace = true
 heimdall-adapter-browser-warmup.workspace = true

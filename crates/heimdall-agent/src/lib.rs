@@ -20,4 +20,4 @@ pub mod session;
 pub mod testing;
 
 pub use routes::{AgentRoutes, router};
-pub use runtime::AgentRuntime;
+pub use runtime::{AgentRuntime, PlanDecision};

@@ -303,7 +303,7 @@ pub const DEFAULT_AUTO_TOOLS: [&str; 16] = [
 /// `auto_tools` are the tools the agent runs without asking (13 §6); every other tool on offer is
 /// an outside tool and needs the operator's one approval per investigation. Set it as a JSON list,
 /// e.g. `HEIMDALL_GEOINT__AUTO_TOOLS='["media_crop", "geo_*"]'`. `agent_adapter` is the `ai`
-/// adapter that runs a round.
+/// adapter that runs a round, `case_agent_adapter` the one that does for a case investigation (AI-009).
 ///
 /// An investigation that runs as one session (AI-012, ADR-0049) has a budget in money and time in place
 /// of the first three: `session_max_usd` and `session_max_minutes`.
@@ -318,6 +318,7 @@ pub struct GeointSettings {
     pub extra_skills_dir: Option<PathBuf>,
     pub auto_tools: Vec<String>,
     pub agent_adapter: String,
+    pub case_agent_adapter: String,
 }
 
 impl Default for GeointSettings {
@@ -331,6 +332,7 @@ impl Default for GeointSettings {
             extra_skills_dir: None,
             auto_tools: DEFAULT_AUTO_TOOLS.iter().map(|tool| (*tool).to_owned()).collect(),
             agent_adapter: "ai_geolocate".to_owned(),
+            case_agent_adapter: "ai_investigate".to_owned(),
         }
     }
 }

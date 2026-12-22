@@ -137,7 +137,10 @@ fn vocabulary_matches_python() {
     assert_eq!(strings(&v["clue_types"]), names(g::ClueType::ALL));
     assert_eq!(strings(&v["clue_types"]), g::CLUE_TYPES.map(str::to_owned).to_vec());
     assert_eq!(strings(&v["constraint_kinds"]), g::CONSTRAINT_KINDS.map(str::to_owned).to_vec());
-    assert_eq!(strings(&v["subject_kinds"]), names(g::SubjectKind::ALL));
+    // The last two are new in Rust (card U1d).
+    let mut subject_kinds = names(g::SubjectKind::ALL);
+    assert_eq!(subject_kinds.split_off(3), ["goal", "text"]);
+    assert_eq!(strings(&v["subject_kinds"]), subject_kinds);
     assert_eq!(strings(&v["investigation_statuses"]), names(g::InvestigationStatus::ALL));
     assert_eq!(strings(&v["modes"]), names(g::Mode::ALL));
     assert_eq!(strings(&v["clue_origins"]), names(g::ClueOrigin::ALL));

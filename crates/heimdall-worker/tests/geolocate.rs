@@ -645,6 +645,153 @@ async fn ai012_an_empty_conclusion_goes_back_once_and_rounds_stay_rounds() {
     env.db.drop().await;
 }
 
+// ---------- a case investigation (AI-009, GEO-026) ----------
+
+/// A case with a post in it and an investigation of it.
+async fn open_case(env: &Env, goal: &str, post: Option<&str>) -> String {
+    let case_id = heimdall_core::ids::new_id();
+    sqlx::query(r#"INSERT INTO core."case" (id, title) VALUES ($1, 'Case test')"#)
+        .bind(&case_id)
+        .execute(env.deps.db.pool())
+        .await
+        .unwrap();
+    let mut subject_sha256 = None;
+    if let Some(post) = post {
+        let mut conn = env.deps.db.begin().await.unwrap();
+        let from = Provenance::new("upload", "operator");
+        let bytes = post.as_bytes().to_vec();
+        let item = capture_bytes(&mut conn, &env.deps.store, &case_id, bytes, &from).await.unwrap();
+        conn.commit().await.unwrap();
+        subject_sha256 = Some(item.sha256.to_string());
+    }
+    let new = service::NewCaseInvestigation {
+        goal: goal.to_owned(),
+        subject_sha256,
+        title: String::new(),
+        mode: "autopilot".to_owned(),
+    };
+    env.runtime.open_case_investigation(&case_id, &new).await.unwrap().id
+}
+
+fn waits_for(state: &GeointState) -> Value {
+    serde_json::to_value(&state.investigation).unwrap()["agent"]["wait"]["reason"].clone()
+}
+
+async fn approve(env: &Env, id: &str) {
+    let plan = state(env, id).await.investigation.agent.proposed_plan.unwrap().id;
+    let decision = heimdall_agent::PlanDecision::Approve { plan, leave_out: Vec::new(), note: String::new() };
+    env.runtime.decide_plan(id, decision).await.unwrap();
+}
+
+#[tokio::test]
+async fn ai009_geo026_a_post_is_investigated_within_the_approved_plan() {
+    const POST: &str = "The parade in Brzeg was on 12 June 2024, organised by Jan Testowy.";
+    let post = heimdall_core::canonical::sha256_hex(POST.as_bytes());
+    let label = format!("P-{}", &post[..8]);
+    let sun =
+        json!({"mode": "position", "latitude": 50.86, "longitude": 17.47, "time": "2024-06-12T10:00:00Z"});
+    let mut asked_sun = sun.clone();
+    asked_sun["reason"] = json!("Was the sun up?");
+    let plan = json!({"summary": "Read the post, then check the light.",
+        "steps": [{"tool": "geo_suncalc", "purpose": "whether it was day", "targets": ["Brzeg"]}]});
+    let person = json!({"entities": [{"ref": "jan", "existing": "", "type": "Person", "links": [],
+        "properties": [{"name": "name", "value": "Jan Testowy", "evidence": label, "quote": "organised by Jan Testowy"}]}]});
+    let model = FakeProvider::conversing([
+        ScriptedTurn::calls([
+            ("evidence_read", json!({"evidence": label, "question": "Where and when?", "part": 1})),
+            ("propose_plan", plan),
+        ]),
+        ScriptedTurn::calls([("geo_suncalc", asked_sun)]),
+        ScriptedTurn::calls([("propose_findings", person)]),
+        conclude("Jan Testowy organised it."),
+    ]);
+    model.push_replies([json!({"whole": [1], "quotes": [], "instructions": []}).to_string()]);
+    let model = Arc::new(model);
+    let Some(env) = session_env(&model).await else { return };
+    let id = open_case(&env, "Who organised the parade?", Some(POST)).await;
+    let workers = [start(&env, "ai"), start(&env, "default")];
+    env.runtime.start(&id).await.unwrap();
+    let plan = settled(&env, &id, Duration::from_secs(60)).await;
+    assert_eq!(waits_for(&plan), "plan", "{}", serde_json::to_string_pretty(&plan).unwrap());
+    assert!(!plan.steps.iter().any(|s| s.kind == "tool_result"));
+    // The opening names the post and holds none of it.
+    let opening = heard(&model)[0].clone();
+    assert!(opening.contains(&label) && opening.contains("Who organised the parade?"), "{opening}");
+    assert!(!opening.contains("Testowy"), "{opening}");
+
+    approve(&env, &id).await;
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+    assert_eq!(waits_for(&end), "done", "{trail}");
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
+    let result = end.steps.iter().find(|s| s.kind == "tool_result").expect(&trail);
+    assert_eq!(
+        (&result.payload["tool"], &result.payload["status"]),
+        (&json!("geo_suncalc"), &json!("succeeded"))
+    );
+    let heard = heard(&model);
+    assert!(heard[1].contains("quoted") && heard[1].contains("organised by Jan Testowy"), "{}", heard[1]);
+    assert!(heard[2].contains("SunResult"), "{}", heard[2]);
+    let found: (String, String, String, String) = sqlx::query_as(
+        "SELECT value, ai_status, evidence_sha256, adapter FROM graph.statement WHERE origin = 'ai'",
+    )
+    .fetch_one(env.deps.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(found, ("Jan Testowy".into(), "proposed".into(), post, "ai_investigate".into()));
+    env.db.drop().await;
+}
+
+/// `HEIMDALL_LIVE_GOAL="…" cargo test -p heimdall-worker --test geolocate -- --ignored --nocapture
+/// live_case_investigation`: a case investigation with the hosted model, its trail printed. Set
+/// `HEIMDALL_LIVE_TEXT` to a file with a post to start from it. It stops at the plan; with
+/// `HEIMDALL_LIVE_APPROVE=1` every plan it proposes is approved as it is, and its lookups go out by their
+/// own routes. Needs `HEIMDALL_AI__ANTHROPIC_API_KEY` and `HEIMDALL_AI__PRICES`;
+/// `HEIMDALL_GEOINT__SESSION_MAX_USD` is what it may cost.
+#[tokio::test]
+#[ignore = "live: asks the hosted model and the services of the plan, and costs money"]
+async fn live_case_investigation() {
+    let vars: Vec<(&str, String)> = [
+        "HEIMDALL_AI__ANTHROPIC_API_KEY",
+        "HEIMDALL_AI__MODEL",
+        "HEIMDALL_AI__PRICES",
+        "HEIMDALL_EGRESS__ROUTES",
+        "HEIMDALL_GEOINT__SESSION_MAX_USD",
+        "HEIMDALL_GEOINT__SESSION_MAX_MINUTES",
+    ]
+    .into_iter()
+    .filter_map(|name| std::env::var(name).ok().map(|v| (name, v)))
+    .collect();
+    let mut env = env(&vars).await.unwrap();
+    let goal = std::env::var("HEIMDALL_LIVE_GOAL").unwrap_or_default();
+    let post = std::env::var("HEIMDALL_LIVE_TEXT").ok().map(|path| std::fs::read_to_string(path).unwrap());
+    let approves = std::env::var("HEIMDALL_LIVE_APPROVE").is_ok_and(|v| v == "1");
+    let _workers = start_all(&mut env);
+    let id = open_case(&env, &goal, post.as_deref()).await;
+    env.runtime.start(&id).await.unwrap();
+    let mut end = settled(&env, &id, Duration::from_secs(1200)).await;
+    while waits_for(&end) == "plan" && approves {
+        approve(&env, &id).await;
+        end = settled(&env, &id, Duration::from_secs(1200)).await;
+    }
+    println!("{}", serde_json::to_string_pretty(&end).unwrap());
+    let found: Vec<(String, String, String, Option<Value>)> = sqlx::query_as(
+        "SELECT e.schema, s.prop, s.value, s.ai_meta FROM graph.statement s JOIN graph.entity e ON e.id = s.entity_id
+         WHERE s.origin = 'ai' ORDER BY s.id",
+    )
+    .fetch_all(env.deps.db.pool())
+    .await
+    .unwrap();
+    for (schema, prop, value, quote) in found {
+        println!("{schema}.{prop} = {value}\n    {}", quote.unwrap_or_default());
+    }
+    assert!(["plan", "done"].map(|r| json!(r)).contains(&waits_for(&end)), "{}", waits_for(&end));
+    env.db.drop().await;
+}
+
 /// Street view runs in the browser worker. With no route to go out by, the call fails and the agent
 /// goes on, which is what `live_rounds` needs on a machine without a VPN.
 #[tokio::test]

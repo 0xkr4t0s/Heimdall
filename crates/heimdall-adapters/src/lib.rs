@@ -51,6 +51,7 @@ catalogue! {
     // One line per adapter card, in name order.
     ai_extract => heimdall_adapter_ai_extract,
     ai_geolocate => heimdall_adapter_ai_geolocate,
+    ai_investigate => heimdall_adapter_ai_investigate,
     ai_suggest => heimdall_adapter_ai_suggest,
     ai_summary => heimdall_adapter_ai_summary,
     browser_warmup => heimdall_adapter_browser_warmup,
@@ -105,6 +106,7 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",          // MG.7b
+    "ai_investigate",        // U1d
     "fact_google",           // W1.6
     "geo_cdse",              // W1.8
     "geo_chronolocate",      // W1.3

@@ -418,9 +418,11 @@ async fn waiting_recipes(conn: &mut PgConnection) -> Result<Page<WaitingRecipe>,
 }
 
 async fn waiting_investigations(conn: &mut PgConnection) -> Result<Page<WaitingInvestigation>, sqlx::Error> {
-    // The best candidate as the solver ranks them.
+    // The best candidate as the solver ranks them. Investigations of a goal or a text (AI-009) come in
+    // with their screen (W2.3): there is nowhere to decide on one yet.
     let rows = sqlx::query!(
-        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title, i.subject_sha256, i.agent, i.updated_at,
+        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title,
+                  i.subject_sha256 AS "subject_sha256!", i.agent, i.updated_at,
                   s.original_name AS subject_name, p.open AS "open!", l.id AS "candidate_id?",
                   l.label AS "label?", l.score::float8 AS score, count(*) OVER () AS "total!"
            FROM geoint.investigation i
@@ -435,7 +437,7 @@ async fn waiting_investigations(conn: &mut PgConnection) -> Result<Page<WaitingI
                WHERE investigation_id = i.id AND status = 'proposed'
                ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1
            ) l ON true
-           WHERE i.status = 'waiting' AND c.status = 'open'
+           WHERE i.status = 'waiting' AND i.goal IS NULL AND c.status = 'open'
            ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE "C", i.id
            LIMIT $1"#,
         MAX_ITEMS
@@ -581,7 +583,8 @@ pub async fn running(conn: &mut PgConnection) -> Result<Page<Running>, sqlx::Err
 async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningInvestigation>, sqlx::Error> {
     // Between two rounds an investigation has no unfinished run for a moment, and it still runs.
     let rows = sqlx::query!(
-        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title, i.subject_sha256, i.agent,
+        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title,
+                  i.subject_sha256 AS "subject_sha256!", i.agent,
                   e.original_name AS subject_name, coalesce(s.ts, i.updated_at) AS "since!",
                   count(*) OVER () AS "total!"
            FROM geoint.investigation i
@@ -600,7 +603,7 @@ async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningI
                FROM jobs.job j JOIN jobs.adapter_run r ON r.job_id = j.id
                WHERE j.investigation_id = i.id
            ) w
-           WHERE i.status = 'running' AND (w.working > 0 OR w.stuck = 0)
+           WHERE i.status = 'running' AND i.goal IS NULL AND (w.working > 0 OR w.stuck = 0)
            ORDER BY "since!", i.id LIMIT $1"#,
         MAX_ITEMS
     )
