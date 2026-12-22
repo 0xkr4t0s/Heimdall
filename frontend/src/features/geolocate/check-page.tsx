@@ -35,12 +35,12 @@ import { cn } from "@/lib/utils"
 import { FINAL_STATUS, toolName } from "./agent"
 import {
   challengeOf,
-  checkNote,
   comparedRegions,
   nextUnmarked,
   offersFor,
   OWN_NOTE_LIMIT,
   placeClues,
+  rejectReason,
   subjectBox,
   tally,
   VERDICT_LABEL,
@@ -75,7 +75,7 @@ import {
   useReferences,
 } from "./references"
 import { useInvestigation } from "./use-investigation"
-import { usePlaceCheck } from "./use-place-check"
+import { usePlaceCheck, type PlaceCheckHandle } from "./use-place-check"
 
 // UI-008, GEO-012 (docs/13-geolocation.md §11.3): checking a location. The subject and a reference
 // large and side by side, each clue of the place as a pair of close-ups to mark, and the agent's
@@ -148,7 +148,7 @@ export function CheckPage({
     )
 
   return (
-    <CheckPlace
+    <LoadedPlace
       key={current.id}
       state={state.data}
       candidate={current}
@@ -224,6 +224,49 @@ function keysAreFree(e: KeyboardEvent): boolean {
   return !document.querySelector("[role=dialog], [role=alertdialog]")
 }
 
+type PlaceProps = {
+  state: GeointState
+  candidate: CandidateView
+  places: CandidateView[]
+  toolTitles: Record<string, string>
+  onBack: () => void
+  onRejected: () => void
+}
+
+/** The check once its saved marks are read, so that none is asked for twice. */
+function LoadedPlace(props: PlaceProps) {
+  const check = usePlaceCheck(props.candidate.id)
+  if (check.loaded) return <CheckPlace {...props} check={check} />
+  const { investigation: inv } = props.state
+  return (
+    <div className="flex min-h-svh flex-col">
+      <Header
+        inv={inv}
+        candidate={props.candidate}
+        places={props.places}
+        onBack={props.onBack}
+      />
+      <div className="flex flex-1 flex-col gap-3 px-5 py-3">
+        {check.loadError ? (
+          <p role="alert" className="text-sm text-destructive">
+            Your marks on this place couldn't be read:{" "}
+            {errorMessage(check.loadError)}{" "}
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => void check.load()}
+            >
+              Try again
+            </Button>
+          </p>
+        ) : (
+          <Skeleton className="flex-1" />
+        )}
+      </div>
+    </div>
+  )
+}
+
 function CheckPlace({
   state,
   candidate,
@@ -231,17 +274,11 @@ function CheckPlace({
   toolTitles,
   onBack,
   onRejected,
-}: {
-  state: GeointState
-  candidate: CandidateView
-  places: CandidateView[]
-  toolTitles: Record<string, string>
-  onBack: () => void
-  onRejected: () => void
-}) {
+  check,
+}: PlaceProps & { check: PlaceCheckHandle }) {
   const { investigation: inv, steps } = state
   const caseId = inv.case_id
-  const [place, change] = usePlaceCheck(candidate.id)
+  const { place, change, unsaved, failure } = check
   const name = candidateName(candidate)
   const clues = placeClues(candidate, state.clues)
   const [picked, setPicked] = React.useState<string | null>(null)
@@ -266,7 +303,9 @@ function CheckPlace({
     place.reference === undefined
       ? offers.find((o) => !o.elsewhere)
       : offers.find((o) => o.sha256 === place.reference)
-  const drawn = (reference && place.referenceBoxes[reference.sha256]) || {}
+  /** Where a clue is in the reference. */
+  const inReference = (clue: ClueView): Bbox | null =>
+    (reference && place.regions[clue.id]?.[reference.sha256]) ?? null
 
   // A clue read from a frame is compared on that frame; a video has no single picture itself.
   const pictureOf = (clue: ClueView | undefined) =>
@@ -287,12 +326,7 @@ function CheckPlace({
   const { value: accuracy, invalid: badAccuracy } = readAccuracy(
     place.accuracy ?? (candidate.radius_m ? String(candidate.radius_m) : "")
   )
-  const note = checkNote(
-    place.note.trim(),
-    clues,
-    place.marks,
-    reference?.name ?? null
-  )
+  const note = place.note.trim()
 
   const confirm = useConfirmLocation(inv, onBack)
   const reject = useGeointMutation(inv.id, rejectCandidateMutation(), () => {
@@ -311,39 +345,34 @@ function CheckPlace({
   const shown = reference ? { reference: reference.sha256 } : {}
   /** Marks a clue and goes on to the next one without a mark; the same mark again takes it off. */
   const mark = (clue: ClueView, verdict: Verdict) => {
-    const { marks } = change((p) => ({
-      ...p,
-      ...shown,
-      marks:
-        p.marks[clue.id]?.verdict === verdict
-          ? without(p.marks, clue.id)
-          : {
-              ...p.marks,
-              [clue.id]: { verdict, against: reference?.name ?? null },
-            },
-    }))
-    select((marks[clue.id] && nextUnmarked(clues, marks, clue.id)) || clue.id)
-  }
-  const setSubjectBox = (clue: ClueView, box: Bbox | null) =>
-    change((p) => {
-      const others = without(p.subjectBoxes, clue.id)
-      return {
-        ...p,
-        subjectBoxes: box ? { ...others, [clue.id]: box } : others,
-      }
-    })
-  const setReferenceBox = (clue: ClueView, sha256: string, box: Bbox | null) =>
-    change((p) => {
-      const others = without(p.referenceBoxes[sha256] ?? {}, clue.id)
-      return {
+    const { marks } = change(
+      (p) => ({
         ...p,
         ...shown,
-        referenceBoxes: {
-          ...p.referenceBoxes,
-          [sha256]: box ? { ...others, [clue.id]: box } : others,
+        marks:
+          p.marks[clue.id]?.verdict === verdict
+            ? without(p.marks, clue.id)
+            : {
+                ...p.marks,
+                [clue.id]: { verdict, against: reference?.sha256 ?? null },
+              },
+      }),
+      clue.id
+    )
+    select((marks[clue.id] && nextUnmarked(clues, marks, clue.id)) || clue.id)
+  }
+  const setRegion = (clue: ClueView, picture: string, box: Bbox | null) =>
+    change((p) => {
+      const others = without(p.regions[clue.id] ?? {}, picture)
+      return {
+        ...p,
+        ...(picture === reference?.sha256 ? shown : {}),
+        regions: {
+          ...p.regions,
+          [clue.id]: box ? { ...others, [picture]: box } : others,
         },
       }
-    })
+    }, clue.id)
 
   const onKey = React.useEffectEvent((e: KeyboardEvent) => {
     if (!keysAreFree(e)) return
@@ -384,12 +413,16 @@ function CheckPlace({
                 alt="Your picture"
                 testId="check-subject"
                 regions={regions((c) =>
-                  pictureOf(c) === subjectPicture ? subjectBox(c, place) : null
+                  pictureOf(c) === subjectPicture
+                    ? subjectBox(c, place, subjectPicture)
+                    : null
                 )}
                 selectedId={selected?.id ?? null}
                 onSelect={select}
                 onDraw={
-                  selected ? (box) => setSubjectBox(selected, box) : undefined
+                  selected
+                    ? (box) => setRegion(selected, subjectPicture, box)
+                    : undefined
                 }
               />
             ) : (
@@ -415,12 +448,12 @@ function CheckPlace({
                 src={evidenceUrl(reference.sha256, caseId)}
                 alt={`Reference: ${reference.name}`}
                 testId="check-reference"
-                regions={regions((c) => drawn[c.id])}
+                regions={regions(inReference)}
                 selectedId={selected?.id ?? null}
                 onSelect={select}
                 onDraw={
                   selected
-                    ? (box) => setReferenceBox(selected, reference.sha256, box)
+                    ? (box) => setRegion(selected, reference.sha256, box)
                     : undefined
                 }
               />
@@ -445,11 +478,11 @@ function CheckPlace({
             <p>
               {!subjectPicture
                 ? `Play the video to find clue ${number}.`
-                : !subjectBox(selected, place)
+                : !subjectBox(selected, place, subjectPicture)
                   ? `Clue ${number} has no region yet. Drag over it in your picture.`
                   : !reference
                     ? `Clue ${number} is marked in your picture.`
-                    : drawn[selected.id]
+                    : inReference(selected)
                       ? `Clue ${number} is marked in both pictures. Drag again to change a region.`
                       : `Drag over clue ${number} in the reference to line up its close-ups.`}
             </p>
@@ -461,16 +494,16 @@ function CheckPlace({
                 <div className="grid gap-3 py-2 sm:grid-cols-2">
                   <RegionNumbers
                     legend={`Clue ${number} in your picture, in percent`}
-                    box={subjectBox(selected, place)}
-                    onBox={(box) => setSubjectBox(selected, box)}
+                    box={subjectBox(selected, place, subjectPicture)}
+                    onBox={(box) => setRegion(selected, subjectPicture, box)}
                   />
                   {reference ? (
                     <RegionNumbers
                       key={reference.sha256}
                       legend={`Clue ${number} in the reference, in percent`}
-                      box={drawn[selected.id] ?? null}
+                      box={inReference(selected)}
                       onBox={(box) =>
-                        setReferenceBox(selected, reference.sha256, box)
+                        setRegion(selected, reference.sha256, box)
                       }
                     />
                   ) : null}
@@ -493,7 +526,7 @@ function CheckPlace({
           >
             {numbered.map(({ clue, number }) => {
               const picture = pictureOf(clue)
-              const inReference = drawn[clue.id] ?? null
+              const there = inReference(clue)
               return (
                 <ClueCard
                   key={clue.id}
@@ -509,9 +542,11 @@ function CheckPlace({
                       key={picture}
                       src={evidenceUrl(picture, caseId)}
                       alt={`Clue ${number} in your picture`}
-                      box={subjectBox(clue, place)}
+                      box={subjectBox(clue, place, picture)}
                       caption={
-                        subjectBox(clue, place) ? undefined : "Whole picture"
+                        subjectBox(clue, place, picture)
+                          ? undefined
+                          : "Whole picture"
                       }
                     />
                   ) : null}
@@ -520,8 +555,8 @@ function CheckPlace({
                       key={reference.sha256}
                       src={evidenceUrl(reference.sha256, caseId)}
                       alt={`Clue ${number} in the reference`}
-                      box={inReference}
-                      caption={inReference ? undefined : "Whole picture"}
+                      box={there}
+                      caption={there ? undefined : "Whole picture"}
                     />
                   ) : null}
                 </ClueCard>
@@ -576,6 +611,21 @@ function CheckPlace({
           <div className="flex-1" />
         )}
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          {failure ? (
+            <p role="alert" className="text-sm text-destructive">
+              {unsaved === 1
+                ? "Your marks on 1 clue aren't saved: "
+                : `Your marks on ${unsaved} clues aren't saved: `}
+              {failure}{" "}
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() => void check.save()}
+              >
+                Try again
+              </Button>
+            </p>
+          ) : null}
           <p
             role={badAccuracy ? "alert" : "status"}
             className={cn(
@@ -588,7 +638,7 @@ function CheckPlace({
               : !clues.length
                 ? null
                 : left === clues.length
-                  ? "Judge each clue first. Your marks are saved with the location."
+                  ? "Judge each clue first. Your marks are saved as you make them."
                   : tally(clues, place.marks)}
           </p>
           {candidate.status === "proposed" ? (
@@ -601,6 +651,8 @@ function CheckPlace({
               disabled={
                 left > 0 ||
                 badAccuracy ||
+                // The bundle lists the marks as the server has them.
+                unsaved > 0 ||
                 // What it was compared with isn't known until the pictures are read.
                 evidence.isPending ||
                 confirm.isPending
@@ -662,7 +714,15 @@ function CheckPlace({
         onConfirm={() =>
           reject.mutate({
             path: { candidate_id: candidate.id },
-            body: { reason: note },
+            body: {
+              reason: rejectReason(
+                note,
+                clues,
+                place.marks,
+                reference?.sha256 ?? null,
+                (sha256) => offers.find((o) => o.sha256 === sha256)?.name
+              ),
+            },
           })
         }
       />

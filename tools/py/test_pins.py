@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-TOOLS = ("yt-dlp", "maigret", "sherlock", "transcribe")
+TOOLS = ("yt-dlp", "maigret", "sherlock", "holehe", "transcribe")
 
 
 def norm(name: str) -> str:

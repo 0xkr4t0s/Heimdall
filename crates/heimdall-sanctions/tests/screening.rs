@@ -338,8 +338,9 @@ async fn inv006_a_case_lists_only_who_may_be_listed() {
 #[tokio::test]
 #[ignore = "live: data.opensanctions.org"]
 async fn inv006_live_the_published_indexes_are_read() {
-    let settings =
-        heimdall_core::config::Settings::from_vars(std::iter::empty::<(String, String)>()).unwrap();
+    // The route of the environment, so that it also runs behind a proxy.
+    let route = std::env::vars().filter(|(name, _)| name == "HEIMDALL_EGRESS__ROUTES");
+    let settings = heimdall_core::config::Settings::from_vars(route).unwrap();
     let source = Source::from_settings(&settings).unwrap();
     for dataset in &settings.sanctions.datasets {
         let published = source.published(dataset).await.unwrap();

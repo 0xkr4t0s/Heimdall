@@ -345,8 +345,13 @@ async fn the_api_command_serves_the_api() {
             stream
                 .write_all(b"GET /api/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
                 .unwrap();
+            answer.clear();
             stream.read_to_string(&mut answer).unwrap();
-            break;
+            // It serves before its first connection to the database is up, which takes a moment on a
+            // busy machine; until then it says "degraded".
+            if !answer.contains("degraded") {
+                break;
+            }
         }
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     }

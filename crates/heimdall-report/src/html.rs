@@ -9,7 +9,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use time::macros::format_description;
 
-use crate::gather::{About, Bundle, Contents, Entity, Item, Location, Shown, Source, StatedValue};
+use crate::gather::{About, Bundle, Contents, Entity, Item, Location, Mark, Shown, Source, StatedValue};
 use crate::layout;
 use crate::package::file_name;
 
@@ -247,6 +247,7 @@ impl Report<'_> {
         if !bundle.note.is_empty() {
             put!(out, "<h4>Why this place</h4><div class=\"text\" dir=\"auto\">{}</div>", esc(&bundle.note));
         }
+        self.marks(out, &bundle.marks);
         // Side by side when there is one; it holds the crop and the reference already.
         let part = |role: &str| bundle.parts.iter().find(|(r, _)| r == role).map(|(_, sha256)| sha256);
         let subject = part("subject_crop").or(bundle.subject_sha256.as_ref());
@@ -282,6 +283,27 @@ impl Report<'_> {
                 }))
                 .collect();
         put!(out, "<h4>What the bundle holds</h4><ul class=\"parts\">{}</ul>", parts.concat());
+    }
+
+    fn marks(&self, out: &mut String, marks: &[Mark]) {
+        if marks.is_empty() {
+            return;
+        }
+        out.push_str("<h4>What the operator compared</h4><ul class=\"parts\">");
+        for mark in marks {
+            let compared = match &mark.reference_sha256 {
+                Some(sha256) => format!("compared with {}", self.cite(sha256)),
+                None => "judged without a picture".to_owned(),
+            };
+            put!(
+                out,
+                "<li><b>{}</b>: <span dir=\"auto\">{}</span> <span class=\"hint\">({}{compared})</span></li>",
+                esc(verdict_name(&mark.verdict)),
+                esc(&mark.summary),
+                if mark.against { "speaks against the place, " } else { "" },
+            );
+        }
+        out.push_str("</ul>");
     }
 
     fn challenge(&self, out: &mut String, challenge: &Value) {
@@ -598,6 +620,16 @@ fn role_name(role: &str) -> &str {
         "side_by_side" => "Side by side comparison",
         "trail" => "Investigation trail",
         "pair_match" => "Matched points",
+        other => other,
+    }
+}
+
+/// As the check screen says it.
+fn verdict_name(verdict: &str) -> &str {
+    match verdict {
+        "same" => "Same",
+        "different" => "Different",
+        "cant_tell" => "Can't tell",
         other => other,
     }
 }

@@ -241,6 +241,7 @@ export function MediaRow({
   open,
   onToggle,
   lead,
+  more,
   className,
   children,
 }: {
@@ -251,6 +252,8 @@ export function MediaRow({
   onToggle: () => void
   /** Before the thumbnail, e.g. the item's number on a map. */
   lead?: React.ReactNode
+  /** What the open item shows under its claims. */
+  more?: React.ReactNode
   className?: string
   /** More about the item, under its estimate. */
   children?: React.ReactNode
@@ -307,7 +310,12 @@ export function MediaRow({
         ) : null}
       </div>
       <div id={panel} hidden={!open}>
-        {open ? <Claims caseId={caseId} item={item} domain={domain} /> : null}
+        {open ? (
+          <div className="border-t bg-muted">
+            <Claims caseId={caseId} item={item} domain={domain} />
+            {more}
+          </div>
+        ) : null}
       </div>
     </li>
   )
@@ -362,7 +370,7 @@ function Claims({
   )
   const names = new Map(item.claims.map((c) => [c.id, c]))
   return (
-    <div className="flex flex-col border-t bg-muted">
+    <div className="flex flex-col">
       {firm ? (
         <p className="px-5 pt-3 text-sm text-text-secondary md:pl-12">
           Without low-trust dates: {lowerFirst(firm)}.

@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heimdall_fusion::THUMBS_ADAPTER;
+use heimdall_fusion::copies::{CaseCopies, DateKind, Match};
 use heimdall_fusion::hits::{HIT_KIND, RevImgHit};
 use serde::Serialize;
 use sqlx::PgConnection;
@@ -11,6 +12,9 @@ use time::OffsetDateTime;
 
 use crate::claim::{self, Claim, Clue, DatedPage, Provenance, SunCheck};
 use crate::estimate::{Estimate, resolve};
+
+/// `heimdall_jobs::avatars::ADAPTER`: the avatars it downloads are no media items either (INV-003).
+const AVATAR_ADAPTER: &str = "inv_avatar";
 
 /// A sun check counts as made at the confirmed location within this distance of it: the sun is less
 /// than two minutes off across it.
@@ -109,7 +113,7 @@ pub(crate) async fn timelines(
         .filter(|(_, i)| {
             i.derived_from.is_none()
                 && matches!(i.origin.as_str(), "upload" | "download")
-                && i.from.adapter.as_deref() != Some(THUMBS_ADAPTER)
+                && !matches!(i.from.adapter.as_deref(), Some(THUMBS_ADAPTER | AVATAR_ADAPTER))
         })
         .map(|(sha, _)| sha)
         .chain(also)
@@ -119,6 +123,7 @@ pub(crate) async fn timelines(
     let platforms = uploads(conn, case_id, items, &mut claims).await?;
     metadata(conn, case_id, items, &platforms, &mut claims).await?;
     first_seen(conn, case_id, items, &mut claims).await?;
+    posts(conn, case_id, &mut claims).await?;
     investigations(conn, case_id, items, &mut claims).await?;
     sun_checks(conn, case_id, items, &mut claims).await?;
     clues(conn, case_id, items, &mut claims).await?;
@@ -318,6 +323,26 @@ async fn first_seen(
     pages.sort_by_key(|(_, (at, ..))| *at);
     for (media, (_, page, from)) in pages {
         claims.entry(media).or_default().push(claim::first_seen(page, from));
+    }
+    Ok(())
+}
+
+/// When posts elsewhere that show the same picture were made (03 §9), one claim per post: the
+/// platform's time where the case downloaded the post, else the time in the post's number. The pages
+/// the item itself was downloaded from are [`uploads`].
+async fn posts(
+    conn: &mut PgConnection,
+    case_id: &str,
+    claims: &mut BTreeMap<String, Vec<Claim>>,
+) -> Result<(), sqlx::Error> {
+    let found = CaseCopies::read(conn, case_id, None).await?;
+    for (media, list) in claims {
+        for copy in found.of(media).iter().filter(|c| c.matched == Match::Exact) {
+            let of_kind = |kind| copy.dates.iter().find(|d| d.kind == kind);
+            if let Some(date) = of_kind(DateKind::Platform).or_else(|| of_kind(DateKind::PostId)) {
+                list.push(claim::posted(copy, date));
+            }
+        }
     }
     Ok(())
 }

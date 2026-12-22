@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.run_id, g.id AS account, r.payload ->> 'platform' AS \"platform!\",\n                  r.payload ->> 'url' AS \"url!\", e.sha256, e.phash::text AS \"phash!\"\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           JOIN evidence.item e ON e.case_id = j.case_id AND e.sha256 = r.payload ->> 'sha256'\n           JOIN graph.entity g ON g.case_id = j.case_id AND g.id = r.payload ->> 'account'\n           WHERE j.case_id = $1 AND a.adapter = $2 AND r.kind = $3\n             AND (r.payload -> 'compared') = 'true'::jsonb\n             AND e.deleted_at IS NULL AND e.phash IS NOT NULL\n           ORDER BY r.id DESC LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "platform!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "url!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "phash!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "562e0b1590d28d9f09dc09c26b8a61df9b7e335cd6c78a1a7050e2441f53db3f"
+}

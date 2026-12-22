@@ -1545,6 +1545,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-gdelt"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "futures",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "hex",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+ "zip",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-nominatim"
 version = "0.1.0"
 dependencies = [
@@ -1558,6 +1578,22 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-geo-opensky"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "url",
 ]
 
 [[package]]
@@ -1699,6 +1735,58 @@ dependencies = [
  "serde",
  "serde_json",
  "time",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-inv-avatar"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "futures",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "heimdall-adapter-inv-company"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "heimdall-adapter-inv-email"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
  "tokio",
 ]
 
@@ -1962,6 +2050,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ti-censys"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ti-crtsh"
 version = "0.1.0"
 dependencies = [
@@ -1997,6 +2099,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ti-hibp"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-ti-ip-enrich"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-ti-pdns-virustotal"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ti-rdap"
 version = "0.1.0"
 dependencies = [
@@ -2012,6 +2160,21 @@ dependencies = [
  "thiserror",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "heimdall-adapter-ti-urlscan"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -2049,7 +2212,9 @@ dependencies = [
  "heimdall-adapter-geo-cdse",
  "heimdall-adapter-geo-compare",
  "heimdall-adapter-geo-embed",
+ "heimdall-adapter-geo-gdelt",
  "heimdall-adapter-geo-nominatim",
+ "heimdall-adapter-geo-opensky",
  "heimdall-adapter-geo-overpass",
  "heimdall-adapter-geo-overture",
  "heimdall-adapter-geo-streetlevel",
@@ -2058,6 +2223,9 @@ dependencies = [
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
  "heimdall-adapter-geo-weather",
+ "heimdall-adapter-inv-avatar",
+ "heimdall-adapter-inv-company",
+ "heimdall-adapter-inv-email",
  "heimdall-adapter-inv-phone",
  "heimdall-adapter-inv-username",
  "heimdall-adapter-media-c2pa",
@@ -2072,9 +2240,14 @@ dependencies = [
  "heimdall-adapter-revimg-google-lens",
  "heimdall-adapter-revimg-yandex",
  "heimdall-adapter-sdk",
+ "heimdall-adapter-ti-censys",
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
+ "heimdall-adapter-ti-hibp",
+ "heimdall-adapter-ti-ip-enrich",
+ "heimdall-adapter-ti-pdns-virustotal",
  "heimdall-adapter-ti-rdap",
+ "heimdall-adapter-ti-urlscan",
  "heimdall-adapter-web-search",
  "heimdall-browser",
  "hex",
@@ -2095,6 +2268,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "base64 0.23.1",
+ "futures",
  "heimdall-adapter-sdk",
  "heimdall-ai",
  "heimdall-contract",
@@ -2119,6 +2294,7 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+ "unicode-normalization",
  "url",
 ]
 
@@ -2202,6 +2378,7 @@ dependencies = [
  "heimdall-auth",
  "heimdall-browser",
  "heimdall-cases",
+ "heimdall-collector",
  "heimdall-contract",
  "heimdall-core",
  "heimdall-evidence",
@@ -2213,6 +2390,8 @@ dependencies = [
  "heimdall-inbox",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-monitors",
+ "heimdall-recipes",
  "heimdall-report",
  "heimdall-sanctions",
  "heimdall-store",
@@ -2325,6 +2504,7 @@ dependencies = [
  "heimdall-api",
  "heimdall-auth",
  "heimdall-browser",
+ "heimdall-collector",
  "heimdall-core",
  "heimdall-evidence",
  "heimdall-geoint",
@@ -2332,6 +2512,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-monitors",
  "heimdall-sanctions",
  "heimdall-store",
  "heimdall-worker",
@@ -2345,6 +2526,32 @@ dependencies = [
  "thiserror",
  "time",
  "tokio",
+]
+
+[[package]]
+name = "heimdall-collector"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-egress",
+ "heimdall-evidence",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-store",
+ "pretty_assertions",
+ "rand 0.10.5",
+ "redis",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
 ]
 
 [[package]]
@@ -2600,6 +2807,7 @@ dependencies = [
  "heimdall-geoint-types",
  "heimdall-graph",
  "heimdall-http",
+ "heimdall-jobs",
  "heimdall-store",
  "pretty_assertions",
  "serde",
@@ -2633,6 +2841,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-maps",
  "heimdall-store",
+ "image",
  "pretty_assertions",
  "redis",
  "regex",
@@ -2680,6 +2889,63 @@ dependencies = [
  "tower",
  "tracing",
  "unicode-properties",
+]
+
+[[package]]
+name = "heimdall-monitors"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-adapters",
+ "heimdall-core",
+ "heimdall-egress",
+ "heimdall-evidence",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-jobs",
+ "heimdall-store",
+ "pretty_assertions",
+ "redis",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "wiremock",
+]
+
+[[package]]
+name = "heimdall-recipes"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-adapters",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-fusion",
+ "heimdall-geoint",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-jobs",
+ "heimdall-store",
+ "pretty_assertions",
+ "redis",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tracing",
 ]
 
 [[package]]
@@ -2823,6 +3089,8 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-monitors",
+ "heimdall-recipes",
  "heimdall-report",
  "heimdall-sanctions",
  "heimdall-store",

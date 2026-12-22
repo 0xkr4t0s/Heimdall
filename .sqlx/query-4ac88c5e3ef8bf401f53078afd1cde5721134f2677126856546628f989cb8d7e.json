@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.alert SET pushed_at = $3, push_error = NULL WHERE id = ANY($1::text[]) AND push_after = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4ac88c5e3ef8bf401f53078afd1cde5721134f2677126856546628f989cb8d7e"
+}

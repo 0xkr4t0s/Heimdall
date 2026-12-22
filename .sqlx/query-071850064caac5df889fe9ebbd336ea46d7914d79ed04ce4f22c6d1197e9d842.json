@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.monitor SET failures = $2, next_run_at = $3, error_class = $4, last_error = $5 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Timestamptz",
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "071850064caac5df889fe9ebbd336ea46d7914d79ed04ce4f22c6d1197e9d842"
+}

@@ -28,12 +28,15 @@ use heimdall_adapter_sdk::registry::Registry;
 use heimdall_core::Settings;
 use heimdall_evidence::{FilesystemBlobStore, timestamp};
 use heimdall_geoint::registry::{SkillRegistry, load_for_settings};
+use heimdall_jobs::models::now;
 use heimdall_jobs::queue::{CHANNEL, claim_next};
 use heimdall_jobs::runner::ORPHAN_GRACE_S;
 use heimdall_jobs::skills::SkillLoader;
 use heimdall_jobs::tile_queue::{self, TileAnswer, TileRequest};
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
+use heimdall_monitors::Engine;
+use heimdall_monitors::push::push_alerts;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use sqlx::postgres::PgListener;
@@ -183,6 +186,7 @@ impl Worker {
             registry: registry.clone(),
             settings: settings.clone(),
         });
+        let recipes = wiring::recipes(&registry, &settings);
         let tiles = Arc::new(TileService::new((*settings).clone(), redis.clone()));
         let deps = Deps {
             db,
@@ -196,6 +200,7 @@ impl Worker {
             tiles: Some(tiles.clone()),
             skills: Some(skill_loader(&settings)),
             agent: agent.hook,
+            recipes,
         };
         Ok(Self::new(spec, deps, agent.sweep, Some(tiles), redis_client, WorkerOptions::default()))
     }
@@ -528,6 +533,18 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
                     tracing::error!(module = "sanctions", dataset = refreshed.dataset, error = %e, "sanctions.refresh_failed");
                 }
             }
+        }
+        CronTask::RunMonitors => {
+            let engine = Engine {
+                db: &deps.db,
+                redis: &deps.redis,
+                registry: &deps.registry,
+                enqueuer: deps.enqueuer.as_ref(),
+            };
+            engine.tick(now()).await?;
+        }
+        CronTask::PushAlerts => {
+            push_alerts(&deps.db, &deps.settings, now()).await?;
         }
         CronTask::AdvanceInvestigations => {
             if let Some(sweep) = sweep {

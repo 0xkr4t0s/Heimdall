@@ -113,6 +113,16 @@ export function boxToPercent(box: Bbox): string[] {
   return box.map((v) => String(Math.round(v * 1000) / 10))
 }
 
+/** What the operator can say about a clue on the check screen (UI-008). */
+export const VERDICTS = ["same", "different", "cant_tell"] as const
+export type Verdict = (typeof VERDICTS)[number]
+
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  same: "Same",
+  different: "Different",
+  cant_tell: "Can't tell",
+}
+
 export function isBbox(value: unknown): value is Bbox {
   return (
     Array.isArray(value) &&
@@ -711,6 +721,7 @@ const WAITING: Record<string, string> = {
   done: "Finished: the shortlist is yours to check",
   paused: "Paused",
   outside_tools: "Asks to use outside tools",
+  private_values: "Asks before it sends private details of the case",
   "budget.rounds": "Stopped: no rounds left",
   "budget.tool_calls": "Stopped: no tool calls left",
   "budget.input_tokens": "Stopped: no input tokens left",
@@ -729,9 +740,44 @@ function describeRuntime(step: StepView, names: TrailNames): TrailEntry {
         title: WAITING[String(p.reason)] ?? "Waits for you",
         detail: str(p.detail),
         notes: records(p.calls).map((c) =>
-          [names.tool(String(c.tool)), str(c.reason)].filter(Boolean).join(": ")
+          [
+            names.tool(String(c.tool)),
+            p.reason === "private_values"
+              ? records(c.private)
+                  .map((v) =>
+                    v.kind === "evidence"
+                      ? "a file of the case that isn't part of this investigation"
+                      : str(v.value)
+                  )
+                  .filter(Boolean)
+                  .join(", ")
+              : str(c.reason),
+          ]
+            .filter(Boolean)
+            .join(": ")
         ),
       }
+    case "outside_read": {
+      const tool = names.tool(String(p.tool))
+      if (p.failed)
+        return {
+          actor,
+          title: `Couldn't read what ${tool} found`,
+          detail: "Nothing of it was passed on to the agent",
+          failed: true,
+        }
+      const withheld = Number(p.withheld ?? 0)
+      return {
+        actor,
+        title: `Read what ${tool} found`,
+        detail: `Quoted from ${Number(p.quoted ?? 0)} of ${Number(p.texts ?? 0)} texts`,
+        notes: withheld
+          ? [
+              `Held back ${withheld} ${withheld === 1 ? "text that gives" : "texts that give"} the agent instructions`,
+            ]
+          : undefined,
+      }
+    }
     case "round_failed":
       return {
         actor,
@@ -826,6 +872,7 @@ const AGENT_ACTION: Record<string, string> = {
   "agent.cancel": "Stopped the agent",
   "outside_tools.allow": "Allowed outside tools",
   "outside_tools.withdraw": "Withdrew outside tools",
+  "private.release": "Let private details of the case go out",
 }
 
 function describeOperator(step: StepView, names: TrailNames): TrailEntry {
@@ -838,7 +885,15 @@ function describeOperator(step: StepView, names: TrailNames): TrailEntry {
       actor,
       title: known,
       detail:
-        p.outside_tools === "declined" ? "Without outside tools" : undefined,
+        p.outside_tools === "declined"
+          ? "Without outside tools"
+          : p.not_sent
+            ? "Without sending the private details"
+            : p.action === "private.release"
+              ? records(p.calls)
+                  .map((c) => names.tool(String(c.tool)))
+                  .join(", ")
+              : undefined,
     }
   switch (p.action) {
     case "open":
@@ -896,6 +951,13 @@ function describeOperator(step: StepView, names: TrailNames): TrailEntry {
             : names.candidate(String(p.candidate_id)),
         notes: [
           ...(str(p.note) ? [`Note: ${str(p.note)}`] : []),
+          ...VERDICTS.flatMap((v) => {
+            const marked = records(p.marks).filter((m) => m.verdict === v)
+            const clues = marked.map((m) => names.clue(String(m.clue_id)))
+            return clues.length
+              ? [`${VERDICT_LABEL[v]}: ${clues.join("; ")}`]
+              : []
+          }),
           ...(list(p.bundle).length ? ["Verification bundle saved"] : []),
         ],
       }
@@ -1011,14 +1073,17 @@ const INVESTIGATION_STATUS: Record<string, string> = {
   closed: "Closed",
 }
 
-/** A session's budgets (AI-012) are reasons the recorded API doesn't know. */
-export type WaitReason = Wait["reason"] | "budget.usd" | "budget.minutes"
+/** Reasons the recorded API doesn't know: a session's budgets (AI-012), and calls that would send
+ * something of the case (AI-013). */
+export type WaitReason =
+  Wait["reason"] | "budget.usd" | "budget.minutes" | "private_values"
 
 /** What a waiting investigation waits for (UI-009); the agent bar has the whole sentence. */
 const WAITING_FOR: Record<WaitReason, string> = {
   done: "Ready to check",
   step: "Round ready to check",
   outside_tools: "Needs an answer",
+  private_values: "Needs an answer",
   "budget.rounds": "Out of budget",
   "budget.tool_calls": "Out of budget",
   "budget.input_tokens": "Out of budget",

@@ -1,0 +1,93 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "date": 1790000000,
+        "host_name": "harbour.example.com",
+        "host_name_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "ip_address": "93.184.216.34",
+        "ip_address_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "resolver": "VirusTotal"
+      },
+      "id": "93.184.216.34harbour.example.com",
+      "links": {
+        "self": "https://www.virustotal.com/api/v3/resolutions/93.184.216.34harbour.example.com"
+      },
+      "type": "resolution"
+    },
+    {
+      "attributes": {
+        "date": 1780000000,
+        "host_name": "harbour.example.com",
+        "host_name_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "ip_address": "2606:2800:220:1:248:1893:25c8:1946",
+        "ip_address_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "resolver": "Example resolver"
+      },
+      "id": "2606:2800:220:1:248:1893:25c8:1946harbour.example.com",
+      "links": {
+        "self": "https://www.virustotal.com/api/v3/resolutions/2606:2800:220:1:248:1893:25c8:1946harbour.example.com"
+      },
+      "type": "resolution"
+    },
+    {
+      "attributes": {
+        "date": 1770000000,
+        "host_name": "other.example.net",
+        "host_name_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "ip_address": "93.184.216.35",
+        "ip_address_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "resolver": "VirusTotal"
+      },
+      "id": "93.184.216.35other.example.net",
+      "links": {
+        "self": "https://www.virustotal.com/api/v3/resolutions/93.184.216.35other.example.net"
+      },
+      "type": "resolution"
+    }
+  ],
+  "links": {
+    "next": "https://www.virustotal.com/api/v3/domains/harbour.example.com/resolutions?cursor=CAoQ&limit=40",
+    "self": "https://www.virustotal.com/api/v3/domains/harbour.example.com/resolutions?limit=40"
+  },
+  "meta": {
+    "count": 4,
+    "cursor": "CAoQ"
+  }
+}

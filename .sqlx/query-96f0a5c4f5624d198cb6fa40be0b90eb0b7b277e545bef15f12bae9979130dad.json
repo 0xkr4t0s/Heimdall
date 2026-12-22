@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.alert SET seen_at = now() WHERE dedupe_key = $1 AND seen_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "96f0a5c4f5624d198cb6fa40be0b90eb0b7b277e545bef15f12bae9979130dad"
+}

@@ -12,6 +12,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 | Data theft | A lost laptop or stolen disk exposes cases | Full-disk encryption, encrypted backups (§6) |
 | Secret leakage | API keys in git, logs or LLM prompts | Secret handling rules (§7) |
 | Malicious content | A downloaded file or visited page exploits a parser or the browser | Isolation of parsers and browser (§8) |
+| Hostile text | A page, sign or metadata field tells the AI agent to send case notes out or to allow itself more | Quoted by a call without tools, outgoing calls checked against the case, controls only the operator has (§10) |
 | Supply chain | A compromised OSINT tool or package | Pinned versions, lockfiles, review on upgrade (§9) |
 
 ## 2. Egress routing (NFR-009)
@@ -23,10 +24,12 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - Every adapter declares `default_route` in `adapter.toml`. The operator can override it per adapter and per case.
 - **Defaults:** `vpn` for all browser adapters and all lookups that touch target-related infrastructure (page capture, social capture, urlscan); `tor` for onion access (required, enforced); `direct` only for bulk, target-neutral data (OpenSanctions download, Copernicus, GDELT, ADS-B/AIS feeds).
 - A VPN container (gluetun, compose profile `vpn`) provides the `vpn` route through its HTTP proxy; CONNECT tunnelling means DNS resolves at the VPN exit. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
-- DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy; Chromium resolves through SOCKS5 proxies itself; `ti_dns` asks its questions over DNS-over-HTTPS through `ctx.http`, never the worker's resolver, [ADR-0025](adr/0025-dns-lookups-over-doh-through-the-egress-route.md)). Browser contexts disable WebRTC IP leakage (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`) and Chromium's background traffic (updates, sync, metrics). Chromium can't authenticate to SOCKS proxies, so a SOCKS route with credentials is refused for browsers rather than used without them.
+- DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy; Chromium resolves through SOCKS5 proxies itself; `ti_dns` and `ti_ip_enrich` ask their questions over DNS-over-HTTPS through `ctx.http`, never the worker's resolver, [ADR-0025](adr/0025-dns-lookups-over-doh-through-the-egress-route.md)). Browser contexts disable WebRTC IP leakage (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`) and Chromium's background traffic (updates, sync, metrics). Chromium can't authenticate to SOCKS proxies, so a SOCKS route with credentials is refused for browsers rather than used without them.
 - The egress route label, never the exit IP, is recorded on each run.
 - The hosted LLM API is reached through a route too (`HEIMDALL_AI__ROUTE`, default `direct`), with a client from `core.egress` that ignores ambient proxy settings. The local model (Ollama) is on the internal network and takes no route.
 - The timestamp authority (EVD-006, off until configured) is reached through `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`). It learns the SHA-256 of a capture manifest and when it was stamped, nothing about the page, so it isn't behind the noisy-actions toggle.
+- The alert webhook (CORE-009, off until configured) is reached through `HEIMDALL_ALERTS__WEBHOOK_ROUTE` (default `vpn`) and fails closed like the rest; no redirect is followed. By default the message says how many alerts there are and how serious, and nothing about the case. `HEIMDALL_ALERTS__WEBHOOK_DETAILS=true` adds their titles, which can name what is being investigated, so the push service then learns it.
+- A monitor's checks are ordinary runs: the adapter's route, rate limit and noisy-actions toggle hold for them. A monitor whose tool may not run is paused, not run another way.
 
 ## 3. Browser profiles and research accounts
 
@@ -39,14 +42,16 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 
 These actions are visible to third parties and are **off by default**. They're switched on per case (`noisy_actions`, `PATCH /api/cases/{id}`, audited) and shown with a 📣 icon in the UI. An adapter marks such inputs with `noisy(inp)` (04 §3), and job creation refuses them with 409 while the case's toggle is off:
 - Internet Archive / archive.today submission (EVD-004)
-- urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default.
+- urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default. `ti_urlscan` (TI-005) only searches, so it isn't noisy.
 - Web search (`web_search`, GEO-023): every run sends the operator's search terms to a search engine, and read mode opens result pages, which may be target-owned.
 - Fact-check lookup (`fact_google`, MV-010): every run sends the claim, or the first sentences of the evidence text, to Google under the operator's API key.
+- Email search (`inv_email`, INV-004) with `thorough`: password recovery, sign-up and failed sign-in requests can send the owner of the address a message. Without it, the run asks sign-up and sign-in forms whether the address is known, over the run's route, and is not noisy.
+- Not noisy: breach lookup (`ti_hibp`, TI-003). Have I Been Pwned sees the address under the operator's API key, but nobody connected with the address is told, as with a search of existing urlscan.io scans.
 - Any adapter that sends requests directly to target-owned infrastructure (e.g. page capture of a target's site) shows an indicator, and runs through `vpn`.
 
 ## 5. Platform access (NFR-002)
 
-- One operator account: Argon2id password hash plus TOTP (RFC 6238). Sessions use HTTP-only, SameSite=Strict cookies with a 12 h idle timeout.
+- One operator account: Argon2id password hash plus TOTP (RFC 6238). Sessions use HTTP-only, SameSite=Strict cookies with a 12 h idle timeout. An open tab asks every 20 s what waits (UI-007), also in the background, which counts as use, so it stops once nobody has used the app for 4 h: the session of a forgotten tab ends about 16 h after its last use.
 - `api` publishes only on `127.0.0.1:8080`. Remote access uses Tailscale (or an SSH tunnel). There's no public reverse proxy.
 - CSRF protection on state-changing requests. Strict CSP on the SPA (no inline scripts; `img-src` allows `blob:`, `data:` and the API origin. Third-party thumbnails are never hot-linked, so viewing results doesn't leak to engines: `media_thumbs` fetches them through the egress route into the case, and `GET /api/thumbs` serves that copy, ADR-0021).
 - Failed logins are rate-limited and audited.
@@ -65,6 +70,7 @@ These actions are visible to third parties and are **off by default**. They're s
 - **Never send secrets to the LLM.** The AI module builds prompts only from evidence text, entities and notes, and refuses to send any prompt that contains a configured secret value (SecretStr settings, proxy passwords, secret-named `HEIMDALL_*` variables, the key entered in Settings) to either provider.
 - **Images sent to a model carry pixels only** (AI-008). `heimdall.ai.images.prepare_image` decodes each picture, applies its orientation, downscales it and encodes a new JPEG or PNG with no EXIF (GPS, device, times), XMP, IPTC, ICC profile or comments; both providers check every image again before sending and refuse one that has metadata. The case's `llm_policy` governs images as it does text.
 - Cases whose material must not leave the host use `llm_policy = local_only` (or `disabled`); see [ADR-0010](adr/0010-llm-provider-abstraction.md).
+- The webhook's address and token are secrets: a Telegram bot token is part of the address, and whoever knows an ntfy topic can read it. A failed push is stored without the address.
 - A pre-commit hook (gitleaks) blocks committed secrets.
 
 ## 8. Handling hostile content
@@ -83,7 +89,23 @@ These actions are visible to third parties and are **off by default**. They're s
 - `heimdall-c2pa` (`tools/c2pa/`) pins the `c2pa` crate exactly and carries the C2PA trust lists it judges signers by; bump both with the steps in its README, and record the list's date in the PR.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).
 
-## 10. Coding agent and local helper (planned: AI-016, NFR-013)
+## 10. Text from outside and the agent (AI-013)
+
+Anybody can write text that the geolocation agent reads: a page, a search result, the name of a map object, a sign in a picture, a line of metadata. The rule is that such text may be wrong or hostile and the agent may believe it, and still nothing of the case leaves and no control moves ([ADR-0050](adr/0050-text-from-outside-is-quoted-and-calls-are-checked.md)).
+
+| Side | What holds | Where |
+|------|------------|-------|
+| In | In a session (13 §4.6), text from outside reaches the model only as quotes, marked as such. A separate call without tools picks them, and code checks that each stands in the text word for word. Screenshots of pages aren't shown to it. | `heimdall_agent::session::reader` |
+| Out | The input of every call that leaves the machine is compared with what is private in the case. On a match the call is held, and the investigation waits until the operator sends it or goes on without it. This holds for rounds and sessions. | `heimdall_agent::guard`, `AgentRuntime::dispatch` |
+| Rights | Approval of outside tools, a release, the budget and `HEIMDALL_GEOINT__AUTO_TOOLS` are changed by the operator's routes and the settings only. No tool can reach them, and a call to a made-up tool is an error. | the closed tool list (13 §6) |
+
+- **Private in a case:** names, addresses, phone numbers, e-mail and web addresses, accounts and document numbers in its graph; its title, description and notes, down to five words in a row; what the operator wrote to its other investigations; and evidence that is neither the investigation's subject nor made from it.
+- **Not private in an investigation:** what the operator named to it in a note or a clue, what its own tools found, and what the operator released, for that tool.
+- **A call leaves the machine** when its adapter isn't a `tool` on the `direct` route, or when it counts as an outside tool (13 §6). A new adapter is therefore checked without anyone listing it.
+- **What this doesn't catch:** a value described in other words or spread over several calls, encodings other than percent signs, base64 and hexadecimal, coordinates (the map tools need them), and the text of other evidence. Cases where that matters use `llm_policy = local_only` and leave noisy actions off.
+- **When adding to it:** text from outside goes to a session through `session::words::job_answer` and nowhere else. An agent's opening and the answers of its own tools must not hold any (04 §3). A tool that needs no reader is added to `OWN_WORDS` only when nothing in its results comes from outside.
+
+## 11. Coding agent and local helper (planned: AI-016, NFR-013)
 
 Not built yet; cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall), decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The rules they keep:
 

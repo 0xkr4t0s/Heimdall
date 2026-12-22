@@ -20,6 +20,7 @@ import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
 import { EntitySanctions } from "@/features/entities/sanctions"
 import { propLabel, schemaLabel } from "./model"
+import { EntityRecipes } from "@/features/recipes/entity-recipes"
 import { pivotBlocked, pivotValue, useRunPivot } from "./use-run-pivot"
 
 // GRAPH-002/007: one entity's values, every statement with where it came from, and the tools that
@@ -129,6 +130,11 @@ export function EntityPanel({
           />
           <EntityCrossCaseLinks entityId={entityId} />
           <EntitySanctions entityId={entityId} />
+          <EntityRecipes
+            caseId={caseId}
+            entityId={entityId}
+            onJobStarted={onJobStarted}
+          />
           <Pivots
             caseId={caseId}
             pivots={pivots.data}

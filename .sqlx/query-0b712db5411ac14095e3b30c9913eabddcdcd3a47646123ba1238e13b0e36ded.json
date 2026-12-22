@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH seen AS (\n             SELECT * FROM unnest($1::text[], $2::timestamptz[], $3::timestamptz[], $4::float8[], $5::float8[],\n                                  $6::int4[], $7::float4[], $8::float4[], $9::bool[], $10::text[], $11::text[],\n                                  $12::text[])\n                 AS s (icao24, ts, bucket, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, callsign, squawk,\n                       method)\n         ), sampled AS (\n             INSERT INTO geo.aircraft_sample (bucket, ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground,\n                                              icao24, callsign, squawk, method, source)\n             SELECT bucket, ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign, squawk,\n                    method, $13 FROM seen\n             ON CONFLICT DO NOTHING\n         )\n         INSERT INTO geo.aircraft_position (ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24,\n                                            callsign, squawk, method, source)\n         SELECT ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign, squawk, method, $13\n         FROM seen\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "Float8Array",
+        "Float8Array",
+        "Int4Array",
+        "Float4Array",
+        "Float4Array",
+        "BoolArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b712db5411ac14095e3b30c9913eabddcdcd3a47646123ba1238e13b0e36ded"
+}

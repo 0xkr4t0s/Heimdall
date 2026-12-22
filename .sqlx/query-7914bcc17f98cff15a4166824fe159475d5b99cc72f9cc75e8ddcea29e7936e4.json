@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT w.id_type, w.identifier\n           FROM geo.watch w LEFT JOIN core.\"case\" c ON c.id = w.case_id\n           WHERE w.active AND w.kind = 'aircraft' AND (c.id IS NULL OR c.status <> 'archived')\n           ORDER BY w.id_type, w.identifier",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "id_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "identifier",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "identifier"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "7914bcc17f98cff15a4166824fe159475d5b99cc72f9cc75e8ddcea29e7936e4"
+}

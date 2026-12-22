@@ -42,9 +42,11 @@ const MIN_SEARCH = 2
 const SEARCH_DELAY_MS = 200
 
 const PAGES = [
+  { to: "/", label: "Waiting for you" },
   { to: "/cases", label: "Cases" },
   { to: "/search", label: "Search" },
   { to: "/map", label: "Map" },
+  { to: "/monitors", label: "Monitors" },
   { to: "/adapters", label: "Adapter health" },
   { to: "/settings", label: "Settings" },
 ] as const

@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { errorMessage } from "@/api/errors"
 import { loginMutation, meQueryKey } from "@/api/gen/@tanstack/react-query.gen"
 import { Logo } from "@/components/app-shell"
+import { PageTitle } from "@/components/page-title"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -30,7 +31,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
     ...loginMutation(),
     onSuccess: (me) => {
       queryClient.setQueryData(meQueryKey(), me)
-      void navigate({ to: redirectTo ?? "/cases" })
+      void navigate({ to: redirectTo ?? "/" })
     },
   })
 
@@ -48,6 +49,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
+      <PageTitle />
       <form
         onSubmit={onSubmit}
         className="flex w-full max-w-[380px] flex-col gap-6 rounded-xl border bg-card px-8 py-9"

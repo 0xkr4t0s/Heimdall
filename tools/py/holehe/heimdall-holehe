@@ -1,0 +1,3 @@
+#!/bin/sh
+# In the image: the CLI on holehe's own environment (deploy/images/heimdall.Dockerfile).
+exec /opt/tools/holehe/bin/python -I /opt/tools/holehe/heimdall_holehe.py "$@"

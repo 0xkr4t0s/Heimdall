@@ -2,14 +2,14 @@
 //!
 //! The better of the best pair of names and a shared identifier, moved by what else both sides
 //! say: birth date, country, gender, LEI, numbers in an organisation's name. The rules and numbers
-//! are in docs/03 §9; they follow the shape of OpenSanctions' own `logic-v2` matcher (names carry
+//! are in docs/03 §10; they follow the shape of OpenSanctions' own `logic-v2` matcher (names carry
 //! the score, contradictions take from it), not its code.
 
 use std::collections::BTreeSet;
 
 use serde::Serialize;
 
-use heimdall_ftm::normalize;
+use heimdall_ftm::{normalize, numbers_are_national};
 
 use crate::names::{Kind, Name, Word};
 
@@ -21,11 +21,14 @@ const IDENTIFIER: f64 = 0.95;
 /// The same number of two organisations in a country without one national register, where another
 /// court or state may have given it to somebody else.
 const LOCAL_NUMBER: f64 = 0.7;
-const LOCAL_REGISTERS: [&str; 4] = ["ae", "ca", "de", "us"];
 /// An alias the source calls weak only counts when it is the same, and then for less.
 const WEAK_NAME: f64 = 0.8;
 /// One word in common while either side has more: "Ali" is no match for "Ali Hassan".
 const ONE_WORD: f64 = 0.6;
+/// A name of one word shorter than this has to be the same: "Dias" is no match for "DIS".
+const SHORT_WORD: usize = 6;
+/// Words that sound the same still need this share of letters in common: "Reid" isn't "Ruth".
+const SOUND_LETTERS: f64 = 0.5;
 /// The same words with other spacing.
 const RESPACED: f64 = 0.95;
 /// What a word of the case's name weighs when the listed name lacks it, and the other way round.
@@ -116,7 +119,7 @@ pub fn fit(mine: &Profile, listed: &Profile) -> Option<Fit> {
         .cloned()
         .collect();
     let local = mine.kind == Kind::Organisation
-        && my_countries.union(&their_countries).any(|c| LOCAL_REGISTERS.contains(c))
+        && my_countries.union(&their_countries).any(|c| !numbers_are_national(c))
         && !identifiers.iter().any(|id| is_lei(id));
     let linked = match (identifiers.is_empty(), local) {
         (true, _) => 0.0,
@@ -220,6 +223,7 @@ fn names(kind: Kind, mine: &Name, listed: &Name) -> f64 {
     pairs.sort_by(|a, b| b.0.total_cmp(&a.0).then((a.1, a.2).cmp(&(b.1, b.2))));
     let mut used = (vec![false; mine.words.len()], vec![false; listed.words.len()]);
     let (mut alike, mut total, mut telling) = (0.0, 0.0, 0);
+    let mut short_slip = false;
     for (score, i, j) in pairs {
         if used.0[i] || used.1[j] {
             continue;
@@ -228,7 +232,11 @@ fn names(kind: Kind, mine: &Name, listed: &Name) -> f64 {
         let weight = mine.words[i].weight.min(listed.words[j].weight);
         alike += score * weight;
         total += weight;
-        telling += usize::from(weight >= 1.0);
+        if weight >= 1.0 {
+            telling += 1;
+            let chars = |word: &Word| word.text.chars().count();
+            short_slip |= score < 1.0 && chars(&mine.words[i]).min(chars(&listed.words[j])) < SHORT_WORD;
+        }
     }
     if total == 0.0 {
         return 0.0;
@@ -240,7 +248,7 @@ fn names(kind: Kind, mine: &Name, listed: &Name) -> f64 {
     let (there, there_telling) = missing(&mine.words, &used.0);
     let (here, here_telling) = missing(&listed.words, &used.1);
     let score = alike / (total + there * MISSING_THERE + here * MISSING_HERE);
-    if telling <= 1 && (there_telling || here_telling) { score.min(ONE_WORD) } else { score }
+    if telling <= 1 && (there_telling || here_telling || short_slip) { score.min(ONE_WORD) } else { score }
 }
 
 /// How alike two words are: 1 for the same, 0 for unrelated ones.
@@ -260,7 +268,8 @@ fn words(kind: Kind, a: &Word, b: &Word) -> f64 {
     let edits = distance(&x, &y);
     let same = 1.0 - edits as f64 / long as f64;
     // Spelled differently, sounds the same.
-    let sound = if !a.sound.is_empty() && a.sound == b.sound { 0.5 + 0.5 * same } else { 0.0 };
+    let sounds_alike = !a.sound.is_empty() && a.sound == b.sound && same >= SOUND_LETTERS;
+    let sound = if sounds_alike { 0.2 + 0.8 * same } else { 0.0 };
     let allowed = if short < 4 { 0 } else { (short / 4).min(3) };
     let slip = if edits <= allowed { 1.0 - 1.5 * edits as f64 / long as f64 } else { 0.0 };
     sound.max(slip)
@@ -378,6 +387,8 @@ mod tests {
             ("Ivan Petrovski", "Ivan Petrovsky"),
             ("Ivan Petrvoski", "Ivan Petrovski"),
             ("Ivan Petrovski", "Ivan Sergeyevich Petrovski"),
+            ("Yusuf Fulani", "Youssef Fulani"),
+            ("Mohammed Gadafi", "Mohammed Qadhafi"),
         ] {
             let score = score(Kind::Person, mine, listed);
             assert!((DEFAULT_MIN_SCORE..1.0).contains(&score), "{mine} / {listed}: {score}");
@@ -393,6 +404,11 @@ mod tests {
             (Kind::Person, "J. Doe", "John Roe"),
             (Kind::Person, "Ivan Petrovski", "Petra Ivanova"),
             (Kind::Person, "Li Wei", "Lu Wen"),
+            // The same sound, few letters in common.
+            (Kind::Person, "Ruth Doe", "Doe Reid"),
+            (Kind::Person, "Tracy Roe", "Darius Roe"),
+            (Kind::Organisation, "Dias Ltd.", "DIS"),
+            (Kind::Organisation, "Marty", "Martha"),
             (
                 Kind::Organisation,
                 "International Trading Company Alpha",
