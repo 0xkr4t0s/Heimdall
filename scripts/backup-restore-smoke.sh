@@ -35,7 +35,8 @@ import base64, hashlib, hmac, struct, sys, time
 key = base64.b32decode(sys.stdin.read().strip())
 digest = hmac.new(key, struct.pack(">Q", int(time.time()) // 30), hashlib.sha1).digest()
 at = digest[-1] & 15
-print(f"{(struct.unpack(">I", digest[at:at + 4])[0] & 0x7FFFFFFF) % 10**6:06d}")
+number = struct.unpack(">I", digest[at:at + 4])[0] & 0x7FFFFFFF
+print(f"{number % 10**6:06d}")
 ' <<<"$secret")"
 
 base="http://127.0.0.1:8080/api"

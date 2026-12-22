@@ -56,6 +56,25 @@ def test_discover_finds_only_live_tests(tmp_path: Path) -> None:
     }
 
 
+def test_a_canary_without_its_key_is_skipped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = tmp_path / "adapters/heimdall-adapter-keyed/tests/adapter.rs"
+    source.parent.mkdir(parents=True)
+    keyed = '#[tokio::test]\n#[ignore = "live: x.test; needs HEIMDALL_ADAPTER__KEYED__ID and __KEY"]\n'
+    source.write_text(keyed + "async fn canary_draw() {}\n")
+    monkeypatch.delenv("HEIMDALL_ADAPTER__KEYED__ID", raising=False)
+    canary = RC.discover(tmp_path)["keyed"]
+    monkeypatch.setattr(RC.subprocess, "run", lambda *a, **k: pytest.fail("nothing to run"))
+    skipped = RC.run_one(canary, 1)
+    assert (skipped.status, skipped.message) == ("skipped", "not set: HEIMDALL_ADAPTER__KEYED__ID")
+    assert RC.exit_code([skipped], []) == 0
+
+    # The tests that need no account still run, and all of them once the setting is there.
+    source.write_text(source.read_text() + '#[ignore = "live: x.test"]\nfn canary_search() {}\n')
+    canary = RC.discover(tmp_path)["keyed"]
+    assert canary.runnable({}).tests == ["canary_search"]
+    assert canary.runnable({"HEIMDALL_ADAPTER__KEYED__ID": "me"}).tests == ["canary_draw", "canary_search"]
+
+
 def test_command_names_the_live_tests() -> None:
     assert CANARY.command() == [
         "cargo", "test", "--locked", "--package", "heimdall-adapter-x", "--test", "adapter",

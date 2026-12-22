@@ -5,33 +5,38 @@ Canaries are the tests marked `#[ignore = "live: …"]`: in the adapter's own cr
 crates/heimdall-adapters/tests/<name>.rs. They run on the host from the dev checkout (the images carry no
 test tools), one `cargo test` per adapter, and the outcomes are recorded through `heimdall canaries
 record` in the running api container. An adapter that has failed twice in a row raises an alert: the
-script prints an ALERT line and exits 2, so a cron job mails it.
+script prints an ALERT line and exits 2, so a cron job mails it. A test whose reason names a setting
+(`HEIMDALL_ADAPTER__…`, an account's key) runs only when that is set; an adapter with none left to run is
+skipped.
 
     python scripts/run_canaries.py                   # all adapters with a canary
     python scripts/run_canaries.py revimg_yandex     # just these
     python scripts/run_canaries.py --record none     # run only; don't touch the database
     xvfb-run -a python scripts/run_canaries.py       # nightly on a host without a display
 
-Exit codes: 0 all passed, 1 a canary failed or couldn't be built, 2 an adapter is alerting (two failures
-in a row).
+Exit codes: 0 all passed or skipped, 1 a canary failed or couldn't be built, 2 an adapter is alerting
+(two failures in a row).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 import time
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = ROOT / "deploy" / "docker-compose.yml"
 # `#[ignore = "live: …"]`, then the test's name (other attributes may stand between).
-LIVE_TEST = re.compile(r'^#\[ignore = "live:[^\n]*\]\n(?:#\[[^\n]*\n)*(?:async )?fn (\w+)\(', re.MULTILINE)
+LIVE_TEST = re.compile(r'^#\[ignore = "live:([^\n]*)\]\n(?:#\[[^\n]*\n)*(?:async )?fn (\w+)\(', re.MULTILINE)
+SETTING = re.compile(r"HEIMDALL_ADAPTER__[A-Z0-9_]+")
 MESSAGE_MAX = 500
 DEFAULT_TIMEOUT_S = 900  # a browser canary may wait on a hand-off
 
@@ -39,7 +44,7 @@ DEFAULT_TIMEOUT_S = 900  # a browser canary may wait on a hand-off
 @dataclass
 class Outcome:
     adapter: str
-    status: str  # passed | failed
+    status: str  # passed | failed | skipped
     ran_at: str
     duration_ms: int
     message: str | None = None
@@ -53,6 +58,19 @@ class Canary:
     package: str
     targets: list[str]
     tests: list[str]
+    # The adapter settings a test's reason names (an account's key): without them it can't run.
+    needs: dict[str, list[str]] = field(default_factory=dict)
+
+    def unset(self, environ: Mapping[str, str]) -> list[str]:
+        """The needed settings that aren't set, each once."""
+        names = (name for test in self.tests for name in self.needs.get(test, []))
+        return [name for name in dict.fromkeys(names) if not environ.get(name)]
+
+    def runnable(self, environ: Mapping[str, str]) -> Canary:
+        """The same canary with only the tests whose settings are set."""
+        unset = set(self.unset(environ))
+        tests = [test for test in self.tests if not unset.intersection(self.needs.get(test, []))]
+        return replace(self, tests=tests)
 
     def command(self, *, build_only: bool = False) -> list[str]:
         targets = [arg for target in self.targets for arg in ("--test", target)]
@@ -71,7 +89,10 @@ def discover(root: Path = ROOT) -> dict[str, Canary]:
         if tests:
             canary = found.setdefault(adapter, Canary(adapter, package, [], []))
             canary.targets.append(source.stem)
-            canary.tests.extend(tests)
+            for reason, test in tests:
+                canary.tests.append(test)
+                if settings := SETTING.findall(reason):
+                    canary.needs[test] = settings
 
     for source in sorted(root.glob("adapters/heimdall-adapter-*/tests/*.rs")):
         package = source.parents[1].name
@@ -108,6 +129,12 @@ def outcome_from_output(canary: Canary, output: str, returncode: int, ran_at: st
 def run_one(canary: Canary, timeout_s: int) -> Outcome:
     ran_at = datetime.now(UTC).isoformat()
     start = time.monotonic()
+    unset = canary.unset(os.environ)
+    canary = canary.runnable(os.environ)
+    if not canary.tests:
+        return Outcome(canary.adapter, "skipped", ran_at, 0, f"not set: {', '.join(unset)}"[:MESSAGE_MAX])
+    if unset:
+        print(f"{canary.adapter:24} partly run, not set: {', '.join(unset)}", flush=True)
 
     def elapsed() -> int:
         return round((time.monotonic() - start) * 1000)
