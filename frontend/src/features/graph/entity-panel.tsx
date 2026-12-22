@@ -339,6 +339,14 @@ export function Pivots({
   )
 }
 
+/** The file an entity the operator added stands for: its hash is the evidence (GEO-030). */
+const ownFile = (st: StatementOut): string | null =>
+  st.origin === "operator" &&
+  st.prop === "contentHash" &&
+  /^[0-9a-f]{64}$/.test(st.value)
+    ? st.value
+    : null
+
 function Statements({
   caseId,
   statements,
@@ -364,6 +372,7 @@ function Statements({
         {statements.map((st) => {
           const proposal = st.ai_status === "proposed"
           const rejected = st.ai_status === "rejected"
+          const evidence = st.evidence_sha256 ?? ownFile(st)
           return (
             <li
               key={st.id}
@@ -413,14 +422,14 @@ function Statements({
                 <span>
                   seen <Time value={st.last_seen} />
                 </span>
-                {st.evidence_sha256 ? (
+                {evidence ? (
                   <Link
                     to="/cases/$caseId/evidence"
                     params={{ caseId }}
-                    search={{ sha: st.evidence_sha256 }}
+                    search={{ sha: evidence }}
                     className="font-mono text-accent-foreground hover:underline"
                   >
-                    evidence {shortHash(st.evidence_sha256)}
+                    evidence {shortHash(evidence)}
                   </Link>
                 ) : null}
               </div>

@@ -174,10 +174,13 @@ type KnownShip = {
 const shipName = (mmsi: number, v: KnownShip | null) =>
   v?.name || `MMSI ${mmsi}`
 
+/** The type a ship sends, a number, in words. */
+export const shipType = (type: number): string | undefined =>
+  SHIP_TYPE[type] ?? SHIP_TENS[Math.floor(type / 10)]
+
 function shipAbout(mmsi: number, v: KnownShip | null): string {
-  const type = v?.ship_type ?? 0
   return [
-    SHIP_TYPE[type] ?? SHIP_TENS[Math.floor(type / 10)],
+    shipType(v?.ship_type ?? 0),
     v?.length_m ? `${v.length_m} m` : null,
     v?.name ? `MMSI ${mmsi}` : null,
   ]

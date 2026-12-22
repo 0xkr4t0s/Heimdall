@@ -41,6 +41,7 @@ import { Route as AppCasesCaseIdDossiersDossierIdRouteImport } from './routes/_a
 import { Route as AppCasesCaseIdEvidenceImportRouteImport } from './routes/_app/cases/$caseId/evidence_.import'
 import { Route as AppCasesCaseIdGraphConnectionsRouteImport } from './routes/_app/cases/$caseId/graph_.connections'
 import { Route as AppCasesCaseIdJobsJobIdRouteImport } from './routes/_app/cases/$caseId/jobs_.$jobId'
+import { Route as AppCasesCaseIdMapNearbyRouteImport } from './routes/_app/cases/$caseId/map_.nearby'
 import { Route as AppCasesCaseIdGeolocateInvestigationIdRouteImport } from './routes/_app/cases/$caseId_.geolocate.$investigationId'
 import { Route as AppCasesCaseIdGeolocateInvestigationIdCheckRouteImport } from './routes/_app/cases/$caseId_.geolocate.$investigationId_.check'
 import { Route as AppCasesCaseIdJobsJobIdHandoffRunIdRouteImport } from './routes/_app/cases/$caseId/jobs_.$jobId_.handoff.$runId'
@@ -208,6 +209,11 @@ const AppCasesCaseIdJobsJobIdRoute = AppCasesCaseIdJobsJobIdRouteImport.update({
   path: '/jobs/$jobId',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
+const AppCasesCaseIdMapNearbyRoute = AppCasesCaseIdMapNearbyRouteImport.update({
+  id: '/map_/nearby',
+  path: '/map/nearby',
+  getParentRoute: () => AppCasesCaseIdRoute,
+} as any)
 const AppCasesCaseIdGeolocateInvestigationIdRoute =
   AppCasesCaseIdGeolocateInvestigationIdRouteImport.update({
     id: '/cases/$caseId_/geolocate/$investigationId',
@@ -259,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/cases/$caseId/evidence/import': typeof AppCasesCaseIdEvidenceImportRoute
   '/cases/$caseId/graph/connections': typeof AppCasesCaseIdGraphConnectionsRoute
   '/cases/$caseId/jobs/$jobId': typeof AppCasesCaseIdJobsJobIdRoute
+  '/cases/$caseId/map/nearby': typeof AppCasesCaseIdMapNearbyRoute
   '/cases/$caseId/geolocate/$investigationId': typeof AppCasesCaseIdGeolocateInvestigationIdRoute
   '/cases/$caseId/geolocate/$investigationId/check': typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
   '/cases/$caseId/jobs/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByTo {
   '/cases/$caseId/evidence/import': typeof AppCasesCaseIdEvidenceImportRoute
   '/cases/$caseId/graph/connections': typeof AppCasesCaseIdGraphConnectionsRoute
   '/cases/$caseId/jobs/$jobId': typeof AppCasesCaseIdJobsJobIdRoute
+  '/cases/$caseId/map/nearby': typeof AppCasesCaseIdMapNearbyRoute
   '/cases/$caseId/geolocate/$investigationId': typeof AppCasesCaseIdGeolocateInvestigationIdRoute
   '/cases/$caseId/geolocate/$investigationId/check': typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
   '/cases/$caseId/jobs/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
@@ -332,6 +340,7 @@ export interface FileRoutesById {
   '/_app/cases/$caseId/evidence_/import': typeof AppCasesCaseIdEvidenceImportRoute
   '/_app/cases/$caseId/graph_/connections': typeof AppCasesCaseIdGraphConnectionsRoute
   '/_app/cases/$caseId/jobs_/$jobId': typeof AppCasesCaseIdJobsJobIdRoute
+  '/_app/cases/$caseId/map_/nearby': typeof AppCasesCaseIdMapNearbyRoute
   '/_app/cases/$caseId_/geolocate/$investigationId': typeof AppCasesCaseIdGeolocateInvestigationIdRoute
   '/_app/cases/$caseId_/geolocate/$investigationId_/check': typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
   '/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/evidence/import'
     | '/cases/$caseId/graph/connections'
     | '/cases/$caseId/jobs/$jobId'
+    | '/cases/$caseId/map/nearby'
     | '/cases/$caseId/geolocate/$investigationId'
     | '/cases/$caseId/geolocate/$investigationId/check'
     | '/cases/$caseId/jobs/$jobId/handoff/$runId'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/evidence/import'
     | '/cases/$caseId/graph/connections'
     | '/cases/$caseId/jobs/$jobId'
+    | '/cases/$caseId/map/nearby'
     | '/cases/$caseId/geolocate/$investigationId'
     | '/cases/$caseId/geolocate/$investigationId/check'
     | '/cases/$caseId/jobs/$jobId/handoff/$runId'
@@ -442,6 +453,7 @@ export interface FileRouteTypes {
     | '/_app/cases/$caseId/evidence_/import'
     | '/_app/cases/$caseId/graph_/connections'
     | '/_app/cases/$caseId/jobs_/$jobId'
+    | '/_app/cases/$caseId/map_/nearby'
     | '/_app/cases/$caseId_/geolocate/$investigationId'
     | '/_app/cases/$caseId_/geolocate/$investigationId_/check'
     | '/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId'
@@ -678,6 +690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCasesCaseIdJobsJobIdRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
+    '/_app/cases/$caseId/map_/nearby': {
+      id: '/_app/cases/$caseId/map_/nearby'
+      path: '/map/nearby'
+      fullPath: '/cases/$caseId/map/nearby'
+      preLoaderRoute: typeof AppCasesCaseIdMapNearbyRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
     '/_app/cases/$caseId_/geolocate/$investigationId': {
       id: '/_app/cases/$caseId_/geolocate/$investigationId'
       path: '/cases/$caseId/geolocate/$investigationId'
@@ -720,6 +739,7 @@ interface AppCasesCaseIdRouteChildren {
   AppCasesCaseIdEvidenceImportRoute: typeof AppCasesCaseIdEvidenceImportRoute
   AppCasesCaseIdGraphConnectionsRoute: typeof AppCasesCaseIdGraphConnectionsRoute
   AppCasesCaseIdJobsJobIdRoute: typeof AppCasesCaseIdJobsJobIdRoute
+  AppCasesCaseIdMapNearbyRoute: typeof AppCasesCaseIdMapNearbyRoute
   AppCasesCaseIdJobsJobIdHandoffRunIdRoute: typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 
@@ -741,6 +761,7 @@ const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
   AppCasesCaseIdEvidenceImportRoute: AppCasesCaseIdEvidenceImportRoute,
   AppCasesCaseIdGraphConnectionsRoute: AppCasesCaseIdGraphConnectionsRoute,
   AppCasesCaseIdJobsJobIdRoute: AppCasesCaseIdJobsJobIdRoute,
+  AppCasesCaseIdMapNearbyRoute: AppCasesCaseIdMapNearbyRoute,
   AppCasesCaseIdJobsJobIdHandoffRunIdRoute:
     AppCasesCaseIdJobsJobIdHandoffRunIdRoute,
 }

@@ -15,14 +15,17 @@ import {
   listMonitorsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import { MarkShape } from "@/components/state-mark"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   boundsOf,
   formatLatLon,
   parsePoint,
   polygonOf,
+  type LngLat,
 } from "@/features/geolocate/model"
 import { InvestigationMark } from "@/features/geolocate/parts"
+import { NearbyLink } from "@/features/nearby/nearby-link"
 import { AddToDossier } from "@/features/dossier/add-to-dossier"
 import { setOf } from "@/features/explore/model"
 import { shortHash } from "@/lib/format"
@@ -66,7 +69,13 @@ import {
 import { draftBox, SiteSection, type SiteDraft } from "./site-section"
 import { boxFeature, siteFeatures, siteKey, sitesOf } from "./site-watch"
 import { TimeBar, type Lane } from "./time-bar"
-import { canBeFrom, daySpan, type Span, type TimeWindow } from "./time-window"
+import {
+  canBeFrom,
+  daySpan,
+  LAST,
+  type Span,
+  type TimeWindow,
+} from "./time-window"
 import { TrackingSection } from "./tracking-section"
 import { useMovers } from "./use-movers"
 
@@ -166,6 +175,8 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
   const [shown, setShown] = React.useState({ aircraft: true, vessel: true })
   const [corners, setCorners] = React.useState<string | null>(null)
   const [site, setSite] = React.useState<SiteDraft | null>(null)
+  // A point of the map with nothing on it, to ask what else was there (GEO-030).
+  const [spot, setSpot] = React.useState<LngLat | null>(null)
   const movers = useMovers({
     caseId,
     view,
@@ -229,6 +240,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
         ...trackFeatures(tracks, time, selected, colors, keeping),
         ...moverFeatures(now, named, selected, colors),
         ...held.features,
+        ...(spot ? [spotFeature(spot, colors.draft)] : []),
       ],
     }
   }, [
@@ -247,6 +259,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     selected,
     keeping,
     held,
+    spot,
   ])
 
   const laneKey = JSON.stringify([
@@ -303,6 +316,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
 
   const show = (key: string, lat: number, lon: number, zoom = 10) => {
     setSelected(key)
+    setSpot(null)
     map.current?.easeTo({
       center: [lon, lat],
       zoom: Math.max(map.current.getZoom(), zoom),
@@ -345,6 +359,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     }
     const key = click.features.find((f) => typeof f.key === "string")?.key
     setSelected(typeof key === "string" ? key : null)
+    setSpot(click.features.length ? null : [click.lng, click.lat])
   }
 
   const cfg = config.data
@@ -390,6 +405,16 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
               </code>
               .
             </p>
+          ) : null}
+          {spot ? (
+            <SpotBar
+              // The last 24 hours are those before this click.
+              key={spot.join(" ")}
+              caseId={caseId}
+              point={spot}
+              time={time}
+              onClose={() => setSpot(null)}
+            />
           ) : null}
         </div>
         <TimeBar
@@ -508,6 +533,12 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                           >
                             Graph
                           </Link>
+                          <NearbyLink
+                            caseId={caseId}
+                            point={[l.longitude, l.latitude]}
+                            spans={timesOf(l)}
+                            name={l.name}
+                          />
                           {l.method ? (
                             <span className="text-muted-foreground">
                               {l.method}
@@ -564,14 +595,21 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                           </span>
                         </button>
                         <OtherTime off={!gpsNow(g)} />
-                        <Link
-                          to="/cases/$caseId/evidence"
-                          params={{ caseId }}
-                          search={{ sha: g.sha256 }}
-                          className="w-fit text-sm text-accent-foreground hover:underline"
-                        >
-                          Evidence
-                        </Link>
+                        <span className="flex flex-wrap gap-x-3 text-sm">
+                          <Link
+                            to="/cases/$caseId/evidence"
+                            params={{ caseId }}
+                            search={{ sha: g.sha256 }}
+                            className="text-accent-foreground hover:underline"
+                          >
+                            Evidence
+                          </Link>
+                          <NearbyLink
+                            caseId={caseId}
+                            point={[g.longitude, g.latitude]}
+                            spans={times.get(g.sha256)}
+                          />
+                        </span>
                       </li>
                     )
                   })}
@@ -611,14 +649,21 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                         {coords(p.latitude, p.longitude)}
                       </span>
                     </button>
-                    <Link
-                      to="/cases/$caseId/graph"
-                      params={{ caseId }}
-                      search={{ root: p.entityId }}
-                      className="w-fit text-sm text-accent-foreground hover:underline"
-                    >
-                      Graph
-                    </Link>
+                    <span className="flex flex-wrap gap-x-3 text-sm">
+                      <Link
+                        to="/cases/$caseId/graph"
+                        params={{ caseId }}
+                        search={{ root: p.entityId }}
+                        className="text-accent-foreground hover:underline"
+                      >
+                        Graph
+                      </Link>
+                      <NearbyLink
+                        caseId={caseId}
+                        point={[p.longitude, p.latitude]}
+                        name={p.name}
+                      />
+                    </span>
                   </li>
                 )
               })}
@@ -701,6 +746,51 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     </div>
   )
 }
+
+/** A clicked point of the map, and the way to ask what else was there in the time the map shows. */
+function SpotBar({
+  caseId,
+  point,
+  time,
+  onClose,
+}: {
+  caseId: string
+  point: LngLat
+  time: TimeWindow | null
+  onClose: () => void
+}) {
+  // When it was clicked, for a map that shows now.
+  const [now] = React.useState(Date.now)
+  return (
+    <div
+      role="status"
+      className="absolute bottom-10 left-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2"
+    >
+      <span className="font-mono text-xs tabular-nums">
+        {formatLatLon(point)}
+      </span>
+      <NearbyLink
+        button
+        caseId={caseId}
+        point={point}
+        spans={[
+          time
+            ? { start: time.from, end: time.to }
+            : { start: now - LAST.day.ms, end: now },
+        ]}
+      />
+      <Button size="sm" variant="ghost" onClick={onClose}>
+        Close
+      </Button>
+    </div>
+  )
+}
+
+const spotFeature = (point: LngLat, color: string): Feature => ({
+  type: "Feature",
+  geometry: { type: "Point", coordinates: point },
+  properties: { color, radius: 4 },
+})
 
 /** Says of a listed point why the map leaves it out. */
 function OtherTime({ off }: { off: boolean }) {

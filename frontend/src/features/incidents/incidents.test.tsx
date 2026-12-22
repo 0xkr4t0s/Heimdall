@@ -179,6 +179,16 @@ describe("MV-019 the Incidents tab", () => {
     )
     expect(say).toHaveTextContent("They can't all be from the same moment.")
 
+    // Without one time for all of them, the operator fills it in.
+    expect(
+      screen.getByRole("link", { name: "What else was here?" })
+    ).toHaveAttribute(
+      "href",
+      expect.stringMatching(
+        new RegExp(`^/cases/${CASE}/map/nearby\\?at=51\\.905.*Terminal`)
+      )
+    )
+
     const first = row("quay\\.jpg")
     expect(
       first.getByText("Made by 1 Oct 2026, 10:00:00 UTC")

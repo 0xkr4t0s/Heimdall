@@ -38,6 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { readUntilResumed } from "@/features/inbox/resumed"
 import { isOverheadJob } from "@/features/map/overhead"
+import { searchOfJob } from "@/features/nearby/model"
 import {
   RECIPE_TITLE,
   recipeRun,
@@ -190,6 +191,7 @@ export function JobCard({
   const status = shownStatus(job, live.status ?? job.status)
   const recipe = recipeRun(job)
   const opens = opensAs(job)
+  const nearbyPage = searchOfJob(job)
   const cancel = useMutation({
     ...cancelJobMutation(),
     onSuccess: () =>
@@ -283,6 +285,16 @@ export function JobCard({
               })}
             >
               {opens}
+            </Link>
+          ) : null}
+          {nearbyPage ? (
+            <Link
+              to="/cases/$caseId/map/nearby"
+              params={{ caseId }}
+              search={nearbyPage}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Open results
             </Link>
           ) : null}
           <Button
