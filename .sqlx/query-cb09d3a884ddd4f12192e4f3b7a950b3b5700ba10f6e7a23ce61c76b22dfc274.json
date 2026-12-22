@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.question SET status = 'running', claimed_by = $1, seen_at = now(),\n             started_at = coalesce(started_at, now()), attempts = attempts + 1\n         WHERE id = (SELECT id FROM core.question\n                     WHERE status = 'queued'\n                        OR (status = 'running' AND seen_at < now() - make_interval(secs => $2::int))\n                     ORDER BY created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)\n         RETURNING id, attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "attempts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "cb09d3a884ddd4f12192e4f3b7a950b3b5700ba10f6e7a23ce61c76b22dfc274"
+}

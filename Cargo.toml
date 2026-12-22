@@ -28,6 +28,7 @@ heimdall-contract = { path = "crates/heimdall-contract" }
 heimdall-evidence = { path = "crates/heimdall-evidence" }
 heimdall-graph = { path = "crates/heimdall-graph" }
 heimdall-ai = { path = "crates/heimdall-ai" }
+heimdall-ask = { path = "crates/heimdall-ask" }
 heimdall-auth = { path = "crates/heimdall-auth" }
 heimdall-solver = { path = "crates/heimdall-solver" }
 heimdall-adapter-sdk = { path = "crates/heimdall-adapter-sdk" }

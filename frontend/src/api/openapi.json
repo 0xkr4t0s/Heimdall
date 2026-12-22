@@ -17545,6 +17545,752 @@
         "title": "ProposedStatement",
         "type": "object"
       },
+      "QuestionAnswer": {
+        "properties": {
+          "dropped": {
+            "description": "Sentences taken out because nothing the model was shown stood behind them.",
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "missing": {
+            "description": "What the cases don't hold; empty when nothing is missing.",
+            "title": "Missing",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionSentence"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "answered",
+              "partly",
+              "not_held"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "sentences",
+          "missing",
+          "dropped"
+        ],
+        "title": "QuestionAnswer",
+        "type": "object"
+      },
+      "QuestionCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "QuestionCase",
+        "type": "object"
+      },
+      "QuestionCiteEntity": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "entity",
+            "title": "Kind",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case_id",
+          "schema",
+          "caption"
+        ],
+        "title": "QuestionCiteEntity",
+        "type": "object"
+      },
+      "QuestionCiteEvidence": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "evidence",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sha256",
+          "case_id",
+          "mime",
+          "name"
+        ],
+        "title": "QuestionCiteEvidence",
+        "type": "object"
+      },
+      "QuestionCiteNote": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "note",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case_id"
+        ],
+        "title": "QuestionCiteNote",
+        "type": "object"
+      },
+      "QuestionCiteStep": {
+        "properties": {
+          "kind": {
+            "const": "step",
+            "title": "Kind",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "seq"
+        ],
+        "title": "QuestionCiteStep",
+        "type": "object"
+      },
+      "QuestionCost": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_micros": {
+            "description": "Millionths of a US dollar, of this question's own calls.",
+            "title": "Cost Micros",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "unpriced_calls": {
+            "title": "Unpriced Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "cost_micros",
+          "unpriced_calls"
+        ],
+        "title": "QuestionCost",
+        "type": "object"
+      },
+      "QuestionFurtherIn": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QuestionFurtherIn",
+        "type": "object"
+      },
+      "QuestionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "case_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cases it is asked of; every case without it.",
+            "title": "Case Ids"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QuestionIn",
+        "type": "object"
+      },
+      "QuestionLeftOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "policy": {
+            "enum": [
+              "local_only",
+              "disabled"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "policy"
+        ],
+        "title": "QuestionLeftOut",
+        "type": "object"
+      },
+      "QuestionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionListed"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "QuestionList",
+        "type": "object"
+      },
+      "QuestionListed": {
+        "properties": {
+          "answer_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "answered",
+                  "partly",
+                  "not_held"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Status"
+          },
+          "changed_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step that was changed or run again; null for a question of its own or a further one.",
+            "title": "Changed Step"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "everywhere": {
+            "description": "Asked of every case.",
+            "title": "Everywhere",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "root_id": {
+            "description": "The first question of its line, which can be deleted.",
+            "title": "Root Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "stopped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "status",
+          "answer_status",
+          "everywhere",
+          "root_id",
+          "parent_id",
+          "changed_step",
+          "created_at"
+        ],
+        "title": "QuestionListed",
+        "type": "object"
+      },
+      "QuestionMade": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "QuestionMade",
+        "type": "object"
+      },
+      "QuestionOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answer_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "answered",
+                  "partly",
+                  "not_held"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Status"
+          },
+          "cases": {
+            "description": "The cases it was asked of; empty when it was asked of all.",
+            "items": {
+              "$ref": "#/components/schemas/QuestionCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "changed_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step that was changed or run again; null for a question of its own or a further one.",
+            "title": "Changed Step"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/QuestionCost"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "everywhere": {
+            "description": "Asked of every case.",
+            "title": "Everywhere",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Cases it was asked of and didn't use, because of their AI policy.",
+            "items": {
+              "$ref": "#/components/schemas/QuestionLeftOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "line": {
+            "description": "Every question of its line, this one included, the first one first.",
+            "items": {
+              "$ref": "#/components/schemas/QuestionListed"
+            },
+            "title": "Line",
+            "type": "array"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "root_id": {
+            "description": "The first question of its line, which can be deleted.",
+            "title": "Root Id",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "stopped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "status",
+          "answer_status",
+          "everywhere",
+          "root_id",
+          "parent_id",
+          "changed_step",
+          "created_at",
+          "cases",
+          "left_out",
+          "steps",
+          "answer",
+          "error_class",
+          "error",
+          "model",
+          "cost",
+          "started_at",
+          "ended_at",
+          "line"
+        ],
+        "title": "QuestionOut",
+        "type": "object"
+      },
+      "QuestionSentence": {
+        "properties": {
+          "cites": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "entity": "#/components/schemas/QuestionCiteEntity",
+                  "evidence": "#/components/schemas/QuestionCiteEvidence",
+                  "note": "#/components/schemas/QuestionCiteNote",
+                  "step": "#/components/schemas/QuestionCiteStep"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/QuestionCiteEntity"
+                },
+                {
+                  "$ref": "#/components/schemas/QuestionCiteEvidence"
+                },
+                {
+                  "$ref": "#/components/schemas/QuestionCiteNote"
+                },
+                {
+                  "$ref": "#/components/schemas/QuestionCiteStep"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Cites",
+            "type": "array"
+          },
+          "text": {
+            "description": "Plain text, never markup.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "cites"
+        ],
+        "title": "QuestionSentence",
+        "type": "object"
+      },
+      "QuestionStep": {
+        "properties": {
+          "by": {
+            "enum": [
+              "model",
+              "operator"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "ran_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while it waits or runs.",
+            "title": "Ran At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the model was given, cut where it was long.",
+            "title": "Result"
+          },
+          "seq": {
+            "description": "Cited as this number; the model calls it S and the number.",
+            "title": "Seq",
+            "type": "integer"
+          },
+          "tool": {
+            "description": "`find`, `count`, `find_chains` and `most_connected` take the bodies of `POST /api/explore`, `/counts`, `/chains` and `/connected`; `look_at` what `GET /api/entities/{id}/across` takes. The others are `list_cases`, `list_types`, `search_text`, `timeline` and `read_evidence`.",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "tool",
+          "input",
+          "by",
+          "result",
+          "error",
+          "ran_at"
+        ],
+        "title": "QuestionStep",
+        "type": "object"
+      },
+      "QuestionStepIn": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to run instead, in the form of the step's own input; without it the same runs again.",
+            "title": "Input"
+          }
+        },
+        "title": "QuestionStepIn",
+        "type": "object"
+      },
       "RecipeAnswerIn": {
         "properties": {
           "chosen": {
@@ -33000,6 +33746,348 @@
         "summary": "Update Note",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/questions": {
+      "get": {
+        "description": "The questions asked, newest first, at most 100 (AI-015); with a case, those that were asked of it or hold something of it.",
+        "operationId": "list_questions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Questions",
+        "tags": [
+          "questions"
+        ]
+      },
+      "post": {
+        "description": "Asks in plain words. The ai worker has the model search with tools that only read; follow it with `GET`. Cases whose AI policy isn't `hosted` are left out.",
+        "operationId": "ask_question",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionMade"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The AI policy of every case asked keeps it from hosted models."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Question",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}": {
+      "delete": {
+        "description": "Deletes it with its steps and its conversation. Questions made from it stay.",
+        "operationId": "delete_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Question",
+        "tags": [
+          "questions"
+        ]
+      },
+      "get": {
+        "description": "A question with its steps, its answer, what was left out and what it cost.",
+        "operationId": "get_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Question",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}/follow-up": {
+      "post": {
+        "description": "Asks something more in the same conversation, as a new question.",
+        "operationId": "follow_up_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionFurtherIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionMade"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "409": {
+            "description": "It has no answer to go on from, or what it read can't be sent again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Up Question",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}/steps/{seq}": {
+      "post": {
+        "description": "Runs a step again, changed when there is an `input`, and has the model go on from there. The answer is a new question; this one stays as it is.",
+        "operationId": "change_step",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionStepIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionMade"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question or step."
+          },
+          "409": {
+            "description": "It hasn't ended, or what it read can't be sent again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Step",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}/stop": {
+      "post": {
+        "description": "Stops it. One that has ended stays as it is.",
+        "operationId": "stop_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Question",
+        "tags": [
+          "questions"
         ]
       }
     },

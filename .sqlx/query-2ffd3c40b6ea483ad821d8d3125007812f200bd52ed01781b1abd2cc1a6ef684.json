@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM core.question_case q JOIN core.\"case\" c ON c.id = q.case_id\n           WHERE q.question_id = $1 AND q.shown AND c.llm_policy <> $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2ffd3c40b6ea483ad821d8d3125007812f200bd52ed01781b1abd2cc1a6ef684"
+}

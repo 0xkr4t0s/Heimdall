@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.question SET status = $3, error_class = $4, error = $5, answer = $6, ended_at = now(),\n             claimed_by = NULL\n         WHERE id = $1 AND claimed_by = $2 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3acf34f6c3deea119b097357915e969742f8ab8beed06a7843a893dc6bf47148"
+}

@@ -674,7 +674,13 @@ async fn ai011_each_turn_keeps_the_caps_and_is_written_down() {
         .await
         .unwrap();
     let mut ai = Settings::default().ai;
-    let caller = Caller { case_id, job_id: None, run_id: None, adapter: "ai_geolocate".to_owned() };
+    let caller = Caller {
+        case_id: Some(case_id),
+        job_id: None,
+        run_id: None,
+        question_id: None,
+        adapter: "ai_geolocate".to_owned(),
+    };
     let words = |n: usize| RenderedPrompt::new("t.v1", "", "u".repeat(3 * n));
     let options = TurnOptions::default();
 

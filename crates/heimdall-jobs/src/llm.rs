@@ -188,9 +188,10 @@ impl WorkerLlm {
             .into());
         }
         let call = Call {
-            case_id: self.case_id.clone(),
+            case_id: Some(self.case_id.clone()),
             job_id: Some(self.job_id.clone()),
             run_id: Some(self.run_id.clone()),
+            question_id: None,
             adapter: self.adapter.clone(),
             provider: provider.name().as_str().to_owned(),
             model: provider.model().to_owned(),

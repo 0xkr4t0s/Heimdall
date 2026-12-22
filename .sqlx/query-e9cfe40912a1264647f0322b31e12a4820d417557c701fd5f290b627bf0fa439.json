@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.question_case (question_id, case_id, shown)\n           SELECT $1, id, true FROM core.\"case\" WHERE id = ANY($2)\n           ON CONFLICT (question_id, case_id) DO UPDATE SET shown = true",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e9cfe40912a1264647f0322b31e12a4820d417557c701fd5f290b627bf0fa439"
+}

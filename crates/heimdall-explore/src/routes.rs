@@ -387,29 +387,39 @@ async fn explore_chains(State(db): State<Database>, Json(body): Json<Chains>) ->
     let mut tx = run::begin(&db).await?;
     let found = chains::chains(&mut tx, &body, &["body".into()], None).await?;
     tx.commit().await?;
-    let hub = |hub| match hub {
-        Hub::Thing(thing, n) => HubOut { thing: Some(thing.into()), value: None, n },
-        Hub::Value { case_id, kind, value, n } => {
-            HubOut { thing: None, value: Some(HubValueOut { case_id, kind, value }), n }
+    Ok(output::json(StatusCode::OK, &ChainsOut::from(found)))
+}
+
+impl From<chains::Found> for ChainsOut {
+    fn from(found: chains::Found) -> Self {
+        let hub = |hub| match hub {
+            Hub::Thing(thing, n) => HubOut { thing: Some(thing.into()), value: None, n },
+            Hub::Value { case_id, kind, value, n } => {
+                HubOut { thing: None, value: Some(HubValueOut { case_id, kind, value }), n }
+            }
+        };
+        Self {
+            chains: found.chains.into_iter().map(ChainOut::from).collect(),
+            total: found.total,
+            more: found.more,
+            from: found.from,
+            to: found.to,
+            both: found.both,
+            in_both: found.in_both.into_iter().map(ThingOut::from).collect(),
+            searched: found.searched,
+            stopped: found.stopped.map(|why| match why {
+                Stopped::Size => "size",
+                Stopped::Time => "time",
+            }),
+            hubs: found.hubs.into_iter().map(hub).collect(),
+            hubs_total: found.hubs_total,
         }
-    };
-    let out = ChainsOut {
-        chains: found.chains.into_iter().map(ChainOut::from).collect(),
-        total: found.total,
-        more: found.more,
-        from: found.from,
-        to: found.to,
-        both: found.both,
-        in_both: found.in_both.into_iter().map(ThingOut::from).collect(),
-        searched: found.searched,
-        stopped: found.stopped.map(|why| match why {
-            Stopped::Size => "size",
-            Stopped::Time => "time",
-        }),
-        hubs: found.hubs.into_iter().map(hub).collect(),
-        hubs_total: found.hubs_total,
-    };
-    Ok(output::json(StatusCode::OK, &out))
+    }
+}
+
+/// Chains as `POST /explore/chains` answers them, for a question in plain words (AI-015).
+pub fn chains_out(found: chains::Found) -> Value {
+    serde_json::to_value(ChainsOut::from(found)).unwrap_or(Value::Null)
 }
 
 #[derive(Serialize)]
@@ -440,24 +450,35 @@ async fn explore_connected(State(db): State<Database>, Json(body): Json<Connecte
     let mut tx = run::begin(&db).await?;
     let ranked = connected::connected(&mut tx, &body, limit, &["body".into()], None).await?;
     tx.commit().await?;
-    let way = |way: connected::Way| WayOut { name: way.name, label: way.label, links: way.links };
-    let item = |item: connected::Degree| DegreeOut {
-        entity: ThingOut {
-            id: item.id,
-            case: CaseOut { id: item.case_id, title: item.case_title },
-            schema: item.schema,
-            caption: item.caption,
-        },
-        things: item.things,
-        links: item.links,
-        by: item.by.into_iter().map(way).collect(),
-    };
-    let out = ConnectedOut {
-        total: ranked.total,
-        linked: ranked.linked,
-        items: ranked.items.into_iter().map(item).collect(),
-    };
-    Ok(output::json(StatusCode::OK, &out))
+    Ok(output::json(StatusCode::OK, &ConnectedOut::from(ranked)))
+}
+
+impl From<connected::Ranked> for ConnectedOut {
+    fn from(ranked: connected::Ranked) -> Self {
+        let way = |way: connected::Way| WayOut { name: way.name, label: way.label, links: way.links };
+        let item = |item: connected::Degree| DegreeOut {
+            entity: ThingOut {
+                id: item.id,
+                case: CaseOut { id: item.case_id, title: item.case_title },
+                schema: item.schema,
+                caption: item.caption,
+            },
+            things: item.things,
+            links: item.links,
+            by: item.by.into_iter().map(way).collect(),
+        };
+        Self {
+            total: ranked.total,
+            linked: ranked.linked,
+            items: ranked.items.into_iter().map(item).collect(),
+        }
+    }
+}
+
+/// The most connected things as `POST /explore/connected` answers them, for a question in plain words
+/// (AI-015).
+pub fn connected_out(ranked: connected::Ranked) -> Value {
+    serde_json::to_value(ConnectedOut::from(ranked)).unwrap_or(Value::Null)
 }
 
 /// The types and properties a query can name.
@@ -468,7 +489,7 @@ async fn explore_vocabulary() -> Response {
 // --- one thing across cases -----------------------------------------------------------------------
 
 /// The moment `at` names: a time, or a day, which means its end in UTC.
-fn moment(text: &str) -> Result<OffsetDateTime, ExploreError> {
+pub fn moment(text: &str) -> Result<OffsetDateTime, ExploreError> {
     let invalid = |msg: String| ExploreError::Invalid(vec![FieldError::new(["query", "at"], msg)]);
     let mut at = datetime(text).map_err(invalid)?;
     let day = text.len() == 10 && text.bytes().filter(|b| *b == b'-').count() == 2;

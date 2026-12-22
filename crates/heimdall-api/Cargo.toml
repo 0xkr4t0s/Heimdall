@@ -14,6 +14,7 @@ heimdall-adapter-sdk.workspace = true
 heimdall-adapters.workspace = true
 heimdall-agent.workspace = true
 heimdall-ai.workspace = true
+heimdall-ask.workspace = true
 heimdall-auth.workspace = true
 heimdall-browser.workspace = true
 heimdall-cases.workspace = true

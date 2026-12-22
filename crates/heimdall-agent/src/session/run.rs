@@ -692,9 +692,10 @@ impl Runner<'_> {
         turns: usize,
     ) -> Step<Turn> {
         let caller = Caller {
-            case_id: self.round.case_id.clone(),
+            case_id: Some(self.round.case_id.clone()),
             job_id: Some(self.round.job_id.clone()),
             run_id: Some(self.round.run_id.clone()),
+            question_id: None,
             adapter: self.run.adapter.to_owned(),
         };
         let left = self.run.deadline.saturating_duration_since(Instant::now()).saturating_sub(MARGIN);

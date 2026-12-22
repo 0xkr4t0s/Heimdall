@@ -96,8 +96,9 @@ pub struct Deps {
 }
 
 impl Deps {
-    /// `caller` is who asks the local helper, for the subscriptions it runs.
-    fn providers(&self, caller: HelperCaller) -> ProvidersFn {
+    /// How this process gets its models; `caller` is who asks the local helper, for the subscriptions it
+    /// runs.
+    pub fn providers(&self, caller: HelperCaller) -> ProvidersFn {
         if let Some(p) = &self.providers {
             return p.clone();
         }

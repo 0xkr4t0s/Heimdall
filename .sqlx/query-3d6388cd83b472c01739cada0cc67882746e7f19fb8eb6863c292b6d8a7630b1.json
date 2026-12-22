@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, text, status, answer->>'status' AS answer_status, everywhere, root_id, parent_id,\n                  changed_step, created_at\n           FROM core.question WHERE root_id = $1 ORDER BY created_at, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "text",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "text"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "answer_status",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "everywhere",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "everywhere"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "root_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "root_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "parent_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "parent_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "changed_step",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "changed_step"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "3d6388cd83b472c01739cada0cc67882746e7f19fb8eb6863c292b6d8a7630b1"
+}

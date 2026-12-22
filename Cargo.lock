@@ -2730,6 +2730,7 @@ dependencies = [
  "heimdall-adapters",
  "heimdall-agent",
  "heimdall-ai",
+ "heimdall-ask",
  "heimdall-auth",
  "heimdall-browser",
  "heimdall-cases",
@@ -2771,6 +2772,35 @@ dependencies = [
  "tokio-tungstenite 0.29.0",
  "tower",
  "tower-http 0.7.1",
+ "tracing",
+]
+
+[[package]]
+name = "heimdall-ask"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-ai",
+ "heimdall-cases",
+ "heimdall-core",
+ "heimdall-explore",
+ "heimdall-ftm",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-jobs",
+ "heimdall-nearby",
+ "heimdall-store",
+ "heimdall-timeline",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
  "tracing",
 ]
 
@@ -3605,6 +3635,7 @@ dependencies = [
  "heimdall-adapters",
  "heimdall-agent",
  "heimdall-ai",
+ "heimdall-ask",
  "heimdall-browser",
  "heimdall-core",
  "heimdall-evidence",

@@ -10795,6 +10795,441 @@ export type ProposedStatement = {
 };
 
 /**
+ * QuestionAnswer
+ */
+export type QuestionAnswer = {
+    /**
+     * Dropped
+     *
+     * Sentences taken out because nothing the model was shown stood behind them.
+     */
+    dropped: number;
+    /**
+     * Missing
+     *
+     * What the cases don't hold; empty when nothing is missing.
+     */
+    missing: string;
+    /**
+     * Sentences
+     */
+    sentences: Array<QuestionSentence>;
+    /**
+     * Status
+     */
+    status: 'answered' | 'partly' | 'not_held';
+};
+
+/**
+ * QuestionCase
+ */
+export type QuestionCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * QuestionCiteEntity
+ */
+export type QuestionCiteEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'entity';
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * QuestionCiteEvidence
+ */
+export type QuestionCiteEvidence = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Kind
+     */
+    kind: 'evidence';
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * QuestionCiteNote
+ */
+export type QuestionCiteNote = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'note';
+};
+
+/**
+ * QuestionCiteStep
+ */
+export type QuestionCiteStep = {
+    /**
+     * Kind
+     */
+    kind: 'step';
+    /**
+     * Seq
+     */
+    seq: number;
+};
+
+/**
+ * QuestionCost
+ */
+export type QuestionCost = {
+    /**
+     * Calls
+     */
+    calls: number;
+    /**
+     * Cost Micros
+     *
+     * Millionths of a US dollar, of this question's own calls.
+     */
+    cost_micros: number;
+    /**
+     * Input Tokens
+     */
+    input_tokens: number;
+    /**
+     * Output Tokens
+     */
+    output_tokens: number;
+    /**
+     * Unpriced Calls
+     */
+    unpriced_calls: number;
+};
+
+/**
+ * QuestionFurtherIn
+ */
+export type QuestionFurtherIn = {
+    /**
+     * Question
+     */
+    question: string;
+};
+
+/**
+ * QuestionIn
+ */
+export type QuestionIn = {
+    /**
+     * Case Ids
+     *
+     * The cases it is asked of; every case without it.
+     */
+    case_ids?: Array<string> | null;
+    /**
+     * Question
+     */
+    question: string;
+};
+
+/**
+ * QuestionLeftOut
+ */
+export type QuestionLeftOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Policy
+     */
+    policy: 'local_only' | 'disabled';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * QuestionList
+ */
+export type QuestionList = {
+    /**
+     * Items
+     */
+    items: Array<QuestionListed>;
+};
+
+/**
+ * QuestionListed
+ */
+export type QuestionListed = {
+    /**
+     * Answer Status
+     */
+    answer_status: 'answered' | 'partly' | 'not_held' | null;
+    /**
+     * Changed Step
+     *
+     * The step that was changed or run again; null for a question of its own or a further one.
+     */
+    changed_step: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Everywhere
+     *
+     * Asked of every case.
+     */
+    everywhere: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Root Id
+     *
+     * The first question of its line, which can be deleted.
+     */
+    root_id: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'done' | 'failed' | 'stopped';
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * QuestionMade
+ */
+export type QuestionMade = {
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * QuestionOut
+ */
+export type QuestionOut = {
+    /**
+     * Answer
+     */
+    answer: QuestionAnswer | null;
+    /**
+     * Answer Status
+     */
+    answer_status: 'answered' | 'partly' | 'not_held' | null;
+    /**
+     * Cases
+     *
+     * The cases it was asked of; empty when it was asked of all.
+     */
+    cases: Array<QuestionCase>;
+    /**
+     * Changed Step
+     *
+     * The step that was changed or run again; null for a question of its own or a further one.
+     */
+    changed_step: number | null;
+    cost: QuestionCost;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Everywhere
+     *
+     * Asked of every case.
+     */
+    everywhere: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Left Out
+     *
+     * Cases it was asked of and didn't use, because of their AI policy.
+     */
+    left_out: Array<QuestionLeftOut>;
+    /**
+     * Line
+     *
+     * Every question of its line, this one included, the first one first.
+     */
+    line: Array<QuestionListed>;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Root Id
+     *
+     * The first question of its line, which can be deleted.
+     */
+    root_id: string;
+    /**
+     * Started At
+     */
+    started_at: string | null;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'done' | 'failed' | 'stopped';
+    /**
+     * Steps
+     */
+    steps: Array<QuestionStep>;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * QuestionSentence
+ */
+export type QuestionSentence = {
+    /**
+     * Cites
+     */
+    cites: Array<QuestionCiteEntity | QuestionCiteEvidence | QuestionCiteNote | QuestionCiteStep>;
+    /**
+     * Text
+     *
+     * Plain text, never markup.
+     */
+    text: string;
+};
+
+/**
+ * QuestionStep
+ */
+export type QuestionStep = {
+    /**
+     * By
+     */
+    by: 'model' | 'operator';
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Ran At
+     *
+     * Null while it waits or runs.
+     */
+    ran_at: string | null;
+    /**
+     * Result
+     *
+     * What the model was given, cut where it was long.
+     */
+    result: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Seq
+     *
+     * Cited as this number; the model calls it S and the number.
+     */
+    seq: number;
+    /**
+     * Tool
+     *
+     * `find`, `count`, `find_chains` and `most_connected` take the bodies of `POST /api/explore`, `/counts`, `/chains` and `/connected`; `look_at` what `GET /api/entities/{id}/across` takes. The others are `list_cases`, `list_types`, `search_text`, `timeline` and `read_evidence`.
+     */
+    tool: string;
+};
+
+/**
+ * QuestionStepIn
+ */
+export type QuestionStepIn = {
+    /**
+     * Input
+     *
+     * What to run instead, in the form of the step's own input; without it the same runs again.
+     */
+    input?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
  * RecipeAnswerIn
  */
 export type RecipeAnswerIn = {
@@ -20344,6 +20779,247 @@ export type UpdateNoteResponses = {
 };
 
 export type UpdateNoteResponse = UpdateNoteResponses[keyof UpdateNoteResponses];
+
+export type ListQuestionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/questions';
+};
+
+export type ListQuestionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListQuestionsError = ListQuestionsErrors[keyof ListQuestionsErrors];
+
+export type ListQuestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuestionList;
+};
+
+export type ListQuestionsResponse = ListQuestionsResponses[keyof ListQuestionsResponses];
+
+export type AskQuestionData = {
+    body: QuestionIn;
+    path?: never;
+    query?: never;
+    url: '/api/questions';
+};
+
+export type AskQuestionErrors = {
+    /**
+     * The AI policy of every case asked keeps it from hosted models.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AskQuestionError = AskQuestionErrors[keyof AskQuestionErrors];
+
+export type AskQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    201: QuestionMade;
+};
+
+export type AskQuestionResponse = AskQuestionResponses[keyof AskQuestionResponses];
+
+export type DeleteQuestionData = {
+    body?: never;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}';
+};
+
+export type DeleteQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteQuestionError = DeleteQuestionErrors[keyof DeleteQuestionErrors];
+
+export type DeleteQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteQuestionResponse = DeleteQuestionResponses[keyof DeleteQuestionResponses];
+
+export type GetQuestionData = {
+    body?: never;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}';
+};
+
+export type GetQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetQuestionError = GetQuestionErrors[keyof GetQuestionErrors];
+
+export type GetQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuestionOut;
+};
+
+export type GetQuestionResponse = GetQuestionResponses[keyof GetQuestionResponses];
+
+export type FollowUpQuestionData = {
+    body: QuestionFurtherIn;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}/follow-up';
+};
+
+export type FollowUpQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * It has no answer to go on from, or what it read can't be sent again.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type FollowUpQuestionError = FollowUpQuestionErrors[keyof FollowUpQuestionErrors];
+
+export type FollowUpQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    201: QuestionMade;
+};
+
+export type FollowUpQuestionResponse = FollowUpQuestionResponses[keyof FollowUpQuestionResponses];
+
+export type ChangeStepData = {
+    body: QuestionStepIn;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+        /**
+         * Seq
+         */
+        seq: number;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}/steps/{seq}';
+};
+
+export type ChangeStepErrors = {
+    /**
+     * No such question or step.
+     */
+    404: unknown;
+    /**
+     * It hasn't ended, or what it read can't be sent again.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeStepError = ChangeStepErrors[keyof ChangeStepErrors];
+
+export type ChangeStepResponses = {
+    /**
+     * Successful Response
+     */
+    201: QuestionMade;
+};
+
+export type ChangeStepResponse = ChangeStepResponses[keyof ChangeStepResponses];
+
+export type StopQuestionData = {
+    body?: never;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}/stop';
+};
+
+export type StopQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StopQuestionError = StopQuestionErrors[keyof StopQuestionErrors];
+
+export type StopQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopQuestionResponse = StopQuestionResponses[keyof StopQuestionResponses];
 
 export type ListRecipesData = {
     body?: never;
