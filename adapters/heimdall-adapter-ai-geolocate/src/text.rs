@@ -24,7 +24,7 @@ pub fn one_line(text: &str, max: usize) -> String {
 pub fn defuse(text: &str) -> String {
     static TAG: LazyLock<Regex> = LazyLock::new(|| {
         #[allow(clippy::expect_used)] // a constant pattern
-        Regex::new(r"(?i)<(\s*/?\s*(?:investigation|tool_results|skills|more_skills|tools)\b)")
+        Regex::new(r"(?i)<(\s*/?\s*(?:investigation|candidate|tool_results|skills|more_skills|tools)\b)")
             .expect("constant pattern")
     });
     TAG.replace_all(text, "&lt;$1").into_owned()

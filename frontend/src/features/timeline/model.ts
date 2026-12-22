@@ -111,7 +111,7 @@ export function marks(
 }
 
 /** The parts of the axis an estimate leaves possible, in percent. */
-export function bands(estimate: TimeEstimate, domain: Domain) {
+export function bands(estimate: Pick<TimeEstimate, "windows">, domain: Domain) {
   return estimate.windows
     .map((w) => ({
       from: w.start === null ? 0 : position(domain, ms(w.start)),
@@ -191,7 +191,7 @@ export function ticks(domain: Domain, count: number, utc = showsUtc()) {
 
 const time = (iso: string) => formatTime(iso).text
 
-function spanText({ start, end }: TimeSpan): string {
+export function spanText({ start, end }: TimeSpan): string {
   if (start === null) return end === null ? "at any time" : `by ${time(end)}`
   if (end === null) return `after ${time(start)}`
   return start === end
