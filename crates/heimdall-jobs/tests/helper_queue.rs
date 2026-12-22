@@ -158,3 +158,19 @@ async fn ai014_what_waits_on_redis_is_sealed_and_a_cancelled_run_stops_the_helpe
     assert!(holds(&|| b.helper.dropped.load(Ordering::Relaxed)).await);
     b.serving.abort();
 }
+
+#[tokio::test]
+async fn ai014_a_run_doesnt_wait_for_an_api_that_is_gone() {
+    let b = Bench::new(Helper { hangs: true, ..Helper::default() });
+    let desk = b.desk();
+    let asking = tokio::spawn(async move { desk.call(&caller(), "ask", json!({"prompt": "x"})).await });
+    // Longer than the worker's patience: a slow answer is waited for.
+    sleep(Duration::from_secs(5)).await;
+    assert_eq!(b.helper.seen.lock().unwrap().len(), 1);
+    assert!(!asking.is_finished());
+
+    b.serving.abort();
+    let gone = timeout(Duration::from_secs(40), asking).await.unwrap().unwrap().unwrap_err();
+    assert_eq!(gone.code, FailureCode::NotConnected);
+    assert!(gone.message.contains("stopped before"), "{}", gone.message);
+}

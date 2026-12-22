@@ -7,6 +7,8 @@
 //! - Only [`PASSED_ON`] goes through. A worker that was taken over can't start a coding session.
 //! - The worker says every few seconds that it still waits. When it stops saying so, because the run was
 //!   cancelled or the worker is gone, the API drops the call and the helper removes the container.
+//! - The API says the same of itself, so that a run doesn't wait for an answer that a restarted API will
+//!   never give.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -32,14 +34,14 @@ pub const HELPER_QUEUE: &str = "heimdall:helper-calls";
 
 /// How often each side looks.
 const POLL: Duration = Duration::from_millis(200);
-/// How often a worker says that it still waits, and for how long that holds.
+/// How often a worker says that it still waits, and for how long that holds. The API's word holds as long.
 const SAY_EVERY: Duration = Duration::from_secs(5);
 const SAID_FOR_S: u64 = 20;
 /// The helper's own limit is 15 minutes by default; an update builds its image first.
 const LONGEST: Duration = Duration::from_secs(60 * 60);
 /// How long an answer waits to be read.
 const ANSWER_KEEP_S: u64 = 60;
-/// How long the API may take to pick a call up.
+/// How long the API may take to pick a call up, and be silent after that.
 const PICK_UP: Duration = Duration::from_secs(20);
 
 /// What is sealed under the call's id.
@@ -57,12 +59,13 @@ struct Keys {
     request: String,
     answer: String,
     waits: String,
+    works: String,
 }
 
 impl Keys {
     fn of(queue: &str, id: &str) -> Self {
         let key = |what: &str| format!("{queue}:{id}:{what}");
-        Self { request: key("request"), answer: key("answer"), waits: key("waits") }
+        Self { request: key("request"), answer: key("answer"), waits: key("waits"), works: key("works") }
     }
 }
 
@@ -130,7 +133,8 @@ struct Left {
 impl Drop for Left {
     fn drop(&mut self) {
         let mut conn = self.conn.clone();
-        let keys = [&self.keys.request, &self.keys.waits, &self.keys.answer].map(String::clone);
+        let Keys { request, answer, waits, works } = &self.keys;
+        let keys = [request, waits, answer, works].map(String::clone);
         // Outside a runtime there is nothing to run it; the keys run out by themselves.
         if let Ok(runtime) = tokio::runtime::Handle::try_current() {
             runtime.spawn(async move {
@@ -157,20 +161,23 @@ impl HelperDesk for RedisHelperDesk {
         let _: () = conn.set_ex(&keys.waits, 1, SAID_FOR_S).await.map_err(failed)?;
         let _: () = conn.set_ex(&keys.request, body, 60).await.map_err(failed)?;
         let _: i64 = conn.rpush(&self.queue, &id).await.map_err(failed)?;
-        let (started, mut said, mut taken) = (Instant::now(), Instant::now(), false);
+        let (started, mut said, mut heard) = (Instant::now(), Instant::now(), Instant::now());
         loop {
             let answer: Option<String> = conn.get_del(&keys.answer).await.map_err(failed)?;
             if let Some(answer) = answer {
                 return opened::<Answer>(&vault, &keys.answer, &answer)?;
             }
-            if !taken && started.elapsed() >= self.pick_up {
-                taken = !conn.exists::<_, bool>(&keys.request).await.map_err(failed)?;
-                if !taken {
-                    return Err(Failure::new(
-                        FailureCode::NotConnected,
-                        "Heimdall's API didn't take the request; check that it is running",
-                    ));
+            if heard.elapsed() >= self.pick_up {
+                if !conn.exists::<_, bool>(&keys.works).await.map_err(failed)? {
+                    let left = conn.exists::<_, bool>(&keys.request).await.map_err(failed)?;
+                    let what = if left {
+                        "Heimdall's API didn't take the request; check that it is running"
+                    } else {
+                        "Heimdall's API stopped before the local helper answered; start this again"
+                    };
+                    return Err(Failure::new(FailureCode::NotConnected, what));
                 }
+                heard = Instant::now();
             }
             if started.elapsed() >= LONGEST {
                 return Err(Failure::new(FailureCode::TimedOut, "the local helper took too long"));
@@ -227,6 +234,8 @@ async fn pass_on(keys: Keys, mut conn: MultiplexedConnection, vault: Arc<Vault>,
     };
     // Given up before it was read.
     let Some(body) = body else { return };
+    // Redis failing for a moment is no reason to stop: it is said again soon.
+    let _: Result<(), _> = conn.set_ex(&keys.works, 1, SAID_FOR_S).await;
     let answer = match opened::<Request>(&vault, &keys.request, &body) {
         Ok(Request { action, .. }) if !PASSED_ON.contains(&action.as_str()) => {
             Err(Failure::new(FailureCode::NotAllowed, "a worker can't ask the local helper for this"))
@@ -238,10 +247,10 @@ async fn pass_on(keys: Keys, mut conn: MultiplexedConnection, vault: Arc<Vault>,
                 tokio::select! {
                     answer = &mut work => break answer,
                     () = sleep(POLL * 5) => {
-                        // Redis failing for a moment is no reason to stop.
                         if matches!(conn.exists::<_, bool>(&keys.waits).await, Ok(false)) {
                             return;
                         }
+                        let _: Result<(), _> = conn.set_ex(&keys.works, 1, SAID_FOR_S).await;
                     }
                 }
             }
