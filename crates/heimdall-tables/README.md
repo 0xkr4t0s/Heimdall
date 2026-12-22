@@ -1,6 +1,6 @@
 # heimdall-tables
 
-CSV and Excel files that are evidence of a case, loaded as entities and links (card Q1b, GRAPH-009, [ADR-0067](../../docs/adr/0067-spreadsheets-are-read-by-rules-and-doubt-is-left-out.md)). The rules are in [03 §5.2](../../docs/03-data-model.md). The import screen over it is card Q1c.
+CSV and Excel files that are evidence of a case, loaded as entities and links (card Q1b, GRAPH-009, [ADR-0068](../../docs/adr/0068-spreadsheets-are-read-by-rules-and-doubt-is-left-out.md)). The rules are in [03 §5.2](../../docs/03-data-model.md). The import screen over it is card Q1c.
 
 | Module | Holds |
 |--------|-------|

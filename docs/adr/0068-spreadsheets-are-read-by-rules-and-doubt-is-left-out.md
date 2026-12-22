@@ -1,4 +1,4 @@
-# ADR-0067: Spreadsheets are read by rules, and what is in doubt is left out
+# ADR-0068: Spreadsheets are read by rules, and what is in doubt is left out
 
 - **Status:** accepted
 - **Date:** 2026-12-22
