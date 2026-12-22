@@ -20,6 +20,7 @@ use heimdall_ftm::Props;
 use heimdall_geoint_types::{
     CandidateIn, CandidateScore, ClueIn, GeointState, StepKind, ToolBox, ToolRequest, Usage,
 };
+use heimdall_imaging::ImageLimits;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -342,6 +343,9 @@ pub trait LlmSession: Send + Sync {
     async fn hosted(&self) -> Result<bool, AdapterError>;
     /// True when the case's model takes images (AI-008).
     async fn vision(&self) -> Result<bool, AdapterError>;
+    /// The size the runner fits each picture to before the model sees it. An adapter that reads
+    /// positions in a picture prepares its own copy with the same limits to know their scale.
+    async fn image_limits(&self) -> Result<ImageLimits, AdapterError>;
     /// The call, its output as the JSON the provider checked against `request.schema`. Each call
     /// takes a rate-limit token and is written to the spend ledger first (AI-011); a model without
     /// vision asked to look at images is `NotConfigured`.

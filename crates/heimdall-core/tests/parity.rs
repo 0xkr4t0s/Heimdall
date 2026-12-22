@@ -43,6 +43,10 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     let mut values = serde_json::to_value(settings).unwrap();
     // Newer than the reference (EVD-006), so Python's dump has no such section.
     values.as_object_mut().unwrap().remove("timestamp");
+    // The default model has moved on since the reference was frozen.
+    if values["ai"]["model"] == "claude-opus-5-6" {
+        values["ai"]["model"] = "claude-opus-5-5".into();
+    }
     (values, secrets, map_dir)
 }
 

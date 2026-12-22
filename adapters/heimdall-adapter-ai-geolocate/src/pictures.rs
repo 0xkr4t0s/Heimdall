@@ -1,17 +1,15 @@
 //! The pictures a round shows, and their pixels.
 //!
 //! The model names pictures by label and measures in the pixels it sees, which are those of the
-//! runner's re-encoded copy (`heimdall_imaging::prepare_image`: upright, at most
-//! [`DEFAULT_MAX_EDGE`] on the long side). Models copy a 64-digit hash badly and are poor at
+//! runner's re-encoded copy (`heimdall_imaging::prepare_image`: upright, and fitted to
+//! the size the case's model takes, [`ImageLimits`]). Models copy a 64-digit hash badly and are poor at
 //! fractions, so labels and pixels are what they get, and this module turns both back.
 
 use std::collections::BTreeMap;
-use std::io::Cursor;
 
 use heimdall_adapter_sdk::{AdapterError, RunContext};
 use heimdall_geoint_types::ToolResult;
-use heimdall_imaging::prepare_image;
-use heimdall_imaging::vision::{DEFAULT_MAX_EDGE, thumbnail_size};
+use heimdall_imaging::{ImageLimits, prepare_image};
 use serde_json::Value;
 
 /// The label of the investigation's own picture.
@@ -58,14 +56,6 @@ pub struct Picture {
     pub cut: Option<Cut>,
 }
 
-fn full_size(raw: &[u8], shown: (u32, u32)) -> Option<(u32, u32)> {
-    let (w, h) =
-        image::ImageReader::new(Cursor::new(raw)).with_guessed_format().ok()?.into_dimensions().ok()?;
-    // The header's size is before the orientation is applied: take the way round that gives `shown`.
-    let fits = |w, h| thumbnail_size(w, h, DEFAULT_MAX_EDGE).unwrap_or((w, h)) == shown;
-    if !fits(w, h) && fits(h, w) { Some((h, w)) } else { Some((w, h)) }
-}
-
 impl Picture {
     /// Reads a picture as the runner will: one it can't decode is refused here, before the call.
     pub fn read(
@@ -73,11 +63,11 @@ impl Picture {
         sha256: String,
         data: Vec<u8>,
         cut: Option<Cut>,
+        limits: ImageLimits,
     ) -> Result<Self, AdapterError> {
-        let part = prepare_image(&data, &label, DEFAULT_MAX_EDGE)?;
+        let part = prepare_image(&data, &label, limits)?;
         let shown = (part.width(), part.height());
-        let full = full_size(&data, shown).unwrap_or(shown);
-        Ok(Self { label, sha256, data, shown, full, cut })
+        Ok(Self { label, sha256, data, shown, full: part.source_size(), cut })
     }
 
     /// A box in shown pixels as fractions of the picture. `None` unless it is a box: four finite
@@ -133,6 +123,7 @@ async fn load(
     sha256: &str,
     subject: &str,
     results: &[ToolResult],
+    limits: ImageLimits,
 ) -> Result<Picture, AdapterError> {
     let label = label(sha256, subject);
     let Some(file) = ctx.read_evidence(sha256).await? else {
@@ -147,7 +138,7 @@ async fn load(
         .map_err(|e| AdapterError::parse_error(format!("{label} could not be read: {e}")))?;
     let cut = cut_of(sha256, subject, results);
     let sha256 = sha256.to_owned();
-    tokio::task::spawn_blocking(move || Picture::read(label, sha256, data, cut))
+    tokio::task::spawn_blocking(move || Picture::read(label, sha256, data, cut, limits))
         .await
         .map_err(|e| AdapterError::parse_error(format!("a picture could not be read: {e}")))?
 }
@@ -160,7 +151,8 @@ pub async fn gather(
     fresh: &[ToolResult],
     max: usize,
 ) -> Result<Vec<Picture>, AdapterError> {
-    let mut out = vec![load(ctx, subject, subject, fresh).await?];
+    let limits = ctx.llm()?.image_limits().await?;
+    let mut out = vec![load(ctx, subject, subject, fresh, limits).await?];
     let mut wanted: Vec<&str> = Vec::new();
     for evidence in fresh.iter().rev().flat_map(|r| r.evidence.iter().rev()) {
         let sha = evidence.sha256.as_str();
@@ -172,7 +164,7 @@ pub async fn gather(
         if out.len() >= max.max(1) {
             break;
         }
-        match load(ctx, sha, subject, fresh).await {
+        match load(ctx, sha, subject, fresh, limits).await {
             Ok(picture) => out.push(picture),
             Err(e) => ctx.log().warning(
                 "geolocate.picture_skipped",

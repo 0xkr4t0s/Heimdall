@@ -202,7 +202,7 @@ heimdall/
 | 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
 | 1 | `heimdall-contract` | The recorded exchanges of the Python API (every route, ids and timestamps as variables) and the test harness that replays them against any base URL and reports each difference | new; recorded by `scripts/rust_parity/contract_api.py` |
 | 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, trusted timestamps (EVD-006), routes | `evidence/` |
-| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, routes | `graph/` (rest) |
+| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, entity streams in and out, routes | `graph/` (rest) |
 | 2 | `heimdall-ai` | Provider trait, Claude, Ollama, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
 | 2 | `heimdall-auth` | Argon2id, TOTP, server-side sessions, CSRF, routes | `auth/` |
 | 2 | `heimdall-solver` | The constraint solver and its bundled layers, pure and offline | `geoint/solver.py`, `geoint/data/` |
@@ -218,8 +218,8 @@ heimdall/
 | 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
 | 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
-| 6 | `heimdall-ai-eval` | Extraction eval and, later, the geolocation eval | `ai_eval/` |
-| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval | `cli.py` |
+| 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
+| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
 
 **Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests, as the Python API does), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
 

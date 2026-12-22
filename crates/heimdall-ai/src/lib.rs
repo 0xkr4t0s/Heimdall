@@ -16,6 +16,7 @@
 //! Differences from the Python code are listed in the crate's README.
 
 pub mod claude;
+mod claude_models;
 pub mod guard;
 pub mod keys;
 pub mod ledger;

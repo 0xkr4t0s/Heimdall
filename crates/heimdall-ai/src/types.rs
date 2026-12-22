@@ -50,7 +50,8 @@ impl Provenance {
     }
 }
 
-/// The tokens a provider counted for one call; `None` where it gave no number.
+/// The tokens a provider counted for one call; `None` where it gave no number. Input is in tokens at
+/// the plain input rate: tokens written to or read from Claude's prompt cache count at what they bill.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Usage {
     pub input_tokens: Option<i64>,

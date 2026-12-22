@@ -10,7 +10,9 @@ use heimdall_agent::{AgentRoutes, AgentRuntime};
 use heimdall_auth::{CurrentOperator, PgSessions};
 use heimdall_core::config::Settings;
 use heimdall_evidence::FilesystemBlobStore;
+use heimdall_evidence::blobstore::BlobError;
 use heimdall_geoint::GeointRoutes;
+use heimdall_graph::routes::EvidenceFiles;
 use heimdall_http::Sessions;
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Enqueuer, PgEnqueuer};
@@ -104,6 +106,19 @@ impl AppState {
 impl FromRef<AppState> for Database {
     fn from_ref(state: &AppState) -> Self {
         state.db.clone()
+    }
+}
+
+/// The files entity streams are imported from (`heimdall-graph` can't reach the blob store itself).
+impl FromRef<AppState> for EvidenceFiles {
+    fn from_ref(state: &AppState) -> Self {
+        let store = state.store.clone();
+        Self::new(move |sha256| {
+            store.open(sha256).map_err(|err| match err {
+                BlobError::Io(err) => err,
+                other => io::Error::other(other),
+            })
+        })
     }
 }
 
