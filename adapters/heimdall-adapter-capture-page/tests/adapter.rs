@@ -5,10 +5,12 @@
 
 mod common;
 
+use heimdall_adapter_capture_page::onion::{CaptureOnion, OnionInput};
 use heimdall_adapter_capture_page::{
     CaptureInput, CapturePage, Exchange, SEL, warc_request_headers, warc_response_headers,
 };
-use heimdall_adapter_sdk::{Adapter, AdapterInput};
+use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass, ResolvedRoute};
 use serde_json::json;
 
 const FINAL: &str = "https://example.org/news/harbour-fire";
@@ -81,4 +83,66 @@ fn input_refuses_internal_hosts_and_archive_is_noisy() {
     assert_eq!(plain, CaptureInput { url: FINAL.to_owned(), archive: false });
     assert!(!adapter.noisy(&plain));
     assert!(adapter.noisy(&CaptureInput::validate(&json!({"url": FINAL, "archive": true})).unwrap()));
+}
+
+// ---------- capture_onion (W2.16, TI-004) ----------
+
+const ONION: &str = "http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion";
+
+#[test]
+fn ti004_each_capture_takes_only_the_pages_of_its_own_route() {
+    let read = |raw: serde_json::Value| OnionInput::validate(&json!({"url": raw}));
+    let bare = ONION.trim_start_matches("http://");
+    for (raw, url) in [
+        (format!("{ONION}/a?b=c#d"), format!("{ONION}/a?b=c#d")),
+        (format!("HTTPS://www.{}:8443", bare.to_uppercase()), format!("https://www.{bare}:8443/")),
+        (format!(" {bare} "), format!("{ONION}/")),
+    ] {
+        let input = read(json!(raw)).unwrap();
+        assert_eq!(input.url, url);
+        assert_eq!(OnionInput::validate(&input.dump().unwrap()).unwrap(), input); // a stored input runs again
+        let refused = CaptureInput::validate(&json!({"url": input.url})).unwrap_err();
+        assert!(refused[0].msg.contains("it is reached over Tor only"), "{}", refused[0].msg);
+    }
+    for bad in [
+        json!(null),
+        json!(FINAL),
+        json!("http://127.0.0.1/"),
+        json!("http://redis:6379/"),
+        json!("http://expyuzz4wqqyqhjn.onion/"), // v2: gone since 2021
+        json!(format!("ftp://{bare}/")),
+        json!(format!("https://example.org/?u={ONION}")),
+        json!(format!("https://{bare}@example.org/")),
+    ] {
+        assert!(read(bad.clone()).is_err(), "{bad}");
+    }
+    assert!(OnionInput::validate(&json!({})).is_err() && OnionInput::validate(&json!([])).is_err());
+}
+
+#[test]
+fn ti004_the_onion_capture_has_its_own_profiles_and_every_setting_it_reads() {
+    let adapter = CaptureOnion::default();
+    let (meta, page) = (adapter.meta(), CapturePage::default());
+    assert_eq!((meta.name.as_str(), meta.kind.as_str()), ("capture_onion", "browser"));
+    assert_eq!(meta.egress.default_route, "tor");
+    assert_ne!(meta.source_key, page.meta().source_key);
+    for key in ["load_timeout_s", "settle_s", "max_scrolls", "warc_max_mb"] {
+        assert!(meta.config.contains_key(key), "{key}");
+    }
+}
+
+#[tokio::test]
+async fn ti004_no_route_but_tor_is_used() {
+    for route in [
+        ResolvedRoute::new("direct", None),
+        ResolvedRoute::new("vpn", Some("http://gluetun:8888")),
+        ResolvedRoute::new("tor", None),
+    ] {
+        // No page in the context: reaching for one would be another error.
+        let ctx = FakeContext::new(&CaptureOnion::default()).with_route(route);
+        let input = OnionInput { url: format!("{ONION}/") };
+        let err = CaptureOnion::default().run(&ctx, input).await.unwrap_err();
+        assert_eq!(err.class, ErrorClass::NotConfigured);
+        assert!(err.message.starts_with("runs only over the tor egress route"), "{}", err.message);
+    }
 }

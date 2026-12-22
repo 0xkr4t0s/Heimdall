@@ -1,0 +1,42 @@
+# W2.16 (TI-004): dark web search over Tor: Ahmia, and the onion search engines the operator adds.
+name = "ti_ahmia"
+version = "1.0.0"
+kind = "api"
+title = "Dark web search (Ahmia)"
+inputs = ["HdDomain", "LegalEntity", "UserAccount"]
+outputs = ["HdOnionService", "HdWebResult"]
+source_key = "onion_search"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: no published limit. A search of Ahmia takes two tokens (its start page, then the
+# search), one of any other engine takes one.
+rate = 1
+per_seconds = 10
+burst = 3
+concurrency = 1
+
+[timeouts]
+run_s = 600
+
+[egress]
+default_route = "tor"  # enforced: the adapter refuses every other route (06 §2)
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+HdDomain = "query"
+LegalEntity = "query"
+UserAccount = "query"
+
+[config]
+# Ahmia's own onion service, as https://ahmia.fi names it.
+endpoint = "http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion"
+# More engines, separated by spaces: name=address, with {query} where the search terms go, e.g.
+# "one=http://….onion/search?q={query} two=http://….onion/?s={query}"
+other_engines = ""
+timeout_s = 60          # per request; a first connection to an onion service can take half a minute
+max_bytes = 5000000

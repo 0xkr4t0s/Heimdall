@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 use async_trait::async_trait;
 use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, AdapterMeta, InputError, RunContext, RunSummary, emit_result,
+    is_onion_url, require_tor,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -166,6 +167,9 @@ impl Adapter for BrowserWarmup {
     async fn run(&self, ctx: &dyn RunContext, input: WarmupInput) -> Result<RunSummary, AdapterError> {
         let browser = ctx.browser()?;
         if let Some(start_url) = &input.start_url {
+            if is_onion_url(start_url) {
+                require_tor(ctx.egress())?; // 06 §2
+            }
             browser.page().goto(start_url).await?;
         }
         ctx.needs_human(&handoff_reason(&input.adapter, browser.profile()), HANDOFF_TIMEOUT_S).await?;
