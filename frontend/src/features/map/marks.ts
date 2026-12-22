@@ -31,10 +31,10 @@ export type ImageSpec =
   | { kind: "mover"; mover: MapMover; color: string; back: string }
 
 /** What moves, by its look; `unknown` is one without a heading. */
-export type MapMover = "aircraft" | "unknown"
+export type MapMover = "aircraft" | "vessel" | "unknown"
 
 const MARKS: readonly string[] = ["not_checked", "checked", "ruled_out"]
-const MOVERS: readonly string[] = ["aircraft", "unknown"]
+const MOVERS: readonly string[] = ["aircraft", "vessel", "unknown"]
 
 /** What an image's name asks for; null when the name isn't one of ours. */
 export function imageSpec(name: string): ImageSpec | null {
@@ -108,6 +108,16 @@ const AIRCRAFT: [number, number][] = [
   [0, 0.46],
 ]
 
+/** Half a ship from above, bow to stern: narrower than an aircraft and without wings. */
+const VESSEL: [number, number][] = [
+  [0, -0.5],
+  [0.13, -0.3],
+  [0.19, -0.08],
+  [0.19, 0.4],
+  [0.13, 0.48],
+  [0, 0.48],
+]
+
 function mover(
   c: CanvasRenderingContext2D,
   size: number,
@@ -118,7 +128,10 @@ function mover(
   if (look === "unknown") c.arc(0, 0, 4, 0, 2 * Math.PI)
   else {
     const length = size - 4
-    const half = AIRCRAFT.map(([x, y]) => [x * length, y * length])
+    const half = (look === "vessel" ? VESSEL : AIRCRAFT).map(([x, y]) => [
+      x * length,
+      y * length,
+    ])
     for (const [x, y] of half) c.lineTo(x, y)
     for (const [x, y] of half.reverse()) c.lineTo(-x, y)
     c.closePath()

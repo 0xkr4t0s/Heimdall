@@ -26,12 +26,16 @@ import {
 import { inputClass } from "@/features/geolocate/parts"
 import { cn } from "@/lib/utils"
 import {
+  creditText,
   factsText,
   lastFix,
   methodText,
-  moverKey,
+  sourceText,
+  watchAbout,
+  watchedKey,
   watchName,
   type Mover,
+  type MoverKind,
   type Track,
 } from "./movers"
 import type { ViewBounds } from "./map-view"
@@ -43,11 +47,34 @@ import {
   type Movers,
 } from "./use-movers"
 
-// Aircraft beside the case map (GEO-001, GEO-003): the watched ones and where each was at the
-// slider's moment, the areas the collector asks about, and what is wrong with the collection. Ships
-// are collected too (W3.4), but not drawn yet, so watched ships are left out here.
+// What moves, beside the case map (GEO-001, GEO-002, GEO-003): the watched aircraft and ships and
+// where each was at the slider's moment, the areas the collector listens in, and what is wrong with
+// the collection.
 
 const iso = (ms: number) => new Date(ms).toISOString()
+
+/** What the two kinds are called. */
+const WORDS: Record<
+  MoverKind,
+  { title: string; one: string; many: string; swatch: string; none: string }
+> = {
+  aircraft: {
+    title: "Aircraft",
+    one: "aircraft",
+    many: "aircraft",
+    swatch: "bg-foreground",
+    none: "None yet. A watched aircraft is followed wherever it flies.",
+  },
+  vessel: {
+    title: "Ships",
+    one: "ship",
+    many: "ships",
+    swatch: "bg-chart-2",
+    none: "None yet. A watched ship is followed wherever a receiver hears it.",
+  },
+}
+
+type Select = (key: string, at: { lat: number; lon: number } | null) => void
 
 export function TrackingSection({
   caseId,
@@ -65,68 +92,169 @@ export function TrackingSection({
   caseId: string
   movers: Movers
   time: TimeWindow | null
-  shown: boolean
-  onShownChange: (shown: boolean) => void
+  shown: Record<MoverKind, boolean>
+  onShownChange: (kind: MoverKind, shown: boolean) => void
   selected: string | null
   /** With where it is, when that is known. */
-  onSelect: (key: string, at: { lat: number; lon: number } | null) => void
+  onSelect: Select
   onShowArea: (bounds: ViewBounds) => void
   /** The corners of the area being drawn, one per line, or null. */
   drawing: string | null
   onDrawingChange: (corners: string | null) => void
   view: ViewBounds | null
 }) {
-  const [adding, setAdding] = React.useState(false)
-  const watches = (movers.watches.data?.items ?? []).filter(
-    (w) => w.kind === "aircraft"
-  )
   const areas = movers.areas.data?.items ?? []
-  const keyOf = (w: WatchOut) =>
-    w.aircraft ? moverKey("aircraft", w.aircraft.icao24) : null
-  const placed = new Map(movers.movers.map((m) => [m.key, m]))
-  const tracks = new Map(movers.tracks.map((t) => [t.key, t]))
+  const failed = movers.watches.error ?? movers.areas.error
+  const status = movers.collector.data
+  const unheard = new Set(status?.ships.source?.areas_left_out)
+  return (
+    <>
+      {status &&
+      !status.running &&
+      status.active_areas +
+        status.active_watches +
+        status.ships.active_watches >
+        0 ? (
+        <Trouble>
+          No new positions: the collector isn't running. Start it on the server
+          with <code className="font-mono">heimdall collector</code>.
+        </Trouble>
+      ) : null}
+      {failed ? (
+        <p role="alert" className="text-sm text-destructive">
+          Couldn't load what the case watches: {errorMessage(failed)}
+        </p>
+      ) : null}
+      {(["aircraft", "vessel"] as const).map((kind) => (
+        <KindSection
+          key={kind}
+          kind={kind}
+          caseId={caseId}
+          movers={movers}
+          time={time}
+          shown={shown[kind]}
+          onShownChange={(on) => onShownChange(kind, on)}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      ))}
+      <section aria-labelledby="map-areas" className="flex flex-col gap-2">
+        <h2 id="map-areas" className="font-semibold">
+          Areas
+        </h2>
+        {areas.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {movers.areas.isPending
+              ? "Loading…"
+              : "None yet. Every aircraft and ship heard in an area is stored."}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-1.5">
+            {areas.map((a) => (
+              <AreaRow
+                key={a.id}
+                area={a}
+                noShips={a.active && unheard.has(a.id)}
+                onShow={onShowArea}
+              />
+            ))}
+          </ul>
+        )}
+        {drawing !== null ? (
+          <AreaForm
+            caseId={caseId}
+            corners={drawing}
+            onCorners={onDrawingChange}
+            view={view}
+            onDone={() => onDrawingChange(null)}
+          />
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            className="self-start"
+            onClick={() => onDrawingChange("")}
+          >
+            Draw area
+          </Button>
+        )}
+      </section>
+    </>
+  )
+}
+
+/** One kind: how many are on the map, the one picked there, and the watched ones. */
+function KindSection({
+  kind,
+  caseId,
+  movers,
+  time,
+  shown,
+  onShownChange,
+  selected,
+  onSelect,
+}: {
+  kind: MoverKind
+  caseId: string
+  movers: Movers
+  time: TimeWindow | null
+  shown: boolean
+  onShownChange: (shown: boolean) => void
+  selected: string | null
+  onSelect: Select
+}) {
+  const [adding, setAdding] = React.useState(false)
+  const words = WORDS[kind]
+  const own = movers[kind]
+  const watches = (movers.watches.data?.items ?? []).filter(
+    (w) => w.kind === kind
+  )
+  const placed = new Map(own.movers.map((m) => [m.key, m]))
+  const tracks = new Map(own.tracks.map((t) => [t.key, t]))
   // One picked on the map that isn't watched gets its own card.
   const other =
-    selected && !watches.some((w) => keyOf(w) === selected)
+    selected && !watches.some((w) => watchedKey(w) === selected)
       ? (tracks.get(selected) ?? placed.get(selected))
       : undefined
-  const failed =
-    movers.watches.error ?? movers.areas.error ?? movers.error ?? null
+  const unheard = new Set(
+    kind === "vessel"
+      ? movers.collector.data?.ships.source?.vessels_left_out
+      : []
+  )
+  const count = own.movers.length
 
   return (
-    <section aria-labelledby="map-aircraft" className="flex flex-col gap-2">
+    <section aria-labelledby={`map-${kind}`} className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
-          className="size-2.5 shrink-0 rounded-full bg-foreground"
+          className={cn("size-2.5 shrink-0 rounded-full", words.swatch)}
         />
-        <h2 id="map-aircraft" className="font-semibold">
-          Aircraft
+        <h2 id={`map-${kind}`} className="font-semibold">
+          {words.title}
         </h2>
         <Switch
           size="sm"
           className="ml-auto"
-          aria-label="Show aircraft on the map"
+          aria-label={`Show ${words.many} on the map`}
           checked={shown}
           onCheckedChange={onShownChange}
         />
       </div>
-      <Collection movers={movers} />
-      {failed ? (
+      <Collection kind={kind} movers={movers} />
+      {own.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Couldn't load the aircraft: {errorMessage(failed)}
+          Couldn't load the {words.many}: {errorMessage(own.error)}
         </p>
       ) : null}
       {shown ? (
         <p className="text-sm text-muted-foreground">
-          {movers.movers.length === 0
+          {count === 0
             ? "None heard in this part of the map"
-            : movers.movers.length === 1
-              ? "1 aircraft"
-              : `${movers.movers.length.toLocaleString("en")} aircraft`}
+            : `${count.toLocaleString("en")} ${count === 1 ? words.one : words.many}`}
           {time ? " at this moment." : " now."}
-          {movers.truncated ? " There are more: zoom in to see them all." : ""}
-          {movers.sampled
+          {own.truncated ? " There are more: zoom in to see them all." : ""}
+          {own.sampled
             ? ` This long ago, one position every ${Math.round(movers.keeping.sample_s / 60)} minutes is left.`
             : ""}
         </p>
@@ -140,21 +268,19 @@ export function TrackingSection({
             time={time}
             open
           />
-          <WatchThis caseId={caseId} icao24={other.id} />
+          <WatchThis caseId={caseId} kind={kind} id={other.id} />
         </div>
       ) : null}
 
       <h3 className="mt-1 text-sm font-semibold">Watched</h3>
       {watches.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {movers.watches.isPending
-            ? "Loading…"
-            : "None yet. A watched aircraft is followed wherever it flies."}
+          {movers.watches.isPending ? "Loading…" : words.none}
         </p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {watches.map((w) => {
-            const key = keyOf(w)
+            const key = watchedKey(w)
             return (
               <WatchRow
                 key={w.id}
@@ -162,7 +288,8 @@ export function TrackingSection({
                 track={key ? tracks.get(key) : undefined}
                 place={key ? placed.get(key) : undefined}
                 time={time}
-                loading={movers.tracksPending}
+                loading={own.tracksPending}
+                overLimit={w.active && unheard.has(w.identifier)}
                 selected={key !== null && key === selected}
                 onSelect={(at) => key && onSelect(key, at)}
               />
@@ -170,14 +297,18 @@ export function TrackingSection({
           })}
         </ul>
       )}
-      {movers.leftOut > 0 ? (
+      {own.leftOut > 0 ? (
         <p className="text-sm text-muted-foreground">
           The map draws the tracks of the first {MAX_TRACKS}. Select another to
           see its track.
         </p>
       ) : null}
       {adding ? (
-        <WatchForm caseId={caseId} onDone={() => setAdding(false)} />
+        <WatchForm
+          caseId={caseId}
+          kind={kind}
+          onDone={() => setAdding(false)}
+        />
       ) : (
         <Button
           size="sm"
@@ -185,83 +316,70 @@ export function TrackingSection({
           className="self-start"
           onClick={() => setAdding(true)}
         >
-          Watch an aircraft
+          {kind === "vessel" ? "Watch a ship" : "Watch an aircraft"}
         </Button>
       )}
-
-      <h3 className="mt-1 text-sm font-semibold">Areas</h3>
-      {areas.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {movers.areas.isPending
-            ? "Loading…"
-            : "None yet. Every aircraft heard in an area is stored."}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-1.5">
-          {areas.map((a) => (
-            <AreaRow key={a.id} area={a} onShow={onShowArea} />
-          ))}
-        </ul>
-      )}
-      {drawing !== null ? (
-        <AreaForm
-          caseId={caseId}
-          corners={drawing}
-          onCorners={onDrawingChange}
-          view={view}
-          onDone={() => onDrawingChange(null)}
-        />
-      ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          className="self-start"
-          onClick={() => onDrawingChange("")}
-        >
-          Draw area
-        </Button>
-      )}
-      <Credits movers={movers} />
+      <Credits kind={kind} movers={movers} />
     </section>
   )
 }
 
-/** What keeps new positions from coming in, when something does. */
-function Collection({ movers }: { movers: Movers }) {
-  const status = movers.collector.data
-  if (!status || status.active_areas + status.active_watches === 0) return null
-  if (!status.running)
-    return (
-      <p className="text-sm text-text-secondary">
-        <span aria-hidden="true">▲ </span>
-        No new positions: the collector isn't running. Start it on the server
-        with <code className="font-mono">heimdall collector</code>.
-      </p>
-    )
-  if (status.stale)
-    return (
-      <p className="text-sm text-text-secondary">
-        <span aria-hidden="true">▲ </span>
-        No new positions: none of the flight services has answered
-        {status.last_answer ? (
-          <>
-            {" "}
-            since <Time value={status.last_answer} />
-          </>
-        ) : null}
-        .
-      </p>
-    )
-  return null
+function Trouble({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-sm text-text-secondary">
+      <span aria-hidden="true">▲ </span>
+      {children}
+    </p>
+  )
 }
 
-function Credits({ movers }: { movers: Movers }) {
-  const sources = (movers.collector.data?.sources ?? []).filter(
-    (s) => s.last_ok !== null
+/** What keeps new positions of one kind from coming in, while the collector runs. */
+function Collection({ kind, movers }: { kind: MoverKind; movers: Movers }) {
+  const status = movers.collector.data
+  if (!status) return null
+  const { ships } = status
+  if (kind === "vessel" && !ships.enabled)
+    return (
+      <Trouble>
+        No ships are collected: the server has no AIS network set (
+        <code className="font-mono">HEIMDALL_COLLECTOR__AIS_URL</code>).
+      </Trouble>
+    )
+  if (!status.running || !(kind === "vessel" ? ships.stale : status.stale))
+    return null
+  const last =
+    kind === "vessel" ? ships.source?.last_message : status.last_answer
+  return (
+    <Trouble>
+      No new positions:{" "}
+      {kind === "vessel"
+        ? "no connection to the AIS network"
+        : "none of the flight services has answered"}
+      {last ? (
+        <>
+          {kind === "vessel" ? ". Last heard " : " since "}
+          <Time value={last} />
+        </>
+      ) : null}
+      .
+    </Trouble>
   )
+}
+
+function Credits({ kind, movers }: { kind: MoverKind; movers: Movers }) {
+  const status = movers.collector.data
+  if (!status) return null
+  const look = "text-xs break-words text-muted-foreground"
+  if (kind === "vessel") {
+    const { credits } = status.ships
+    return credits.length ? (
+      <p className={look}>Positions from {creditText(credits)}</p>
+    ) : null
+  }
+  const sources = status.sources.filter((s) => s.last_ok !== null)
   if (sources.length === 0) return null
   return (
-    <p className="text-xs text-muted-foreground">
+    <p className={look}>
       Positions from{" "}
       {sources.map((s, i) => (
         <React.Fragment key={s.name}>
@@ -313,7 +431,7 @@ function Whereabouts({
     return (
       <span className="flex flex-col text-sm text-text-secondary">
         <span className="tabular-nums">
-          {factsText(fix) || "Heard"} at <Time value={iso(fix.t)} />
+          {factsText(place.kind, fix) || "Heard"} at <Time value={iso(fix.t)} />
         </span>
         {open ? (
           <>
@@ -321,7 +439,7 @@ function Whereabouts({
               {formatLatLon([fix.lon, fix.lat])}
             </span>
             <span className="text-muted-foreground">
-              From {fix.source}
+              From {sourceText(fix)}
               {how ? `, ${how}` : ""}
             </span>
           </>
@@ -359,6 +477,7 @@ function WatchRow({
   place,
   time,
   loading,
+  overLimit,
   selected,
   onSelect,
 }: {
@@ -367,6 +486,8 @@ function WatchRow({
   place: Mover | undefined
   time: TimeWindow | null
   loading: boolean
+  /** More are watched than the network lets this connection follow. */
+  overLimit: boolean
   selected: boolean
   onSelect: (at: { lat: number; lon: number } | null) => void
 }) {
@@ -379,11 +500,7 @@ function WatchRow({
   const remove = useMutation({ ...deleteWatchMutation(), ...done })
   const name = watchName(w)
   const path = { watch_id: w.id }
-  const said = w.aircraft
-    ? [w.aircraft.registration, w.aircraft.type_code]
-        .filter((part) => part && part !== name)
-        .join(", ")
-    : ""
+  const heard = watchedKey(w) !== null
   return (
     <li
       className={cn(
@@ -394,15 +511,15 @@ function WatchRow({
       <button
         type="button"
         aria-pressed={selected}
-        disabled={!w.aircraft}
+        disabled={!heard}
         onClick={() => {
           const at = place?.fix ?? (track && lastFix(track.fixes, Infinity))
           onSelect(at ? { lat: at.lat, lon: at.lon } : null)
         }}
         className="flex min-w-0 flex-1 flex-col items-start rounded-sm text-left"
       >
-        <Identity name={name} about={said} />
-        {!w.aircraft ? (
+        <Identity name={name} about={watchAbout(w)} />
+        {!heard ? (
           <span className="text-sm text-muted-foreground">
             {w.active ? "Not heard yet" : "Never heard"}
           </span>
@@ -415,6 +532,11 @@ function WatchRow({
           />
         ) : loading ? (
           <span className="text-sm text-muted-foreground">Loading…</span>
+        ) : null}
+        {overLimit ? (
+          <span className="text-sm text-text-secondary">
+            Not followed: more ships are watched than the AIS network allows
+          </span>
         ) : null}
       </button>
       <Switch
@@ -440,7 +562,16 @@ function WatchRow({
   )
 }
 
-function WatchThis({ caseId, icao24 }: { caseId: string; icao24: string }) {
+/** Watches the one picked on the map. */
+function WatchThis({
+  caseId,
+  kind,
+  id,
+}: {
+  caseId: string
+  kind: MoverKind
+  id: string
+}) {
   const queryClient = useQueryClient()
   const create = useMutation({
     ...createWatchMutation(),
@@ -455,26 +586,45 @@ function WatchThis({ caseId, icao24 }: { caseId: string; icao24: string }) {
       disabled={create.isPending}
       onClick={() =>
         create.mutate({
-          body: { id_type: "icao24", identifier: icao24, case_id: caseId },
+          body: {
+            id_type: kind === "vessel" ? "mmsi" : "icao24",
+            identifier: id,
+            case_id: caseId,
+          },
         })
       }
     >
-      Watch this aircraft
+      Watch this {WORDS[kind].one}
     </Button>
   )
 }
 
-type AircraftId = Exclude<WatchIn["id_type"], "mmsi">
+type IdType = WatchIn["id_type"]
 
-const ID_TYPE: Record<AircraftId, { label: string; example: string }> = {
+const ID_TYPE: Record<IdType, { label: string; example: string }> = {
   registration: { label: "Registration", example: "G-KELS" },
   callsign: { label: "Callsign", example: "DLH7YA" },
   icao24: { label: "ICAO address", example: "4ca87c" },
+  mmsi: { label: "MMSI", example: "244123456" },
+}
+/** By what each kind is watched, the usual one first. */
+const ID_TYPES: Record<MoverKind, IdType[]> = {
+  aircraft: ["registration", "callsign", "icao24"],
+  vessel: ["mmsi"],
 }
 
-function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
+function WatchForm({
+  caseId,
+  kind,
+  onDone,
+}: {
+  caseId: string
+  kind: MoverKind
+  onDone: () => void
+}) {
   const queryClient = useQueryClient()
-  const [idType, setIdType] = React.useState<AircraftId>("registration")
+  const choices = ID_TYPES[kind]
+  const [idType, setIdType] = React.useState(choices[0])
   const [identifier, setIdentifier] = React.useState("")
   const [label, setLabel] = React.useState("")
   const create = useMutation({
@@ -486,7 +636,7 @@ function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
   })
   return (
     <form
-      aria-label="Watch an aircraft"
+      aria-label={kind === "vessel" ? "Watch a ship" : "Watch an aircraft"}
       className="flex flex-col gap-2 rounded-lg border p-2.5"
       onSubmit={(e) => {
         e.preventDefault()
@@ -495,21 +645,23 @@ function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
         })
       }}
     >
-      <div className="grid grid-cols-2 gap-2">
-        <label className="flex flex-col gap-1 text-xs font-medium">
-          By
-          <select
-            value={idType}
-            onChange={(e) => setIdType(e.target.value as AircraftId)}
-            className={inputClass}
-          >
-            {Object.entries(ID_TYPE).map(([value, t]) => (
-              <option key={value} value={value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className={cn("grid gap-2", choices.length > 1 && "grid-cols-2")}>
+        {choices.length > 1 ? (
+          <label className="flex flex-col gap-1 text-xs font-medium">
+            By
+            <select
+              value={idType}
+              onChange={(e) => setIdType(e.target.value as IdType)}
+              className={inputClass}
+            >
+              {choices.map((value) => (
+                <option key={value} value={value}>
+                  {ID_TYPE[value].label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <label className="flex flex-col gap-1 text-xs font-medium">
           {ID_TYPE[idType].label}
           <input
@@ -528,7 +680,7 @@ function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
           value={label}
           maxLength={200}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="The minister's jet"
+          placeholder={kind === "vessel" ? "The ferry" : "The minister's jet"}
           className={inputClass}
         />
       </label>
@@ -544,9 +696,12 @@ function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
 
 function AreaRow({
   area: a,
+  noShips,
   onShow,
 }: {
   area: AoiOut
+  /** The AIS network allows this connection fewer areas. */
+  noShips: boolean
   onShow: (bounds: ViewBounds) => void
 }) {
   const queryClient = useQueryClient()
@@ -579,6 +734,12 @@ function AreaRow({
             Switched off
           </span>
         )}
+        {noShips ? (
+          <span className="block text-sm font-normal text-text-secondary">
+            Aircraft only: the areas together are larger than the AIS network
+            allows
+          </span>
+        ) : null}
       </button>
       <Switch
         size="sm"

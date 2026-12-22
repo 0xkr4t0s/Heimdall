@@ -28,6 +28,9 @@ import {
   makeCollector,
   makePoint,
   makePosition,
+  makeShipWatch,
+  makeVesselPoint,
+  makeVesselPosition,
   makeWatch,
   trackingHandlers,
   type Tracking,
@@ -60,6 +63,18 @@ vi.mock("./map-view", () => ({
         }
       >
         click other aircraft
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({
+            lng: 0,
+            lat: 0,
+            features: [{ key: "vessel:211000001" }],
+          })
+        }
+      >
+        click other ship
       </button>
       <output data-testid="overlay">
         {JSON.stringify(overlay?.features.map((f) => f.properties))}
@@ -513,18 +528,7 @@ describe("Case Map tab (GEO-003 part)", () => {
     const asked: URL[] = []
     serve({
       tracking: {
-        // A watched ship isn't an aircraft, and ships aren't drawn yet.
-        watches: [
-          makeWatch(),
-          makeWatch({
-            id: "W2",
-            kind: "vessel",
-            id_type: "mmsi",
-            identifier: "250000001",
-            label: "The ferry",
-            aircraft: null,
-          }),
-        ],
+        watches: [makeWatch()],
         areas: [makeArea()],
         points: [0.4, 0.38, 0.02, 0.01].map((h) => makePoint(ago(h))),
         positions: [makePosition("abc123"), makePosition("4ca87c")],
@@ -545,7 +549,6 @@ describe("Case Map tab (GEO-003 part)", () => {
     expect(
       within(section).getByRole("link", { name: "adsb.lol" })
     ).toHaveAttribute("href", "https://adsb.lol")
-    expect(within(section).queryByText("The ferry")).toBeNull()
     const box = asked.find((u) => u.pathname.endsWith("/positions"))!
     expect(box.searchParams.get("bbox")).toBe("-10,50,0,60")
     expect(box.searchParams.get("at")).toBeNull()
@@ -582,6 +585,162 @@ describe("Case Map tab (GEO-003 part)", () => {
       within(section).getByRole("switch", { name: "Show aircraft on the map" })
     )
     expect(drawn().filter((p) => p.mover || p.key === key)).toEqual([])
+  })
+
+  it("shows ships with their tracks, and watches one picked on the map (GEO-002)", async () => {
+    const asked: URL[] = []
+    const collector = makeCollector()
+    serve({
+      tracking: {
+        watches: [
+          makeWatch(),
+          makeShipWatch(),
+          makeShipWatch({ id: "S2", identifier: "250000001", vessel: null }),
+        ],
+        areas: [makeArea()],
+        // Ten minutes apart, as a ship in port is stored.
+        vesselPoints: [0.4, 0.24, 0.08].map((h) => makeVesselPoint(ago(h))),
+        vessels: [
+          makeVesselPosition(211000001, { name: "ELBE", ship_type: 80 }),
+          makeVesselPosition(244123456),
+        ],
+        collector: {
+          ...collector,
+          ships: {
+            ...collector.ships,
+            connected: true,
+            active_watches: 2,
+            credits: ["AISHub contributors"],
+            source: {
+              name: "Open Waters",
+              url: "https://openwaters.io",
+              connected: true,
+              last_message: ago(0),
+              error: null,
+              error_class: null,
+              resting_until: null,
+              areas_left_out: ["A1"],
+              vessels_left_out: ["250000001"],
+            },
+          },
+        },
+        onAsk: (url) => asked.push(url),
+      },
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByText("move the map"))
+    const section = await screen.findByRole("region", { name: "Ships" })
+    expect(await within(section).findByText("2 ships now.")).toBeInTheDocument()
+    expect(
+      await within(section).findByText(/Under way, 11.4 kt at/)
+    ).toBeInTheDocument()
+    expect(within(section).getByText(/AISHub contributors/)).toBeInTheDocument()
+    expect(within(section).getAllByText(/Not followed: more/)).toHaveLength(1)
+    expect(screen.getByText(/Aircraft only: the areas/)).toBeInTheDocument()
+    expect(
+      asked
+        .find((u) => u.pathname.endsWith("/vessel-positions"))!
+        .searchParams.get("bbox")
+    ).toBe("-10,50,0,60")
+
+    const key = "vessel:244123456"
+    expect(drawn().filter((p) => p.key === key && p.lineWidth)).toHaveLength(1)
+    const ships = () => drawn().filter((p) => p.mover === "vessel")
+    expect(ships()).toEqual([
+      expect.objectContaining({ key: "vessel:211000001" }),
+      expect.objectContaining({ key, label: "NOORDZEE" }),
+    ])
+
+    const watched = vi.fn()
+    server.use(
+      http.post(api("/watches"), async ({ request }) => {
+        watched(await request.json())
+        return HttpResponse.json(makeShipWatch({ id: "S3" }), { status: 201 })
+      })
+    )
+    await user.click(screen.getByText("click other ship"))
+    await user.click(
+      await within(section).findByRole("button", { name: "Watch this ship" })
+    )
+    expect(watched).toHaveBeenCalledWith({
+      id_type: "mmsi",
+      identifier: "211000001",
+      case_id: CASE,
+    })
+    // Its track is asked for, though nobody watches it yet.
+    expect(asked.some((u) => u.searchParams.get("mmsi") === "211000001")).toBe(
+      true
+    )
+
+    // Each kind has a switch of its own.
+    await user.click(
+      within(section).getByRole("switch", { name: "Show ships on the map" })
+    )
+    expect(ships()).toEqual([])
+    expect(drawn().some((p) => p.key === key)).toBe(false)
+    expect(
+      screen.getByRole("switch", { name: "Show aircraft on the map" })
+    ).toBeChecked()
+  })
+
+  it("moves ships with the slider (GEO-003)", async () => {
+    serve({
+      tracking: {
+        watches: [makeShipWatch()],
+        vesselPoints: [30, 29.9, 29.8].map((h) => makeVesselPoint(ago(h))),
+      },
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByRole("button", { name: "7 days" }))
+    slide(29.7)
+    await waitFor(() =>
+      expect(drawn().find((p) => p.mover)).toMatchObject({
+        mover: "vessel",
+        label: "NOORDZEE",
+      })
+    )
+    slide(10)
+    expect(
+      await screen.findByText(/Not heard at this moment. Last heard/)
+    ).toBeInTheDocument()
+    expect(drawn().filter((p) => p.mover)).toEqual([])
+  })
+
+  it("watches a ship by its MMSI, and says when ships can't come in", async () => {
+    const collector = makeCollector()
+    serve({
+      tracking: {
+        collector: {
+          ...collector,
+          ships: { ...collector.ships, stale: true, active_watches: 1 },
+        },
+      },
+    })
+    const sent = vi.fn()
+    server.use(
+      http.post(api("/watches"), async ({ request }) => {
+        sent(await request.json())
+        return HttpResponse.json(makeShipWatch(), { status: 201 })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    expect(
+      await screen.findByText(/no connection to the AIS network/)
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Watch a ship" }))
+    const form = screen.getByRole("form", { name: "Watch a ship" })
+    await user.type(within(form).getByLabelText("MMSI"), "244123456")
+    await user.click(within(form).getByRole("button", { name: "Watch" }))
+    await waitFor(() => expect(form).not.toBeInTheDocument())
+    expect(sent).toHaveBeenCalledWith({
+      id_type: "mmsi",
+      identifier: "244123456",
+      label: "",
+      case_id: CASE,
+    })
   })
 
   it("goes back in time: aircraft, reports and pictures follow the slider (GEO-003)", async () => {
