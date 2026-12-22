@@ -66,9 +66,10 @@ fn queues_run_what_the_reference_ran() {
             assert_eq!(tile["keep_result_s"].as_u64(), Some(heimdall_jobs::tile_queue::RESULT_KEEP_S));
         }
         let crons = py["cron_jobs"].as_array().unwrap();
-        // Trusted timestamps (EVD-006) came after the reference.
-        let ported: Vec<_> = s.crons.iter().filter(|c| c.task != CronTask::StampEvidence).collect();
-        assert_eq!(s.crons.len() - ported.len(), usize::from(queue == "default"));
+        // Trusted timestamps (EVD-006), monitors and the webhook (CORE-008/009) came after the reference.
+        let later = [CronTask::StampEvidence, CronTask::RunMonitors, CronTask::PushAlerts];
+        let ported: Vec<_> = s.crons.iter().filter(|c| !later.contains(&c.task)).collect();
+        assert_eq!(s.crons.len() - ported.len(), if queue == "default" { later.len() } else { 0 });
         assert_eq!(ported.len(), crons.len(), "{queue}");
         for (rust, py) in ported.into_iter().zip(crons) {
             assert_eq!(rust.name, py["name"].as_str().unwrap());

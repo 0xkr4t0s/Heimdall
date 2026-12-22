@@ -185,6 +185,7 @@ async fn env() -> Option<Env> {
         tiles: None,
         skills: None,
         agent: Arc::new(NoAgent),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     Some(Env { _db: db, deps, client, runtime, site, root, key, _dir: dir })
 }

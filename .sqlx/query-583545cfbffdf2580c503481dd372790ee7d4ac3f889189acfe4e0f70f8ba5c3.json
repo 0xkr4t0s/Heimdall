@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ts AS \"ts!\", lat AS \"lat!\", lon AS \"lon!\", alt_baro_ft, gs_kt, track_deg,\n                  on_ground AS \"on_ground!\", callsign, squawk, method, source AS \"source!\"\n           FROM (\n               SELECT ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, callsign, squawk, method, source\n               FROM geo.aircraft_position\n               WHERE icao24 = $1 AND ts BETWEEN $2 AND $3 AND NOT $4\n               UNION\n               SELECT ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, callsign, squawk, method, source\n               FROM geo.aircraft_sample\n               WHERE icao24 = $1 AND ts BETWEEN $2 AND $3\n                   AND bucket BETWEEN $2::timestamptz - interval '1 day' AND $3\n           ) p\n           ORDER BY ts DESC LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ts!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "lat!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "lon!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "alt_baro_ft",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "gs_kt",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "track_deg",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "on_ground!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "callsign",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "squawk",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "method",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "source!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "583545cfbffdf2580c503481dd372790ee7d4ac3f889189acfe4e0f70f8ba5c3"
+}

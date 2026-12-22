@@ -7,6 +7,7 @@ import { GeolocatePage } from "@/features/geolocate/geolocate-page"
 export const Route = createFileRoute(
   "/_app/cases/$caseId_/geolocate/$investigationId"
 )({
+  staticData: { title: "Geolocate" },
   component: function Geolocate() {
     const { caseId, investigationId } = Route.useParams()
     return (

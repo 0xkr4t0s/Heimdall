@@ -29,6 +29,10 @@ Trusted timestamps (optional, [05 §6](05-evidence-spec.md#6-trusted-timestamps-
 
 Satellite scenes ([13 §6.5](13-geolocation.md#65-satellite-scenes-geo_cdse-geo-004)): searching works as installed. To render, make a free account at the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu), open its [Sentinel Hub dashboard](https://shapps.dataspace.copernicus.eu/dashboard/#/account/settings) under **User Settings → OAuth clients → Create**, put the client's id and secret (shown once) in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_ID` and `HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_SECRET`, and restart the stack. Check it from the checkout, with both variables set in the shell: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary`. The same two variables turn on `geo_satellite_history`, pictures of one place over time ([13 §6.9](13-geolocation.md#69-satellite-pictures-over-time-and-before-and-after-geo-005)), also for the geolocation agent. To show a scene as a map layer, take the `tile_url` of its result, replace `<INSTANCE_ID>` and `<LAYER>` with those of a configuration in the dashboard's **Configuration Utility**, and add it to `HEIMDALL_MAP__IMAGERY` with `"route": "direct"` and `"max_zoom": 14`.
 
+Flight tracking ([02 §6.4](02-architecture.md#64-continuous-collection-geo-001002)): the `collector` container needs no account. It asks nobody until there is an area or a watched aircraft; until the map can draw them (W3.5), add them through the API (`POST /api/aois`, `POST /api/watches`, [07](07-api-spec.md)). `GET /api/geo/collector` shows which source answers. adsb.lol allows 500 requests a day without a key, one every three minutes; adsb.fi, which needs no key, fills in between. airplanes.live is asked last, and only with the key of a paid plan (`HEIMDALL_COLLECTOR__AIRPLANESLIVE_API_KEY`; `__AIRPLANESLIVE_REQUESTS_PER_DAY`, 8000, fits its smallest). With a free key from its site set `HEIMDALL_COLLECTOR__ADSBLOL_API_KEY` and `HEIMDALL_COLLECTOR__ADSBLOL_REQUESTS_PER_DAY=1000`. Settings, all `HEIMDALL_COLLECTOR__…`: `POLL_S` (30), `FLIGHT_SOURCES` (a JSON list, in the order they are tried; `[]` turns tracking off), `ROUTE` (`direct`), `RETENTION_DAYS` (90), `SAMPLE_S` (300). Restart the collector and the API after a change.
+
+Flight history (`geo_opensky`, GEO-008): make a free account at the [OpenSky Network](https://opensky-network.org), create an API client on its account page, and put its id and secret in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_ID` and `HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_SECRET`. Then run its canary (`python3 scripts/run_canaries.py geo_opensky`).
+
 Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex` or `web_search`; optionally the engine's start URL, for `web_search` `https://html.duckduckgo.com/html/`). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
 Street-level photos ([13 §6.4](13-geolocation.md)): register an application on Mapillary's [developer dashboard](https://www.mapillary.com/dashboard/developers) with a free account, put its client token in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_STREETLEVEL__ACCESS_TOKEN`, and restart the stack. Until then `geo_streetlevel` shows as missing configuration and is not offered to the agent.
@@ -54,8 +58,20 @@ Its limits are in `config.toml` in its folder (`~/Library/Application Support/he
   30 3 * * * cd /path/to/Heimdall && xvfb-run -a python3 scripts/run_canaries.py >/dev/null
   ```
   Only `ALERT` and `ERROR` lines go to stderr, so cron mails just those (exit code 2 means an adapter failed twice in a row).
-- **Alerts** badge: review the monitors' alerts.
-- Disk: the dashboard shows evidence volume size and Timescale chunk sizes. Retention runs nightly (NFR-010).
+- **Monitors** in the rail lists the new alerts; they also count in "waiting for you". Mark one as seen once you have dealt with it. A monitor that says "Stopped, needs you" met a refusal, a CAPTCHA or a missing setting: read the reason, fix it, press Resume.
+- Alerts on your phone (optional): set `HEIMDALL_ALERTS__WEBHOOK_URL` in `deploy/.env` and recreate the default worker.
+  - ntfy: `https://ntfy.sh/<a long random topic>` or your own server; `HEIMDALL_ALERTS__WEBHOOK_TOKEN` for a protected topic.
+  - Telegram: `https://api.telegram.org/bot<token>/sendMessage`, `HEIMDALL_ALERTS__WEBHOOK_FORMAT=telegram` and `HEIMDALL_ALERTS__TELEGRAM_CHAT_ID`.
+  - Anything else: `HEIMDALL_ALERTS__WEBHOOK_FORMAT=json` posts `{text, severity, count}`.
+  - It goes out through the `vpn` route unless `HEIMDALL_ALERTS__WEBHOOK_ROUTE` names another. The message names no case unless `HEIMDALL_ALERTS__WEBHOOK_DETAILS=true`.
+  - To try it, create a monitor on something that changes, or wait for the next alert. A push that failed says why on its alert, and is tried again for about five hours.
+- Disk: the dashboard shows evidence volume size and Timescale chunk sizes. The collector drops old positions every hour (NFR-010), and `GET /api/geo/collector` says how much they take. What a day adds, with a position every 30 seconds (180 bytes each, 35 once compressed two to three days later; measured 2026-12-22 on made-up flights):
+
+  | Watched | Positions a day | Fresh | Compressed | 90 days | Samples, kept for good |
+  |---------|-----------------|-------|------------|---------|------------------------|
+  | One aircraft, 10 hours in the air | 1,200 | 0.2 MB | 0.04 MB | 4 MB | 0.02 MB a day, 7 MB a year |
+  | An area with 50 aircraft at any time | 144,000 | 26 MB | 5 MB | 0.5 GB | 2 MB a day, 0.8 GB a year |
+  | An area with 500 aircraft at any time | 1.4 million | 260 MB | 50 MB | 5 GB | 20 MB a day, 8 GB a year |
 
 ## 4. Updating
 
@@ -146,6 +162,8 @@ scripts/restore.sh <snapshot-id|latest> [--yes] [--with-profiles]
 Monthly restore test: `scripts/backup-restore-smoke.sh` builds a throwaway compose project, adds a case and an evidence file, backs it up into its own repository, deletes the blob and adds a case, restores, and checks that the blob is back, the later case is gone and verification passes. It uses port 8080, so stop the main stack first. Record the result in `docs/ops-log.md`.
 
 ## 8. Incident: integrity alert
+
+The alert is critical, names the files and the cases that use them, and stays until you mark it as seen.
 
 1. **Don't** change anything in the evidence volume.
 2. Run `heimdall verify --sha256 <hash>` to confirm. Check disk health (SMART) and recent host events.

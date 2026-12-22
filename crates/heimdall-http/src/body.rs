@@ -153,8 +153,8 @@ fn between<'a>(text: &'a str, start: &str, end: &str) -> Option<&'a str> {
 /// pydantic's words for the serde errors a request body commonly hits; other messages pass through.
 fn pydantic_message(message: &str) -> String {
     if let Some(rest) = message.strip_prefix("unknown variant `") {
-        let choices: Vec<&str> = rest.split('`').skip(1).step_by(2).collect();
-        let choices: Vec<&str> = choices.into_iter().filter(|c| !c.is_empty()).collect();
+        // `loud`, expected one of `info`, `warning`: every second piece after the value is a choice.
+        let choices: Vec<&str> = rest.split('`').skip(2).step_by(2).collect();
         return literal_message(&choices);
     }
     if let Some((_, expected)) = message.split_once(", expected ")
@@ -306,6 +306,16 @@ mod tests {
 
     fn boolean(text: &str) -> Result<bool, String> {
         lax::bool(&mut serde_json::Deserializer::from_str(text)).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn an_unknown_choice_lists_the_choices() {
+        let words = |message: &str| super::pydantic_message(message);
+        assert_eq!(
+            words("unknown variant `loud`, expected one of `info`, `warning`, `critical`"),
+            "Input should be 'info', 'warning' or 'critical'"
+        );
+        assert_eq!(words("unknown variant `x`, expected `a` or `b`"), "Input should be 'a' or 'b'");
     }
 
     /// pydantic reads a number as an integer first; messages checked against pydantic 2.13.

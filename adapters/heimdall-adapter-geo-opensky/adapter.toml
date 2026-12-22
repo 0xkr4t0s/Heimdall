@@ -1,0 +1,35 @@
+# W3.3 (GEO-008): where an aircraft was in the last 30 days, for a time the collector has no positions
+# of. Needs the API client of a free OpenSky account (10-runbook §2). Results and evidence only.
+name = "geo_opensky"
+version = "1.0.0"
+kind = "api"
+title = "Flight history (OpenSky Network)"
+inputs = []
+outputs = ["FlightTrack"]
+source_key = "opensky"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_ID", "HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_SECRET"]
+
+[rate_limit]
+# 11-data-sources: credits per day and no published pace; one request a second.
+rate = 1
+per_seconds = 1
+burst = 2
+concurrency = 1
+
+[timeouts]
+run_s = 600
+
+[egress]
+default_route = "direct"  # an ADS-B archive, asked as the account's owner (06 §2)
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+api_url = "https://opensky-network.org/api"
+token_url = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token"
+client_id = ""            # HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_ID
+client_secret = ""        # HEIMDALL_ADAPTER__GEO_OPENSKY__CLIENT_SECRET
+max_bytes = 10000000      # an answer bigger than this is refused (06 §8)
