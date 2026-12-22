@@ -248,6 +248,8 @@ struct MonitorKind {
     gone: bool,
     /// The fields whose change is reported.
     watched: &'static [&'static str],
+    /// The fields of the tool's input that a check doesn't use.
+    unused: &'static [&'static str],
 }
 
 #[derive(Serialize)]
@@ -270,6 +272,7 @@ async fn list_monitor_kinds(State(state): State<MonitorsState>) -> Response {
             changed: w.reports.changed,
             gone: w.reports.gone,
             watched: w.watched,
+            unused: w.unused,
         })
         .collect();
     output::json(

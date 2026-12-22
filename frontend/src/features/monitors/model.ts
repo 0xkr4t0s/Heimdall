@@ -48,6 +48,17 @@ export function reportsText(kind: MonitorKind): string {
   return `Alerts you to ${parts.join(" and ")}. The first check only records what is there now.`
 }
 
+/** A tool's form without the fields that a check doesn't use. */
+export function watchSchema(
+  schema: Record<string, unknown>,
+  kind: MonitorKind
+): Record<string, unknown> {
+  const properties = Object.entries(schema.properties ?? {}).filter(
+    ([name]) => !kind.unused.includes(name)
+  )
+  return { ...schema, properties: Object.fromEntries(properties) }
+}
+
 /** What a monitor looks at: its input's texts. */
 export function inputText(input: MonitorOut["input"]): string {
   return Object.values(input)

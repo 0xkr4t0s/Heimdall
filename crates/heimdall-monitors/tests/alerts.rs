@@ -48,7 +48,7 @@ async fn core008_the_routes_answer_as_documented() {
     documented("MonitorKindsOut", &kinds);
     let adapters: Vec<&str> =
         kinds["items"].as_array().unwrap().iter().map(|k| k["adapter"].as_str().unwrap()).collect();
-    assert_eq!(adapters, ["fact_google", "inv_username", "ti_rdap", "web_search"]);
+    assert_eq!(adapters, ["fact_google", "inv_username", "ti_crtsh", "ti_dns", "ti_rdap", "web_search"]);
 
     // A check asked for by hand waits for the one that runs.
     assert_eq!(env.call("POST", &format!("{uri}/check"), None).await.0, 409);

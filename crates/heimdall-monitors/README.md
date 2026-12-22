@@ -17,7 +17,7 @@ Monitors, alerts and rules. Monitors and alerts (card W3.1, CORE-008, CORE-009, 
 
 ## Watching one more adapter
 
-1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result.
+1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result. If a run emits too much or too little to compare, give the adapter a switch that emits a result for comparing (`switches`, as `ti_crtsh` and `ti_dns` have) and name the input fields it makes useless (`unused`). If the source gives only a part of what it has, name the date of a result (`dated`).
 2. Add a result to `result_of` in `tests/watch.rs`, made from the adapter's own type, so a renamed field fails there.
 
 Nothing else changes: the API, the form and the worker read the table. Choose the key so that it survives a rerun (no rank, time or evidence hash in it), and set `gone` only when the source's answer is complete.

@@ -2,7 +2,7 @@
 //! adapter's own type.
 #![allow(clippy::unwrap_used)]
 
-use heimdall_adapters::{fact_google, inv_username, ti_rdap, web_search};
+use heimdall_adapters::{fact_google, inv_username, ti_crtsh, ti_dns, ti_rdap, web_search};
 use heimdall_monitors::watch::WATCHES;
 use serde_json::{Value, json};
 
@@ -36,6 +36,24 @@ fn result_of(adapter: &str) -> Value {
             "someone",
             0,
         )),
+        "ti_crtsh" => serde_json::to_value(ti_crtsh::CtListing {
+            crtsh_id: 9001,
+            url: "https://crt.sh/?id=9001".into(),
+            issuer: Some("C=US, O=Let's Encrypt, CN=R11".into()),
+            serial: Some("0a".into()),
+            subject: Some("example.com".into()),
+            names: vec!["example.com".into(), "www.example.com".into()],
+            not_before: Some(time::macros::datetime!(2026-09-20 8:31:22)),
+            not_after: None,
+            entry_timestamp: None,
+            evidence_sha256: "e".into(),
+        }),
+        "ti_dns" => serde_json::to_value(ti_dns::DnsRecordSet {
+            domain: "example.com".into(),
+            rrtype: "MX".into(),
+            values: vec!["10 mail.example.com".into()],
+            evidence_sha256: "e".into(),
+        }),
         "ti_rdap" => serde_json::to_value(ti_rdap::RdapDomain {
             ldh_name: "example.com".into(),
             source_url: "https://rdap.example/domain/example.com".into(),
@@ -64,12 +82,32 @@ fn core008_every_watch_reads_its_adapters_results() {
     for w in WATCHES {
         assert!(registry.get(w.adapter).is_some(), "no adapter {}", w.adapter);
         let result = result_of(w.adapter);
-        for field in w.key.iter().chain(w.watched).chain(&w.url) {
+        for field in w.key.iter().chain(w.watched).chain(&w.url).chain(&w.dated) {
             assert!(result.get(field).is_some(), "{} results have no {field}", w.adapter);
         }
         let found = w.read(&result).unwrap();
         assert!(!found.title.is_empty(), "{}", w.adapter);
         assert_eq!(found.url.is_some(), w.url.is_some(), "{}", w.adapter);
+        assert_eq!(found.dated.is_some(), w.dated.is_some(), "{}", w.adapter);
+    }
+}
+
+/// A switch the adapter ignored would leave the monitor without results, and so without alerts.
+#[test]
+fn ti006_every_adapter_takes_its_switches_and_unused_fields_are_in_its_form() {
+    let registry = heimdall_adapters::registry(&[]).unwrap();
+    for w in WATCHES {
+        let adapter = &registry.get(w.adapter).unwrap().adapter;
+        let schema = adapter.input_schema();
+        for field in w.unused {
+            assert!(schema["properties"].get(field).is_some(), "{} has no {field}", w.adapter);
+        }
+        for switch in w.switches {
+            let input = json!({"domain": "example.com", *switch: true});
+            let read = adapter.validate_input(&input).unwrap();
+            assert_eq!(adapter.dump_input(&read).unwrap()[switch], true, "{} drops {switch}", w.adapter);
+            assert!(schema["properties"].get(switch).is_none(), "{} shows {switch}", w.adapter);
+        }
     }
 }
 
@@ -81,6 +119,8 @@ fn core008_titles_say_what_was_found() {
     };
     assert_eq!(title("fact_google"), "The claim, checked");
     assert_eq!(title("inv_username"), "someone on GitHub");
+    assert_eq!(title("ti_crtsh"), "example.com, www.example.com, from Let's Encrypt");
+    assert_eq!(title("ti_dns"), "MX records of example.com");
     assert_eq!(title("ti_rdap"), "example.com");
     // Without a title, its address.
     assert_eq!(title("web_search"), "https://a.example/");

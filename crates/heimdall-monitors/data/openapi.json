@@ -1044,6 +1044,14 @@
               "type": "string"
             },
             "title": "Watched"
+          },
+          "unused": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unused",
+            "description": "Fields of the tool's input that a check doesn't use."
           }
         },
         "required": [
@@ -1053,7 +1061,8 @@
           "new",
           "changed",
           "gone",
-          "watched"
+          "watched",
+          "unused"
         ]
       },
       "MonitorKindsOut": {

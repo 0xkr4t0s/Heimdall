@@ -31,7 +31,13 @@ import {
   defaultsOf,
   type FormValues,
 } from "@/features/jobs/schema-form"
-import { INTERVALS, SEVERITY, invalidateMonitors, reportsText } from "./model"
+import {
+  INTERVALS,
+  SEVERITY,
+  invalidateMonitors,
+  reportsText,
+  watchSchema,
+} from "./model"
 
 const SELECT =
   "h-9 rounded-md border border-input bg-transparent px-2.5 text-base"
@@ -66,8 +72,11 @@ export function NewMonitorDialog({
   const [edited, setEdited] = React.useState<Record<string, FormValues>>({})
   const inCase = openCases.find((c) => c.id === caseId) ?? openCases[0]
   const chosen = tools.find((t) => t.adapter.name === tool) ?? tools[0]
+  const schema = chosen
+    ? watchSchema(chosen.adapter.input_schema, chosen.kind)
+    : {}
   const values: FormValues = chosen
-    ? (edited[chosen.adapter.name] ?? defaultsOf(chosen.adapter.input_schema))
+    ? (edited[chosen.adapter.name] ?? defaultsOf(schema))
     : {}
 
   const create = useMutation({
@@ -168,7 +177,7 @@ export function NewMonitorDialog({
                 <FieldDescription>{reportsText(chosen.kind)}</FieldDescription>
               </Field>
               <SchemaForm
-                schema={chosen.adapter.input_schema}
+                schema={schema}
                 values={values}
                 errors={errors}
                 onChange={(next) =>

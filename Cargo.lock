@@ -2311,6 +2311,7 @@ dependencies = [
  "heimdall-adapter-sdk",
  "heimdall-core",
  "heimdall-ftm",
+ "heimdall-geoint-types",
  "hex",
  "pretty_assertions",
  "serde",
