@@ -75,11 +75,14 @@ export function AddToDossier({
   block,
   disabled,
   title,
+  note,
 }: {
   caseId: string
   block: NewBlock
   disabled?: boolean
   title?: string
+  /** What the dossier will show differently from the screen. */
+  note?: string
 }) {
   const [open, setOpen] = React.useState(false)
   const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
@@ -100,6 +103,7 @@ export function AddToDossier({
         <AddDialog
           caseId={caseId}
           block={block}
+          note={note}
           onClose={() => setOpen(false)}
         />
       ) : null}
@@ -110,10 +114,12 @@ export function AddToDossier({
 function AddDialog({
   caseId,
   block,
+  note,
   onClose,
 }: {
   caseId: string
   block: NewBlock
+  note?: string
   onClose: () => void
 }) {
   const id = React.useId()
@@ -187,6 +193,7 @@ function AddDialog({
               Goes in at the end, as{" "}
               {what === "entity" || what === "evidence" ? "" : "a "}
               {what} that stays up to date.
+              {note ? ` ${note}` : null}
             </DialogDescription>
           </DialogHeader>
           {dossiers.isPending ? (

@@ -292,6 +292,42 @@ describe("CORE-017 the case's dossiers", () => {
     expect(sent).toEqual([{ title: "The ship" }])
   })
 
+  it("opens the question of a chain in Connections, in this case alone", async () => {
+    serveDossier(
+      makeDossier({
+        blocks: [
+          {
+            id: "c1",
+            kind: "chain",
+            chains: {
+              from: { ids: ["a"] },
+              to: { ids: ["b"] },
+              max_links: 3,
+              avoid: { ids: ["x"] },
+            },
+          },
+        ],
+      })
+    )
+    await renderApp(URL)
+    const link = await screen.findByRole("link", {
+      name: "Open in Connections",
+    })
+    const url = new window.URL(link.getAttribute("href") ?? "", "http://x")
+    expect(url.pathname).toBe(`/cases/${CASE}/graph/connections`)
+    expect(
+      Object.fromEntries(
+        [...url.searchParams].map(([k, v]) => [k, JSON.parse(v)])
+      )
+    ).toEqual({
+      from: { ids: ["a"] },
+      to: { ids: ["b"] },
+      max: 3,
+      avoid: ["x"],
+      within: true,
+    })
+  })
+
   it("takes a block from another screen, after a save that came in between", async () => {
     const state = serveDossier(makeDossier({ blocks: BLOCKS.slice(0, 1) }))
     state.refuse = HttpResponse.json({ status: 409 }, { status: 409 })

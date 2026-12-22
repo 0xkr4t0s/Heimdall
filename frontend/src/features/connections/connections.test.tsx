@@ -12,6 +12,7 @@ import type {
 import { makeItem, vocabulary } from "@/features/explore/testing"
 import { api, makeCase, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
+import { DOSSIER, makeDossier, serveDossier } from "@/features/dossier/testing"
 import { chainOf, makeLink, thing } from "./testing"
 
 // Cytoscape draws on a canvas jsdom doesn't have; what the page gives it to draw is what we test.
@@ -306,5 +307,51 @@ describe("searches that ask what to start from (GRAPH-012)", () => {
         ],
       })
     )
+  })
+
+  it("puts the question into a dossier, and says what won't come along (CORE-017)", async () => {
+    const state = serveDossier(makeDossier())
+    const abroad = thing("e-quay2", "Quay Ltd", "Company", {
+      id: "other",
+      title: "Other case",
+    })
+    mockChains(() =>
+      found({
+        chains: [chainOf([jane, abroad, omar], [makeLink(), makeLink()])],
+      })
+    )
+    await renderApp(page + address({ ...ends, max: 3, avoid: ["e-bank"] }))
+    await chains()
+    const button = screen.getByRole("button", { name: "Add to dossier" })
+    await waitFor(() => expect(button).toBeEnabled())
+    await userEvent.click(button)
+    const dialog = within(await screen.findByRole("dialog"))
+    expect(dialog.getByText(/through another case won't/)).toBeInTheDocument()
+    await waitFor(() =>
+      expect(dialog.getByLabelText("Dossier")).toHaveValue(DOSSIER)
+    )
+    await userEvent.click(dialog.getByRole("button", { name: "Add" }))
+    await waitFor(() =>
+      expect(state.dossier.blocks).toMatchObject([
+        {
+          kind: "chain",
+          chains: {
+            ...ends,
+            max_links: 3,
+            avoid: { ids: ["e-bank"] },
+            across: false,
+          },
+        },
+      ])
+    )
+  })
+
+  it("has no dossier to put it in outside a case", async () => {
+    mockChains(() => found())
+    await renderApp("/explore/connections" + address(ends))
+    await within(await chains()).findByText("1 chain, with 2 links")
+    expect(
+      screen.queryByRole("button", { name: "Add to dossier" })
+    ).not.toBeInTheDocument()
   })
 })
