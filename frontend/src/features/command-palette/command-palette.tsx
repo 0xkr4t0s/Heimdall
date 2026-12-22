@@ -5,10 +5,12 @@ import {
   ArrowRightIcon,
   FolderIcon,
   LayersIcon,
+  MessageCircleQuestionMarkIcon,
   PlayIcon,
   SearchIcon,
   Share2Icon,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import {
@@ -28,6 +30,8 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
+import { useAsk, useOpenQuestion } from "@/features/ask/use-questions"
+import { errorText } from "@/features/explore/queries"
 import { schemaLabel } from "@/features/graph/model"
 import {
   pivotBlocked,
@@ -48,6 +52,7 @@ const PAGES = [
   { to: "/cases", label: "Cases" },
   { to: "/explore", label: "Explorer" },
   { to: "/explore/connections", label: "Connections" },
+  { to: "/ask", label: "Questions" },
   { to: "/search", label: "Search" },
   { to: "/map", label: "Map" },
   { to: "/monitors", label: "Monitors" },
@@ -61,6 +66,7 @@ const CASE_PAGES = [
   { to: "/cases/$caseId/graph", label: "Case graph" },
   { to: "/cases/$caseId/explore", label: "Case explorer" },
   { to: "/cases/$caseId/graph/connections", label: "Case connections" },
+  { to: "/cases/$caseId/ask", label: "Case questions" },
   { to: "/cases/$caseId/proposals", label: "Case proposals" },
   { to: "/cases/$caseId/map", label: "Case map" },
   { to: "/cases/$caseId/timeline", label: "Case timeline" },
@@ -94,7 +100,7 @@ function matches(query: string, ...text: string[]): boolean {
 }
 
 // UI-004: ⌘K or Ctrl+K anywhere in the app. Jump to a case, a page or an entity, start a tool in
-// the open case, or run one on the entity open in the graph.
+// the open case, run one on the entity open in the graph, or ask in plain words (AI-015).
 export function CommandPaletteProvider({
   children,
 }: {
@@ -144,7 +150,7 @@ export function CommandPaletteProvider({
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
-        description="Jump to a case, a page or an entity, or run a tool"
+        description="Jump to a case, a page or an entity, run a tool, or ask a question"
         className="sm:max-w-xl"
       >
         <Palette
@@ -228,6 +234,19 @@ function Palette({
     enabled: searched.length >= MIN_SEARCH,
   })
   const pivot = useRunPivot(selection?.onJobStarted ?? (() => {}))
+
+  const asking = useAsk()
+  const openQuestion = useOpenQuestion()
+  const ask = async (inCase?: string) => {
+    try {
+      const { id } = await asking.mutateAsync({
+        body: { question: query, ...(inCase ? { case_ids: [inCase] } : {}) },
+      })
+      await openQuestion(id, inCase)
+    } catch (e) {
+      toast.error(`The question wasn't asked: ${errorText(e)}`)
+    }
+  }
 
   const archived = kase.data?.status === "archived"
 
@@ -403,6 +422,36 @@ function Palette({
       run: () => void navigate({ to: p.to }),
     })),
   })
+  // Asking costs money, so Enter does it only for what is written as a question; anything else has
+  // to be moved to, after the search for its words.
+  const isQuestion = query.endsWith("?")
+  const asks: Group = {
+    heading: "Ask",
+    items: [
+      ...(caseId
+        ? [
+            {
+              id: "ask:case",
+              icon: MessageCircleQuestionMarkIcon,
+              label: `Ask this case “${query}”`,
+              hint:
+                kase.data && kase.data.llm_policy !== "hosted"
+                  ? "Off: its AI choice"
+                  : undefined,
+              disabled: kase.data?.llm_policy !== "hosted",
+              run: () => void ask(caseId),
+            },
+          ]
+        : []),
+      {
+        id: "ask:all",
+        icon: MessageCircleQuestionMarkIcon,
+        label: `Ask every case “${query}”`,
+        run: () => void ask(),
+      },
+    ],
+  }
+  if (isQuestion) groups.unshift(asks)
   if (query)
     groups.push({
       heading: "Search",
@@ -415,6 +464,8 @@ function Palette({
         },
       ],
     })
+
+  if (!isQuestion && /\s/.test(query)) groups.push(asks)
 
   const enabled = groups.flatMap((g) => g.items).filter((i) => !i.disabled)
   const highlighted =
@@ -443,7 +494,7 @@ function Palette({
       <CommandInput
         autoFocus
         maxLength={500}
-        placeholder="Jump to a case, find an entity, run a tool"
+        placeholder="Jump to a case, find an entity, run a tool, ask"
         value={input}
         onValueChange={(next) => {
           moved.current = false
