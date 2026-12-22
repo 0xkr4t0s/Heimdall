@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.question SET status = 'queued', claimed_by = NULL, attempts = attempts - 1\n         WHERE id = $1 AND claimed_by = $2 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "75820e14d211dd0f9d9ce4fe29a6f688e9e77d295716f66e73054325b8fbe087"
+}

@@ -12,11 +12,13 @@
 //! - [`coding`]: those of the coding container (AI-016).
 //! - [`source`]: the helper's own copy of the source, where a session's change is looked at and sent
 //!   from, with [`git`] and [`areas`] below it.
+//! - [`ask`]: those of the subscriptions (AI-014).
 //! - [`sandbox`]: how a container is started, with [`docker`] and [`images`] below it.
-//! - [`volumes`]: what the coding container leaves on disk.
+//! - [`volumes`]: what the containers leave on disk.
 
 pub mod actions;
 pub mod areas;
+pub mod ask;
 pub mod coding;
 pub mod docker;
 pub mod git;

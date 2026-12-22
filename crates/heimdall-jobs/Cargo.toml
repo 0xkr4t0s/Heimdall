@@ -22,6 +22,7 @@ heimdall-fusion.workspace = true
 heimdall-geoint.workspace = true
 heimdall-geoint-types.workspace = true
 heimdall-graph.workspace = true
+heimdall-helper-protocol.workspace = true
 heimdall-http.workspace = true
 heimdall-imaging.workspace = true
 heimdall-maps.workspace = true

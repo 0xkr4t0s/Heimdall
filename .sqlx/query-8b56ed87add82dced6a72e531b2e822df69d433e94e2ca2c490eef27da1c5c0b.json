@@ -1,0 +1,111 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS result_id, r.run_id, run.job_id, r.kind, r.payload, j.case_id,\n                  c.title AS case_title, i.sha256 IS NOT NULL AS \"has_evidence!\"\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run run ON run.id = r.run_id\n           JOIN jobs.job j ON j.id = run.job_id\n           JOIN core.\"case\" c ON c.id = j.case_id\n           LEFT JOIN evidence.item i ON i.case_id = j.case_id AND i.sha256 = r.payload->>'evidence_sha256'\n               AND i.deleted_at IS NULL\n           WHERE r.kind = $1 AND ($2::text[] IS NULL OR j.case_id = ANY($2))\n               AND left(coalesce(r.payload->>'seen_at', r.payload->>'date', r.payload->>'acquired_at',\n                                 r.payload->>'first_seen', r.payload->>'start'), 10) COLLATE \"C\" <= $4\n               AND left(coalesce(r.payload->>'seen_at', r.payload->>'date', r.payload->>'acquired_at',\n                                 r.payload->>'last_seen', r.payload->>'end', '9999'), 10) COLLATE \"C\" >= $3\n           ORDER BY r.created_at DESC, r.id DESC\n           LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "result_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "job_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "case_title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "has_evidence!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "8b56ed87add82dced6a72e531b2e822df69d433e94e2ca2c490eef27da1c5c0b"
+}

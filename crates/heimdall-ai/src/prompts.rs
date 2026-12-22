@@ -6,8 +6,8 @@
 //! stored AI outputs name the version that produced them (AI-002).
 //!
 //! The shipped prompts are compiled in ([`Prompts::shipped`]). Those the Python backend also has are
-//! copies of its files, checked equal while it exists; later ones (`geolocate_*`, `investigate_session`,
-//! `quote_outside`, `planted_probe`) exist only here. [`Prompts::dir`] reads another directory, as the Python functions'
+//! copies of its files, checked equal while it exists; later ones (`ask_*`, `geolocate_*`,
+//! `investigate_session`, `quote_outside`, `planted_probe`) exist only here. [`Prompts::dir`] reads another directory, as the Python functions'
 //! `directory` argument does.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,7 +20,9 @@ use regex::Regex;
 use crate::pystr::{py_repr, py_strip};
 
 /// The prompt files that ship with Heimdall, by file name.
-pub const SHIPPED: [(&str, &str); 17] = [
+pub const SHIPPED: [(&str, &str); 19] = [
+    ("ask_case.v1.md", include_str!("../prompts/ask_case.v1.md")),
+    ("ask_evidence.v1.md", include_str!("../prompts/ask_evidence.v1.md")),
     ("case_summary.v1.md", include_str!("../prompts/case_summary.v1.md")),
     ("extract_entities.v1.md", include_str!("../prompts/extract_entities.v1.md")),
     ("geolocate_challenge.v1.md", include_str!("../prompts/geolocate_challenge.v1.md")),

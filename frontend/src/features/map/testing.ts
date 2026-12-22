@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw"
 import type {
   AircraftPosition,
   AoiOut,
+  AreaAlertOut,
   CollectorOut,
   TrackOut,
   TrackPoint,
@@ -231,6 +232,7 @@ export function makeCollector(over: Partial<CollectorOut> = {}): CollectorOut {
 /** What the collector's routes answer. */
 export type Tracking = {
   areas?: AoiOut[]
+  areaAlerts?: AreaAlertOut[]
   watches?: WatchOut[]
   collector?: CollectorOut
   positions?: AircraftPosition[]
@@ -244,6 +246,7 @@ export type Tracking = {
 
 export function trackingHandlers({
   areas = [],
+  areaAlerts = [],
   watches = [],
   collector = makeCollector({ active_areas: 0, active_watches: 0 }),
   positions = [],
@@ -254,6 +257,9 @@ export function trackingHandlers({
 }: Tracking = {}) {
   return [
     http.get(api("/aois"), () => HttpResponse.json({ items: areas })),
+    http.get(api("/area-alerts"), () =>
+      HttpResponse.json({ items: areaAlerts })
+    ),
     http.get(api("/watches"), () => HttpResponse.json({ items: watches })),
     http.get(api("/geo/collector"), () => HttpResponse.json(collector)),
     http.get(api("/geo/positions"), ({ request }) => {

@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw"
 import { describe, expect, it, vi } from "vitest"
 
 import type {
+  AreaAlertOut,
   EntityDetail,
   MapConfig,
   MediaTimeline,
@@ -1155,6 +1156,76 @@ describe("Case Map tab (GEO-003 part)", () => {
     expect(calls).toHaveLength(1)
     await user.click(await screen.findByRole("button", { name: "Delete area" }))
     await waitFor(() => expect(calls).toHaveLength(2))
+  })
+
+  it("sets what is told about an area, and turns it off again (GEO-007)", async () => {
+    let areaAlerts: AreaAlertOut[] = []
+    let sent: unknown
+    serve({ tracking: { areas: [makeArea()] } })
+    server.use(
+      http.get(api("/area-alerts"), () =>
+        HttpResponse.json({ items: areaAlerts })
+      ),
+      http.put(api("/aois/A1/alerts"), async ({ request }) => {
+        sent = await request.json()
+        const [set] = (areaAlerts = [
+          {
+            ...(sent as Omit<AreaAlertOut, "aoi_id">),
+            aoi_id: "A1",
+            checked_at: null,
+            updated_at: "2026-12-22T10:00:00Z",
+          },
+        ])
+        return HttpResponse.json(set)
+      }),
+      http.delete(api("/aois/A1/alerts"), () => {
+        areaAlerts = []
+        return new HttpResponse(null, { status: 204 })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(
+      await screen.findByRole("button", { name: "Alerts for Dublin bay: off" })
+    )
+    const form = await screen.findByRole("dialog", {
+      name: "Alerts for Dublin bay",
+    })
+    const box = (name: string) => within(form).getByRole("checkbox", { name })
+    const save = within(form).getByRole("button", { name: "Turn on" })
+    await user.click(box("Aircraft"))
+    await user.click(box("Ships"))
+    expect(save).toBeDisabled()
+    await user.click(box("Ships"))
+    await user.click(box("leaves"))
+    await user.click(box("loiters"))
+    expect(form).toHaveTextContent("also those you don't watch")
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: /^goes dark/ }),
+      "2 hours"
+    )
+    await user.click(save)
+    await user.click(
+      await screen.findByRole("button", { name: "Alerts for Dublin bay: on" })
+    )
+    expect(sent).toEqual({
+      aircraft: false,
+      vessels: true,
+      who: "watched",
+      enter: true,
+      leave: false,
+      dark_min: 120,
+      loiter_min: 60,
+      severity: "info",
+    })
+    const again = await screen.findByRole("dialog")
+    expect(
+      within(again).getByRole("checkbox", { name: "leaves" })
+    ).not.toBeChecked()
+    await user.click(within(again).getByRole("button", { name: "Turn off" }))
+    expect(
+      await screen.findByRole("button", { name: "Alerts for Dublin bay: off" })
+    ).toBeInTheDocument()
   })
 
   it("says when no new positions come in", async () => {

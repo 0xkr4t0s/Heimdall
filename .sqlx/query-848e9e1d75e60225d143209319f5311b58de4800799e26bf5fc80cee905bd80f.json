@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT sha256 FROM evidence.item\n             WHERE sha256 >= $1 AND sha256 < $1 || 'g' AND case_id = ANY($2) AND deleted_at IS NULL LIMIT 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "848e9e1d75e60225d143209319f5311b58de4800799e26bf5fc80cee905bd80f"
+}

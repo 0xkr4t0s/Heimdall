@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
-import type { AiPlans } from "@/api/gen/types.gen"
-import { aiPlans, api, server } from "@/test/msw"
+import type { AiPlans, PlanSignInOut } from "@/api/gen/types.gen"
+import { aiPlans, api, noPlanSignIn, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 const withPlan = (id: string, change: Partial<AiPlans["plans"][number]>) => ({
@@ -117,5 +117,136 @@ describe("Subscriptions in Settings (AI-014)", () => {
       screen.getByRole("button", { name: "Use the Claude API" })
     )
     expect(await screen.findByText("Using the Claude API.")).toBeInTheDocument()
+  })
+
+  it("signs in to a plan on the local helper, with the code from the page", async () => {
+    let plans: AiPlans = { ...aiPlans, key_storage_ready: false }
+    let signIn: PlanSignInOut = { ...noPlanSignIn, helper: "ready" }
+    const sent: unknown[] = []
+    server.use(
+      http.get(api("/ai/plans"), () => HttpResponse.json(plans)),
+      http.get(api("/helper/sign-in"), () => HttpResponse.json(signIn)),
+      http.post(
+        api("/helper/plans/claudecode/sign-in"),
+        async ({ request }) => {
+          sent.push(await request.json())
+          signIn = {
+            ...signIn,
+            running: {
+              plan: "claudecode",
+              progress: null,
+              open: {
+                url: "https://claude.ai/oauth/authorize?x=1",
+                code: null,
+                wants_code: true,
+              },
+            },
+          }
+          return HttpResponse.json(signIn)
+        }
+      ),
+      http.post(api("/helper/sign-in/code"), async ({ request }) => {
+        sent.push(await request.json())
+        plans = {
+          ...withPlan("claudecode", { connected: true }),
+          key_storage_ready: false,
+        }
+        signIn = {
+          helper: "ready",
+          running: null,
+          last_end: { plan: "claudecode", signed_in: true, message: null },
+        }
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.get(api("/ai/plans/claudecode/models"), () =>
+        HttpResponse.json({
+          models: [{ id: "opus", name: "Opus", vision: true }],
+        })
+      )
+    )
+    await renderApp("/settings")
+    const user = userEvent.setup()
+    const claude = await row("Claude Code")
+    await user.click(claude.getByRole("button", { name: "Connect" }))
+    const start = await claude.findByRole("button", {
+      name: "Sign in to Claude Code",
+    })
+    expect(start).toBeDisabled()
+    await user.click(
+      claude.getByRole("switch", { name: /what Anthropic says/ })
+    )
+    await user.click(start)
+    expect(
+      await claude.findByRole("link", { name: "Open the Claude Code sign-in" })
+    ).toHaveAttribute("href", "https://claude.ai/oauth/authorize?x=1")
+    await user.type(claude.getByLabelText("Code from the page"), "abc#def")
+    await user.click(claude.getByRole("button", { name: "Send code" }))
+    expect(
+      await claude.findByText("Signed in on your computer", undefined, {
+        timeout: 5000,
+      })
+    ).toBeInTheDocument()
+    expect(sent).toEqual([{ accept_risk: true }, { code: "abc#def" }])
+
+    // The model's own answer about pictures sets the switch.
+    await user.click(claude.getByRole("button", { name: "Use this plan" }))
+    await claude.findByText("Pick one from the list or type its id.")
+    await user.type(claude.getByLabelText("Model"), "opus")
+    expect(claude.getByRole("switch", { name: /read pictures/ })).toBeChecked()
+  }, 15_000)
+
+  it("says what the local helper needs, and why a sign-in failed", async () => {
+    let signIn: PlanSignInOut = noPlanSignIn
+    server.use(
+      http.get(api("/helper/sign-in"), () => HttpResponse.json(signIn))
+    )
+    await renderApp("/settings")
+    const user = userEvent.setup()
+    const claude = await row("Claude Code")
+    await user.click(claude.getByRole("button", { name: "Connect" }))
+    expect(
+      await claude.findByText(/Pair it under Local helper/)
+    ).toBeInTheDocument()
+    signIn = { ...noPlanSignIn, helper: "not_connected" }
+    await user.click(claude.getByRole("button", { name: "Check again" }))
+    expect(await claude.findByText(/heimdall-helper run/)).toBeInTheDocument()
+    signIn = {
+      helper: "ready",
+      running: null,
+      last_end: {
+        plan: "claudecode",
+        signed_in: false,
+        message: "the code ran out",
+      },
+    }
+    await user.click(claude.getByRole("button", { name: "Check again" }))
+    expect(
+      await claude.findByText("Couldn't sign in: the code ran out")
+    ).toBeInTheDocument()
+  })
+
+  it("says when a sign-out left the sign-in on the computer, and deletes it later", async () => {
+    let plans = withPlan("claudecode", { connected: true })
+    let deleted = false
+    server.use(
+      http.get(api("/ai/plans"), () => HttpResponse.json(plans)),
+      http.post(api("/helper/plans/claudecode/sign-out"), () => {
+        plans = aiPlans
+        const answer = HttpResponse.json({ deleted })
+        deleted = true
+        return answer
+      })
+    )
+    await renderApp("/settings")
+    const user = userEvent.setup()
+    const claude = await row("Claude Code")
+    await user.click(claude.getByRole("button", { name: "Sign out" }))
+    expect(
+      await claude.findByText(/still on your computer/)
+    ).toBeInTheDocument()
+    await user.click(claude.getByRole("button", { name: "Delete sign-in" }))
+    await waitFor(() =>
+      expect(claude.queryByText(/still on your computer/)).toBeNull()
+    )
   })
 })

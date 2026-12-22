@@ -38,6 +38,7 @@ import {
   type MoverKind,
   type Track,
 } from "./movers"
+import { AreaAlerts } from "./area-alerts"
 import type { ViewBounds } from "./map-view"
 import type { TimeWindow } from "./time-window"
 import {
@@ -741,6 +742,7 @@ function AreaRow({
           </span>
         ) : null}
       </button>
+      <AreaAlerts area={a} />
       <Switch
         size="sm"
         aria-label={`Collect in ${a.name}`}

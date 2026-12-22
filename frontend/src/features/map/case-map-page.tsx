@@ -23,6 +23,8 @@ import {
   polygonOf,
 } from "@/features/geolocate/model"
 import { InvestigationMark } from "@/features/geolocate/parts"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
+import { setOf } from "@/features/explore/model"
 import { shortHash } from "@/lib/format"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
@@ -428,6 +430,14 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
               Go to Evidence
             </Link>
           </section>
+        ) : null}
+        {locations.length + places.length > 0 ? (
+          <div>
+            <AddToDossier
+              caseId={caseId}
+              block={{ kind: "map", set: setOf({}, caseId) }}
+            />
+          </div>
         ) : null}
         {nothing ? null : (
           <>

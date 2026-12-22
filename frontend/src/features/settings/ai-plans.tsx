@@ -30,6 +30,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { planLabel } from "@/hooks/use-hosted-name"
 
+import { AcceptRisk } from "./accept-risk"
+import {
+  HelperPlanSignIn,
+  HelperPlanSignOut,
+  usePlanSignIn,
+} from "./helper-plan"
+
 const STANDING: Record<
   AiPlan["standing"],
   { label: string; variant: "secondary" | "outline" | "destructive" }
@@ -136,8 +143,9 @@ export function AiPlansField() {
       ) : null}
       {!data.key_storage_ready ? (
         <p className="text-muted-foreground">
-          To connect a plan, set HEIMDALL_SECRETS_KEY in deploy/.env (
-          <code>heimdall secrets-key</code> makes one) and restart Heimdall.
+          To connect a plan with a key or with ChatGPT, set HEIMDALL_SECRETS_KEY
+          in deploy/.env (<code>heimdall secrets-key</code> makes one) and
+          restart Heimdall.
         </p>
       ) : null}
       <ul className="flex flex-col divide-y rounded-lg border">
@@ -152,10 +160,17 @@ export function AiPlansField() {
 function PlanRow({ plan, all }: { plan: AiPlan; all: AiPlans }) {
   const [open, setOpen] = React.useState<"connect" | "model" | null>(null)
   const close = () => setOpen(null)
+  const [leftBehind, setLeftBehind] = React.useState(false)
   const standing = STANDING[plan.standing]
   const signIn = plan.connects_with === "sign_in"
-  const connecting =
-    !plan.connected && (open === "connect" || (signIn && all.sign_in_waiting))
+  const onHelper = plan.connects_with === "helper"
+  const helper = usePlanSignIn(onHelper)
+  const waiting = onHelper
+    ? helper.data?.running?.plan === plan.id
+    : signIn && all.sign_in_waiting
+  const connecting = !plan.connected && (open === "connect" || waiting)
+  // A sign-in on the operator's computer stays there: Heimdall has nothing to seal.
+  const canConnect = onHelper || all.key_storage_ready
   const inUse = all.choice?.plan === plan.id
   return (
     <li className="flex flex-col gap-3 p-4" aria-label={plan.name}>
@@ -168,18 +183,27 @@ function PlanRow({ plan, all }: { plan: AiPlan; all: AiPlans }) {
               ? `Signed in as ${plan.account}`
               : plan.key_hint
                 ? `Key ending in ${plan.key_hint}`
-                : "Connected"
+                : onHelper
+                  ? "Signed in on your computer"
+                  : "Connected"
             : "Not connected"}
         </span>
         <div className="ml-auto flex flex-wrap gap-2">
+          {onHelper ? (
+            <HelperPlanSignOut
+              plan={plan}
+              leftBehind={leftBehind}
+              onLeftBehind={setLeftBehind}
+            />
+          ) : null}
           {plan.connected ? (
             <>
               <Button size="sm" onClick={() => setOpen("model")}>
                 {inUse ? "Change model" : "Use this plan"}
               </Button>
-              <Disconnect plan={plan} />
+              {onHelper ? null : <Disconnect plan={plan} />}
             </>
-          ) : !connecting && all.key_storage_ready ? (
+          ) : !connecting && canConnect ? (
             <Button
               size="sm"
               variant="outline"
@@ -194,13 +218,22 @@ function PlanRow({ plan, all }: { plan: AiPlan; all: AiPlans }) {
         {plan.says}{" "}
         <ExternalLink href={plan.says_url}>Read it at the source</ExternalLink>
       </p>
+      {leftBehind && !plan.connected ? (
+        <p className="text-destructive">
+          Heimdall no longer uses this sign-in, but the local helper isn't
+          running, so the sign-in is still on your computer. Start the helper
+          and press Delete sign-in.
+        </p>
+      ) : null}
       {plan.problem ? (
         <p className="text-destructive">
           What was saved can't be used: {plan.problem}
         </p>
       ) : null}
-      {connecting && all.key_storage_ready ? (
-        signIn ? (
+      {connecting && canConnect ? (
+        onHelper ? (
+          <HelperPlanSignIn plan={plan} onDone={close} />
+        ) : signIn ? (
           <ChatGptSignIn waiting={all.sign_in_waiting} />
         ) : (
           <PlanKeyForm plan={plan} onDone={close} />
@@ -277,18 +310,7 @@ function PlanKeyForm({ plan, onDone }: { plan: AiPlan; onDone: () => void }) {
       }}
     >
       {asks ? (
-        <Field orientation="horizontal">
-          <Switch
-            id={`${id}-accept`}
-            checked={accepted}
-            onCheckedChange={setAccepted}
-          />
-          <FieldLabel htmlFor={`${id}-accept`} className="font-normal">
-            {plan.standing === "ruled_out"
-              ? `Use it anyway. ${plan.company} may limit or close my account.`
-              : `I've read what ${plan.company} says and want to use my plan here.`}
-          </FieldLabel>
-        </Field>
+        <AcceptRisk plan={plan} checked={accepted} onChange={setAccepted} />
       ) : null}
       <Field data-invalid={save.isError || undefined}>
         <FieldLabel htmlFor={id}>{plan.name} key</FieldLabel>
@@ -449,7 +471,13 @@ function ModelForm({
           autoComplete="off"
           spellCheck={false}
           value={model}
-          onChange={(event) => setModel(event.target.value)}
+          onChange={(event) => {
+            setModel(event.target.value)
+            const listed = models.data?.models.find(
+              (m) => m.id === event.target.value
+            )
+            if (typeof listed?.vision === "boolean") setVision(listed.vision)
+          }}
           className="font-mono"
         />
         <datalist id={`${id}-list`}>

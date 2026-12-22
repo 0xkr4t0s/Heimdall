@@ -9,6 +9,7 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
+use heimdall_ai::plans::HelperAccess;
 use heimdall_ai::policy::load_providers;
 use heimdall_ai::routes::{AiState, router};
 use heimdall_core::config::Settings;
@@ -46,6 +47,7 @@ fn app(db: &Database, settings: &Settings) -> Router {
         settings: Arc::new(settings.clone()),
         sessions: Sessions::new(OneSession),
         desk: Arc::new(heimdall_ai::plans::NoDesk),
+        helper: Arc::new(heimdall_ai::plans::NoHelper),
     })
 }
 
@@ -147,7 +149,7 @@ async fn nfr008_anthropic_key_entered_in_settings_is_write_only_and_encrypted() 
     );
 
     // The workers use the stored key over the environment's.
-    let providers = load_providers(&db, &settings, NO_ENV).await.unwrap();
+    let providers = load_providers(&db, &settings, NO_ENV, &HelperAccess::none()).await.unwrap();
     let claude = providers
         .hosted
         .as_ref()
@@ -163,7 +165,7 @@ async fn nfr008_anthropic_key_entered_in_settings_is_write_only_and_encrypted() 
         let hosted = get(&app(&db, &settings), "/api/ai/status").await["hosted"].clone();
         assert_eq!(hosted["configured"], false);
         assert!(hosted["api_key_problem"].is_string());
-        let providers = load_providers(&db, &settings, NO_ENV).await.unwrap();
+        let providers = load_providers(&db, &settings, NO_ENV, &HelperAccess::none()).await.unwrap();
         assert!(providers.hosted.is_none());
         let problem = providers.hosted_problem.unwrap();
         assert!(!problem.contains(&key), "{problem}");
@@ -182,7 +184,7 @@ async fn nfr008_anthropic_key_entered_in_settings_is_write_only_and_encrypted() 
     let hosted = get(&api, "/api/ai/status").await["hosted"].clone();
     assert_eq!(hosted["configured"], false);
     assert!(hosted["api_key_problem"].is_string());
-    assert!(load_providers(&db, &settings, NO_ENV).await.unwrap().hosted.is_none());
+    assert!(load_providers(&db, &settings, NO_ENV, &HelperAccess::none()).await.unwrap().hosted.is_none());
 
     assert_eq!(call(&api, "DELETE", "/api/ai/anthropic-key", None).await.0, StatusCode::NO_CONTENT);
     let hosted = get(&api, "/api/ai/status").await["hosted"].clone();

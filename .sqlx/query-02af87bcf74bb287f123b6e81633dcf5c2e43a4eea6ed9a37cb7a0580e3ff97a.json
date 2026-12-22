@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "WITH unseen AS (\n               SELECT a.*, coalesce(a.monitor_id, a.dedupe_key, a.id) AS subject, c.title AS case_title,\n                      CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END AS rank\n               FROM monitors.alert a LEFT JOIN core.\"case\" c ON c.id = a.case_id\n               WHERE a.seen_at IS NULL AND (a.case_id IS NULL OR c.status = 'open')\n           )\n           SELECT subject AS \"subject!\", max(ts) AS \"since!\", count(*) AS \"alerts!\", min(rank) AS \"rank!\",\n                  (array_agg(id ORDER BY ts DESC, id DESC))[1:200] AS \"ids!\",\n                  (array_agg(title ORDER BY ts DESC, id DESC))[1] AS \"title!\",\n                  (array_agg(kind ORDER BY ts DESC, id DESC))[1] AS \"kind!\",\n                  min(monitor_id) AS monitor_id, min(case_id) AS case_id, min(case_title) AS case_title,\n                  count(*) OVER () AS \"total!\"\n           FROM unseen GROUP BY subject ORDER BY min(rank), max(ts), subject LIMIT $1",
+  "query": "WITH unseen AS (\n               SELECT a.*, coalesce(a.monitor_id, a.dedupe_key, a.payload->>'area_id', a.id) AS subject,\n                      c.title AS case_title,\n                      CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END AS rank\n               FROM monitors.alert a LEFT JOIN core.\"case\" c ON c.id = a.case_id\n               WHERE a.seen_at IS NULL AND (a.case_id IS NULL OR c.status = 'open')\n           )\n           SELECT subject AS \"subject!\", max(ts) AS \"since!\", count(*) AS \"alerts!\", min(rank) AS \"rank!\",\n                  (array_agg(id ORDER BY ts DESC, id DESC))[1:200] AS \"ids!\",\n                  (array_agg(title ORDER BY ts DESC, id DESC))[1] AS \"title!\",\n                  (array_agg(kind ORDER BY ts DESC, id DESC))[1] AS \"kind!\",\n                  min(monitor_id) AS monitor_id, min(case_id) AS case_id, min(case_title) AS case_title,\n                  count(*) OVER () AS \"total!\"\n           FROM unseen GROUP BY subject ORDER BY min(rank), max(ts), subject LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -89,5 +89,5 @@
       null
     ]
   },
-  "hash": "85a44e58a8dcca635fb5ff55691d8df1e2e984e723fc6d3936274b04018a32d6"
+  "hash": "02af87bcf74bb287f123b6e81633dcf5c2e43a4eea6ed9a37cb7a0580e3ff97a"
 }

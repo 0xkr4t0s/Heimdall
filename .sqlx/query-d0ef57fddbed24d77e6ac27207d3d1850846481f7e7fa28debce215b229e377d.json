@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.question SET stop_asked = ended_at IS NULL,\n             status = CASE WHEN status = 'queued' THEN 'stopped' ELSE status END,\n             ended_at = CASE WHEN status = 'queued' THEN now() ELSE ended_at END\n         WHERE id = $1 RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d0ef57fddbed24d77e6ac27207d3d1850846481f7e7fa28debce215b229e377d"
+}

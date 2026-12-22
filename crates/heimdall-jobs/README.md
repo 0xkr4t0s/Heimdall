@@ -44,6 +44,8 @@ These looked wrong and are kept, as a port card must:
 
 ## Added by card R19
 
+`helper_queue`: the `ai` worker's questions to the local helper, whose connection ends in the API (AI-014). `RedisHelperDesk` seals a call under `HEIMDALL_SECRETS_KEY` and waits; `serve` in the API passes on `ask` and nothing else. Dropping the call stops the helper, because the worker's sign that it waits runs out.
+
 `tile_queue`: the API's imagery tile requests to the default-queue worker, in place of arq's `fetch_tile` task (`RedisTileRequester` for `heimdall-api`, `next_request` and `answer` for `heimdall-worker`). The worker crate's README describes the protocol.
 
 ## Changes to `heimdall-adapter-sdk`

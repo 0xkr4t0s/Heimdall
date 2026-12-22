@@ -20,7 +20,10 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use heimdall_ai::ledger::{self, Call, LedgerError};
 use heimdall_ai::plans::chatgpt::{self, AuthServer};
-use heimdall_ai::plans::{PlanAnswer, PlanAuth, PlanConfig, PlanDesk, PlanId, PlanProvider, PlanTask};
+use heimdall_ai::plans::{
+    self, HelperAccess, HelperCaller, HelperDesk, HelperProvider, PlanAnswer, PlanAuth, PlanConfig, PlanDesk,
+    PlanId, PlanProvider, PlanTask,
+};
 use heimdall_ai::policy::load_providers;
 use heimdall_ai::prompts::RenderedPrompt;
 use heimdall_ai::routes::{AiState, router};
@@ -30,6 +33,7 @@ use heimdall_core::errors::AdapterError;
 use heimdall_core::secret::Secret;
 use heimdall_core::vault::new_master_key;
 use heimdall_egress::{ResolvedRoute, build_sdk_http_client};
+use heimdall_helper_protocol::{Failure, FailureCode};
 use heimdall_http::{Problem, SessionStore, Sessions, SignedIn};
 use heimdall_store::testing::TestDatabase;
 use heimdall_store::{Database, sqlx};
@@ -204,7 +208,7 @@ fn prompt() -> RenderedPrompt {
     }
 }
 
-async fn who(provider: &PlanProvider) -> Result<(Value, Usage), AiError> {
+async fn who(provider: &dyn LlmProvider) -> Result<(Value, Usage), AiError> {
     let json_schema =
         json!({"type": "object", "properties": {"who": {"type": "string"}}, "required": ["who"]});
     let accepts = |v: &Value| v["who"].is_string();
@@ -302,6 +306,172 @@ async fn nfr008_a_prompt_with_the_plans_key_is_not_sent() {
     assert!(p.seen().is_empty());
 }
 
+// --- the plans on the local helper ----------------------------------------------------------------
+
+/// Stands in for the local helper: answers from a script and keeps what it was asked.
+#[derive(Clone, Default)]
+struct Helper(Arc<Mutex<HelperSide>>);
+
+#[derive(Default)]
+struct HelperSide {
+    script: VecDeque<Result<Value, Failure>>,
+    seen: Vec<(HelperCaller, String, Value)>,
+}
+
+#[async_trait]
+impl HelperDesk for Helper {
+    async fn call(&self, caller: &HelperCaller, action: &str, input: Value) -> Result<Value, Failure> {
+        let mut side = self.0.lock().unwrap();
+        side.seen.push((caller.clone(), action.to_owned(), input));
+        side.script.pop_front().unwrap()
+    }
+}
+
+impl Helper {
+    fn then(&self, answer: Result<Value, Failure>) -> &Self {
+        self.0.lock().unwrap().script.push_back(answer);
+        self
+    }
+
+    fn says(&self, text: &str) -> &Self {
+        self.then(Ok(json!({
+            "text": text, "model": "claude-opus-5-6", "end": "complete",
+            "usage": {"input_tokens": 50, "output_tokens": 5},
+        })))
+    }
+
+    fn ends(&self, end: &str) -> &Self {
+        self.then(Ok(json!({
+            "text": "", "model": null, "end": end, "usage": {"input_tokens": 9, "output_tokens": 1},
+        })))
+    }
+
+    fn seen(&self) -> Vec<(HelperCaller, String, Value)> {
+        std::mem::take(&mut self.0.lock().unwrap().seen)
+    }
+
+    fn access(&self) -> HelperAccess {
+        let caller = HelperCaller { actor: "adapter:ai_extract".into(), case_id: Some("c1".into()) };
+        HelperAccess { desk: Arc::new(self.clone()), caller }
+    }
+
+    fn plan(&self, id: PlanId) -> HelperProvider {
+        HelperProvider::new(id.plan(), self.access())
+            .unwrap()
+            .asking("the-model", true, Effort::Max)
+            .guarding([KEY.to_owned()].into())
+    }
+}
+
+#[tokio::test]
+async fn ai014_a_plan_on_the_helper_is_asked_with_the_schema_and_held_to_it() {
+    let helper = Helper::default();
+    helper.says("no idea").says("Here:\n{\"who\":\"Ann\"}");
+    let out = who(&helper.plan(PlanId::ClaudeCode)).await.unwrap();
+    assert_eq!(out, (json!({"who": "Ann"}), tokens(100, 10)));
+    let seen = helper.seen();
+    assert_eq!(seen.len(), 2);
+    let (caller, action, input) = &seen[0];
+    assert_eq!((caller.case_id.as_deref(), action.as_str()), (Some("c1"), "ask"));
+    assert_eq!((&input["provider"], &input["model"]), (&json!("claude"), &json!("the-model")));
+    assert_eq!((&input["prompt"], &input["effort"]), (&json!("Who?"), &json!("max")));
+    let system = input["system"].as_str().unwrap();
+    assert!(system.starts_with("Be exact.\n\n") && system.contains(r#""required":["who"]"#), "{system}");
+
+    helper.says("hello");
+    let provider = helper.plan(PlanId::Copilot);
+    let out = provider.complete(&prompt(), Some(5)).await.unwrap();
+    assert_eq!(
+        (out.text.as_str(), out.provenance.provider.as_str(), out.provenance.model.as_str()),
+        ("hello", "copilot", "claude-opus-5-6")
+    );
+    // Not every model of the others takes one.
+    assert_eq!(helper.seen()[0].2["effort"], Value::Null);
+    assert!(provider.hosted() && !provider.converses());
+}
+
+#[tokio::test]
+async fn ai014_a_failure_on_the_helper_says_what_to_do() {
+    let helper = Helper::default();
+    for (code, class, words) in [
+        (FailureCode::NotSignedIn, "NotConfigured", "sign in again in Settings"),
+        (FailureCode::PlanLimit, "Blocked", "usage limit"),
+        (FailureCode::NotPaired, "NotConfigured", "local helper"),
+        (FailureCode::NotConnected, "SourceUnavailable", "it broke"),
+        (FailureCode::UnknownAction, "NotConfigured", "too old"),
+        (FailureCode::TimedOut, "Timeout", "it broke"),
+        (FailureCode::ContainerFailed, "SourceUnavailable", "it broke"),
+    ] {
+        helper.then(Err(Failure::new(code, "it broke")));
+        let e = who(&helper.plan(PlanId::Grok)).await.unwrap_err();
+        assert_eq!(e.error_class(), class, "{code:?}");
+        assert!(e.message.contains(words), "{}", e.message);
+    }
+    helper.then(Err(Failure::new(FailureCode::ContainerFailed, format!("it said {KEY}"))));
+    assert!(!who(&helper.plan(PlanId::Grok)).await.unwrap_err().message.contains(KEY));
+    for (end, class) in [("cut_off", "ParseError"), ("refused", "ModelRefused")] {
+        helper.ends(end);
+        let e = who(&helper.plan(PlanId::Grok)).await.unwrap_err();
+        assert_eq!((e.error_class(), e.usage), (class, Some(tokens(9, 1))));
+    }
+}
+
+#[tokio::test]
+async fn nfr008_a_prompt_with_a_secret_never_gets_to_the_helper() {
+    let helper = Helper::default();
+    let mut leaky = prompt();
+    leaky.system = format!("my key is {KEY}");
+    assert!(helper.plan(PlanId::ClaudeCode).complete(&leaky, None).await.is_err());
+    let mut long = prompt();
+    long.user = "x".repeat(heimdall_helper_protocol::MAX_MESSAGE);
+    let e = helper.plan(PlanId::ClaudeCode).complete(&long, None).await.unwrap_err();
+    assert_eq!(e.error_class(), "InvalidInput");
+    assert!(helper.seen().is_empty());
+}
+
+#[tokio::test]
+async fn ai014_a_plan_on_the_helper_is_chosen_once_the_operator_signed_in() {
+    let Some(b) = Bench::new().await else { return };
+    let choose = Some(json!({"plan": "claudecode", "model": "opus", "vision": true}));
+    assert_eq!(b.send("PUT", "/api/ai/plan-choice", choose.clone(), true).await.0, StatusCode::CONFLICT);
+    let key = Some(json!({"api_key": KEY, "accept_risk": true}));
+    assert_eq!(b.send("PUT", "/api/ai/plans/grok/key", key, true).await.0, StatusCode::CONFLICT);
+    let mut conn = b.db.acquire().await.unwrap();
+    plans::helper::set_signed_in(&mut conn, PlanId::ClaudeCode, true).await.unwrap();
+    let out = b.ok("PUT", "/api/ai/plan-choice", choose).await;
+    let claude = out["plans"].as_array().unwrap().iter().find(|p| p["id"] == "claudecode").unwrap();
+    assert_eq!(
+        (&claude["connected"], &claude["connects_with"], &claude["standing"]),
+        (&json!(true), &json!("helper"), &json!("unclear"))
+    );
+
+    // The list comes from the helper, and no worker is asked.
+    b.helper.then(Ok(json!({"models": [{"id": "opus", "name": "Opus", "vision": true}]})));
+    let models = b.ok("GET", "/api/ai/plans/claudecode/models", None).await;
+    assert_eq!(models, json!({"models": [{"id": "opus", "name": "Opus", "vision": true}]}));
+    let (caller, action, input) = b.helper.seen().remove(0);
+    assert_eq!((caller.actor.as_str(), action.as_str()), ("operator", "ask_models"));
+    assert_eq!(input, json!({"provider": "claude"}));
+    for (code, status) in
+        [(FailureCode::NotSignedIn, StatusCode::CONFLICT), (FailureCode::Busy, StatusCode::BAD_GATEWAY)]
+    {
+        b.helper.then(Err(Failure::new(code, "no")));
+        assert_eq!(b.send("GET", "/api/ai/plans/claudecode/models", None, true).await.0, status);
+    }
+
+    let load = async || load_providers(&b.db, &b.settings, NO_ENV, &b.helper.access()).await.unwrap();
+    let hosted = load().await.for_policy("hosted").unwrap();
+    assert_eq!((hosted.name().as_str(), hosted.model(), hosted.vision()), ("claudecode", "opus", true));
+    let secrets = hosted.as_any().downcast_ref::<HelperProvider>().unwrap().secrets();
+    assert!(secrets.contains(b.settings.secrets_key.as_ref().unwrap().expose()));
+    // Signed out, it stops AI runs.
+    assert!(plans::helper::forget_sign_in(&mut conn, PlanId::ClaudeCode).await.unwrap());
+    let e = load().await.for_policy("hosted").unwrap_err();
+    assert!(e.message.contains("isn't signed in"), "{}", e.message);
+    drop(conn);
+    b.test_db.drop().await;
+}
+
 // --- ChatGPT --------------------------------------------------------------------------------------
 
 #[derive(Clone)]
@@ -350,6 +520,7 @@ struct Bench {
     db: Database,
     settings: Settings,
     provider: Provider,
+    helper: Helper,
     app: Router,
 }
 
@@ -359,14 +530,16 @@ impl Bench {
         let db = test_db.runtime();
         let settings = Settings { secrets_key: Some(new_master_key()), ..Settings::default() };
         let provider = Provider::start().await;
+        let helper = Helper::default();
         let desk = Desk { db: db.clone(), master: settings.secrets_key.clone(), provider: provider.clone() };
         let app = router(AiState {
             db: db.clone(),
             settings: Arc::new(settings.clone()),
             sessions: Sessions::new(OneSession),
             desk: Arc::new(desk),
+            helper: Arc::new(helper.clone()),
         });
-        Some(Self { test_db, db, settings, provider, app })
+        Some(Self { test_db, db, settings, provider, helper, app })
     }
 
     async fn send(
@@ -665,7 +838,7 @@ async fn ai014_a_plan_is_chosen_in_place_of_the_claude_api_and_never_falls_back(
 
     // The workers run on it, also with a Claude key at hand.
     b.settings.ai.anthropic_api_key = Some(Secret::new("sk-ant-environment-key"));
-    let load = async |s: &Settings| load_providers(&b.db, s, NO_ENV).await.unwrap();
+    let load = async |s: &Settings| load_providers(&b.db, s, NO_ENV, &HelperAccess::none()).await.unwrap();
     let hosted = load(&b.settings).await.for_policy("hosted").unwrap();
     assert_eq!((hosted.name().as_str(), hosted.model(), hosted.hosted()), ("glm", "glm-5.4", true));
     let glm = hosted.as_any().downcast_ref::<PlanProvider>().unwrap();
@@ -719,9 +892,10 @@ async fn ai011_a_plan_counts_against_the_token_caps_and_costs_nothing() {
     ai.cap_day_usd = Some(0.01);
     ai.cap_day_tokens = Some(1000);
     let call = |provider: &str| Call {
-        case_id: "c1".to_owned(),
+        case_id: Some("c1".to_owned()),
         job_id: None,
         run_id: None,
+        question_id: None,
         adapter: "ai_extract".to_owned(),
         provider: provider.to_owned(),
         model: "gpt-6.2-sol".to_owned(),

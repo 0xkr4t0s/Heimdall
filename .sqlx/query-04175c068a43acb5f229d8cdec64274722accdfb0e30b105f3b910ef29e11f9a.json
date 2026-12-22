@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (run_id) run_id AS \"run_id!\", payload->>'summary' AS summary FROM jobs.run_event\n           WHERE job_id = $1 AND run_id IS NOT NULL AND type = 'run_status' AND payload ? 'summary'\n           ORDER BY run_id, id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "run_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_event",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "summary",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "04175c068a43acb5f229d8cdec64274722accdfb0e30b105f3b910ef29e11f9a"
+}

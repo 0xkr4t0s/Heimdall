@@ -16,8 +16,14 @@ import {
   jobResultsOptions,
   listJobsQueryKey,
   resumeRunMutation,
+  startNearbyJobMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { CreateJobData, JobOut, RunOut } from "@/api/gen/types.gen"
+import type {
+  CreateJobData,
+  JobOut,
+  NearbyJobIn,
+  RunOut,
+} from "@/api/gen/types.gen"
 import { StatusBadge, type Status } from "@/components/status-badge"
 import { Time } from "@/components/time"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -143,6 +149,15 @@ export function retryBody(job: JobOut): CreateJobData["body"] {
   return { adapters, input, each: [...items.values()], recipe: job.recipe }
 }
 
+/**
+ * A "What else was here" job (GEO-030) asked each source something else, so the server works that out
+ * again from the question, for the sources that did not succeed.
+ */
+export function nearbyBody(job: JobOut): NearbyJobIn {
+  const question = job.input.question as NearbyJobIn
+  return { ...question, sources: retryBody(job).adapters }
+}
+
 /** What a job's own page has beyond its card, in the words of the button; null for nothing. */
 function opensAs(job: JobOut): string | null {
   if (recipeRun(job))
@@ -183,20 +198,25 @@ export function JobCard({
       }),
     onError: (e) => toast.error(errorMessage(e)),
   })
-  const retry = useMutation({
-    ...createJobMutation(),
+  const restarted = {
     onSuccess: () => {
       toast.success("Started the job again")
       void queryClient.invalidateQueries({
         queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
       })
     },
-    onError: (e) => toast.error(errorMessage(e)),
-  })
+    onError: (e: unknown) => toast.error(errorMessage(e)),
+  }
+  const retry = useMutation({ ...createJobMutation(), ...restarted })
+  const nearby = useMutation({ ...startNearbyJobMutation(), ...restarted })
   // A recipe starts over as a whole: its later steps follow from what the first ones find.
   const again = useStartRecipe()
   const runAgain = () => {
     const path = { case_id: caseId }
+    if (job.recipe === "nearby") {
+      nearby.mutate({ path, body: nearbyBody(job) })
+      return
+    }
     if (!recipe || !job.recipe) {
       retry.mutate({ path, body: retryBody(job) })
       return
@@ -247,7 +267,7 @@ export function JobCard({
             <Button
               variant="outline"
               size="sm"
-              disabled={retry.isPending || again.isPending}
+              disabled={retry.isPending || nearby.isPending || again.isPending}
               onClick={runAgain}
             >
               Run again

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.area_alert SET shape = $2, since = $3, checked_at = $4, aircraft_since = $5,\n                 vessels_since = $6, loiter_checked_at = CASE WHEN $7 THEN $4 ELSE loiter_checked_at END\n             WHERE aoi_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bpchar",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "54bed1a21194fdf5ca38ccb62e5cd2ff86e71ea6b52a877749153c6991f40d7f"
+}

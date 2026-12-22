@@ -1,9 +1,11 @@
-//! The volumes of the coding container: the only things a container leaves behind. Docker keeps them in
+//! The volumes of the coding container and of the subscriptions: the only things a container leaves
+//! behind. Docker keeps them in
 //! its own storage. They are not folders of the computer, and no action can name one: a [`Volume`] is
 //! made here, with a name of the helper's.
 
 use std::time::Duration;
 
+use heimdall_helper_protocol::ask::Provider;
 use heimdall_helper_protocol::{Failure, FailureCode};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -114,6 +116,11 @@ impl Volumes {
     /// Where Claude Code keeps its sign-in and its settings.
     pub fn sign_in(&self) -> Volume {
         Volume(format!("heimdall-helper-{}-sign-in", self.owner))
+    }
+
+    /// Where a subscription's program keeps its sign-in. Never the coding container's.
+    pub fn of_plan(&self, provider: Provider) -> Volume {
+        Volume(format!("heimdall-helper-{}-plan-{}", self.owner, provider.as_str()))
     }
 
     /// Where a session keeps its source, its changes and what it built.

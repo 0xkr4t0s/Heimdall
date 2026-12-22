@@ -4,10 +4,12 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use heimdall_evidence::FilesystemBlobStore;
+use heimdall_explore::chains::{self, Found, Thing};
 use heimdall_explore::check::check_view;
+use heimdall_explore::links::LinkKind;
 use heimdall_explore::query::{Find, Test, ValueTest};
 use heimdall_explore::run::{self as explore, Asked};
-use heimdall_explore::{ExploreError, Set, View};
+use heimdall_explore::{Chains, ExploreError, Set, View};
 use heimdall_ftm::{PropertyType, model};
 use heimdall_graph::service::{clusters_of, roots_of};
 use heimdall_http::FieldError;
@@ -16,7 +18,7 @@ use heimdall_timeline::{MediaTimeline, case_timeline};
 use serde::Serialize;
 use sqlx::{Connection as _, PgConnection};
 
-use super::block::{Block, MapView, OneEntity, OneItem, Show, Table, Timeline};
+use super::block::{Block, Linked, MapView, OneEntity, OneItem, Show, Table, Timeline};
 use crate::gather::{
     self, EntityRow, GEOLOCATION, GatherError, Item, Location, Source, StatementRow, locate,
 };
@@ -83,6 +85,66 @@ pub struct SetNow {
     pub total: i64,
 }
 
+/// One end or station of a chain.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Station {
+    #[serde(flatten)]
+    pub is: Named,
+    pub kind: String,
+}
+
+/// A value of an entity.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Said {
+    pub entity: String,
+    pub prop: String,
+    pub value: String,
+}
+
+/// What links an entity of a chain to the next.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ChainLink {
+    /// `relation`, `property` or `value`, as in `heimdall-explore`.
+    pub kind: &'static str,
+    pub label: String,
+    /// From the earlier to the later; None when it has no direction.
+    pub forward: Option<bool>,
+    /// The relationship's own entity, and what it says of itself.
+    pub relation: Option<String>,
+    pub props: Vec<Prop>,
+    /// The value both hold, as each of them writes it.
+    pub values: Vec<String>,
+    pub sources: Vec<Source>,
+    /// What of the case this gives away.
+    #[serde(skip)]
+    pub says: Vec<Said>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OneChain {
+    pub things: Vec<Station>,
+    /// What links each to the next; one shorter than `things`.
+    pub links: Vec<Vec<ChainLink>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ChainNow {
+    pub heading: String,
+    pub chains: Vec<OneChain>,
+    /// Chains found, listed or not, and whether there are still more.
+    pub total: usize,
+    pub more: bool,
+    /// Entities at each end, and in both: those are connected without a link.
+    pub from: usize,
+    pub to: usize,
+    pub both: usize,
+    pub in_both: Vec<Station>,
+    /// Every chain of up to this many links was looked at.
+    pub searched: usize,
+    /// It wasn't all that was asked for.
+    pub cut_short: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Place {
     #[serde(flatten)]
@@ -124,6 +186,7 @@ pub enum Now {
     Text(String),
     Entity(EntityNow),
     Set(SetNow),
+    Chain(ChainNow),
     Map(MapNow),
     Evidence(ItemNow),
     Timeline(TimelineNow),
@@ -323,6 +386,7 @@ impl<'a> Reader<'a> {
             Show::Text(x) => Ok(Now::Text(x.text.clone())),
             Show::Entity(x) => self.entity(x, loc).await?.map(Now::Entity),
             Show::Set(x) => self.set(x, loc).await?.map(Now::Set),
+            Show::Chain(x) => self.chain(x, loc).await?.map(Now::Chain),
             Show::Map(x) => self.map(x, loc).await?.map(Now::Map),
             Show::Evidence(x) => self.item(x, loc).await?.map(Now::Evidence),
             Show::Timeline(x) => self.media(x, loc).await?.map(Now::Timeline),
@@ -422,6 +486,29 @@ impl<'a> Reader<'a> {
         Ok(Ok(SetNow { heading: x.heading.clone(), columns, rows, total }))
     }
 
+    async fn chain(&mut self, x: &Linked, loc: &[LocPart]) -> Result<Tried<ChainNow>> {
+        let at: Vec<LocPart> = loc.iter().cloned().chain(["chains".into()]).collect();
+        // A match with another case would say what that case holds, and finding it takes the longest.
+        let query = Chains { across: false, ..x.chains.clone() };
+        let scope = Some(vec![self.case_id.to_owned()]);
+        let mut inside = self.conn.begin().await?;
+        let answer = async {
+            explore::tune(&mut inside).await?;
+            chains::chains(&mut inside, &query, &at, scope).await
+        }
+        .await;
+        inside.rollback().await?;
+        let found = match answer {
+            Ok(found) => found,
+            Err(e) => return Ok(Err(cant(e, &at)?)),
+        };
+        let things = found.chains.iter().flat_map(|chain| &chain.things).map(|thing| thing.id.clone());
+        let links = found.chains.iter().flat_map(|chain| chain.links.iter().flatten());
+        let ids: BTreeSet<String> = things.chain(links.filter_map(|link| link.relation.clone())).collect();
+        let held = hold(self.conn, self.case_id, ids).await?;
+        Ok(Ok(linked(x.heading.clone(), found, &held)))
+    }
+
     async fn map(&mut self, x: &MapView, loc: &[LocPart]) -> Result<Tried<MapNow>> {
         let has = |prop: &str| {
             Test::Value(Box::new(ValueTest { props: vec![prop.to_owned()], ..ValueTest::default() }))
@@ -492,6 +579,74 @@ impl<'a> Reader<'a> {
             items: chosen.into_iter().take(MAX_LISTED).cloned().collect(),
             gone,
         }))
+    }
+}
+
+/// The chains found, with the values and sources of `held`.
+fn linked(heading: String, found: Found, held: &Held) -> ChainNow {
+    let by_id: HashMap<i64, &StatementRow> =
+        held.statements.values().flatten().map(|st| (st.source.statement_id, st)).collect();
+    let station = |thing: Thing| Station {
+        kind: kind(&thing.schema),
+        is: Named { id: thing.id, schema: thing.schema, caption: thing.caption },
+    };
+    let chain = |chain: chains::Chain| {
+        let ends: Vec<[String; 2]> =
+            chain.things.windows(2).map(|two| [two[0].id.clone(), two[1].id.clone()]).collect();
+        let link = |link: heimdall_explore::links::Link, ends: &[String; 2]| {
+            // A relationship can have more ends than these two, and they aren't shown.
+            let shown: Vec<&StatementRow> = link
+                .statements
+                .iter()
+                .filter_map(|id| by_id.get(id).copied())
+                .filter(|st| st.prop_type != PropertyType::Entity.name() || ends.contains(&st.value))
+                .collect();
+            let mut values: Vec<String> = Vec::new();
+            if link.kind == LinkKind::Value {
+                for st in &shown {
+                    if !values.contains(&st.value) {
+                        values.push(st.value.clone());
+                    }
+                }
+            }
+            let own = link.relation.as_deref().and_then(|id| describe(held, &Held::default(), id, None));
+            ChainLink {
+                kind: link.kind.name(),
+                label: link.label,
+                forward: link.forward,
+                relation: link.relation,
+                props: own.map(|own| own.props).unwrap_or_default(),
+                values,
+                sources: shown.iter().map(|st| st.source.clone()).collect(),
+                says: shown
+                    .iter()
+                    .map(|st| Said {
+                        entity: st.root.clone(),
+                        prop: st.prop.clone(),
+                        value: st.value.clone(),
+                    })
+                    .collect(),
+            }
+        };
+        let links = chain
+            .links
+            .into_iter()
+            .zip(&ends)
+            .map(|(links, ends)| links.into_iter().map(|one| link(one, ends)).collect())
+            .collect();
+        OneChain { things: chain.things.into_iter().map(station).collect(), links }
+    };
+    ChainNow {
+        heading,
+        chains: found.chains.into_iter().map(chain).collect(),
+        total: found.total,
+        more: found.more,
+        from: found.from,
+        to: found.to,
+        both: found.both,
+        in_both: found.in_both.into_iter().map(station).collect(),
+        searched: found.searched,
+        cut_short: found.stopped.is_some(),
     }
 }
 
