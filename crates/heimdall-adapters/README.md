@@ -21,7 +21,9 @@ catalogue! {
 
 The crate must export `pub fn adapter()` returning its `Adapter` type. The tests then check that the
 name on the left is the adapter's `adapter.toml` name and that the adapter is one the Python
-reference discovers, with the same version, kind, `requires`, config and config hash.
+reference discovers, with the same version, kind, `requires`, config and config hash. An adapter the
+reference never had also adds its name to `WITHOUT_REFERENCE`; `reference_registry(environ)` leaves
+those out, for the tests that compare with Python's recordings.
 
 ## Parity
 
@@ -33,4 +35,5 @@ reference discovers, with the same version, kind, `requires`, config and config 
 - Discovery is a written list, so an adapter package that doesn't export `ADAPTER` (a `TypeError`
   in Python) can't happen: an adapter crate without `adapter()` doesn't compile.
 - Nothing in the reference looked wrong. Noted for later cards: no reference adapter sets
-  `requires`, so `missing_requirements` is empty for all 27 today.
+  `requires`, so `missing_requirements` is empty for all 27; `fact_google` (W1.6) is the first that
+  needs a key.

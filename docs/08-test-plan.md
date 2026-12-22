@@ -627,3 +627,12 @@ Fixtures from `scripts/rust_parity/web_search_fixtures.py`, which calls the Pyth
 
 - Contract tests on Chromium (`heimdall-adapters/tests/web_search.rs`): every run is noisy and the adapter is a browser adapter; GEO-023 search, capture and results; a page that says no results is zero results; UI-003 a challenge is handed to the operator; an outright refusal is blocked, not zero results; read mode keeps the visible text of result pages as text evidence; internal addresses are never opened; pages that can't be read are reported and skipped. The canary is `#[ignore = "live: …"]`.
 - GEO-023 parity (`tests/parity.rs`): the input schema and raw inputs as pydantic judges them; results pages parse into the hits Python finds; result links (DuckDuckGo redirects, Python's `urlsplit` and `parse_qsl`) lead where Python says; search URLs; the text kept from read pages; internal addresses refused as Python refuses them.
+
+### Critical test cases, `heimdall-adapter-fact-google` (card W1.6)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`. The two refusals are recorded from the real API; the answers are written by hand after its discovery document until a key is there (`tests/fixtures/README.md`).
+
+- MV-010 (`tests/adapter.rs`): an answer gives one hit per review with publisher and rating, reviews without a web page left out; a two-page answer gives results and one `HdWebResult` per article citing its captured answer, with the filters on every request; an image is searched by its address; text evidence is searched by its first passages (plain text, HTML, WebVTT, scripts without spaces, a page nested 200,000 deep) and a fact check found twice is kept once; evidence without text is refused before anything is sent.
+- NFR-008: the key is in the request header and in no URL, capture, result, log line or error. A refused key is `NotConfigured`, a refused query `InvalidInput`.
+- CORE-012: the adapter is off without its key; `heimdall-adapters` leaves `WITHOUT_REFERENCE` out of what it compares with Python. GRAPH-007: `Text` is offered for text evidence only (`heimdall-jobs/tests/pivots.rs`).
+- The canary is `#[ignore = "live: …"]` and needs the key.
