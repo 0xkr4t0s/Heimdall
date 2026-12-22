@@ -26,6 +26,7 @@ import {
   type Words,
 } from "@/features/explore/model"
 import { schemaLabel } from "@/features/graph/model"
+import { searchOf, type NearbySearch } from "@/features/nearby/model"
 import { formatTime, shortHash } from "@/lib/format"
 
 // AI-015: a question, and the searches it was answered with. A step's input is the body of the
@@ -425,6 +426,25 @@ export function stepText(
     default:
       return schemaLabel(step.tool)
   }
+}
+
+/** The address of "What else was here?" for what a step asked; null for one about an area. */
+export function nearbySearch(
+  step: Pick<QuestionStep, "input">
+): NearbySearch | null {
+  const input = inputOf(step)
+  const point = isObject(input.point) ? input.point : null
+  const lat = numberOf(point?.lat)
+  const lon = numberOf(point?.lon)
+  const from = textOf(input.from)
+  const to = textOf(input.to)
+  if (lat === null || lon === null || !from || !to) return null
+  return searchOf({
+    point: { lat, lon },
+    radius_m: numberOf(input.radius_m),
+    from,
+    to,
+  })
 }
 
 /** What came of a step, in a few words; null when there is nothing to say yet. */

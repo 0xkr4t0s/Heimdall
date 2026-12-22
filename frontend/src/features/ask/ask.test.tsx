@@ -435,6 +435,43 @@ describe("Asking in plain words (AI-015)", () => {
     expect(await screen.findByTestId("map")).toHaveTextContent("1 points")
   })
 
+  it("opens what was near a place on its own screen, in a case", async () => {
+    const input = {
+      point: { lat: 56.0123, lon: 12.6 },
+      radius_m: 2000,
+      from: "2026-12-20T08:00:00Z",
+      to: "2026-12-20T10:00:00Z",
+    }
+    mockQuestions(
+      makeQuestion({
+        steps: [
+          makeStep({ seq: 1, tool: "nearby", input, result: { hits: [] } }),
+          makeStep({
+            seq: 2,
+            tool: "nearby",
+            input: { ...input, point: undefined, area: {} },
+            result: { hits: [] },
+          }),
+        ],
+      })
+    )
+    await renderApp(`/cases/${CASE}/ask/Q1`)
+    const user = userEvent.setup()
+    for (const button of await screen.findAllByRole("button", {
+      name: /^Step \d+\./,
+    }))
+      if (button.getAttribute("aria-expanded") === "false")
+        await user.click(button)
+    // An area has no form there.
+    const links = screen.getAllByRole("link", { name: "Open on the map" })
+    expect(links).toHaveLength(1)
+    const url = new URL((links[0] as HTMLAnchorElement).href)
+    expect(url.pathname).toBe(`/cases/${CASE}/map/nearby`)
+    expect(url.searchParams.get("at")).toBe("56.0123, 12.6")
+    expect(url.searchParams.get("km")).toBe("2")
+    expect(url.searchParams.get("from")).toBe("2026-12-20T08:00:00.000Z")
+  })
+
   it("deletes a question and goes back to the list", async () => {
     mockQuestions(makeQuestion())
     let deleted = false
