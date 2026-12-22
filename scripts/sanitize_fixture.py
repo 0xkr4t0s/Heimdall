@@ -2,7 +2,7 @@
 app state, no event handlers, minus any elements you name. Then report what still looks like a
 token, an ID, an IP address or a place, so you can check it before committing.
 
-    cd backend && uv run python ../scripts/sanitize_fixture.py raw.html out.html --remove '.SerpFooter'
+    uv run --no-project --with selectolax==1.0.0 python scripts/sanitize_fixture.py raw.html out.html --remove '.SerpFooter'
 """
 
 from __future__ import annotations

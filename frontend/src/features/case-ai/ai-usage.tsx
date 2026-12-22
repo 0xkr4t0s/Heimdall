@@ -72,7 +72,7 @@ export function CaseAiUsage({
   if (data.case.calls === 0 && !data.blocked && kase.fraction === null)
     return null
   return (
-    <div className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+    <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
       <p>
         AI use in this case: {kase.text}
         {dayCapped ? <>. Today, all cases: {day.text}</> : null}

@@ -20,7 +20,7 @@ searched in turn, up to `max_identifiers` searches per run (INV-002).
 
 ## Parity
 
-The generator (command in its docstring; `backend.yml` reruns it with `--check`) writes pydantic's
+The generator (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes pydantic's
 verdict on 170 inputs and the schema. It also runs the pure functions on made-up arguments: 30
 usernames, 97 line sequences, 208 Maigret reports (the recorded ones, the same with odd types, and
 made-up ones), 117 Sherlock CSVs, 60 merges, plus `_safe` and `_flag`. It then does 60 runs against

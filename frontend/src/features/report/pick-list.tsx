@@ -33,7 +33,7 @@ export function PickList({
     onChange(next)
   }
   if (items.length === 0)
-    return <p className="text-sm text-muted-foreground">{empty}</p>
+    return <p className="text-base text-muted-foreground">{empty}</p>
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
@@ -49,7 +49,7 @@ export function PickList({
             if (e.key === "Enter") e.preventDefault()
           }}
         />
-        <span className="text-[13px] text-muted-foreground" role="status">
+        <span className="text-sm text-muted-foreground" role="status">
           {picked.size} chosen
         </span>
       </div>
@@ -59,7 +59,7 @@ export function PickList({
       >
         {shown.map((item) => (
           <li key={item.id}>
-            <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50">
+            <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-base hover:bg-muted/50">
               <input
                 type="checkbox"
                 className="size-4 shrink-0 accent-primary"
@@ -67,14 +67,14 @@ export function PickList({
                 onChange={() => toggle(item.id)}
               />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              <span className="shrink-0 text-[13px] text-muted-foreground">
+              <span className="shrink-0 text-sm text-muted-foreground">
                 {item.detail}
               </span>
             </label>
           </li>
         ))}
         {shown.length === 0 ? (
-          <li className="px-3 py-2 text-sm text-muted-foreground">
+          <li className="px-3 py-2 text-base text-muted-foreground">
             Nothing matches the filter.
           </li>
         ) : null}

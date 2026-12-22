@@ -122,18 +122,3 @@ fn graph_extension_names_need_the_prefix() {
     assert!(error.to_string().contains("must start with 'Hd'"), "{error}");
     assert!(Model::load(&ftm, EXTENSION_YAML).is_ok());
 }
-
-/// While `backend/` is in the repository the two copies of the extension file must not drift:
-/// the Python one is the reference until the switch (ADR-0043). What is new in Rust comes on top.
-#[test]
-fn graph_extension_file_is_the_python_one() {
-    let python = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../backend/heimdall/graph/schema/heimdall.yml");
-    if let Ok(reference) = std::fs::read_to_string(python) {
-        let read = |yaml: &str| serde_saphyr::from_str::<serde_json::Value>(yaml).unwrap();
-        let mut ours = read(EXTENSION_YAML);
-        let added = ours["HdGeolocation"]["properties"].as_object_mut().unwrap().remove("timeRange");
-        assert!(added.is_some());
-        assert_eq!(ours, read(&reference));
-    }
-}

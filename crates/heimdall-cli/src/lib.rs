@@ -154,7 +154,7 @@ pub struct AiEvalArgs {
     /// extract_entities version (default: the latest)
     #[arg(long = "prompt-version", allow_hyphen_values = true)]
     pub prompt_version: Option<i64>,
-    /// Corpus directory (default: tests/ai_eval/corpus)
+    /// Corpus directory (default: crates/heimdall-ai-eval/corpus in the checkout)
     #[arg(long)]
     pub corpus: Option<PathBuf>,
     /// Baseline file (default: baseline.json next to the corpus)

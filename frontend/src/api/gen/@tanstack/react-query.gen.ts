@@ -699,6 +699,45 @@ export const uploadEvidenceMutation = (options?: Partial<Options<UploadEvidenceD
     return mutationOptions;
 };
 
+/**
+ * Start Export
+ *
+ * Makes a report and a ZIP of what was chosen, as a job (CORE-011). Its two files become evidence of the case; the ZIP is time stamped when an authority is configured. The answer's job reports progress like any other.
+ */
+export const startExportMutation = (options?: Partial<Options<StartExportData>>): UseMutationOptions<StartExportResponse, DefaultError, Options<StartExportData>> => {
+    const mutationOptions: UseMutationOptions<StartExportResponse, DefaultError, Options<StartExportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startExport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listExportsQueryKey = (options: Options<ListExportsData>) => createQueryKey('listExports', options);
+
+/**
+ * List Exports
+ *
+ * The case's exports, newest first, at most 100.
+ */
+export const listExportsOptions = (options: Options<ListExportsData>) => queryOptions<ListExportsResponse, DefaultError, ListExportsResponse, ReturnType<typeof listExportsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listExports({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listExportsQueryKey(options)
+});
+
 export const listInvestigationsQueryKey = (options: Options<ListInvestigationsData>) => createQueryKey('listInvestigations', options);
 
 /**
@@ -759,6 +798,27 @@ export const getGraphOptions = (options: Options<GetGraphData>) => queryOptions<
     queryKey: getGraphQueryKey(options)
 });
 
+export const exportGraphQueryKey = (options: Options<ExportGraphData>) => createQueryKey('exportGraph', options);
+
+/**
+ * Export Graph
+ *
+ * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
+ * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
+ */
+export const exportGraphOptions = (options: Options<ExportGraphData>) => queryOptions<ExportGraphResponse, ExportGraphError, ExportGraphResponse, ReturnType<typeof exportGraphQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await exportGraph({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: exportGraphQueryKey(options)
+});
+
 export const getGraphFacetsQueryKey = (options: Options<GetGraphFacetsData>) => createQueryKey('getGraphFacets', options);
 
 /**
@@ -776,6 +836,123 @@ export const getGraphFacetsOptions = (options: Options<GetGraphFacetsData>) => q
     },
     queryKey: getGraphFacetsQueryKey(options)
 });
+
+/**
+ * Import Graph
+ *
+ * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
+ * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
+ */
+export const importGraphMutation = (options?: Partial<Options<ImportGraphData>>): UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> => {
+    const mutationOptions: UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await importGraph({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listIncidentsQueryKey = (options: Options<ListIncidentsData>) => createQueryKey('listIncidents', options);
+
+/**
+ * List Incidents
+ *
+ * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
+ */
+export const listIncidentsOptions = (options: Options<ListIncidentsData>) => queryOptions<ListIncidentsResponse, DefaultError, ListIncidentsResponse, ReturnType<typeof listIncidentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listIncidents({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listIncidentsQueryKey(options)
+});
+
+/**
+ * Create Incident
+ *
+ * A new incident: an `Event` entity the operator states, with its first images and videos.
+ */
+export const createIncidentMutation = (options?: Partial<Options<CreateIncidentData>>): UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> => {
+    const mutationOptions: UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createIncident({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getIncidentQueryKey = (options: Options<GetIncidentData>) => createQueryKey('getIncident', options);
+
+/**
+ * Get Incident
+ *
+ * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
+ */
+export const getIncidentOptions = (options: Options<GetIncidentData>) => queryOptions<GetIncidentResponse, DefaultError, GetIncidentResponse, ReturnType<typeof getIncidentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getIncident({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getIncidentQueryKey(options)
+});
+
+/**
+ * Add Incident Media
+ *
+ * Adds images and videos of the case to the incident. One that is already there stays as it is.
+ */
+export const addIncidentMediaMutation = (options?: Partial<Options<AddIncidentMediaData>>): UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> => {
+    const mutationOptions: UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addIncidentMedia({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove Incident Media
+ *
+ * Takes an image or video off the incident. The item itself stays in the case.
+ */
+export const removeIncidentMediaMutation = (options?: Partial<Options<RemoveIncidentMediaData>>): UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> => {
+    const mutationOptions: UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeIncidentMedia({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const listJobsQueryKey = (options: Options<ListJobsData>) => createQueryKey('listJobs', options);
 
@@ -958,6 +1135,26 @@ export const createNoteMutation = (options?: Partial<Options<CreateNoteData>>): 
     };
     return mutationOptions;
 };
+
+export const getTimelineQueryKey = (options: Options<GetTimelineData>) => createQueryKey('getTimeline', options);
+
+/**
+ * Get Timeline
+ *
+ * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
+ */
+export const getTimelineOptions = (options: Options<GetTimelineData>) => queryOptions<GetTimelineResponse, DefaultError, GetTimelineResponse, ReturnType<typeof getTimelineQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTimeline({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTimelineQueryKey(options)
+});
 
 /**
  * Merge Entities
@@ -1237,6 +1434,25 @@ export const confirmCandidateMutation = (options?: Partial<Options<ConfirmCandid
 };
 
 /**
+ * Confirm With Bundle
+ *
+ * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
+ */
+export const confirmWithBundleMutation = (options?: Partial<Options<ConfirmWithBundleData>>): UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> => {
+    const mutationOptions: UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await confirmWithBundle({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Reject Candidate
  */
 export const rejectCandidateMutation = (options?: Partial<Options<RejectCandidateData>>): UseMutationOptions<RejectCandidateResponse, RejectCandidateError, Options<RejectCandidateData>> => {
@@ -1339,6 +1555,25 @@ export const addCandidateMutation = (options?: Partial<Options<AddCandidateData>
     const mutationOptions: UseMutationOptions<AddCandidateResponse, AddCandidateError, Options<AddCandidateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await addCandidate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Chronolocate Investigation
+ *
+ * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
+ */
+export const chronolocateInvestigationMutation = (options?: Partial<Options<ChronolocateInvestigationData>>): UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> => {
+    const mutationOptions: UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await chronolocateInvestigation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1899,238 +2134,3 @@ export const getThumbOptions = (options: Options<GetThumbData>) => queryOptions<
     },
     queryKey: getThumbQueryKey(options)
 });
-
-/**
- * Confirm With Bundle
- *
- * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
- */
-export const confirmWithBundleMutation = (options?: Partial<Options<ConfirmWithBundleData>>): UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> => {
-    const mutationOptions: UseMutationOptions<ConfirmWithBundleResponse, ConfirmWithBundleError, Options<ConfirmWithBundleData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await confirmWithBundle({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const exportGraphQueryKey = (options: Options<ExportGraphData>) => createQueryKey('exportGraph', options);
-
-/**
- * Export Graph
- *
- * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
- * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
- */
-export const exportGraphOptions = (options: Options<ExportGraphData>) => queryOptions<ExportGraphResponse, ExportGraphError, ExportGraphResponse, ReturnType<typeof exportGraphQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await exportGraph({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: exportGraphQueryKey(options)
-});
-
-/**
- * Import Graph
- *
- * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
- * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
- */
-export const importGraphMutation = (options?: Partial<Options<ImportGraphData>>): UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> => {
-    const mutationOptions: UseMutationOptions<ImportGraphResponse, ImportGraphError, Options<ImportGraphData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await importGraph({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getTimelineQueryKey = (options: Options<GetTimelineData>) => createQueryKey('getTimeline', options);
-
-/**
- * Get Timeline
- *
- * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
- */
-export const getTimelineOptions = (options: Options<GetTimelineData>) => queryOptions<GetTimelineResponse, DefaultError, GetTimelineResponse, ReturnType<typeof getTimelineQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getTimeline({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getTimelineQueryKey(options)
-});
-
-export const listIncidentsQueryKey = (options: Options<ListIncidentsData>) => createQueryKey('listIncidents', options);
-
-/**
- * List Incidents
- *
- * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
- */
-export const listIncidentsOptions = (options: Options<ListIncidentsData>) => queryOptions<ListIncidentsResponse, DefaultError, ListIncidentsResponse, ReturnType<typeof listIncidentsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listIncidents({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listIncidentsQueryKey(options)
-});
-
-/**
- * Create Incident
- *
- * A new incident: an `Event` entity the operator states, with its first images and videos.
- */
-export const createIncidentMutation = (options?: Partial<Options<CreateIncidentData>>): UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> => {
-    const mutationOptions: UseMutationOptions<CreateIncidentResponse, DefaultError, Options<CreateIncidentData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await createIncident({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getIncidentQueryKey = (options: Options<GetIncidentData>) => createQueryKey('getIncident', options);
-
-/**
- * Get Incident
- *
- * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
- */
-export const getIncidentOptions = (options: Options<GetIncidentData>) => queryOptions<GetIncidentResponse, DefaultError, GetIncidentResponse, ReturnType<typeof getIncidentQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getIncident({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getIncidentQueryKey(options)
-});
-
-/**
- * Add Incident Media
- *
- * Adds images and videos of the case to the incident. One that is already there stays as it is.
- */
-export const addIncidentMediaMutation = (options?: Partial<Options<AddIncidentMediaData>>): UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> => {
-    const mutationOptions: UseMutationOptions<AddIncidentMediaResponse, DefaultError, Options<AddIncidentMediaData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await addIncidentMedia({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * Remove Incident Media
- *
- * Takes an image or video off the incident. The item itself stays in the case.
- */
-export const removeIncidentMediaMutation = (options?: Partial<Options<RemoveIncidentMediaData>>): UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> => {
-    const mutationOptions: UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await removeIncidentMedia({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * Start Export
- *
- * Makes a report and a ZIP of what was chosen, as a job (CORE-011). Its two files become evidence of the case; the ZIP is time stamped when an authority is configured. The answer's job reports progress like any other.
- */
-export const startExportMutation = (options?: Partial<Options<StartExportData>>): UseMutationOptions<StartExportResponse, DefaultError, Options<StartExportData>> => {
-    const mutationOptions: UseMutationOptions<StartExportResponse, DefaultError, Options<StartExportData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await startExport({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const listExportsQueryKey = (options: Options<ListExportsData>) => createQueryKey('listExports', options);
-
-/**
- * List Exports
- *
- * The case's exports, newest first, at most 100.
- */
-export const listExportsOptions = (options: Options<ListExportsData>) => queryOptions<ListExportsResponse, DefaultError, ListExportsResponse, ReturnType<typeof listExportsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listExports({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listExportsQueryKey(options)
-});
-
-/**
- * Chronolocate Investigation
- *
- * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
- */
-export const chronolocateInvestigationMutation = (options?: Partial<Options<ChronolocateInvestigationData>>): UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> => {
-    const mutationOptions: UseMutationOptions<ChronolocateInvestigationResponse, DefaultError, Options<ChronolocateInvestigationData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await chronolocateInvestigation({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};

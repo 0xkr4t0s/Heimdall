@@ -1,6 +1,6 @@
 # heimdall-report
 
-The case export (card W1.1, CORE-011): chosen entities, evidence, notes, the graph and confirmed locations as one self-contained HTML report, and a ZIP of the evidence that can be checked without Heimdall. New in Rust; the Python backend never had it. What goes in and what the ZIP holds is in [docs/05 §7](../../docs/05-evidence-spec.md#7-export-core-011), the reasons in [ADR-0036](../../docs/adr/0036-a-case-export-is-a-run-and-is-itself-evidence.md).
+The case export (card W1.1, CORE-011): chosen entities, evidence, notes, the graph and confirmed locations as one self-contained HTML report, and a ZIP of the evidence that can be checked without Heimdall. What goes in and what the ZIP holds is in [docs/05 §7](../../docs/05-evidence-spec.md#7-export-core-011), the reasons in [ADR-0036](../../docs/adr/0036-a-case-export-is-a-run-and-is-itself-evidence.md).
 
 | Module | Holds |
 |--------|-------|

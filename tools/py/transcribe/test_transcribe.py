@@ -3,11 +3,11 @@
     uv run --no-project --python 3.12 --with pytest --with numpy==2.5.3 pytest tools/py
 
 The parity test runs `heimdall_transcribe.main` on the cases of `stub_whisper.py` and compares with
-what the reference engine printed (`fixtures/engine_cases.json`, from
-`scripts/rust_parity/transcribe_fixtures.py`). The tests under "the real library" run the CLI as the
-tools image does (`python -I`) on its locked environment; they skip when faster-whisper isn't
-installed. A real transcription needs a model, so it runs only when `HEIMDALL_TEST_WHISPER_MODEL`
-names one (CI downloads Whisper tiny, as the backend job does).
+what the reference engine printed (`fixtures/engine_cases.json`, from a generator now in the history,
+see `scripts/rust_parity/README.md`). The tests under "the real library" run the CLI as the tools
+image does (`python -I`) on its locked environment; they skip when faster-whisper isn't installed. A
+real transcription needs a model, so it runs only when `HEIMDALL_TEST_WHISPER_MODEL` names one (CI
+downloads Whisper tiny).
 """
 
 from __future__ import annotations

@@ -121,6 +121,9 @@ function mockGraph(onQuery: (q: URLSearchParams) => GraphOut) {
     http.get(api(`/cases/${CASE}/graph`), ({ request }) =>
       HttpResponse.json(onQuery(new URL(request.url).searchParams))
     ),
+    http.get(api(`/cases/${CASE}/ai/proposals`), () =>
+      HttpResponse.json({ items: [] })
+    ),
     http.get(api("/entities/:id/merges"), () => HttpResponse.json([])),
     http.get(api(`/cases/${CASE}/graph/facets`), () =>
       HttpResponse.json({
@@ -181,6 +184,33 @@ describe("graph view (GRAPH-005)", () => {
     expect(expansion?.getAll("source")).toEqual(["operator"])
   })
 
+  it("marks an entity that has values nobody has checked", async () => {
+    mockGraph(() => ({ nodes: [jane, photo], edges: [], truncated: false }))
+    const proposal = (entity_id: string, entity_live: boolean) => ({
+      id: `${entity_id}-${entity_live}`,
+      entity_id,
+      entity_live,
+      statements: [{ id: 1 }, { id: 2 }],
+    })
+    server.use(
+      http.get(api(`/cases/${CASE}/ai/proposals`), () =>
+        HttpResponse.json({
+          items: [proposal(jane.id, true), proposal("not-in-the-graph", false)],
+        })
+      )
+    )
+    await renderApp(`/cases/${CASE}/graph`)
+    const list = await screen.findByRole("navigation", {
+      name: "Entities in view",
+    })
+    expect(
+      await within(list).findByRole("button", {
+        name: /Jane Doe\s*2 not checked/,
+      })
+    ).toBeInTheDocument()
+    expect(within(list).getAllByText(/not checked/)).toHaveLength(1)
+  })
+
   it("shows an entity's statements with provenance and runs a pivot in one click", async () => {
     mockGraph(() => ({ nodes: [jane, photo], edges: [], truncated: false }))
     let job: unknown
@@ -205,7 +235,7 @@ describe("graph view (GRAPH-005)", () => {
     ).toBeGreaterThan(0)
     // M2.3 merge and split controls sit in the same panel.
     expect(within(panel).getByText("Merge with")).toBeInTheDocument()
-    expect(within(panel).getByText("AI proposal")).toBeInTheDocument()
+    expect(within(panel).getByText("Not checked")).toBeInTheDocument()
     expect(
       within(panel).getByRole("link", { name: /evidence 9f2c41d0/ })
     ).toHaveAttribute("href", `/cases/${CASE}/evidence?sha=${SHA}`)

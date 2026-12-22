@@ -177,7 +177,7 @@ export function ExportForm({
           Make report
         </Button>
         {nothing ? (
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             Tick at least one item in each list you opened.
           </span>
         ) : null}
@@ -204,7 +204,7 @@ function Choice<T extends string>({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <span className="text-sm font-medium">{name}</span>
+        <span className="text-base font-medium">{name}</span>
         <Segmented
           label={name}
           value={value}
@@ -212,7 +212,7 @@ function Choice<T extends string>({
           onChange={onChange}
         />
       </div>
-      {help ? <p className="text-sm text-muted-foreground">{help}</p> : null}
+      {help ? <p className="text-base text-muted-foreground">{help}</p> : null}
       {children}
     </div>
   )
@@ -246,7 +246,7 @@ function EntityPicker({ caseId, picked, onChange }: PickerProps) {
       empty="This case has no entities yet."
       more={
         items.length === ENTITIES ? (
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Showing the {ENTITIES} entities that changed last.
           </p>
         ) : null
@@ -311,8 +311,8 @@ function NotePicker({ caseId, picked, onChange }: PickerProps) {
 
 function Waiting({ error }: { error: unknown }) {
   return error ? (
-    <p className="text-sm text-destructive">{errorMessage(error)}</p>
+    <p className="text-base text-destructive">{errorMessage(error)}</p>
   ) : (
-    <p className="text-sm text-muted-foreground">Loading…</p>
+    <p className="text-base text-muted-foreground">Loading…</p>
   )
 }

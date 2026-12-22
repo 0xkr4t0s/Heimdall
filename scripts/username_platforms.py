@@ -3,7 +3,7 @@
 
 Both tools name most platforms the same way, but not all ("Hugging Face" / "HuggingFace"), and a
 UserAccount's strong ID is (platform, username), so a hit both tools report must carry one name.
-Run it after bumping either tool (deploy/images/tools/), with the two bundled site databases:
+Run it after bumping either tool (tools/py/), with the two bundled site databases:
 
     python3 scripts/username_platforms.py <maigret>/resources/data.json <sherlock>/resources/data.json
 
@@ -17,7 +17,7 @@ import json
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "backend/heimdall/adapters/inv_username/platforms.json"
+OUT = Path(__file__).resolve().parents[1] / "adapters/heimdall-adapter-inv-username/platforms.json"
 
 
 def _template(url: str) -> str:

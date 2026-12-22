@@ -221,10 +221,7 @@ function MetadataView({ data }: { data: MediaMetadata }) {
         </Row>
       </dl>
       {data.warnings.map((w) => (
-        <p
-          key={w}
-          className="rounded-md bg-warning-muted px-2 py-1 text-warning"
-        >
+        <p key={w} className="rounded-md bg-secondary px-2 py-1 font-medium">
           {w}
         </p>
       ))}
@@ -381,7 +378,7 @@ function CredentialsView({ data }: { data: ContentCredentials }) {
       <p
         className={
           data.status === "invalid"
-            ? "rounded-md bg-warning-muted px-2 py-1 text-warning"
+            ? "rounded-md bg-destructive-muted px-2 py-1 text-destructive"
             : "text-muted-foreground"
         }
       >
@@ -418,7 +415,7 @@ function CredentialsView({ data }: { data: ContentCredentials }) {
           ))}
         </dl>
       ) : null}
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {data.tool}
         {data.evidence
           ? ` · full report in evidence ${shortHash(data.evidence)}`
@@ -474,7 +471,7 @@ function ManifestDetails({ manifest }: { manifest: CredentialsManifest }) {
           {g.title ?? "an unnamed file"}
           {g.manifest ? "" : " (without its own credentials)"}
           {g.problems.length ? (
-            <span className="text-warning">
+            <span className="text-destructive">
               {" "}
               (failed when added:{" "}
               {g.problems.map((p) => p.explanation ?? p.code).join("; ")})
@@ -622,7 +619,7 @@ function ExtractionView({ data }: { data: Extraction }) {
           {data.entities.map((e) => (
             <li
               key={e.entity_id}
-              className="rounded-md bg-ai-muted px-1.5 py-0.5 text-[13px] text-ai"
+              className="rounded-md border border-dashed border-ai/60 px-1.5 py-0.5 text-sm text-ai"
             >
               {e.caption_hint}{" "}
               <span className="opacity-75">{e.entity_schema}</span>
@@ -630,14 +627,14 @@ function ExtractionView({ data }: { data: Extraction }) {
           ))}
         </ul>
       ) : null}
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {data.model ? `${data.model} · ${data.prompt} · ` : ""}
         {data.chars.toLocaleString()} characters in {data.chunks}{" "}
         {data.chunks === 1 ? "part" : "parts"}
         {data.truncated ? " (the rest of the text was not read)" : ""}
       </p>
       {data.dropped.length ? (
-        <details className="text-[13px] text-muted-foreground">
+        <details className="text-sm text-muted-foreground">
           <summary>{data.dropped.length} left out</summary>
           <ul className="mt-1 list-disc pl-5">
             {data.dropped.map((d, i) => (

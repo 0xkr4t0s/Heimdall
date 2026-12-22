@@ -16,8 +16,7 @@ asked. It has no source of its own, so it has no canary.
 
 ## Parity
 
-`scripts/rust_parity/ai_suggest_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`: the output schema, and 247 runs of the Python adapter on its test
+`scripts/rust_parity/ai_suggest_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: the output schema, and 247 runs of the Python adapter on its test
 kit with made-up findings (delimiters, Unicode whitespace, hashes, long values, duplicate entities,
 notes about entities not shown), made-up replies (bracketed and lower-case references, runs not on
 offer, repeats, unknown facts, long reasons), configs (strings, floats, booleans, zero and negative

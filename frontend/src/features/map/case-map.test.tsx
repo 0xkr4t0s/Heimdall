@@ -151,7 +151,7 @@ describe("case map helpers (GEO-003)", () => {
     ).toEqual(["JOBMETA"])
   })
 
-  it("draws confirmed locations above GPS points, ringing the selected one", () => {
+  it("draws confirmed locations above GPS points, enlarging the selected one", () => {
     const [location] = [confirmedLocation(geolocation())!]
     const [gps] = evidenceGps([metadata()])
     const overlay = caseOverlay([location], [gps], "loc:geo-1", {
@@ -164,9 +164,8 @@ describe("case map helpers (GEO-003)", () => {
       {
         key: "loc:geo-1",
         color: "green",
-        radius: 9,
-        strokeColor: "white",
-        strokeWidth: 3,
+        mark: "checked",
+        selected: true,
       },
     ])
     expect(boundsOfPoints([location, gps])).toEqual([
@@ -281,11 +280,12 @@ describe("Case Map tab (GEO-003 part)", () => {
         JSON.parse(screen.getByTestId("overlay").textContent ?? "[]") as {
           key: string
           strokeWidth?: number
+          selected?: boolean
         }[]
-      ).map((p) => [p.key, p.strokeWidth ?? 0])
+      ).map((p) => [p.key, p.selected ?? Boolean(p.strokeWidth)])
     expect(keys()).toEqual([
-      [`gps:${SHA}`, 0],
-      ["loc:geo-1", 0],
+      [`gps:${SHA}`, false],
+      ["loc:geo-1", false],
     ])
     // A click on a point selects its entry in the list, and the other way round.
     await user.click(screen.getByRole("button", { name: "click gps point" }))
@@ -296,8 +296,8 @@ describe("Case Map tab (GEO-003 part)", () => {
       within(confirmed).getByRole("button", { name: /Harbour gate/ })
     )
     expect(keys()).toEqual([
-      [`gps:${SHA}`, 0],
-      ["loc:geo-1", 3],
+      [`gps:${SHA}`, false],
+      ["loc:geo-1", true],
     ])
   })
 })

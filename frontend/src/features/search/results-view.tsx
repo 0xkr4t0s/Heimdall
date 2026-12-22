@@ -108,7 +108,7 @@ export function ResultsView({ job }: { job: JobOut }) {
         className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-base font-semibold">
+          <h2 className="text-lg font-semibold">
             {frames.length === 1 ? "1 frame" : `${frames.length} frames`} on{" "}
             {engines.length === 1 ? "1 engine" : `${engines.length} engines`}
           </h2>
@@ -126,8 +126,8 @@ export function ResultsView({ job }: { job: JobOut }) {
           ) : null}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="text-[13px] text-muted-foreground">
+          <table className="w-full min-w-[520px] text-left text-base">
+            <thead className="text-sm text-muted-foreground">
               <tr>
                 <th className="py-2 pr-3 font-normal">Frame</th>
                 {engines.map((name) => (
@@ -192,7 +192,7 @@ export function ResultsView({ job }: { job: JobOut }) {
 
       <section aria-label="Results" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-base font-semibold">Results</h2>
+          <h2 className="text-lg font-semibold">Results</h2>
           <Segmented
             label="View"
             value={view}
@@ -222,7 +222,7 @@ export function ResultsView({ job }: { job: JobOut }) {
             ]}
           />
           {fused && fusion.data?.thumbnails_pending ? (
-            <span className="text-[13px] text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               Fetching thumbnails
             </span>
           ) : null}
@@ -249,7 +249,7 @@ export function ResultsView({ job }: { job: JobOut }) {
           ) : (
             <div className="overflow-x-auto rounded-xl border bg-card">
               <table className="w-full min-w-[820px] text-left">
-                <thead className="border-b text-[13px] text-muted-foreground">
+                <thead className="border-b text-sm text-muted-foreground">
                   <tr>
                     <th className="px-5 py-2.5 font-normal">Page</th>
                     <th className="px-3 py-2.5 font-normal">Engines</th>
@@ -295,7 +295,7 @@ export function ResultsView({ job }: { job: JobOut }) {
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[720px] text-left">
-              <thead className="border-b text-[13px] text-muted-foreground">
+              <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <th className="px-5 py-2.5 font-normal">Page</th>
                   <th className="px-3 py-2.5 font-normal">Engine</th>
@@ -360,7 +360,7 @@ function RunCell({
       <div className="flex items-center gap-2">
         <StatusBadge status={status} />
         {status === "succeeded" || hits > 0 ? (
-          <span className="text-[13px] text-muted-foreground tabular-nums">
+          <span className="text-sm text-muted-foreground tabular-nums">
             {hits === 1 ? "1 result" : `${hits} results`}
           </span>
         ) : null}
@@ -375,7 +375,7 @@ function RunCell({
         </Link>
       ) : null}
       {status === "failed" && errorClass ? (
-        <span className="text-[13px]" title={errorText ?? undefined}>
+        <span className="text-sm" title={errorText ?? undefined}>
           <span className="font-semibold text-destructive">{errorClass}</span>
           {errorText ? (
             <span className="line-clamp-2 text-text-secondary">
@@ -385,7 +385,7 @@ function RunCell({
         </span>
       ) : null}
       {status === "running" && live?.message ? (
-        <span className="line-clamp-1 text-[13px] text-muted-foreground">
+        <span className="line-clamp-1 text-sm text-muted-foreground">
           {live.message}
         </span>
       ) : null}
@@ -420,7 +420,7 @@ function HitRowView({
           {dense ? null : <Thumb caseId={caseId} url={thumb} />}
           <div className="flex min-w-0 flex-col">
             <PageLink url={hit.page_url} title={title} />
-            <span className="truncate text-[13px] text-muted-foreground">
+            <span className="truncate text-sm text-muted-foreground">
               {domainOf(hit.page_url)}
               {hit.match_type !== "unknown"
                 ? ` · ${MATCH_LABEL[hit.match_type]}`
@@ -488,7 +488,7 @@ function GroupRowView({
           )}
           <div className="flex min-w-0 flex-col">
             <PageLink url={group.page_url} title={title} />
-            <span className="truncate text-[13px] text-muted-foreground">
+            <span className="truncate text-sm text-muted-foreground">
               {group.domain ?? domainOf(group.page_url)}
               {group.match_types.includes("exact")
                 ? ` · ${MATCH_LABEL.exact}`
@@ -501,7 +501,7 @@ function GroupRowView({
                 : ""}
             </span>
             {hints.length > 0 && !dense ? (
-              <span className="line-clamp-1 text-[13px] text-text-secondary">
+              <span className="line-clamp-1 text-sm text-text-secondary">
                 {hints.join(" · ")}
               </span>
             ) : null}
@@ -529,7 +529,7 @@ function GroupRowView({
       </td>
       <td
         className={cn(
-          "px-3 text-[13px] whitespace-nowrap text-text-secondary",
+          "px-3 text-sm whitespace-nowrap text-text-secondary",
           cell
         )}
       >
@@ -543,7 +543,7 @@ function GroupRowView({
           >
             {group.score.total}
           </span>
-          <span className="text-[12px] whitespace-nowrap text-muted-foreground">
+          <span className="text-xs whitespace-nowrap text-muted-foreground">
             {parts.join(" + ")}
           </span>
         </div>

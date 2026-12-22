@@ -21,6 +21,10 @@ on:
       - ".cargo/**"
       - "scripts/ci/**"
       - "scripts/verify_export.py"
+      # Read by the crates' tests: the frozen API document, the compose file, a doc.
+      - "frontend/src/api/openapi.json"
+      - "deploy/docker-compose.yml"
+      - "docs/13-geolocation.md"
       - ".github/workflows/rust.yml"
 
 permissions:

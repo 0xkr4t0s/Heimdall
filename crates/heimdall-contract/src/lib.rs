@@ -1,9 +1,10 @@
 //! The API contract of the Python backend, recorded, and the harness that replays it (card R7).
 //!
 //! The Rust API replaces the Python one in a single switch (ADR-0043, gate G3). What the frontend
-//! depends on is then checked two ways: the OpenAPI document must equal the frozen
-//! `frontend/src/api/openapi.json`, and the answers must equal the ones Python gave. This crate is
-//! the second check.
+//! depends on is then checked two ways: the OpenAPI document (`heimdall-api` holds it
+//! to the committed `frontend/src/api/openapi.json`), and the answers, which must equal the ones Python
+//! gave. This crate is the second check. `recording/openapi.json` is the document Python served, which
+//! says what the recording has to cover; routes added in Rust are not in it.
 //!
 //! * [`Recording::bundled`] is one sitting with the Python API: some 350 exchanges over every route of
 //!   the OpenAPI document, written by `scripts/rust_parity/contract_api.py`. Values that are new

@@ -207,18 +207,18 @@ function CropForm({
         ))}
       </div>
       {outside && natural ? (
-        <p className="text-sm text-warning">
+        <p className="text-base text-destructive">
           The box goes past the edge of the {natural.w}×{natural.h} frame.
         </p>
       ) : null}
       {tooSmall ? (
-        <p className="text-sm text-warning">
+        <p className="text-base text-destructive">
           Make the crop at least {MIN_SIDE} px on each side. Engines can't match
           anything smaller.
         </p>
       ) : null}
       {errorText ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-base text-destructive">
           {errorText}
         </p>
       ) : null}

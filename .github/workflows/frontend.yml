@@ -26,13 +26,16 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: astral-sh/setup-uv@v6
-        with:
-          version: "0.12.0"
+      - run: rustup show active-toolchain || rustup toolchain install
+        working-directory: .
+      - uses: Swatinem/rust-cache@v2
       - run: npm ci
       - name: Generated API client matches the backend's OpenAPI document
+        env:
+          SQLX_OFFLINE: "true"
+          PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD: "1" # printing the document needs no browser
         run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 libicu-dev pkg-config  # pyicu (followthemoney) builds from source
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic-dev # linked by heimdall-evidence
           npm run gen:api
           git diff --exit-code -- src/api
       - run: npm run lint

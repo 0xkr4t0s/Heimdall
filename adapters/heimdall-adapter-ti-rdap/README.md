@@ -28,8 +28,7 @@ per worker process; the catalogue gives the worker one adapter.
 
 ## Parity
 
-`scripts/rust_parity/ti_rdap_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/parity_*.json`: pydantic's verdict on 150 raw inputs and the JSON
+`scripts/rust_parity/ti_rdap_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/parity_*.json`: pydantic's verdict on 150 raw inputs and the JSON
 schema; `json.loads` on 391 byte strings (CPython's error texts and positions, UTF-8 decode errors,
 BOMs, UTF-16 and UTF-32 documents, surrogate escapes, numbers at the edges); `bootstrap_services`
 and `base_urls` on 150 bootstrap documents; `parse_domain` on 400 RDAP documents (the fixtures,

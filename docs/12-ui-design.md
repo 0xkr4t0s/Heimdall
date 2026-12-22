@@ -4,7 +4,7 @@ Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice:
 
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
-Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a first screen for what waits and a screen for checking a location, and gives each state one mark ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
+Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a first screen for what waits and a screen for checking a location ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
 
 ## 1. Direction: "Light table"
 
@@ -13,7 +13,7 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 1. **Evidence first.** Media gets room. Every artifact shows where it came from, and its SHA-256 is never more than one click away.
 2. **Provenance is visible.** Every fact shows which adapter, job and evidence item it came from. AI output is always marked as AI.
 3. **Failures are explained, not hidden.** A partial job shows what failed, why, and what you can do about it (retry, solve, skip).
-4. **One accent.** Cobalt blue marks action and selection. Status colours (success, warning, destructive) mean only status. Violet means only AI-generated content.
+4. **One accent.** Cobalt blue marks action and selection. Status colours mean only status: amber (`warning`) that something needs you, red (`destructive`) that it failed, green (`success`) that it worked or that you checked it. Violet marks AI content and claims nobody has checked. Each state has one mark on every screen (§6).
 5. **Two densities, one look.** *Comfortable* is the default. *Console* is a denser, three-pane, keyboard-first layout for detailed work. They share all tokens; only spacing, type width and layout change (§5).
 
 ## 2. Shell and navigation
@@ -81,16 +81,16 @@ This block is the source of truth for `frontend/src/index.css`. It extends the s
   --text-secondary: oklch(0.393 0.023 250.9);      /* #3D4752 secondary body text */
   --success: oklch(0.471 0.096 157.3);             /* #1F6B45 */
   --success-muted: oklch(0.951 0.019 157.9);
-  --warning: oklch(0.479 0.111 58.9);              /* #8A4B06 text and warning button */
+  --warning: oklch(0.479 0.111 58.9);              /* #8A4B06, only what needs the operator */
   --warning-foreground: oklch(1 0 0);
   --warning-muted: oklch(0.972 0.023 75.9);
   --warning-border: oklch(0.813 0.097 74.9);
   --destructive-muted: oklch(0.952 0.020 37.0);
   --destructive-border: oklch(0.784 0.079 35.7);
-  --ai: oklch(0.464 0.171 289.4);                  /* #5B3FB0, AI-generated content only */
+  --ai: oklch(0.464 0.171 289.4);                  /* #5B3FB0, AI content and what isn't checked */
   --ai-muted: oklch(0.951 0.020 298.2);
   --selection: oklch(0.967 0.013 266.7);           /* selected table row */
-  --media: oklch(0.305 0.024 251.1);               /* video player and thumbnail wells */
+  --media: oklch(0.285 0 0);                       /* #2A2A2A behind photos and video: neutral, so it doesn't shift their colours */
   --canvas: oklch(0.991 0 0);                      /* graph and map backdrop */
 }
 
@@ -129,7 +129,7 @@ This block is the source of truth for `frontend/src/index.css`. It extends the s
   --ai: oklch(0.771 0.113 294.7);
   --ai-muted: oklch(0.258 0.046 292.0);
   --selection: oklch(0.268 0.033 261.7);
-  --media: oklch(0.180 0.012 254.1);
+  --media: oklch(0.149 0 0);                       /* #0B0B0B */
   --canvas: oklch(0.224 0.014 253.1);
 }
 
@@ -137,6 +137,18 @@ This block is the source of truth for `frontend/src/index.css`. It extends the s
   /* ...shadcn's generated mappings stay here... */
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* Five text sizes, and no others (§4): the first line removes Tailwind's own */
+  --text-*: initial;
+  --text-xs: 0.75rem;                              /* 12px */
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.8125rem;                            /* 13px */
+  --text-sm--line-height: 1.45;
+  --text-base: 0.875rem;                           /* 14px */
+  --text-base--line-height: 1.45;
+  --text-lg: 1.0625rem;                            /* 17px */
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.375rem;                             /* 22px */
+  --text-xl--line-height: 1.25;
   --color-text-secondary: var(--text-secondary);
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);
@@ -158,7 +170,17 @@ Theme switching: Settings offers Match system / Light / Dark. "Match system" fol
 
 ## 4. Typography
 
-- **Instrument Sans** for everything. Base size 14 px, line-height 1.45. Headings: page 22 px/600, section 16–18 px/600, labels 13 px.
+- **Instrument Sans** for everything, in five sizes. They replace Tailwind's sizes of the same name, which are larger, and there are no others: `npm run lint` refuses a size written into a component.
+
+  | Class | Size | For |
+  |---|---|---|
+  | `text-xl` | 22 px / 600 | The page's title, the question of a case, key figures |
+  | `text-lg` | 17 px / 600 | Section, card and dialog titles |
+  | `text-base` | 14 px | Everything you read, and what you type. The default |
+  | `text-sm` | 13 px | Supporting facts, buttons, tabs, menus |
+  | `text-xs` | 12 px | Marks, hashes, axis and graph labels. Nothing smaller |
+
+  A component that shadcn generates comes with `text-sm` for its texts and `text-base` for its title: make them `text-base` and `text-lg` where they are read rather than pressed.
 - **JetBrains Mono** only for machine values: hashes, timecodes, versions, config hashes, key hints. Never for labels or prose.
 - Numbers in tables use `tabular-nums`.
 - Times: local time by default, with UTC in a tooltip ([02 §7](02-architecture.md#7-cross-cutting-concerns)). Settings can switch to UTC everywhere.
@@ -169,7 +191,7 @@ Theme switching: Settings offers Match system / Light / Dark. "Match system" fol
 | | Comfortable (default) | Console |
 |---|---|---|
 | Layout | Header + content, side panels where useful | Three `resizable` panes (tree, list, inspector) + bottom panel (runs and log) |
-| Type | 14 px, normal width | 13.5 px, `font-stretch: 87.5%` (Instrument Sans has a width axis) |
+| Type | 14 px, normal width | 13 px, `font-stretch: 87.5%` (Instrument Sans has a width axis) |
 | Table rows | 48–64 px with thumbnails | 30–32 px, no thumbnails |
 | Key hints | Hidden (keys still work) | Shown as `<kbd>` on actions |
 
@@ -177,21 +199,44 @@ Implementation: a `data-density="comfortable|console"` attribute on the route's 
 
 ## 6. Status vocabulary
 
-Use one `StatusBadge` component (a shadcn `badge` variant: dot + text) everywhere. Colour never carries meaning alone; the text always says the state.
+### Marks: what the operator has to do with it
+
+Four states, one mark each, the same for clues, candidates, proposals, AI statements, investigations, map layers and graph nodes (UI-009). Shape and words carry the state; colour only repeats it. The component is `StateMark` (`components/state-mark.tsx`).
+
+| State | Words | Mark | Drawn on a photo, the map or the graph | Colour |
+|---|---|---|---|---|
+| Needs you | Needs you | Filled dot | | `warning` |
+| Not checked | Not checked | Dashed ring | Dashed box, outline or ring | `ai` |
+| Checked | Checked by you | Thick solid ring | Solid box or outline, thick ring | `success` |
+| Ruled out | Ruled out | The words struck through | Box struck through, ring with a line across | `muted-foreground` |
+
+- **Needs you:** nothing moves until the operator acts. Amber is kept for this, for the panel that says what to do and for its button. The words may be more exact: a waiting investigation says what it waits for (§9). One the operator paused is a plain tag.
+- **Not checked:** the agent, a model or the operator's own guess says so, and nobody has compared it with the source. Rows that stand alone (clues, proposals) get a dashed border too.
+- **Checked by you:** the operator looked and said yes.
+- **Ruled out:** by the operator or by a clue; a candidate's detail says which. It stays readable: its name is struck through at full contrast, never faded or hidden.
+- **On the map**, a clue's area takes its clue's mark, and an area the picture can't be in is hatched. Tool layers aren't claims and keep their own colours. A layer that is switched off has a hollow dot; its name isn't struck through, because that means ruled out.
+- **On the graph**, an entity gets a dashed ring, and its row says how many values aren't checked, while a proposal waits to add values to it. A proposed entity isn't in the graph until it is accepted.
+- **On a photo**, marks use the dark theme's colours in both themes, because the light theme's are too dark to see there.
+
+AI content (AI-002) says so in words beside its mark, since the mark alone doesn't: "From the agent" on clues and candidates, also once they are checked; `AiMark` ("Not checked", "Written by AI", the model and prompt version) on proposals, summaries and suggestions.
+
+### Badges: how a job, run or tool is doing
+
+Use one `StatusBadge` component (dot + text) everywhere. Colour never carries meaning alone; the text always says the state.
 
 | State | Label | Colours |
 |---|---|---|
 | `queued` | Queued | `secondary` / `muted-foreground` |
 | `running` | Running | `accent` / `accent-foreground` |
-| `needs_human` | Needs you | `warning-muted` / `warning` |
+| `needs_human` | Needs you | The mark above, without a pill |
 | `succeeded` | Succeeded | `success-muted` / `success` |
-| `partial` | Partial | `warning-muted` / `warning` |
+| `partial` | Partial | `destructive-muted` / `destructive`, half a dot |
 | `failed` | Failed | `destructive-muted` / `destructive` |
 | `cancelled` | Cancelled | `secondary` / `muted-foreground` |
 
-Adapter health adds Healthy (success), Canary failing (destructive), Reconnecting (warning), Off and Not set up (secondary). Canary failing means two canary failures in a row (08 §5) and outranks the latest runs; the Canary column shows the last outcome, its time, and the streak and message when it isn't passing.
+Adapter health adds Healthy (success), Canary failing (destructive), Reconnecting, Off and Not set up (secondary). Canary failing means two canary failures in a row (08 §5) and outranks the latest runs; the Canary column shows the last outcome, its time, and the streak and message when it isn't passing.
 
-AI content (AI-002) carries an "AI draft" badge in `ai-muted` / `ai`, with the model and prompt version next to it, until the operator accepts it.
+A caution that asks for nothing (a date that doesn't fit, a tool's note on its result) is plain text with a triangle or a grey tag. What is wrong and has to be put right first, such as a crop outside the frame, is red.
 
 ## 7. Component map
 
@@ -200,7 +245,7 @@ AI content (AI-002) carries an "AI draft" badge in `ai-muted` / `ai`, with the m
 | App rail | `sidebar` | `collapsible="icon"` |
 | Case tabs | `tabs` styled as links | Router-driven |
 | Tables (cases, evidence, jobs, results, adapters) | `table` + TanStack Table | Shared `DataTable` wrapper with density support |
-| Status | `badge` | `StatusBadge`, see §6 |
+| Status | `badge` | `StateMark` and `StatusBadge`, see §6 |
 | Buttons | `button` | Add a `warning` variant (Needs you actions, e.g. "Open live browser") |
 | Segmented filters | `toggle-group` | |
 | Progress per run | `progress` | |
@@ -209,7 +254,7 @@ AI content (AI-002) carries an "AI draft" badge in `ai-muted` / `ai`, with the m
 | Adapter on/off | `switch` | |
 | Settings choices | `radio-group`, `select` | |
 | Panels and side detail | `card`, `sheet`, `scroll-area` | |
-| Notices (cross-case match, merge suggestion, CAPTCHA) | `alert` | Uses accent or warning tokens |
+| Notices (cross-case match, merge suggestion, CAPTCHA) | `alert` | Uses accent tokens; warning only when the operator has to act |
 | Confirmations (delete evidence, cancel job) | `alert-dialog` | |
 | Toasts (job finished, saved) | `sonner` | |
 | Row actions | `dropdown-menu` | |
@@ -226,7 +271,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 |---|---|---|---|
 | Sign in | `/login` | NFR-002 | M0 |
 | Case list | `/cases` | CORE-001 | M0 |
-| Case overview (an `alert` listing entities also in other cases, each linking to both networks, GRAPH-006; open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003; a Summary card and a Suggested next steps card, each with an optional focus, the AI draft badge, model and prompt version, and every point or suggestion with its cited facts linking to the entity in the graph or the notes; each suggestion has Run, or the status of the job started from it, M2.10; the Summary card also shows the case's AI use against its caps, with a `progress` bar when a cap is set and an alert when runs are stopped, AI-011) | `/cases/:id` | CORE-010, AI-002/003/004/011, GRAPH-003/006 | M0 (AI parts M2) |
+| Case overview (an `alert` listing entities also in other cases, each linking to both networks, GRAPH-006; open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003; a Summary card and a Suggested next steps card, each with an optional focus, the not checked mark, model and prompt version, and every point or suggestion with its cited facts linking to the entity in the graph or the notes; each suggestion has Run, or the status of the job started from it, M2.10; the Summary card also shows the case's AI use against its caps, with a `progress` bar when a cap is set and an alert when runs are stopped, AI-011) | `/cases/:id` | CORE-010, AI-002/003/004/011, GRAPH-003/006 | M0 (AI parts M2) |
 | Evidence (near-duplicate badge and match list, M2; **Geolocate** on images and video, MG) | `/cases/:id/evidence` | EVD-001/002/005/007/008, MV-014 | M0 |
 | Jobs | `/cases/:id/jobs` | CORE-003/004/005, UI-002 | M0 |
 | Adapter health | `/adapters` | CORE-012 | M0 |
@@ -236,14 +281,14 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Overhead search: the heat layer on the map (switch to hide it, map layer choice), its scale, the best places as a list that moves the map, attribution, then the job itself | `/cases/:id/jobs/:jobId` | GEO-027 | W1 |
 | CAPTCHA hand-off | `/cases/:id/jobs/:jobId/handoff/:runId` | UI-003 | M1 |
 | Graph: entity list, Cytoscape canvas (double-click expands), type, source and time filters, entity panel with values, statements and provenance, pivots with Run, "In other cases" links (GRAPH-006), and `EntityResolution` (merge history with Undo, merge with another entity, split chosen statements off); `?root=` opens one entity's network | `/cases/:id/graph?root=` | GRAPH-002…007 | M2 |
-| AI proposals: one card per extracted entity with the AI draft badge, model and prompt version, and each value with its quoted passage; tick, edit, accept or reject. Extract entities sits on text evidence and on notes | `/cases/:id/proposals` | AI-001/002 | M2 |
+| AI proposals: one card per extracted entity with the not checked mark, model and prompt version, and each value with its quoted passage; tick, edit, accept or reject. Extract entities sits on text evidence and on notes | `/cases/:id/proposals` | AI-001/002 | M2 |
 | Search: one query over notes, OCR text, transcripts, page text and job results; case and kind filters; hits link to the note, evidence item (`/cases/:id/evidence?sha=`) or job | `/search?q=&case=&kind=` | CORE-007 | M2 |
-| Geolocate workspace, console density, outside the case layout so the panes get the full width: header (case and evidence links, status, Close or Reopen), then the agent bar (mode switch, Run or Continue, Next round, Pause, Stop, what the agent does or waits for in one sentence, budget used with Edit budget, the case's AI use and AI policy), then three panes with keyboard-resizable dividers. Media: the subject with clue boxes (accepted solid, proposed dashed in the AI colour, rejected muted), draw or type a box to add a clue, the clue list with Accept and Reject. Map: candidates coloured by status with their uncertainty circle, the areas clues rule in or out, switchable layers for the candidate space (grey), OpenStreetMap hits (teal), the sun (amber) and street-level views (foreground), **Add candidate** and **Draw area** whose forms a map click fills in, and below it the ranked shortlist beside what was ruled out, each candidate with its score breakdown, clues, Confirm location and Reject. Trail: the one-time outside-tools question with what each waiting call sends, every step headed by its round, oldest first, with evidence thumbnails, and a note for the next round. Confirming opens a dialog that marks what was compared, picks the reference and saves the verification bundle ([13 §11](13-geolocation.md#11-ui-the-geolocate-workspace-ui-006)) | `/cases/:id/geolocate/:investigationId` | UI-006, GEO-010…019 | MG |
-| Case map: the map beside a list of what is on it. Confirmed geolocations (success colour, from `HdGeolocation` entities, linking to the investigation and the graph) and GPS in file metadata (accent colour, labelled as the file's own claim, linking to the evidence item), plus the case's geolocation investigations (MG.8a). Tracks, events and the time slider later (W3.5) | `/cases/:id/map` | GEO-003 | MG / W3 |
+| Geolocate workspace, console density, outside the case layout so the panes get the full width: header (case and evidence links, status, Close or Reopen), then the agent bar (mode switch, Run or Continue, Next round, Pause, Stop, what the agent does or waits for in one sentence, budget used with Edit budget, the case's AI use and AI policy), then three panes with keyboard-resizable dividers. Media: the subject with clue boxes with their marks (§6), draw or type a box to add a clue, the clue list with Accept and Reject. Map: candidates with their marks and uncertainty circle, the areas clues rule in or out, switchable layers for the candidate space (grey), OpenStreetMap hits (teal), the sun (amber) and street-level views (foreground), **Add candidate** and **Draw area** whose forms a map click fills in, and below it the ranked shortlist beside what was ruled out, each candidate with its score breakdown, clues, Confirm location and Reject. Trail: the one-time outside-tools question with what each waiting call sends, every step headed by its round, oldest first, with evidence thumbnails, and a note for the next round. Confirming opens a dialog that marks what was compared, picks the reference and saves the verification bundle ([13 §11](13-geolocation.md#11-ui-the-geolocate-workspace-ui-006)) | `/cases/:id/geolocate/:investigationId` | UI-006, GEO-010…019 | MG |
+| Case map: the map beside a list of what is on it. Confirmed geolocations (the checked mark, from `HdGeolocation` entities, linking to the investigation and the graph) and GPS in file metadata (accent colour, labelled as the file's own claim, linking to the evidence item), plus the case's geolocation investigations (MG.8a). Tracks, events and the time slider later (W3.5) | `/cases/:id/map` | GEO-003 | MG / W3 |
 | Command palette | everywhere (§2) | UI-004 | any (X.1) |
 | An error while a screen draws: a card in that screen's place with Try again, which reads its data afresh; the rail, and a case's tabs, keep working (`components/screen-error.tsx`, the router's default) | every route | UI-009 | V |
 | Notes, Monitors, empty states | — | CORE-010, CORE-008 | Not designed yet |
-| Timeline: the case's images and videos on one time axis, sorted by best estimate. Each row has the estimate in words, its trust, a warning when a date doesn't fit, and a lane with the possible time as a band and a mark per claim. Trust is how filled a mark is (full, half, hollow); a claim that was set aside is a warning-coloured diamond. A row opens to every claim with its source, the reason for its trust, conflicts, and links to the evidence, job, geolocation or page. The axis follows all media or only the open items; dates far outside it are an arrow at the edge ([03 §7](03-data-model.md#7-time-claims)) | `/cases/:id/timeline` | MV-018 | W1 |
+| Timeline: the case's images and videos on one time axis, sorted by best estimate. Each row has the estimate in words, its trust, a warning when a date doesn't fit, and a lane with the possible time as a band and a mark per claim. Trust is how filled a mark is (full, half, hollow); a claim that was set aside is a grey diamond. A row opens to every claim with its source, the reason for its trust, conflicts, and links to the evidence, job, geolocation or page. The axis follows all media or only the open items; dates far outside it are an arrow at the edge ([03 §7](03-data-model.md#7-time-claims)) | `/cases/:id/timeline` | MV-018 | W1 |
 | Incidents: the case's events beside the one that is open, with its images and videos numbered as the timeline sorts them. On top, in words, how many are located and how far apart, and whether all can be from one moment. Then the map: a numbered marker (success colour) per confirmed location with its accuracy circle; markers that would hide each other become one ("1, 3"), and clicking it goes through its items. Then the Timeline tab's rows on one axis, each with its number, its confirmed location or **Geolocate**, a warning naming the items it can't share a moment with, and Remove; the last lane is the time possible for all of them. A marker and a row select each other. **New incident** and **Add media** pick from the case's images and videos ([03 §8](03-data-model.md#8-incidents)) | `/cases/:id/incidents?event=` | MV-019 | W1 |
 | Report: a form (title, opening text, and for entities, evidence files and notes a choice of all, some or, where it makes sense, none; "Choose" opens a filterable tick list), then the reports made so far with live progress, what each holds, Download report, Download ZIP and, when there is one, Download time stamp. An archived case shows only the list ([05 §7](05-evidence-spec.md)) | `/cases/:id/report` | CORE-011 | W1 (W1.1) |
 

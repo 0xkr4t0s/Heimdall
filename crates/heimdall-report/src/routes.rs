@@ -62,8 +62,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(state: ReportState) -> Router<S>
         .with_state(Shared { db, redis, enqueuer, registry })
 }
 
-/// These routes' part of the API's OpenAPI document. The Python API never had them, so they aren't
-/// in the frozen document; `frontend/openapi-ts.config.ts` reads the same file.
+/// These routes' part of the API's OpenAPI document.
 pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }

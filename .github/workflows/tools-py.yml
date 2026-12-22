@@ -1,6 +1,6 @@
 name: tools-py
 
-# The Python that remains (card R24, ADR-0043): tools/py/ and the tools image.
+# The Python that remains (card R24, ADR-0043): tools/py/ and its image stage, and the helper scripts.
 on:
   push:
     branches: [main]
@@ -8,13 +8,11 @@ on:
     paths:
       - "tools/py/**"
       - "tools/c2pa/**"
-      - "deploy/images/tools.Dockerfile"
-      - "scripts/update_tools.sh"
-      - "scripts/rust_parity/transcribe_fixtures.py"
+      - "deploy/images/heimdall.Dockerfile"
+      - "scripts/**"
+      - "crates/heimdall-adapter-sdk/tests/fixtures/**"
+      - "crates/heimdall-graph/tests/fixtures/stream/**"
       - ".github/workflows/tools-py.yml"
-      # The reference the transcription CLI and the locks are checked against, until gate G3.
-      - "backend/heimdall/adapters/media_transcribe/engine.py"
-      - "backend/uv.lock"
 
 permissions:
   contents: read
@@ -27,12 +25,18 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.12.0"
-      - run: uvx ruff@0.16.0 check --config tools/py/ruff.toml tools/py scripts/rust_parity/transcribe_fixtures.py
-      - run: uvx ruff@0.16.0 format --check --config tools/py/ruff.toml tools/py scripts/rust_parity/transcribe_fixtures.py
-      - name: Parity fixtures are what the Python engine prints
-        run: uv run --no-project --python 3.12 --with numpy==2.5.3 python scripts/rust_parity/transcribe_fixtures.py --check
+      - run: uvx ruff@0.16.0 check --config tools/py/ruff.toml tools/py
+      - run: uvx ruff@0.16.0 format --check --config tools/py/ruff.toml tools/py
       - name: Tests (stand-in library) and lock checks
         run: uv run --no-project --python 3.12 --with pytest --with numpy==2.5.3 pytest tools/py
+      - name: Tests of the helper scripts (canary runner, fixture scrubber)
+        run: uv run --no-project --python 3.12 --with pytest --with selectolax==1.0.0 pytest scripts/tests
+      - name: The JSON fixtures are what Python's json module does
+        run: uv run --no-project --python 3.12 python scripts/rust_parity/sdk_pyjson_fixtures.py --check
+      - name: The entity stream fixture is what FollowTheMoney writes
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev pkg-config # pyicu is built from source
+          uv run --no-project --python 3.12 --with followthemoney==4.11.0 python scripts/rust_parity/ftm_stream_fixtures.py --check
 
   # Each lock installs with its hashes, and the tool starts.
   envs:
@@ -74,7 +78,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f deploy/images/tools.Dockerfile --target tools-nomodel -t heimdall-tools:ci .
+      - run: docker build -f deploy/images/heimdall.Dockerfile --target tools-nomodel -t heimdall-tools:ci .
       - name: The tools run as the image's user
         run: |
           docker run --rm heimdall-tools:ci heimdall-transcribe --version

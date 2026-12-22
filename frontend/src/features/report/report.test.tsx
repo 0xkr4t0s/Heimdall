@@ -225,29 +225,15 @@ describe("CORE-011 the Report tab", () => {
     ).toHaveAttribute("href", expect.stringContaining("f".repeat(64)))
   })
 
-  it("makes none for an archived case, and says when the server can't", async () => {
+  it("makes none for an archived case", async () => {
     serve([done])
     server.use(
       http.get(api("/cases/:id"), () =>
         HttpResponse.json(makeCase({ status: "archived" }))
       )
     )
-    const { unmount } = await renderApp(URL)
+    await renderApp(URL)
     expect(await screen.findByText(/Reopen it to make/)).toBeVisible()
     expect(screen.queryByRole("button", { name: "Make report" })).toBeNull()
-    unmount()
-
-    server.use(
-      http.get(api(`/cases/${CASE}/exports`), () =>
-        HttpResponse.json(
-          { title: "Not found", status: 404, detail: "Not Found" },
-          { status: 404 }
-        )
-      )
-    )
-    await renderApp(URL)
-    expect(
-      await screen.findByText("This server can't make reports yet")
-    ).toBeVisible()
   })
 })

@@ -1,8 +1,8 @@
 # heimdall-c2pa
 
 Reads the C2PA Content Credentials of one image or video and prints them as one line of JSON (card
-W1.5, MV-017). The adapter `media_c2pa` starts it through the adapter SDK's tool kit; the tools image
-(`deploy/images/tools.Dockerfile`) builds it into `/usr/local/bin`.
+W1.5, MV-017). The adapter `media_c2pa` starts it through the adapter SDK's tool kit; the image
+(`deploy/images/heimdall.Dockerfile`) builds it into `/usr/local/bin`.
 
 ```
 heimdall-c2pa [--trust FILE.pem] --mime TYPE FILE

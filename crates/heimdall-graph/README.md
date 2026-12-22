@@ -45,7 +45,7 @@ The card ran 200 random scenarios on seed 2 and 20,000 random bodies on seed 7 w
 
 `stream::export` writes a case as FollowTheMoney JSON lines and `stream::import` states such a file in a case; what they do is in docs/03 §5.1, the routes in docs/07. There is no Python version.
 
-- `routes::stream_router::<S>()` is separate from `router()` because it also needs `EvidenceFiles: FromRef<S>`, which opens a stored evidence file by its hash: the blob store is `heimdall-evidence`'s, a crate of the same layer. `routes::openapi()` is the two routes' part of the API document (`data/openapi.json`); the frozen document doesn't have them.
+- `routes::stream_router::<S>()` is separate from `router()` because it also needs `EvidenceFiles: FromRef<S>`, which opens a stored evidence file by its hash: the blob store is `heimdall-evidence`'s, a crate of the same layer. `routes::openapi()` is the two routes' part of the API document (`data/openapi.json`); the other routes' part is in `heimdall-api`.
 - `stream::export` takes a connection, a case and a `Vocabulary`, so another crate can call it. `stream::export_selected` writes only the entities named, and leaves out values that name any other: the case export (docs/05 §7) uses it.
 - An import audits at its end, because every audit row takes the one lock on the hash chain and other work would wait for it.
 - An import tells Postgres to plan each query for the data it has now: tables that grow a thousandfold inside one transaction have no fresh statistics, and the cached plans scan them.
@@ -55,7 +55,7 @@ The card ran 200 random scenarios on seed 2 and 20,000 random bodies on seed 7 w
 The fixture comes from the library itself:
 
 ```sh
-PYTHONPATH=backend backend/.venv/bin/python scripts/rust_parity/ftm_stream_fixtures.py
+uv run --no-project --python 3.12 --with followthemoney==4.11.0 python scripts/rust_parity/ftm_stream_fixtures.py
 ```
 
 ## Differences from the Python reference

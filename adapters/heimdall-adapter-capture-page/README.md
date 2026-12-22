@@ -43,8 +43,7 @@ whichever merges later resolves appended lines only.
 
 ## Parity
 
-`scripts/rust_parity/capture_page_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/parity/`:
+`scripts/rust_parity/capture_page_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/parity/`:
 
 - `pure.json`: the input schema and 24 raw inputs as pydantic judges them, 26 snapshot timestamps,
   32 snapshot URLs, 336 Save Page Now answers, 13 job statuses, 19 archive.today addresses, 13 TLS

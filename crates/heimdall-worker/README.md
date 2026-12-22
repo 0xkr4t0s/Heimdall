@@ -25,7 +25,7 @@ The reference's API enqueued the arq task `fetch_tile` on the default queue and 
 
 ## How parity is proven
 
-`scripts/rust_parity/worker_fixtures.py` (from `backend/`, Python 3.12; `--check` in `backend.yml`; needs no database) writes:
+`scripts/rust_parity/worker_fixtures.py` (from `backend/`, Python 3.12; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md); needs no database) writes:
 
 - `tests/fixtures/queues.json`: `worker_settings(queue)` for the four queues (functions and their arq options, `max_jobs`, `job_timeout`, the health key, every option of each cron job) and the unknown-queue error. `tests/parity.rs` checks `spec()` against it.
 - `tests/fixtures/cron.json`: 1,085 `arq.cron.next_cron` answers for the worker's two cron jobs and five other option sets on made-up times. All match.

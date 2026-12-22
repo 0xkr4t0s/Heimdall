@@ -103,7 +103,7 @@ export function AdapterHealthPage() {
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[1360px] text-left">
-              <thead className="border-b text-[13px] text-muted-foreground">
+              <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-normal">Status</th>
                   <th className="px-3 py-3 font-normal">Adapter</th>
@@ -133,7 +133,7 @@ export function AdapterHealthPage() {
                       </td>
                       <td className="px-3 py-3">
                         <div className="font-semibold">{a.title}</div>
-                        <div className="text-[13px] text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {a.name}{" "}
                           <span className="font-mono text-xs">{a.version}</span>
                           {a.off_reason && !a.enabled
@@ -151,7 +151,7 @@ export function AdapterHealthPage() {
                           "Never"
                         )}
                       </td>
-                      <td className="px-3 py-3 text-[13px] text-text-secondary">
+                      <td className="px-3 py-3 text-sm text-text-secondary">
                         {a.last_failure_at ? (
                           <>
                             <Time value={a.last_failure_at} />
@@ -163,7 +163,7 @@ export function AdapterHealthPage() {
                           "None"
                         )}
                       </td>
-                      <td className="max-w-[260px] px-3 py-3 text-[13px] text-text-secondary">
+                      <td className="max-w-[260px] px-3 py-3 text-sm text-text-secondary">
                         <div>
                           {canary.text}
                           {canary.at ? (
