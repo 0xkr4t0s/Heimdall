@@ -241,9 +241,11 @@ async fn geoint_and_agent_routes_answer_as_the_python_api_did() {
     let enqueuer = Arc::new(RecordingEnqueuer::new());
     let runtime =
         Arc::new(AgentRuntime::new(test_db.runtime(), redis, enqueuer.clone(), registry, settings.clone()));
+    let evidence = tempfile::tempdir().unwrap();
     let state = AppState {
         geoint: GeointRoutes {
             db: test_db.runtime(),
+            store: heimdall_evidence::FilesystemBlobStore::new(evidence.path()).unwrap(),
             default_budget: GeointRoutes::budget_of(&settings.geoint),
             agent: runtime.clone(),
         },

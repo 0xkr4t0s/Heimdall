@@ -9,7 +9,10 @@ type Document = {
 
 // Routes that are new in Rust: each crate documents its own (heimdall-api serves the same files,
 // `openapi::added`). `src/api/openapi.json` stays the Python API's document until the switch.
-const ADDED = ["../crates/heimdall-timeline/data/openapi.json"]
+const ADDED = [
+  "../crates/heimdall-geoint/data/openapi_added.json",
+  "../crates/heimdall-timeline/data/openapi.json",
+]
 
 const read = (path: string) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as Document

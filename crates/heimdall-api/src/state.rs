@@ -111,6 +111,7 @@ impl FromRef<AppState> for GeointRoutes {
     fn from_ref(state: &AppState) -> Self {
         GeointRoutes {
             db: state.db.clone(),
+            store: state.store.clone(),
             default_budget: GeointRoutes::budget_of(&state.settings.geoint),
             agent: state.agent.clone(),
         }
