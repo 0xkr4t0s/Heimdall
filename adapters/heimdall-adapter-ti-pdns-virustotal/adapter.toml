@@ -1,0 +1,36 @@
+# W2.14 (TI-001, TI-002): passive DNS from VirusTotal: where a domain pointed, and what pointed at an
+# address.
+name = "ti_pdns_virustotal"
+version = "1.0.0"
+kind = "api"
+title = "Past addresses (VirusTotal passive DNS)"
+inputs = ["HdDomain", "HdIpAddress"]
+outputs = ["HdDomain", "HdIpAddress", "HdDnsRecord", "HdResolvesTo"]
+source_key = "virustotal"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__TI_PDNS_VIRUSTOTAL__API_KEY"]
+
+[rate_limit]
+# 11-data-sources: a free key allows 4 requests a minute and 500 a day; one token per page of 40.
+rate = 4
+per_seconds = 60
+burst = 4
+concurrency = 1
+
+[timeouts]
+run_s = 600  # ten pages wait about two minutes for their tokens
+
+[egress]
+default_route = "vpn"  # the query names the domain or address under investigation
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+HdDomain = "target"
+HdIpAddress = "target"
+
+[config]
+endpoint = "https://www.virustotal.com/api/v3"
+max_bytes = 5000000

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "NotFoundError",
+    "message": "Domain \"harbour.example.com\" not found"
+  }
+}

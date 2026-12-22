@@ -1,0 +1,58 @@
+{
+ "results": [
+  {
+   "submitter": {},
+   "task": {
+    "visibility": "public",
+    "method": "manual",
+    "domain": "example.com",
+    "apexDomain": "example.com",
+    "time": "2024-03-09T12:00:00.000Z",
+    "uuid": "0195a000-0000-7000-8000-000000000002",
+    "url": "https://example.com/moved"
+   },
+   "stats": {
+    "uniqIPs": 2,
+    "uniqCountries": 1,
+    "dataLength": 1256,
+    "encodedDataLength": 900,
+    "requests": 2
+   },
+   "page": {
+    "url": "https://landing.example.net/",
+    "domain": "landing.example.net",
+    "apexDomain": "example.net",
+    "ip": "198.51.99.7",
+    "asn": "AS15133",
+    "asnname": "EDGECAST, US",
+    "country": "US",
+    "server": "ECAcc (nyd/D11A)",
+    "mimeType": "text/html",
+    "tlsIssuer": "Example CA",
+    "tlsValidDays": 365,
+    "umbrellaRank": 4821
+   },
+   "_id": "0195a000-0000-7000-8000-000000000002",
+   "_score": null,
+   "sort": [
+    1700000000002,
+    "0195a000-0000-7000-8000-000000000002"
+   ],
+   "result": "https://urlscan.io/api/v1/result/0195a000-0000-7000-8000-000000000002/",
+   "screenshot": "https://urlscan.io/screenshots/0195a000-0000-7000-8000-000000000002.png"
+  },
+  {
+   "_id": "not-a-uuid",
+   "task": {},
+   "page": {},
+   "sort": [
+    1,
+    "x"
+   ]
+  }
+ ],
+ "total": 5,
+ "took": 9,
+ "has_more": false,
+ "search_date_limit_days": 1095
+}
