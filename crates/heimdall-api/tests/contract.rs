@@ -112,6 +112,8 @@ async fn replays_the_python_api_recording() {
         ("HEIMDALL_EVIDENCE_DIR", work.path().join("evidence").to_string_lossy().into_owned()),
         ("HEIMDALL_MAP__DIR", work.path().join("map").to_string_lossy().into_owned()),
         ("HEIMDALL_REDIS_URL", redis_url()),
+        // The default model when the API was recorded.
+        ("HEIMDALL_AI__MODEL", "claude-opus-5-5".to_owned()),
     ])
     .unwrap();
     // The recorder's key (`contract_api.py`: bytes 7..39, base64).

@@ -1,4 +1,4 @@
-# W1.3 (GEO-025, 13 §6.6): the weather at a place on past days, from Open-Meteo's archive, and the
+# W1.3 (GEO-025, 13 §6.7): the weather at a place on past days, from Open-Meteo's archive, and the
 # hours that fit what a picture shows. Run results and evidence only; nothing goes to the graph.
 name = "geo_weather"
 version = "1.0.0"

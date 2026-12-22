@@ -2,7 +2,7 @@
 
 Card W1.3 (GEO-025). Two adapters on one source, Open-Meteo's weather archive. New in Rust: there is no
 Python reference, so both names are in `heimdall_adapters::WITHOUT_REFERENCE`. The rules are
-docs/13 §6.6.
+docs/13 §6.7.
 
 - **`geo_weather`**: the weather at a place on past days, and which hours fit what a picture shows
   (sky, precipitation, ground, sun out). A tool of the geolocation agent and of the operator. Run

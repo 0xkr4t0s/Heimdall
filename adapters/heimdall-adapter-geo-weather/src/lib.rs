@@ -6,7 +6,7 @@
 //!   case's time claims, the shadows and the weather together. It writes the answer to the location's
 //!   `HdGeolocation`, so it is not one of the agent's tools: the operator starts it.
 //!
-//! The rules are in docs/13 §6.6. Only a place rounded to about a kilometre and a range of days leave
+//! The rules are in docs/13 §6.7. Only a place rounded to about a kilometre and a range of days leave
 //! the platform.
 
 pub mod chronolocate;

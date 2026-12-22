@@ -283,7 +283,7 @@ async fn live_evidence(
 }
 
 /// The weather accepted `weather_season` clues give in `sky`, `precipitation` and `ground`, the words
-/// `geo_weather` knows (13 §6.6). Anything else in such a clue is for people to read.
+/// `geo_weather` knows (13 §6.7). Anything else in such a clue is for people to read.
 fn weather_of(accepted: &[&ClueView], evidence: impl Fn(&ClueView) -> Option<String>) -> Option<SeenWeather> {
     let mut all = Map::new();
     let mut clue_ids = Vec::new();

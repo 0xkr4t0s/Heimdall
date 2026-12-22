@@ -48,6 +48,10 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     values.as_object_mut().unwrap().remove("timestamp");
     let auto_tools = values["geoint"]["auto_tools"].as_array_mut().unwrap();
     auto_tools.retain(|tool| !TOOLS_WITHOUT_REFERENCE.contains(&text(tool)));
+    // The default model has moved on since the reference was frozen.
+    if values["ai"]["model"] == "claude-opus-5-6" {
+        values["ai"]["model"] = "claude-opus-5-5".into();
+    }
     (values, secrets, map_dir)
 }
 

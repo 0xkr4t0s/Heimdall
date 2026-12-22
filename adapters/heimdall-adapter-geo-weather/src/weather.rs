@@ -312,7 +312,7 @@ fn tenth(x: f64) -> f64 {
     (x * 10.0).round() / 10.0
 }
 
-// The limits, in the archive's units. They are in docs/13 §6.6.
+// The limits, in the archive's units. They are in docs/13 §6.7.
 /// Low and middle clouds, in percent of the sky.
 const CLEAR_MOST: f64 = 40.0;
 const PARTLY_LEAST: f64 = 10.0;

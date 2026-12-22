@@ -1,6 +1,7 @@
 //! The provider interface every AI task uses (ADR-0010), ported from `heimdall/ai/providers/base.py`.
 
 use async_trait::async_trait;
+use heimdall_imaging::ImageLimits;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
@@ -39,6 +40,11 @@ pub trait LlmProvider: Send + Sync {
 
     /// True when the provider takes images in prompts (AI-008).
     fn vision(&self) -> bool;
+
+    /// The largest picture the model takes as it is; pictures are fitted to it before they are sent.
+    fn image_limits(&self) -> ImageLimits {
+        ImageLimits::default()
+    }
 
     /// The provider itself, to reach what only its own type has (tests, `heimdall ai-check`).
     fn as_any(&self) -> &dyn std::any::Any;

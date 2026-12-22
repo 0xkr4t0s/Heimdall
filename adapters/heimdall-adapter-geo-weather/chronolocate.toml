@@ -1,4 +1,4 @@
-# W1.3 (GEO-025, 13 §6.6): when a picture at a confirmed place was taken. Started by
+# W1.3 (GEO-025, 13 §6.7): when a picture at a confirmed place was taken. Started by
 # POST /api/geoint/investigations/{id}/chronolocate, which gathers its input from the case. It is not
 # in the agent's tool list (13 §6), because it writes the finding to the graph.
 name = "geo_chronolocate"
