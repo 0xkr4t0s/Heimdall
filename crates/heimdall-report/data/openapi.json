@@ -1,0 +1,371 @@
+{
+  "paths": {
+    "/api/cases/{case_id}/export": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Start Export",
+        "operationId": "start_export",
+        "description": "Makes a report and a ZIP of what was chosen, as a job (CORE-011). Its two files become evidence of the case; the ZIP is time stamped when an authority is configured. The answer's job reports progress like any other.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportStarted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/exports": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "List Exports",
+        "operationId": "list_exports",
+        "description": "The case's exports, newest first, at most 100.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExportOut"
+                  },
+                  "title": "Response List Exports"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExportIn": {
+        "title": "ExportIn",
+        "type": "object",
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string",
+            "maxLength": 300,
+            "default": "",
+            "description": "The report's title; empty for the case's"
+          },
+          "opening": {
+            "title": "Opening",
+            "type": "string",
+            "maxLength": 20000,
+            "default": "",
+            "description": "The operator's own words at the top of the report"
+          },
+          "entities": {
+            "title": "Entities",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all"
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Entity ids; relationships between them come along"
+              }
+            ],
+            "default": "all"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "cited"
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Evidence hashes"
+              }
+            ],
+            "default": "cited",
+            "description": "`cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle"
+          },
+          "notes": {
+            "title": "Notes",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all"
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Note ids"
+              }
+            ],
+            "default": "all"
+          }
+        }
+      },
+      "ExportStarted": {
+        "title": "ExportStarted",
+        "type": "object",
+        "required": [
+          "job_id"
+        ],
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          }
+        }
+      },
+      "ExportStamp": {
+        "title": "ExportStamp",
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "description": "The trusted time stamp over the ZIP",
+        "properties": {
+          "state": {
+            "title": "State",
+            "type": "string",
+            "enum": [
+              "off",
+              "stamped",
+              "failed"
+            ],
+            "description": "`off`: no authority is configured"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string",
+            "description": "The token's evidence item, when stamped"
+          },
+          "at": {
+            "title": "At",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The token's time, when stamped"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string",
+            "description": "Why there is none, when it failed"
+          }
+        }
+      },
+      "ExportResult": {
+        "title": "ExportResult",
+        "type": "object",
+        "required": [
+          "title",
+          "report_sha256",
+          "report_size",
+          "zip_sha256",
+          "zip_size",
+          "manifest_sha256",
+          "entities",
+          "evidence",
+          "notes",
+          "locations",
+          "left_out",
+          "timestamp"
+        ],
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "report_sha256": {
+            "title": "Report Sha256",
+            "type": "string"
+          },
+          "report_size": {
+            "title": "Report Size",
+            "type": "integer"
+          },
+          "zip_sha256": {
+            "title": "Zip Sha256",
+            "type": "string"
+          },
+          "zip_size": {
+            "title": "Zip Size",
+            "type": "integer"
+          },
+          "manifest_sha256": {
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "entities": {
+            "title": "Entities",
+            "type": "integer"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "integer"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "integer"
+          },
+          "locations": {
+            "title": "Locations",
+            "type": "integer"
+          },
+          "left_out": {
+            "title": "Left Out",
+            "type": "integer",
+            "description": "Evidence the report mentions and the ZIP doesn't hold"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/ExportStamp"
+          }
+        }
+      },
+      "ExportOut": {
+        "title": "ExportOut",
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "title",
+          "created_at",
+          "finished_at",
+          "error",
+          "result",
+          "report_available",
+          "zip_available"
+        ],
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "title": "Finished At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "title": "Error",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExportResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_available": {
+            "title": "Report Available",
+            "type": "boolean",
+            "description": "The report is still evidence of the case"
+          },
+          "zip_available": {
+            "title": "Zip Available",
+            "type": "boolean",
+            "description": "The ZIP is still evidence of the case"
+          }
+        }
+      }
+    }
+  }
+}

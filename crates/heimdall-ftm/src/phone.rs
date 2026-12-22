@@ -1,15 +1,15 @@
-//! The part of libphonenumber the reference code uses, ported from the Python `phonenumbers`
-//! package on its own metadata: parsing a number as written (with a region for national
-//! notation), the "possible" and "valid" checks, and E.164 output.
+//! The part of libphonenumber Heimdall uses, ported from the Python `phonenumbers` package on its
+//! own metadata: parsing a number as written (with a region for national notation), the "possible"
+//! and "valid" checks, the region and type of a number, and its formats.
 //!
 //! The functions keep the library's names and order so the two can be read side by side.
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use regex::{Regex, RegexBuilder};
+use regex::{Captures, Regex, RegexBuilder};
 
-use crate::data::{PHONES, PhoneDesc, PhoneRegion};
+use crate::data::{PHONES, PhoneDesc, PhoneFormat, PhoneRegion};
 use crate::pystr;
 
 const MIN_LENGTH_FOR_NSN: usize = 2;
@@ -20,9 +20,45 @@ const PLUS_CHARS: [char; 2] = ['+', '\u{ff0b}'];
 
 /// A parsed number: the calling code and the national number as its digits (leading zeros kept).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Number {
+pub struct Number {
     country_code: u32,
     national: String,
+    extension: Option<String>,
+}
+
+/// What a number is used for, as its country's numbering plan has it (`PhoneNumberType`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NumberType {
+    FixedLine,
+    Mobile,
+    /// The plan doesn't tell the two apart, as in the United States.
+    FixedLineOrMobile,
+    TollFree,
+    PremiumRate,
+    SharedCost,
+    Voip,
+    PersonalNumber,
+    Pager,
+    /// A company-wide number (universal access number).
+    Uan,
+    Voicemail,
+}
+
+/// Why a number can't be dialled as it is (`is_possible_number_with_reason`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LengthProblem {
+    TooShort,
+    TooLong,
+    /// Between the shortest and the longest, but no number of the plan has it.
+    Invalid,
+    /// Only diallable within its area: the area code is missing.
+    LocalOnly,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Style {
+    International,
+    National,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,6 +137,8 @@ enum Anchor {
     Full,
     /// `re.match`.
     Start,
+    /// `re.search`.
+    Anywhere,
 }
 
 /// A metadata pattern, compiled once. The text it meets is ASCII digits by then.
@@ -112,6 +150,7 @@ fn metadata_pattern(pattern: &'static str, anchor: Anchor) -> Arc<Regex> {
         let anchored = match anchor {
             Anchor::Full => format!("^(?:{pattern})$"),
             Anchor::Start => format!("^(?:{pattern})"),
+            Anchor::Anywhere => pattern.to_owned(),
         };
         match RegexBuilder::new(&anchored).unicode(false).build() {
             Ok(regex) => Arc::new(regex),
@@ -208,7 +247,7 @@ fn is_number_matching_desc(number: &str, desc: &'static PhoneDesc) -> bool {
 /// Whether the number is of some type (fixed line, mobile, ...) in this region.
 fn has_number_type(number: &str, metadata: &'static PhoneRegion) -> bool {
     general(metadata).is_some_and(|desc| is_number_matching_desc(number, desc))
-        && metadata.types.iter().any(|desc| is_number_matching_desc(number, desc))
+        && metadata.types.values().any(|desc| is_number_matching_desc(number, desc))
 }
 
 fn test_number_length(number: &str, metadata: &'static PhoneRegion) -> Length {
@@ -243,6 +282,20 @@ fn extract_country_code(number: &str) -> Option<(u32, &str)> {
     })
 }
 
+/// A `\1` template filled in from a match, as `re.sub` does.
+fn expand(template: &str, found: &Captures<'_>, out: &mut String) {
+    let mut chars = template.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => {
+                let group = chars.next().and_then(|d| d.to_digit(10)).unwrap_or(0) as usize;
+                out.push_str(found.get(group).map_or("", |m| m.as_str()));
+            }
+            _ => out.push(c),
+        }
+    }
+}
+
 /// The national number with the national prefix (and a carrier code) taken off, when the region
 /// has one and what is left still reads as a number of the region.
 fn maybe_strip_national_prefix(number: &str, metadata: &'static PhoneRegion) -> String {
@@ -260,16 +313,7 @@ fn maybe_strip_national_prefix(number: &str, metadata: &'static PhoneRegion) -> 
     let stripped = match rule {
         Some(rule) if last_group_matched => {
             let mut transformed = String::new();
-            let mut rule_chars = rule.chars();
-            while let Some(c) = rule_chars.next() {
-                match c {
-                    '\\' => {
-                        let group = rule_chars.next().and_then(|d| d.to_digit(10)).unwrap_or(0) as usize;
-                        transformed.push_str(found.get(group).map_or("", |m| m.as_str()));
-                    }
-                    _ => transformed.push(c),
-                }
-            }
+            expand(rule, &found, &mut transformed);
             transformed.push_str(&number[found.get(0).map_or(0, |m| m.end())..]);
             transformed
         }
@@ -358,9 +402,14 @@ fn build_national_number_for_parsing(number: &str) -> Result<String, ParseError>
     Ok(national)
 }
 
+/// The regions with a numbering plan, as upper-case ISO 3166 codes (and `AC`, `TA`, `XK`).
+pub fn is_region(region: &str) -> bool {
+    region_metadata(region).is_some()
+}
+
 /// `phonenumbers.parse(number, region)`. `region` is an upper-case region code; without a
 /// supported one the number has to start with `+`.
-pub(crate) fn parse(number: &str, region: Option<&str>) -> Option<Number> {
+pub fn parse(number: &str, region: Option<&str>) -> Option<Number> {
     parse_number(number, region).ok()
 }
 
@@ -376,11 +425,13 @@ fn parse_number(number: &str, region: Option<&str>) -> Result<Number, ParseError
     if metadata.is_none() && strip_plus(&national_number).is_none() {
         return Err(ParseError::InvalidCountryCode);
     }
-    let national_number = match EXTENSION.find(&national_number) {
-        Some(extension) if is_viable_phone_number(&national_number[..extension.start()]) => {
-            &national_number[..extension.start()]
+    let found = EXTENSION.captures(&national_number);
+    let (national_number, extension) = match found.as_ref().and_then(|found| Some((found, found.get(0)?))) {
+        Some((found, whole)) if is_viable_phone_number(&national_number[..whole.start()]) => {
+            let digits = found.iter().skip(1).flatten().next().map(|m| m.as_str().to_owned());
+            (&national_number[..whole.start()], digits.filter(|digits| !digits.is_empty()))
         }
-        _ => national_number.as_str(),
+        _ => (national_number.as_str(), None),
     };
     // `metadata_for_region(region.upper())`: a lower-case region failed the check above, but a
     // number with `+` gets here and then meets the region's metadata.
@@ -424,45 +475,165 @@ fn parse_number(number: &str, region: Option<&str>) -> Result<Number, ParseError
     if !(MIN_LENGTH_FOR_NSN..=MAX_LENGTH_FOR_NSN).contains(&normalized.len()) {
         return Err(ParseError::Other);
     }
-    Ok(Number { country_code, national: normalized })
+    Ok(Number { country_code, national: normalized, extension })
+}
+
+/// The template the library writes the number with: the first one for its leading digits whose
+/// pattern it matches.
+fn format_for(formats: &'static [PhoneFormat], national: &str) -> Option<&'static PhoneFormat> {
+    formats.iter().find(|PhoneFormat(pattern, _, leading, _)| {
+        leading.as_deref().is_none_or(|leading| metadata_pattern(leading, Anchor::Start).is_match(national))
+            && metadata_pattern(pattern, Anchor::Full).is_match(national)
+    })
 }
 
 impl Number {
-    /// `phonenumbers.is_possible_number`: the length fits the calling code's main region.
-    pub(crate) fn is_possible(&self) -> bool {
+    /// The country calling code, without `+`.
+    pub fn country_code(&self) -> u32 {
+        self.country_code
+    }
+
+    /// The national number as digits, without the prefix dialled before it at home.
+    pub fn national_number(&self) -> &str {
+        &self.national
+    }
+
+    pub fn extension(&self) -> Option<&str> {
+        self.extension.as_deref()
+    }
+
+    /// The regions that share the calling code, the main one first; none for a calling code that
+    /// belongs to no country (`+800`).
+    pub fn regions_of_country_code(&self) -> impl Iterator<Item = &'static str> {
         regions_for(self.country_code)
-            .and_then(|regions| regions.first())
-            .and_then(|region| metadata_for_region_or_calling_code(self.country_code, region))
-            .is_some_and(|metadata| {
-                matches!(
-                    test_number_length(&self.national, metadata),
-                    Length::Possible | Length::PossibleLocalOnly
-                )
-            })
+            .into_iter()
+            .flatten()
+            .map(String::as_str)
+            .filter(|r| *r != NON_GEO_REGION)
+    }
+
+    /// The plan of the calling code's main region, which also holds the formats of the others.
+    fn main_metadata(&self) -> Option<&'static PhoneRegion> {
+        let region = regions_for(self.country_code)?.first()?;
+        metadata_for_region_or_calling_code(self.country_code, region)
+    }
+
+    /// Whether the length fits the calling code's main region, and if not, why
+    /// (`phonenumbers.is_possible_number_with_reason`).
+    pub fn length_problem(&self) -> Option<LengthProblem> {
+        match self.main_metadata().map_or(Length::Invalid, |m| test_number_length(&self.national, m)) {
+            Length::Possible => None,
+            Length::PossibleLocalOnly => Some(LengthProblem::LocalOnly),
+            Length::TooShort => Some(LengthProblem::TooShort),
+            Length::TooLong => Some(LengthProblem::TooLong),
+            Length::Invalid => Some(LengthProblem::Invalid),
+        }
+    }
+
+    /// `phonenumbers.is_possible_number`: the length fits the calling code's main region.
+    pub fn is_possible(&self) -> bool {
+        matches!(self.length_problem(), None | Some(LengthProblem::LocalOnly))
+    }
+
+    /// `phonenumbers.region_code_for_number`: [`NON_GEO_REGION`] for a number of no country.
+    fn region_code(&self) -> Option<&'static str> {
+        let regions = regions_for(self.country_code)?;
+        if let [only] = regions.as_slice() {
+            return Some(only);
+        }
+        let of_region = |region: &&String| {
+            let Some(metadata) = region_metadata(region) else { return false };
+            match metadata.leading_digits.as_deref() {
+                Some(leading) => metadata_pattern(leading, Anchor::Start).is_match(&self.national),
+                None => has_number_type(&self.national, metadata),
+            }
+        };
+        regions.iter().find(of_region).map(String::as_str)
+    }
+
+    /// The region the number belongs to. None for a number of no country, and for one whose calling
+    /// code several regions share and none of them has.
+    pub fn region(&self) -> Option<&'static str> {
+        self.region_code().filter(|region| *region != NON_GEO_REGION)
     }
 
     /// `phonenumbers.is_valid_number`: the number matches a number type of the region it belongs to.
-    pub(crate) fn is_valid(&self) -> bool {
-        let Some(regions) = regions_for(self.country_code) else { return false };
-        let region = match regions.as_slice() {
-            [only] => Some(only),
-            regions => regions.iter().find(|region| {
-                let Some(metadata) = region_metadata(region) else { return false };
-                match metadata.leading_digits.as_deref() {
-                    Some(leading) => metadata_pattern(leading, Anchor::Start).is_match(&self.national),
-                    None => has_number_type(&self.national, metadata),
-                }
-            }),
-        };
-        let Some(region) = region else { return false };
+    pub fn is_valid(&self) -> bool {
+        let Some(region) = self.region_code() else { return false };
         metadata_for_region_or_calling_code(self.country_code, region).is_some_and(|metadata| {
             (region == NON_GEO_REGION || metadata.country_code == self.country_code)
                 && has_number_type(&self.national, metadata)
         })
     }
 
+    /// `phonenumbers.number_type`: None for a number that isn't valid.
+    pub fn number_type(&self) -> Option<NumberType> {
+        let metadata = metadata_for_region_or_calling_code(self.country_code, self.region_code()?)?;
+        if !general(metadata).is_some_and(|desc| is_number_matching_desc(&self.national, desc)) {
+            return None;
+        }
+        let is = |name: &str| {
+            metadata.types.get(name).is_some_and(|desc| is_number_matching_desc(&self.national, desc))
+        };
+        let special = [
+            ("premium_rate", NumberType::PremiumRate),
+            ("toll_free", NumberType::TollFree),
+            ("shared_cost", NumberType::SharedCost),
+            ("voip", NumberType::Voip),
+            ("personal_number", NumberType::PersonalNumber),
+            ("pager", NumberType::Pager),
+            ("uan", NumberType::Uan),
+            ("voicemail", NumberType::Voicemail),
+        ];
+        if let Some((_, found)) = special.into_iter().find(|(name, _)| is(name)) {
+            return Some(found);
+        }
+        match (is("fixed_line"), metadata.same_mobile_and_fixed_line || is("mobile")) {
+            (true, true) => Some(NumberType::FixedLineOrMobile),
+            (true, false) => Some(NumberType::FixedLine),
+            (false, true) if !metadata.same_mobile_and_fixed_line => Some(NumberType::Mobile),
+            (false, _) => None,
+        }
+    }
+
+    /// The national number spaced as the library writes it (`_format_nsn`).
+    fn format_national_number(&self, style: Style) -> String {
+        let Some(metadata) = self.main_metadata() else { return self.national.clone() };
+        let formats = if style == Style::National || metadata.intl_formats.is_empty() {
+            &metadata.formats
+        } else {
+            &metadata.intl_formats
+        };
+        let Some(PhoneFormat(pattern, template, _, prefix_rule)) = format_for(formats, &self.national) else {
+            return self.national.clone();
+        };
+        let mut template = template.clone();
+        // The rule says how the first group is written after the national prefix: `0\1`, `(\1)`.
+        if let (Style::National, Some(rule), Some(at)) = (style, prefix_rule, template.find('\\')) {
+            let group = template[at..].chars().take(2).collect::<String>();
+            template.replace_range(at..at + group.len(), &rule.replace("\\1", &group));
+        }
+        metadata_pattern(pattern, Anchor::Anywhere)
+            .replace_all(&self.national, |found: &Captures<'_>| {
+                let mut out = String::new();
+                expand(&template, found, &mut out);
+                out
+            })
+            .into_owned()
+    }
+
+    /// As written for readers abroad, `+44 20 7946 0018`, without the extension.
+    pub fn international(&self) -> String {
+        format!("+{} {}", self.country_code, self.format_national_number(Style::International))
+    }
+
+    /// As written and dialled in its own country, `020 7946 0018`, without the extension.
+    pub fn national(&self) -> String {
+        self.format_national_number(Style::National)
+    }
+
     /// `+<calling code><national number>`.
-    pub(crate) fn e164(&self) -> String {
+    pub fn e164(&self) -> String {
         format!("+{}{}", self.country_code, self.national)
     }
 }
@@ -479,7 +650,7 @@ mod tests {
     #[test]
     fn every_metadata_pattern_compiles() {
         for metadata in PHONES.regions.values().chain(PHONES.nongeo.values()) {
-            for desc in metadata.general.iter().chain(&metadata.types) {
+            for desc in metadata.general.iter().chain(metadata.types.values()) {
                 metadata_pattern(&desc.0, Anchor::Full);
             }
             let prefixes = [
@@ -489,6 +660,10 @@ mod tests {
             ];
             for pattern in prefixes.into_iter().flatten() {
                 metadata_pattern(pattern, Anchor::Start);
+            }
+            for PhoneFormat(pattern, _, leading, _) in metadata.formats.iter().chain(&metadata.intl_formats) {
+                metadata_pattern(pattern, Anchor::Full);
+                leading.as_deref().map(|leading| metadata_pattern(leading, Anchor::Start));
             }
         }
         assert!(VALID_NUMBER.is_match("+44 20 7946 0958") && EXTENSION.is_match("020 7946 0958 ext. 12"));
