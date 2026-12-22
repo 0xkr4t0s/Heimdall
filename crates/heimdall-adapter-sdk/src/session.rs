@@ -25,6 +25,8 @@ pub struct SessionPrompt {
     /// The tools [`SessionAgent::call`] answers. The runtime adds the tools that run as jobs and those
     /// for looking at evidence, whose names are taken.
     pub tools: Vec<SessionTool>,
+    /// Tools on offer that this conversation does without, by name: a feature that is switched off.
+    pub without: Vec<String>,
 }
 
 /// A tool the adapter answers itself, inside its run.

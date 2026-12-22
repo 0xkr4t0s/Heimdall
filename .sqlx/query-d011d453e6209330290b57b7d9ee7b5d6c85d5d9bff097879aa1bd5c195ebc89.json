@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.entity SET schema = $2, base_schema = $2 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d011d453e6209330290b57b7d9ee7b5d6c85d5d9bff097879aa1bd5c195ebc89"
+}

@@ -303,7 +303,7 @@ pub const DEFAULT_AUTO_TOOLS: [&str; 16] = [
 /// `auto_tools` are the tools the agent runs without asking (13 §6); every other tool on offer is
 /// an outside tool and needs the operator's one approval per investigation. Set it as a JSON list,
 /// e.g. `HEIMDALL_GEOINT__AUTO_TOOLS='["media_crop", "geo_*"]'`. `agent_adapter` is the `ai`
-/// adapter that runs a round.
+/// adapter that runs a round, `case_agent_adapter` the one that does for a case investigation (AI-009).
 ///
 /// An investigation that runs as one session (AI-012, ADR-0049) has a budget in money and time in place
 /// of the first three: `session_max_usd` and `session_max_minutes`.
@@ -318,6 +318,7 @@ pub struct GeointSettings {
     pub extra_skills_dir: Option<PathBuf>,
     pub auto_tools: Vec<String>,
     pub agent_adapter: String,
+    pub case_agent_adapter: String,
 }
 
 impl Default for GeointSettings {
@@ -331,6 +332,7 @@ impl Default for GeointSettings {
             extra_skills_dir: None,
             auto_tools: DEFAULT_AUTO_TOOLS.iter().map(|tool| (*tool).to_owned()).collect(),
             agent_adapter: "ai_geolocate".to_owned(),
+            case_agent_adapter: "ai_investigate".to_owned(),
         }
     }
 }
@@ -481,6 +483,34 @@ impl Default for TimestampSettings {
     }
 }
 
+/// Sanctions and PEP screening (INV-006): the OpenSanctions collections kept in the database. Nothing
+/// is fetched until `heimdall datasets refresh opensanctions` loads them once; the default worker
+/// keeps them current after that. New with the Rust backend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SanctionsSettings {
+    /// OpenSanctions' names of the collections to load.
+    pub datasets: Vec<String>,
+    /// Where the bulk data is published.
+    pub url: String,
+    /// Egress route of the download, which says nothing about any case (06 §2).
+    pub route: String,
+    /// Where a file is kept while it is loaded; default `<evidence_dir>/cache/datasets`,
+    /// which backups leave out.
+    pub dir: Option<PathBuf>,
+}
+
+impl Default for SanctionsSettings {
+    fn default() -> Self {
+        Self {
+            datasets: ["sanctions", "peps"].map(str::to_owned).to_vec(),
+            url: "https://data.opensanctions.org".to_owned(),
+            route: "direct".to_owned(),
+            dir: None,
+        }
+    }
+}
+
 /// How serious an alert is, least first (CORE-009).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -572,8 +602,8 @@ impl Default for AlertSettings {
     }
 }
 
-/// The collector (02 §6.4, GEO-001, NFR-010): how often it asks for aircraft positions, which sources
-/// it asks, and how long it keeps what they say. New with the Rust backend.
+/// The collector (02 §6.4, GEO-001, GEO-002, NFR-010): how often it asks for aircraft positions, which
+/// sources it asks, where it hears ships, and how long it keeps what they say. New with the Rust backend.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CollectorSettings {
@@ -591,6 +621,11 @@ pub struct CollectorSettings {
     pub airplaneslive_api_key: Option<Secret>,
     /// What the airplanes.live plan allows, by the day. The smallest has 250,000 requests a month.
     pub airplaneslive_requests_per_day: u32,
+    /// The `/v1/stream` of an aiscast server: Open Waters, or one of the operator's own. Empty turns
+    /// ship tracking off.
+    pub ais_url: String,
+    /// Sent to it when set. Open Waters answers without one, for a smaller area and fewer ships.
+    pub ais_api_key: Option<Secret>,
     /// Every position is kept this long.
     pub retention_days: u32,
     /// One position per aircraft in each interval of this many seconds is kept for good.
@@ -616,6 +651,8 @@ impl Default for CollectorSettings {
             adsblol_requests_per_day: 500,
             airplaneslive_api_key: None,
             airplaneslive_requests_per_day: 8000,
+            ais_url: "wss://ais.openwaters.io/v1/stream".to_owned(),
+            ais_api_key: None,
             retention_days: 90,
             sample_s: 300,
         }
@@ -644,6 +681,7 @@ pub struct Settings {
     pub geoint: GeointSettings,
     pub map: MapSettings,
     pub timestamp: TimestampSettings,
+    pub sanctions: SanctionsSettings,
     pub alerts: AlertSettings,
     pub collector: CollectorSettings,
 
@@ -672,6 +710,7 @@ impl Default for Settings {
             geoint: GeointSettings::default(),
             map: MapSettings::default(),
             timestamp: TimestampSettings::default(),
+            sanctions: SanctionsSettings::default(),
             alerts: AlertSettings::default(),
             collector: CollectorSettings::default(),
             egress_routes: BTreeMap::from([("direct".to_owned(), EgressRoute::default())]),
@@ -705,6 +744,11 @@ impl Settings {
     /// Where the map's files live: `map.dir`, or `<evidence_dir>/map`.
     pub fn map_dir(&self) -> PathBuf {
         self.map.dir.clone().unwrap_or_else(|| self.evidence_dir.join("map"))
+    }
+
+    /// Where a dataset is kept while it is loaded: `sanctions.dir`, or `<evidence_dir>/cache/datasets`.
+    pub fn sanctions_dir(&self) -> PathBuf {
+        self.sanctions.dir.clone().unwrap_or_else(|| self.evidence_dir.join("cache").join("datasets"))
     }
 
     /// The range checks the types don't express.
@@ -746,6 +790,11 @@ impl Settings {
                 let message = format!("expected {} or more", CollectorSettings::MIN_REQUESTS_PER_DAY);
                 return Err(ConfigError::at(&["collector", name], message));
             }
+        }
+        let ais_url = &collector.ais_url;
+        if !(ais_url.is_empty() || ais_url.starts_with("wss://") || ais_url.starts_with("ws://")) {
+            let message = "expected a wss:// or ws:// address, or nothing".to_owned();
+            return Err(ConfigError::at(&["collector", "ais_url"], message));
         }
         if !(1..=CollectorSettings::MAX_RETENTION_DAYS).contains(&collector.retention_days) {
             let message = format!("expected 1 to {} days", CollectorSettings::MAX_RETENTION_DAYS);
@@ -878,6 +927,22 @@ mod tests {
     }
 
     #[test]
+    fn inv006_the_sanctions_lists_are_set_by_name() {
+        let settings = load(&[("HEIMDALL_EVIDENCE_DIR", "/data")]).unwrap();
+        assert_eq!(settings.sanctions, SanctionsSettings::default());
+        assert_eq!(settings.sanctions_dir(), PathBuf::from("/data/cache/datasets"));
+        let settings = load(&[
+            ("HEIMDALL_SANCTIONS__DATASETS", r#"["sanctions"]"#),
+            ("HEIMDALL_SANCTIONS__ROUTE", "vpn"),
+            ("HEIMDALL_SANCTIONS__DIR", "/scratch"),
+        ])
+        .unwrap();
+        assert_eq!(settings.sanctions.datasets, ["sanctions"]);
+        assert_eq!(settings.sanctions.route, "vpn");
+        assert_eq!(settings.sanctions_dir(), PathBuf::from("/scratch"));
+    }
+
+    #[test]
     fn core009_the_webhook_is_off_until_set_and_its_address_never_prints() {
         assert_eq!(load(&[]).unwrap().alerts, AlertSettings::default());
         let settings = load(&[
@@ -911,6 +976,7 @@ mod tests {
             ("HEIMDALL_COLLECTOR__POLL_S", "1"),
             ("HEIMDALL_COLLECTOR__ADSBLOL_REQUESTS_PER_DAY", "0"),
             ("HEIMDALL_COLLECTOR__AIRPLANESLIVE_REQUESTS_PER_DAY", "0"),
+            ("HEIMDALL_COLLECTOR__AIS_URL", "https://ais.openwaters.io/v1/stream"),
             ("HEIMDALL_COLLECTOR__RETENTION_DAYS", "0"),
             ("HEIMDALL_COLLECTOR__SAMPLE_S", "0"),
         ] {

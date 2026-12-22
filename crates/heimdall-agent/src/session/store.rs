@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 
 use crate::runtime::{Result, internal, is_final, parse_agent, refused};
+use crate::session::case::PROPOSE_PLAN;
 use crate::session::reader::Contents;
 
 /// An open session and what the run knows of it.
@@ -205,6 +206,21 @@ impl Writing {
         Ok(())
     }
 
+    /// The transaction, for a graph service.
+    pub fn conn(&mut self) -> &mut PgConnection {
+        &mut self.tx
+    }
+
+    /// Streams an entity that was written, as `ctx.emit_entity` does.
+    pub async fn entity(&mut self, payload: Value) -> Result<()> {
+        let (job_id, run_id) = (&self.round.job_id, &self.round.run_id);
+        let event = events::add_event(&mut self.tx, job_id, Some(run_id), "entity", payload)
+            .await
+            .map_err(internal)?;
+        self.events.push(event);
+        Ok(())
+    }
+
     pub async fn heard(&mut self, session: &Session) -> Result<()> {
         sqlx::query!(
             "UPDATE geoint.session SET heard_seq = $2, accepted_seq = $3 WHERE id = $1",
@@ -347,6 +363,9 @@ pub enum Known {
     Answer(SessionAnswer),
     /// Its job has ended.
     Result(Box<ToolResult>),
+    /// What a tool inside the run found, with the texts it is about: read before it is passed on, as a
+    /// job's result is.
+    Read(Box<ToolResult>, Contents),
 }
 
 /// What has become of these calls, by the model's ids. A call that is not in it still has to be made:
@@ -383,6 +402,42 @@ pub async fn known(
         }
     }
     Ok(known)
+}
+
+/// Answers the call that proposed a plan, in the investigation's open session (AI-009).
+pub async fn answer_plan(
+    conn: &mut PgConnection,
+    investigation_id: &str,
+    call_id: &str,
+    text: &str,
+    is_error: bool,
+) -> Result<()> {
+    sqlx::query!(
+        "INSERT INTO geoint.session_call (session_id, call_id, tool, answer)
+         SELECT id, $2, $3, $4 FROM geoint.session WHERE investigation_id = $1 AND ended_at IS NULL
+         ON CONFLICT (session_id, call_id) DO UPDATE SET job_call = NULL, answer = EXCLUDED.answer",
+        investigation_id,
+        call_id,
+        PROPOSE_PLAN,
+        json!({"text": text, "pictures": [], "is_error": is_error}),
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// The model and prompt of the session's last turn: the runtime writes a turn's step before it carries out
+/// the turn's calls.
+pub async fn turn_ai(conn: &mut PgConnection, investigation_id: &str) -> Result<BTreeMap<String, String>> {
+    let ai = sqlx::query_scalar!(
+        r#"SELECT payload->'ai' AS "ai!" FROM geoint.step
+           WHERE investigation_id = $1 AND kind = 'round' AND payload ? 'ai' ORDER BY seq DESC LIMIT 1"#,
+        investigation_id
+    )
+    .fetch_optional(conn)
+    .await?;
+    let ai = ai.and_then(|ai| serde_json::from_value::<BTreeMap<String, String>>(ai).ok());
+    ai.filter(|ai| !ai.is_empty()).ok_or_else(|| internal("the session's turn is not in the trail"))
 }
 
 fn read_answer(value: &Value) -> SessionAnswer {

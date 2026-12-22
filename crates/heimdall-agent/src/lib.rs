@@ -8,6 +8,7 @@
 //!   requests, cutting results for the next round).
 //! - [`session`]: an investigation as one stored conversation (AI-012, ADR-0049).
 //! - [`routes::router`]: the operator's control routes, which `heimdall-api` mounts.
+//! - [`unattended`]: an investigation a rule of the operator's starts (CORE-016).
 //! - The runtime implements `heimdall_jobs::agent::AgentHook` (the worker hands it to the runner
 //!   as `Deps::agent`) and `heimdall_geoint::AgentHook` (the investigation routes' `agent`).
 
@@ -18,6 +19,8 @@ pub mod rules;
 pub mod runtime;
 pub mod session;
 pub mod testing;
+pub mod unattended;
 
 pub use routes::{AgentRoutes, router};
-pub use runtime::AgentRuntime;
+pub use runtime::{AgentRuntime, PlanDecision};
+pub use unattended::Unattended;

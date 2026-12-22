@@ -13,6 +13,10 @@ disallowed-methods = [
     { path = "reqwest::Client::builder", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
     { path = "reqwest::ClientBuilder::new", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
     { path = "reqwest::get", reason = "build HTTP clients with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "tokio_tungstenite::connect_async", reason = "open WebSockets with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "tokio_tungstenite::connect_async_with_config", reason = "open WebSockets with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "tokio_tungstenite::client_async", reason = "open WebSockets with heimdall-egress (docs/06 §2)", allow-invalid = true },
+    { path = "tokio_tungstenite::client_async_with_config", reason = "open WebSockets with heimdall-egress (docs/06 §2)", allow-invalid = true },
     { path = "std::process::Command::new", reason = "start external tools with the adapter SDK tool kit (docs/04)" },
     { path = "tokio::process::Command::new", reason = "start external tools with the adapter SDK tool kit (docs/04)", allow-invalid = true },
 ]

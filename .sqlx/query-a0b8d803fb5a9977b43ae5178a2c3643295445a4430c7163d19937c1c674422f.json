@@ -1,0 +1,222 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.rule_id, s.rule_name, s.case_id, s.alert_id, a.title AS \"alert_title?\", s.outcome, s.reason,\n                  s.input, s.left_out, s.job_id, j.status AS \"job_status?\", s.investigation_id,\n                  i.status AS \"investigation_status?\", s.max_micros, s.ts,\n                  (SELECT coalesce(sum(u.cost_micros), 0)::bigint FROM core.ai_usage u JOIN jobs.job uj ON uj.id = u.job_id\n                   WHERE uj.id = s.job_id OR uj.investigation_id = s.investigation_id) AS \"spent!\"\n           FROM monitors.rule_start s LEFT JOIN monitors.alert a ON a.id = s.alert_id\n           LEFT JOIN jobs.job j ON j.id = s.job_id LEFT JOIN geoint.investigation i ON i.id = s.investigation_id\n           WHERE ($1::varchar IS NULL OR s.case_id = $1)\n             AND ($2::varchar IS NULL OR s.rule_id = $2)\n             AND ($3::varchar IS NULL OR s.alert_id = $3)\n             AND ($4::varchar IS NULL OR s.job_id = $4)\n             AND ($5::varchar IS NULL OR s.investigation_id = $5)\n             AND ($6::timestamptz IS NULL OR (s.ts, s.id) < ($6, $7::varchar))\n           ORDER BY s.ts DESC, s.id DESC LIMIT $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "rule_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "rule_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "rule_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "rule_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "alert_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "alert_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "alert_title?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "monitors.alert",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "outcome",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "input"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "left_out",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "left_out"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "job_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "job_status?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "investigation_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "investigation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "investigation_status?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "max_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "max_micros"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule_start",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "spent!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Varchar",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a0b8d803fb5a9977b43ae5178a2c3643295445a4430c7163d19937c1c674422f"
+}

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS rule, a.id AS alert\n               FROM monitors.rule r JOIN core.\"case\" c ON c.id = r.case_id AND c.status = 'open'\n               JOIN monitors.alert a ON a.case_id = r.case_id AND a.kind = r.alert_kind\n                    AND (r.monitor_id IS NULL OR a.monitor_id = r.monitor_id)\n               WHERE r.active AND a.ts >= r.active_since AND a.ts > $1 AND a.rule_start_id IS NULL\n                 AND NOT EXISTS (SELECT 1 FROM monitors.rule_start s WHERE s.rule_id = r.id AND s.alert_id = a.id)\n               ORDER BY a.ts, a.id, r.id LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "rule",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "alert",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.alert",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "4f6ae88590c4b159b49ace85e023a1c74c092b4eeca9c032a35734ecc21b39f1"
+}

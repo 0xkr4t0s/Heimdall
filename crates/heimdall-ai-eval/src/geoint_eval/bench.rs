@@ -118,8 +118,22 @@ pub struct BenchParts {
 #[error("{0}")]
 pub struct BenchError(pub String);
 
-fn stop(e: impl std::fmt::Display) -> BenchError {
+pub(crate) fn stop(e: impl std::fmt::Display) -> BenchError {
     BenchError(e.to_string())
+}
+
+/// A scratch database and the Redis beside it, which hold nothing of a deployment.
+pub(crate) async fn scratch() -> Result<(ConnectionManager, TestDatabase), BenchError> {
+    let url = std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| REDIS_URL.to_owned());
+    let client = redis::Client::open(url).map_err(stop)?;
+    let redis = client
+        .get_connection_manager()
+        .await
+        .map_err(|e| BenchError(format!("the scratch Redis can't be reached ({e}): {SERVICES}")))?;
+    let db = TestDatabase::migrated()
+        .await
+        .ok_or_else(|| BenchError(format!("the scratch database can't be reached: {SERVICES}")))?;
+    Ok((redis, db))
 }
 
 /// The scratch environment the photos are run in.
@@ -168,15 +182,7 @@ impl Bench {
         }
         let settings = Arc::new(parts.settings.clone());
 
-        let url = std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| REDIS_URL.to_owned());
-        let client = redis::Client::open(url).map_err(stop)?;
-        let redis = client
-            .get_connection_manager()
-            .await
-            .map_err(|e| BenchError(format!("the scratch Redis can't be reached ({e}): {SERVICES}")))?;
-        let db = TestDatabase::migrated()
-            .await
-            .ok_or_else(|| BenchError(format!("the scratch database can't be reached: {SERVICES}")))?;
+        let (redis, db) = scratch().await?;
         let database = db.runtime();
 
         let registry = Arc::new(offered);
@@ -500,12 +506,12 @@ fn replaying(real: &Registry, corpus: &Path, environ: &[(String, String)]) -> Re
     Registry::new(real.iter().map(stand_in).collect(), environ).map_err(stop)
 }
 
-fn shown(e: &AiError) -> String {
+pub(crate) fn shown(e: &AiError) -> String {
     format!("{}: {}", e.error_class(), e.message)
 }
 
 /// The class and message of the round that failed last.
-fn last_failure(state: &GeointState) -> (String, String) {
+pub(crate) fn last_failure(state: &GeointState) -> (String, String) {
     let failed = json!("round_failed");
     let step = state.steps.iter().rev().find(|s| s.payload.get("event") == Some(&failed));
     let text = |key: &str| {

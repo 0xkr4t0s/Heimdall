@@ -9,10 +9,10 @@
 //!   queue and polls every half second (arq's `poll_delay`), so a lost notification only delays a
 //!   run. At most `max_jobs` runs, tile requests and cron jobs run at once.
 //! - The default worker answers the API's imagery tile requests
-//!   ([`heimdall_jobs::tile_queue`]), runs the integrity check on Sundays at 03:00 and, when an
-//!   authority is configured, gets trusted timestamps for new captures every minute (EVD-006); the ai
-//!   worker runs the agent sweep every minute at :20. A cron tick runs once across the workers of a
-//!   queue (arq's `unique`).
+//!   ([`heimdall_jobs::tile_queue`]), runs the integrity check on Sundays at 03:00, brings the loaded
+//!   sanctions lists up to date at 04:23 (INV-006) and, when an authority is configured, gets trusted
+//!   timestamps for new captures every minute (EVD-006); the ai worker runs the agent sweep every
+//!   minute at :20. A cron tick runs once across the workers of a queue (arq's `unique`).
 //! - Writes a health line (arq's format) to its health key at start and hourly.
 //! - On a signal it stops taking work, waits up to [`WorkerOptions::shutdown_grace`] for what is
 //!   running, and returns. A run still going then stays `running` until a worker recovers it, as a
@@ -29,6 +29,7 @@ use heimdall_core::Settings;
 use heimdall_evidence::{FilesystemBlobStore, timestamp};
 use heimdall_geoint::registry::{SkillRegistry, load_for_settings};
 use heimdall_jobs::models::now;
+use heimdall_jobs::plan_queue::{self, PlanRequest};
 use heimdall_jobs::queue::{CHANNEL, claim_next};
 use heimdall_jobs::runner::ORPHAN_GRACE_S;
 use heimdall_jobs::skills::SkillLoader;
@@ -37,6 +38,7 @@ use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
 use heimdall_monitors::Engine;
 use heimdall_monitors::push::push_alerts;
+use heimdall_monitors::rules::Rules;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use sqlx::postgres::PgListener;
@@ -47,7 +49,7 @@ use tokio::task::JoinSet;
 use crate::cron::next_cron;
 use crate::integrity::verify_integrity;
 use crate::queues::{CronJob, CronTask, QueueSpec, spec};
-use crate::wiring::{self, AgentResources, Sweep};
+use crate::wiring::{self, AgentResources, ChannelMedia, Sweep};
 use crate::{Result, WorkerError};
 
 /// Timings a test can shorten.
@@ -236,6 +238,9 @@ impl Worker {
         loops.spawn(listen(shared.clone(), wake.clone(), stop_rx.clone()));
         if shared.spec.tiles && shared.tiles.is_some() {
             loops.spawn(serve_tiles(shared.clone(), stop_rx.clone()));
+        }
+        if shared.spec.plans {
+            loops.spawn(serve_plans(shared.clone(), stop_rx.clone()));
         }
         for job in shared.spec.crons.clone() {
             loops.spawn(run_cron(shared.clone(), job, stop_rx.clone()));
@@ -458,6 +463,53 @@ async fn fetch_tile(
     }
 }
 
+// ---------- subscriptions ----------
+
+/// What the API asks for the operator's subscriptions (AI-014), beside the runs. A
+/// request waits for no run: a full worker would leave the operator looking at a sign-in that hangs.
+async fn serve_plans(shared: Arc<Shared>, mut stop: watch::Receiver<bool>) {
+    let config = redis::AsyncConnectionConfig::new().set_response_timeout(None);
+    let mut tasks = JoinSet::new();
+    'connect: while !*stop.borrow() {
+        let mut conn = match shared.redis_client.get_multiplexed_async_connection_with_config(&config).await {
+            Ok(conn) => conn,
+            Err(e) => {
+                tracing::warn!(error = %e, "plans.wait_failed");
+                tokio::select! {
+                    () = stopped(&mut stop) => break,
+                    () = tokio::time::sleep(Duration::from_secs(1)) => continue,
+                }
+            }
+        };
+        while !*stop.borrow() {
+            while tasks.try_join_next().is_some() {}
+            match plan_queue::next_request(&mut conn, shared.options.tile_wait).await {
+                Ok(Some(request)) => {
+                    tasks.spawn(do_plan_task(shared.clone(), request));
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    tracing::warn!(error = %e, "plans.wait_failed");
+                    continue 'connect;
+                }
+            }
+        }
+    }
+    // A sign-in's code can be used once: let it finish.
+    while tasks.join_next().await.is_some() {}
+}
+
+async fn do_plan_task(shared: Arc<Shared>, request: PlanRequest) {
+    let environ: Vec<(String, String)> = std::env::vars().collect();
+    let done =
+        heimdall_ai::plans::desk::perform(&shared.deps.db, &shared.deps.settings, environ, &request.task)
+            .await;
+    let mut redis = shared.deps.redis.clone();
+    if let Err(e) = plan_queue::answer(&mut redis, &request, &done).await {
+        tracing::warn!(error = %e, "plans.answer_failed");
+    }
+}
+
 // ---------- cron ----------
 
 fn utc_now() -> PrimitiveDateTime {
@@ -522,14 +574,38 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
         CronTask::StampEvidence => {
             timestamp::sweep(&deps.db, &deps.store, &deps.settings).await?;
         }
+        CronTask::RefreshSanctions => {
+            // Each collection's error is stored with it and logged; the others go on.
+            for refreshed in
+                heimdall_sanctions::refresh(&deps.db, &deps.settings, heimdall_sanctions::Which::Due, &|_| {})
+                    .await
+                    .map_err(|e| WorkerError::Setup(e.to_string()))?
+            {
+                if let Err(e) = refreshed.outcome {
+                    tracing::error!(module = "sanctions", dataset = refreshed.dataset, error = %e, "sanctions.refresh_failed");
+                }
+            }
+        }
         CronTask::RunMonitors => {
+            let media = ChannelMedia::new(&deps.registry, &deps.settings);
             let engine = Engine {
                 db: &deps.db,
                 redis: &deps.redis,
                 registry: &deps.registry,
                 enqueuer: deps.enqueuer.as_ref(),
+                media: Some(&media),
             };
             engine.tick(now()).await?;
+        }
+        CronTask::RunRules => {
+            let starter = wiring::Starts::new(deps);
+            let rules = Rules {
+                db: &deps.db,
+                redis: &deps.redis,
+                enqueuer: deps.enqueuer.as_ref(),
+                starter: &starter,
+            };
+            rules.tick(now()).await?;
         }
         CronTask::PushAlerts => {
             push_alerts(&deps.db, &deps.settings, now()).await?;

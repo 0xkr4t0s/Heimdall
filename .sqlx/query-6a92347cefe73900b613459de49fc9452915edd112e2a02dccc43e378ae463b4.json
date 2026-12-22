@@ -1,0 +1,104 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_id, prop, prop_type, left(value, 1000) AS \"value!\",\n                  coalesce(adapter, origin) AS \"source!\", evidence_sha256, first_seen, last_seen\n           FROM graph.statement\n           WHERE (entity_id = ANY($1::varchar[])\n                  OR entity_id = ANY($2::varchar[]) AND prop = ANY($3::varchar[]) AND prop_type = 'entity')\n             AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')\n           ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "prop",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "prop_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "value!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "source!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "evidence_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "evidence_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "first_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "first_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "last_seen"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "6a92347cefe73900b613459de49fc9452915edd112e2a02dccc43e378ae463b4"
+}

@@ -16,12 +16,16 @@
 //! only when none could be asked, and a 429 stops the run's queries so the source's `retry_after`
 //! holds. NXDOMAIN ends the run early with nothing emitted but the evidence, unless the answer
 //! carries a CNAME chain (RFC 6604): that dangling CNAME is emitted and named in the run's message.
+//!
+//! A monitor's check ([`DnsInput::watch`], TI-006, card W3.2; not in the reference) also emits a
+//! [`DnsRecordSet`] per type that was answered, so that a type without an answer is never taken for
+//! one without records. It fails when no type was answered.
 
 pub mod parse;
 pub mod tables;
 pub mod wire;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 use std::time::Duration;
 
@@ -38,9 +42,13 @@ use heimdall_core::evidence::EvidenceRef;
 use heimdall_core::timeutil::{py_isoformat, utcnow};
 use heimdall_ftm::Props;
 use heimdall_ftm::normalize as n;
+use heimdall_geoint_types::lax;
 use serde_json::{Value, json};
 
-pub use parse::{AnswerError, DnsAnswer, DnsRecord, RRTYPES, make_query, message_text, parse_answer};
+pub use parse::{
+    AnswerError, DnsAnswer, DnsRecord, DnsRecordSet, RRTYPES, make_query, message_text, parse_answer,
+    record_sets,
+};
 
 /// The manifest, as the reference's `adapter.toml` (a copy of it; the catalogue's parity test
 /// checks it against the reference's).
@@ -67,17 +75,19 @@ pub struct DnsInput {
     pub domain: String,
     /// At least one; default all eight.
     pub rrtypes: Vec<String>,
+    /// A monitor's check. Set by `heimdall-monitors`, so it isn't in the schema the forms are made from.
+    pub watch: bool,
 }
 
 impl DnsInput {
     /// An input for `domain` (already normalised) asking for every type.
     pub fn new(domain: &str) -> Self {
-        Self { domain: domain.to_owned(), rrtypes: RRTYPES.map(str::to_owned).to_vec() }
+        Self { domain: domain.to_owned(), rrtypes: RRTYPES.map(str::to_owned).to_vec(), watch: false }
     }
 
     /// An input asking for these types.
     pub fn with_types(domain: &str, rrtypes: &[&str]) -> Self {
-        Self { domain: domain.to_owned(), rrtypes: rrtypes.iter().map(|t| (*t).to_owned()).collect() }
+        Self { rrtypes: rrtypes.iter().map(|t| (*t).to_owned()).collect(), ..Self::new(domain) }
     }
 }
 
@@ -140,12 +150,24 @@ impl AdapterInput for DnsInput {
             None => RRTYPES.map(str::to_owned).to_vec(),
             Some(value) => read_rrtypes(value, &mut errors),
         };
-        if errors.is_empty() { Ok(DnsInput { domain, rrtypes }) } else { Err(errors) }
+        let watch = match object.get("watch").map(lax::boolean) {
+            None => false,
+            Some(Ok(watch)) => watch,
+            Some(Err(msg)) => {
+                errors.push(InputError::at("watch", msg));
+                false
+            }
+        };
+        if errors.is_empty() { Ok(DnsInput { domain, rrtypes, watch }) } else { Err(errors) }
     }
 
     /// `model_dump(mode="json")`.
     fn dump(&self) -> Option<Value> {
-        Some(json!({"domain": self.domain, "rrtypes": self.rrtypes}))
+        let mut out = json!({"domain": self.domain, "rrtypes": self.rrtypes});
+        if self.watch {
+            out["watch"] = json!(true);
+        }
+        Some(out)
     }
 
     fn json_schema() -> Value {
@@ -405,6 +427,23 @@ impl Adapter for TiDns {
             ..CaptureOptions::default()
         };
         let evidence = ctx.capture(canonical_json(&bundle).into_bytes().into(), options).await?;
+        if input.watch {
+            let sets = record_sets(&input.domain, &rrtypes, &answers);
+            if sets.is_empty() {
+                // Every answer was an error of the domain's own servers, SERVFAIL most often.
+                let rcodes: BTreeSet<&str> = answers.iter().map(|a| a.rcode.as_str()).collect();
+                let rcodes = rcodes.into_iter().collect::<Vec<_>>().join(", ");
+                return Err(AdapterError::source_unavailable(format!(
+                    "no DNS answer about {} ({rcodes})",
+                    input.domain
+                )));
+            }
+            for (rrtype, values) in sets {
+                let evidence_sha256 = evidence.sha256.to_string();
+                let set = DnsRecordSet { domain: input.domain.clone(), rrtype, values, evidence_sha256 };
+                emit_result(ctx, &set).await?;
+            }
+        }
         let nxdomain = answers.iter().find(|a| a.rcode == "NXDOMAIN");
         if nxdomain.is_some_and(|a| a.records.is_empty()) {
             return Ok(RunSummary {

@@ -191,6 +191,7 @@ const ALERT: Record<InboxAlerts["alert_kind"], string> = {
   monitor: "The monitor needs a look",
   integrity: "Stored evidence is damaged or missing",
   audit: "The record of what was done can't be trusted from there on",
+  rule: "The rule needs a look",
 }
 
 export function describe(item: WaitingItem, sourceTitle: SourceTitle): Asks {

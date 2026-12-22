@@ -6,7 +6,13 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { AlertOut, MonitorKind, MonitorOut } from "@/api/gen/types.gen"
 import { api, demoAdapter, makeCase, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
-import { intervalText, reasonOf, reportsText, valueText } from "./model"
+import {
+  intervalText,
+  reasonOf,
+  reportsText,
+  valueText,
+  watchSchema,
+} from "./model"
 
 const monitor: MonitorOut = {
   id: "mon1",
@@ -17,6 +23,8 @@ const monitor: MonitorOut = {
   input: { message: "harbour fire" },
   every_s: 3600,
   severity: "info",
+  media: "keep",
+  media_waiting: 0,
   active: true,
   paused_by: null,
   created_at: "2026-12-20T08:00:00Z",
@@ -67,6 +75,7 @@ const alert: AlertOut = {
   seen_at: null,
   pushed_at: null,
   push_error: null,
+  rule_start_id: null,
 }
 
 const kind: MonitorKind = {
@@ -77,6 +86,8 @@ const kind: MonitorKind = {
   changed: false,
   gone: false,
   watched: [],
+  unused: [],
+  media: false,
 }
 
 let monitors: MonitorOut[]
@@ -288,6 +299,82 @@ describe("monitors (CORE-008)", () => {
   })
 })
 
+it("leaves out of the form what a check doesn't use (TI-006)", () => {
+  const schema = {
+    properties: { domain: { type: "string" }, max: { type: "integer" } },
+    required: ["domain"],
+  }
+  expect(watchSchema(schema, { ...kind, unused: ["max"] })).toEqual({
+    properties: { domain: { type: "string" } },
+    required: ["domain"],
+  })
+})
+describe("followed channels (CORE-015)", () => {
+  const channelKind: MonitorKind = {
+    ...kind,
+    noun: "post",
+    nouns: "posts",
+    media: true,
+  }
+
+  beforeEach(() => {
+    server.use(
+      http.get(api("/monitor-kinds"), () =>
+        HttpResponse.json({
+          items: [channelKind],
+          min_every_s: 900,
+          max_every_s: 7_776_000,
+        })
+      )
+    )
+  })
+
+  it("asks what to do with new photos, and only saves them unless told otherwise", async () => {
+    const user = userEvent.setup()
+    const bodies: unknown[] = []
+    server.use(
+      http.post(api("/monitors"), async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json(monitor, { status: 201 })
+      })
+    )
+    monitors = []
+    await renderApp("/monitors")
+    for (const choice of [null, "Search them and open a geolocation"]) {
+      await user.click(screen.getByRole("button", { name: "New monitor" }))
+      await user.type(await screen.findByLabelText("Name"), "Harbour")
+      await user.type(screen.getByLabelText(/^Message/), "@harbour")
+      const media = screen.getByLabelText("New photos and videos")
+      if (choice) await user.selectOptions(media, choice)
+      await user.click(screen.getByRole("button", { name: "Start watching" }))
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    }
+    expect(bodies).toMatchObject([{ media: "keep" }, { media: "geolocate" }])
+  })
+
+  it("shows how many wait and changes what happens to them", async () => {
+    const user = userEvent.setup()
+    let patch: unknown
+    monitors = [{ ...monitor, media: "geolocate", media_waiting: 3 }]
+    server.use(
+      http.patch(api("/monitors/mon1"), async ({ request }) => {
+        patch = await request.json()
+        monitors = [{ ...monitor, media: "keep", media_waiting: 0 }]
+        return HttpResponse.json(monitors[0])
+      })
+    )
+    await renderApp("/monitors")
+    const card = await screen.findByRole("listitem", { name: "Harbour news" })
+    expect(
+      await within(card).findByText("3 waiting to be searched")
+    ).toBeInTheDocument()
+    const media = within(card).getByLabelText("New photos and videos")
+    await user.selectOptions(media, "Only save them")
+    await waitFor(() => expect(media).toHaveValue("keep"))
+    expect(patch).toEqual({ media: "keep" })
+    expect(within(card).queryByText(/waiting to be searched/)).toBeNull()
+  })
+})
 describe("the words", () => {
   it("puts intervals, reports, values and reasons in words", () => {
     expect(intervalText(900)).toBe("Every 15 minutes")

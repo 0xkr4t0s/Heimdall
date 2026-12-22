@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_a, entity_b FROM graph.merge_suggestion WHERE status = 'rejected' AND entity_a = ANY($1::varchar[]) UNION SELECT entity_a, entity_b FROM graph.merge_suggestion WHERE status = 'rejected' AND entity_b = ANY($1::varchar[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_a",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_b",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "25b5384349a2afa1ada457a989f176dedb851cfc3cc61a8a75c7f66debba8dd8"
+}

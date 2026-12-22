@@ -3,12 +3,14 @@
 pub mod account;
 pub mod ai;
 pub mod catalogue;
+pub mod datasets;
 pub mod db;
 pub mod eval;
 pub mod evidence;
 pub mod geoint;
 pub mod geoint_eval;
 pub mod map;
+pub mod planted_eval;
 pub mod process;
 pub mod profiles;
 
@@ -16,8 +18,8 @@ use heimdall_core::config::Settings;
 use heimdall_store::Database;
 
 use crate::{
-    CanariesCommand, CliError, Command, Console, DbCommand, GeointCommand, MapCommand, ProfilesCommand,
-    SearchCommand, SkillsCommand,
+    CanariesCommand, CliError, Command, Console, DatasetSource, DatasetsCommand, DbCommand, GeointCommand,
+    MapCommand, ProfilesCommand, SearchCommand, SkillsCommand,
 };
 
 /// `get_settings()`: the settings from `environ`. A variable that doesn't read is a failure that
@@ -53,9 +55,14 @@ pub async fn dispatch(
         }
         Command::AiEval(args) => eval::ai_eval(args, console, environ).await,
         Command::GeointEval(args) => geoint_eval::geoint_eval(args, console, environ).await,
+        Command::PlantedEval(args) => planted_eval::planted_eval(args, console, environ).await,
         Command::Openapi => catalogue::openapi(console),
         Command::Adapters => catalogue::adapters(console, environ),
         Command::Canaries(CanariesCommand::Record) => catalogue::canaries_record(console, environ).await,
+        Command::Datasets(DatasetsCommand::Refresh { source: DatasetSource::Opensanctions }) => {
+            datasets::refresh(console, &settings(environ)?).await
+        }
+        Command::Datasets(DatasetsCommand::Status) => datasets::status(console, &settings(environ)?).await,
         Command::Search(SearchCommand::Reindex) => {
             evidence::search_reindex(console, &settings(environ)?).await
         }

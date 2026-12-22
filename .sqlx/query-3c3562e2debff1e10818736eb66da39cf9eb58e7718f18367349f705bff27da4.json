@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sanctions.entity (dataset, id, schema, caption, names, weak_names, birth_dates, countries, genders, topics, positions, sources, last_change, name_keys, identifiers, content_hash) SELECT $1, r.id, r.schema, r.caption, r.names, r.weak_names, r.birth_dates, r.countries, r.genders, r.topics, r.positions, r.sources, r.last_change, r.name_keys, r.identifiers, r.content_hash FROM json_to_recordset($2::text::json) AS r(id text, schema text, caption text, names text[], weak_names text[], birth_dates text[], countries text[], genders text[], topics text[], positions text[], sources text[], last_change text, name_keys text[], identifiers text[], content_hash bigint) ON CONFLICT (dataset, id) DO UPDATE SET schema = excluded.schema, caption = excluded.caption, names = excluded.names, weak_names = excluded.weak_names, birth_dates = excluded.birth_dates, countries = excluded.countries, genders = excluded.genders, topics = excluded.topics, positions = excluded.positions, sources = excluded.sources, last_change = excluded.last_change, name_keys = excluded.name_keys, identifiers = excluded.identifiers, content_hash = excluded.content_hash",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c3562e2debff1e10818736eb66da39cf9eb58e7718f18367349f705bff27da4"
+}

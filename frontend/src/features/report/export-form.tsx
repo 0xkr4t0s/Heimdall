@@ -7,14 +7,14 @@ import {
 } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { errorMessage } from "@/api/errors"
+import { ApiError, errorMessage } from "@/api/errors"
 import {
   listEntitiesOptions,
   listExportsQueryKey,
   listNotesOptions,
   startExportMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { ExportIn } from "@/api/gen/types.gen"
+import type { CaseOut, ExportIn, NarrativeIn } from "@/api/gen/types.gen"
 import { evidenceInfiniteOptions } from "@/api/infinite"
 import { Segmented } from "@/components/segmented"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { schemaLabel } from "@/features/graph/model"
 import { formatBytes } from "@/lib/format"
+import { NarrativeField, useNarrative } from "./narrative"
 import { PickList } from "./pick-list"
 
 /** The API's cap on one page of entities. */
@@ -36,13 +37,8 @@ type NoteChoice = "all" | "none" | "some"
 
 // CORE-011: what goes in a report. The server resolves what belongs together (relationships,
 // verification bundles, cited files); this only names the choice.
-export function ExportForm({
-  caseId,
-  caseTitle,
-}: {
-  caseId: string
-  caseTitle: string
-}) {
+export function ExportForm({ kase }: { kase: CaseOut }) {
+  const caseId = kase.id
   const queryClient = useQueryClient()
   const [title, setTitle] = React.useState("")
   const [opening, setOpening] = React.useState("")
@@ -52,6 +48,7 @@ export function ExportForm({
   const [someEntities, setSomeEntities] = React.useState(NONE)
   const [someEvidence, setSomeEvidence] = React.useState(NONE)
   const [someNotes, setSomeNotes] = React.useState(NONE)
+  const [narrative, setNarrative] = useNarrative(caseId)
 
   const start = useMutation({
     ...startExportMutation(),
@@ -63,15 +60,23 @@ export function ExportForm({
         queryKey: listExportsQueryKey({ path: { case_id: caseId } }),
       })
     },
-    onError: (e) => toast.error(errorMessage(e)),
+    onError: (e) => {
+      if (!narrativeError(e)) toast.error(errorMessage(e))
+    },
   })
 
-  const body: ExportIn = {
-    title: title.trim(),
-    opening: opening.trim(),
+  const choice: NarrativeIn = {
     entities: entities === "some" ? [...someEntities] : entities,
     evidence: evidence === "some" ? [...someEvidence] : evidence,
     notes: notes === "some" ? [...someNotes] : notes === "none" ? [] : notes,
+  }
+  const body: ExportIn = {
+    title: title.trim(),
+    opening: opening.trim(),
+    ...choice,
+    narrative: narrative
+      ? { run_id: narrative.draft.run_id, text: narrative.text }
+      : null,
   }
   const nothing =
     (entities === "some" && someEntities.size === 0) ||
@@ -92,7 +97,7 @@ export function ExportForm({
         <Input
           id="report-title"
           maxLength={300}
-          placeholder={caseTitle}
+          placeholder={kase.title}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -172,6 +177,17 @@ export function ExportForm({
           />
         ) : null}
       </Choice>
+      <NarrativeField
+        kase={kase}
+        choice={choice}
+        nothing={nothing}
+        used={narrative}
+        onChange={(used) => {
+          start.reset()
+          setNarrative(used)
+        }}
+        error={narrativeError(start.error)}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={nothing || start.isPending}>
           Make report
@@ -184,6 +200,12 @@ export function ExportForm({
       </div>
     </form>
   )
+}
+
+/** Why the narrative was refused; shown at its text, not in a toast that goes away. */
+function narrativeError(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined
+  return error.problem.errors?.find((e) => e.loc.includes("narrative"))?.msg
 }
 
 function Choice<T extends string>({

@@ -1,7 +1,11 @@
 //! Alerts (CORE-009): what the operator is told, kept until they have seen it.
 //!
 //! [`raise`] is for every crate above this one: call it in the transaction that writes what the alert
-//! is about. The webhook ([`crate::push`]) picks new alerts up by itself.
+//! is about. The webhook ([`crate::push`]) and the rules ([`crate::rules`]) pick new alerts up by
+//! themselves.
+//!
+//! **An alert that a job raised names it in its payload, as `job_id`.** That is how an alert raised by work
+//! a rule started is recognised, so that it starts nothing in its turn (CORE-016).
 
 use heimdall_core::config::AlertSeverity;
 use heimdall_graph::routes::output::{opt_time, time};
@@ -22,6 +26,8 @@ pub enum AlertKind {
     Integrity,
     /// The audit log's hash chain is broken (CORE-006).
     Audit,
+    /// A rule is over its limits for the day, or can't start what it should (CORE-016).
+    Rule,
 }
 
 impl AlertKind {
@@ -31,6 +37,7 @@ impl AlertKind {
             Self::Monitor => "monitor",
             Self::Integrity => "integrity",
             Self::Audit => "audit",
+            Self::Rule => "rule",
         }
     }
 }
@@ -53,12 +60,15 @@ pub struct NewAlert<'a> {
 pub async fn raise(conn: &mut PgConnection, alert: NewAlert<'_>) -> Result<String, sqlx::Error> {
     let id = sqlx::query_scalar!(
         "INSERT INTO monitors.alert AS a (id, monitor_id, case_id, kind, severity, title, payload, dedupe_key, ts, \
-                                          push_after) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp(), clock_timestamp()) \
+                                          push_after, rule_start_id) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp(), clock_timestamp(), \
+                 (SELECT s.id FROM monitors.rule_start s LEFT JOIN jobs.job j ON j.id = $7::jsonb->>'job_id' \
+                  WHERE s.job_id = $7::jsonb->>'job_id' OR s.investigation_id = j.investigation_id \
+                  ORDER BY s.id LIMIT 1)) \
          ON CONFLICT (dedupe_key) WHERE seen_at IS NULL DO UPDATE SET \
            ts = EXCLUDED.ts, title = EXCLUDED.title, payload = EXCLUDED.payload, severity = EXCLUDED.severity, \
            times = a.times + 1, pushed_at = NULL, push_attempts = 0, push_after = EXCLUDED.push_after, \
-           push_error = NULL \
+           push_error = NULL, rule_start_id = coalesce(EXCLUDED.rule_start_id, a.rule_start_id) \
          RETURNING id",
         new_id(),
         alert.monitor_id,
@@ -106,6 +116,8 @@ pub struct Alert {
     #[serde(serialize_with = "opt_time")]
     pub pushed_at: Option<OffsetDateTime>,
     pub push_error: Option<String>,
+    /// The start of a rule whose work raised it. Such an alert starts nothing.
+    pub rule_start_id: Option<String>,
 }
 
 /// Which alerts to list. `None` is any.
@@ -124,7 +136,7 @@ pub async fn list(conn: &mut PgConnection, filter: &Filter, limit: i64) -> Resul
     sqlx::query_as!(
         Alert,
         r#"SELECT a.id, a.monitor_id, a.case_id, c.title AS "case_title?", a.kind, a.severity, a.title, a.payload,
-                  a.times, a.ts, a.seen_at, a.pushed_at, a.push_error
+                  a.times, a.ts, a.seen_at, a.pushed_at, a.push_error, a.rule_start_id
            FROM monitors.alert a LEFT JOIN core."case" c ON c.id = a.case_id
            WHERE ($1::varchar IS NULL OR a.case_id = $1)
              AND ($2::varchar IS NULL OR a.monitor_id = $2)

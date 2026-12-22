@@ -56,10 +56,14 @@ export type MapViewProps = {
   onReady?: (map: maplibregl.Map) => void
   /** A click on the map: where, and the properties of the overlay features under it (topmost first). */
   onMapClick?: (click: MapClick) => void
+  /** What the map shows, once it is ready and after each move: west, south, east, north. */
+  onViewChange?: (bounds: ViewBounds) => void
   /** CSS cursor over the map, e.g. "crosshair" while a tool is placing points. */
   cursor?: string
   className?: string
 }
+
+export type ViewBounds = [number, number, number, number]
 
 export type MapClick = {
   lng: number
@@ -76,6 +80,7 @@ export function MapView({
   picture = null,
   onReady,
   onMapClick,
+  onViewChange,
   cursor,
   className,
 }: MapViewProps) {
@@ -88,6 +93,7 @@ export function MapView({
     picture,
     onReady,
     onMapClick,
+    onViewChange,
   })
   React.useEffect(() => {
     latest.current = {
@@ -97,6 +103,7 @@ export function MapView({
       picture,
       onReady,
       onMapClick,
+      onViewChange,
     }
   })
 
@@ -146,7 +153,20 @@ export function MapView({
       "bottom-left"
     )
     instance.once("style.load", applyOverlay)
-    instance.once("load", () => latest.current.onReady?.(instance))
+    const viewChanged = () => {
+      const b = instance.getBounds()
+      latest.current.onViewChange?.([
+        b.getWest(),
+        b.getSouth(),
+        b.getEast(),
+        b.getNorth(),
+      ])
+    }
+    instance.once("load", () => {
+      latest.current.onReady?.(instance)
+      viewChanged()
+    })
+    instance.on("moveend", viewChanged)
     // The state marks are drawn when a feature first asks for one; a restyle asks again.
     instance.setMissingStyleImageResolver((id) => {
       const image = instance.hasImage(id) ? null : drawImage(id)

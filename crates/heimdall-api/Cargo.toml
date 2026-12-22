@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-api"
-description = "Layer 6: the axum application. Mounts every domain crate's router under /api behind the operator sign-in, security headers and fallbacks, serves the SPA, the health check and the merged OpenAPI document."
+description = "Layer 7: the axum application. Mounts every domain crate's router under /api behind the operator sign-in, security headers and fallbacks, serves the SPA, the health check and the merged OpenAPI document."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -20,6 +20,7 @@ heimdall-cases.workspace = true
 heimdall-collector.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
+heimdall-explore.workspace = true
 heimdall-fusion.workspace = true
 heimdall-geoint.workspace = true
 heimdall-geoint-types.workspace = true
@@ -28,10 +29,12 @@ heimdall-helper-link.workspace = true
 heimdall-http.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
+heimdall-mcp.workspace = true
 heimdall-monitors.workspace = true
 heimdall-recipes.workspace = true
 heimdall-report.workspace = true
 heimdall-store.workspace = true
+heimdall-sanctions.workspace = true
 heimdall-timeline.workspace = true
 heimdall-inbox.workspace = true
 redis.workspace = true
@@ -53,7 +56,7 @@ image.workspace = true
 pretty_assertions.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
-tokio-tungstenite.workspace = true
+tokio-tungstenite = { workspace = true, features = ["connect"] }
 futures.workspace = true
 
 [lints]

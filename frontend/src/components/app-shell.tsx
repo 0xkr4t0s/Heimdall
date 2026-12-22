@@ -11,6 +11,8 @@ import {
   MapIcon,
   SearchIcon,
   SettingsIcon,
+  TableIcon,
+  SquareTerminalIcon,
 } from "lucide-react"
 
 import { logoutMutation } from "@/api/gen/@tanstack/react-query.gen"
@@ -36,10 +38,12 @@ import { PageTitle } from "./page-title"
 // The rail from docs/12-ui-design.md §2.
 const NAV = [
   { to: "/cases", label: "Cases", icon: FolderIcon },
+  { to: "/explore", label: "Explorer", icon: TableIcon },
   { to: "/search", label: "Search", icon: SearchIcon },
   { to: "/map", label: "Map", icon: MapIcon },
   { to: "/monitors", label: "Monitors", icon: BellIcon },
   { to: "/adapters", label: "Adapter health", icon: ActivityIcon },
+  { to: "/code", label: "Code", icon: SquareTerminalIcon },
 ] as const
 
 export function Logo({ className = "size-8" }: { className?: string }) {

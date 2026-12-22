@@ -156,7 +156,8 @@ async fn test() -> Result<()> {
     let actions = Actions::new(&settings, state.folder(), "test");
     let (events, mut notes) = mpsc::channel(1);
     let run = async {
-        let ended = actions.run(TestContainer::NAME, json!({}), &stop, &events).await;
+        let (_, messages) = mpsc::channel(1);
+        let ended = actions.run(TestContainer::NAME, json!({}), messages, &stop, &events).await;
         drop(events);
         ended
     };

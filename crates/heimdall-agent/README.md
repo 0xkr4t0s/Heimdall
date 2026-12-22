@@ -15,6 +15,7 @@ Layer 5 of the Rust backend (card R20, [ADR-0043](../../docs/adr/0043-rust-backe
 
 - `session` (AI-012, card U1b, [ADR-0049](../../docs/adr/0049-a-session-is-stored-message-by-message-and-sleeps-between-jobs.md), [13 §4.6](../../docs/13-geolocation.md)): an investigation as one stored conversation. An adapter reaches it through `ctx.session(id, &agent)`; the module docs say how a run goes. `AgentRuntime::{session, set_session_budget, end_session}` are the operator's routes `GET`, `PATCH` and `DELETE .../session` (`routes::openapi_added()`). `session::words::job_answer` is the only way a tool's output reaches the model, and `session::reader` turns what came from outside into quotes on the way (AI-013).
 - `guard` (AI-013, card U2a, [ADR-0050](../../docs/adr/0050-text-from-outside-is-quoted-and-calls-are-checked.md), [06 §10](../../docs/06-security-opsec.md)): what a call would send of the case. `leaves` says whether an adapter's input goes out, `case::load` reads the private values, `private::Private::find` compares, `text` has the forms in which values are compared. `dispatch` holds a call with a match; `AgentRuntime::release_held` (`POST .../held/release`) lets it go.
+- Case investigations (AI-009, GEO-026, card U1d, [ADR-0064](../../docs/adr/0064-a-case-investigation-runs-within-one-approved-plan.md), [13 §4.8](../../docs/13-geolocation.md)): an investigation with a goal. `AgentRuntime::{open_case_investigation, case_investigations, decide_plan}` are the routes `GET|POST /cases/{case_id}/investigations` and `POST .../plan/approve` and `/plan/send-back`. `runtime::plan` holds the plan and the operator's decision, `dispatch` refuses what the approved one doesn't name. `session::case` has the tools the session gets on top and what the model gives them, `session::run::case_tools` carries them out, and `session::quote` checks that evidence says what a finding claims. The adapter only opens the conversation.
 - `testing::ScriptedAgent`: an `ai` adapter on a session, for tests here and in crates above.
 
 ### Wiring (cards R19 and R21)
@@ -44,6 +45,7 @@ These looked wrong or surprising and are kept, as a port card must:
 - A refused `run` or `next` writes its operator step and audit row before it is refused; the rollback leaves a gap in the step ids (R14 played this in its replay).
 - The wait is not written again when only its detail changes (`_wait` compares the reason and the tools).
 - A disabled tool whose state has no reason is refused as "`<tool>` is off (None)".
+- An amount in `geoint.session_budget` bounds rounds too: it is checked before each. `unattended` (CORE-016) sets it for an investigation a rule starts, and needs a price for the model.
 - Rounds are counted when queued and tool calls when staged, so a round that fails or a call that is cancelled still uses the budget.
 - `finish_round` refuses `done` with calls before it removes repeated calls, and counts the 20-call limit after.
 

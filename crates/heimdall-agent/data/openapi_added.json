@@ -1,5 +1,99 @@
 {
   "paths": {
+    "/api/cases/{case_id}/investigations": {
+      "get": {
+        "description": "The case's investigations of a goal or a text, most recently changed first. Those that locate a picture are under `geoint/investigations`.",
+        "operationId": "list_case_investigations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Investigations",
+        "tags": [
+          "geoint"
+        ]
+      },
+      "post": {
+        "description": "Opens an investigation on a goal, such as who runs an account (AI-009), or on a post or another text of the case (GEO-026). `run` starts its agent, which proposes a plan first. 422 without a goal and without a text.",
+        "operationId": "create_case_investigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseInvestigationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Case Investigation",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
     "/api/geoint/investigations/{investigation_id}/held/release": {
       "post": {
         "description": "Lets tool calls that are held for private details of the case (AI-013) send them. The same details may go to the same tool again in this investigation without asking. To go on without the calls, use `resume` or `next`. 409 when a call isn't held for that.",
@@ -48,6 +142,112 @@
           }
         },
         "summary": "Release Held Calls",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/plan/approve": {
+      "post": {
+        "description": "Approves the plan a case investigation waits with (AI-009), without the steps in `leave_out`, and carries on. From then on the tools it names run without asking again, with the private details of the case and the outside traces the plan shows for each step. 409 when no plan waits, or another than `plan`.",
+        "operationId": "approve_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanApprovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Plan",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/plan/send-back": {
+      "post": {
+        "description": "Sends the plan a case investigation waits with back to the agent, which proposes another one with the note in mind (AI-009). 409 when no plan waits, or another than `plan`.",
+        "operationId": "send_back_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanReturnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Back Plan",
         "tags": [
           "geoint"
         ]
@@ -191,6 +391,297 @@
   },
   "components": {
     "schemas": {
+      "CaseInvestigationIn": {
+        "additionalProperties": false,
+        "description": "A case investigation to open: a goal, a text of the case, or both.",
+        "properties": {
+          "goal": {
+            "default": "",
+            "description": "What to find out. Empty with a subject: where and when what it tells of happened.",
+            "maxLength": 4000,
+            "title": "Goal",
+            "type": "string"
+          },
+          "subject_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A post, page or other text of the case to start from.",
+            "title": "Subject Sha256"
+          },
+          "title": {
+            "default": "",
+            "description": "The first line of the goal unless given.",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "mode": {
+            "default": "autopilot",
+            "description": "`step` waits after each round.",
+            "enum": [
+              "step",
+              "autopilot"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "title": "CaseInvestigationIn",
+        "type": "object"
+      },
+      "CaseInvestigationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaseInvestigationView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CaseInvestigationList",
+        "type": "object"
+      },
+      "CaseInvestigationView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InvestigationView"
+          },
+          {
+            "properties": {
+              "goal": {
+                "description": "What it should find out.",
+                "title": "Goal",
+                "type": "string"
+              },
+              "agent": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgentState"
+                  },
+                  {
+                    "properties": {
+                      "plan": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/InvestigationPlan"
+                          }
+                        ],
+                        "description": "The approved plan; absent before that."
+                      },
+                      "proposed_plan": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/InvestigationPlan"
+                          }
+                        ],
+                        "description": "The plan that waits for the operator (`wait.reason` is `plan`)."
+                      }
+                    },
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "goal",
+              "agent"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "An investigation of a goal or a text. `subject_kind` is `goal` or `text`, and `subject_sha256` is empty for a goal.",
+        "title": "CaseInvestigationView"
+      },
+      "InvestigationPlan": {
+        "description": "The plan of a case investigation (AI-009).",
+        "properties": {
+          "id": {
+            "description": "Names this plan when it is approved or sent back.",
+            "title": "Id",
+            "type": "string"
+          },
+          "summary": {
+            "description": "The approach in a few sentences.",
+            "title": "Summary",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationPlanStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "since": {
+            "description": "When it was proposed, or approved once it is.",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "summary",
+          "steps",
+          "since"
+        ],
+        "title": "InvestigationPlan",
+        "type": "object"
+      },
+      "InvestigationPlanStep": {
+        "description": "One step of a case investigation's plan.",
+        "properties": {
+          "tool": {
+            "description": "The adapter.",
+            "title": "Tool",
+            "type": "string"
+          },
+          "title": {
+            "description": "The adapter's title.",
+            "title": "Title",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "What the step should find out.",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "targets": {
+            "description": "What it is about to be asked, as far as that is known.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "leaves": {
+            "default": false,
+            "description": "Its input leaves the machine.",
+            "title": "Leaves",
+            "type": "boolean"
+          },
+          "outside": {
+            "default": false,
+            "description": "It leaves a trace outside; approving the plan allows it.",
+            "title": "Outside",
+            "type": "boolean"
+          },
+          "private": {
+            "description": "What of the case is in the targets; approving the plan lets the tool send it. Absent when there is nothing.",
+            "items": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "name",
+                    "address",
+                    "contact",
+                    "number",
+                    "note",
+                    "evidence"
+                  ],
+                  "title": "Kind",
+                  "type": "string"
+                },
+                "value": {
+                  "title": "Value",
+                  "type": "string"
+                },
+                "field": {
+                  "title": "Field",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value",
+                "field"
+              ],
+              "type": "object"
+            },
+            "title": "Private",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tool",
+          "title",
+          "purpose",
+          "targets",
+          "leaves",
+          "outside"
+        ],
+        "title": "InvestigationPlanStep",
+        "type": "object"
+      },
+      "PlanApprovalIn": {
+        "additionalProperties": false,
+        "description": "Which plan the operator approves, and without which of its steps.",
+        "properties": {
+          "plan": {
+            "description": "The plan's `id`.",
+            "title": "Plan",
+            "type": "string"
+          },
+          "leave_out": {
+            "default": [],
+            "description": "The numbers of steps to leave out; the first step is 1.",
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "title": "Leave Out",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "description": "What the agent should know.",
+            "maxLength": 4000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "PlanApprovalIn",
+        "type": "object"
+      },
+      "PlanReturnIn": {
+        "additionalProperties": false,
+        "description": "Which plan the operator sends back, and why.",
+        "properties": {
+          "plan": {
+            "description": "The plan's `id`.",
+            "title": "Plan",
+            "type": "string"
+          },
+          "note": {
+            "description": "What to do differently.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "note"
+        ],
+        "title": "PlanReturnIn",
+        "type": "object"
+      },
       "ReleaseIn": {
         "additionalProperties": false,
         "description": "The held calls to release.",

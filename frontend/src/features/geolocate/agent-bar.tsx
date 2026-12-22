@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { usedAgainstCap } from "@/features/case-ai/ai-usage"
+import { useHostedName } from "@/hooks/use-hosted-name"
 import { cn } from "@/lib/utils"
 import {
   agentControls,
@@ -34,11 +35,13 @@ import {
   BUDGET_FIELDS,
   FINAL_STATUS,
   parseCount,
+  sessionBudgetFacts,
   type AgentAction,
   type BudgetKey,
 } from "./agent"
 import { budgetLine } from "./model"
 import { inputClass, useGeointMutation } from "./parts"
+import { SessionBudgetDialog, useSession } from "./session-budget"
 
 // The agent's controls (UI-006, GEO-011; 13 §11): the mode, what the operator may do next, why the
 // agent waits, what the investigation may use and has used, and which AI may see the case.
@@ -51,8 +54,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "step", label: "Step" },
 ]
 
-const POLICIES: { value: LlmPolicy; label: string }[] = [
-  { value: "hosted", label: "Claude API" },
+const POLICIES: { value: LlmPolicy; label?: string }[] = [
+  { value: "hosted" },
   { value: "local_only", label: "Local model only" },
   { value: "disabled", label: "Off" },
 ]
@@ -95,6 +98,8 @@ export function AgentBar({
   const aiOff = kase?.llm_policy === "disabled"
   const { actions } = agentControls(inv)
   const line = agentLine(inv, toolTitles)
+  const session = useSession(inv)
+  const canGoOn = actions.includes("resume") && !aiOff
   const starts = (a: AgentAction) => a !== "pause" && a !== "cancel"
 
   return (
@@ -157,13 +162,17 @@ export function AgentBar({
             value={MODES.find((m) => m.value === inv.mode)?.label ?? inv.mode}
           />
         ) : null}
-        {BUDGET_FIELDS.map((f) => (
-          <Fact
-            key={f.key}
-            term={f.name}
-            value={budgetLine(inv.used[f.used], inv.budget[f.key])}
-          />
-        ))}
+        {session
+          ? sessionBudgetFacts(session.budget).map((f) => (
+              <Fact key={f.name} term={f.name} value={f.line} />
+            ))
+          : BUDGET_FIELDS.map((f) => (
+              <Fact
+                key={f.key}
+                term={f.name}
+                value={budgetLine(inv.used[f.used], inv.budget[f.key])}
+              />
+            ))}
         <CaseSpend investigation={inv} />
         <PolicyFact kase={kase} />
       </dl>
@@ -172,10 +181,17 @@ export function AgentBar({
           Edit budget
         </Button>
       )}
-      {editing ? (
+      {editing && session ? (
+        <SessionBudgetDialog
+          investigation={inv}
+          view={session}
+          canGoOn={canGoOn}
+          onClose={() => setEditing(false)}
+        />
+      ) : editing ? (
         <BudgetDialog
           investigation={inv}
-          canGoOn={actions.includes("resume") && !aiOff}
+          canGoOn={canGoOn}
           onClose={() => setEditing(false)}
         />
       ) : null}
@@ -229,6 +245,7 @@ function CaseSpend({
 /** AI-006: the policy belongs to the case, so a change here holds for all of its AI tasks. */
 function PolicyFact({ kase }: { kase: CaseOut | undefined }) {
   const queryClient = useQueryClient()
+  const hostedName = useHostedName()
   const save = useMutation({
     ...updateCaseMutation(),
     onSuccess: (c) =>
@@ -256,7 +273,7 @@ function PolicyFact({ kase }: { kase: CaseOut | undefined }) {
         >
           {POLICIES.map((p) => (
             <option key={p.value} value={p.value}>
-              {p.label}
+              {p.label ?? hostedName}
             </option>
           ))}
         </select>

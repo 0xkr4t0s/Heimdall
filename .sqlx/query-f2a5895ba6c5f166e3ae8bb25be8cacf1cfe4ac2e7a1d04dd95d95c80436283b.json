@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.identifier\n           FROM geo.watch w LEFT JOIN core.\"case\" c ON c.id = w.case_id\n           WHERE w.active AND w.kind = 'vessel' AND (c.id IS NULL OR c.status <> 'archived')\n           GROUP BY w.identifier ORDER BY min(w.id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "identifier",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "identifier"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f2a5895ba6c5f166e3ae8bb25be8cacf1cfe4ac2e7a1d04dd95d95c80436283b"
+}

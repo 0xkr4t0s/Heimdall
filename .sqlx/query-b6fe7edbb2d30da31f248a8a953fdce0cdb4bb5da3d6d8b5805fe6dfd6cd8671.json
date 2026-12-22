@@ -1,0 +1,96 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH p AS (SELECT p.a, p.b, e.case_id FROM unnest($1::varchar[], $2::varchar[]) p(a, b)\n                      JOIN graph.entity e ON e.id = p.a)\n           SELECT ed.entity_id AS \"entity_id!\", ed.source_id AS \"source_id!\", ed.target_id AS \"target_id!\",\n                  ed.schema AS \"schema!\", ed.prop, ed.directed AS \"directed!\", x.forward AS \"forward!\"\n           FROM p CROSS JOIN LATERAL (\n             SELECT ed.id, true AS forward FROM graph.edge ed\n             WHERE ed.case_id = p.case_id AND ed.source_id = p.a AND ed.target_id = p.b\n             UNION ALL\n             SELECT ed.id, false FROM graph.edge ed\n             WHERE ed.case_id = p.case_id AND ed.source_id = p.b AND ed.target_id = p.a\n           ) x JOIN graph.edge ed ON ed.id = x.id ORDER BY ed.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "source_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "source_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "target_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "target_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "schema!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "prop",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "prop"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "directed!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graph.edge",
+            "name": "directed"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "forward!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "b6fe7edbb2d30da31f248a8a953fdce0cdb4bb5da3d6d8b5805fe6dfd6cd8671"
+}

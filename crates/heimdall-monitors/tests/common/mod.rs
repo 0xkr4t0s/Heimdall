@@ -12,14 +12,17 @@ use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, AdapterMeta, DynAdapter, InputError, Registry, RunContext,
     RunSummary,
 };
-use heimdall_jobs::{Enqueuer, PgEnqueuer};
-use heimdall_monitors::Engine;
+use heimdall_http::FieldError;
+use heimdall_jobs::service::{JobRequest, StagedJob, stage_job};
+use heimdall_jobs::{Enqueuer, JobError, PgEnqueuer};
 use heimdall_monitors::engine::Tick;
 use heimdall_monitors::routes::{MonitorsState, router};
+use heimdall_monitors::{Engine, MediaRecipe};
 use heimdall_store::Database;
 use heimdall_store::testing::TestDatabase;
 use redis::aio::ConnectionManager;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
+use sqlx::PgConnection;
 use time::{Duration, OffsetDateTime};
 use tower::ServiceExt;
 
@@ -69,6 +72,35 @@ fn stand(name: &str, source: &str, queue: &str, enabled: bool) -> Arc<dyn DynAda
     Arc::new(Stand(AdapterMeta::from_toml(&toml).unwrap()))
 }
 
+/// Stands in for the `new_video` recipe: a job of one run. It refuses the evidence `refused`.
+struct Recipe<'a>(&'a Registry);
+
+#[async_trait]
+impl MediaRecipe for Recipe<'_> {
+    async fn stage(
+        &self,
+        conn: &mut PgConnection,
+        case_id: &str,
+        input: Map<String, Value>,
+        geolocate: bool,
+    ) -> Result<StagedJob, JobError> {
+        let refused = input.get("evidence_sha256") == Some(&json!("refused"));
+        let mut request = JobRequest {
+            case_id: case_id.to_owned(),
+            adapters: vec!["demo_echo".to_owned()],
+            input,
+            recipe: Some("new_video".to_owned()),
+            actor: Some("system".to_owned()),
+            ..JobRequest::default()
+        };
+        request.input.insert("query".to_owned(), json!("x"));
+        request.input.insert("geolocate".to_owned(), json!(geolocate));
+        let staged = stage_job(conn, self.0, &request).await?;
+        // After writing, so that what it wrote has to be undone.
+        if refused { Err(JobError::refused(409, "the file is deleted")) } else { Ok(staged) }
+    }
+}
+
 pub struct Env {
     pub test: TestDatabase,
     pub db: Database,
@@ -87,9 +119,12 @@ pub async fn env() -> Option<Env> {
         .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
     let registry = Registry::new(
         vec![
+            stand("capture_channel", "channels", "default", true),
             stand("web_search", "web", "browser", true),
             stand("fact_google", "google", "default", true),
             stand("ti_rdap", "rdap", "default", true),
+            stand("ti_crtsh", "crtsh", "default", true),
+            stand("ti_dns", "dns", "default", true),
             stand("inv_username", "maigret", "default", true),
             stand("demo_echo", "demo", "default", true),
         ],
@@ -101,6 +136,22 @@ pub async fn env() -> Option<Env> {
     let env = Env { test, db, redis, registry: Arc::new(registry), enqueuer };
     env.sql(r#"INSERT INTO core."case" (id, title) VALUES ('CASE', 'The harbour')"#).await;
     Some(env)
+}
+
+/// The one recipe there is: `echo`, which needs a `query` and takes a `depth`.
+fn check_recipe(name: &str, input: &Map<String, Value>, taken: &[&str]) -> Option<Vec<FieldError>> {
+    if name != "echo" {
+        return None;
+    }
+    let given = |field: &str| input.contains_key(field) || taken.contains(&field);
+    let mut errors = Vec::new();
+    if !given("query") {
+        errors.push(FieldError::new(["query"], "Field required"));
+    }
+    if given("place") {
+        errors.push(FieldError::new(["place"], "echo has no such field"));
+    }
+    Some(errors)
 }
 
 pub fn hit(url: &str) -> Value {
@@ -125,6 +176,7 @@ impl Env {
             redis: self.redis.clone(),
             registry: self.registry.clone(),
             enqueuer: self.enqueuer.clone(),
+            check_recipe,
         };
         let app: Router = Router::new().nest("/api", router(state));
         let mut request = Request::builder().method(method).uri(uri);
@@ -170,6 +222,7 @@ impl Env {
             redis: &self.redis,
             registry: &self.registry,
             enqueuer: self.enqueuer.as_ref(),
+            media: Some(&Recipe(&self.registry)),
         };
         engine.tick(now).await.unwrap()
     }
@@ -220,4 +273,25 @@ impl Env {
 
 pub fn hours(n: i64) -> Duration {
     Duration::hours(n)
+}
+
+/// Checks an answer against the crate's OpenAPI part: every required key, and none it doesn't name.
+pub fn documented(schema: &str, value: &Value) {
+    let document = heimdall_monitors::routes::openapi();
+    let schema = &document["components"]["schemas"][schema];
+    let properties = schema["properties"].as_object().unwrap();
+    let value = value.as_object().unwrap();
+    for name in schema["required"].as_array().unwrap() {
+        assert!(value.contains_key(name.as_str().unwrap()), "no {name}");
+    }
+    for name in value.keys() {
+        assert!(properties.contains_key(name), "{name} is not documented");
+    }
+    for (name, property) in properties {
+        if let (Some(reference), Some(items)) = (property["items"]["$ref"].as_str(), value.get(name)) {
+            for item in items.as_array().unwrap() {
+                documented(reference.rsplit('/').next().unwrap(), item);
+            }
+        }
+    }
 }

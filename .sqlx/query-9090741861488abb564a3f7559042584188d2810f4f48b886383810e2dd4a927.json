@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.case_id, r.name, r.recipe, r.changes AS \"changes: Vec<String>\", r.input,\n                      r.take AS \"take: Json<BTreeMap<String, String>>\", r.run_micros, r.day_starts, r.day_micros\n               FROM monitors.rule r JOIN core.\"case\" c ON c.id = r.case_id\n               WHERE r.id = $1 AND r.active AND c.status = 'open' FOR UPDATE OF r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "recipe",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "recipe"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "changes: Vec<String>",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "changes"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "input"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "take: Json<BTreeMap<String, String>>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "take"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "run_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "run_micros"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "day_starts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "day_starts"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "day_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "day_micros"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9090741861488abb564a3f7559042584188d2810f4f48b886383810e2dd4a927"
+}

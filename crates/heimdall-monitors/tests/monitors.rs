@@ -46,7 +46,7 @@ async fn core008_the_first_check_records_and_later_ones_report_what_is_new() {
     assert_eq!(
         a["payload"]["changes"],
         json!([{"change": "new", "title": "Page https://c.example/", "url": "https://c.example/",
-                "evidence_sha256": "ab", "fields": []}])
+                "evidence_sha256": "ab", "fields": [], "values": {"canonical_url": "https://c.example/"}}])
     );
     let m = env.monitor(&id).await;
     assert_eq!(
@@ -117,7 +117,7 @@ async fn core008_checks_hold_back_for_the_source_and_the_queue() {
     assert_eq!(env.tick(later).await.started, 0);
     // As one ends, the next takes its place.
     env.end(&ids[0], "succeeded", None, &[]).await;
-    assert_eq!(env.tick(later).await, Tick { settled: 1, started: 1, refused: 0 });
+    assert_eq!(env.tick(later).await, Tick { settled: 1, started: 1, refused: 0, media: 0 });
     assert!(!env.monitor(&ids[1]).await["job_id"].is_null());
     env.test.drop().await;
 }
@@ -228,7 +228,7 @@ async fn core008_a_check_that_cant_start_pauses_and_leaves_no_job() {
     env.found(&id, &[]).await;
     env.tick(now()).await;
     env.adapter_off("web_search").await;
-    assert_eq!(env.tick(now() + hours(2)).await, Tick { settled: 0, started: 0, refused: 1 });
+    assert_eq!(env.tick(now() + hours(2)).await, Tick { settled: 0, started: 0, refused: 1, media: 0 });
     assert_eq!(env.text("SELECT count(*)::text FROM jobs.job").await, "1");
     let m = env.monitor(&id).await;
     assert_eq!(m["paused_by"], "system");
@@ -281,5 +281,73 @@ async fn core008_a_deleted_monitor_leaves_its_alerts_and_jobs() {
     assert_eq!((alerts.len(), &alerts[0]["monitor_id"]), (1, &Value::Null));
     assert_eq!(env.text("SELECT count(*)::text FROM jobs.job").await, "2");
     assert_eq!(env.text("SELECT count(*)::text FROM monitors.item").await, "0");
+    env.test.drop().await;
+}
+
+#[tokio::test]
+async fn ti006_a_new_certificate_is_news_and_an_old_one_that_turns_up_is_not() {
+    let Some(env) = env().await else { return };
+    let id = env.watch("Certificates", "ti_crtsh").await;
+    // The check asks for the listing; the operator's input stays as it was given.
+    assert_eq!(env.text("SELECT input ->> 'watch' FROM jobs.adapter_run").await, "true");
+    assert_eq!(env.monitor(&id).await["input"], json!({"query": "Certificates"}));
+    let t = now();
+    let certificate = |crtsh_id: i64, serial: &str, from: time::OffsetDateTime| {
+        let from = heimdall_core::timeutil::py_isoformat(from).replace("+00:00", "");
+        let listing = json!({"crtsh_id": crtsh_id, "url": format!("https://crt.sh/?id={crtsh_id}"),
+            "issuer": "C=US, O=Let's Encrypt, CN=R11", "serial": serial, "names": ["a.example"],
+            "not_before": from, "evidence_sha256": "ab"});
+        ("CtListing", listing)
+    };
+    env.end(&id, "succeeded", None, &[certificate(1, "0a", t - hours(1))]).await;
+    env.tick(t).await;
+    env.tick(t + hours(1)).await;
+    let found = [
+        certificate(2, "0a", t - hours(1)), // the certificate of the precertificate seen before
+        certificate(3, "0b", t - hours(24 * 400)),
+        certificate(4, "0c", t - hours(24 * 3)), // from before the last check, shown by crt.sh after it
+    ];
+    env.end(&id, "succeeded", None, &found).await;
+    env.tick(t + hours(1)).await;
+    let alerts = env.alerts().await;
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0]["title"], "Certificates: 1 new certificate");
+    let changes = &alerts[0]["payload"]["changes"];
+    assert_eq!(
+        (&changes[0]["title"], &changes[0]["url"]),
+        (&json!("a.example, from Let's Encrypt"), &json!("https://crt.sh/?id=4"))
+    );
+    env.test.drop().await;
+}
+
+#[tokio::test]
+async fn ti006_a_changed_record_is_reported_and_a_type_without_an_answer_is_not() {
+    let Some(env) = env().await else { return };
+    let id = env.watch("Records", "ti_dns").await;
+    let t = now();
+    let set = |rrtype: &str, values: Value| {
+        ("DnsRecordSet", json!({"domain": "a.example", "rrtype": rrtype, "values": values}))
+    };
+    let checks: [&[(&str, Value)]; 4] = [
+        &[set("A", json!(["192.0.2.1"])), set("MX", json!(["10 mail.a.example"]))],
+        &[set("A", json!(["192.0.2.1"]))], // no answer for MX
+        &[set("A", json!([])), set("MX", json!(["10 mail.a.example"]))],
+        &[set("A", json!([])), set("MX", json!(["10 mail.a.example"]))],
+    ];
+    for (i, results) in checks.into_iter().enumerate() {
+        let at = t + hours(i64::try_from(i).unwrap());
+        env.tick(at).await;
+        env.end(&id, "succeeded", None, results).await;
+        env.tick(at).await;
+    }
+    let alerts = env.alerts().await;
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0]["title"], "Records: 1 record type changed");
+    assert_eq!(
+        alerts[0]["payload"]["changes"],
+        json!([{"change": "changed", "title": "A records of a.example", "url": null, "evidence_sha256": null,
+                "fields": [{"field": "values", "before": ["192.0.2.1"], "after": []}],
+                "values": {"domain": "a.example", "rrtype": "A", "values": []}}])
+    );
     env.test.drop().await;
 }

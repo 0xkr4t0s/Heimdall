@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.import_statement (import_id, statement_id, sheet, line) SELECT import_id, $2, sheet, line FROM graph.import_statement WHERE statement_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e18339e559fe33eb55aaa18a74191eb237da37f7619d6800c9d34839f5ef75fa"
+}

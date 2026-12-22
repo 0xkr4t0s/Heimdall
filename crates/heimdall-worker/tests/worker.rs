@@ -26,6 +26,10 @@ use heimdall_jobs::service::{JobRequest, create_job};
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_maps::{TileCache, TileRequestError, TileRequester, TileService};
+use heimdall_monitors::Media;
+use heimdall_monitors::alerts::{AlertKind, NewAlert, raise};
+use heimdall_monitors::rules::store::{Limits, NewRule, RulePatch};
+use heimdall_monitors::rules::{self, Action};
 use heimdall_monitors::store::{self, NewMonitor};
 use heimdall_store::audit::{Entry, append};
 use heimdall_store::testing::TestDatabase;
@@ -371,6 +375,28 @@ fn health_lines_read_as_arqs() {
     );
 }
 
+// ---------- subscriptions ----------
+
+/// AI-014: the API asks over Redis, the `ai` worker does the task and its answer comes back. With
+/// nothing connected each task ends before any provider is contacted.
+#[tokio::test]
+async fn ai014_the_ai_worker_answers_for_the_subscriptions() {
+    use heimdall_ai::plans::{PlanAnswer, PlanDesk, PlanId, PlanTask};
+    use heimdall_jobs::plan_queue::RedisPlanDesk;
+    let Some(env) = env(&[]).await else { return };
+    let desk = RedisPlanDesk::new(env.deps.redis.clone()).with_wait(Duration::from_secs(10));
+    let running = start(worker(&env, spec("ai").unwrap(), fast()));
+    for task in [PlanTask::SignIn, PlanTask::Models { plan: PlanId::Kimi }] {
+        let answer = desk.ask(task.clone()).await.unwrap();
+        assert!(
+            matches!(&answer, PlanAnswer::Failed { class, .. } if class == "NotConfigured"),
+            "{task:?}: {answer:?}"
+        );
+    }
+    running.stop().await;
+    env.db.drop().await;
+}
+
 // ---------- tiles ----------
 
 const JPEG: &[u8] =
@@ -624,6 +650,7 @@ async fn core008_a_monitor_is_checked_by_the_worker_and_raises_an_alert() {
         input: object(json!({"query": "quay"})),
         every_s: 900,
         severity: AlertSeverity::Warning,
+        media: None,
     };
     let mut tx = env.deps.db.begin().await.unwrap();
     let (_, staged) =
@@ -655,6 +682,156 @@ async fn core008_a_monitor_is_checked_by_the_worker_and_raises_an_alert() {
     env.db.drop().await;
 }
 
+/// The real recipes, as far as their first runs: no worker takes those, so nothing leaves.
+#[tokio::test]
+async fn core016_a_rule_starts_a_recipe_on_what_an_alert_names() {
+    let Some(env) = env(&[]).await else { return };
+    let case_id = make_case(&env).await;
+    let rule = NewRule {
+        case_id: case_id.clone(),
+        name: "New shops".to_owned(),
+        alert_kind: "changes".to_owned(),
+        monitor_id: None,
+        changes: vec!["new".to_owned()],
+        action: Action::Recipe("domain_pivot".to_owned()),
+        input: object(json!({"max_subdomains": 3})),
+        take: [("domain".to_owned(), "host".to_owned())].into(),
+        limits: Limits { run_usd: 0.0, day_starts: 5, day_usd: 0.0 },
+    };
+    let mut tx = env.deps.db.begin().await.unwrap();
+    let on = RulePatch { active: Some(true), ..RulePatch::default() };
+    let id = rules::store::create(&mut tx, |_, _, _| Some(Vec::new()), rule).await.unwrap();
+    rules::store::update(&mut tx, |_, _, _| Some(Vec::new()), &id, &on, heimdall_jobs::models::now())
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    // None of the recipe's tools takes an IPv6 address for a domain, so the second starts nothing.
+    for url in ["https://Shop.Example/quay?x=1", "http://[2001:db8::7]/"] {
+        let changes = json!({"changes": [{"change": "new", "title": "A shop", "url": url}]});
+        let alert = NewAlert {
+            kind: AlertKind::Changes,
+            severity: AlertSeverity::Info,
+            title: "Found".to_owned(),
+            payload: changes,
+            monitor_id: None,
+            case_id: Some(&case_id),
+            dedupe_key: None,
+        };
+        raise(&mut env.deps.db.acquire().await.unwrap(), alert).await.unwrap();
+    }
+    for _ in 0..2 {
+        heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::RunRules).await.unwrap();
+    }
+    let jobs: Vec<(String, Value, Option<i64>, String)> =
+        sqlx::query_as("SELECT recipe, input, max_cost_micros, status FROM jobs.job")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    let input = json!({"domain": "shop.example", "max_subdomains": 3});
+    assert_eq!(jobs, [("domain_pivot".to_owned(), input, Some(0), "queued".to_owned())]);
+    let runs: Vec<(String, String)> = sqlx::query_as(
+        "SELECT adapter, input->>'domain' FROM jobs.adapter_run WHERE status = 'queued' ORDER BY adapter",
+    )
+    .fetch_all(env.deps.db.pool())
+    .await
+    .unwrap();
+    assert!(runs.len() >= 3 && runs.iter().all(|(_, domain)| domain == "shop.example"), "{runs:?}");
+    let ends: Vec<(String, Option<String>)> =
+        sqlx::query_as("SELECT outcome, reason FROM monitors.rule_start ORDER BY id")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!((ends.len(), ends[0].0.as_str(), ends[1].0.as_str()), (2, "started", "failed"));
+    assert!(ends[1].1.as_ref().unwrap().starts_with("input rejected by Domain pivot"), "{ends:?}");
+    let actors: Vec<String> =
+        sqlx::query_scalar("SELECT actor FROM core.audit_log WHERE action IN ('job.create', 'rule.start')")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(actors, ["system", "system"]);
+    env.db.drop().await;
+}
+/// The newest post of the scripted Telegram channel; each post has one photo of its own.
+static NEWEST_POST: AtomicUsize = AtomicUsize::new(2);
+
+fn telegram(url: &str) -> (u16, Vec<u8>) {
+    if let Some(n) = url.strip_prefix("http://cdn.example.org/").and_then(|n| n.strip_suffix(".jpg")) {
+        return (200, [JPEG, n.as_bytes()].concat());
+    }
+    if !url.starts_with("http://t.me/s/harbour") {
+        return (404, Vec::new());
+    }
+    let mut page = String::from(r#"<div class="tgme_channel_info"></div>"#);
+    for n in 1..=NEWEST_POST.load(Ordering::SeqCst) {
+        page.push_str(&format!(
+            r#"<div class="tgme_widget_message" data-post="harbour/{n}"><a class="tgme_widget_message_photo_wrap" style="background-image:url('http://cdn.example.org/{n}.jpg')"></a></div>"#
+        ));
+    }
+    (200, page.into_bytes())
+}
+
+/// The whole way of a followed channel: the real adapter, monitor and recipe on a scripted Telegram.
+#[tokio::test]
+async fn core015_a_new_post_is_saved_once_and_its_photo_goes_to_the_recipe() {
+    let (port, asked) = upstream(telegram).await;
+    let routes = format!(r#"{{"vpn": {{"proxy": "http://127.0.0.1:{port}"}}}}"#);
+    let Some(mut env) = env(&[("HEIMDALL_EGRESS__ROUTES", routes)]).await else { return };
+    let config = [("HEIMDALL_ADAPTER__CAPTURE_CHANNEL__TELEGRAM_URL".to_owned(), "http://t.me".to_owned())];
+    env.deps.registry = Arc::new(Registry::new(heimdall_adapters::adapters(), &config).unwrap());
+    let new = NewMonitor {
+        case_id: make_case(&env).await,
+        name: "Harbour".to_owned(),
+        adapter: "capture_channel".to_owned(),
+        input: object(json!({"channel": "@harbour"})),
+        every_s: 900,
+        severity: AlertSeverity::Info,
+        media: Some(Media::Geolocate),
+    };
+    let mut tx = env.deps.db.begin().await.unwrap();
+    let (_, staged) =
+        store::create(&mut tx, &env.deps.registry, new, heimdall_jobs::models::now()).await.unwrap();
+    tx.commit().await.unwrap();
+    env.deps.enqueuer.enqueue(&staged.runs[0].id, "default", 1, 0.0).await.unwrap();
+
+    let tick = async || {
+        heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::RunMonitors).await.unwrap()
+    };
+    let evidence = async || -> i64 {
+        sqlx::query_scalar("SELECT count(*) FROM evidence.item").fetch_one(env.deps.db.pool()).await.unwrap()
+    };
+    let mut job = staged.job.id.clone();
+    // The first check, one that finds nothing new, and one that finds the third post.
+    for (newest, saved) in [(2, 3), (2, 3), (3, 5)] {
+        NEWEST_POST.store(newest, Ordering::SeqCst);
+        let running = start(worker(&env, spec("default").unwrap(), fast()));
+        assert_eq!(wait_job(&env, &job, Duration::from_secs(20)).await, "succeeded");
+        running.stop().await;
+        assert_eq!(evidence().await, saved, "with {newest} posts");
+        sqlx::query("UPDATE monitors.monitor SET next_run_at = now()")
+            .execute(env.deps.db.pool())
+            .await
+            .unwrap();
+        tick().await;
+        job = sqlx::query_scalar("SELECT job_id FROM monitors.monitor")
+            .fetch_one(env.deps.db.pool())
+            .await
+            .unwrap();
+    }
+    let photos = asked.lock().unwrap().iter().filter(|u| u.contains("cdn.")).count();
+    assert_eq!(photos, 3, "each photo once");
+
+    let recipes: Vec<Value> = sqlx::query_scalar("SELECT input FROM jobs.job WHERE recipe = 'new_video'")
+        .fetch_all(env.deps.db.pool())
+        .await
+        .unwrap();
+    let photo: String =
+        sqlx::query_scalar("SELECT sha256 FROM evidence.item WHERE source_url = 'https://t.me/harbour/3'")
+            .fetch_one(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(recipes, [json!({"evidence_sha256": photo, "frames": "auto", "geolocate": true})]);
+    env.db.drop().await;
+}
 #[tokio::test]
 async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what_is_missing() {
     let Some(mut env) = env(&[]).await else { return };
@@ -666,6 +843,40 @@ async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what
     env.deps.settings = Arc::new(settings);
     let err = run(&env.deps).await.unwrap_err().to_string();
     assert!(err.contains("HEIMDALL_TIMESTAMP__CA_FILE"), "{err}");
+    env.db.drop().await;
+}
+
+/// Nothing is loaded, so nothing is due: no request goes out (the route points nowhere).
+#[tokio::test]
+async fn inv006_the_sanctions_task_waits_for_the_first_load() {
+    let Some(mut env) = env(&[]).await else { return };
+    let run = async |deps: &Deps| {
+        heimdall_worker::worker::run_cron_task(deps, None, CronTask::RefreshSanctions).await
+    };
+    let mut settings = (*env.deps.settings).clone();
+    settings.egress_routes.get_mut("direct").unwrap().proxy = Some("http://127.0.0.1:9".to_owned());
+    env.deps.settings = Arc::new(settings);
+    run(&env.deps).await.unwrap();
+    let row = async || -> Option<(String, Option<String>)> {
+        sqlx::query_as("SELECT version, last_error FROM sanctions.dataset")
+            .fetch_optional(env.deps.db.pool())
+            .await
+            .unwrap()
+    };
+    assert_eq!(row().await, None);
+
+    // A due one is tried; it fails with the route and keeps what it had.
+    sqlx::query(
+        "INSERT INTO sanctions.dataset (name, title, version, checksum, layout, entities, listings, loaded_at, checked_at) \
+         VALUES ('sanctions', 'Sanctions', 'v1', '', 1, 0, 0, now(), now() - interval '2 days')",
+    )
+    .execute(env.deps.db.pool())
+    .await
+    .unwrap();
+    run(&env.deps).await.unwrap();
+    let (version, error) = row().await.unwrap();
+    assert_eq!(version, "v1");
+    assert!(error.is_some());
     env.db.drop().await;
 }
 

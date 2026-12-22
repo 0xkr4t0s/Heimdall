@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { GraphNode } from "@/api/gen/types.gen"
-import { mergeGraphs, schemaLabel, sinceFor } from "./model"
+import { graphOfSet, mergeGraphs, schemaLabel, sinceFor } from "./model"
 
 const n = (id: string, depth: number): GraphNode => ({
   id,
@@ -24,6 +24,16 @@ const e = (s: string, t: string) => ({
 })
 
 describe("graph model", () => {
+  it("draws a set as its members and the links between them (GRAPH-011)", () => {
+    const parts = [
+      { nodes: [n("a", 0), n("b", 1)], edges: [e("a", "b")], truncated: false },
+      { nodes: [n("c", 0), n("x", 1)], edges: [e("c", "x")], truncated: false },
+    ]
+    const view = mergeGraphs([graphOfSet(parts, ["a", "b", "c"])])
+    expect(view.nodes.map((x) => x.id)).toEqual(["a", "b", "c"])
+    expect(view.edges).toEqual([e("a", "b")])
+  })
+
   it("merges expansions, keeping each node's nearest depth and only drawable edges", () => {
     const view = mergeGraphs([
       { nodes: [n("a", 0), n("b", 1)], edges: [e("a", "b")], truncated: false },

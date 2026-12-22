@@ -337,6 +337,12 @@ pub async fn confirm_with_bundle(
     let (subject, reference) = {
         let mut conn = db.acquire().await?;
         let (inv, _) = service::confirmable(&mut conn, candidate_id, false).await?;
+        if inv.goal.is_some() {
+            return Err(GeointError::new(
+                409,
+                "the investigation has no picture to compare; confirm without a bundle",
+            ));
+        }
         if req.reference_sha256.as_deref() == Some(inv.subject_sha256.as_str()) {
             return Err(GeointError::new(422, "the reference is the subject itself"));
         }

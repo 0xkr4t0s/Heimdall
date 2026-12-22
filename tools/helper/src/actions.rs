@@ -4,12 +4,14 @@
 use std::path::Path;
 
 use heimdall_helper_protocol::action::{ALL, Check, Progress, StatusReport, TestReport};
+use heimdall_helper_protocol::coding::{CodeCleanUp, CodeSession, CodeStorage};
 use heimdall_helper_protocol::{Action, Failure, FailureCode, HelperInfo, Status, TestContainer};
 use serde::Serialize;
 use serde_json::Value;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+use crate::coding::Coding;
 use crate::docker::Docker;
 use crate::images::TEST;
 use crate::sandbox::{Job, Said, Sandbox};
@@ -21,17 +23,21 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub struct Actions {
     allowed: Vec<&'static str>,
     sandbox: Sandbox,
+    coding: Coding,
 }
 
 /// Where an action's parts go while it runs.
 pub type Events = mpsc::Sender<Value>;
+
+/// What Heimdall sends to an action while it runs.
+pub type Messages = mpsc::Receiver<Value>;
 
 fn input<A: Action>(input: Value) -> Result<A, Failure> {
     serde_json::from_value(input)
         .map_err(|e| Failure::new(FailureCode::BadInput, format!("the helper can't read that request: {e}")))
 }
 
-fn value(part: impl Serialize) -> Result<Value, Failure> {
+pub(crate) fn value(part: impl Serialize) -> Result<Value, Failure> {
     serde_json::to_value(part).map_err(|e| Failure::new(FailureCode::Internal, e.to_string()))
 }
 
@@ -39,10 +45,8 @@ impl Actions {
     /// `folder` is the helper's own; `purpose` is which of its commands this is for.
     pub fn new(settings: &Settings, folder: &Path, purpose: &str) -> Self {
         let docker = Docker::find(settings.docker.as_deref());
-        Self {
-            allowed: settings.allowed(),
-            sandbox: Sandbox::new(docker, (&settings.limits).into(), folder, purpose),
-        }
+        let sandbox = Sandbox::new(docker, (&settings.limits).into(), folder, purpose);
+        Self { allowed: settings.allowed(), coding: Coding::new(&settings.code, &sandbox), sandbox }
     }
 
     /// Removes what a helper that was killed left behind. Without Docker there is nothing to do yet.
@@ -66,6 +70,7 @@ impl Actions {
         &self,
         name: &str,
         given: Value,
+        messages: Messages,
         cancel: &CancellationToken,
         events: &Events,
     ) -> Result<Value, Failure> {
@@ -80,6 +85,18 @@ impl Actions {
             TestContainer::NAME => {
                 let TestContainer {} = input(given)?;
                 value(self.test(cancel, events).await?)
+            }
+            CodeSession::NAME => {
+                let session: CodeSession = input(given)?;
+                value(self.coding.run(&self.sandbox, session, messages, cancel, events).await?)
+            }
+            CodeStorage::NAME => {
+                let CodeStorage {} = input(given)?;
+                value(self.coding.storage().await?)
+            }
+            CodeCleanUp::NAME => {
+                let what: CodeCleanUp = input(given)?;
+                value(self.coding.clean_up(&self.sandbox, what, cancel).await?)
             }
             _ => Err(Failure::new(
                 FailureCode::UnknownAction,
@@ -105,23 +122,27 @@ impl Actions {
             format!("MEMORY_BYTES={}", u64::from(limits.memory_mb) * 1024 * 1024),
             format!("PROCESSES={}", limits.processes),
         ];
-        let job = Job { image: &TEST, env, hosts: &[] };
+        let job = Job { image: &TEST, command: &[], env, hosts: &[], limits, volumes: &[] };
+        let slot = self.sandbox.slot()?;
         let (said, mut heard) = mpsc::channel(16);
         let run = async {
-            let ended = self.sandbox.run(&job, cancel, &said).await;
+            let ended = self.sandbox.run(&slot, &job, None, cancel, &said).await;
             drop(said);
             ended
         };
         let listen = async {
             let mut checks = Vec::new();
             while let Some(said) = heard.recv().await {
-                match said {
-                    Said::Note(text) => {
-                        let _ =
-                            events.send(value(Progress { text: text.to_owned() }).unwrap_or_default()).await;
+                let text = match said {
+                    Said::Note(text) => text,
+                    Said::Started => "The container is running",
+                    Said::Line(line) => {
+                        checks.extend(read_check(&line));
+                        continue;
                     }
-                    Said::Line(line) => checks.extend(read_check(&line)),
-                }
+                    Said::Raw(_) => continue,
+                };
+                let _ = events.send(value(Progress { text: text.to_owned() }).unwrap_or_default()).await;
             }
             checks
         };
@@ -160,8 +181,8 @@ mod tests {
 
     async fn run(settings: &Settings, name: &str, given: Value) -> Result<Value, Failure> {
         let actions = Actions::new(settings, Path::new("/tmp"), "unit");
-        let (events, _heard) = mpsc::channel(1);
-        actions.run(name, given, &CancellationToken::new(), &events).await
+        let ((events, _heard), (_say, messages)) = (mpsc::channel(1), mpsc::channel(1));
+        actions.run(name, given, messages, &CancellationToken::new(), &events).await
     }
 
     fn without_docker() -> Settings {
@@ -182,6 +203,9 @@ mod tests {
             ("status", json!({"image": "x"})),
             ("status", json!(null)),
             ("test_container", json!({"hosts": []})),
+            ("code_session", json!({"session": null, "size": {"cols": 80, "rows": 24}, "repository": "x"})),
+            ("code_storage", json!({"path": "/"})),
+            ("code_clean_up", json!({"what": "volume", "name": "x"})),
         ] {
             let failure = run(&without_docker(), name, given).await.unwrap_err();
             assert_eq!(failure.code, FailureCode::BadInput, "{name}");

@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addCopyAccount, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, answerRecipe, cancelAgent, cancelJob, checkHelper, checkMonitor, chronolocateInvestigation, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createAoi, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createMonitor, createNote, createWatch, decideClue, deleteAoi, deleteCase, deleteEvidence, deleteMonitor, deleteNote, deleteWatch, disconnectHelper, endSession, evidenceContent, exportGraph, extractEntities, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getCollector, getCopies, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getHelper, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getPositions, getRecipeRun, getSession, getSpace, getSprite, getThumb, getTile, getTimeline, getTrack, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listAlerts, listAois, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEntityRecipes, listEvidence, listExports, listIncidents, listInvestigations, listJobs, listMarks, listMerges, listMergeSuggestions, listMonitorKinds, listMonitors, listNearDuplicates, listNotes, listPivots, listProposals, listRecipes, listSteps, listWatches, login, logout, markAlertsSeen, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, releaseHeldCalls, removeIncidentMedia, resumeAgent, resumeRun, runAgent, saveMark, search, setAnthropicKey, setSpendLimits, splitEntity, startExport, startHandoff, startHelperPairing, startRecipe, stopHelperPairing, suggestNextSteps, summariseCase, testHelper, undoMerge, updateAdapter, updateAoi, updateCase, updateEntity, updateInvestigation, updateMonitor, updateNote, updateSessionBudget, updateWatch, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddCopyAccountData, AddCopyAccountError, AddCopyAccountResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, AnswerRecipeData, AnswerRecipeError, AnswerRecipeResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, CheckHelperData, CheckHelperResponse, CheckMonitorData, CheckMonitorResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateAoiData, CreateAoiResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateMonitorData, CreateMonitorError, CreateMonitorResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, CreateWatchData, CreateWatchResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteAoiData, DeleteAoiResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteMonitorData, DeleteMonitorResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, DeleteWatchData, DeleteWatchResponse, DisconnectHelperData, DisconnectHelperResponse, EndSessionData, EndSessionError, EndSessionResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetCollectorData, GetCollectorResponse, GetCopiesData, GetCopiesResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetHelperData, GetHelperResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetPositionsData, GetPositionsResponse, GetRecipeRunData, GetRecipeRunError, GetRecipeRunResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, GetTrackData, GetTrackResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListAlertsData, ListAlertsError, ListAlertsResponse, ListAoisData, ListAoisResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEntityRecipesData, ListEntityRecipesError, ListEntityRecipesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListExportsData, ListExportsResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMarksData, ListMarksError, ListMarksResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListMonitorKindsData, ListMonitorKindsResponse, ListMonitorsData, ListMonitorsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListRecipesData, ListRecipesResponse, ListStepsData, ListStepsError, ListStepsResponse, ListWatchesData, ListWatchesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAlertsSeenData, MarkAlertsSeenError, MarkAlertsSeenResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ReleaseHeldCallsData, ReleaseHeldCallsError, ReleaseHeldCallsResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SaveMarkData, SaveMarkError, SaveMarkResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartExportData, StartExportResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, StartHelperPairingData, StartHelperPairingError, StartHelperPairingResponse, StartRecipeData, StartRecipeError, StartRecipeResponse, StopHelperPairingData, StopHelperPairingResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, TestHelperData, TestHelperResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateAoiData, UpdateAoiResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateMonitorData, UpdateMonitorError, UpdateMonitorResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UpdateWatchData, UpdateWatchResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addCopyAccount, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, answerRecipe, approvePlan, cancelAgent, cancelJob, chatgptCallback, checkCodeStorage, checkHelper, checkMonitor, chooseAiPlan, chronolocateInvestigation, cleanUpCode, clearAiPlanChoice, clearAiPlanKey, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createAoi, createCapture, createCase, createCaseInvestigation, createDossier, createEntity, createIncident, createInvestigation, createJob, createMcpToken, createMonitor, createNote, createRule, createSet, createWatch, decideClue, deleteAoi, deleteCase, deleteDossier, deleteEvidence, deleteMonitor, deleteNote, deleteRule, deleteSet, deleteWatch, disconnectHelper, draftNarrative, endSession, entityAcross, evidenceContent, explore, exploreChains, exploreConnected, exploreCounts, exploreVocabulary, exportDossier, exportGraph, extractEntities, finishChatgptSignIn, getAiPlanModels, getAiPlans, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getCaseSanctions, getCode, getCollector, getCopies, getDossier, getEntity, getEntitySanctions, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getHelper, getImport, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getMcpAccess, getPositions, getRecipeRun, getSession, getSet, getSpace, getSprite, getThumb, getTile, getTimeline, getTrack, getVesselPositions, getVesselTrack, health, importGraph, insertCodePrompt, jobResults, latestNarrative, latestSuggestions, latestSummary, listAdapters, listAlerts, listAois, listCaseInvestigations, listCases, listCrossCaseMatches, listDossiers, listEntities, listEntityCrossCaseMatches, listEntityRecipes, listEvidence, listExports, listImports, listIncidents, listInvestigations, listJobs, listMarks, listMerges, listMergeSuggestions, listMonitorKinds, listMonitors, listNearDuplicates, listNotes, listPivots, listProposals, listRecipes, listRuleKinds, listRules, listRuleStarts, listSets, listSteps, listWatches, liveDossier, login, logout, markAlertsSeen, mcp, me, mergeEntities, nextRound, openCodeTerminal, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, releaseHeldCalls, removeIncidentMedia, resumeAgent, resumeRun, revokeMcpToken, runAgent, saveDossier, saveMark, search, seeDossierBlock, sendBackPlan, setAiPlanKey, setAnthropicKey, setMcpAccess, setSpendLimits, signOutOfChatgpt, splitEntity, startChatgptSignIn, startCodeSession, startExport, startHandoff, startHelperPairing, startRecipe, stateSameAs, stopCodeSession, stopHelperPairing, suggestNextSteps, summariseCase, testHelper, undoImport, undoMerge, updateAdapter, updateAoi, updateCase, updateEntity, updateInvestigation, updateMonitor, updateNote, updateRule, updateSessionBudget, updateSet, updateWatch, uploadEvidence, verifyEvidence, withdrawOutsideTools, withdrawSameAs } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddCopyAccountData, AddCopyAccountError, AddCopyAccountResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, AnswerRecipeData, AnswerRecipeError, AnswerRecipeResponse, ApprovePlanData, ApprovePlanError, ApprovePlanResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ChatgptCallbackData, ChatgptCallbackResponse, CheckCodeStorageData, CheckCodeStorageResponse, CheckHelperData, CheckHelperResponse, CheckMonitorData, CheckMonitorResponse, ChooseAiPlanData, ChooseAiPlanError, ChooseAiPlanResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, CleanUpCodeData, CleanUpCodeError, CleanUpCodeResponse, ClearAiPlanChoiceData, ClearAiPlanChoiceResponse, ClearAiPlanKeyData, ClearAiPlanKeyError, ClearAiPlanKeyResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateAoiData, CreateAoiResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseInvestigationData, CreateCaseInvestigationError, CreateCaseInvestigationResponse, CreateCaseResponse, CreateDossierData, CreateDossierError, CreateDossierResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateMcpTokenData, CreateMcpTokenError, CreateMcpTokenResponse, CreateMonitorData, CreateMonitorError, CreateMonitorResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, CreateRuleData, CreateRuleError, CreateRuleResponse, CreateSetData, CreateSetError, CreateSetResponse, CreateWatchData, CreateWatchResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteAoiData, DeleteAoiResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteDossierData, DeleteDossierError, DeleteDossierResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteMonitorData, DeleteMonitorResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, DeleteRuleData, DeleteRuleResponse, DeleteSetData, DeleteSetError, DeleteSetResponse, DeleteWatchData, DeleteWatchResponse, DisconnectHelperData, DisconnectHelperResponse, DraftNarrativeData, DraftNarrativeResponse, EndSessionData, EndSessionError, EndSessionResponse, EntityAcrossData, EntityAcrossError, EntityAcrossResponse, EvidenceContentData, EvidenceContentError, ExploreChainsData, ExploreChainsError, ExploreChainsResponse, ExploreConnectedData, ExploreConnectedError, ExploreConnectedResponse, ExploreCountsData, ExploreCountsError, ExploreCountsResponse, ExploreData, ExploreError, ExploreResponse, ExploreVocabularyData, ExploreVocabularyResponse, ExportDossierData, ExportDossierError, ExportDossierResponse, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, FinishChatgptSignInData, FinishChatgptSignInError, FinishChatgptSignInResponse, GetAiPlanModelsData, GetAiPlanModelsError, GetAiPlanModelsResponse, GetAiPlansData, GetAiPlansResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetCaseSanctionsData, GetCaseSanctionsResponse, GetCodeData, GetCodeResponse, GetCollectorData, GetCollectorResponse, GetCopiesData, GetCopiesResponse, GetDossierData, GetDossierError, GetDossierResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEntitySanctionsData, GetEntitySanctionsResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetHelperData, GetHelperResponse, GetImportData, GetImportError, GetImportResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetMcpAccessData, GetMcpAccessResponse, GetPositionsData, GetPositionsResponse, GetRecipeRunData, GetRecipeRunError, GetRecipeRunResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSetData, GetSetError, GetSetResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, GetTrackData, GetTrackResponse, GetVesselPositionsData, GetVesselPositionsResponse, GetVesselTrackData, GetVesselTrackResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, InsertCodePromptData, InsertCodePromptError, InsertCodePromptResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestNarrativeData, LatestNarrativeResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListAlertsData, ListAlertsError, ListAlertsResponse, ListAoisData, ListAoisResponse, ListCaseInvestigationsData, ListCaseInvestigationsError, ListCaseInvestigationsResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListDossiersData, ListDossiersError, ListDossiersResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEntityRecipesData, ListEntityRecipesError, ListEntityRecipesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListExportsData, ListExportsResponse, ListImportsData, ListImportsError, ListImportsResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMarksData, ListMarksError, ListMarksResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListMonitorKindsData, ListMonitorKindsResponse, ListMonitorsData, ListMonitorsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListRecipesData, ListRecipesResponse, ListRuleKindsData, ListRuleKindsResponse, ListRulesData, ListRulesResponse, ListRuleStartsData, ListRuleStartsError, ListRuleStartsResponse, ListSetsData, ListSetsError, ListSetsResponse, ListStepsData, ListStepsError, ListStepsResponse, ListWatchesData, ListWatchesResponse, LiveDossierData, LiveDossierError, LiveDossierResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAlertsSeenData, MarkAlertsSeenError, MarkAlertsSeenResponse, McpData, McpResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, OpenCodeTerminalData, OpenCodeTerminalResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, ReleaseHeldCallsData, ReleaseHeldCallsError, ReleaseHeldCallsResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RevokeMcpTokenData, RevokeMcpTokenError, RevokeMcpTokenResponse, RunAgentData, RunAgentError, RunAgentResponse, SaveDossierData, SaveDossierError, SaveDossierResponse, SaveMarkData, SaveMarkError, SaveMarkResponse, SearchData, SearchError, SearchResponse, SeeDossierBlockData, SeeDossierBlockError, SeeDossierBlockResponse, SendBackPlanData, SendBackPlanError, SendBackPlanResponse, SetAiPlanKeyData, SetAiPlanKeyError, SetAiPlanKeyResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetMcpAccessData, SetMcpAccessError, SetMcpAccessResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SignOutOfChatgptData, SignOutOfChatgptError, SignOutOfChatgptResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartChatgptSignInData, StartChatgptSignInResponse, StartCodeSessionData, StartCodeSessionError, StartCodeSessionResponse, StartExportData, StartExportResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, StartHelperPairingData, StartHelperPairingError, StartHelperPairingResponse, StartRecipeData, StartRecipeError, StartRecipeResponse, StateSameAsData, StateSameAsError, StateSameAsResponse, StopCodeSessionData, StopCodeSessionResponse, StopHelperPairingData, StopHelperPairingResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, TestHelperData, TestHelperResponse, UndoImportData, UndoImportError, UndoImportResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateAoiData, UpdateAoiResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateMonitorData, UpdateMonitorError, UpdateMonitorResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateRuleData, UpdateRuleError, UpdateRuleResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UpdateSetData, UpdateSetError, UpdateSetResponse, UpdateWatchData, UpdateWatchResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse, WithdrawSameAsData, WithdrawSameAsError, WithdrawSameAsResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -115,6 +115,203 @@ export const setAnthropicKeyMutation = (options?: Partial<Options<SetAnthropicKe
     };
     return mutationOptions;
 };
+
+/**
+ * Clear Ai Plan Choice
+ *
+ * Back to the Claude API.
+ */
+export const clearAiPlanChoiceMutation = (options?: Partial<Options<ClearAiPlanChoiceData>>): UseMutationOptions<ClearAiPlanChoiceResponse, DefaultError, Options<ClearAiPlanChoiceData>> => {
+    const mutationOptions: UseMutationOptions<ClearAiPlanChoiceResponse, DefaultError, Options<ClearAiPlanChoiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await clearAiPlanChoice({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Choose Ai Plan
+ *
+ * Run on this plan and model in place of the Claude API, for every hosted case. 409 when the plan
+ * isn't connected.
+ */
+export const chooseAiPlanMutation = (options?: Partial<Options<ChooseAiPlanData>>): UseMutationOptions<ChooseAiPlanResponse, ChooseAiPlanError, Options<ChooseAiPlanData>> => {
+    const mutationOptions: UseMutationOptions<ChooseAiPlanResponse, ChooseAiPlanError, Options<ChooseAiPlanData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await chooseAiPlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getAiPlansQueryKey = (options?: Options<GetAiPlansData>) => createQueryKey('getAiPlans', options);
+
+/**
+ * Get Ai Plans
+ *
+ * The subscriptions Heimdall can run on in place of the Claude API (ADR-0060), how each is connected
+ * and which one is chosen. Nothing is contacted, and no key or token is returned.
+ */
+export const getAiPlansOptions = (options?: Options<GetAiPlansData>) => queryOptions<GetAiPlansResponse, DefaultError, GetAiPlansResponse, ReturnType<typeof getAiPlansQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAiPlans({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAiPlansQueryKey(options)
+});
+
+export const chatgptCallbackQueryKey = (options?: Options<ChatgptCallbackData>) => createQueryKey('chatgptCallback', options);
+
+/**
+ * Chatgpt Callback
+ *
+ * Where OpenAI sends the browser after a sign-in. Public; the state in the address is checked.
+ */
+export const chatgptCallbackOptions = (options?: Options<ChatgptCallbackData>) => queryOptions<ChatgptCallbackResponse, DefaultError, ChatgptCallbackResponse, ReturnType<typeof chatgptCallbackQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await chatgptCallback({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: chatgptCallbackQueryKey(options)
+});
+
+/**
+ * Finish Chatgpt Sign In
+ *
+ * Finish a sign-in with the address the browser ended up on.
+ */
+export const finishChatgptSignInMutation = (options?: Partial<Options<FinishChatgptSignInData>>): UseMutationOptions<FinishChatgptSignInResponse, FinishChatgptSignInError, Options<FinishChatgptSignInData>> => {
+    const mutationOptions: UseMutationOptions<FinishChatgptSignInResponse, FinishChatgptSignInError, Options<FinishChatgptSignInData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await finishChatgptSignIn({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start Chatgpt Sign In
+ *
+ * Start a ChatGPT sign-in; the answer holds the address to open. returns_here says whether the
+ * browser can come back to Heimdall by itself.
+ */
+export const startChatgptSignInMutation = (options?: Partial<Options<StartChatgptSignInData>>): UseMutationOptions<StartChatgptSignInResponse, DefaultError, Options<StartChatgptSignInData>> => {
+    const mutationOptions: UseMutationOptions<StartChatgptSignInResponse, DefaultError, Options<StartChatgptSignInData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startChatgptSignIn({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Sign Out Of Chatgpt
+ *
+ * End the ChatGPT session. confirmed is false when OpenAI couldn't be told.
+ */
+export const signOutOfChatgptMutation = (options?: Partial<Options<SignOutOfChatgptData>>): UseMutationOptions<SignOutOfChatgptResponse, SignOutOfChatgptError, Options<SignOutOfChatgptData>> => {
+    const mutationOptions: UseMutationOptions<SignOutOfChatgptResponse, SignOutOfChatgptError, Options<SignOutOfChatgptData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await signOutOfChatgpt({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Clear Ai Plan Key
+ *
+ * Remove a plan's key. A plan that is chosen stays chosen, and AI runs stop until another choice.
+ */
+export const clearAiPlanKeyMutation = (options?: Partial<Options<ClearAiPlanKeyData>>): UseMutationOptions<ClearAiPlanKeyResponse, ClearAiPlanKeyError, Options<ClearAiPlanKeyData>> => {
+    const mutationOptions: UseMutationOptions<ClearAiPlanKeyResponse, ClearAiPlanKeyError, Options<ClearAiPlanKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await clearAiPlanKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set Ai Plan Key
+ *
+ * Enter or replace a plan's key. It is stored encrypted under HEIMDALL_SECRETS_KEY and never
+ * returned. 422 without accept_risk where the provider doesn't clearly allow this use.
+ */
+export const setAiPlanKeyMutation = (options?: Partial<Options<SetAiPlanKeyData>>): UseMutationOptions<SetAiPlanKeyResponse, SetAiPlanKeyError, Options<SetAiPlanKeyData>> => {
+    const mutationOptions: UseMutationOptions<SetAiPlanKeyResponse, SetAiPlanKeyError, Options<SetAiPlanKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setAiPlanKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getAiPlanModelsQueryKey = (options: Options<GetAiPlanModelsData>) => createQueryKey('getAiPlanModels', options);
+
+/**
+ * Get Ai Plan Models
+ *
+ * The models the connected account can use, asked of the provider by the AI worker.
+ */
+export const getAiPlanModelsOptions = (options: Options<GetAiPlanModelsData>) => queryOptions<GetAiPlanModelsResponse, GetAiPlanModelsError, GetAiPlanModelsResponse, ReturnType<typeof getAiPlanModelsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAiPlanModels({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAiPlanModelsQueryKey(options)
+});
 
 /**
  * Accept Proposal
@@ -780,6 +977,45 @@ export const listCrossCaseMatchesOptions = (options: Options<ListCrossCaseMatche
     queryKey: listCrossCaseMatchesQueryKey(options)
 });
 
+export const listDossiersQueryKey = (options: Options<ListDossiersData>) => createQueryKey('listDossiers', options);
+
+/**
+ * List Dossiers
+ *
+ * The case's dossiers, last changed first (CORE-017).
+ */
+export const listDossiersOptions = (options: Options<ListDossiersData>) => queryOptions<ListDossiersResponse, ListDossiersError, ListDossiersResponse, ReturnType<typeof listDossiersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listDossiers({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listDossiersQueryKey(options)
+});
+
+/**
+ * Create Dossier
+ *
+ * A new dossier. A block that shows nothing of the case is refused where it stands.
+ */
+export const createDossierMutation = (options?: Partial<Options<CreateDossierData>>): UseMutationOptions<CreateDossierResponse, CreateDossierError, Options<CreateDossierData>> => {
+    const mutationOptions: UseMutationOptions<CreateDossierResponse, CreateDossierError, Options<CreateDossierData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createDossier({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listEntitiesQueryKey = (options: Options<ListEntitiesData>) => createQueryKey('listEntities', options);
 
 /**
@@ -895,6 +1131,45 @@ export const startExportMutation = (options?: Partial<Options<StartExportData>>)
     const mutationOptions: UseMutationOptions<StartExportResponse, DefaultError, Options<StartExportData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await startExport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const latestNarrativeQueryKey = (options: Options<LatestNarrativeData>) => createQueryKey('latestNarrative', options);
+
+/**
+ * Latest Narrative
+ *
+ * The case's newest draft, a draft still being written, and why the newest attempt failed.
+ */
+export const latestNarrativeOptions = (options: Options<LatestNarrativeData>) => queryOptions<LatestNarrativeResponse, DefaultError, LatestNarrativeResponse, ReturnType<typeof latestNarrativeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await latestNarrative({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: latestNarrativeQueryKey(options)
+});
+
+/**
+ * Draft Narrative
+ *
+ * Has the case's LLM draft a narrative of what an export of this choice would hold, as a job (AI-003). Every sentence cites what it rests on (AI-002); one that cites nothing is left out. The draft goes into an export only when `POST /cases/{case_id}/export` is given its text. 409 when the case's LLM policy is `disabled`.
+ */
+export const draftNarrativeMutation = (options?: Partial<Options<DraftNarrativeData>>): UseMutationOptions<DraftNarrativeResponse, DefaultError, Options<DraftNarrativeData>> => {
+    const mutationOptions: UseMutationOptions<DraftNarrativeResponse, DefaultError, Options<DraftNarrativeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await draftNarrative({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1044,6 +1319,26 @@ export const importGraphMutation = (options?: Partial<Options<ImportGraphData>>)
     return mutationOptions;
 };
 
+export const listImportsQueryKey = (options: Options<ListImportsData>) => createQueryKey('listImports', options);
+
+/**
+ * List Imports
+ *
+ * The case's imports, newest first, undone ones included, without the problems of each (GRAPH-010).
+ */
+export const listImportsOptions = (options: Options<ListImportsData>) => queryOptions<ListImportsResponse, ListImportsError, ListImportsResponse, ReturnType<typeof listImportsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listImports({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listImportsQueryKey(options)
+});
+
 export const listIncidentsQueryKey = (options: Options<ListIncidentsData>) => createQueryKey('listIncidents', options);
 
 /**
@@ -1131,6 +1426,45 @@ export const removeIncidentMediaMutation = (options?: Partial<Options<RemoveInci
     const mutationOptions: UseMutationOptions<RemoveIncidentMediaResponse, DefaultError, Options<RemoveIncidentMediaData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await removeIncidentMedia({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listCaseInvestigationsQueryKey = (options: Options<ListCaseInvestigationsData>) => createQueryKey('listCaseInvestigations', options);
+
+/**
+ * List Case Investigations
+ *
+ * The case's investigations of a goal or a text, most recently changed first. Those that locate a picture are under `geoint/investigations`.
+ */
+export const listCaseInvestigationsOptions = (options: Options<ListCaseInvestigationsData>) => queryOptions<ListCaseInvestigationsResponse, ListCaseInvestigationsError, ListCaseInvestigationsResponse, ReturnType<typeof listCaseInvestigationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCaseInvestigations({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCaseInvestigationsQueryKey(options)
+});
+
+/**
+ * Create Case Investigation
+ *
+ * Opens an investigation on a goal, such as who runs an account (AI-009), or on a post or another text of the case (GEO-026). `run` starts its agent, which proposes a plan first. 422 without a goal and without a text.
+ */
+export const createCaseInvestigationMutation = (options?: Partial<Options<CreateCaseInvestigationData>>): UseMutationOptions<CreateCaseInvestigationResponse, CreateCaseInvestigationError, Options<CreateCaseInvestigationData>> => {
+    const mutationOptions: UseMutationOptions<CreateCaseInvestigationResponse, CreateCaseInvestigationError, Options<CreateCaseInvestigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createCaseInvestigation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1342,6 +1676,26 @@ export const startRecipeMutation = (options?: Partial<Options<StartRecipeData>>)
     return mutationOptions;
 };
 
+export const getCaseSanctionsQueryKey = (options: Options<GetCaseSanctionsData>) => createQueryKey('getCaseSanctions', options);
+
+/**
+ * Get Case Sanctions
+ *
+ * The people and organisations of the case that may be on a loaded list (INV-006). Computed on each call.
+ */
+export const getCaseSanctionsOptions = (options: Options<GetCaseSanctionsData>) => queryOptions<GetCaseSanctionsResponse, DefaultError, GetCaseSanctionsResponse, ReturnType<typeof getCaseSanctionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getCaseSanctions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getCaseSanctionsQueryKey(options)
+});
+
 export const getTimelineQueryKey = (options: Options<GetTimelineData>) => createQueryKey('getTimeline', options);
 
 /**
@@ -1360,6 +1714,256 @@ export const getTimelineOptions = (options: Options<GetTimelineData>) => queryOp
         return data;
     },
     queryKey: getTimelineQueryKey(options)
+});
+
+export const getCodeQueryKey = (options?: Options<GetCodeData>) => createQueryKey('getCode', options);
+
+/**
+ * Get Code
+ *
+ * The coding session on the operator's computer, and how the last one ended (AI-016). Answered from memory, without asking the helper.
+ */
+export const getCodeOptions = (options?: Options<GetCodeData>) => queryOptions<GetCodeResponse, DefaultError, GetCodeResponse, ReturnType<typeof getCodeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getCode({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getCodeQueryKey(options)
+});
+
+/**
+ * Clean Up Code
+ *
+ * Deletes one of the things the storage report lists.
+ */
+export const cleanUpCodeMutation = (options?: Partial<Options<CleanUpCodeData>>): UseMutationOptions<CleanUpCodeResponse, CleanUpCodeError, Options<CleanUpCodeData>> => {
+    const mutationOptions: UseMutationOptions<CleanUpCodeResponse, CleanUpCodeError, Options<CleanUpCodeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await cleanUpCode({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Insert Code Prompt
+ *
+ * Puts a prompt into the terminal without sending it. One that holds a secret of Heimdall is refused.
+ */
+export const insertCodePromptMutation = (options?: Partial<Options<InsertCodePromptData>>): UseMutationOptions<InsertCodePromptResponse, InsertCodePromptError, Options<InsertCodePromptData>> => {
+    const mutationOptions: UseMutationOptions<InsertCodePromptResponse, InsertCodePromptError, Options<InsertCodePromptData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await insertCodePrompt({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Stop Code Session
+ *
+ * Stops the session under way. Asked a second time, it doesn't wait for Claude Code to finish. What was changed stays.
+ */
+export const stopCodeSessionMutation = (options?: Partial<Options<StopCodeSessionData>>): UseMutationOptions<StopCodeSessionResponse, DefaultError, Options<StopCodeSessionData>> => {
+    const mutationOptions: UseMutationOptions<StopCodeSessionResponse, DefaultError, Options<StopCodeSessionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await stopCodeSession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start Code Session
+ *
+ * Starts Claude Code in the coding container, on a fresh copy of Heimdall's source or in a kept session. The first time builds the image, which takes minutes. One session runs at a time.
+ */
+export const startCodeSessionMutation = (options?: Partial<Options<StartCodeSessionData>>): UseMutationOptions<StartCodeSessionResponse, StartCodeSessionError, Options<StartCodeSessionData>> => {
+    const mutationOptions: UseMutationOptions<StartCodeSessionResponse, StartCodeSessionError, Options<StartCodeSessionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startCodeSession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Check Code Storage
+ *
+ * Asks the helper what the coding sessions have on disk.
+ */
+export const checkCodeStorageMutation = (options?: Partial<Options<CheckCodeStorageData>>): UseMutationOptions<CheckCodeStorageResponse, DefaultError, Options<CheckCodeStorageData>> => {
+    const mutationOptions: UseMutationOptions<CheckCodeStorageResponse, DefaultError, Options<CheckCodeStorageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await checkCodeStorage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Open Code Terminal
+ *
+ * A one-time link to the terminal's WebSocket (ADR-0013).
+ */
+export const openCodeTerminalMutation = (options?: Partial<Options<OpenCodeTerminalData>>): UseMutationOptions<OpenCodeTerminalResponse, DefaultError, Options<OpenCodeTerminalData>> => {
+    const mutationOptions: UseMutationOptions<OpenCodeTerminalResponse, DefaultError, Options<OpenCodeTerminalData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await openCodeTerminal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Dossier
+ *
+ * Deletes the dossier. Its exports stay evidence of the case.
+ */
+export const deleteDossierMutation = (options?: Partial<Options<DeleteDossierData>>): UseMutationOptions<DeleteDossierResponse, DeleteDossierError, Options<DeleteDossierData>> => {
+    const mutationOptions: UseMutationOptions<DeleteDossierResponse, DeleteDossierError, Options<DeleteDossierData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteDossier({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getDossierQueryKey = (options: Options<GetDossierData>) => createQueryKey('getDossier', options);
+
+/**
+ * Get Dossier
+ *
+ * The dossier as it was written: what its blocks show, not what that is today.
+ */
+export const getDossierOptions = (options: Options<GetDossierData>) => queryOptions<GetDossierResponse, GetDossierError, GetDossierResponse, ReturnType<typeof getDossierQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getDossier({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getDossierQueryKey(options)
+});
+
+/**
+ * Save Dossier
+ *
+ * Saves the title and all the blocks. A block that keeps its id and still shows the same thing keeps what it is compared with; a new or changed one is looked at now.
+ */
+export const saveDossierMutation = (options?: Partial<Options<SaveDossierData>>): UseMutationOptions<SaveDossierResponse, SaveDossierError, Options<SaveDossierData>> => {
+    const mutationOptions: UseMutationOptions<SaveDossierResponse, SaveDossierError, Options<SaveDossierData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await saveDossier({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * See Dossier Block
+ *
+ * Compares the block from now on with what it shows now, which is the answer.
+ */
+export const seeDossierBlockMutation = (options?: Partial<Options<SeeDossierBlockData>>): UseMutationOptions<SeeDossierBlockResponse, SeeDossierBlockError, Options<SeeDossierBlockData>> => {
+    const mutationOptions: UseMutationOptions<SeeDossierBlockResponse, SeeDossierBlockError, Options<SeeDossierBlockData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await seeDossierBlock({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Export Dossier
+ *
+ * Freezes what every block shows now and starts the export (CORE-017, CORE-011): the report and ZIP of `POST /cases/{case_id}/export`, with only what the dossier shows. A block that can't be shown refuses it, at `blocks.<n>`.
+ */
+export const exportDossierMutation = (options?: Partial<Options<ExportDossierData>>): UseMutationOptions<ExportDossierResponse, ExportDossierError, Options<ExportDossierData>> => {
+    const mutationOptions: UseMutationOptions<ExportDossierResponse, ExportDossierError, Options<ExportDossierData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await exportDossier({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const liveDossierQueryKey = (options: Options<LiveDossierData>) => createQueryKey('liveDossier', options);
+
+/**
+ * Live Dossier
+ *
+ * What the live blocks show today, and what changed since each was put in.
+ */
+export const liveDossierOptions = (options: Options<LiveDossierData>) => queryOptions<LiveDossierResponse, LiveDossierError, LiveDossierResponse, ReturnType<typeof liveDossierQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await liveDossier({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: liveDossierQueryKey(options)
 });
 
 /**
@@ -1420,6 +2024,26 @@ export const updateEntityMutation = (options?: Partial<Options<UpdateEntityData>
     };
     return mutationOptions;
 };
+
+export const entityAcrossQueryKey = (options: Options<EntityAcrossData>) => createQueryKey('entityAcross', options);
+
+/**
+ * Entity Across
+ *
+ * One thing in every case that knows it: the entity with what it is the same as in other cases, every value with who says it and where, what disagrees, its links and notes. With a date, as Heimdall knew it then, and what changed since (GRAPH-013).
+ */
+export const entityAcrossOptions = (options: Options<EntityAcrossData>) => queryOptions<EntityAcrossResponse, EntityAcrossError, EntityAcrossResponse, ReturnType<typeof entityAcrossQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await entityAcross({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: entityAcrossQueryKey(options)
+});
 
 export const listEntityCrossCaseMatchesQueryKey = (options: Options<ListEntityCrossCaseMatchesData>) => createQueryKey('listEntityCrossCaseMatches', options);
 
@@ -1501,6 +2125,26 @@ export const listEntityRecipesOptions = (options: Options<ListEntityRecipesData>
         return data;
     },
     queryKey: listEntityRecipesQueryKey(options)
+});
+
+export const getEntitySanctionsQueryKey = (options: Options<GetEntitySanctionsData>) => createQueryKey('getEntitySanctions', options);
+
+/**
+ * Get Entity Sanctions
+ *
+ * One person or organisation held against the loaded sanctions and PEP collections (INV-006). Computed on each call; nothing leaves the machine and nothing is written to the graph.
+ */
+export const getEntitySanctionsOptions = (options: Options<GetEntitySanctionsData>) => queryOptions<GetEntitySanctionsResponse, DefaultError, GetEntitySanctionsResponse, ReturnType<typeof getEntitySanctionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getEntitySanctions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getEntitySanctionsQueryKey(options)
 });
 
 /**
@@ -1595,6 +2239,102 @@ export const verifyEvidenceMutation = (options?: Partial<Options<VerifyEvidenceD
     };
     return mutationOptions;
 };
+
+/**
+ * Explore
+ *
+ * One page of a set of entities, of one case or of all (GRAPH-011). Changes nothing; a query is too long for a URL.
+ */
+export const exploreMutation = (options?: Partial<Options<ExploreData>>): UseMutationOptions<ExploreResponse, ExploreError, Options<ExploreData>> => {
+    const mutationOptions: UseMutationOptions<ExploreResponse, ExploreError, Options<ExploreData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await explore({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Explore Chains
+ *
+ * How two things or two sets are connected: the shortest chains of links between them, with the evidence of each link (GRAPH-012). Changes nothing.
+ */
+export const exploreChainsMutation = (options?: Partial<Options<ExploreChainsData>>): UseMutationOptions<ExploreChainsResponse, ExploreChainsError, Options<ExploreChainsData>> => {
+    const mutationOptions: UseMutationOptions<ExploreChainsResponse, ExploreChainsError, Options<ExploreChainsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await exploreChains({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Explore Connected
+ *
+ * Which entities of a set have links to the most different things (GRAPH-012). Changes nothing.
+ */
+export const exploreConnectedMutation = (options?: Partial<Options<ExploreConnectedData>>): UseMutationOptions<ExploreConnectedResponse, ExploreConnectedError, Options<ExploreConnectedData>> => {
+    const mutationOptions: UseMutationOptions<ExploreConnectedResponse, ExploreConnectedError, Options<ExploreConnectedData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await exploreConnected({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Explore Counts
+ *
+ * How many entities of a set have each value of a property, a type, a source or a date (GRAPH-011). Each value comes with the test that keeps exactly its entities. Changes nothing.
+ */
+export const exploreCountsMutation = (options?: Partial<Options<ExploreCountsData>>): UseMutationOptions<ExploreCountsResponse, ExploreCountsError, Options<ExploreCountsData>> => {
+    const mutationOptions: UseMutationOptions<ExploreCountsResponse, ExploreCountsError, Options<ExploreCountsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await exploreCounts({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const exploreVocabularyQueryKey = (options?: Options<ExploreVocabularyData>) => createQueryKey('exploreVocabulary', options);
+
+/**
+ * Explore Vocabulary
+ *
+ * The types and properties a query can name.
+ */
+export const exploreVocabularyOptions = (options?: Options<ExploreVocabularyData>) => queryOptions<ExploreVocabularyResponse, DefaultError, ExploreVocabularyResponse, ReturnType<typeof exploreVocabularyQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await exploreVocabulary({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: exploreVocabularyQueryKey(options)
+});
 
 export const getFusionQueryKey = (options: Options<GetFusionData>) => createQueryKey('getFusion', options);
 
@@ -1696,6 +2436,46 @@ export const getTrackOptions = (options: Options<GetTrackData>) => queryOptions<
         return data;
     },
     queryKey: getTrackQueryKey(options)
+});
+
+export const getVesselPositionsQueryKey = (options: Options<GetVesselPositionsData>) => createQueryKey('getVesselPositions', options);
+
+/**
+ * Get Vessel Positions
+ *
+ * The vessels in a box at one moment, now unless told otherwise.
+ */
+export const getVesselPositionsOptions = (options: Options<GetVesselPositionsData>) => queryOptions<GetVesselPositionsResponse, DefaultError, GetVesselPositionsResponse, ReturnType<typeof getVesselPositionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getVesselPositions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getVesselPositionsQueryKey(options)
+});
+
+export const getVesselTrackQueryKey = (options: Options<GetVesselTrackData>) => createQueryKey('getVesselTrack', options);
+
+/**
+ * Get Vessel Track
+ *
+ * Where a vessel was, oldest point first. The last 24 hours unless told otherwise.
+ */
+export const getVesselTrackOptions = (options: Options<GetVesselTrackData>) => queryOptions<GetVesselTrackResponse, DefaultError, GetVesselTrackResponse, ReturnType<typeof getVesselTrackQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getVesselTrack({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getVesselTrackQueryKey(options)
 });
 
 /**
@@ -2046,6 +2826,44 @@ export const pauseAgentMutation = (options?: Partial<Options<PauseAgentData>>): 
 };
 
 /**
+ * Approve Plan
+ *
+ * Approves the plan a case investigation waits with (AI-009), without the steps in `leave_out`, and carries on. From then on the tools it names run without asking again, with the private details of the case and the outside traces the plan shows for each step. 409 when no plan waits, or another than `plan`.
+ */
+export const approvePlanMutation = (options?: Partial<Options<ApprovePlanData>>): UseMutationOptions<ApprovePlanResponse, ApprovePlanError, Options<ApprovePlanData>> => {
+    const mutationOptions: UseMutationOptions<ApprovePlanResponse, ApprovePlanError, Options<ApprovePlanData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await approvePlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Send Back Plan
+ *
+ * Sends the plan a case investigation waits with back to the agent, which proposes another one with the note in mind (AI-009). 409 when no plan waits, or another than `plan`.
+ */
+export const sendBackPlanMutation = (options?: Partial<Options<SendBackPlanData>>): UseMutationOptions<SendBackPlanResponse, SendBackPlanError, Options<SendBackPlanData>> => {
+    const mutationOptions: UseMutationOptions<SendBackPlanResponse, SendBackPlanError, Options<SendBackPlanData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await sendBackPlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Resume Agent
  *
  * Carry on after a pause or a wait, in the investigation's mode. Resuming while calls are held
@@ -2342,6 +3160,46 @@ export const testHelperMutation = (options?: Partial<Options<TestHelperData>>): 
     return mutationOptions;
 };
 
+export const getImportQueryKey = (options: Options<GetImportData>) => createQueryKey('getImport', options);
+
+/**
+ * Get Import
+ *
+ * One import with what it did and the problems it reported.
+ */
+export const getImportOptions = (options: Options<GetImportData>) => queryOptions<GetImportResponse, GetImportError, GetImportResponse, ReturnType<typeof getImportQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getImport({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getImportQueryKey(options)
+});
+
+/**
+ * Undo Import
+ *
+ * Take an import back in one step: values only it states are retracted and merges it caused
+ * come apart; what anything else states stays (GRAPH-010).
+ */
+export const undoImportMutation = (options?: Partial<Options<UndoImportData>>): UseMutationOptions<UndoImportResponse, UndoImportError, Options<UndoImportData>> => {
+    const mutationOptions: UseMutationOptions<UndoImportResponse, UndoImportError, Options<UndoImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await undoImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getInboxQueryKey = (options?: Options<GetInboxData>) => createQueryKey('getInbox', options);
 
 /**
@@ -2545,6 +3403,105 @@ export const getTileOptions = (options: Options<GetTileData>) => queryOptions<un
 });
 
 /**
+ * Mcp
+ *
+ * The MCP server, for AI assistants (CORE-014, ADR-0040): one JSON-RPC message in, one JSON answer out.
+ * It takes an MCP token as a bearer token, not the operator's session, and refuses requests from web
+ * pages. 404 while the server is off, which is how it starts.
+ */
+export const mcpMutation = (options?: Partial<Options<McpData>>): UseMutationOptions<McpResponse, DefaultError, Options<McpData>> => {
+    const mutationOptions: UseMutationOptions<McpResponse, DefaultError, Options<McpData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await mcp({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getMcpAccessQueryKey = (options?: Options<GetMcpAccessData>) => createQueryKey('getMcpAccess', options);
+
+/**
+ * Get Mcp Access
+ *
+ * Whether the MCP server is on, and the tokens that open it (never the tokens themselves).
+ */
+export const getMcpAccessOptions = (options?: Options<GetMcpAccessData>) => queryOptions<GetMcpAccessResponse, DefaultError, GetMcpAccessResponse, ReturnType<typeof getMcpAccessQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getMcpAccess({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getMcpAccessQueryKey(options)
+});
+
+/**
+ * Set Mcp Access
+ *
+ * Turn the MCP server on or off. Tokens stay, and work again when it is turned back on.
+ */
+export const setMcpAccessMutation = (options?: Partial<Options<SetMcpAccessData>>): UseMutationOptions<SetMcpAccessResponse, SetMcpAccessError, Options<SetMcpAccessData>> => {
+    const mutationOptions: UseMutationOptions<SetMcpAccessResponse, SetMcpAccessError, Options<SetMcpAccessData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setMcpAccess({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Create Mcp Token
+ *
+ * Make a token for one assistant. The answer is the only place it is ever shown. 409 when the name is
+ * taken or there are 20 tokens already.
+ */
+export const createMcpTokenMutation = (options?: Partial<Options<CreateMcpTokenData>>): UseMutationOptions<CreateMcpTokenResponse, CreateMcpTokenError, Options<CreateMcpTokenData>> => {
+    const mutationOptions: UseMutationOptions<CreateMcpTokenResponse, CreateMcpTokenError, Options<CreateMcpTokenData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createMcpToken({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Revoke Mcp Token
+ *
+ * Take a token back. It stops working at once; jobs it started go on.
+ */
+export const revokeMcpTokenMutation = (options?: Partial<Options<RevokeMcpTokenData>>): UseMutationOptions<RevokeMcpTokenResponse, RevokeMcpTokenError, Options<RevokeMcpTokenData>> => {
+    const mutationOptions: UseMutationOptions<RevokeMcpTokenResponse, RevokeMcpTokenError, Options<RevokeMcpTokenData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revokeMcpToken({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Undo Merge
  *
  * Undo a merge: the merged entity stands on its own again, exactly as before, and the two are
@@ -2626,7 +3583,7 @@ export const createMonitorMutation = (options?: Partial<Options<CreateMonitorDat
 /**
  * Delete Monitor
  *
- * Deletes a monitor. Its alerts and the jobs of its checks stay in the case.
+ * Deletes a monitor and the rules that listen to it alone. Its alerts and the jobs of its checks stay in the case.
  */
 export const deleteMonitorMutation = (options?: Partial<Options<DeleteMonitorData>>): UseMutationOptions<DeleteMonitorResponse, DefaultError, Options<DeleteMonitorData>> => {
     const mutationOptions: UseMutationOptions<DeleteMonitorResponse, DefaultError, Options<DeleteMonitorData>> = {
@@ -2734,6 +3691,155 @@ export const listRecipesOptions = (options?: Options<ListRecipesData>) => queryO
     queryKey: listRecipesQueryKey(options)
 });
 
+export const listRuleKindsQueryKey = (options?: Options<ListRuleKindsData>) => createQueryKey('listRuleKinds', options);
+
+/**
+ * List Rule Kinds
+ *
+ * What a rule can listen to and take from an alert, and the highest limits.
+ */
+export const listRuleKindsOptions = (options?: Options<ListRuleKindsData>) => queryOptions<ListRuleKindsResponse, DefaultError, ListRuleKindsResponse, ReturnType<typeof listRuleKindsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRuleKinds({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRuleKindsQueryKey(options)
+});
+
+export const listRuleStartsQueryKey = (options?: Options<ListRuleStartsData>) => createQueryKey('listRuleStarts', options);
+
+/**
+ * List Rule Starts
+ *
+ * What rules did with alerts, newest first. Ask by `job_id` or `investigation_id` for the rule behind a job.
+ */
+export const listRuleStartsOptions = (options?: Options<ListRuleStartsData>) => queryOptions<ListRuleStartsResponse, ListRuleStartsError, ListRuleStartsResponse, ReturnType<typeof listRuleStartsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRuleStarts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRuleStartsQueryKey(options)
+});
+
+export const listRuleStartsInfiniteQueryKey = (options?: Options<ListRuleStartsData>): QueryKey<Options<ListRuleStartsData>> => createQueryKey('listRuleStarts', options, true);
+
+/**
+ * List Rule Starts
+ *
+ * What rules did with alerts, newest first. Ask by `job_id` or `investigation_id` for the rule behind a job.
+ */
+export const listRuleStartsInfiniteOptions = (options?: Options<ListRuleStartsData>) => {
+    const opts = infiniteQueryOptions<ListRuleStartsResponse, ListRuleStartsError, InfiniteData<ListRuleStartsResponse>, QueryKey<Options<ListRuleStartsData>>, string | null | Pick<QueryKey<Options<ListRuleStartsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListRuleStartsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listRuleStarts({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listRuleStartsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listRulesQueryKey = (options?: Options<ListRulesData>) => createQueryKey('listRules', options);
+
+/**
+ * List Rules
+ *
+ * The rules of every case, or of one (CORE-016), by name.
+ */
+export const listRulesOptions = (options?: Options<ListRulesData>) => queryOptions<ListRulesResponse, DefaultError, ListRulesResponse, ReturnType<typeof listRulesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRules({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRulesQueryKey(options)
+});
+
+/**
+ * Create Rule
+ *
+ * Makes a rule: when an alert of a chosen kind comes in, start a recipe or the geolocation agent. It is off until it is turned on, starts at most once per alert, and an alert raised by what a rule started starts nothing.
+ */
+export const createRuleMutation = (options?: Partial<Options<CreateRuleData>>): UseMutationOptions<CreateRuleResponse, CreateRuleError, Options<CreateRuleData>> => {
+    const mutationOptions: UseMutationOptions<CreateRuleResponse, CreateRuleError, Options<CreateRuleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createRule({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Rule
+ *
+ * Deletes a rule. What it started stays, and so does the list of its starts.
+ */
+export const deleteRuleMutation = (options?: Partial<Options<DeleteRuleData>>): UseMutationOptions<DeleteRuleResponse, DefaultError, Options<DeleteRuleData>> => {
+    const mutationOptions: UseMutationOptions<DeleteRuleResponse, DefaultError, Options<DeleteRuleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteRule({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update Rule
+ *
+ * Turns a rule on or off, or changes its name, its values or its limits. What it listens to and what it starts stay as they are.
+ */
+export const updateRuleMutation = (options?: Partial<Options<UpdateRuleData>>): UseMutationOptions<UpdateRuleResponse, UpdateRuleError, Options<UpdateRuleData>> => {
+    const mutationOptions: UseMutationOptions<UpdateRuleResponse, UpdateRuleError, Options<UpdateRuleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateRule({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 /**
  * Start Handoff
  *
@@ -2762,6 +3868,44 @@ export const resumeRunMutation = (options?: Partial<Options<ResumeRunData>>): Us
     const mutationOptions: UseMutationOptions<ResumeRunResponse, ResumeRunError, Options<ResumeRunData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await resumeRun({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * State Same As
+ *
+ * Say that two entities of different cases are the same thing, or aren't. It takes the place of what was said about them before. Nothing is merged. Audited in both cases (GRAPH-013).
+ */
+export const stateSameAsMutation = (options?: Partial<Options<StateSameAsData>>): UseMutationOptions<StateSameAsResponse, StateSameAsError, Options<StateSameAsData>> => {
+    const mutationOptions: UseMutationOptions<StateSameAsResponse, StateSameAsError, Options<StateSameAsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await stateSameAs({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Withdraw Same As
+ *
+ * Take back what was said about two entities; the rules of matching decide again. Audited.
+ */
+export const withdrawSameAsMutation = (options?: Partial<Options<WithdrawSameAsData>>): UseMutationOptions<WithdrawSameAsResponse, WithdrawSameAsError, Options<WithdrawSameAsData>> => {
+    const mutationOptions: UseMutationOptions<WithdrawSameAsResponse, WithdrawSameAsError, Options<WithdrawSameAsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await withdrawSameAs({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -2824,6 +3968,103 @@ export const searchInfiniteOptions = (options: Options<SearchData>) => {
         queryKey: searchInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listSetsQueryKey = (options?: Options<ListSetsData>) => createQueryKey('listSets', options);
+
+/**
+ * List Sets
+ *
+ * The saved sets, last changed first (GRAPH-011).
+ */
+export const listSetsOptions = (options?: Options<ListSetsData>) => queryOptions<ListSetsResponse, ListSetsError, ListSetsResponse, ReturnType<typeof listSetsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSets({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listSetsQueryKey(options)
+});
+
+/**
+ * Create Set
+ *
+ * Save a set, as a query or as a fixed list of at most 10,000 entities.
+ */
+export const createSetMutation = (options?: Partial<Options<CreateSetData>>): UseMutationOptions<CreateSetResponse, CreateSetError, Options<CreateSetData>> => {
+    const mutationOptions: UseMutationOptions<CreateSetResponse, CreateSetError, Options<CreateSetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createSet({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Set
+ *
+ * Delete a saved set. Its entities stay.
+ */
+export const deleteSetMutation = (options?: Partial<Options<DeleteSetData>>): UseMutationOptions<DeleteSetResponse, DeleteSetError, Options<DeleteSetData>> => {
+    const mutationOptions: UseMutationOptions<DeleteSetResponse, DeleteSetError, Options<DeleteSetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteSet({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getSetQueryKey = (options: Options<GetSetData>) => createQueryKey('getSet', options);
+
+/**
+ * Get Set
+ *
+ * One saved set.
+ */
+export const getSetOptions = (options: Options<GetSetData>) => queryOptions<GetSetResponse, GetSetError, GetSetResponse, ReturnType<typeof getSetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSetQueryKey(options)
+});
+
+/**
+ * Update Set
+ *
+ * Rename a saved set, change its query, or add to and remove from its list.
+ */
+export const updateSetMutation = (options?: Partial<Options<UpdateSetData>>): UseMutationOptions<UpdateSetResponse, UpdateSetError, Options<UpdateSetData>> => {
+    const mutationOptions: UseMutationOptions<UpdateSetResponse, UpdateSetError, Options<UpdateSetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateSet({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 export const getThumbQueryKey = (options: Options<GetThumbData>) => createQueryKey('getThumb', options);

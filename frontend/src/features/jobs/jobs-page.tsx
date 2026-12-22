@@ -116,9 +116,11 @@ export function jobTitle(
   return `${tools.join(", ") || "Job"}${message}`
 }
 
-/** Started from the Report tab only (CORE-011), so it can't be retried here. */
+/** Started from the Report tab only (CORE-011, AI-003), so it can't be retried here. */
 const isExportJob = (job: JobOut) =>
-  job.runs.some((r) => r.adapter === "case_export")
+  job.runs.some(
+    (r) => r.adapter === "case_export" || r.adapter === "report_narrative"
+  )
 
 const RETRYABLE = new Set(["failed", "partial", "cancelled"])
 
@@ -387,6 +389,15 @@ function RunRow({
             <span className="text-text-secondary">: {errorText}</span>
           ) : null}
         </p>
+      ) : null}
+      {status === "failed" ? (
+        <Link
+          to="/code"
+          search={{ job: jobId, run: run.id }}
+          className={`self-start ${buttonVariants({ variant: "outline", size: "sm" })}`}
+        >
+          Fix this tool
+        </Link>
       ) : null}
     </div>
   )

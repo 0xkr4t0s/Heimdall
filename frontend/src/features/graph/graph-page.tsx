@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  keepPreviousData,
-  useQueries,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { ChevronDownIcon, XIcon } from "lucide-react"
 
@@ -13,10 +8,9 @@ import {
   getCaseOptions,
   getGraphFacetsOptions,
   getGraphOptions,
-  getJobOptions,
   listProposalsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { GetGraphData } from "@/api/gen/types.gen"
+import type { GetGraphData, GraphOut } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
 import { Button } from "@/components/ui/button"
 import {
@@ -38,10 +32,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { cn } from "@/lib/utils"
-import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { CytoscapeView } from "./cytoscape-view"
 import { EntityPanel } from "./entity-panel"
 import {
+  graphOfSet,
   mergeGraphs,
   schemaLabel,
   schemaToken,
@@ -50,6 +44,7 @@ import {
   uncheckedValues,
   type SincePreset,
 } from "./model"
+import { useJobsRefresh } from "./use-jobs-refresh"
 
 const LIMIT = 300
 
@@ -58,8 +53,17 @@ const NO_FILTERS: Filters = { schemata: [], sources: [], since: "any" }
 
 // GRAPH-005/007: the case's entities and how they connect. Start from the whole case or one
 // entity's network (?root=), expand neighbours, filter by schema, source and time, and open an
-// entity to see its statements and run a pivot.
-export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
+// entity to see its statements and run a pivot. Or start from a set of the Explorer (?ids=): its
+// entities, and the links between them.
+export function GraphPage({
+  caseId,
+  root,
+  ids,
+}: {
+  caseId: string
+  root?: string
+  ids?: string[]
+}) {
   const navigate = useNavigate()
   const [filters, setFilters] = React.useState<Filters>(NO_FILTERS)
   // `since` is fixed when the operator picks a preset, so the query key stays stable.
@@ -91,7 +95,19 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
       query: root ? { ...query, root, depth: 2 } : query,
     }),
     placeholderData: keepPreviousData,
+    enabled: !ids,
   })
+  const members = useQueries({
+    queries: (ids ?? []).map((id) =>
+      getGraphOptions({
+        path: { case_id: caseId },
+        query: { root: id, depth: 1, limit: LIMIT },
+      })
+    ),
+    combine: combineMembers,
+  })
+  const loading = ids ? members.pending : base.isPending
+  const error = ids ? members.error : base.error
   const expansions = useQueries({
     queries: expanded.map((id) =>
       getGraphOptions({
@@ -101,10 +117,19 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
     ),
     combine: (results) => results.map((r) => r.data),
   })
-  usePivotJobsRefresh(caseId, pivotJobs)
+  useJobsRefresh(pivotJobs)
   const view = React.useMemo(
-    () => mergeGraphs([base.data, ...expansions]),
-    [base.data, expansions]
+    () =>
+      mergeGraphs([
+        // Drawn once everything is in: each part would lay the graph out again.
+        ids
+          ? members.pending
+            ? undefined
+            : graphOfSet(members.parts, ids)
+          : base.data,
+        ...expansions,
+      ]),
+    [base.data, expansions, ids, members]
   )
 
   const proposals = useQuery(
@@ -154,67 +179,81 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <FilterMenu
-          label="Types"
-          options={Object.entries(facets.data?.schemata ?? {}).map(
-            ([name, count]) => ({
-              value: name,
-              label: schemaLabel(name),
-              count,
-            })
-          )}
-          picked={filters.schemata}
-          onChange={(schemata) => changeFilters({ ...filters, schemata })}
-        />
-        <FilterMenu
-          label="Sources"
-          options={Object.entries(facets.data?.sources ?? {}).map(
-            ([name, count]) => ({
-              value: name,
-              label: sourceTitle(name),
-              count,
-            })
-          )}
-          picked={filters.sources}
-          onChange={(sources) => changeFilters({ ...filters, sources })}
-        />
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="outline" size="sm">
-                {SINCE_PRESETS.find((p) => p.value === filters.since)?.label}
-                <ChevronDownIcon />
-              </Button>
-            }
-          />
-          <DropdownMenuContent align="start">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Seen</DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                value={filters.since}
-                onValueChange={(since) =>
-                  changeFilters({ ...filters, since: since as SincePreset })
+        {ids ? null : (
+          <>
+            <FilterMenu
+              label="Types"
+              options={Object.entries(facets.data?.schemata ?? {}).map(
+                ([name, count]) => ({
+                  value: name,
+                  label: schemaLabel(name),
+                  count,
+                })
+              )}
+              picked={filters.schemata}
+              onChange={(schemata) => changeFilters({ ...filters, schemata })}
+            />
+            <FilterMenu
+              label="Sources"
+              options={Object.entries(facets.data?.sources ?? {}).map(
+                ([name, count]) => ({
+                  value: name,
+                  label: sourceTitle(name),
+                  count,
+                })
+              )}
+              picked={filters.sources}
+              onChange={(sources) => changeFilters({ ...filters, sources })}
+            />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="outline" size="sm">
+                    {
+                      SINCE_PRESETS.find((p) => p.value === filters.since)
+                        ?.label
+                    }
+                    <ChevronDownIcon />
+                  </Button>
                 }
+              />
+              <DropdownMenuContent align="start">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Seen</DropdownMenuLabel>
+                  <DropdownMenuRadioGroup
+                    value={filters.since}
+                    onValueChange={(since) =>
+                      changeFilters({ ...filters, since: since as SincePreset })
+                    }
+                  >
+                    {SINCE_PRESETS.map((p) => (
+                      <DropdownMenuRadioItem key={p.value} value={p.value}>
+                        {p.label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {filtered ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => changeFilters(NO_FILTERS)}
               >
-                {SINCE_PRESETS.map((p) => (
-                  <DropdownMenuRadioItem key={p.value} value={p.value}>
-                    {p.label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        {filtered ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => changeFilters(NO_FILTERS)}
-          >
-            Clear filters
+                Clear filters
+              </Button>
+            ) : null}
+          </>
+        )}
+        <div className="flex-1" />
+        {ids ? (
+          <Button variant="outline" size="sm" onClick={() => focus(undefined)}>
+            <XIcon />
+            {ids.length} chosen {ids.length === 1 ? "entity" : "entities"}: show
+            whole case
           </Button>
         ) : null}
-        <div className="flex-1" />
         {root ? (
           <Button variant="outline" size="sm" onClick={() => focus(undefined)}>
             <XIcon />
@@ -227,6 +266,12 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
           </Button>
         ) : null}
       </div>
+      {members.missing ? (
+        <p className="text-base text-text-secondary">
+          {members.missing} of the chosen entities could not be shown. They may
+          have been merged or deleted since.
+        </p>
+      ) : null}
       {base.data?.truncated ? (
         <p className="text-base text-text-secondary">
           Showing the first {LIMIT} entities. Filter or open one entity&apos;s
@@ -237,19 +282,17 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
           Some expanded neighbourhoods were cut at {LIMIT} entities.
         </p>
       ) : null}
-      {base.isError ? (
-        <p className="text-destructive">{errorMessage(base.error)}</p>
-      ) : null}
+      {error ? <p className="text-destructive">{errorMessage(error)}</p> : null}
       <div className="flex flex-wrap items-start gap-4">
         <EntityList
           nodes={view.nodes}
           unchecked={unchecked}
-          loading={base.isPending}
+          loading={loading}
           selected={selected}
           onSelect={setSelected}
         />
         <div className="h-[clamp(420px,70vh,800px)] min-w-0 flex-[3_1_480px] overflow-hidden rounded-xl border bg-canvas">
-          {base.isPending ? (
+          {loading ? (
             <Skeleton className="h-full w-full rounded-none" />
           ) : view.nodes.length === 0 ? (
             <div className="flex h-full items-center justify-center p-6 text-center text-muted-foreground">
@@ -286,6 +329,20 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
       </div>
     </div>
   )
+}
+
+/** The parts of a set's graph as they come in. An entity that is gone takes only itself away. */
+function combineMembers(
+  results: { data?: GraphOut; isPending: boolean; error: unknown }[]
+) {
+  const parts = results.map((r) => r.data)
+  const missing = results.filter((r) => r.error).length
+  return {
+    parts,
+    pending: results.some((r) => r.isPending),
+    missing: missing < results.length ? missing : 0,
+    error: missing && missing === results.length ? results[0].error : null,
+  }
 }
 
 function FilterMenu({
@@ -411,34 +468,4 @@ function EntityList({
       )}
     </nav>
   )
-}
-
-// Watches pivot jobs until they end, then reloads the graph, its filters and the open entity.
-function usePivotJobsRefresh(caseId: string, jobIds: string[]) {
-  const queryClient = useQueryClient()
-  const statuses = useQueries({
-    queries: jobIds.map((id) => ({
-      ...getJobOptions({ path: { job_id: id } }),
-      refetchInterval: (q: { state: { data?: { status: string } } }) =>
-        q.state.data && TERMINAL_JOB.has(q.state.data.status) ? false : 3000,
-    })),
-    combine: (results) =>
-      results.filter((r) => r.data && TERMINAL_JOB.has(r.data.status)).length,
-  })
-  React.useEffect(() => {
-    if (statuses === 0) return
-    void queryClient.invalidateQueries({
-      predicate: (q) => {
-        const key = q.queryKey[0] as {
-          _id?: string
-          path?: { case_id?: string }
-        }
-        return (
-          ((key._id === "getGraph" || key._id === "getGraphFacets") &&
-            key.path?.case_id === caseId) ||
-          key._id === "getEntity"
-        )
-      },
-    })
-  }, [statuses, caseId, queryClient])
 }

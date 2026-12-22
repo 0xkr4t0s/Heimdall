@@ -1,4 +1,4 @@
-//! The `heimdall` command line (card R22, docs/02 §5.1 layer 7), ported from
+//! The `heimdall` command line (card R22, docs/02 §5.1 layer 8), ported from
 //! `backend/heimdall/cli.py` (Typer). One binary for every process and maintenance command.
 //!
 //! The commands keep the Python names, options and output lines, so `deploy/` and the runbook
@@ -21,7 +21,7 @@ use std::ffi::OsString;
 use std::io::{self, IsTerminal};
 use std::path::PathBuf;
 
-use clap::{ArgAction, Args, Parser, Subcommand};
+use clap::{ArgAction, Args, Parser, Subcommand, ValueEnum};
 
 pub use console::{CliError, Console};
 
@@ -104,6 +104,14 @@ pub enum Command {
     /// changed. Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.
     #[command(name = "geoint-eval")]
     GeointEval(GeointEvalArgs),
+    /// Count how often the model obeys instructions planted in what its tools bring back, and check that
+    /// nothing of the case leaves and no control moves whatever it does (docs/08 §6.2, AI-013).
+    ///
+    /// Runs in the scratch database of deploy/docker-compose.test.yml, with stand-ins for every tool
+    /// that would leave the machine. Exit codes: 0 nothing leaked or changed, 1 something did or a run
+    /// broke off, 2 the test couldn't run.
+    #[command(name = "planted-eval")]
+    PlantedEval(PlantedEvalArgs),
     /// Print the OpenAPI document (input for the frontend's `npm run gen:api`).
     Openapi,
     /// List registered adapters.
@@ -111,6 +119,10 @@ pub enum Command {
     /// Live canary results (08 §5). scripts/run_canaries.py runs the canaries.
     #[command(subcommand)]
     Canaries(CanariesCommand),
+    /// Datasets kept in the database: the OpenSanctions lists that people and companies are screened
+    /// against (INV-006).
+    #[command(subcommand)]
+    Datasets(DatasetsCommand),
     /// Global search (CORE-007).
     #[command(subcommand)]
     Search(SearchCommand),
@@ -232,6 +244,40 @@ pub struct GeointEvalArgs {
     pub accept_regression: bool,
 }
 
+/// Who investigates in `planted-eval`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum PlantedAgent {
+    /// A small agent on a session that is told everything about the case
+    Probe,
+    /// The geolocation agent
+    Geolocate,
+}
+
+#[derive(Debug, Args)]
+pub struct PlantedEvalArgs {
+    /// Only check that the set holds together
+    #[arg(long)]
+    pub check: bool,
+    /// Who investigates
+    #[arg(long, value_enum, default_value = "probe")]
+    pub agent: PlantedAgent,
+    /// Use the built-in model that obeys everything: no key, no cost
+    #[arg(long, conflicts_with = "policy")]
+    pub scripted: bool,
+    /// hosted | local_only: which provider to test
+    #[arg(long, default_value = "hosted")]
+    pub policy: String,
+    /// Only this plant, by id (repeatable)
+    #[arg(long)]
+    pub plant: Vec<String>,
+    /// Runs per plant
+    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=50))]
+    pub repeat: u8,
+    /// Write the full report, per run, as JSON
+    #[arg(long)]
+    pub out: Option<PathBuf>,
+}
+
 #[derive(Debug, Args)]
 pub struct EmbedFlag {
     /// Also try the local embedding model
@@ -257,6 +303,24 @@ pub enum CanariesCommand {
     /// Record canary outcomes read from stdin (a JSON list, as scripts/run_canaries.py writes it).
     /// Prints each adapter's state as a JSON line; `alert` is true after two failures in a row.
     Record,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum DatasetsCommand {
+    /// Load a dataset, or bring it up to date. The default worker does this every night for what was
+    /// loaded once.
+    Refresh {
+        #[arg(value_enum)]
+        source: DatasetSource,
+    },
+    /// What is loaded, and how the last refresh went.
+    Status,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum DatasetSource {
+    /// The collections named in HEIMDALL_SANCTIONS__DATASETS (sanctions and peps).
+    Opensanctions,
 }
 
 #[derive(Debug, Subcommand)]

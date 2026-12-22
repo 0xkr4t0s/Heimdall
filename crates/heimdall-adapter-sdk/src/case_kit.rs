@@ -342,9 +342,11 @@ fn is_sha256(text: &str) -> bool {
     text.len() == 64 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
+/// `F` a fact, `N` a note, `P` a run on offer; `G` and `S` are the confirmed locations and files of a
+/// report's case file (`heimdall-report`).
 fn is_fact_ref(text: &str) -> bool {
     let mut chars = text.chars();
-    matches!(chars.next(), Some('F' | 'N' | 'P')) && {
+    matches!(chars.next(), Some('F' | 'N' | 'P' | 'G' | 'S')) && {
         let rest = chars.as_str();
         // `$` in Python also matches before one final newline.
         let rest = rest.strip_suffix('\n').unwrap_or(rest);

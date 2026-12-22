@@ -121,9 +121,13 @@ static ROUTES: LazyLock<Vec<Route>> = LazyLock::new(|| {
 /// The WebSocket routes. Starlette tries them only for a WebSocket request (uvicorn's `websocket`
 /// scope), and an HTTP route never matches one: the catch-all included.
 static WEBSOCKET_ROUTES: LazyLock<Vec<Route>> = LazyLock::new(|| {
-    [heimdall_browser::routes::LIVE_VIEW_PATH, heimdall_helper_link::socket::PATH]
-        .map(|path| Route::new(path, vec![Method::GET]))
-        .into()
+    [
+        heimdall_browser::routes::LIVE_VIEW_PATH,
+        heimdall_helper_link::socket::PATH,
+        heimdall_helper_link::code::TERMINAL_PATH,
+    ]
+    .map(|path| Route::new(path, vec![Method::GET]))
+    .into()
 });
 
 /// Where a WebSocket request goes: `Some` (as [`Routed::Pass`]) when a WebSocket route matches,
@@ -232,6 +236,7 @@ mod tests {
         assert_eq!(route_websocket("/api/runs/r1/live-view\n"), Some(Some("/api/runs/r1/live-view".into())));
         assert_eq!(route_websocket("/api/runs//live-view"), None);
         assert_eq!(route_websocket("/api/helper/link"), Some(None));
+        assert_eq!(route_websocket("/api/code/terminal"), Some(None));
         assert_eq!(route_websocket("/api/cases"), None);
     }
 }

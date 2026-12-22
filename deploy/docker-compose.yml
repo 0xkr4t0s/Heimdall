@@ -4,9 +4,10 @@
 #   docker compose -f deploy/docker-compose.yml exec api heimdall create-operator
 name: heimdall
 
-# One image for api, worker, browser-worker and collector. Only `api` builds it; the rest reuse it.
+# One image for api, worker, browser-worker and collector. Only `api` builds or downloads it; the rest
+# reuse it. Built here unless deploy/.env asks for the images GitHub builds (10-runbook §4).
 x-heimdall: &heimdall
-  image: heimdall:dev
+  image: ${HEIMDALL_IMAGE_PREFIX:-}heimdall:${HEIMDALL_IMAGE_TAG:-dev}
   pull_policy: never
   env_file: .env
   environment: &heimdall-env
@@ -39,7 +40,7 @@ services:
 
   api:
     <<: *heimdall
-    pull_policy: build
+    pull_policy: ${HEIMDALL_IMAGE_POLICY:-build}
     build:
       context: ..
       dockerfile: deploy/images/heimdall.Dockerfile
@@ -83,8 +84,8 @@ services:
   # to the signed-in operator (UI-003, ADR-0013). No port is published.
   browser-worker:
     <<: *heimdall
-    image: heimdall-browser:dev
-    pull_policy: build
+    image: ${HEIMDALL_IMAGE_PREFIX:-}heimdall-browser:${HEIMDALL_IMAGE_TAG:-dev}
+    pull_policy: ${HEIMDALL_IMAGE_POLICY:-build}
     build:
       context: ..
       dockerfile: deploy/images/heimdall.Dockerfile
@@ -134,7 +135,8 @@ services:
     build:
       context: .
       dockerfile: images/tor.Dockerfile
-    image: heimdall-tor:dev
+    image: ${HEIMDALL_IMAGE_PREFIX:-}heimdall-tor:${HEIMDALL_IMAGE_TAG:-dev}
+    pull_policy: ${HEIMDALL_IMAGE_POLICY:-build}
     restart: unless-stopped
 
   gluetun:

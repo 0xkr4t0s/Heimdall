@@ -8,6 +8,8 @@
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::coding::{CodeCleanUp, CodeSession, CodeStorage};
+
 /// Something Heimdall may ask the helper for. The value itself is the input.
 pub trait Action: Serialize + DeserializeOwned + Send + 'static {
     const NAME: &'static str;
@@ -17,8 +19,15 @@ pub trait Action: Serialize + DeserializeOwned + Send + 'static {
     type Output: Serialize + DeserializeOwned + Send + 'static;
 }
 
+/// An action that takes messages while it runs. They are only sent once its first event has arrived, so
+/// a helper that doesn't know the action never gets one.
+pub trait Interactive: Action {
+    type Message: Serialize + DeserializeOwned + Send + 'static;
+}
+
 /// The names of every action of this version.
-pub const ALL: [&str; 2] = [Status::NAME, TestContainer::NAME];
+pub const ALL: [&str; 5] =
+    [Status::NAME, TestContainer::NAME, CodeSession::NAME, CodeStorage::NAME, CodeCleanUp::NAME];
 
 /// What an action that streams nothing streams.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

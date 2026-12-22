@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geo.ais_credit AS c (source_kind, license, attribution) VALUES ($1, $2, $3)\n             ON CONFLICT (source_kind) DO UPDATE SET license = EXCLUDED.license, attribution = EXCLUDED.attribution\n             WHERE (c.license, c.attribution) <> (EXCLUDED.license, EXCLUDED.attribution)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "152260ae4f02f9a947e7f6e2f49ff3755b99da8f93cf8cbc9feabf34d3668b86"
+}

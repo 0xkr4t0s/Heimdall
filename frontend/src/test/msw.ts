@@ -3,10 +3,12 @@ import { setupServer } from "msw/node"
 
 import type {
   AdapterOut,
+  AiPlans,
   AiStatus,
   AiUsageOut,
   HelperOut,
   CaseOut,
+  CodeOut,
   EvidenceOut,
   InboxOut,
   JobOut,
@@ -156,6 +158,42 @@ export const aiStatus: AiStatus = {
   default_policy: "hosted",
 }
 
+const aiPlan = {
+  connects_with: "key" as const,
+  says_url: "https://provider.example/terms",
+  manage_url: "https://provider.example/usage",
+  connected: false,
+  account: null,
+  key_hint: null,
+  problem: null,
+}
+
+export const aiPlans: AiPlans = {
+  choice: null,
+  choice_problem: null,
+  plans: [
+    {
+      ...aiPlan,
+      id: "chatgpt",
+      name: "ChatGPT",
+      company: "OpenAI",
+      connects_with: "sign_in",
+      standing: "allowed",
+      says: "OpenAI offers this sign-in for locally hosted apps.",
+    },
+    {
+      ...aiPlan,
+      id: "glm",
+      name: "GLM Coding Plan",
+      company: "Z.ai",
+      standing: "ruled_out",
+      says: "Z.ai says the plan may only be used within its supported tools.",
+    },
+  ],
+  sign_in_waiting: false,
+  key_storage_ready: true,
+}
+
 const noUse = {
   calls: 0,
   input_tokens: 0,
@@ -191,6 +229,12 @@ export const noHelper: HelperOut = {
   actions: [],
   pairing_expires_at: null,
   problem: null,
+}
+
+export const noCode: CodeOut = {
+  helper: "not_paired",
+  session: null,
+  last_end: null,
 }
 
 export function makeInbox(overrides: Partial<InboxOut> = {}): InboxOut {
@@ -234,6 +278,25 @@ export const handlers = [
   http.get(api("/entities/:id/cross-case-matches"), () =>
     HttpResponse.json({ items: [], truncated: false })
   ),
+  http.get(api("/cases/:id/sanctions"), ({ params }) =>
+    HttpResponse.json({
+      case_id: params.id,
+      datasets: [],
+      items: [],
+      screened: 0,
+      total: 0,
+    })
+  ),
+  http.get(api("/entities/:id/sanctions"), ({ params }) =>
+    HttpResponse.json({
+      entity_id: params.id,
+      screened: false,
+      datasets: [],
+      matches: [],
+      total: 0,
+      cut_short: false,
+    })
+  ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })
   ),
@@ -243,6 +306,9 @@ export const handlers = [
   http.get(api("/cases/:id/ai/summary"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),
+  http.get(api("/cases/:id/export/narrative"), () =>
+    HttpResponse.json({ latest: null, pending_job_id: null, error: null })
+  ),
   http.get(api("/cases/:id/ai/suggestions"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),
@@ -250,7 +316,12 @@ export const handlers = [
   http.get(api("/recipes"), () => HttpResponse.json([])),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
+  http.get(api("/ai/plans"), () => HttpResponse.json(aiPlans)),
+  http.get(api("/mcp/access"), () =>
+    HttpResponse.json({ enabled: false, tokens: [] })
+  ),
   http.get(api("/helper"), () => HttpResponse.json(noHelper)),
+  http.get(api("/code"), () => HttpResponse.json(noCode)),
   http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
   http.get(api("/cases/:id/ai/usage"), () =>
     HttpResponse.json({ ...aiUsage, case: aiUsage.day })

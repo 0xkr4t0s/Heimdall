@@ -54,6 +54,32 @@ fn ti003_an_answer_gives_one_hit_per_breach_newest_first() {
 }
 
 #[test]
+fn ti003_recorded_answers_are_read_with_their_flags() {
+    let read = |name: &str| {
+        let (mut hits, unnamed) =
+            parse::parse_breaches(&fixture(&format!("2026-12-22_{name}.json")), EMAIL).unwrap();
+        assert_eq!((hits.len(), unnamed), (1, 0), "{name}");
+        hits.remove(0)
+    };
+    let adobe = read("account_exists");
+    assert_eq!((adobe.name.as_str(), adobe.domain.as_deref()), ("Adobe", Some("adobe.com")));
+    assert_eq!((adobe.breach_date.as_deref(), adobe.accounts), (Some("2013-10-04"), Some(152_445_165)));
+    assert_eq!((adobe.confidence(), adobe.data_classes.len()), (1.0, 4));
+    let description = adobe.description.unwrap();
+    assert!(description.contains("disclosed much about the passwords adding"), "{description}");
+
+    let spam = read("spam_list");
+    assert_eq!((spam.title.as_deref(), spam.spam_list, spam.domain), (Some("Onliner Spambot"), true, None));
+    let stealer = read("stealer_log");
+    assert!(stealer.stealer_log && !stealer.spam_list);
+    let unverified = read("unverified");
+    assert_eq!((unverified.name.as_str(), unverified.confidence()), ("AntiPublic", 0.6));
+
+    let refusal = parse::parse_refusal(&fixture("2026-12-22_no_plan.json"));
+    assert!(refusal.starts_with("Access denied due to invalid subscription key."), "{refusal}");
+}
+
+#[test]
 fn a_broken_answer_is_an_error_and_odd_fields_are_left_out() {
     for raw in [&b"<html>"[..], b"{}", b"null", b""] {
         assert!(parse::parse_breaches(raw, EMAIL).is_err(), "{}", String::from_utf8_lossy(raw));

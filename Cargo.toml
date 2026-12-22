@@ -35,14 +35,17 @@ heimdall-adapters = { path = "crates/heimdall-adapters" }
 heimdall-geoint = { path = "crates/heimdall-geoint" }
 heimdall-cases = { path = "crates/heimdall-cases" }
 heimdall-fusion = { path = "crates/heimdall-fusion" }
+heimdall-explore = { path = "crates/heimdall-explore" }
 heimdall-maps = { path = "crates/heimdall-maps" }
 heimdall-browser = { path = "crates/heimdall-browser" }
+heimdall-sanctions = { path = "crates/heimdall-sanctions" }
 heimdall-jobs = { path = "crates/heimdall-jobs" }
 heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-collector = { path = "crates/heimdall-collector" }
 heimdall-inbox = { path = "crates/heimdall-inbox" }
 heimdall-helper-link = { path = "crates/heimdall-helper-link" }
 heimdall-recipes = { path = "crates/heimdall-recipes" }
+heimdall-mcp = { path = "crates/heimdall-mcp" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-monitors = { path = "crates/heimdall-monitors" }
 heimdall-report = { path = "crates/heimdall-report" }
@@ -53,17 +56,23 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-ai-extract = { path = "adapters/heimdall-adapter-ai-extract" }
 heimdall-adapter-ai-geolocate = { path = "adapters/heimdall-adapter-ai-geolocate" }
+heimdall-adapter-ai-investigate = { path = "adapters/heimdall-adapter-ai-investigate" }
+heimdall-adapter-ai-scene-change = { path = "adapters/heimdall-adapter-ai-scene-change" }
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
+heimdall-adapter-capture-channel = { path = "adapters/heimdall-adapter-capture-channel" }
 heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" }
+heimdall-adapter-geo-adsb-archive = { path = "adapters/heimdall-adapter-geo-adsb-archive" }
 heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
 heimdall-adapter-geo-compare = { path = "adapters/heimdall-adapter-geo-compare" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
+heimdall-adapter-geo-firms = { path = "adapters/heimdall-adapter-geo-firms" }
 heimdall-adapter-geo-gdelt = { path = "adapters/heimdall-adapter-geo-gdelt" }
+heimdall-adapter-geo-gfw = { path = "adapters/heimdall-adapter-geo-gfw" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-opensky = { path = "adapters/heimdall-adapter-geo-opensky" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
@@ -133,9 +142,16 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "stream",
 ] }
 
+# WebSockets to sources. Without `connect`: heimdall-egress opens them through its own HTTP client, and
+# clippy.toml disallows the crate's connectors. The version axum serves with; the tests of
+# heimdall-api and heimdall-helper-link add `connect`.
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["handshake"] }
+
 # RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
 # crypto provider reqwest's TLS already uses.
 rustls-pki-types = { version = "1.16", features = ["std"] }
+# Signs what the stand-in sign-in server of heimdall-ai's tests hands out.
+aws-lc-rs = "1.20"
 rustls-webpki = { version = "0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
 
 # Postgres and Redis
@@ -197,6 +213,9 @@ unicode-script = "0.5.9"
 granit-parser = "3.1"
 html5ever = "0.40.1"
 markup5ever_rcdom = "0.40.1"
+# Web feeds in any encoding (capture_channel): read event by event, without a DTD or its entities.
+quick-xml = "0.43.0"
+encoding_rs = "0.8.44"
 # The tool kit kills a tool's whole process group (no unsafe code needed).
 rustix = { version = "1.1", features = ["process"] }
 
@@ -258,8 +277,6 @@ rpassword = "7.5"
 # Tests
 tempfile = "3.27"
 wiremock = "0.6.5"
-# A WebSocket client for the live-view tests (heimdall-api), the version axum serves with.
-tokio-tungstenite = "0.29.0"
 insta = { version = "1.49", features = ["json"] }
 pretty_assertions = "1.4.1"
 

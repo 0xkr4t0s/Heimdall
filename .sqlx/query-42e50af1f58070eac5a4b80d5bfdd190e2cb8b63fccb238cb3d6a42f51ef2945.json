@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.rule SET name = $2, active = $3, active_since = $4, changes = $5, input = $6, take = $7, run_micros = $8, day_starts = $9, day_micros = $10, updated_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Bool",
+        "Timestamptz",
+        "VarcharArray",
+        "Jsonb",
+        "Jsonb",
+        "Int8",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "42e50af1f58070eac5a4b80d5bfdd190e2cb8b63fccb238cb3d6a42f51ef2945"
+}

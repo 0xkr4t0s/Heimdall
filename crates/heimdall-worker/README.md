@@ -1,6 +1,6 @@
 # heimdall-worker
 
-Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), [ADR-0044](../../docs/adr/0044-runs-claimed-from-postgres.md)): the worker process of one queue. Ported from `backend/heimdall/workers/worker.py`; arq is replaced by runs claimed from Postgres.
+Layer 7 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), [ADR-0044](../../docs/adr/0044-runs-claimed-from-postgres.md)): the worker process of one queue. Ported from `backend/heimdall/workers/worker.py`; arq is replaced by runs claimed from Postgres.
 
 ## API
 
@@ -15,7 +15,7 @@ Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backe
 
 - At start: `recover_orphans` for its queue; the ai worker runs the agent sweep (a failure stops it starting, as in the reference); logs `worker.started` with the adapter count.
 - Claims runs of its queue with `claim_next` whenever a slot is free and runs each with `execute_run` under the job timeout. It wakes on `NOTIFY heimdall_runs, '<queue>'` (`PgListener`, reconnected when dropped) and polls every 0.5 s, arq's `poll_delay`. At most `max_jobs` runs, tile requests and cron jobs run at once, as arq counted them.
-- Default queue: answers the API's imagery tile requests (below) and runs the integrity check on Sundays at 03:00:00.123456; every minute it starts the monitors' checks that are due and settles the ones that ended (at :10, CORE-008) and pushes new alerts to the webhook when one is set (at :25, CORE-009). Ai queue: the agent sweep every minute at :20.123456. A tick runs once across the workers of a queue (`SET heimdall:cron:<name>:<tick ms> NX`, arq's unique job id).
+- Default queue: answers the API's imagery tile requests (below) and runs the integrity check on Sundays at 03:00:00.123456; every minute it starts the monitors' checks that are due and settles the ones that ended (at :10, CORE-008), starts what the rules start on new alerts (at :15, CORE-016, `wiring::Starts`) and pushes new alerts to the webhook when one is set (at :25, CORE-009). Ai queue: the agent sweep every minute at :20.123456. A tick runs once across the workers of a queue (`SET heimdall:cron:<name>:<tick ms> NX`, arq's unique job id).
 - Writes arq's health line (`Dec-18 22:47:52 j_complete=… j_failed=… j_retried=… j_ongoing=… queued=…`) to `heimdall:health-check:<queue>` at start and hourly.
 - On a signal: stops taking work, waits up to 8 s for what is running, closes the tile service.
 

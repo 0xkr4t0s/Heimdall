@@ -32,6 +32,13 @@ then matched.
 Times read from text go through `speedate` as pydantic does (the same settings `heimdall-graph`
 uses), so its error texts are pydantic's.
 
+## Added since the port (card W3.2, TI-006)
+
+- `domain` also takes the start of a name, `acme%` or `acme*` (3 or more characters): one query, and the names in scope are those with a label that begins so. The reference refused it. The field's `description` says so, which is the one change to the recorded schema (`inputs.json`, and the API recording in `heimdall-contract`).
+- `watch: true`, set by `heimdall-monitors` and not in the schema: one query (`%.<domain>`, whose answer has the domain itself too) without expired certificates, a `CtListing` for each of the 200 newest certificates, no download and nothing in the graph.
+
+- A 404 for a question is `SourceUnavailable`, which is retried; the reference took it for a wrong input. crt.sh gives it now and then for questions it can answer, and a monitor would have paused. Changed with it: the expected error of five runs in `runs.json`.
+
 ## Where it differs from the reference
 
 - crt.sh IDs are `i64`: an ID beyond 64 bits is refused here and accepted by Python.

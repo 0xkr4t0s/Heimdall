@@ -1,0 +1,155 @@
+# Heimdall's images for a Mac or another arm64 host, built here so that the host only downloads them
+# (ADR-0065, docs/10-runbook.md §4). A pull request builds and starts them; main also publishes them:
+#   ghcr.io/<owner>/heimdall, heimdall-browser and heimdall-tor, tagged `main` and with the commit
+#   ghcr.io/<owner>/heimdall-cache, the build cache: unchanged layers keep their digests, so an update
+#   downloads only what changed
+# The images are public. They are built from a clean checkout and get no secret.
+name: images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "adapters/**"
+      - "xtask/**"
+      - "migrations/**"
+      - ".sqlx/**"
+      - ".cargo/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "frontend/**"
+      - "tools/py/**"
+      - "tools/c2pa/**"
+      - "deploy/**"
+      - ".dockerignore"
+      - ".github/workflows/images.yml"
+  # Only what decides how the images are put together: the code itself has its own checks.
+  pull_request:
+    paths:
+      - "deploy/images/**"
+      - "deploy/docker-compose.yml"
+      - ".dockerignore"
+      - ".github/workflows/images.yml"
+  # On another branch than main this publishes the commit's tag only.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  # On main a running build finishes, and only the newest of those waiting runs after it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  arm64:
+    # Linux on arm64: GitHub's Apple silicon macOS runners can't run Docker.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PREFIX: ghcr.io/${{ github.repository_owner }}/
+      PUBLISH: ${{ github.event_name != 'pull_request' }}
+      LABELS: |
+        org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+        org.opencontainers.image.revision=${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: env.PUBLISH == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Built into the runner's Docker first and started; the push below reuses every layer.
+      - name: Build heimdall
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/images/heimdall.Dockerfile
+          target: heimdall
+          load: true
+          tags: ${{ env.PREFIX }}heimdall:${{ github.sha }}
+          labels: ${{ env.LABELS }}
+          cache-from: type=registry,ref=${{ env.PREFIX }}heimdall-cache:arm64
+      - name: Build heimdall-browser
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/images/heimdall.Dockerfile
+          target: browser
+          load: true
+          tags: ${{ env.PREFIX }}heimdall-browser:${{ github.sha }}
+          labels: ${{ env.LABELS }}
+          cache-from: type=registry,ref=${{ env.PREFIX }}heimdall-cache:arm64
+      - name: Build heimdall-tor
+        uses: docker/build-push-action@v7
+        with:
+          context: deploy
+          file: deploy/images/tor.Dockerfile
+          load: true
+          tags: ${{ env.PREFIX }}heimdall-tor:${{ github.sha }}
+          labels: ${{ env.LABELS }}
+
+      - name: The stack starts on these images
+        run: |
+          df -h / | tail -1
+          docker image ls
+          sed -e "s/^\(POSTGRES_PASSWORD\|HEIMDALL_DB_OWNER_PASSWORD\|HEIMDALL_DB_APP_PASSWORD\)=.*/\1=$(openssl rand -hex 16)/" \
+              deploy/.env.example > deploy/.env
+          # As the runbook has it, so the containers get these variables too.
+          printf 'HEIMDALL_IMAGE_PREFIX=%s\nHEIMDALL_IMAGE_TAG=%s\nHEIMDALL_IMAGE_POLICY=missing\n' "$PREFIX" "$GITHUB_SHA" >> deploy/.env
+          compose=(docker compose -f deploy/docker-compose.yml)
+          "${compose[@]}" up -d --no-build --wait || { "${compose[@]}" ps -a; "${compose[@]}" logs --tail 50; exit 1; }
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health
+          "${compose[@]}" exec -T browser-worker sh -c '/ms-playwright/chromium-*/chrome-linux*/chrome --version'
+          "${compose[@]}" down -v
+          rm deploy/.env
+
+      - name: Tags to publish
+        id: tags
+        if: env.PUBLISH == 'true'
+        run: |
+          for name in heimdall heimdall-browser heimdall-tor; do
+            tags="$PREFIX$name:$GITHUB_SHA"
+            if [ "$GITHUB_REF" = refs/heads/main ]; then tags="$tags,$PREFIX$name:main"; fi
+            echo "$name=$tags" >> "$GITHUB_OUTPUT"
+          done
+      - name: Publish heimdall
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/images/heimdall.Dockerfile
+          target: heimdall
+          push: true
+          tags: ${{ steps.tags.outputs.heimdall }}
+          labels: ${{ env.LABELS }}
+      # The browser image is built on top of heimdall, so its cache holds the stages of both.
+      - name: Publish heimdall-browser and the build cache
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/images/heimdall.Dockerfile
+          target: browser
+          push: true
+          tags: ${{ steps.tags.outputs.heimdall-browser }}
+          labels: ${{ env.LABELS }}
+          cache-to: type=registry,ref=${{ env.PREFIX }}heimdall-cache:arm64,mode=max
+      - name: Publish heimdall-tor
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: deploy
+          file: deploy/images/tor.Dockerfile
+          push: true
+          tags: ${{ steps.tags.outputs.heimdall-tor }}
+          labels: ${{ env.LABELS }}

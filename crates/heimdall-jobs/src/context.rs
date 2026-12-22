@@ -501,6 +501,26 @@ impl RunContext for WorkerRunContext {
         Ok(())
     }
 
+    /// Looked up by the hash of the key (`ix_jobs_run_result_key`), so a long key is no problem.
+    async fn earlier_results(&self, kind: &str, keys: &[String]) -> Result<Vec<Value>, AdapterError> {
+        let mut conn = self.db.acquire().await.map_err(|e| self.db_error(e))?;
+        sqlx::query_scalar!(
+            "SELECT DISTINCT ON (r.payload ->> 'key') r.payload \
+             FROM jobs.run_result r JOIN jobs.adapter_run a ON a.id = r.run_id JOIN jobs.job j ON j.id = a.job_id \
+             WHERE r.payload ? 'key' \
+               AND md5(r.payload ->> 'key') = ANY(ARRAY(SELECT md5(k) FROM unnest($4::text[]) AS k)) \
+               AND j.case_id = $1 AND a.adapter = $2 AND r.kind = $3 \
+             ORDER BY r.payload ->> 'key', r.id DESC",
+            self.case_id,
+            self.meta.name,
+            kind,
+            keys,
+        )
+        .fetch_all(&mut *conn)
+        .await
+        .map_err(|e| self.db_error(e))
+    }
+
     async fn capture(&self, data: CaptureData, options: CaptureOptions) -> Result<EvidenceRef, AdapterError> {
         let origin = options.origin.clone().unwrap_or_else(|| {
             if options.derived_from.is_some() {

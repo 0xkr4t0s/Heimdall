@@ -28,6 +28,7 @@ use crate::keys;
 use crate::ledger::{self, LedgerError, Totals};
 use crate::limits::{SpendLimits, refusal, validate_api_key};
 use crate::ojson::OJson;
+use crate::plans::{self, PlanDesk};
 use crate::policy::{DEFAULT_POLICY, LLM_POLICIES};
 use crate::pydantic::{Obj, list};
 
@@ -36,11 +37,18 @@ pub struct AiState<O> {
     pub db: Database,
     pub settings: Arc<Settings>,
     pub sessions: Sessions<O>,
+    /// Where the subscription routes send what only the worker may do.
+    pub desk: Arc<dyn PlanDesk>,
 }
 
 impl<O> Clone for AiState<O> {
     fn clone(&self) -> Self {
-        Self { db: self.db.clone(), settings: self.settings.clone(), sessions: self.sessions.clone() }
+        Self {
+            db: self.db.clone(),
+            settings: self.settings.clone(),
+            sessions: self.sessions.clone(),
+            desk: self.desk.clone(),
+        }
     }
 }
 
@@ -50,7 +58,8 @@ impl<O> FromRef<AiState<O>> for Sessions<O> {
     }
 }
 
-/// The AI router, every route behind the operator check.
+/// The AI router, every route behind the operator check but the address the browser comes back to from
+/// a ChatGPT sign-in, which only takes the answer to a sign-in the operator started.
 pub fn router<O: SignedIn>(state: AiState<O>) -> Router {
     Router::new()
         .route("/api/ai/status", get(get_ai_status::<O>))
@@ -64,7 +73,9 @@ pub fn router<O: SignedIn>(state: AiState<O>) -> Router {
             axum::routing::put(set_spend_limits::<O>).delete(clear_spend_limits::<O>),
         )
         .route("/api/cases/{case_id}/ai/usage", get(get_case_ai_usage::<O>))
+        .merge(crate::plans::routes::router::<O>())
         .route_layer(axum::middleware::from_fn_with_state(state.sessions.clone(), require_operator::<O>))
+        .merge(crate::plans::routes::callback_router::<O>())
         .with_state(state)
 }
 
@@ -77,7 +88,7 @@ pub fn openapi() -> Value {
 // --- errors ---------------------------------------------------------------------------------------
 
 /// A route's error: a problem response, or a failure no handler takes (Starlette's plain 500).
-enum RouteError {
+pub(crate) enum RouteError {
     Problem(Problem),
     Internal,
 }
@@ -133,9 +144,9 @@ impl IntoResponse for RouteError {
     }
 }
 
-type RouteResult = Result<Response, RouteError>;
+pub(crate) type RouteResult = Result<Response, RouteError>;
 
-fn json(body: String) -> Response {
+pub(crate) fn json(body: String) -> Response {
     let mut response = Response::new(Body::from(body));
     response.headers_mut().insert(header::CONTENT_TYPE, header::HeaderValue::from_static("application/json"));
     response
@@ -162,9 +173,11 @@ macro_rules! in_transaction {
     }};
 }
 
+pub(crate) use in_transaction;
+
 /// A request body as the models read it: FastAPI's answers for a body that is missing, not JSON or
 /// not parseable, else the JSON with its keys in the order sent.
-fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<OJson, RouteError> {
+pub(crate) fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<OJson, RouteError> {
     let required = || {
         Problem::invalid(vec![FieldError {
             loc: vec![LocPart::from("body")],
@@ -295,7 +308,10 @@ async fn usage_obj(
         Some(id) => ledger::totals(conn, Some(id), None, None).await?,
         None => Totals::default(),
     };
-    let blocked = refusal(&limits, &case, &day, &ai.model, 0);
+    let blocked = match plans::choice(conn).await? {
+        None => refusal(&limits, &case, &day, &ai.model, 0),
+        Some(_) => refusal(&limits.on_a_plan(), &case, &day, &ai.model, 0),
+    };
     let mut obj = Obj::new()
         .raw("limits", &limits.to_json())
         .str("limits_source", source.as_str())

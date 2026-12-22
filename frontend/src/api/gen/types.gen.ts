@@ -55,6 +55,495 @@ export type AccountLinkOut = {
 };
 
 /**
+ * Across
+ *
+ * One thing in every case that knows it (GRAPH-013).
+ */
+export type Across = {
+    /**
+     * At
+     *
+     * The moment it is shown as of; null for now
+     */
+    at: string | null;
+    /**
+     * Changes
+     *
+     * From the date shown until now; null without one
+     */
+    changes: AcrossChanges | null;
+    /**
+     * Entities
+     *
+     * It and what it is the same as in other cases, by when they became known
+     */
+    entities: Array<AcrossPart>;
+    /**
+     * Entity
+     *
+     * The entity asked for, or what it was merged into
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Known
+     *
+     * Whether anything was said about the entity by then. If not, the lists are empty
+     */
+    known: boolean;
+    /**
+     * Linked
+     */
+    linked: Array<AcrossEdge>;
+    /**
+     * Links
+     */
+    links: Array<AcrossLink>;
+    /**
+     * Notes
+     *
+     * Newest first
+     */
+    notes: Array<AcrossNote>;
+    /**
+     * Properties
+     */
+    properties: Array<AcrossProperty>;
+    /**
+     * Truncated
+     *
+     * There is more than is listed
+     */
+    truncated: boolean;
+    /**
+     * Words
+     *
+     * The last one first
+     */
+    words: Array<AcrossWord>;
+};
+
+/**
+ * AcrossCase
+ */
+export type AcrossCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * AcrossChange
+ *
+ * A value with statements that came or went since.
+ */
+export type AcrossChange = {
+    /**
+     * Came
+     */
+    came: Array<AcrossStatement>;
+    /**
+     * Cut
+     */
+    cut: boolean;
+    /**
+     * Entity
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Is
+     *
+     * Someone says it now
+     */
+    is: boolean;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Was
+     *
+     * Someone said it on the date shown
+     */
+    was: boolean;
+    /**
+     * Went
+     */
+    went: Array<AcrossStatement>;
+};
+
+/**
+ * AcrossChanges
+ *
+ * What is different now from the date shown. What came and went in between isn't in it.
+ */
+export type AcrossChanges = {
+    /**
+     * Joined
+     */
+    joined: Array<AcrossMoved>;
+    /**
+     * Left
+     */
+    left: Array<AcrossMoved>;
+    /**
+     * Linked
+     */
+    linked: Array<AcrossEdge>;
+    /**
+     * Notes
+     *
+     * Written or edited since, as they are now
+     */
+    notes: Array<AcrossNote>;
+    /**
+     * Unlinked
+     */
+    unlinked: Array<AcrossEdge>;
+    /**
+     * Values
+     */
+    values: Array<AcrossChange>;
+};
+
+/**
+ * AcrossEdge
+ *
+ * A line of the graph with this thing at one end.
+ */
+export type AcrossEdge = {
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * Evidence
+     */
+    evidence: Array<string>;
+    /**
+     * Prop
+     */
+    prop: string | null;
+    /**
+     * Relation
+     *
+     * The relationship it stands for; null when `prop` of `source` names `target`
+     */
+    relation: AcrossEntity | null;
+    /**
+     * Schema
+     */
+    schema: string;
+    source: AcrossEntity;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    target: AcrossEntity;
+};
+
+/**
+ * AcrossEntity
+ *
+ * An entity as it was called on the date shown.
+ */
+export type AcrossEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: AcrossCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * AcrossLink
+ *
+ * Why two of the entities are one thing.
+ */
+export type AcrossLink = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Why
+     *
+     * The operator said so, they have the same strong identifier, or (people and organisations) the same email
+     */
+    why: 'stated' | 'identifier' | 'email';
+};
+
+/**
+ * AcrossMoved
+ *
+ * An entity that became part of the thing or left it, and the one that shows it.
+ */
+export type AcrossMoved = {
+    entity: AcrossEntity;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * AcrossNote
+ */
+export type AcrossNote = {
+    /**
+     * Body Md
+     */
+    body_md: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Edited Since
+     *
+     * It was edited after the date shown, and this is its text now
+     */
+    edited_since: boolean;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * AcrossPart
+ */
+export type AcrossPart = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: AcrossCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Known Since
+     *
+     * When the first value of it that is shown came into the graph
+     */
+    known_since: string;
+    /**
+     * Merged
+     *
+     * What was merged into it
+     */
+    merged: Array<string>;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * AcrossProperty
+ */
+export type AcrossProperty = {
+    /**
+     * Disagree
+     *
+     * The property has one true value, and those said can't all be right
+     */
+    disagree: boolean;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Total
+     *
+     * How many different values it has
+     */
+    total: number;
+    /**
+     * Type
+     */
+    type: string;
+    /**
+     * Values
+     *
+     * The first 200 of them
+     */
+    values: Array<AcrossValue>;
+};
+
+/**
+ * AcrossStatement
+ *
+ * Who says a value, and where.
+ */
+export type AcrossStatement = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Entity Id
+     *
+     * The one of `entities` that shows it
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Known Since
+     *
+     * When it was first said, or when a model's word was accepted
+     */
+    known_since: string;
+    /**
+     * Last Seen
+     *
+     * When it was last said; null when that was after the date shown
+     */
+    last_seen: string | null;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Retracted At
+     *
+     * When it was taken back, if that was after the date shown
+     */
+    retracted_at: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * The tool, or `operator`
+     */
+    source: string;
+};
+
+/**
+ * AcrossValue
+ */
+export type AcrossValue = {
+    /**
+     * Cut
+     */
+    cut: boolean;
+    /**
+     * Entity
+     *
+     * What it names, when it is another entity
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Said
+     *
+     * The first 50 of them
+     */
+    said: Array<AcrossStatement>;
+    /**
+     * Total
+     *
+     * How many statements say it
+     */
+    total: number;
+    /**
+     * Value
+     *
+     * The value as first said, up to 1,000 characters
+     */
+    value: string;
+};
+
+/**
+ * AcrossWord
+ *
+ * What the operator said about two entities.
+ */
+export type AcrossWord = {
+    a: AcrossEntity;
+    b: AcrossEntity;
+    /**
+     * Contradicted
+     *
+     * The two were said not to be the same, and both are part of this thing by way of others
+     */
+    contradicted: boolean;
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     *
+     * For DELETE /api/same-as/{word_id}
+     */
+    id: string;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Same
+     */
+    same: boolean;
+};
+
+/**
  * AdapterMetrics
  *
  * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
@@ -255,6 +744,142 @@ export type AgentState = {
 };
 
 /**
+ * AiPlan
+ */
+export type AiPlan = {
+    /**
+     * Account
+     */
+    account: string | null;
+    /**
+     * Company
+     */
+    company: string;
+    /**
+     * Connected
+     */
+    connected: boolean;
+    /**
+     * Connects With
+     */
+    connects_with: 'sign_in' | 'key';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Key Hint
+     */
+    key_hint: string | null;
+    /**
+     * Manage Url
+     */
+    manage_url: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Problem
+     */
+    problem: string | null;
+    /**
+     * Says
+     */
+    says: string;
+    /**
+     * Says Url
+     */
+    says_url: string;
+    /**
+     * Standing
+     */
+    standing: 'allowed' | 'unclear' | 'ruled_out';
+};
+
+/**
+ * AiPlanChoice
+ */
+export type AiPlanChoice = {
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Vision
+     */
+    vision?: boolean;
+};
+
+/**
+ * AiPlanKeyIn
+ */
+export type AiPlanKeyIn = {
+    /**
+     * Accept Risk
+     */
+    accept_risk?: boolean;
+    /**
+     * Api Key
+     */
+    api_key: string;
+};
+
+/**
+ * AiPlanModel
+ */
+export type AiPlanModel = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * AiPlanModels
+ */
+export type AiPlanModels = {
+    /**
+     * Models
+     */
+    models: Array<AiPlanModel>;
+};
+
+/**
+ * AiPlans
+ */
+export type AiPlans = {
+    /**
+     * Choice
+     */
+    choice: AiPlanChoice | null;
+    /**
+     * Choice Problem
+     */
+    choice_problem: string | null;
+    /**
+     * Key Storage Ready
+     */
+    key_storage_ready: boolean;
+    /**
+     * Plans
+     */
+    plans: Array<AiPlan>;
+    /**
+     * Sign In Waiting
+     */
+    sign_in_waiting: boolean;
+};
+
+/**
  * AiStatus
  */
 export type AiStatus = {
@@ -452,7 +1077,7 @@ export type AlertOut = {
     /**
      * Kind
      */
-    kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
     /**
      * Monitor Id
      */
@@ -477,6 +1102,12 @@ export type AlertOut = {
      * When the webhook took it.
      */
     pushed_at: string | null;
+    /**
+     * Rule Start Id
+     *
+     * The start of a rule whose work raised it; such an alert starts nothing.
+     */
+    rule_start_id: string | null;
     /**
      * Seen At
      */
@@ -1220,6 +1851,72 @@ export type CaseInput = {
 };
 
 /**
+ * CaseInvestigationIn
+ *
+ * A case investigation to open: a goal, a text of the case, or both.
+ */
+export type CaseInvestigationIn = {
+    /**
+     * Goal
+     *
+     * What to find out. Empty with a subject: where and when what it tells of happened.
+     */
+    goal?: string;
+    /**
+     * Mode
+     *
+     * `step` waits after each round.
+     */
+    mode?: 'step' | 'autopilot';
+    /**
+     * Subject Sha256
+     *
+     * A post, page or other text of the case to start from.
+     */
+    subject_sha256?: string | null;
+    /**
+     * Title
+     *
+     * The first line of the goal unless given.
+     */
+    title?: string;
+};
+
+/**
+ * CaseInvestigationList
+ */
+export type CaseInvestigationList = {
+    /**
+     * Items
+     */
+    items: Array<CaseInvestigationView>;
+};
+
+/**
+ * CaseInvestigationView
+ *
+ * An investigation of a goal or a text. `subject_kind` is `goal` or `text`, and `subject_sha256` is empty for a goal.
+ */
+export type CaseInvestigationView = InvestigationView & {
+    agent: AgentState & {
+        /**
+         * The approved plan; absent before that.
+         */
+        plan?: InvestigationPlan;
+        /**
+         * The plan that waits for the operator (`wait.reason` is `plan`).
+         */
+        proposed_plan?: InvestigationPlan;
+    };
+    /**
+     * Goal
+     *
+     * What it should find out.
+     */
+    goal: string;
+};
+
+/**
  * CaseOut
  */
 export type CaseOut = {
@@ -1307,6 +2004,85 @@ export type CasePatch = {
      * Title
      */
     title?: string | null;
+};
+
+/**
+ * CaseSanctionsOut
+ *
+ * The people and organisations of a case that may be on a loaded list.
+ */
+export type CaseSanctionsOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Datasets
+     */
+    datasets: Array<SanctionsDataset>;
+    /**
+     * Items
+     *
+     * The best match first.
+     */
+    items: Array<ScreenedEntity>;
+    /**
+     * Screened
+     *
+     * People and organisations looked at, the last changed first, at most 300.
+     */
+    screened: number;
+    /**
+     * Total
+     *
+     * People and organisations in the case.
+     */
+    total: number;
+};
+
+/**
+ * ChatGptFinishIn
+ */
+export type ChatGptFinishIn = {
+    /**
+     * Address
+     */
+    address: string;
+};
+
+/**
+ * ChatGptSignIn
+ */
+export type ChatGptSignIn = {
+    /**
+     * Returns Here
+     */
+    returns_here: boolean;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * ChatGptSignOutIn
+ */
+export type ChatGptSignOutIn = {
+    /**
+     * Forget
+     */
+    forget?: boolean;
+};
+
+/**
+ * ChatGptSignedOut
+ */
+export type ChatGptSignedOut = {
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+    plans: AiPlans;
 };
 
 /**
@@ -1414,6 +2190,62 @@ export type ChronolocationStarted = {
      * Job Id
      */
     job_id: string;
+};
+
+/**
+ * CleanBuildFiles
+ *
+ * What building made in a session. Its source and its changes stay.
+ */
+export type CleanBuildFiles = {
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * What
+     */
+    what: 'build_files';
+};
+
+/**
+ * CleanOldImages
+ *
+ * Images of earlier versions of the helper.
+ */
+export type CleanOldImages = {
+    /**
+     * What
+     */
+    what: 'old_images';
+};
+
+/**
+ * CleanSession
+ *
+ * A session with its changes.
+ */
+export type CleanSession = {
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * What
+     */
+    what: 'session';
+};
+
+/**
+ * CleanSignIn
+ *
+ * Claude Code's own folder: the sign-in, its settings and the conversations of every session.
+ */
+export type CleanSignIn = {
+    /**
+     * What
+     */
+    what: 'sign_in';
 };
 
 /**
@@ -1591,9 +2423,198 @@ export type ClueView = {
 };
 
 /**
+ * CodeCleanUpIn
+ *
+ * What to delete.
+ */
+export type CodeCleanUpIn = ({
+    what: 'build_files';
+} & CleanBuildFiles) | ({
+    what: 'session';
+} & CleanSession) | ({
+    what: 'sign_in';
+} & CleanSignIn) | ({
+    what: 'old_images';
+} & CleanOldImages);
+
+/**
+ * CodeEndOut
+ *
+ * How a coding session ended.
+ */
+export type CodeEndOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Id
+     */
+    id: string | null;
+    /**
+     * Message
+     *
+     * Why it failed.
+     */
+    message: string | null;
+    /**
+     * Reason
+     *
+     * exited: closed from inside; disk_full and time_up: a limit of the helper's settings.
+     */
+    reason: 'exited' | 'stopped' | 'disk_full' | 'time_up' | 'failed';
+};
+
+/**
+ * CodeOut
+ *
+ * The Code panel's state (AI-016).
+ */
+export type CodeOut = {
+    /**
+     * Helper
+     *
+     * Whether a session can be started; outdated: the helper is from before the coding container.
+     */
+    helper: 'not_paired' | 'not_connected' | 'outdated' | 'ready';
+    /**
+     * How the last session ended, until the next one starts.
+     */
+    last_end: CodeEndOut | null;
+    /**
+     * The session under way.
+     */
+    session: CodeSessionOut | null;
+};
+
+/**
+ * CodePromptIn
+ *
+ * A prompt the operator has read.
+ */
+export type CodePromptIn = {
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * CodeSessionIn
+ *
+ * What to start.
+ */
+export type CodeSessionIn = {
+    /**
+     * Cols
+     *
+     * The terminal's width in characters.
+     */
+    cols: number;
+    /**
+     * Rows
+     */
+    rows: number;
+    /**
+     * Session
+     *
+     * A kept session to go on with; without one, a new session.
+     */
+    session?: string | null;
+};
+
+/**
+ * CodeSessionOut
+ *
+ * The coding session under way.
+ */
+export type CodeSessionOut = {
+    /**
+     * Id
+     *
+     * Not known while the source of a new session is being copied.
+     */
+    id: string | null;
+    /**
+     * Phase
+     */
+    phase: 'starting' | 'running' | 'stopping';
+    /**
+     * Progress
+     *
+     * What happens while it starts.
+     */
+    progress: string | null;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * CodeStorageOut
+ *
+ * What the coding sessions have on disk.
+ */
+export type CodeStorageOut = {
+    /**
+     * Image Bytes
+     */
+    image_bytes: number;
+    /**
+     * Old Image Bytes
+     *
+     * What updates of the helper left behind.
+     */
+    old_image_bytes: number;
+    /**
+     * Repository
+     *
+     * The address the source is copied from.
+     */
+    repository: string;
+    /**
+     * Session Limit Bytes
+     *
+     * What a session may use before it is stopped.
+     */
+    session_limit_bytes: number;
+    /**
+     * Sessions
+     *
+     * The newest first.
+     */
+    sessions: Array<KeptCodeSession>;
+    /**
+     * Sign In Bytes
+     *
+     * Claude Code's own folder, when there is one. Heimdall and the helper don't look inside.
+     */
+    sign_in_bytes: number | null;
+};
+
+/**
+ * CodeTerminalOut
+ *
+ * A one-time link to the terminal.
+ */
+export type CodeTerminalOut = {
+    /**
+     * Expires In S
+     */
+    expires_in_s: number;
+    /**
+     * Ws Path
+     *
+     * Relative WebSocket URL, valid once.
+     */
+    ws_path: string;
+};
+
+/**
  * CollectorOut
  *
- * How the collector is doing (GEO-001, NFR-010).
+ * How the collector is doing (GEO-001, GEO-002, NFR-010).
  */
 export type CollectorOut = {
     /**
@@ -1602,6 +2623,8 @@ export type CollectorOut = {
     active_areas: number;
     /**
      * Active Watches
+     *
+     * Aircraft; vessels are counted in `ships`.
      */
     active_watches: number;
     /**
@@ -1619,6 +2642,7 @@ export type CollectorOut = {
      */
     running: boolean;
     settings: CollectorSettingsOut;
+    ships: ShipsOut;
     /**
      * Sources
      *
@@ -1628,7 +2652,7 @@ export type CollectorOut = {
     /**
      * Stale
      *
-     * Something is watched and no source has answered for five minutes.
+     * Something is watched and no ADS-B service has answered for five minutes.
      */
     stale: boolean;
     storage: CollectorStorage;
@@ -1678,6 +2702,14 @@ export type CollectorStorage = {
      * Samples Bytes
      */
     samples_bytes: number;
+    /**
+     * Vessel Positions Bytes
+     */
+    vessel_positions_bytes: number;
+    /**
+     * Vessel Samples Bytes
+     */
+    vessel_samples_bytes: number;
 };
 
 /**
@@ -2016,6 +3048,1020 @@ export type CrossCaseList = {
 };
 
 /**
+ * DossierBlock
+ *
+ * What a block shows, not what that is today
+ */
+export type DossierBlock = ({
+    kind: 'text';
+} & DossierText) | ({
+    kind: 'entity';
+} & DossierEntity) | ({
+    kind: 'set';
+} & DossierSet) | ({
+    kind: 'map';
+} & DossierMap) | ({
+    kind: 'evidence';
+} & DossierEvidence) | ({
+    kind: 'timeline';
+} & DossierTimeline);
+
+/**
+ * DossierBundle
+ *
+ * A verification bundle, as its manifest says
+ */
+export type DossierBundle = {
+    /**
+     * Challenge
+     */
+    challenge: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Left Out
+     *
+     * Role and reason
+     */
+    left_out: Array<[
+        string,
+        string
+    ]>;
+    /**
+     * Manifest Sha256
+     */
+    manifest_sha256: string;
+    /**
+     * Marks
+     */
+    marks: Array<DossierMark>;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Parts
+     *
+     * Role and hash
+     */
+    parts: Array<[
+        string,
+        string
+    ]>;
+    /**
+     * Subject Sha256
+     */
+    subject_sha256: string | null;
+};
+
+/**
+ * DossierChange
+ *
+ * One difference since the block was put in or marked as seen
+ */
+export type DossierChange = {
+    /**
+     * Added
+     */
+    added: Array<string>;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * More
+     *
+     * Something else is different that is too long to be told
+     */
+    more: boolean;
+    /**
+     * Removed
+     */
+    removed: Array<string>;
+};
+
+/**
+ * DossierColumn
+ */
+export type DossierColumn = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     *
+     * The property
+     */
+    name: string;
+};
+
+/**
+ * DossierEntity
+ *
+ * One entity with its values. A confirmed location shown whole brings its verification bundle
+ */
+export type DossierEntity = {
+    /**
+     * Entity
+     */
+    entity: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'entity';
+    /**
+     * Props
+     */
+    props?: Array<string> | null;
+};
+
+/**
+ * DossierEntityNow
+ */
+export type DossierEntityNow = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * The type as people read it
+     */
+    kind: string;
+    /**
+     * Location
+     */
+    location: DossierLocation | null;
+    /**
+     * Props
+     */
+    props: Array<DossierProp>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Whole
+     *
+     * Every property is shown, not a choice of them
+     */
+    whole: boolean;
+};
+
+/**
+ * DossierEvidence
+ *
+ * One evidence item
+ */
+export type DossierEvidence = {
+    /**
+     * Caption
+     */
+    caption?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'evidence';
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * DossierEvidenceNow
+ */
+export type DossierEvidenceNow = {
+    /**
+     * Archive Urls
+     */
+    archive_urls: {
+        [key: string]: unknown;
+    };
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+};
+
+/**
+ * DossierExportIn
+ */
+export type DossierExportIn = {
+    /**
+     * Evidence
+     *
+     * `shown`: the files of evidence blocks and of the bundles of confirmed locations. `cited`: also the files that what is shown rests on, and what they were made from
+     */
+    evidence?: 'shown' | 'cited';
+};
+
+/**
+ * DossierListed
+ */
+export type DossierListed = {
+    /**
+     * Blocks
+     *
+     * How many
+     */
+    blocks: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Exported At
+     *
+     * The start of its last finished export
+     */
+    exported_at: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * DossierLive
+ */
+export type DossierLive = {
+    /**
+     * Blocks
+     *
+     * In their order, without the text blocks
+     */
+    blocks: Array<DossierLiveBlock>;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * DossierLiveBlock
+ *
+ * What a live block shows now, and what changed
+ */
+export type DossierLiveBlock = ({
+    kind: 'entity';
+} & DossierLiveEntity) | ({
+    kind: 'set';
+} & DossierLiveSet) | ({
+    kind: 'map';
+} & DossierLiveMap) | ({
+    kind: 'evidence';
+} & DossierLiveEvidence) | ({
+    kind: 'timeline';
+} & DossierLiveTimeline);
+
+/**
+ * DossierLiveEntity
+ */
+export type DossierLiveEntity = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'entity';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierEntityNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveEvidence
+ */
+export type DossierLiveEvidence = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'evidence';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierEvidenceNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveMap
+ */
+export type DossierLiveMap = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'map';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierMapNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveSet
+ */
+export type DossierLiveSet = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'set';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierSetNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveTimeline
+ */
+export type DossierLiveTimeline = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'timeline';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierTimelineNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLocation
+ *
+ * A confirmed location
+ */
+export type DossierLocation = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m: string | null;
+    /**
+     * Bundles
+     *
+     * Newest first
+     */
+    bundles: Array<DossierBundle>;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Investigation
+     */
+    investigation: string | null;
+    /**
+     * Latitude
+     */
+    latitude: string;
+    /**
+     * Longitude
+     */
+    longitude: string;
+    /**
+     * Method
+     */
+    method: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Subject
+     *
+     * The entity of the located media
+     */
+    subject: string | null;
+};
+
+/**
+ * DossierMap
+ *
+ * The entities of a set that have coordinates, on a map
+ */
+export type DossierMap = {
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'map';
+    set: ExploreSet;
+    /**
+     * View
+     */
+    view?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+};
+
+/**
+ * DossierMapNow
+ */
+export type DossierMapNow = {
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Places
+     *
+     * At most 500
+     */
+    places: Array<DossierPlace>;
+    /**
+     * Total
+     *
+     * Entities of the set with coordinates, shown or not
+     */
+    total: number;
+    /**
+     * View
+     */
+    view: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+};
+
+/**
+ * DossierMark
+ *
+ * What the operator marked for one clue
+ */
+export type DossierMark = {
+    /**
+     * Against
+     *
+     * The clue speaks against the place
+     */
+    against: boolean;
+    /**
+     * Reference Sha256
+     */
+    reference_sha256: string | null;
+    /**
+     * Subject Sha256
+     */
+    subject_sha256: string | null;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Verdict
+     */
+    verdict: string;
+};
+
+/**
+ * DossierNamed
+ */
+export type DossierNamed = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * DossierNew
+ */
+export type DossierNew = {
+    /**
+     * Blocks
+     */
+    blocks?: Array<DossierBlock>;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * DossierOut
+ */
+export type DossierOut = {
+    /**
+     * Blocks
+     */
+    blocks: Array<DossierBlock>;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     *
+     * Goes up with every change
+     */
+    revision: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * DossierPlace
+ */
+export type DossierPlace = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m: number | null;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * The type as people read it
+     */
+    kind: string;
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Sources
+     */
+    sources: Array<DossierSource>;
+};
+
+/**
+ * DossierProp
+ */
+export type DossierProp = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     *
+     * The property
+     */
+    name: string;
+    /**
+     * Values
+     */
+    values: Array<DossierValue>;
+};
+
+/**
+ * DossierSave
+ */
+export type DossierSave = {
+    /**
+     * Blocks
+     */
+    blocks: Array<DossierBlock>;
+    /**
+     * Revision
+     *
+     * The one this was made from
+     */
+    revision: number;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * DossierSet
+ *
+ * A table of the entities of a set
+ */
+export type DossierSet = {
+    /**
+     * Columns
+     *
+     * Properties, beside the name and type
+     */
+    columns?: Array<string>;
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'set';
+    /**
+     * Limit
+     *
+     * Rows
+     */
+    limit?: number;
+    set: ExploreSet;
+    /**
+     * Sort
+     */
+    sort?: Array<ExploreSort>;
+};
+
+/**
+ * DossierSetNow
+ */
+export type DossierSetNow = {
+    /**
+     * Columns
+     */
+    columns: Array<DossierColumn>;
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Rows
+     */
+    rows: Array<DossierEntityNow>;
+    /**
+     * Total
+     *
+     * All of the set, listed or not
+     */
+    total: number;
+};
+
+/**
+ * DossierSource
+ *
+ * Who says a value, and from what
+ */
+export type DossierSource = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Model
+     *
+     * The model, for a value an AI proposed and the operator accepted
+     */
+    model: string | null;
+    /**
+     * Origin
+     */
+    origin: string;
+};
+
+/**
+ * DossierText
+ *
+ * The operator's own words. `# `, `## ` and `### ` open a heading, `- ` a line of a list, an empty line a paragraph, and `**` stands around bold text. Everything else is itself
+ */
+export type DossierText = {
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'text';
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * DossierTimeline
+ *
+ * When images and videos of the case were made (MV-018)
+ */
+export type DossierTimeline = {
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'timeline';
+    /**
+     * Media
+     */
+    media?: Array<string> | null;
+};
+
+/**
+ * DossierTimelineNow
+ */
+export type DossierTimelineNow = {
+    /**
+     * Gone
+     *
+     * Of the files named, those the timeline doesn't have any more
+     */
+    gone: Array<string>;
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Items
+     *
+     * At most 200
+     */
+    items: Array<MediaTimeline>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * DossierValue
+ */
+export type DossierValue = {
+    /**
+     * Entity
+     */
+    entity: DossierNamed | null;
+    /**
+     * Sources
+     */
+    sources: Array<DossierSource>;
+    /**
+     * Text
+     *
+     * Of a value that names an entity, that entity's id
+     */
+    text: string;
+};
+
+/**
  * DrivingSide
  */
 export type DrivingSide = {
@@ -2193,6 +4239,205 @@ export type EntityRef = {
 };
 
 /**
+ * EntitySanctionsOut
+ *
+ * One person or organisation against the loaded collections.
+ */
+export type EntitySanctionsOut = {
+    /**
+     * Cut Short
+     *
+     * More listed names were similar than are compared.
+     */
+    cut_short: boolean;
+    /**
+     * Datasets
+     */
+    datasets: Array<SanctionsDataset>;
+    /**
+     * Entity Id
+     *
+     * The entity screened: the one it was merged into, if it was.
+     */
+    entity_id: string;
+    /**
+     * Matches
+     *
+     * Best first, at most 25.
+     */
+    matches: Array<SanctionsMatch>;
+    /**
+     * Screened
+     *
+     * False for something that is neither a person nor an organisation.
+     */
+    screened: boolean;
+    /**
+     * Total
+     *
+     * All that reach the score.
+     */
+    total: number;
+};
+
+/**
+ * EntitySetIn
+ */
+export type EntitySetIn = {
+    /**
+     * Case Id
+     *
+     * The case it belongs to. It never reaches outside it, and goes with it.
+     */
+    case_id?: string | null;
+    /**
+     * Columns
+     *
+     * Properties to show the values of, at most 30.
+     */
+    columns?: Array<string>;
+    /**
+     * Fixed
+     *
+     * Keep the entities the set has now, not the query. Naming `ids` always does.
+     */
+    fixed?: boolean;
+    /**
+     * Name
+     *
+     * From 1 to 200 characters.
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note?: string;
+    set: ExploreSet;
+    /**
+     * Sort
+     *
+     * First key first, at most three; newest change first when empty.
+     */
+    sort?: Array<ExploreSort>;
+};
+
+/**
+ * EntitySetList
+ */
+export type EntitySetList = {
+    /**
+     * Items
+     */
+    items: Array<EntitySetOut>;
+};
+
+/**
+ * EntitySetOut
+ *
+ * A saved set.
+ */
+export type EntitySetOut = {
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Columns
+     */
+    columns: Array<string>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'query' | 'list';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Set
+     *
+     * What it finds; null for a fixed list, which is read with `{"saved": id}`.
+     */
+    set: ExploreSet | null;
+    /**
+     * Size
+     *
+     * How many entities a fixed list was given; null for a query.
+     */
+    size: number | null;
+    /**
+     * Sort
+     */
+    sort: Array<ExploreSort>;
+    /**
+     * Starts From
+     *
+     * The types its open start can be, empty for any; null when it has no open start. A set with one is read with `run`.
+     */
+    starts_from: Array<string> | null;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * EntitySetPatch
+ *
+ * What is left out stays as it is.
+ */
+export type EntitySetPatch = {
+    /**
+     * Add
+     *
+     * Entities to put into a fixed list.
+     */
+    add?: Array<string>;
+    /**
+     * Columns
+     *
+     * Properties to show the values of, at most 30.
+     */
+    columns?: Array<string>;
+    /**
+     * Name
+     */
+    name?: string;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Remove
+     *
+     * Entities to take out of it.
+     */
+    remove?: Array<string>;
+    /**
+     * A new query, for a set that is one.
+     */
+    set?: ExploreSet;
+    /**
+     * Sort
+     *
+     * First key first, at most three; newest change first when empty.
+     */
+    sort?: Array<ExploreSort>;
+};
+
+/**
  * EvidenceOut
  */
 export type EvidenceOut = {
@@ -2277,6 +4522,1112 @@ export type EvidencePage = {
 };
 
 /**
+ * ExploreBucket
+ */
+export type ExploreBucket = {
+    /**
+     * Label
+     *
+     * The value in words, where it is an id or a type.
+     */
+    label: string | null;
+    /**
+     * N
+     *
+     * Entities of the set that have it. One with several values counts once for each.
+     */
+    n: number;
+    test: ExploreTest;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * ExploreCase
+ */
+export type ExploreCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * ExploreCell
+ */
+export type ExploreCell = {
+    /**
+     * Total
+     *
+     * How many different values it has; at most 20 are listed.
+     */
+    total: number;
+    /**
+     * Values
+     */
+    values: Array<ExploreValue>;
+};
+
+/**
+ * ExploreChain
+ */
+export type ExploreChain = {
+    /**
+     * Length
+     *
+     * Links in it.
+     */
+    length: number;
+    /**
+     * Links
+     *
+     * Everything that links each entity to the next; one shorter than `things`.
+     */
+    links: Array<Array<ExploreLink>>;
+    /**
+     * Things
+     *
+     * From one end to the other.
+     */
+    things: Array<ExploreThing>;
+};
+
+/**
+ * ExploreChains
+ */
+export type ExploreChains = {
+    /**
+     * Both
+     *
+     * Entities in both sets; 0 when there is one set.
+     */
+    both: number;
+    /**
+     * Chains
+     *
+     * The shortest first; of one length, those through the least connected things first.
+     */
+    chains: Array<ExploreChain>;
+    /**
+     * From
+     *
+     * Entities at that end.
+     */
+    from: number;
+    /**
+     * Hubs
+     *
+     * What chains went round, the most connected first; at most 20.
+     */
+    hubs: Array<ExploreHub>;
+    /**
+     * Hubs Total
+     *
+     * How many there were.
+     */
+    hubs_total: number;
+    /**
+     * In Both
+     *
+     * At most 20 of those.
+     */
+    in_both: Array<ExploreThing>;
+    /**
+     * More
+     *
+     * There can be more of these lengths than were counted.
+     */
+    more: boolean;
+    /**
+     * Searched
+     *
+     * Every chain of up to this many links was looked at.
+     */
+    searched: number;
+    /**
+     * Stopped
+     *
+     * Why it wasn't more: too much lies between the two, or it took too long. Null when the search was finished.
+     */
+    stopped: 'size' | 'time' | null;
+    /**
+     * To
+     *
+     * Entities at the other end.
+     */
+    to: number;
+    /**
+     * Total
+     *
+     * Chains found, listed or not.
+     */
+    total: number;
+};
+
+/**
+ * ExploreChainsIn
+ */
+export type ExploreChainsIn = {
+    /**
+     * Across
+     *
+     * Go on in another case where an entity of it is the same thing.
+     */
+    across?: boolean;
+    /**
+     * Never go through these.
+     */
+    avoid?: ExploreSet;
+    /**
+     * By
+     *
+     * Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).
+     */
+    by?: Array<string>;
+    from: ExploreSet;
+    /**
+     * Hub
+     *
+     * A thing with more links than this, or a value more entities share, connects everything and says nothing: chains go round it. From 1 to 100,000.
+     */
+    hub?: number;
+    /**
+     * Limit
+     *
+     * Chains to list. From 1 to 100.
+     */
+    limit?: number;
+    /**
+     * Longer
+     *
+     * Also the chains up to this many links longer than the shortest. From 0 to 2.
+     */
+    longer?: number;
+    /**
+     * Max Links
+     *
+     * Links in a chain, at most. From 1 to 8.
+     */
+    max_links?: number;
+    /**
+     * Shared
+     *
+     * Two entities of a case that hold the same value in one of these properties count as linked. Left out: contact details, addresses, accounts and identifiers, or none when `by` names links.
+     */
+    shared?: Array<string>;
+    /**
+     * Through
+     *
+     * Go through these however many links they have.
+     */
+    through?: Array<string>;
+    /**
+     * The other end; `from` itself when left out: how its entities are connected with each other. Each end holds at most 10,000 entities.
+     */
+    to?: ExploreSet;
+};
+
+/**
+ * ExploreConnected
+ */
+export type ExploreConnected = {
+    /**
+     * Items
+     *
+     * The most connected first.
+     */
+    items: Array<ExploreDegree>;
+    /**
+     * Linked
+     *
+     * Those with a link that counts.
+     */
+    linked: number;
+    /**
+     * Total
+     *
+     * Entities in the set.
+     */
+    total: number;
+};
+
+/**
+ * ExploreConnectedIn
+ */
+export type ExploreConnectedIn = {
+    /**
+     * By
+     *
+     * Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).
+     */
+    by?: Array<string>;
+    /**
+     * Direction
+     *
+     * Which way the links run, seen from the entities of the set.
+     */
+    direction?: 'either' | 'out' | 'in';
+    /**
+     * Limit
+     *
+     * From 1 to 200.
+     */
+    limit?: number;
+    set: ExploreSet;
+    /**
+     * Only links to something in this set count.
+     */
+    to?: ExploreSet;
+};
+
+/**
+ * ExploreCount
+ *
+ * One way to count a set.
+ */
+export type ExploreCount = {
+    by: ExploreCountKey;
+    /**
+     * Per
+     *
+     * For dates: count whole years, months or days.
+     */
+    per?: 'year' | 'month' | 'day';
+};
+
+/**
+ * ExploreCountKey
+ *
+ * What to count by.
+ */
+export type ExploreCountKey = {
+    field: 'type' | 'case' | 'source' | 'mark' | 'prop' | 'first_seen' | 'last_seen';
+} | {
+    /**
+     * Each value of this property.
+     */
+    prop: string;
+};
+
+/**
+ * ExploreCounted
+ */
+export type ExploreCounted = {
+    /**
+     * Buckets
+     *
+     * The commonest values first.
+     */
+    buckets: Array<ExploreBucket>;
+    by: ExploreCount;
+    /**
+     * Values
+     *
+     * Different values.
+     */
+    values: number;
+    /**
+     * With
+     *
+     * Entities that have any value of it.
+     */
+    with: number;
+};
+
+/**
+ * ExploreCounts
+ */
+export type ExploreCounts = {
+    /**
+     * Counts
+     *
+     * One for each of `by`, in that order.
+     */
+    counts: Array<ExploreCounted>;
+    /**
+     * Total
+     *
+     * All entities of the set.
+     */
+    total: number;
+};
+
+/**
+ * ExploreCountsIn
+ */
+export type ExploreCountsIn = {
+    /**
+     * By
+     *
+     * At most 10.
+     */
+    by: Array<ExploreCount>;
+    /**
+     * Limit
+     *
+     * Values of each, from 1 to 200.
+     */
+    limit?: number;
+    set: ExploreSet;
+};
+
+/**
+ * ExploreDegree
+ */
+export type ExploreDegree = {
+    /**
+     * By
+     *
+     * The links by what they are, the commonest first.
+     */
+    by: Array<ExploreLinkCount>;
+    entity: ExploreThing;
+    /**
+     * Links
+     *
+     * Links to them; a thing can be linked in several ways.
+     */
+    links: number;
+    /**
+     * Things
+     *
+     * Different things it is linked to.
+     */
+    things: number;
+};
+
+/**
+ * ExploreEnds
+ */
+export type ExploreEnds = {
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * From
+     *
+     * The property at the end the link runs from (`owner`).
+     */
+    from: string;
+    /**
+     * To
+     */
+    to: string;
+};
+
+/**
+ * ExploreFind
+ *
+ * Every entity that passes all of `where`; with none, every entity there is.
+ */
+export type ExploreFind = {
+    /**
+     * Of
+     *
+     * `things` leaves out the relationships that FollowTheMoney keeps as entities (an `Ownership`, a `Directorship`); `links` is only those.
+     */
+    of?: 'things' | 'links';
+    /**
+     * Where
+     */
+    where?: Array<ExploreTest>;
+};
+
+/**
+ * ExploreHub
+ *
+ * What chains went round: a thing, or a value many hold.
+ */
+export type ExploreHub = {
+    /**
+     * N
+     *
+     * Links the thing has, or entities that hold the value.
+     */
+    n: number;
+    /**
+     * Thing
+     */
+    thing: ExploreThing | null;
+    /**
+     * Value
+     */
+    value: ExploreHubValue | null;
+};
+
+/**
+ * ExploreHubValue
+ */
+export type ExploreHubValue = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Kind
+     *
+     * The kind of value (`phone`).
+     */
+    kind: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * ExploreIn
+ */
+export type ExploreIn = {
+    /**
+     * Columns
+     *
+     * Properties to show the values of, at most 30.
+     */
+    columns?: Array<string>;
+    /**
+     * Cursor
+     *
+     * `next_cursor` of the page before.
+     */
+    cursor?: string | null;
+    /**
+     * Limit
+     *
+     * From 1 to 500.
+     */
+    limit?: number;
+    set: ExploreSet;
+    /**
+     * Sort
+     *
+     * First key first, at most three; newest change first when empty.
+     */
+    sort?: Array<ExploreSort>;
+};
+
+/**
+ * ExploreItem
+ *
+ * An entity of the set.
+ */
+export type ExploreItem = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: ExploreCase;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Last Seen
+     */
+    last_seen: string;
+    /**
+     * Marks
+     */
+    marks: Array<ExploreMark>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Sources
+     *
+     * Who says something about it: tools, `operator`, `ai`.
+     */
+    sources: Array<string>;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Values
+     *
+     * The columns asked for that it has values of, by property.
+     */
+    values: {
+        [key: string]: ExploreCell;
+    };
+};
+
+/**
+ * ExploreLink
+ *
+ * What links an entity of a chain to the next.
+ */
+export type ExploreLink = {
+    /**
+     * Evidence
+     *
+     * Evidence it cites (SHA-256).
+     */
+    evidence: Array<string>;
+    /**
+     * First Seen
+     */
+    first_seen: string | null;
+    /**
+     * Forward
+     *
+     * It runs from the earlier entity to the later: that one is the owner, or names the other. Null when it has no direction.
+     */
+    forward: boolean | null;
+    /**
+     * Kind
+     *
+     * `relation`: an entity of its own says so (an `Ownership`). `property`: one names the other. `value`: both hold the same value. `same`: they are the same thing in two cases.
+     */
+    kind: 'relation' | 'property' | 'value' | 'same';
+    /**
+     * Label
+     *
+     * In words, as the link runs: `owns`, `Owner`, `same email`.
+     */
+    label: string;
+    /**
+     * Last Seen
+     *
+     * Null for `same`, which is worked out and not stated.
+     */
+    last_seen: string | null;
+    /**
+     * Name
+     *
+     * The relationship or the property; empty for `same`.
+     */
+    name: string;
+    /**
+     * Relation
+     *
+     * The relationship's own entity.
+     */
+    relation: string | null;
+    /**
+     * Sources
+     *
+     * Who says so: tools, `operator`, `ai`.
+     */
+    sources: Array<string>;
+    /**
+     * Value
+     *
+     * The value they share.
+     */
+    value: string | null;
+    /**
+     * Values
+     *
+     * What the relationship says of itself (`percentage`, `startDate`), by property.
+     */
+    values: {
+        [key: string]: Array<string>;
+    };
+};
+
+/**
+ * ExploreLinkCount
+ */
+export type ExploreLinkCount = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Links
+     */
+    links: number;
+    /**
+     * Name
+     *
+     * The relationship or the property, as `by` names it.
+     */
+    name: string;
+};
+
+/**
+ * ExploreLinkTest
+ *
+ * It is linked to something. Links never leave a case.
+ */
+export type ExploreLinkTest = {
+    /**
+     * At Least
+     *
+     * To at least this many different ones of them: 2 finds what they share.
+     */
+    at_least?: number;
+    /**
+     * By
+     *
+     * By one of these: a relationship (`Ownership`; `Interest` covers the kinds of it), or a property that names another entity (`owner`, or `UserAccount:owner` for that type's only).
+     */
+    by?: Array<string>;
+    /**
+     * Direction
+     *
+     * Which way it runs, seen from the entity being tested: `out` from it, `in` to it. A link without a direction counts both ways.
+     */
+    direction?: 'either' | 'out' | 'in';
+    /**
+     * Link
+     *
+     * The relationship itself passes all of these (`percentage` from 50).
+     */
+    link?: Array<ExploreTest>;
+    /**
+     * To something in this set; to anything when left out.
+     */
+    to?: ExploreSet;
+};
+
+/**
+ * ExploreMark
+ *
+ * `needs_you`: a merge suggestion about it is open. `not_checked`: a model proposed a value nobody has looked at. `checked`: the operator stated or accepted a value. `ruled_out`: the operator turned a proposed value down.
+ */
+export type ExploreMark = 'needs_you' | 'not_checked' | 'checked' | 'ruled_out';
+
+/**
+ * ExploreNamed
+ */
+export type ExploreNamed = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * ExplorePage
+ */
+export type ExplorePage = {
+    /**
+     * Items
+     */
+    items: Array<ExploreItem>;
+    /**
+     * Next Cursor
+     *
+     * Null on the last page.
+     */
+    next_cursor: string | null;
+    /**
+     * Total
+     *
+     * All entities of the set.
+     */
+    total: number;
+};
+
+/**
+ * ExploreProperty
+ *
+ * Listed once, with the type that defines it; the kinds of that type have it too.
+ */
+export type ExploreProperty = {
+    /**
+     * Kind
+     *
+     * The kind of value (`email`, `date`, `entity`).
+     */
+    kind: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Of
+     */
+    of: string;
+    /**
+     * Range
+     *
+     * For a property that names another entity, the type of it.
+     */
+    range: string | null;
+};
+
+/**
+ * ExploreRun
+ *
+ * A set whose open start is this.
+ */
+export type ExploreRun = {
+    /**
+     * What it starts from.
+     */
+    from: ExploreSet;
+    /**
+     * A set with an open start, usually a saved one.
+     */
+    set: ExploreSet;
+};
+
+/**
+ * ExploreSet
+ *
+ * Which entities. An object with one key.
+ */
+export type ExploreSet = {
+    find: ExploreFind;
+} | {
+    /**
+     * These entities. One that was merged into another counts as the other; an unknown id counts for nothing. At most 10,000.
+     */
+    ids: Array<string>;
+} | {
+    /**
+     * A saved set, by its id, as it is when the query runs.
+     */
+    saved: string;
+} | {
+    start: ExploreStart;
+} | {
+    run: ExploreRun;
+};
+
+/**
+ * ExploreSort
+ *
+ * A sort key. An entity without it comes last, whichever way.
+ */
+export type ExploreSort = {
+    by: ExploreSortKey;
+    /**
+     * Desc
+     */
+    desc?: boolean;
+};
+
+/**
+ * ExploreSortKey
+ *
+ * What to sort by.
+ */
+export type ExploreSortKey = {
+    field: 'caption' | 'type' | 'case' | 'first_seen' | 'last_seen' | 'updated';
+} | {
+    /**
+     * The lowest value of this property, or the highest when sorting down.
+     */
+    prop: string;
+};
+
+/**
+ * ExploreSpan
+ *
+ * A stretch of time, both ends included: a day (`2026-12-22`, all of it, in UTC) or a time with its zone.
+ */
+export type ExploreSpan = {
+    /**
+     * From
+     */
+    from?: string;
+    /**
+     * To
+     */
+    to?: string;
+};
+
+/**
+ * ExploreStart
+ *
+ * The place a search starts from, left open; `run` says what it is. A saved search of several steps has it at the far end of its links.
+ */
+export type ExploreStart = {
+    /**
+     * Is
+     *
+     * What it can be: types, with the kinds of them; anything when empty. Running the search from something else is an error.
+     */
+    is?: Array<string>;
+};
+
+/**
+ * ExploreTest
+ *
+ * Something that is true or false of one entity. An object with one key.
+ */
+export type ExploreTest = {
+    type: ExploreTypeTest;
+} | {
+    /**
+     * It belongs to one of these cases.
+     */
+    case: Array<string>;
+} | {
+    value: ExploreValueTest;
+} | {
+    linked: ExploreLinkTest;
+} | {
+    /**
+     * It carries one of these marks.
+     */
+    mark: Array<ExploreMark>;
+} | {
+    in: ExploreSet;
+} | {
+    /**
+     * Every one of these holds.
+     */
+    all: Array<ExploreTest>;
+} | {
+    /**
+     * At least one of these holds.
+     */
+    any: Array<ExploreTest>;
+} | {
+    not: ExploreTest;
+};
+
+/**
+ * ExploreThing
+ *
+ * An entity.
+ */
+export type ExploreThing = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: ExploreCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * ExploreType
+ */
+export type ExploreType = {
+    /**
+     * Featured
+     *
+     * The properties to show first, in order.
+     */
+    featured: Array<string>;
+    /**
+     * Is Abstract
+     *
+     * Only its kinds occur, never it.
+     */
+    is_abstract: boolean;
+    /**
+     * Kind Of
+     *
+     * Everything it is a kind of, itself left out.
+     */
+    kind_of: Array<string>;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Link
+     *
+     * For a relationship, its two ends.
+     */
+    link: ExploreEnds | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Plural
+     */
+    plural: string;
+};
+
+/**
+ * ExploreTypeTest
+ *
+ * What kind of thing it is.
+ */
+export type ExploreTypeTest = {
+    /**
+     * Exact
+     *
+     * Only the types named, without the kinds of them.
+     */
+    exact?: boolean;
+    /**
+     * Is
+     *
+     * Types. One covers the kinds of it: `LegalEntity` is people, companies and organisations.
+     */
+    is: Array<string>;
+};
+
+/**
+ * ExploreValue
+ *
+ * One value, and who says it.
+ */
+export type ExploreValue = {
+    /**
+     * Cut
+     *
+     * `value` is only its first 1,000 characters.
+     */
+    cut: boolean;
+    /**
+     * Entity
+     *
+     * The entity it names, when it names one.
+     */
+    entity: ExploreNamed | null;
+    /**
+     * Evidence
+     *
+     * The evidence it cites (SHA-256).
+     */
+    evidence: Array<string>;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * ExploreValueTest
+ *
+ * The entity has one value of which everything given here is true. It is one and the same value: "an email that ti_rdap gave" is one test, "an email, and something from ti_rdap" is two.
+ */
+export type ExploreValueTest = {
+    /**
+     * Contains
+     *
+     * It has this text in it, in any case.
+     */
+    contains?: string;
+    /**
+     * Evidence
+     *
+     * It cites one of these evidence items (SHA-256).
+     */
+    evidence?: Array<string>;
+    /**
+     * When Heimdall first had it.
+     */
+    first_seen?: ExploreSpan;
+    /**
+     * From
+     *
+     * The lowest it may be: a number, or a date as text, as exact as it is known (`1980`, `1980-05`).
+     */
+    from?: number | string;
+    /**
+     * Is
+     *
+     * It is one of these, compared the way entities are matched. For a property that names an entity: its id.
+     */
+    is?: Array<string>;
+    /**
+     * Kinds
+     *
+     * It is of one of these kinds of value, whatever the property: `name` covers aliases, `country` covers nationality.
+     */
+    kinds?: Array<string>;
+    /**
+     * When Heimdall last saw it stated.
+     */
+    last_seen?: ExploreSpan;
+    /**
+     * Maybe
+     *
+     * Take a date that is only known roughly when it could lie in the range. Without it, a date has to lie in the range for certain.
+     */
+    maybe?: boolean;
+    /**
+     * Min Confidence
+     *
+     * From 0 to 1.
+     */
+    min_confidence?: number;
+    /**
+     * Props
+     *
+     * It is of one of these properties (`email`, `birthDate`).
+     */
+    props?: Array<string>;
+    /**
+     * Runs
+     *
+     * One of these runs stated it.
+     */
+    runs?: Array<string>;
+    /**
+     * Sources
+     *
+     * One of these says so: a tool (`ti_rdap`), or `operator` or `ai`.
+     */
+    sources?: Array<string>;
+    /**
+     * Starts With
+     *
+     * It starts with this text, in any case.
+     */
+    starts_with?: string;
+    /**
+     * To
+     *
+     * The highest it may be, itself included.
+     */
+    to?: number | string;
+};
+
+/**
+ * ExploreVocabulary
+ *
+ * The types and properties a query can name.
+ */
+export type ExploreVocabulary = {
+    /**
+     * Properties
+     */
+    properties: Array<ExploreProperty>;
+    /**
+     * Types
+     */
+    types: Array<ExploreType>;
+};
+
+/**
  * ExportIn
  */
 export type ExportIn = {
@@ -2290,6 +5641,10 @@ export type ExportIn = {
      * `cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle
      */
     evidence?: 'all' | 'cited' | Array<string>;
+    /**
+     * A drafted narrative as the operator left it. 422 when it was drafted from more than this choice holds, or cites a source its draft doesn't have
+     */
+    narrative?: NarrativeText | null;
     /**
      * Notes
      */
@@ -2357,6 +5712,12 @@ export type ExportOut = {
  * ExportResult
  */
 export type ExportResult = {
+    /**
+     * Dossier Id
+     *
+     * The dossier it is of; left out for an export of chosen things
+     */
+    dossier_id?: string;
     /**
      * Entities
      */
@@ -3383,29 +6744,71 @@ export type ImportIn = {
 };
 
 /**
+ * ImportList
+ */
+export type ImportList = {
+    /**
+     * Items
+     */
+    items: Array<ImportOut>;
+};
+
+/**
  * ImportOut
  */
 export type ImportOut = {
     /**
+     * Case Id
+     */
+    case_id: string;
+    /**
      * Created
      *
-     * Entities new to the case
+     * Entities the case shows since this import
      */
     created: number;
+    /**
+     * Created At
+     */
+    created_at: string;
     /**
      * Evidence Sha256
      */
     evidence_sha256: string;
     /**
+     * File Name
+     *
+     * The name the file was uploaded under
+     */
+    file_name: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * What was read: ftm for an entity stream
+     */
+    kind: string;
+    /**
      * Lines
+     *
+     * Lines or rows of the file that hold something
      */
     lines: number;
     /**
+     * Merged
+     *
+     * Entities merged because of what the import stated
+     */
+    merged: number;
+    /**
      * Problems
      *
-     * What was left out and why, at most the first 200
+     * What was left out and why, at most the first 200; not in the list of imports
      */
-    problems: Array<ImportProblem>;
+    problems?: Array<ImportProblem>;
     /**
      * Problems Total
      */
@@ -3417,17 +6820,45 @@ export type ImportOut = {
      */
     skipped: number;
     /**
+     * Source
+     */
+    source: string | null;
+    /**
      * Statements
+     *
+     * Values added
      */
     statements: number;
     /**
+     * Suggested
+     *
+     * Pairs suggested as one thing
+     */
+    suggested: number;
+    /**
+     * Suggestions Left Out
+     *
+     * Such pairs beyond the 2,000 an import suggests
+     */
+    suggestions_left_out: number;
+    /**
      * Unchanged
+     *
+     * Entities the case already showed with everything the file says
      */
     unchanged: number;
     /**
+     * What undoing it did
+     */
+    undone: UndoOut | null;
+    /**
+     * Undone At
+     */
+    undone_at: string | null;
+    /**
      * Updated
      *
-     * Entities the case already had that got statements
+     * Entities the case already showed that got statements
      */
     updated: number;
 };
@@ -3450,6 +6881,12 @@ export type ImportProblem = {
      * Message
      */
     message: string;
+    /**
+     * Sheet
+     *
+     * The sheet, for a file that has sheets
+     */
+    sheet?: string;
 };
 
 /**
@@ -3495,7 +6932,7 @@ export type InboxAlerts = {
      *
      * The newest alert's.
      */
-    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
     /**
      * Alerts
      *
@@ -4330,6 +7767,99 @@ export type InvestigationPatch = {
 };
 
 /**
+ * InvestigationPlan
+ *
+ * The plan of a case investigation (AI-009).
+ */
+export type InvestigationPlan = {
+    /**
+     * Id
+     *
+     * Names this plan when it is approved or sent back.
+     */
+    id: string;
+    /**
+     * Since
+     *
+     * When it was proposed, or approved once it is.
+     */
+    since: string;
+    /**
+     * Steps
+     */
+    steps: Array<InvestigationPlanStep>;
+    /**
+     * Summary
+     *
+     * The approach in a few sentences.
+     */
+    summary: string;
+};
+
+/**
+ * InvestigationPlanStep
+ *
+ * One step of a case investigation's plan.
+ */
+export type InvestigationPlanStep = {
+    /**
+     * Leaves
+     *
+     * Its input leaves the machine.
+     */
+    leaves: boolean;
+    /**
+     * Outside
+     *
+     * It leaves a trace outside; approving the plan allows it.
+     */
+    outside: boolean;
+    /**
+     * Private
+     *
+     * What of the case is in the targets; approving the plan lets the tool send it. Absent when there is nothing.
+     */
+    private?: Array<{
+        /**
+         * Field
+         */
+        field: string;
+        /**
+         * Kind
+         */
+        kind: 'name' | 'address' | 'contact' | 'number' | 'note' | 'evidence';
+        /**
+         * Value
+         */
+        value: string;
+    }>;
+    /**
+     * Purpose
+     *
+     * What the step should find out.
+     */
+    purpose: string;
+    /**
+     * Targets
+     *
+     * What it is about to be asked, as far as that is known.
+     */
+    targets: Array<string>;
+    /**
+     * Title
+     *
+     * The adapter's title.
+     */
+    title: string;
+    /**
+     * Tool
+     *
+     * The adapter.
+     */
+    tool: string;
+};
+
+/**
  * InvestigationView
  */
 export type InvestigationView = {
@@ -4491,6 +8021,30 @@ export type JobPage = {
 };
 
 /**
+ * KeptCodeSession
+ *
+ * A coding session on disk.
+ */
+export type KeptCodeSession = {
+    /**
+     * Bytes
+     */
+    bytes: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Running
+     */
+    running: boolean;
+};
+
+/**
  * LatBand
  */
 export type LatBand = {
@@ -4505,6 +8059,23 @@ export type LatBand = {
         number,
         number
     ];
+};
+
+/**
+ * LatestNarrative
+ */
+export type LatestNarrative = {
+    /**
+     * Error
+     *
+     * Why the newest attempt failed
+     */
+    error: string | null;
+    latest: NarrativeDraftOut | null;
+    /**
+     * Pending Job Id
+     */
+    pending_job_id: string | null;
 };
 
 /**
@@ -4592,6 +8163,116 @@ export type MapConfig = {
      * Imagery
      */
     imagery: Array<ImageryOut>;
+};
+
+/**
+ * McpAccessIn
+ */
+export type McpAccessIn = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+};
+
+/**
+ * McpAccessOut
+ */
+export type McpAccessOut = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Tokens
+     *
+     * Oldest first
+     */
+    tokens: Array<McpToken>;
+};
+
+/**
+ * McpNewToken
+ */
+export type McpNewToken = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Last Used At
+     *
+     * To about a minute
+     */
+    last_used_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Runs
+     *
+     * It may start and cancel jobs; without that it only reads
+     */
+    runs: boolean;
+    /**
+     * Token
+     *
+     * Shown once; Heimdall can't show it again
+     */
+    token: string;
+};
+
+/**
+ * McpToken
+ */
+export type McpToken = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Last Used At
+     *
+     * To about a minute
+     */
+    last_used_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Runs
+     *
+     * It may start and cancel jobs; without that it only reads
+     */
+    runs: boolean;
+};
+
+/**
+ * McpTokenIn
+ */
+export type McpTokenIn = {
+    /**
+     * Name
+     *
+     * What the assistant is called in the audit log
+     */
+    name: string;
+    /**
+     * Runs
+     *
+     * Whether it may start and cancel jobs
+     */
+    runs?: boolean;
 };
 
 /**
@@ -4802,6 +8483,12 @@ export type MonitorIn = {
         [key: string]: unknown;
     };
     /**
+     * Media
+     *
+     * What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation. Null: `geolocate` where the tool finds photos and videos, else `keep`.
+     */
+    media?: 'keep' | 'search' | 'geolocate' | null;
+    /**
      * Name
      */
     name: string;
@@ -4834,6 +8521,12 @@ export type MonitorKind = {
      */
     gone: boolean;
     /**
+     * Media
+     *
+     * Its results have photos and videos, so `media` can be other than `keep`.
+     */
+    media: boolean;
+    /**
      * New
      *
      * Reports results no earlier check had.
@@ -4849,6 +8542,12 @@ export type MonitorKind = {
      * Nouns
      */
     nouns: string;
+    /**
+     * Unused
+     *
+     * Fields of the tool's input that a check doesn't use.
+     */
+    unused: Array<string>;
     /**
      * Watched
      */
@@ -4952,6 +8651,18 @@ export type MonitorOut = {
      */
     last_run_at: string | null;
     /**
+     * Media
+     *
+     * What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation.
+     */
+    media: 'keep' | 'search' | 'geolocate';
+    /**
+     * Media Waiting
+     *
+     * Photos and videos that are still to be searched.
+     */
+    media_waiting: number;
+    /**
      * Name
      */
     name: string;
@@ -4988,6 +8699,12 @@ export type MonitorPatch = {
      */
     every_s?: number | null;
     /**
+     * Media
+     *
+     * `keep` also drops what is still waiting.
+     */
+    media?: 'keep' | 'search' | 'geolocate' | null;
+    /**
      * Name
      */
     name?: string | null;
@@ -5019,6 +8736,138 @@ export type MultiPolygon = {
      * Type
      */
     type: 'MultiPolygon';
+};
+
+/**
+ * NarrativeDraftOut
+ */
+export type NarrativeDraftOut = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Dropped
+     *
+     * What was left out, and why
+     */
+    dropped: Array<string>;
+    /**
+     * Entities
+     *
+     * Entities the model read
+     */
+    entities: number;
+    /**
+     * Files
+     */
+    files: number;
+    /**
+     * Focus
+     */
+    focus: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Locations
+     */
+    locations: number;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Notes
+     */
+    notes: number;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Sentences
+     */
+    sentences: number;
+    /**
+     * Sources
+     *
+     * What `[1]`, `[2]`… stand for
+     */
+    sources: Array<CaseCitation>;
+    /**
+     * Text
+     *
+     * As `NarrativeText.text`
+     */
+    text: string;
+    /**
+     * Truncated
+     *
+     * The report holds more than the model read
+     */
+    truncated: boolean;
+    /**
+     * Uncited
+     *
+     * Sentences left out because they cited nothing the report holds
+     */
+    uncited: number;
+};
+
+/**
+ * NarrativeIn
+ *
+ * The choice, as for an export
+ */
+export type NarrativeIn = {
+    /**
+     * Entities
+     */
+    entities?: 'all' | Array<string>;
+    /**
+     * Evidence
+     *
+     * `cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle
+     */
+    evidence?: 'all' | 'cited' | Array<string>;
+    /**
+     * Focus
+     *
+     * What the narrative should concentrate on
+     */
+    focus?: string;
+    /**
+     * Notes
+     */
+    notes?: 'all' | Array<string>;
+};
+
+/**
+ * NarrativeText
+ */
+export type NarrativeText = {
+    /**
+     * Run Id
+     *
+     * The run that drafted it
+     */
+    run_id: string;
+    /**
+     * Text
+     *
+     * Plain text: `## ` opens a heading, an empty line a paragraph, `[1]` cites the draft's first source
+     */
+    text: string;
 };
 
 /**
@@ -5332,6 +9181,52 @@ export type PivotOut = {
      * Value
      */
     value: string;
+};
+
+/**
+ * PlanApprovalIn
+ *
+ * Which plan the operator approves, and without which of its steps.
+ */
+export type PlanApprovalIn = {
+    /**
+     * Leave Out
+     *
+     * The numbers of steps to leave out; the first step is 1.
+     */
+    leave_out?: Array<number>;
+    /**
+     * Note
+     *
+     * What the agent should know.
+     */
+    note?: string;
+    /**
+     * Plan
+     *
+     * The plan's `id`.
+     */
+    plan: string;
+};
+
+/**
+ * PlanReturnIn
+ *
+ * Which plan the operator sends back, and why.
+ */
+export type PlanReturnIn = {
+    /**
+     * Note
+     *
+     * What to do differently.
+     */
+    note: string;
+    /**
+     * Plan
+     *
+     * The plan's `id`.
+     */
+    plan: string;
 };
 
 /**
@@ -5871,6 +9766,386 @@ export type ResultOut = {
 };
 
 /**
+ * RuleIn
+ */
+export type RuleIn = {
+    /**
+     * Action
+     */
+    action: 'recipe' | 'agent';
+    /**
+     * Alert Kind
+     *
+     * One of `GET /rule-kinds`.
+     */
+    alert_kind?: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Changes
+     *
+     * What it looks at in an alert.
+     */
+    changes?: Array<'new' | 'changed' | 'gone'>;
+    /**
+     * Day Starts
+     *
+     * Starts a day (UTC).
+     */
+    day_starts: number;
+    /**
+     * Day Usd
+     *
+     * The most its starts of a day (UTC) may spend together; at least `run_usd`.
+     */
+    day_usd: number;
+    /**
+     * Input
+     *
+     * The recipe's fields that are always the same.
+     */
+    input?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Monitor Id
+     *
+     * Only this monitor's alerts; null: every monitor of the case. The rule is deleted with it.
+     */
+    monitor_id?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Recipe
+     *
+     * The recipe to start; left out for the agent.
+     */
+    recipe?: string | null;
+    /**
+     * Run Usd
+     *
+     * The most one start may spend on hosted AI.
+     */
+    run_usd: number;
+    /**
+     * Take
+     *
+     * Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.
+     */
+    take?: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * RuleKindsOut
+ */
+export type RuleKindsOut = {
+    /**
+     * Alert Kinds
+     */
+    alert_kinds: Array<string>;
+    /**
+     * Max Day Starts
+     */
+    max_day_starts: number;
+    /**
+     * Max Day Usd
+     */
+    max_day_usd: number;
+    /**
+     * Max Run Usd
+     */
+    max_run_usd: number;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    /**
+     * Values
+     */
+    values: Array<RuleValues>;
+};
+
+/**
+ * RuleOut
+ */
+export type RuleOut = {
+    /**
+     * Action
+     */
+    action: 'recipe' | 'agent';
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Active Since
+     *
+     * When it was last turned on.
+     */
+    active_since: string | null;
+    /**
+     * Alert Kind
+     */
+    alert_kind: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Changes
+     */
+    changes: Array<'new' | 'changed' | 'gone'>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Day Starts
+     */
+    day_starts: number;
+    /**
+     * Day Usd
+     */
+    day_usd: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     *
+     * Fixed fields.
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Last Started At
+     */
+    last_started_at: string | null;
+    /**
+     * Monitor Id
+     */
+    monitor_id: string | null;
+    /**
+     * Monitor Name
+     */
+    monitor_name: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Run Usd
+     */
+    run_usd: number;
+    /**
+     * Take
+     *
+     * Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.
+     */
+    take: {
+        [key: string]: string;
+    };
+    /**
+     * Today Starts
+     *
+     * Starts since midnight UTC.
+     */
+    today_starts: number;
+    /**
+     * Today Usd
+     *
+     * What today's starts have spent, or may still spend while they are at work.
+     */
+    today_usd: number;
+};
+
+/**
+ * RulePatch
+ */
+export type RulePatch = {
+    /**
+     * Active
+     *
+     * Turning it on makes it listen from now on.
+     */
+    active?: boolean | null;
+    /**
+     * Changes
+     */
+    changes?: Array<'new' | 'changed' | 'gone'> | null;
+    /**
+     * Day Starts
+     */
+    day_starts?: number | null;
+    /**
+     * Day Usd
+     */
+    day_usd?: number | null;
+    /**
+     * Input
+     */
+    input?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Run Usd
+     */
+    run_usd?: number | null;
+    /**
+     * Take
+     */
+    take?: {
+        [key: string]: string;
+    } | null;
+};
+
+/**
+ * RuleStartOut
+ */
+export type RuleStartOut = {
+    /**
+     * Alert Id
+     */
+    alert_id: string | null;
+    /**
+     * Alert Title
+     */
+    alert_title: string | null;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     *
+     * What it was, or would have been, started with.
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Investigation Id
+     */
+    investigation_id: string | null;
+    /**
+     * Investigation Status
+     */
+    investigation_status: string | null;
+    /**
+     * Job Id
+     *
+     * The recipe's job, or the agent's first round.
+     */
+    job_id: string | null;
+    /**
+     * Job Status
+     */
+    job_status: string | null;
+    /**
+     * Left Out
+     *
+     * Further changes of the alert that the rule looks at: it starts once per alert.
+     */
+    left_out: number;
+    /**
+     * Max Usd
+     */
+    max_usd: number;
+    /**
+     * Outcome
+     *
+     * `skipped`: the alert had nothing for the rule; `limit`: over a daily limit; `failed`: refused.
+     */
+    outcome: 'started' | 'skipped' | 'limit' | 'failed';
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Rule Id
+     *
+     * Null once the rule is deleted.
+     */
+    rule_id: string | null;
+    /**
+     * Rule Name
+     */
+    rule_name: string;
+    /**
+     * Spent Usd
+     */
+    spent_usd: number;
+    /**
+     * Ts
+     */
+    ts: string;
+};
+
+/**
+ * RuleStartsOut
+ */
+export type RuleStartsOut = {
+    /**
+     * Items
+     */
+    items: Array<RuleStartOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * RuleValues
+ */
+export type RuleValues = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Fields
+     *
+     * What `values.<field>` can name.
+     */
+    fields: Array<string>;
+};
+
+/**
+ * RulesOut
+ */
+export type RulesOut = {
+    /**
+     * Items
+     */
+    items: Array<RuleOut>;
+};
+
+/**
  * RunOut
  */
 export type RunOut = {
@@ -5931,6 +10206,274 @@ export type RunOut = {
 };
 
 /**
+ * SameAsIn
+ */
+export type SameAsIn = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Same
+     *
+     * True: they are the same thing. False: they aren't, whatever the rules of matching say
+     */
+    same: boolean;
+};
+
+/**
+ * SameAsOut
+ */
+export type SameAsOut = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Same
+     */
+    same: boolean;
+};
+
+/**
+ * SanctionsAdjustment
+ *
+ * Something beside the name that moved the score.
+ */
+export type SanctionsAdjustment = {
+    /**
+     * Agrees
+     */
+    agrees: boolean;
+    /**
+     * Aspect
+     */
+    aspect: 'birth_date' | 'country' | 'gender' | 'number' | 'lei';
+    /**
+     * Points
+     */
+    points: number;
+};
+
+/**
+ * SanctionsDataset
+ *
+ * An OpenSanctions collection as it is loaded.
+ */
+export type SanctionsDataset = {
+    /**
+     * Checked At
+     *
+     * When OpenSanctions was last asked for a newer version.
+     */
+    checked_at: string;
+    /**
+     * Entities
+     */
+    entities: number;
+    /**
+     * Last Error
+     *
+     * Why the last refresh failed; the older data stays in use.
+     */
+    last_error: string | null;
+    /**
+     * Loaded At
+     */
+    loaded_at: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
+ * SanctionsListing
+ *
+ * One designation of a listed entity.
+ */
+export type SanctionsListing = {
+    /**
+     * Authority
+     */
+    authority: string | null;
+    /**
+     * End Date
+     */
+    end_date: string | null;
+    /**
+     * Program
+     */
+    program: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+    /**
+     * Start Date
+     */
+    start_date: string | null;
+    /**
+     * Status
+     */
+    status: string | null;
+};
+
+/**
+ * SanctionsMatch
+ *
+ * A listed person or organisation that may be the one in the case.
+ */
+export type SanctionsMatch = {
+    /**
+     * Adjustments
+     */
+    adjustments: Array<SanctionsAdjustment>;
+    /**
+     * Birth Dates
+     */
+    birth_dates: Array<string>;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Countries
+     */
+    countries: Array<string>;
+    /**
+     * Datasets
+     *
+     * The loaded collections it is in.
+     */
+    datasets: Array<string>;
+    /**
+     * Id
+     *
+     * OpenSanctions' id.
+     */
+    id: string;
+    /**
+     * Identifiers
+     *
+     * Identifiers both have.
+     */
+    identifiers: Array<string>;
+    /**
+     * Listings
+     */
+    listings: Array<SanctionsListing>;
+    /**
+     * Name
+     */
+    name: SanctionsNameFit | null;
+    /**
+     * Positions
+     */
+    positions: Array<string>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Score
+     *
+     * 0 to 1.
+     */
+    score: number;
+    /**
+     * Sources
+     *
+     * The source lists behind them.
+     */
+    sources: Array<string>;
+    /**
+     * Topics
+     *
+     * Why it is listed: FollowTheMoney risk topics such as `sanction` and `role.pep`.
+     */
+    topics: Array<string>;
+};
+
+/**
+ * SanctionsNameFit
+ *
+ * The two names that fit best.
+ */
+export type SanctionsNameFit = {
+    /**
+     * Listed
+     */
+    listed: string;
+    /**
+     * Name
+     *
+     * The name in the case.
+     */
+    name: string;
+    /**
+     * Score
+     */
+    score: number;
+};
+
+/**
+ * SanctionsSubject
+ *
+ * A person or organisation of the case.
+ */
+export type SanctionsSubject = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
  * ScoreBreakdown
  */
 export type ScoreBreakdown = {
@@ -5960,6 +10503,33 @@ export type ScoreBreakdown = {
     frames: number;
     /**
      * Total
+     */
+    total: number;
+};
+
+/**
+ * ScreenedEntity
+ *
+ * An entity of the case with matches.
+ */
+export type ScreenedEntity = {
+    /**
+     * Cut Short
+     *
+     * More listed names were similar than are compared.
+     */
+    cut_short: boolean;
+    entity: SanctionsSubject;
+    /**
+     * Matches
+     *
+     * Best first, at most 3.
+     */
+    matches: Array<SanctionsMatch>;
+    /**
+     * Total
+     *
+     * All that reach the score.
      */
     total: number;
 };
@@ -6169,6 +10739,106 @@ export type SessionView = {
      * The newest session, open or ended; null when the investigation has had none.
      */
     session: SessionInfo | null;
+};
+
+/**
+ * ShipSource
+ *
+ * How the connection to the AIS network is doing.
+ */
+export type ShipSource = {
+    /**
+     * Areas Left Out
+     *
+     * Ids of the active areas that are more than the network allows this connection.
+     */
+    areas_left_out: Array<string>;
+    /**
+     * Connected
+     */
+    connected: boolean;
+    /**
+     * Error
+     *
+     * The last failure, until a connection stands.
+     */
+    error: string | null;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Last Message
+     *
+     * When the last ship was heard.
+     */
+    last_message: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Resting Until
+     *
+     * It is not tried before this.
+     */
+    resting_until: string | null;
+    /**
+     * Url
+     *
+     * Its home page, to credit it with.
+     */
+    url: string;
+    /**
+     * Vessels Left Out
+     *
+     * MMSIs of the watched vessels that are.
+     */
+    vessels_left_out: Array<string>;
+};
+
+/**
+ * ShipsOut
+ *
+ * How ship tracking is doing (GEO-002).
+ */
+export type ShipsOut = {
+    /**
+     * Active Watches
+     *
+     * Watched vessels.
+     */
+    active_watches: number;
+    /**
+     * Connected
+     *
+     * The collector runs and its connection stands.
+     */
+    connected: boolean;
+    /**
+     * Credits
+     *
+     * The credits to show with the vessels' positions.
+     */
+    credits: Array<string>;
+    /**
+     * Enabled
+     *
+     * A server is set.
+     */
+    enabled: boolean;
+    /**
+     * Source
+     *
+     * `null` before the first try.
+     */
+    source: ShipSource | null;
+    /**
+     * Stale
+     *
+     * Something is watched and the connection does not stand.
+     */
+    stale: boolean;
 };
 
 /**
@@ -6437,6 +11107,26 @@ export type SplitIn = {
 };
 
 /**
+ * StatementImport
+ */
+export type StatementImport = {
+    /**
+     * Import Id
+     */
+    import_id: string;
+    /**
+     * Line
+     *
+     * The line of a text file or the row of a sheet, counted from 1
+     */
+    line: number;
+    /**
+     * Sheet
+     */
+    sheet: string | null;
+};
+
+/**
  * StatementOut
  */
 export type StatementOut = {
@@ -6480,6 +11170,12 @@ export type StatementOut = {
      * Id
      */
     id: number;
+    /**
+     * Imports
+     *
+     * The imports that state it, and where in their file; left out when none does
+     */
+    imports?: Array<StatementImport>;
     /**
      * Last Seen
      */
@@ -7107,6 +11803,36 @@ export type TrackPoint = {
 };
 
 /**
+ * UndoOut
+ */
+export type UndoOut = {
+    /**
+     * Kept
+     *
+     * Values of the file that stay, because another import or the operator states them too
+     */
+    kept: number;
+    /**
+     * Removed
+     *
+     * Entities nothing is stated about any more
+     */
+    removed: number;
+    /**
+     * Retracted
+     *
+     * Values taken back
+     */
+    retracted: number;
+    /**
+     * Unmerged
+     *
+     * Merges taken back
+     */
+    unmerged: number;
+};
+
+/**
  * UsageTotals
  */
 export type UsageTotals = {
@@ -7215,6 +11941,272 @@ export type VerifyOut = {
 };
 
 /**
+ * Vessel
+ *
+ * What a vessel last said it is. The crew types it in, so any of it can be missing or wrong.
+ */
+export type Vessel = {
+    /**
+     * Beam M
+     */
+    beam_m: number | null;
+    /**
+     * Callsign
+     */
+    callsign: string | null;
+    /**
+     * Destination
+     */
+    destination: string | null;
+    /**
+     * Draught M
+     */
+    draught_m: number | null;
+    /**
+     * Eta
+     *
+     * When it expects to arrive, `MM-DD HH:MM` in UTC.
+     */
+    eta: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Imo
+     */
+    imo: number | null;
+    /**
+     * Last Seen
+     */
+    last_seen: string;
+    /**
+     * Length M
+     */
+    length_m: number | null;
+    /**
+     * Mmsi
+     *
+     * Nine digits, the first 2 to 9.
+     */
+    mmsi: number;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Ship Type
+     *
+     * The AIS code: 30 fishing, 60 to 69 passengers, 70 to 79 cargo, 80 to 89 tanker, ...
+     */
+    ship_type: number | null;
+};
+
+/**
+ * VesselPoint
+ *
+ * Where a vessel was at one moment.
+ */
+export type VesselPoint = {
+    /**
+     * Cog Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    cog_deg: number | null;
+    /**
+     * Heading Deg
+     *
+     * Where the bow points, degrees from true north.
+     */
+    heading_deg: number | null;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * The kind of report.
+     */
+    method: 'class_a' | 'class_b' | 'long_range';
+    /**
+     * Nav Status
+     *
+     * The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...
+     */
+    nav_status: number | null;
+    /**
+     * Sog Kt
+     *
+     * Speed over the ground in knots.
+     */
+    sog_kt: number | null;
+    /**
+     * Source
+     *
+     * The receiver or feed that heard it.
+     */
+    source: string;
+    /**
+     * Ts
+     *
+     * When the position was heard.
+     */
+    ts: string;
+};
+
+/**
+ * VesselPosition
+ *
+ * The last position of a vessel before a moment.
+ */
+export type VesselPosition = {
+    /**
+     * Cog Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    cog_deg: number | null;
+    /**
+     * Heading Deg
+     *
+     * Where the bow points, degrees from true north.
+     */
+    heading_deg: number | null;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Length M
+     */
+    length_m: number | null;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * The kind of report.
+     */
+    method: 'class_a' | 'class_b' | 'long_range';
+    /**
+     * Mmsi
+     *
+     * Nine digits, the first 2 to 9.
+     */
+    mmsi: number;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Nav Status
+     *
+     * The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...
+     */
+    nav_status: number | null;
+    /**
+     * Ship Type
+     */
+    ship_type: number | null;
+    /**
+     * Sog Kt
+     *
+     * Speed over the ground in knots.
+     */
+    sog_kt: number | null;
+    /**
+     * Source
+     *
+     * The receiver or feed that heard it.
+     */
+    source: string;
+    /**
+     * Ts
+     *
+     * When the position was heard.
+     */
+    ts: string;
+};
+
+/**
+ * VesselPositionsOut
+ *
+ * The vessels in a box at one moment (GEO-002).
+ */
+export type VesselPositionsOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Items
+     */
+    items: Array<VesselPosition>;
+    /**
+     * Sampled
+     *
+     * Taken from the samples, because the positions of that time are gone.
+     */
+    sampled: boolean;
+    /**
+     * Truncated
+     */
+    truncated: boolean;
+};
+
+/**
+ * VesselTrackOut
+ *
+ * A vessel's track, oldest point first (GEO-002).
+ */
+export type VesselTrackOut = {
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Mmsi
+     *
+     * Nine digits, the first 2 to 9.
+     */
+    mmsi: number;
+    /**
+     * Points
+     */
+    points: Array<VesselPoint>;
+    /**
+     * Sampled
+     *
+     * The window holds more positions than one answer, so there is one per sampling interval.
+     */
+    sampled: boolean;
+    /**
+     * To
+     */
+    to: string;
+    /**
+     * Truncated
+     *
+     * It holds more than that, too; the newest are here.
+     */
+    truncated: boolean;
+    /**
+     * Vessel
+     *
+     * `null` when it was never heard.
+     */
+    vessel: Vessel | null;
+};
+
+/**
  * Viewpoint
  */
 export type Viewpoint = {
@@ -7272,7 +12264,7 @@ export type Wait = {
 /**
  * WatchIn
  *
- * An aircraft to watch, by ICAO address, registration or callsign.
+ * An aircraft to watch, by ICAO address, registration or callsign, or a vessel, by MMSI.
  */
 export type WatchIn = {
     /**
@@ -7286,7 +12278,7 @@ export type WatchIn = {
     /**
      * Id Type
      */
-    id_type: 'icao24' | 'registration' | 'callsign';
+    id_type: 'icao24' | 'registration' | 'callsign' | 'mmsi';
     /**
      * Identifier
      */
@@ -7300,7 +12292,7 @@ export type WatchIn = {
 /**
  * WatchOut
  *
- * A watched aircraft (GEO-001).
+ * A watched aircraft or vessel (GEO-001, GEO-002).
  */
 export type WatchOut = {
     /**
@@ -7328,7 +12320,7 @@ export type WatchOut = {
     /**
      * Id Type
      */
-    id_type: 'icao24' | 'registration' | 'callsign';
+    id_type: 'icao24' | 'registration' | 'callsign' | 'mmsi';
     /**
      * Identifier
      */
@@ -7336,7 +12328,7 @@ export type WatchOut = {
     /**
      * Kind
      */
-    kind: 'aircraft';
+    kind: 'aircraft' | 'vessel';
     /**
      * Label
      */
@@ -7345,6 +12337,12 @@ export type WatchOut = {
      * Updated At
      */
     updated_at: string;
+    /**
+     * Vessel
+     *
+     * The vessel with this MMSI, once it was heard.
+     */
+    vessel: Vessel | null;
 };
 
 /**
@@ -7366,7 +12364,7 @@ export type WatchPatch = {
 /**
  * WatchesOut
  *
- * Watched aircraft, oldest first.
+ * Watched aircraft and vessels, oldest first.
  */
 export type WatchesOut = {
     /**
@@ -7501,6 +12499,235 @@ export type SetAnthropicKeyResponses = {
 };
 
 export type SetAnthropicKeyResponse = SetAnthropicKeyResponses[keyof SetAnthropicKeyResponses];
+
+export type ClearAiPlanChoiceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plan-choice';
+};
+
+export type ClearAiPlanChoiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type ClearAiPlanChoiceResponse = ClearAiPlanChoiceResponses[keyof ClearAiPlanChoiceResponses];
+
+export type ChooseAiPlanData = {
+    body: AiPlanChoice;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plan-choice';
+};
+
+export type ChooseAiPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChooseAiPlanError = ChooseAiPlanErrors[keyof ChooseAiPlanErrors];
+
+export type ChooseAiPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type ChooseAiPlanResponse = ChooseAiPlanResponses[keyof ChooseAiPlanResponses];
+
+export type GetAiPlansData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans';
+};
+
+export type GetAiPlansResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type GetAiPlansResponse = GetAiPlansResponses[keyof GetAiPlansResponses];
+
+export type ChatgptCallbackData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/callback';
+};
+
+export type ChatgptCallbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: string;
+};
+
+export type ChatgptCallbackResponse = ChatgptCallbackResponses[keyof ChatgptCallbackResponses];
+
+export type FinishChatgptSignInData = {
+    body: ChatGptFinishIn;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/finish';
+};
+
+export type FinishChatgptSignInErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type FinishChatgptSignInError = FinishChatgptSignInErrors[keyof FinishChatgptSignInErrors];
+
+export type FinishChatgptSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type FinishChatgptSignInResponse = FinishChatgptSignInResponses[keyof FinishChatgptSignInResponses];
+
+export type StartChatgptSignInData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/sign-in';
+};
+
+export type StartChatgptSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChatGptSignIn;
+};
+
+export type StartChatgptSignInResponse = StartChatgptSignInResponses[keyof StartChatgptSignInResponses];
+
+export type SignOutOfChatgptData = {
+    body?: ChatGptSignOutIn;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/sign-out';
+};
+
+export type SignOutOfChatgptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignOutOfChatgptError = SignOutOfChatgptErrors[keyof SignOutOfChatgptErrors];
+
+export type SignOutOfChatgptResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChatGptSignedOut;
+};
+
+export type SignOutOfChatgptResponse = SignOutOfChatgptResponses[keyof SignOutOfChatgptResponses];
+
+export type ClearAiPlanKeyData = {
+    body?: never;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/ai/plans/{plan}/key';
+};
+
+export type ClearAiPlanKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ClearAiPlanKeyError = ClearAiPlanKeyErrors[keyof ClearAiPlanKeyErrors];
+
+export type ClearAiPlanKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type ClearAiPlanKeyResponse = ClearAiPlanKeyResponses[keyof ClearAiPlanKeyResponses];
+
+export type SetAiPlanKeyData = {
+    body: AiPlanKeyIn;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/ai/plans/{plan}/key';
+};
+
+export type SetAiPlanKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetAiPlanKeyError = SetAiPlanKeyErrors[keyof SetAiPlanKeyErrors];
+
+export type SetAiPlanKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type SetAiPlanKeyResponse = SetAiPlanKeyResponses[keyof SetAiPlanKeyResponses];
+
+export type GetAiPlanModelsData = {
+    body?: never;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/ai/plans/{plan}/models';
+};
+
+export type GetAiPlanModelsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAiPlanModelsError = GetAiPlanModelsErrors[keyof GetAiPlanModelsErrors];
+
+export type GetAiPlanModelsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlanModels;
+};
+
+export type GetAiPlanModelsResponse = GetAiPlanModelsResponses[keyof GetAiPlanModelsResponses];
 
 export type AcceptProposalData = {
     body: AcceptIn;
@@ -8333,6 +13560,76 @@ export type ListCrossCaseMatchesResponses = {
 
 export type ListCrossCaseMatchesResponse = ListCrossCaseMatchesResponses[keyof ListCrossCaseMatchesResponses];
 
+export type ListDossiersData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/dossiers';
+};
+
+export type ListDossiersErrors = {
+    /**
+     * No such case.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListDossiersError = ListDossiersErrors[keyof ListDossiersErrors];
+
+export type ListDossiersResponses = {
+    /**
+     * Response List Dossiers
+     *
+     * Successful Response
+     */
+    200: Array<DossierListed>;
+};
+
+export type ListDossiersResponse = ListDossiersResponses[keyof ListDossiersResponses];
+
+export type CreateDossierData = {
+    body: DossierNew;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/dossiers';
+};
+
+export type CreateDossierErrors = {
+    /**
+     * No such case.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateDossierError = CreateDossierErrors[keyof CreateDossierErrors];
+
+export type CreateDossierResponses = {
+    /**
+     * Successful Response
+     */
+    201: DossierOut;
+};
+
+export type CreateDossierResponse = CreateDossierResponses[keyof CreateDossierResponses];
+
 export type ListEntitiesData = {
     body?: never;
     path: {
@@ -8495,6 +13792,48 @@ export type StartExportResponses = {
 };
 
 export type StartExportResponse = StartExportResponses[keyof StartExportResponses];
+
+export type LatestNarrativeData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/export/narrative';
+};
+
+export type LatestNarrativeResponses = {
+    /**
+     * Successful Response
+     */
+    200: LatestNarrative;
+};
+
+export type LatestNarrativeResponse = LatestNarrativeResponses[keyof LatestNarrativeResponses];
+
+export type DraftNarrativeData = {
+    body: NarrativeIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/export/narrative';
+};
+
+export type DraftNarrativeResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportStarted;
+};
+
+export type DraftNarrativeResponse = DraftNarrativeResponses[keyof DraftNarrativeResponses];
 
 export type ListExportsData = {
     body?: never;
@@ -8742,6 +14081,36 @@ export type ImportGraphResponses = {
 
 export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
 
+export type ListImportsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/imports';
+};
+
+export type ListImportsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListImportsError = ListImportsErrors[keyof ListImportsErrors];
+
+export type ListImportsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportList;
+};
+
+export type ListImportsResponse = ListImportsResponses[keyof ListImportsResponses];
+
 export type ListIncidentsData = {
     body?: never;
     path: {
@@ -8862,6 +14231,66 @@ export type RemoveIncidentMediaResponses = {
 };
 
 export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
+
+export type ListCaseInvestigationsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/investigations';
+};
+
+export type ListCaseInvestigationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCaseInvestigationsError = ListCaseInvestigationsErrors[keyof ListCaseInvestigationsErrors];
+
+export type ListCaseInvestigationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseInvestigationList;
+};
+
+export type ListCaseInvestigationsResponse = ListCaseInvestigationsResponses[keyof ListCaseInvestigationsResponses];
+
+export type CreateCaseInvestigationData = {
+    body: CaseInvestigationIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/investigations';
+};
+
+export type CreateCaseInvestigationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCaseInvestigationError = CreateCaseInvestigationErrors[keyof CreateCaseInvestigationErrors];
+
+export type CreateCaseInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    201: CaseInvestigationView;
+};
+
+export type CreateCaseInvestigationResponse = CreateCaseInvestigationResponses[keyof CreateCaseInvestigationResponses];
 
 export type ListJobsData = {
     body?: never;
@@ -9167,6 +14596,32 @@ export type StartRecipeResponses = {
 
 export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
 
+export type GetCaseSanctionsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/cases/{case_id}/sanctions';
+};
+
+export type GetCaseSanctionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseSanctionsOut;
+};
+
+export type GetCaseSanctionsResponse = GetCaseSanctionsResponses[keyof GetCaseSanctionsResponses];
+
 export type GetTimelineData = {
     body?: never;
     path: {
@@ -9187,6 +14642,368 @@ export type GetTimelineResponses = {
 };
 
 export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
+
+export type GetCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code';
+};
+
+export type GetCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeOut;
+};
+
+export type GetCodeResponse = GetCodeResponses[keyof GetCodeResponses];
+
+export type CleanUpCodeData = {
+    body: CodeCleanUpIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/clean-up';
+};
+
+export type CleanUpCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CleanUpCodeError = CleanUpCodeErrors[keyof CleanUpCodeErrors];
+
+export type CleanUpCodeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CleanUpCodeResponse = CleanUpCodeResponses[keyof CleanUpCodeResponses];
+
+export type InsertCodePromptData = {
+    body: CodePromptIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/prompt';
+};
+
+export type InsertCodePromptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InsertCodePromptError = InsertCodePromptErrors[keyof InsertCodePromptErrors];
+
+export type InsertCodePromptResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type InsertCodePromptResponse = InsertCodePromptResponses[keyof InsertCodePromptResponses];
+
+export type StopCodeSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/session';
+};
+
+export type StopCodeSessionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopCodeSessionResponse = StopCodeSessionResponses[keyof StopCodeSessionResponses];
+
+export type StartCodeSessionData = {
+    body: CodeSessionIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/session';
+};
+
+export type StartCodeSessionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartCodeSessionError = StartCodeSessionErrors[keyof StartCodeSessionErrors];
+
+export type StartCodeSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeOut;
+};
+
+export type StartCodeSessionResponse = StartCodeSessionResponses[keyof StartCodeSessionResponses];
+
+export type CheckCodeStorageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/storage';
+};
+
+export type CheckCodeStorageResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeStorageOut;
+};
+
+export type CheckCodeStorageResponse = CheckCodeStorageResponses[keyof CheckCodeStorageResponses];
+
+export type OpenCodeTerminalData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/terminal';
+};
+
+export type OpenCodeTerminalResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeTerminalOut;
+};
+
+export type OpenCodeTerminalResponse = OpenCodeTerminalResponses[keyof OpenCodeTerminalResponses];
+
+export type DeleteDossierData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}';
+};
+
+export type DeleteDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteDossierError = DeleteDossierErrors[keyof DeleteDossierErrors];
+
+export type DeleteDossierResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteDossierResponse = DeleteDossierResponses[keyof DeleteDossierResponses];
+
+export type GetDossierData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}';
+};
+
+export type GetDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetDossierError = GetDossierErrors[keyof GetDossierErrors];
+
+export type GetDossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierOut;
+};
+
+export type GetDossierResponse = GetDossierResponses[keyof GetDossierResponses];
+
+export type SaveDossierData = {
+    body: DossierSave;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}';
+};
+
+export type SaveDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * It was changed since that revision.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveDossierError = SaveDossierErrors[keyof SaveDossierErrors];
+
+export type SaveDossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierOut;
+};
+
+export type SaveDossierResponse = SaveDossierResponses[keyof SaveDossierResponses];
+
+export type SeeDossierBlockData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+        /**
+         * Block Id
+         */
+        block_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}/blocks/{block_id}/seen';
+};
+
+export type SeeDossierBlockErrors = {
+    /**
+     * No such dossier, or no such live block in it.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SeeDossierBlockError = SeeDossierBlockErrors[keyof SeeDossierBlockErrors];
+
+export type SeeDossierBlockResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierLiveBlock;
+};
+
+export type SeeDossierBlockResponse = SeeDossierBlockResponses[keyof SeeDossierBlockResponses];
+
+export type ExportDossierData = {
+    body?: DossierExportIn;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}/export';
+};
+
+export type ExportDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * The case is archived.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportDossierError = ExportDossierErrors[keyof ExportDossierErrors];
+
+export type ExportDossierResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportStarted;
+};
+
+export type ExportDossierResponse = ExportDossierResponses[keyof ExportDossierResponses];
+
+export type LiveDossierData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: {
+        /**
+         * Block
+         *
+         * Only these blocks, by id
+         */
+        block?: Array<string>;
+    };
+    url: '/api/dossiers/{dossier_id}/live';
+};
+
+export type LiveDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LiveDossierError = LiveDossierErrors[keyof LiveDossierErrors];
+
+export type LiveDossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierLive;
+};
+
+export type LiveDossierResponse = LiveDossierResponses[keyof LiveDossierResponses];
 
 export type MergeEntitiesData = {
     body: MergeIn;
@@ -9272,6 +15089,51 @@ export type UpdateEntityResponses = {
 };
 
 export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
+
+export type EntityAcrossData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * At
+         *
+         * A time in the past, or a day, which stands for its end in UTC.
+         */
+        at?: string | null;
+    };
+    url: '/api/entities/{entity_id}/across';
+};
+
+export type EntityAcrossErrors = {
+    /**
+     * No such entity.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * It took too long.
+     */
+    503: unknown;
+};
+
+export type EntityAcrossError = EntityAcrossErrors[keyof EntityAcrossErrors];
+
+export type EntityAcrossResponses = {
+    /**
+     * Successful Response
+     */
+    200: Across;
+};
+
+export type EntityAcrossResponse = EntityAcrossResponses[keyof EntityAcrossResponses];
 
 export type ListEntityCrossCaseMatchesData = {
     body?: never;
@@ -9396,6 +15258,32 @@ export type ListEntityRecipesResponses = {
 };
 
 export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
+
+export type GetEntitySanctionsData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/entities/{entity_id}/sanctions';
+};
+
+export type GetEntitySanctionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntitySanctionsOut;
+};
+
+export type GetEntitySanctionsResponse = GetEntitySanctionsResponses[keyof GetEntitySanctionsResponses];
 
 export type SplitEntityData = {
     body: SplitIn;
@@ -9564,6 +15452,138 @@ export type VerifyEvidenceResponses = {
 
 export type VerifyEvidenceResponse = VerifyEvidenceResponses[keyof VerifyEvidenceResponses];
 
+export type ExploreData = {
+    body: ExploreIn;
+    path?: never;
+    query?: never;
+    url: '/api/explore';
+};
+
+export type ExploreErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type ExploreError = ExploreErrors[keyof ExploreErrors];
+
+export type ExploreResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExplorePage;
+};
+
+export type ExploreResponse = ExploreResponses[keyof ExploreResponses];
+
+export type ExploreChainsData = {
+    body: ExploreChainsIn;
+    path?: never;
+    query?: never;
+    url: '/api/explore/chains';
+};
+
+export type ExploreChainsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type ExploreChainsError = ExploreChainsErrors[keyof ExploreChainsErrors];
+
+export type ExploreChainsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExploreChains;
+};
+
+export type ExploreChainsResponse = ExploreChainsResponses[keyof ExploreChainsResponses];
+
+export type ExploreConnectedData = {
+    body: ExploreConnectedIn;
+    path?: never;
+    query?: never;
+    url: '/api/explore/connected';
+};
+
+export type ExploreConnectedErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type ExploreConnectedError = ExploreConnectedErrors[keyof ExploreConnectedErrors];
+
+export type ExploreConnectedResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExploreConnected;
+};
+
+export type ExploreConnectedResponse = ExploreConnectedResponses[keyof ExploreConnectedResponses];
+
+export type ExploreCountsData = {
+    body: ExploreCountsIn;
+    path?: never;
+    query?: never;
+    url: '/api/explore/counts';
+};
+
+export type ExploreCountsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type ExploreCountsError = ExploreCountsErrors[keyof ExploreCountsErrors];
+
+export type ExploreCountsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExploreCounts;
+};
+
+export type ExploreCountsResponse = ExploreCountsResponses[keyof ExploreCountsResponses];
+
+export type ExploreVocabularyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/explore/vocabulary';
+};
+
+export type ExploreVocabularyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExploreVocabulary;
+};
+
+export type ExploreVocabularyResponse = ExploreVocabularyResponses[keyof ExploreVocabularyResponses];
+
 export type GetFusionData = {
     body?: never;
     path: {
@@ -9701,6 +15721,64 @@ export type GetTrackResponses = {
 };
 
 export type GetTrackResponse = GetTrackResponses[keyof GetTrackResponses];
+
+export type GetVesselPositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Bbox
+         *
+         * `west,south,east,north` in degrees.
+         */
+        bbox: string;
+        /**
+         * At
+         */
+        at?: string | null;
+    };
+    url: '/api/geo/vessel-positions';
+};
+
+export type GetVesselPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: VesselPositionsOut;
+};
+
+export type GetVesselPositionsResponse = GetVesselPositionsResponses[keyof GetVesselPositionsResponses];
+
+export type GetVesselTrackData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Mmsi
+         *
+         * Nine digits, the first 2 to 9.
+         */
+        mmsi: string;
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+    };
+    url: '/api/geo/vessel-tracks';
+};
+
+export type GetVesselTrackResponses = {
+    /**
+     * Successful Response
+     */
+    200: VesselTrackOut;
+};
+
+export type GetVesselTrackResponse = GetVesselTrackResponses[keyof GetVesselTrackResponses];
 
 export type ConfirmCandidateData = {
     body: CandidateConfirm;
@@ -10245,6 +16323,66 @@ export type PauseAgentResponses = {
 
 export type PauseAgentResponse = PauseAgentResponses[keyof PauseAgentResponses];
 
+export type ApprovePlanData = {
+    body: PlanApprovalIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/plan/approve';
+};
+
+export type ApprovePlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApprovePlanError = ApprovePlanErrors[keyof ApprovePlanErrors];
+
+export type ApprovePlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseInvestigationView;
+};
+
+export type ApprovePlanResponse = ApprovePlanResponses[keyof ApprovePlanResponses];
+
+export type SendBackPlanData = {
+    body: PlanReturnIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/plan/send-back';
+};
+
+export type SendBackPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendBackPlanError = SendBackPlanErrors[keyof SendBackPlanErrors];
+
+export type SendBackPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseInvestigationView;
+};
+
+export type SendBackPlanResponse = SendBackPlanResponses[keyof SendBackPlanResponses];
+
 export type ResumeAgentData = {
     body?: never;
     path: {
@@ -10615,6 +16753,66 @@ export type TestHelperResponses = {
 
 export type TestHelperResponse = TestHelperResponses[keyof TestHelperResponses];
 
+export type GetImportData = {
+    body?: never;
+    path: {
+        /**
+         * Import Id
+         */
+        import_id: string;
+    };
+    query?: never;
+    url: '/api/imports/{import_id}';
+};
+
+export type GetImportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetImportError = GetImportErrors[keyof GetImportErrors];
+
+export type GetImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type GetImportResponse = GetImportResponses[keyof GetImportResponses];
+
+export type UndoImportData = {
+    body?: never;
+    path: {
+        /**
+         * Import Id
+         */
+        import_id: string;
+    };
+    query?: never;
+    url: '/api/imports/{import_id}/undo';
+};
+
+export type UndoImportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UndoImportError = UndoImportErrors[keyof UndoImportErrors];
+
+export type UndoImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type UndoImportResponse = UndoImportResponses[keyof UndoImportResponses];
+
 export type GetInboxData = {
     body?: never;
     path?: never;
@@ -10940,6 +17138,126 @@ export type GetTileResponses = {
     200: unknown;
 };
 
+export type McpData = {
+    body: {
+        [key: string]: unknown;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/mcp';
+};
+
+export type McpResponses = {
+    /**
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+    /**
+     * A notification was taken
+     */
+    202: unknown;
+};
+
+export type McpResponse = McpResponses[keyof McpResponses];
+
+export type GetMcpAccessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/mcp/access';
+};
+
+export type GetMcpAccessResponses = {
+    /**
+     * Successful Response
+     */
+    200: McpAccessOut;
+};
+
+export type GetMcpAccessResponse = GetMcpAccessResponses[keyof GetMcpAccessResponses];
+
+export type SetMcpAccessData = {
+    body: McpAccessIn;
+    path?: never;
+    query?: never;
+    url: '/api/mcp/access';
+};
+
+export type SetMcpAccessErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetMcpAccessError = SetMcpAccessErrors[keyof SetMcpAccessErrors];
+
+export type SetMcpAccessResponses = {
+    /**
+     * Successful Response
+     */
+    200: McpAccessOut;
+};
+
+export type SetMcpAccessResponse = SetMcpAccessResponses[keyof SetMcpAccessResponses];
+
+export type CreateMcpTokenData = {
+    body: McpTokenIn;
+    path?: never;
+    query?: never;
+    url: '/api/mcp/tokens';
+};
+
+export type CreateMcpTokenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateMcpTokenError = CreateMcpTokenErrors[keyof CreateMcpTokenErrors];
+
+export type CreateMcpTokenResponses = {
+    /**
+     * Successful Response
+     */
+    201: McpNewToken;
+};
+
+export type CreateMcpTokenResponse = CreateMcpTokenResponses[keyof CreateMcpTokenResponses];
+
+export type RevokeMcpTokenData = {
+    body?: never;
+    path: {
+        /**
+         * Token Id
+         */
+        token_id: string;
+    };
+    query?: never;
+    url: '/api/mcp/tokens/{token_id}';
+};
+
+export type RevokeMcpTokenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RevokeMcpTokenError = RevokeMcpTokenErrors[keyof RevokeMcpTokenErrors];
+
+export type RevokeMcpTokenResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeMcpTokenResponse = RevokeMcpTokenResponses[keyof RevokeMcpTokenResponses];
+
 export type UndoMergeData = {
     body?: never;
     path: {
@@ -11184,6 +17502,187 @@ export type ListRecipesResponses = {
 
 export type ListRecipesResponse = ListRecipesResponses[keyof ListRecipesResponses];
 
+export type ListRuleKindsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/rule-kinds';
+};
+
+export type ListRuleKindsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleKindsOut;
+};
+
+export type ListRuleKindsResponse = ListRuleKindsResponses[keyof ListRuleKindsResponses];
+
+export type ListRuleStartsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+        /**
+         * Rule Id
+         *
+         * Only this rule.
+         */
+        rule_id?: string | null;
+        /**
+         * Alert Id
+         *
+         * Only this alert.
+         */
+        alert_id?: string | null;
+        /**
+         * Job Id
+         *
+         * Only the start with this job.
+         */
+        job_id?: string | null;
+        /**
+         * Investigation Id
+         *
+         * Only the start with this investigation.
+         */
+        investigation_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         *
+         * `next_cursor` of the page before.
+         */
+        cursor?: string | null;
+    };
+    url: '/api/rule-starts';
+};
+
+export type ListRuleStartsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRuleStartsError = ListRuleStartsErrors[keyof ListRuleStartsErrors];
+
+export type ListRuleStartsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleStartsOut;
+};
+
+export type ListRuleStartsResponse = ListRuleStartsResponses[keyof ListRuleStartsResponses];
+
+export type ListRulesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/rules';
+};
+
+export type ListRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: RulesOut;
+};
+
+export type ListRulesResponse = ListRulesResponses[keyof ListRulesResponses];
+
+export type CreateRuleData = {
+    body: RuleIn;
+    path?: never;
+    query?: never;
+    url: '/api/rules';
+};
+
+export type CreateRuleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRuleError = CreateRuleErrors[keyof CreateRuleErrors];
+
+export type CreateRuleResponses = {
+    /**
+     * Successful Response
+     */
+    201: RuleOut;
+};
+
+export type CreateRuleResponse = CreateRuleResponses[keyof CreateRuleResponses];
+
+export type DeleteRuleData = {
+    body?: never;
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/api/rules/{rule_id}';
+};
+
+export type DeleteRuleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteRuleResponse = DeleteRuleResponses[keyof DeleteRuleResponses];
+
+export type UpdateRuleData = {
+    body: RulePatch;
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/api/rules/{rule_id}';
+};
+
+export type UpdateRuleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRuleError = UpdateRuleErrors[keyof UpdateRuleErrors];
+
+export type UpdateRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleOut;
+};
+
+export type UpdateRuleResponse = UpdateRuleResponses[keyof UpdateRuleResponses];
+
 export type StartHandoffData = {
     body?: never;
     path: {
@@ -11248,6 +17747,73 @@ export type ResumeRunResponses = {
 
 export type ResumeRunResponse = ResumeRunResponses[keyof ResumeRunResponses];
 
+export type StateSameAsData = {
+    body: SameAsIn;
+    path?: never;
+    query?: never;
+    url: '/api/same-as';
+};
+
+export type StateSameAsErrors = {
+    /**
+     * No such entity.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StateSameAsError = StateSameAsErrors[keyof StateSameAsErrors];
+
+export type StateSameAsResponses = {
+    /**
+     * That was said already.
+     */
+    200: SameAsOut;
+    /**
+     * Successful Response
+     */
+    201: SameAsOut;
+};
+
+export type StateSameAsResponse = StateSameAsResponses[keyof StateSameAsResponses];
+
+export type WithdrawSameAsData = {
+    body?: never;
+    path: {
+        /**
+         * Word Id
+         */
+        word_id: string;
+    };
+    query?: never;
+    url: '/api/same-as/{word_id}';
+};
+
+export type WithdrawSameAsErrors = {
+    /**
+     * Nothing is said under this id, or it was taken back.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type WithdrawSameAsError = WithdrawSameAsErrors[keyof WithdrawSameAsErrors];
+
+export type WithdrawSameAsResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type WithdrawSameAsResponse = WithdrawSameAsResponses[keyof WithdrawSameAsResponses];
+
 export type SearchData = {
     body?: never;
     path?: never;
@@ -11297,6 +17863,173 @@ export type SearchResponses = {
 };
 
 export type SearchResponse = SearchResponses[keyof SearchResponses];
+
+export type ListSetsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only those a search in this case can use: its own, and those of no case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/sets';
+};
+
+export type ListSetsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSetsError = ListSetsErrors[keyof ListSetsErrors];
+
+export type ListSetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntitySetList;
+};
+
+export type ListSetsResponse = ListSetsResponses[keyof ListSetsResponses];
+
+export type CreateSetData = {
+    body: EntitySetIn;
+    path?: never;
+    query?: never;
+    url: '/api/sets';
+};
+
+export type CreateSetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type CreateSetError = CreateSetErrors[keyof CreateSetErrors];
+
+export type CreateSetResponses = {
+    /**
+     * Successful Response
+     */
+    201: EntitySetOut;
+};
+
+export type CreateSetResponse = CreateSetResponses[keyof CreateSetResponses];
+
+export type DeleteSetData = {
+    body?: never;
+    path: {
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/sets/{set_id}';
+};
+
+export type DeleteSetErrors = {
+    /**
+     * No such saved set.
+     */
+    404: unknown;
+    /**
+     * Another saved set is made from it.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteSetError = DeleteSetErrors[keyof DeleteSetErrors];
+
+export type DeleteSetResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSetResponse = DeleteSetResponses[keyof DeleteSetResponses];
+
+export type GetSetData = {
+    body?: never;
+    path: {
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/sets/{set_id}';
+};
+
+export type GetSetErrors = {
+    /**
+     * No such saved set.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSetError = GetSetErrors[keyof GetSetErrors];
+
+export type GetSetResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntitySetOut;
+};
+
+export type GetSetResponse = GetSetResponses[keyof GetSetResponses];
+
+export type UpdateSetData = {
+    body: EntitySetPatch;
+    path: {
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/sets/{set_id}';
+};
+
+export type UpdateSetErrors = {
+    /**
+     * No such saved set.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateSetError = UpdateSetErrors[keyof UpdateSetErrors];
+
+export type UpdateSetResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntitySetOut;
+};
+
+export type UpdateSetResponse = UpdateSetResponses[keyof UpdateSetResponses];
 
 export type GetThumbData = {
     body?: never;

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT bool_or(m.message->>'role' = 'user' AND strpos(m.message::text, $2) > 0) AS heard\n               FROM geoint.session s JOIN geoint.session_message m ON m.session_id = s.id\n               WHERE s.investigation_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "heard",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2dbeddc955423138847425f27429848a62e4f0f38234398a1edaffd646e9714d"
+}

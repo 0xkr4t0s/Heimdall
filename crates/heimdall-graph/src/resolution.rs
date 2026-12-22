@@ -26,54 +26,23 @@ use serde_json::json;
 use sqlx::PgConnection;
 
 use crate::error::{GraphError, Result};
+use crate::matching::{Matcher, Merge, Suggestion};
 use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::service::{
-    Audit, SAME_AVATAR, cluster_of, clusters_of, compatible, entities_by_id, get_entity_locked,
-    get_entity_row, is_a, key_of, lock_case, now, obj, own_props, recompute_fingerprint, refresh_entity,
-    root_of, roots_of, set_fingerprint,
+    SAME_AVATAR, cluster_of, compatible, entities_by_id, get_entity_locked, get_entity_row, key_of,
+    lock_case, now, obj, own_props_of, recompute_fingerprint, refresh_entity, refresh_roots, root_of,
+    roots_of, set_fingerprint,
 };
 
+pub use crate::matching::{RULES, SAME_AVATAR_RULE};
+
 pub const SYSTEM: &str = "system";
-/// Why two companies merged that share a register number but not a fingerprint.
-const SAME_NUMBER: &str = "same register number";
-/// Strong merges per write; a write rarely makes more than one.
-pub const MAX_ROUNDS: usize = 50;
-
-/// Weak matches (GRAPH-003): the properties both entities must share a value of, by group.
-const GROUP_OF: [(&str, &str); 7] = [
-    ("name", "name"),
-    ("birthDate", "birthDate"),
-    ("country", "country"),
-    ("jurisdiction", "country"),
-    ("address", "address"),
-    ("phone", "phone"),
-    ("email", "email"),
-];
-
-/// The rules a weak match must meet, best first. A name alone is too common to suggest anything.
-pub const RULES: [(&[&str], f32, &str); 5] = [
-    (&["name", "birthDate"], 0.9, "same name and birth date"),
-    (&["phone"], 0.8, "same phone number"),
-    (&["email"], 0.8, "same email"),
-    (&["name", "address"], 0.7, "same name and address"),
-    (&["name", "country"], 0.6, "same name and country"),
-];
-
-/// The rule of [`suggest_same_avatar`]: score and reason.
-pub const SAME_AVATAR_RULE: (f32, &str) = (0.6, "same avatar");
-
-/// The properties of which every rule in [`RULES`] needs one.
-const ANCHORS: [&str; 3] = ["name", "phone", "email"];
-
-fn group_of(prop: &str) -> Option<&'static str> {
-    GROUP_OF.iter().find(|(p, _)| *p == prop).map(|(_, g)| *g)
-}
 
 fn pair(a: &str, b: &str) -> (String, String) {
     if a < b { (a.to_owned(), b.to_owned()) } else { (b.to_owned(), a.to_owned()) }
 }
 
-async fn entity(conn: &mut PgConnection, entity_id: &str) -> Result<Entity> {
+pub(crate) async fn entity(conn: &mut PgConnection, entity_id: &str) -> Result<Entity> {
     get_entity_row(conn, entity_id)
         .await?
         .ok_or_else(|| GraphError::new(404, format!("no such entity: {entity_id}")))
@@ -85,33 +54,13 @@ async fn entity_locked(conn: &mut PgConnection, entity_id: &str) -> Result<Entit
         .ok_or_else(|| GraphError::new(404, format!("no such entity: {entity_id}")))
 }
 
-/// True when the operator rejected, split or un-merged any pair across the two clusters.
-async fn kept_apart(conn: &mut PgConnection, a: &[String], b: &[String]) -> Result<bool> {
-    Ok(sqlx::query_scalar!(
-        "SELECT id FROM graph.merge_suggestion WHERE status = 'rejected' AND \
-         ((entity_a = ANY($1::varchar[]) AND entity_b = ANY($2::varchar[])) OR \
-          (entity_a = ANY($2::varchar[]) AND entity_b = ANY($1::varchar[]))) LIMIT 1",
-        a,
-        b,
-    )
-    .fetch_optional(&mut *conn)
-    .await?
-    .is_some())
-}
-
-async fn fingerprints(conn: &mut PgConnection, members: &[String]) -> Result<BTreeSet<String>> {
-    Ok(sqlx::query_scalar!(
-        r#"SELECT fingerprint AS "fingerprint!" FROM graph.entity WHERE id = ANY($1::varchar[]) AND fingerprint IS NOT NULL"#,
-        members,
-    )
-    .fetch_all(&mut *conn)
-    .await?
-    .into_iter()
-    .filter(|fp| !fp.is_empty())
-    .collect())
-}
-
-async fn keep_apart(conn: &mut PgConnection, case_id: &str, a: &str, b: &str, reason: &str) -> Result<()> {
+pub(crate) async fn keep_apart(
+    conn: &mut PgConnection,
+    case_id: &str,
+    a: &str,
+    b: &str,
+    reason: &str,
+) -> Result<()> {
     let (first, second) = pair(a, b);
     sqlx::query!(
         "INSERT INTO graph.merge_suggestion (id, case_id, entity_a, entity_b, reason, score, status) \
@@ -129,36 +78,42 @@ async fn keep_apart(conn: &mut PgConnection, case_id: &str, a: &str, b: &str, re
     Ok(())
 }
 
-/// Rebuild the edges of every entity whose statements name one of `ids`, so they point at the
-/// right root after a merge, undo or split.
-async fn refresh_referrers(conn: &mut PgConnection, case_id: &str, ids: &[String]) -> Result<()> {
+/// The entities whose statements name one of `ids`, as their roots: after a merge, undo or split
+/// their edges have to be rebuilt to point at the right one.
+pub(crate) async fn referrers(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<String>> {
     if ids.is_empty() {
-        return Ok(());
+        return Ok(Vec::new());
     }
     let holders = sqlx::query_scalar!(
-        "SELECT DISTINCT entity_id FROM graph.statement WHERE case_id = $1 AND prop_type = 'entity' \
-         AND value = ANY($2::text[]) AND retracted_at IS NULL",
-        case_id,
+        "SELECT DISTINCT entity_id FROM graph.statement WHERE prop_type = 'entity' \
+         AND value = ANY($1::text[]) AND retracted_at IS NULL",
         ids,
     )
     .fetch_all(&mut *conn)
     .await?;
     let roots: BTreeSet<String> = roots_of(conn, holders).await?.into_values().collect();
-    for root in roots {
-        refresh_entity(conn, &root).await?;
-    }
+    Ok(roots.into_iter().collect())
+}
+
+async fn refresh_referrers(conn: &mut PgConnection, ids: &[String]) -> Result<()> {
+    let roots = referrers(conn, ids).await?;
+    refresh_roots(conn, &roots).await?;
     Ok(())
 }
 
 /// Set the schema of the entity and of everything it is merged into, from their own schemata and
 /// the schemata of what is (still) merged into them.
-async fn recompute_schema(conn: &mut PgConnection, entity_id: &str) -> Result<()> {
+pub(crate) async fn recompute_schema(conn: &mut PgConnection, entity_id: &str) -> Result<()> {
     let mut current = Some(entity_id.to_owned());
     while let Some(id) = current {
         let e = entity(conn, &id).await?;
-        let children = sqlx::query_scalar!("SELECT schema FROM graph.entity WHERE merged_into = $1", id)
-            .fetch_all(&mut *conn)
-            .await?;
+        // What an undone import leaves empty has no say in what the thing is.
+        let children = sqlx::query_scalar!(
+            "SELECT schema FROM graph.entity WHERE merged_into = $1 AND NOT graph.emptied_by_undo(id)",
+            id,
+        )
+        .fetch_all(&mut *conn)
+        .await?;
         let mut schema = e.base_schema.clone();
         for child in children {
             schema = compatible(&schema, &child).unwrap_or(schema);
@@ -188,18 +143,20 @@ pub async fn merge(
     reason: &str,
     suggestion_id: Option<&str>,
 ) -> Result<Merged> {
-    merge_audited(conn, kept_id, merged_id, actor, reason, suggestion_id, &mut Audit::Now).await
+    let (merged, entry) = merge_unaudited(conn, kept_id, merged_id, actor, reason, suggestion_id).await?;
+    audit::append(conn, entry).await?;
+    Ok(merged)
 }
 
-async fn merge_audited(
+/// [`merge`], with its audit row for the caller to append.
+pub(crate) async fn merge_unaudited(
     conn: &mut PgConnection,
     kept_id: &str,
     merged_id: &str,
     actor: &str,
     reason: &str,
     suggestion_id: Option<&str>,
-    audit: &mut Audit,
-) -> Result<Merged> {
+) -> Result<(Merged, Entry)> {
     let first = entity(conn, kept_id).await?;
     let second = entity(conn, merged_id).await?;
     if first.case_id != second.case_id {
@@ -255,21 +212,26 @@ async fn merge_audited(
     .await?;
     recompute_schema(conn, &kept.id).await?;
     let kept = refresh_entity(conn, &kept.id).await?;
-    refresh_referrers(conn, &kept.case_id, &moved).await?;
-    audit
-        .record(
-            conn,
-            Entry::new(actor, "entity.merge").case(&kept.case_id).subject("entity", &kept.id).details(obj(
-                json!({
-                    "merge_id": log.id,
-                    "merged_id": other.id,
-                    "reason": reason,
-                    "schema": kept.schema,
-                }),
-            )),
-        )
-        .await?;
-    Ok(Merged { log, kept })
+    refresh_referrers(conn, &moved).await?;
+    let entry = merge_entry(actor, &kept.case_id, &kept.id, &log.id, &other.id, reason, &kept.schema);
+    Ok((Merged { log, kept }, entry))
+}
+
+fn merge_entry(
+    actor: &str,
+    case_id: &str,
+    kept_id: &str,
+    merge_id: &str,
+    merged_id: &str,
+    reason: &str,
+    schema: &str,
+) -> Entry {
+    Entry::new(actor, "entity.merge").case(case_id).subject("entity", kept_id).details(obj(json!({
+        "merge_id": merge_id,
+        "merged_id": merged_id,
+        "reason": reason,
+        "schema": schema,
+    })))
 }
 
 pub(crate) async fn get_merge_log(
@@ -324,8 +286,15 @@ pub async fn undo_merge(conn: &mut PgConnection, merge_id: &str, actor: &str) ->
     recompute_schema(conn, &merged.id).await?;
     refresh_entity(conn, &merged.id).await?;
     refresh_entity(conn, &log.kept_id).await?;
+    // One of the two may be all that was left of the other.
+    sqlx::query!(
+        r#"UPDATE graph.entity SET emptied = graph.emptied_by_undo(id) WHERE id = ANY($1::varchar[])"#,
+        &[root_of(conn, &log.kept_id).await?, merged.id.clone()] as &[String],
+    )
+    .execute(&mut *conn)
+    .await?;
     let moved = cluster_of(conn, &merged.id).await?;
-    refresh_referrers(conn, &log.case_id, &moved).await?;
+    refresh_referrers(conn, &moved).await?;
     keep_apart(conn, &log.case_id, &log.kept_id, &log.merged_id, "merge undone").await?;
     audit::append(
         conn,
@@ -354,7 +323,7 @@ pub async fn split(
     let wanted: Vec<i64> = statement_ids.iter().copied().collect::<BTreeSet<_>>().into_iter().collect();
     let chosen = sqlx::query!(
         "SELECT id, entity_id, case_id, prop, prop_type, value, value_norm, lang, origin, adapter, run_id, \
-         evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status \
+         evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status, import_only \
          FROM graph.statement WHERE id = ANY($1::bigint[]) AND entity_id = ANY($2::varchar[]) \
          AND retracted_at IS NULL ORDER BY id",
         &wanted,
@@ -383,7 +352,7 @@ pub async fn split(
     }
 
     let at = now();
-    let mut new = Entity {
+    let new = Entity {
         id: format!("hd-u-{}", new_id()),
         case_id: root.case_id.clone(),
         schema: root.schema.clone(),
@@ -407,10 +376,11 @@ pub async fn split(
     .await?;
     for st in &chosen {
         // As in the reference, the copy keeps every provenance field but `ai_meta`.
-        sqlx::query!(
+        let copy = sqlx::query_scalar!(
             "INSERT INTO graph.statement (key, entity_id, case_id, prop, prop_type, value, value_norm, lang, \
-             origin, adapter, run_id, evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+             origin, adapter, run_id, evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status, \
+             import_only) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING id",
             key_of(
                 &new.id,
                 &st.prop,
@@ -436,6 +406,16 @@ pub async fn split(
             st.first_seen,
             st.last_seen,
             st.ai_status,
+            st.import_only,
+        )
+        .fetch_one(&mut *conn)
+        .await?;
+        // An import that is undone takes back the copy too.
+        sqlx::query!(
+            "INSERT INTO graph.import_statement (import_id, statement_id, sheet, line) \
+             SELECT import_id, $2, sheet, line FROM graph.import_statement WHERE statement_id = $1",
+            st.id,
+            copy,
         )
         .execute(&mut *conn)
         .await?;
@@ -443,7 +423,7 @@ pub async fn split(
     sqlx::query!("UPDATE graph.statement SET retracted_at = $2 WHERE id = ANY($1::bigint[])", &wanted, at)
         .execute(&mut *conn)
         .await?;
-    fill_fingerprint(conn, &mut new).await?;
+    fill_fingerprints(conn, std::slice::from_ref(&new.id)).await?;
     let donors: BTreeSet<&str> = chosen.iter().map(|st| st.entity_id.as_str()).collect();
     for donor in donors {
         let mut donor = entity(conn, donor).await?;
@@ -463,343 +443,49 @@ pub async fn split(
     Ok(new)
 }
 
-/// An entity created without its strong identifier (added later, or split off) gets its
-/// fingerprint once its statements carry one.
-async fn fill_fingerprint(conn: &mut PgConnection, entity: &mut Entity) -> Result<()> {
-    if entity.fingerprint.is_some() {
-        return Ok(());
-    }
-    let props = own_props(conn, &entity.id).await?;
-    if let Ok(Some(fp)) = heimdall_ftm::fingerprint(&entity.base_schema, &props) {
-        set_fingerprint(conn, &entity.id, Some(&fp)).await?;
-        entity.fingerprint = Some(fp);
-    }
-    Ok(())
-}
-
-async fn has_live(conn: &mut PgConnection, members: &[String]) -> Result<bool> {
-    Ok(sqlx::query_scalar!(
-        "SELECT id FROM graph.statement WHERE entity_id = ANY($1::varchar[]) AND retracted_at IS NULL \
-         AND (ai_status IS NULL OR ai_status = 'accepted') LIMIT 1",
-        members,
-    )
-    .fetch_optional(&mut *conn)
-    .await?
-    .is_some())
-}
-
-/// Pivot forms of the cluster's live values, by property.
-async fn norms(
-    conn: &mut PgConnection,
-    members: &[String],
-    props: &[&str],
-) -> Result<BTreeMap<String, BTreeSet<String>>> {
-    let props: Vec<String> = props.iter().map(|p| (*p).to_owned()).collect();
-    let rows = sqlx::query!(
-        r#"SELECT prop, value_norm AS "value_norm!" FROM graph.statement WHERE entity_id = ANY($1::varchar[])
-           AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL AND retracted_at IS NULL
-           AND (ai_status IS NULL OR ai_status = 'accepted')"#,
-        members,
-        &props,
+/// Entities created without their strong identifier (added later, or split off) get their
+/// fingerprint once their statements carry one.
+async fn fill_fingerprints(conn: &mut PgConnection, ids: &[String]) -> Result<()> {
+    let without = sqlx::query!(
+        "SELECT id, base_schema FROM graph.entity WHERE id = ANY($1::varchar[]) AND fingerprint IS NULL",
+        ids,
     )
     .fetch_all(&mut *conn)
     .await?;
-    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for row in rows {
-        out.entry(row.prop).or_default().insert(row.value_norm);
-    }
-    Ok(out)
-}
-
-/// (entity, prop) of other entities in the case holding one of `norms` in the same property.
-async fn holders(
-    conn: &mut PgConnection,
-    case_id: &str,
-    norms: &BTreeMap<String, BTreeSet<String>>,
-    exclude: &[String],
-) -> Result<Vec<(String, String)>> {
-    if norms.is_empty() {
-        return Ok(Vec::new());
-    }
-    // One (prop, value) pair per row: the same match as Python's OR of `prop = p AND value_norm IN (...)`.
-    // The values are looked up first, on their own: left to choose, Postgres reads the whole case
-    // while it has no statistics for it, which is always so inside a big import.
-    let (props, values): (Vec<String>, Vec<String>) =
-        norms.iter().flat_map(|(p, vs)| vs.iter().map(move |v| (p.clone(), v.clone()))).unzip();
-    let rows = sqlx::query!(
-        r#"WITH same AS MATERIALIZED (
-               SELECT entity_id, case_id, prop, value_norm FROM graph.statement
-               WHERE value_norm = ANY($4::text[]) AND retracted_at IS NULL
-                 AND (ai_status IS NULL OR ai_status = 'accepted')
-           )
-           SELECT DISTINCT st.entity_id AS "entity_id!", st.prop AS "prop!" FROM same st
-           JOIN unnest($3::varchar[], $4::text[]) AS want(prop, norm) ON st.prop = want.prop AND st.value_norm = want.norm
-           WHERE st.case_id = $1 AND NOT (st.entity_id = ANY($2::varchar[]))"#,
-        case_id,
-        exclude,
-        &props,
-        &values,
-    )
-    .fetch_all(&mut *conn)
-    .await?;
-    Ok(rows.into_iter().map(|r| (r.entity_id, r.prop)).collect())
-}
-
-/// Which of `props` the entities `among` share a value of with `norms`, as [`holders`] gives them.
-async fn sharers(
-    conn: &mut PgConnection,
-    norms: &BTreeMap<String, BTreeSet<String>>,
-    among: &[String],
-) -> Result<Vec<(String, String)>> {
-    if norms.is_empty() || among.is_empty() {
-        return Ok(Vec::new());
-    }
-    let props: Vec<String> = norms.keys().cloned().collect();
-    let rows = sqlx::query!(
-        r#"SELECT entity_id, prop, value_norm AS "value_norm!" FROM graph.statement
-           WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL
-             AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')"#,
-        among,
-        &props,
-    )
-    .fetch_all(&mut *conn)
-    .await?;
-    let shared = rows.into_iter().filter(|r| norms.get(&r.prop).is_some_and(|n| n.contains(&r.value_norm)));
-    Ok(shared.map(|r| (r.entity_id, r.prop)).collect())
-}
-
-/// The numbers these entities have in their countries' company registers, each read from one
-/// entity's own values.
-async fn register_numbers(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<(String, String)>> {
-    let mut out = Vec::new();
-    for id in ids {
-        if let Some(number) = heimdall_ftm::register_number(&own_props(conn, id).await?) {
-            out.push((id.clone(), number));
-        }
-    }
-    Ok(out)
-}
-
-/// Companies of the case with the register number of one of `members`. An LEI is the stronger
-/// identifier (03 §3), so a company known by its LEI has another fingerprint than the same company
-/// known by its number alone; this is what brings the two together. A number that repeats within its
-/// country (a German one, between courts) says too little for that, whichever source wrote it.
-async fn same_register_number(
-    conn: &mut PgConnection,
-    case_id: &str,
-    members: &[String],
-) -> Result<Vec<String>> {
-    let mine: BTreeSet<String> = register_numbers(conn, members)
-        .await?
+    let schemata: HashMap<String, String> = without
         .into_iter()
-        .map(|(_, number)| number)
-        .filter(|key| key.split_once(':').is_some_and(|(place, _)| heimdall_ftm::numbers_are_national(place)))
+        .filter(|e| heimdall_ftm::identity::strong_id(&e.base_schema).is_some())
+        .map(|e| (e.id, e.base_schema))
         .collect();
-    if mine.is_empty() {
-        return Ok(Vec::new());
-    }
-    // A number written with spaces or dots also finds the one stored plainly.
-    let mut numbers = norms(conn, members, &["registrationNumber"]).await?;
-    let plain = mine.iter().filter_map(|key| key.split_once(':')).map(|(_, number)| number.to_lowercase());
-    numbers.entry("registrationNumber".to_owned()).or_default().extend(plain);
-    let ids: BTreeSet<String> =
-        holders(conn, case_id, &numbers, members).await?.into_iter().map(|(id, _)| id).collect();
-    let found = register_numbers(conn, &ids.into_iter().collect::<Vec<_>>()).await?;
-    Ok(found.into_iter().filter(|(_, number)| mine.contains(number)).map(|(id, _)| id).collect())
-}
-
-/// Another entity of the case that is the same thing by a strong identifier, with the reason.
-async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(Entity, &'static str)>> {
-    let members = cluster_of(conn, &root.id).await?;
-    let fps = fingerprints(conn, &members).await?;
-    let mut candidates: Vec<(String, &'static str)> = Vec::new();
-    let add = |candidates: &mut Vec<(String, &'static str)>, eid: String, reason: &'static str| {
-        if !candidates.iter().any(|(e, _)| *e == eid) {
-            candidates.push((eid, reason));
-        }
-    };
-    if !fps.is_empty() {
-        let fps_list: Vec<String> = fps.iter().cloned().collect();
-        let rows = sqlx::query_scalar!(
-            "SELECT id FROM graph.entity WHERE case_id = $1 AND fingerprint = ANY($2::varchar[]) \
-             AND NOT (id = ANY($3::varchar[]))",
-            root.case_id,
-            &fps_list,
-            &members as &[String],
-        )
-        .fetch_all(&mut *conn)
-        .await?;
-        for eid in rows {
-            add(&mut candidates, eid, "same strong identifier");
-        }
-    }
-    if root.schema == "LegalEntity" || is_a(&root.schema, "Organization") {
-        for eid in same_register_number(conn, &root.case_id, &members).await? {
-            add(&mut candidates, eid, SAME_NUMBER);
-        }
-    }
-    if is_a(&root.schema, "LegalEntity") {
-        let emails = norms(conn, &members, &["email"]).await?;
-        for (eid, _) in holders(conn, &root.case_id, &emails, &members).await? {
-            add(&mut candidates, eid, "same email");
-        }
-    }
-    if candidates.is_empty() {
-        return Ok(None);
-    }
-    let roots = roots_of(conn, candidates.iter().map(|(e, _)| e.clone())).await?;
-    let mut by_root: Vec<(String, &'static str)> = Vec::new();
-    for (eid, reason) in &candidates {
-        let r = &roots[eid];
-        if *r != root.id && !by_root.iter().any(|(x, _)| x == r) {
-            by_root.push((r.clone(), reason));
-        }
-    }
-    let ids: Vec<String> = by_root.iter().map(|(r, _)| r.clone()).collect();
-    let mut others = entities_by_id(conn, &ids).await?;
-    others.sort_by(|a, b| (a.created_at, &a.id).cmp(&(b.created_at, &b.id)));
-    for other in others {
-        let reason = by_root.iter().find(|(r, _)| *r == other.id).map_or("", |(_, reason)| reason);
-        if compatible(&root.schema, &other.schema).is_none() {
-            continue;
-        }
-        let other_members = cluster_of(conn, &other.id).await?;
-        if !has_live(conn, &other_members).await? {
-            continue; // only AI proposals so far (AI-001)
-        }
-        if reason == "same email" {
-            let theirs = fingerprints(conn, &other_members).await?;
-            if !fps.is_empty() && !theirs.is_empty() && fps.is_disjoint(&theirs) {
-                continue; // different strong identifiers: two things that share a mailbox
-            }
-        }
-        if reason == SAME_NUMBER {
-            let (mine, theirs) = (
-                norms(conn, &members, &["leiCode"]).await?,
-                norms(conn, &other_members, &["leiCode"]).await?,
-            );
-            if let (Some(mine), Some(theirs)) = (mine.get("leiCode"), theirs.get("leiCode"))
-                && mine.is_disjoint(theirs)
-            {
-                continue; // two LEIs are two companies, whatever number they were filed under
-            }
-        }
-        if kept_apart(conn, &members, &other_members).await? {
-            continue;
-        }
-        return Ok(Some((other, reason)));
-    }
-    Ok(None)
-}
-
-/// Record weak matches of `root` as open suggestions (GRAPH-003).
-async fn suggest(conn: &mut PgConnection, root: &Entity) -> Result<()> {
-    let members = cluster_of(conn, &root.id).await?;
-    let props: Vec<&str> = GROUP_OF.iter().map(|(p, _)| *p).collect();
-    let mine = norms(conn, &members, &props).await?;
-    if mine.is_empty() {
-        return Ok(());
-    }
-    // Every rule needs a shared name, phone or email, so only entities sharing one are looked at for
-    // the rest: in a big case thousands share a country.
-    let (anchors, others): (BTreeMap<_, _>, BTreeMap<_, _>) =
-        mine.into_iter().partition(|(prop, _)| ANCHORS.contains(&prop.as_str()));
-    let anchored = holders(conn, &root.case_id, &anchors, &members).await?;
-    let roots = roots_of(conn, anchored.iter().map(|(eid, _)| eid.clone())).await?;
-    let candidates: BTreeSet<String> = roots.values().filter(|r| **r != root.id).cloned().collect();
-    if candidates.is_empty() {
-        return Ok(());
-    }
-    let clusters = clusters_of(conn, candidates).await?;
-    let root_of: HashMap<&str, &str> =
-        clusters.iter().flat_map(|(r, ids)| ids.iter().map(|id| (id.as_str(), r.as_str()))).collect();
-    let among: Vec<String> = clusters.values().flatten().cloned().collect();
-    let mut groups: BTreeMap<String, BTreeSet<&'static str>> = BTreeMap::new();
-    for (eid, prop) in anchored.into_iter().chain(sharers(conn, &others, &among).await?) {
-        if let (Some(root), Some(group)) = (root_of.get(eid.as_str()), group_of(&prop)) {
-            groups.entry((*root).to_owned()).or_default().insert(group);
-        }
-    }
-    let fps = fingerprints(conn, &members).await?;
-    let ids: Vec<String> = groups.keys().cloned().collect();
-    for other in entities_by_id(conn, &ids).await? {
-        let found = &groups[&other.id];
-        let Some((_, score, reason)) =
-            RULES.iter().find(|(needs, _, _)| needs.iter().all(|g| found.contains(g)))
-        else {
-            continue;
-        };
-        if compatible(&root.schema, &other.schema).is_none() {
-            continue;
-        }
-        let other_members = cluster_of(conn, &other.id).await?;
-        let theirs = fingerprints(conn, &other_members).await?;
-        if !fps.is_empty() && !theirs.is_empty() && fps.is_disjoint(&theirs) {
-            continue;
-        }
-        if kept_apart(conn, &members, &other_members).await? {
-            continue;
-        }
-        open_suggestion(conn, &root.case_id, &root.id, &other.id, reason, *score).await?;
-    }
-    Ok(())
-}
-
-/// Record a weak match as an open suggestion, or raise the score of the one there is.
-async fn open_suggestion(
-    conn: &mut PgConnection,
-    case_id: &str,
-    a: &str,
-    b: &str,
-    reason: &str,
-    score: f32,
-) -> Result<()> {
-    let (first, second) = pair(a, b);
-    sqlx::query!(
-        "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) \
-             VALUES ($1, $2, $3, $4, $5, $6) \
-             ON CONFLICT (entity_a, entity_b) DO UPDATE \
-               SET reason = excluded.reason, score = excluded.score, updated_at = $7 \
-               WHERE s.status = 'open' AND s.score < excluded.score",
-        new_id(),
-        case_id,
-        first,
-        second,
-        reason,
-        score,
-        now(),
-    )
-    .execute(&mut *conn)
-    .await?;
-    Ok(())
-}
-
-/// Suggest merging the two accounts of a live [`SAME_AVATAR`] link (INV-003). The one weak rule that
-/// holds between different strong identifiers: accounts on two platforms always have those, and one
-/// person using both is what a shared avatar hints at. Never merges on its own.
-async fn suggest_same_avatar(conn: &mut PgConnection, link: &Entity) -> Result<()> {
-    let props = own_props(conn, &link.id).await?;
-    for subject in props.get("subject") {
-        for object in props.get("object") {
-            let roots = roots_of(conn, [subject.as_str(), object.as_str()]).await?;
-            let (a, b) = (&roots[subject], &roots[object]);
-            if a == b {
-                continue;
-            }
-            let (a, b) = (entity(conn, a).await?, entity(conn, b).await?);
-            let (a_members, b_members) = (cluster_of(conn, &a.id).await?, cluster_of(conn, &b.id).await?);
-            if compatible(&a.schema, &b.schema).is_none()
-                || !has_live(conn, &a_members).await?
-                || !has_live(conn, &b_members).await?
-                || kept_apart(conn, &a_members, &b_members).await?
-            {
-                continue;
-            }
-            let (score, reason) = SAME_AVATAR_RULE;
-            open_suggestion(conn, &link.case_id, &a.id, &b.id, reason, score).await?;
+    let ids: Vec<String> = schemata.keys().cloned().collect();
+    for (id, props) in own_props_of(conn, &ids).await? {
+        if let Ok(Some(fp)) = heimdall_ftm::fingerprint(&schemata[&id], &props) {
+            set_fingerprint(conn, &id, Some(&fp)).await?;
         }
     }
     Ok(())
+}
+
+/// What resolution did for a set of entities.
+#[derive(Default)]
+pub(crate) struct Resolved {
+    pub merged: usize,
+    /// Pairs recorded or already open.
+    pub suggested: usize,
+    pub suggestions_left_out: usize,
+    /// The audit rows of the merges, for the caller to append: an append holds the one lock of the
+    /// audit chain until the transaction ends, so whoever has more to do keeps them for the end.
+    pub audit: Vec<Entry>,
+}
+
+/// Bounds on what a load may suggest. The rules pair everything that shares a value, which for
+/// thousands of rows is more than anyone reads.
+#[derive(Clone, Copy)]
+pub(crate) struct SuggestionLimits {
+    /// A value more entities than this hold suggests nothing.
+    pub shared_by: usize,
+    /// The best ones that are kept.
+    pub most: usize,
 }
 
 /// Run entity resolution for an entity that just got statements: merge it with any entity of the
@@ -807,36 +493,139 @@ async fn suggest_same_avatar(conn: &mut PgConnection, link: &Entity) -> Result<(
 /// suggestions. Returns the root that now carries the entity. [`crate::service::write_entity`]
 /// calls it; call it again when AI proposals are accepted.
 pub async fn resolve_entity(conn: &mut PgConnection, entity_id: &str) -> Result<Entity> {
-    resolve_audited(conn, entity_id, &mut Audit::Now).await
+    let case_id = entity(conn, entity_id).await?.case_id;
+    lock_case(conn, &case_id).await?;
+    let resolved = resolve_many(conn, &case_id, &[entity_id.to_owned()], None).await?;
+    for entry in resolved.audit {
+        audit::append(conn, entry).await?;
+    }
+    let root = root_of(conn, entity_id).await?;
+    entity(conn, &root).await
 }
 
-/// [`resolve_entity`], with its merges audited when `audit` says.
-pub(crate) async fn resolve_audited(
+/// [`resolve_entity`] for many entities of a case, in the order given, whose lock the caller holds.
+/// Captions and edges of everything concerned are rebuilt.
+pub(crate) async fn resolve_many(
     conn: &mut PgConnection,
-    entity_id: &str,
-    audit: &mut Audit,
-) -> Result<Entity> {
-    let mut first = entity(conn, entity_id).await?;
-    lock_case(conn, &first.case_id).await?;
-    fill_fingerprint(conn, &mut first).await?;
-    let root_id = root_of(conn, entity_id).await?;
-    let mut root = entity(conn, &root_id).await?;
-    for _ in 0..MAX_ROUNDS {
-        let Some((other, reason)) = strong_match(conn, &root).await? else { break };
-        let (kept, gone) = if (root.created_at, &root.id) <= (other.created_at, &other.id) {
-            (&root, &other)
-        } else {
-            (&other, &root)
-        };
-        let (kept, gone) = (kept.id.clone(), gone.id.clone());
-        root = merge_audited(conn, &kept, &gone, SYSTEM, reason, None, audit).await?.kept;
+    case_id: &str,
+    ids: &[String],
+    limits: Option<SuggestionLimits>,
+) -> Result<Resolved> {
+    fill_fingerprints(conn, ids).await?;
+    let mut matcher = Matcher::new(case_id);
+    matcher.add(conn, ids).await?;
+    let merges = matcher.merge(conn, ids).await?;
+    let audit = write_merges(conn, case_id, &merges).await?;
+    let links = ids.iter().filter_map(|id| matcher.root_of(id)).filter(|root| root.schema == SAME_AVATAR);
+    let links: BTreeSet<String> = links.map(|link| link.id.clone()).collect();
+    matcher.add_avatars(conn, &Vec::from_iter(links)).await?;
+    let mut suggestions = matcher.suggest(ids, limits.map(|l| l.shared_by));
+    let mut left_out = 0;
+    if let Some(limits) = limits
+        && suggestions.len() > limits.most
+    {
+        suggestions.sort_by(|a, b| b.score.total_cmp(&a.score));
+        left_out = suggestions.len() - limits.most;
+        suggestions.truncate(limits.most);
     }
-    if root.schema == SAME_AVATAR {
-        suggest_same_avatar(conn, &root).await?;
-    } else {
-        suggest(conn, &root).await?;
+    write_suggestions(conn, case_id, &suggestions).await?;
+    let moved: Vec<String> = merges.iter().flat_map(|m| m.moved.iter().cloned()).collect();
+    let mut stale: BTreeSet<String> =
+        ids.iter().filter_map(|id| matcher.root_of(id)).map(|root| root.id.clone()).collect();
+    stale.extend(referrers(conn, &moved).await?);
+    refresh_roots(conn, &Vec::from_iter(stale)).await?;
+    Ok(Resolved { merged: merges.len(), suggested: suggestions.len(), suggestions_left_out: left_out, audit })
+}
+
+/// Ids that sort in the order given: those of one millisecond don't by themselves.
+fn new_ids(n: usize) -> Vec<String> {
+    let mut ids: Vec<String> = (0..n).map(|_| new_id()).collect();
+    ids.sort_unstable();
+    ids
+}
+
+/// Write merges to the entities and the merge log. Returns their audit rows.
+pub(crate) async fn write_merges(
+    conn: &mut PgConnection,
+    case_id: &str,
+    merges: &[Merge],
+) -> Result<Vec<Entry>> {
+    if merges.is_empty() {
+        return Ok(Vec::new());
     }
-    refresh_entity(conn, &root.id).await
+    let ids = new_ids(merges.len());
+    let kept: Vec<String> = merges.iter().map(|m| m.kept.clone()).collect();
+    let merged: Vec<String> = merges.iter().map(|m| m.merged.clone()).collect();
+    let reasons: Vec<String> = merges.iter().map(|m| m.reason.to_owned()).collect();
+    // The last merge into an entity has its schema.
+    let schemata: BTreeMap<&str, &str> =
+        merges.iter().map(|m| (m.kept.as_str(), m.schema.as_str())).collect();
+    let (roots, schemata): (Vec<String>, Vec<String>) =
+        schemata.into_iter().map(|(id, schema)| (id.to_owned(), schema.to_owned())).unzip();
+    sqlx::query!(
+        "UPDATE graph.entity e SET merged_into = m.kept \
+         FROM unnest($1::varchar[], $2::varchar[]) AS m(merged, kept) WHERE e.id = m.merged",
+        &merged,
+        &kept,
+    )
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query!(
+        "UPDATE graph.entity e SET schema = m.schema \
+         FROM unnest($1::varchar[], $2::varchar[]) AS m(id, schema) WHERE e.id = m.id",
+        &roots,
+        &schemata,
+    )
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO graph.merge_log (id, case_id, kept_id, merged_id, actor, reason, ts) \
+         SELECT id, $5, kept, merged, $6, reason, $7 \
+         FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::text[]) AS m(id, kept, merged, reason)",
+        &ids,
+        &kept,
+        &merged,
+        &reasons,
+        case_id,
+        SYSTEM,
+        now(),
+    )
+    .execute(&mut *conn)
+    .await?;
+    let logged = merges.iter().zip(&ids);
+    Ok(logged
+        .map(|(m, id)| merge_entry(SYSTEM, case_id, &m.kept, id, &m.merged, m.reason, &m.schema))
+        .collect())
+}
+
+/// Record weak matches as open suggestions (GRAPH-003), or raise the score of those there are.
+async fn write_suggestions(conn: &mut PgConnection, case_id: &str, found: &[Suggestion]) -> Result<()> {
+    if found.is_empty() {
+        return Ok(());
+    }
+    let ids = new_ids(found.len());
+    let a: Vec<String> = found.iter().map(|s| s.a.clone()).collect();
+    let b: Vec<String> = found.iter().map(|s| s.b.clone()).collect();
+    let reasons: Vec<String> = found.iter().map(|s| s.reason.to_owned()).collect();
+    let scores: Vec<f32> = found.iter().map(|s| s.score).collect();
+    sqlx::query!(
+        "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) \
+         SELECT id, $6, a, b, reason, score \
+         FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::text[], $5::real[]) AS n(id, a, b, reason, score) \
+         ON CONFLICT (entity_a, entity_b) DO UPDATE \
+           SET reason = excluded.reason, score = excluded.score, updated_at = $7 \
+           WHERE s.status = 'open' AND s.score < excluded.score",
+        &ids,
+        &a,
+        &b,
+        &reasons,
+        &scores,
+        case_id,
+        now(),
+    )
+    .execute(&mut *conn)
+    .await?;
+    Ok(())
 }
 
 // Reads for the API

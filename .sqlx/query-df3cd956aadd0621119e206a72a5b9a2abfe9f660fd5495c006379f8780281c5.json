@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.import_statement (import_id, statement_id, sheet, line) SELECT $1, statement_id, sheet, line FROM unnest($2::bigint[], $3::text[], $4::integer[]) AS n(statement_id, sheet, line)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int8Array",
+        "TextArray",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df3cd956aadd0621119e206a72a5b9a2abfe9f660fd5495c006379f8780281c5"
+}

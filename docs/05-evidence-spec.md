@@ -68,7 +68,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 - Table `core.audit_log` is **append-only**. The DB role used by the app has `INSERT, SELECT` on it but no `UPDATE`/`DELETE`, and a trigger rejects modifications.
 - **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and raises a critical alert on any break.
-- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), entity stream import (`graph.import`, on the file), case export (`case.export`, on the ZIP, with the choice and the counts).
+- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, the operator's word on entities of different cases (`entity.same_as`, `entity.not_same_as`, `entity.same_as_withdraw`: a row in each case with the same `same_as_id`, which doesn't name the other case's entity), settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), import of a file's entities (`graph.import`, on the file, with its counts; one row for all its entities, and an `entity.merge` for each merge) and its undo (`graph.import_undo`, with an `entity.merge_undo` for each merge taken back), case export (`case.export`, on the ZIP, with the choice and the counts).
 
 ## 4. Integrity verification (EVD-005)
 
@@ -123,13 +123,34 @@ audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per 
 - Files of an earlier export never are.
 - Audit rows: all of the case's when everything was picked; otherwise only those about an included entity, file, note or investigation, and of these none that names an entity, file or note outside the export. Rows about the case itself (tags, earlier titles) stay out too. The rest is counted in `audit.withheld`.
 
-**`manifest.json`** has `type: "case_export"`, `version` (1), `generator`, `created_at`, `title`, `case`, `selection` (`all`, `cited`, `chosen` or `none` for each kind), `report` (hash and size), `evidence` (per item `file`, `sha256`, `size`, `mime`, `name`, `captured_at`, `origin`, `source_url`, `adapter`, `adapter_version`, `run_id`, `derived_from`, `transform`, `archive_urls`), `bundles` (per location the manifest, the subject and the parts by role), `graph`, `audit` (rows, withheld, whether the whole chain held when the export was made, and its newest row) and `left_out`.
+**The narrative (AI-003, card W1.2).** The operator can have an AI model draft an account of the case for the report. It is a job of its own (`report_narrative`, on the AI worker) under the case's AI policy and the spending caps, and it changes nothing in the case.
+
+- The model reads what the report would hold with the same choice, and nothing else: the entities' statements, the notes, the confirmed locations with their trail (the operator's reason and marks, the challenge, the accepted clues, the places ruled out) and the list of files.
+- Each sentence cites what it rests on. One that cites nothing the model was given is dropped and counted.
+- A draft is never put in by itself. The operator takes it over, edits the text and sends it with the export. A number in brackets (`[3]`) in the text is a source of that draft; the report numbers them anew and links each to the place in the report.
+- The export refuses a narrative drafted from more than it holds (422), and a text that cites something that isn't in the export any more fails the run with the source's name. So a narrative can't bring in what was left out by citing it; what the operator writes themselves is theirs, as in `opening`.
+- The report says that an AI model drafted the text, which one, with which prompt, and whether the operator edited it. The manifest and the audit entry say the same.
+
+**`manifest.json`** has `type: "case_export"`, `version` (1), `generator`, `created_at`, `title`, `case`, `selection` (`all`, `cited`, `chosen` or `none` for each kind), `report` (hash and size), `evidence` (per item `file`, `sha256`, `size`, `mime`, `name`, `captured_at`, `origin`, `source_url`, `adapter`, `adapter_version`, `run_id`, `derived_from`, `transform`, `archive_urls`), `bundles` (per location the manifest, the subject and the parts by role), `graph`, `audit` (rows, withheld, whether the whole chain held when the export was made, and its newest row), `left_out`, and since W1.2 `narrative` (`null`, or `drafted_by` with provider, model and prompt, `run_id` and `edited`).
 
 **Integrity.** Each file is hashed as it is copied. A file that is missing or changed fails the run, and nothing is captured.
 
 **Time stamps (§6).** With an authority configured, included bundles without a token are stamped first and their tokens go into the ZIP. The ZIP is stamped last: its token is evidence beside it (`<name>.zip.tsr`), offered as a download of its own. A failure is reported with the export and doesn't stop it.
 
-**Checking an export offline.**
+### 7.1 Export of a dossier (CORE-017)
+
+A dossier ([ADR-0061](adr/0061-a-dossier-holds-questions-and-its-export-the-answers.md)) goes out through the same job, with the same files. The job takes the document as it was when the export was asked for, and what its blocks show when the job reads the case. In place of a choice:
+
+- **Entities:** those a block shows. In `graph.ftm.jsonl` an entity has all its values only when a block shows it whole; otherwise it has the properties shown and the value its name comes from, without the ids merged into it. An entity that a shown value only names is in the report by name and nowhere else.
+- **Evidence:** with `shown`, the files of evidence blocks and the bundles of confirmed locations shown whole; with `cited`, also what the shown values and time claims rest on, the media of timelines, and what those were made from. The rest of what is cited is in `left_out`.
+- **No notes, and no picture of the graph.** Audit rows only about the files that go along, and none that names an entity or note no block shows: what was done to an entity says more of it than its block does.
+- A block that can't be shown (its file was deleted, its saved set is gone, its search took too long) refuses the export.
+- A map block becomes a drawing: numbered places on outlines of land and borders, with a scale, and a list under it.
+
+`selection` is `{"entities": "shown", "evidence": "shown" or "cited", "notes": "none"}`, and `manifest.json` has a further field `dossier`: its `id`, its `revision`, and for each block `id`, `kind` and the `entities` or `evidence` it shows. The version stays 1: the script checks such a ZIP as any other.
+
+### 7.2 Checking an export offline
+
 
 ```bash
 python3 scripts/verify_export.py export.zip                                              # also takes an unpacked folder

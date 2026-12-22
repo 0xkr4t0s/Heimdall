@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geo.vessel v SET draught_m = s.draught_m, destination = s.destination, eta = s.eta\n         FROM unnest($1::int4[], $2::float4[], $3::text[], $4::text[]) AS s (mmsi, draught_m, destination, eta)\n         WHERE v.mmsi = s.mmsi\n             AND (v.draught_m, v.destination, v.eta) IS DISTINCT FROM (s.draught_m, s.destination, s.eta)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Float4Array",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "40203b895e96033f22040877945b0701aba3e947f7f6d1bfd2b77838e3f3e83b"
+}

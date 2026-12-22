@@ -32,7 +32,7 @@ impl Default for HttpClientOptions {
 }
 
 /// A builder that uses only the configured route, never ambient proxy environment variables.
-fn builder_for(route: &ResolvedRoute) -> Result<ClientBuilder, AdapterError> {
+pub(crate) fn builder_for(route: &ResolvedRoute) -> Result<ClientBuilder, AdapterError> {
     // The one allowed constructor: every HTTP client in the workspace starts here (06 §2).
     #[allow(clippy::disallowed_methods)]
     let builder = Client::builder().no_proxy();
@@ -65,7 +65,7 @@ fn builder_for(route: &ResolvedRoute) -> Result<ClientBuilder, AdapterError> {
     Ok(builder.proxy(proxy))
 }
 
-fn finish(route: &ResolvedRoute, builder: ClientBuilder) -> Result<Client, AdapterError> {
+pub(crate) fn finish(route: &ResolvedRoute, builder: ClientBuilder) -> Result<Client, AdapterError> {
     builder.build().map_err(|_| {
         AdapterError::not_configured(format!("egress route {}: HTTP client could not be built", route.label))
     })

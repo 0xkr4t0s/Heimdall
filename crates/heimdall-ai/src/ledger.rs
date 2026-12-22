@@ -11,18 +11,23 @@
 //! in tokens (input plus output) or in US dollars; dollars need a price for the model, and a dollar
 //! cap with no price for the model refuses the call rather than letting it through uncounted.
 //! Checking and reserving happen under one advisory lock, so parallel runs can't each slip under
-//! the same cap.
+//! the same cap. A job can have a limit of its own (`jobs.job.max_cost_micros`, CORE-016), in dollars.
+//! A call on one of the operator's subscriptions (AI-014) counts its tokens like any
+//! hosted call and costs nothing, so only the token caps hold it back.
 
 use heimdall_core::config::AiSettings;
 use heimdall_store::sqlx::{self, PgConnection};
 use serde_json::{Value, json};
 use time::{OffsetDateTime, Time};
 
-use crate::limits::{MICROS, SpendLimits, refusal};
+use crate::limits::{MICROS, SpendLimits, TokenPrice, job_refusal, refusal};
+use crate::plans::PlanId;
 use crate::prompts::RenderedPrompt;
 use crate::types::Usage;
 
 pub const SETTING_KEY: &str = "ai.spend";
+/// What a call on a subscription costs beyond the plan itself.
+const FREE: TokenPrice = TokenPrice { input: 0.0, output: 0.0 };
 /// "AISP": one ledger, one lock for check-and-reserve.
 const LOCK_KEY: i64 = 0x4149_5350;
 /// Cautious, as the Ollama provider counts: English runs nearer 4.
@@ -278,12 +283,30 @@ pub async fn reserve_estimate(
 ) -> Result<i64, LedgerError> {
     let (limits, _) = load_limits(conn, ai).await?;
     let Estimate { input_tokens, image_tokens, images } = estimate;
-    let price = if call.hosted { limits.price_for(&call.model) } else { None };
+    let on_a_plan = PlanId::parse(&call.provider).is_some();
+    let limits = if on_a_plan { limits.on_a_plan() } else { limits };
+    let price = if on_a_plan {
+        Some(FREE)
+    } else if call.hosted {
+        limits.price_for(&call.model)
+    } else {
+        None
+    };
     if call.hosted && limits.capped() {
         sqlx::query!("SELECT pg_advisory_xact_lock($1)", LOCK_KEY).execute(&mut *conn).await?;
         let case = totals(conn, Some(&call.case_id), None, None).await?;
         let day = totals(conn, None, Some(today_start()), None).await?;
         if let Some(why) = refusal(&limits, &case, &day, &call.model, input_tokens) {
+            return Err(LedgerError::SpendCapReached(why));
+        }
+    }
+    if call.hosted
+        && let Some(job_id) = &call.job_id
+        && let Some(max) = job_limit(conn, job_id).await?
+    {
+        sqlx::query!("SELECT pg_advisory_xact_lock($1)", LOCK_KEY).execute(&mut *conn).await?;
+        let spent = totals(conn, None, None, Some(std::slice::from_ref(job_id))).await?.cost_micros;
+        if let Some(why) = job_refusal(max, spent, price, &call.model, input_tokens) {
             return Err(LedgerError::SpendCapReached(why));
         }
     }
@@ -311,6 +334,14 @@ pub async fn reserve_estimate(
     Ok(id)
 }
 
+/// The most the job's hosted calls may cost, when whoever started it set a limit.
+async fn job_limit(conn: &mut PgConnection, job_id: &str) -> Result<Option<i64>, sqlx::Error> {
+    let row = sqlx::query_scalar!("SELECT max_cost_micros FROM jobs.job WHERE id = $1", job_id)
+        .fetch_optional(conn)
+        .await?;
+    Ok(row.flatten())
+}
+
 /// Replace the estimate with what the provider counted. Without `usage` (the provider answered but
 /// gave no numbers) the estimate stands. The price is the answering model's, else the price of the
 /// model that was asked.
@@ -322,7 +353,7 @@ pub async fn settle(
     usage: Option<&Usage>,
 ) -> Result<(), LedgerError> {
     let Some(row) = sqlx::query!(
-        "SELECT model, hosted, image_tokens, input_tokens, output_tokens FROM core.ai_usage WHERE id = $1",
+        "SELECT provider, model, hosted, image_tokens, input_tokens, output_tokens FROM core.ai_usage WHERE id = $1",
         row_id
     )
     .fetch_optional(&mut *conn)
@@ -348,7 +379,9 @@ pub async fn settle(
     }
     let mut cost: Option<i64> = None;
     let reprice = row.hosted;
-    if reprice {
+    if PlanId::parse(&row.provider).is_some() {
+        cost = Some(0);
+    } else if reprice {
         let (limits, _) = load_limits(conn, ai).await?;
         cost = limits
             .price_for(&answered)

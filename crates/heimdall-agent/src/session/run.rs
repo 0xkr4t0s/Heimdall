@@ -13,7 +13,7 @@ use heimdall_ai::reply::{Outcome, Turn, TurnOptions, Unfinished};
 use heimdall_ai::turn::{Caller, TurnError, take_turn};
 use heimdall_ai::{AiError, AiErrorClass, LlmProvider};
 use heimdall_geoint::service::{self, GeointError};
-use heimdall_geoint_types::{MAX_CALLS_PER_ROUND, Phase, ToolRequest, ToolResult as GeointResult};
+use heimdall_geoint_types::{MAX_CALLS_PER_ROUND, Phase, Plan, ToolRequest, ToolResult as GeointResult};
 use heimdall_imaging::ImageLimits;
 use heimdall_jobs::agent::{RoundEnd, SessionRun};
 use heimdall_jobs::events;
@@ -27,7 +27,9 @@ use crate::runtime::{AgentRuntime, end_round, is_final, parse_agent};
 use crate::session::looking::{self, Seen, View};
 use crate::session::reader::{self, Contents, Outside, Reading};
 use crate::session::store::{Begun, Found, Known, Out, Round, Session, Writing};
-use crate::session::{budget, store, words};
+use crate::session::{budget, case, store, words};
+
+mod case_tools;
 
 /// The longest a turn may take.
 const TURN: Duration = Duration::from_secs(600);
@@ -73,16 +75,27 @@ pub async fn run(runtime: &AgentRuntime, run: SessionRun<'_>) -> Result<SessionE
         job_id: run.ctx.job_id().to_owned(),
         run_id: run.ctx.run_id().to_owned(),
     };
-    match (Runner { runtime, run, round }).go().await {
+    let runner = async {
+        let mut conn = runtime.db.acquire().await?;
+        let inv = service::get_investigation(&mut conn, &round.investigation_id).await?;
+        Ok::<_, GeointError>(inv.goal.is_some())
+    };
+    let case = runner.await.map_err(|e| run.failure.internal("GeointError", e))?;
+    match (Runner { runtime, run, round, case }).go().await {
         Ok(end) | Err(Stop::End(end)) => Ok(end),
         Err(Stop::Fail(e)) => Err(e),
     }
 }
 
+/// A result to answer with, the texts it is about when this run looked them up itself, and its calls.
+type ToRead = (Box<GeointResult>, Option<Contents>, Vec<ToolCall>);
+
 struct Runner<'a> {
     runtime: &'a AgentRuntime,
     run: SessionRun<'a>,
     round: Round,
+    /// It is a case investigation (AI-009).
+    case: bool,
 }
 
 impl Runner<'_> {
@@ -182,22 +195,26 @@ impl Runner<'_> {
         let opening = self.run.agent.opening().await?;
         let mut tools = Vec::new();
         for tool in opening.tools {
-            if rules::is_tool(&tool.name) || [looking::LIST, looking::VIEW].contains(&tool.name.as_str()) {
+            let own = is_looking(&tool.name) || (self.case && case::ALL.contains(&tool.name.as_str()));
+            if own || rules::is_offered(&tool.name, self.case) {
                 let why = format!("{} is a tool of the runtime's; name the adapter's another way", tool.name);
                 return Err(AdapterError::invalid_input(why).into());
             }
             tools.push(tool);
         }
         tools.extend(looking::tools());
+        if self.case {
+            tools.extend(case::tools());
+        }
         let offered = self
             .runtime
             .tools(&self.round.investigation_id, Some(&self.round.case_id))
             .await
             .map_err(|e| self.geoint(e))?;
-        for offer in &offered.tools {
+        for offer in offered.tools.iter().filter(|t| !opening.without.contains(&t.tool)) {
             let leaves =
                 self.runtime.registry.get(&offer.tool).is_none_or(|r| guard::leaves(r.adapter.meta()));
-            match words::job_tool(offer, leaves) {
+            match words::job_tool(offer, leaves, self.case) {
                 Some(tool) => tools.push(tool),
                 None => tracing::warn!(tool = %offer.tool, "session.tool_without_usable_schema"),
             }
@@ -242,13 +259,33 @@ impl Runner<'_> {
                 .map_err(|e| self.geoint(e))?
         };
         let mut jobs = Vec::new();
+        let mut plan = None;
         for call in &calls {
             // Looking is done over when the results go out: a view is only its label until then.
             if known.contains_key(&call.id) || is_looking(&call.name) {
                 continue;
             }
-            let answer = if rules::is_tool(&call.name) {
-                match self.request(call).await? {
+            let answer = if self.case && case::ALL.contains(&call.name.as_str()) {
+                match self.alive(&session.id, self.case_tool(call)).await?? {
+                    case_tools::Said::Answer(answer) => answer,
+                    case_tools::Said::Read(result, contents) => {
+                        known.insert(call.id.clone(), Known::Read(result, contents));
+                        continue;
+                    }
+                    case_tools::Said::Plan(_) if plan.is_some() => {
+                        SessionAnswer::error("not proposed: one plan at a time, and this turn has another")
+                    }
+                    case_tools::Said::Plan(proposed) => {
+                        plan = Some(proposed);
+                        continue;
+                    }
+                }
+            } else if rules::is_offered(&call.name, self.case) {
+                let request = match self.unplanned(&call.name).await? {
+                    Some(why) => Err(why),
+                    None => self.request(call).await?,
+                };
+                match request {
                     Ok(request) => {
                         jobs.push((call, request));
                         continue;
@@ -264,8 +301,8 @@ impl Runner<'_> {
             self.commit(w).await?;
             known.insert(call.id.clone(), Known::Answer(answer));
         }
-        if !jobs.is_empty() {
-            self.ask_for(session, &jobs).await?;
+        if !jobs.is_empty() || plan.is_some() {
+            self.ask_for(session, &jobs, plan).await?;
             return Ok(false);
         }
 
@@ -279,7 +316,9 @@ impl Runner<'_> {
                 match found {
                     Some(Known::Answer(answer)) => self.parts(answer, &mut shown).await,
                     // `read` has made an answer of each.
-                    Some(Known::Result(_)) => Err(AdapterError::parse_error("a result wasn't read").into()),
+                    Some(Known::Result(_) | Known::Read(..)) => {
+                        Err(AdapterError::parse_error("a result wasn't read").into())
+                    }
                     None => self.look(call, &mut shown).await,
                 }
             });
@@ -304,17 +343,23 @@ impl Runner<'_> {
         known: &mut BTreeMap<String, Known>,
     ) -> Step<()> {
         // Calls that asked for the same share a job and its result.
-        let mut jobs: BTreeMap<String, (Box<GeointResult>, Vec<ToolCall>)> = BTreeMap::new();
+        let mut jobs: BTreeMap<String, ToRead> = BTreeMap::new();
         for call in calls {
-            if let Some(Known::Result(result)) = known.get(&call.id) {
-                let same = jobs.entry(result.call_id.clone()).or_insert_with(|| (result.clone(), Vec::new()));
-                same.1.push(call.clone());
-            }
+            let (result, contents) = match known.get(&call.id) {
+                Some(Known::Result(result)) => (result, None),
+                Some(Known::Read(result, contents)) => (result, Some(contents)),
+                _ => continue,
+            };
+            let same = jobs
+                .entry(result.call_id.clone())
+                .or_insert_with(|| (result.clone(), contents.cloned(), Vec::new()));
+            same.2.push(call.clone());
         }
         let mut unread = Vec::new();
-        for (result, same) in jobs.into_values() {
-            let mut contents = Contents::new();
-            if let Some(run_id) = result.run_id.as_deref().filter(|_| reader::is_outside(&result)) {
+        for (result, found, same) in jobs.into_values() {
+            let here = found.is_some();
+            let mut contents = found.unwrap_or_default();
+            if let Some(run_id) = result.run_id.as_deref().filter(|_| !here && reader::is_outside(&result)) {
                 let mut conn = self.runtime.db.acquire().await.map_err(|e| self.db(e))?;
                 contents = store::contents(&mut conn, &self.round.case_id, run_id)
                     .await
@@ -439,8 +484,14 @@ impl Runner<'_> {
         Ok(Ok(ToolRequest { tool: call.name.clone(), input, reason: cut(Some(&reason), REASON_CHARS) }))
     }
 
-    /// Ends the round with these calls. The same call twice is one job with one result.
-    async fn ask_for(&self, session: &Session, jobs: &[(&ToolCall, ToolRequest)]) -> Step<()> {
+    /// Ends the round with these calls, and a plan the operator has to decide on. The same call twice is one
+    /// job with one result.
+    async fn ask_for(
+        &self,
+        session: &Session,
+        jobs: &[(&ToolCall, ToolRequest)],
+        plan: Option<Plan>,
+    ) -> Step<()> {
         let requests: Vec<ToolRequest> = jobs.iter().map(|(_, r)| r.clone()).collect();
         let mut unique = rules::unique_requests(&requests);
         unique.truncate(MAX_CALLS_PER_ROUND);
@@ -463,6 +514,7 @@ impl Runner<'_> {
             kept.map_err(|e| self.geoint(e))?;
         }
         self.end_round(&mut w, unique, None)?;
+        w.st.proposed_plan = plan;
         w.save_state().await.map_err(|e| self.geoint(e))?;
         self.commit(w).await
     }
