@@ -5,13 +5,13 @@
 name: heimdall
 
 # One image for api, worker, browser-worker and collector. Only `api` builds it; the rest reuse it.
-x-backend: &backend
-  image: heimdall-backend:dev
+x-heimdall: &heimdall
+  image: heimdall:dev
   pull_policy: never
   env_file: .env
-  environment: &backend-env
-    HEIMDALL_DB__URL: postgresql+asyncpg://heimdall_app:${HEIMDALL_DB_APP_PASSWORD}@postgres:5432/heimdall
-    HEIMDALL_DB__MIGRATION_URL: postgresql+asyncpg://heimdall:${HEIMDALL_DB_OWNER_PASSWORD}@postgres:5432/heimdall
+  environment: &heimdall-env
+    HEIMDALL_DB__URL: postgres://heimdall_app:${HEIMDALL_DB_APP_PASSWORD}@postgres:5432/heimdall
+    HEIMDALL_DB__MIGRATION_URL: postgres://heimdall:${HEIMDALL_DB_OWNER_PASSWORD}@postgres:5432/heimdall
     HEIMDALL_REDIS_URL: redis://redis:6379/0
     HEIMDALL_EVIDENCE_DIR: /evidence
   volumes:
@@ -28,21 +28,22 @@ x-backend: &backend
   restart: unless-stopped
 
 services:
-  # Applies migrations on every `up`, before anything else starts (idempotent).
+  # Applies migrations on every `up`, before anything else starts (idempotent). It refuses a database
+  # the Python backend built until `heimdall db adopt` has taken it over (10-runbook §4.1).
   migrate:
-    <<: *backend
+    <<: *heimdall
     command: ["heimdall", "migrate"]
     restart: "no"
     depends_on:
       postgres: { condition: service_healthy }
 
   api:
-    <<: *backend
+    <<: *heimdall
     pull_policy: build
     build:
       context: ..
-      dockerfile: deploy/images/backend.Dockerfile
-      target: backend
+      dockerfile: deploy/images/heimdall.Dockerfile
+      target: heimdall
     command: ["heimdall", "api", "--host", "0.0.0.0", "--port", "8080"]
     ports:
       - "127.0.0.1:8080:8080"
@@ -53,20 +54,24 @@ services:
       retries: 6
 
   worker:
-    <<: *backend
+    <<: *heimdall
     command: ["heimdall", "worker", "--queue", "default"]
+    volumes:
+      - evidence:/evidence
+      # Root certificates of a timestamp authority (HEIMDALL_TIMESTAMP__CA_FILE, 05 §6).
+      - ./certs:/certs:ro
 
   # Heavy tool adapters (media_ingest's yt-dlp downloads; keyframes and metadata from M1.2/M1.3).
   media-worker:
-    <<: *backend
+    <<: *heimdall
     command: ["heimdall", "worker", "--queue", "media"]
 
   # AI adapters (M2.7 ai_extract): calls to the case's LLM, which can take minutes each (ADR-0010).
   ai-worker:
-    <<: *backend
+    <<: *heimdall
     command: ["heimdall", "worker", "--queue", "ai"]
     environment:
-      <<: *backend-env
+      <<: *heimdall-env
       HEIMDALL_GEOINT__EXTRA_SKILLS_DIR: /skills
     volumes:
       - evidence:/evidence
@@ -77,12 +82,12 @@ services:
   # Its display is served over VNC on the internal network for challenge hand-off; the API relays it
   # to the signed-in operator (UI-003, ADR-0013). No port is published.
   browser-worker:
-    <<: *backend
+    <<: *heimdall
     image: heimdall-browser:dev
     pull_policy: build
     build:
       context: ..
-      dockerfile: deploy/images/backend.Dockerfile
+      dockerfile: deploy/images/heimdall.Dockerfile
       target: browser
     command: ["heimdall", "worker", "--queue", "browser"]
     volumes:
@@ -95,7 +100,7 @@ services:
       - seccomp=./seccomp/chromium.json
 
   collector:
-    <<: *backend
+    <<: *heimdall
     command: ["heimdall", "collector"]
 
   postgres:

@@ -384,7 +384,7 @@ async fn pages_that_cannot_be_read_are_reported_and_skipped() {
 #[ignore = "live: html.duckduckgo.com"]
 async fn canary_a_well_known_place() {
     let dir = tempfile::tempdir().unwrap().keep();
-    let session = live_browser(&dir.join("profile"), true).await.unwrap();
+    let session = live_browser(&dir.join("profile"), false).await.unwrap();
     let adapter = adapter();
     let ctx = FakeContext::new(&adapter).with_page(Arc::new(session.playwright_page().clone()));
     let outcome =

@@ -47,7 +47,7 @@ export function JobPage({
         <Link
           to="/cases/$caseId/jobs"
           params={{ caseId }}
-          className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
+          className="w-fit text-sm text-muted-foreground hover:text-foreground"
         >
           Jobs
         </Link>

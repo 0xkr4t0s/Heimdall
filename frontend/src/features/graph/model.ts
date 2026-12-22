@@ -1,4 +1,9 @@
-import type { GraphEdge, GraphNode, GraphOut } from "@/api/gen/types.gen"
+import type {
+  GraphEdge,
+  GraphNode,
+  GraphOut,
+  ProposalOut,
+} from "@/api/gen/types.gen"
 
 // GRAPH-005: the graph view shows one base graph (the case, or one entity's neighbourhood) plus the
 // neighbourhoods the operator expanded, merged into one set of nodes and edges.
@@ -32,6 +37,22 @@ export function mergeGraphs(parts: (GraphOut | undefined)[]): GraphView {
     (e) => nodes.has(e.source_id) && nodes.has(e.target_id)
   )
   return { nodes: [...nodes.values()], edges: drawn, truncated }
+}
+
+/** How many values wait in Proposals for each entity that is already in the graph. */
+export function uncheckedValues(
+  proposals: ProposalOut[] | undefined,
+  nodes: GraphNode[]
+): Map<string, number> {
+  const shown = new Set(nodes.map((n) => n.id))
+  const counts = new Map<string, number>()
+  for (const p of proposals ?? [])
+    if (p.entity_live && shown.has(p.entity_id))
+      counts.set(
+        p.entity_id,
+        (counts.get(p.entity_id) ?? 0) + p.statements.length
+      )
+  return counts
 }
 
 /** "UserAccount" → "User account", "HdIpAddress" → "IP address" (by the words, not FtM labels). */

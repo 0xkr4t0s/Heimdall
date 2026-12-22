@@ -1,4 +1,4 @@
-//! The bundled recording is whole: it covers every route of the frozen OpenAPI document, a replay
+//! The bundled recording is whole: it covers every route of the Python API's OpenAPI document, a replay
 //! can follow it from the first exchange to the last, and it holds what the port must not lose.
 #![allow(clippy::unwrap_used)]
 
@@ -22,12 +22,13 @@ fn variables(text: &str) -> BTreeSet<String> {
     found
 }
 
+/// The document the Python API served, kept beside its recording. Routes added since are not in it.
 fn openapi() -> Json {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../frontend/src/api/openapi.json");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/recording/openapi.json");
     Json::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-/// (method, path template, operation id) of every operation the frontend's client is generated from.
+/// (method, path template, operation id) of every operation of the Python API.
 fn operations() -> Vec<(String, String, String)> {
     let mut out = Vec::new();
     for (template, methods) in openapi().get("paths").unwrap().as_object().unwrap() {
@@ -52,7 +53,7 @@ fn matches_template(template: &str, path: &str) -> bool {
 }
 
 #[test]
-fn every_route_of_the_frozen_openapi_document_is_recorded() {
+fn every_route_of_the_python_api_is_recorded() {
     let recording = Recording::bundled().unwrap();
     let operations = operations();
     assert_eq!(operations.len(), 91);

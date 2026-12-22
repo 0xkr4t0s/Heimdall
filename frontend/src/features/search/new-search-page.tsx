@@ -204,7 +204,7 @@ export function NewSearchPage({
               </form>
             </div>
             {ingest.error ? (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-base text-destructive">
                 {errorMessage(ingest.error)}
               </p>
             ) : null}
@@ -230,9 +230,9 @@ export function NewSearchPage({
             aria-label="Images to search"
             className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4"
           >
-            <h2 className="text-base font-semibold">Images to search</h2>
+            <h2 className="text-lg font-semibold">Images to search</h2>
             {frames.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 No images yet. Add one above.
               </p>
             ) : (
@@ -290,7 +290,7 @@ function CaseMedia({
   if (media.length === 0) return null
   return (
     <div className="flex flex-col gap-2 border-t pt-4">
-      <h3 className="text-[13px] text-muted-foreground">From this case</h3>
+      <h3 className="text-sm text-muted-foreground">From this case</h3>
       <ul className="flex gap-2.5 overflow-x-auto pb-1">
         {media.map((item) => (
           <li key={item.sha256} className="shrink-0">
@@ -399,7 +399,7 @@ function IngestWatcher({
   }, [status, jobId, queryClient, run?.errorMessage])
 
   return (
-    <p className="text-sm text-muted-foreground" role="status">
+    <p className="text-base text-muted-foreground" role="status">
       {run?.message ?? "Fetching the link…"}
     </p>
   )

@@ -94,11 +94,11 @@ function useStartJob(caseId: string) {
 
 const PANEL = "flex flex-col gap-4 rounded-xl border bg-card px-5 py-4"
 const SELECT =
-  "h-9 min-w-0 rounded-md border border-input bg-transparent px-2.5 text-sm"
+  "h-9 min-w-0 rounded-md border border-input bg-transparent px-2.5 text-base"
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="text-base text-destructive">
       {text}
     </p>
   ) : null
@@ -128,7 +128,7 @@ function HistoryPanel({
           alt={`The place on ${takenAt(only.acquired_at)}`}
           className="mx-auto max-h-[max(24rem,100svh-20rem)] max-w-full rounded-lg bg-media"
         />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Only one picture so far, so there is nothing to compare it with.
         </p>
         <Facts label="Picture" picture={only} caseId={caseId} />
@@ -155,7 +155,7 @@ function HistoryPanel({
           pictures={later}
           onChange={setAfter}
         />
-        <p className="flex h-9 items-center text-sm text-muted-foreground">
+        <p className="flex h-9 items-center text-base text-muted-foreground">
           {apart(pair)} apart
         </p>
         <Button
@@ -197,7 +197,7 @@ function PictureSelect({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-base font-medium">
         {label}
       </label>
       <select
@@ -245,8 +245,8 @@ function Facts({
       : `data in ${Math.round(picture.data_share * 100)}% of the picture`,
   ].filter(Boolean)
   return (
-    <div className="flex min-w-0 flex-col gap-1 text-[13px]">
-      <h3 className="text-sm font-semibold">
+    <div className="flex min-w-0 flex-col gap-1 text-sm">
+      <h3 className="text-base font-semibold">
         {label}, {takenAt(picture.acquired_at)}
       </h3>
       <p className="text-muted-foreground">{facts.join(", ")}</p>
@@ -274,7 +274,7 @@ function EvidenceLink({
       to="/cases/$caseId/evidence"
       params={{ caseId }}
       search={{ sha: sha256 }}
-      className="w-fit text-[13px] text-accent-foreground hover:underline"
+      className="w-fit text-sm text-accent-foreground hover:underline"
     >
       {children}
     </Link>
@@ -293,7 +293,7 @@ function ComparisonPanel({
   return (
     <section aria-label="Before and after" className={PANEL}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm">
+        <p className="text-base">
           Saved in Evidence as one picture with both dates, {apart(saved)}{" "}
           apart.
         </p>
@@ -349,7 +349,7 @@ function ScenesPanel({
 
   return (
     <section aria-label="Scenes" className={PANEL}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         Choose up to {MAX_PICTURES} scenes to draw over the area you searched,
         then compare two of them.
       </p>
@@ -358,7 +358,7 @@ function ScenesPanel({
           const on = chosen.includes(s.id)
           return (
             <li key={s.id}>
-              <label className="flex items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-selection">
+              <label className="flex items-center gap-3 rounded-lg border px-3 py-2 text-base has-checked:border-primary has-checked:bg-selection">
                 <input
                   type="checkbox"
                   checked={on}
@@ -370,7 +370,7 @@ function ScenesPanel({
                   <span className="font-medium tabular-nums">
                     {s.acquired_at ? takenAt(s.acquired_at) : s.id}
                   </span>{" "}
-                  <span className="text-[13px] text-muted-foreground tabular-nums">
+                  <span className="text-sm text-muted-foreground tabular-nums">
                     {sceneFacts(s)}
                   </span>
                 </span>
@@ -381,7 +381,7 @@ function ScenesPanel({
       </ul>
       <div className="flex flex-wrap items-center gap-3 border-t pt-4">
         {styles.length ? (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-base">
             Style
             <select
               value={used ?? ""}
@@ -417,7 +417,7 @@ function ScenesPanel({
               : `Draw ${picked.length} scenes`}
         </Button>
         {tool && !tool.enabled ? (
-          <p className="min-w-0 flex-1 basis-60 text-sm text-muted-foreground">
+          <p className="min-w-0 flex-1 basis-60 text-base text-muted-foreground">
             Drawing is off ({tool.off_reason}).
           </p>
         ) : null}

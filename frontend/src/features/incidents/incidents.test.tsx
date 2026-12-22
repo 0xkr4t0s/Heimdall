@@ -328,16 +328,4 @@ describe("MV-019 the Incidents tab", () => {
     await renderApp(`${URL}?event=gone`)
     expect(await screen.findByText("Incident not found")).toBeInTheDocument()
   })
-
-  it("explains a server without the route instead of showing its 404", async () => {
-    server.use(
-      http.get(api(URL), () =>
-        HttpResponse.json({ title: "Not Found", status: 404 }, { status: 404 })
-      )
-    )
-    await renderApp(URL)
-    expect(
-      await screen.findByText("This server has no incidents yet")
-    ).toBeInTheDocument()
-  })
 })

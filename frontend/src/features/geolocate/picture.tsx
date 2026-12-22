@@ -1,23 +1,27 @@
 import * as React from "react"
 
 import type { ClueView } from "@/api/gen/types.gen"
+import { MARK_LABEL } from "@/components/state-mark"
 import { cn } from "@/lib/utils"
 import {
   boxBetween,
   boxFromPercent,
   clueName,
   isBbox,
+  markOf,
   type Bbox,
 } from "./model"
-import { CLUE_STATUS, inputClass } from "./parts"
+import { inputClass } from "./parts"
 
 // A picture with regions on it, and the same regions as numbers: used for clues in the media pane
 // and for what is compared in the confirm dialog.
 
-const BOX_STYLE: Record<string, string> = {
-  proposed: "border-ai border-dashed",
-  accepted: "border-primary",
-  rejected: "border-muted-foreground border-dashed opacity-60",
+// The state marks as boxes (12 §6): dashed, solid, struck through.
+const BOX_STYLE: Record<ReturnType<typeof markOf>, string> = {
+  not_checked: "border-ai border-dashed",
+  checked: "border-success",
+  ruled_out:
+    "border-muted-foreground bg-[linear-gradient(to_top_right,transparent_calc(50%-1px),var(--muted-foreground)_calc(50%-1px),var(--muted-foreground)_calc(50%+1px),transparent_calc(50%+1px))]",
 }
 
 /** A picture to mark a region on by dragging, with the clue boxes it already carries. */
@@ -63,7 +67,8 @@ export function Picture({
         ref={surface}
         data-testid={testId}
         className={cn(
-          "relative touch-none select-none",
+          // The dark theme's colours in both themes: the light ones are too dark to see on a photo.
+          "dark relative touch-none select-none",
           onDraw && "cursor-crosshair"
         )}
         onPointerDown={(e) => {
@@ -104,7 +109,7 @@ export function Picture({
             <button
               key={clue.id}
               type="button"
-              aria-label={`Clue: ${clueName(clue)}, ${CLUE_STATUS[clue.status] ?? clue.status}`}
+              aria-label={`Clue: ${clueName(clue)}, ${MARK_LABEL[markOf(clue.status)]}`}
               aria-pressed={clue.id === selectedClueId}
               title={clueName(clue)}
               onClick={() =>
@@ -112,7 +117,7 @@ export function Picture({
               }
               className={cn(
                 "absolute cursor-pointer rounded-[3px] border-2 bg-transparent shadow-[0_0_0_1px_rgb(0_0_0_/_0.35)] outline-offset-2",
-                BOX_STYLE[clue.status] ?? "border-primary",
+                BOX_STYLE[markOf(clue.status)],
                 clue.id === selectedClueId &&
                   "bg-primary/15 shadow-[0_0_0_2px_var(--ring)]"
               )}
@@ -178,7 +183,7 @@ export function RegionFields({
         {BOX_FIELDS.map((name, i) => (
           <label
             key={name}
-            className="flex flex-col gap-0.5 text-[11px] text-muted-foreground"
+            className="flex flex-col gap-0.5 text-xs text-muted-foreground"
           >
             {name}
             <input

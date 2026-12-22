@@ -245,7 +245,7 @@ async fn ui003_captcha_is_handed_to_the_operator() {
 #[ignore = "live: yandex.com"]
 async fn canary_famous_public_domain_photo() {
     let dir = tempfile::tempdir().unwrap().keep();
-    let session = live_browser(&dir.join("profile"), true).await.unwrap();
+    let session = live_browser(&dir.join("profile"), false).await.unwrap();
     let adapter = adapter();
     let ctx = FakeContext::new(&adapter).with_page(Arc::new(session.playwright_page().clone()));
     ctx.add_evidence(&query(), "image/jpeg", "upload").unwrap();

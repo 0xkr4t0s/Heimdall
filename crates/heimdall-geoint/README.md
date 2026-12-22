@@ -23,7 +23,7 @@ holds the blob store. To follow a bundle, start at the manifest: `type` is
 
 ## How parity is proven
 
-`scripts/rust_parity/geoint_fixtures.py` (run from `backend/` on Python 3.12; `--check` in `backend.yml`) writes:
+`scripts/rust_parity/geoint_fixtures.py` (run from `backend/` on Python 3.12; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes:
 
 - `tests/fixtures/scenario.json`: 206 exchanges of the Python routes and service over a scratch database with made-up seed rows (cases, evidence items of every kind, a merged video entity, a job and run), recorded twice on two fresh databases and masked as `heimdall-contract` masks the API recording. `CALL` exchanges are the run context's service calls as an `ai` run, `SQL` ones set the agent's state or read the rows left at the end (investigations, clues, candidates, steps, entities, statements, edges, audit), `ADVANCE` ones list the investigations the agent was asked to advance. `tests/scenario.rs` inserts the seed and replays every exchange with `heimdall-contract`'s comparison. The generator makes the reference's ids monotonic and waits for the next second before each confirm, so the two runs agree; the test waits the same way.
 - `tests/fixtures/registry.json`: 240 skill packs (hand-written ones for every lint rule, and 120 random ones) with what the registry made of them: lint issues, skills, catalogue, selections, rendered text, reference reads, `resolve` and rendered locks, or the exception it raised. `--registry-fuzz N --seed S --out FILE` writes more; `GEOINT_REGISTRY_FIXTURE=FILE cargo test -p heimdall-geoint --test registry` runs on them (a 1,500-pack run passed).

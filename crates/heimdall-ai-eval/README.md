@@ -6,12 +6,12 @@ The AI evaluation (08 §6, AI-007; card R23, docs/02 §5.1 layer 6). Port of
 `backend/heimdall/ai_eval/` (`corpus.py`, `score.py`, `run.py`); the command, `heimdall ai-eval`,
 is in `heimdall-cli` (`src/commands/eval.rs`, port of `ai_eval` in `cli.py`).
 
-It sends every document of the corpus (`backend/tests/ai_eval/corpus/`) to a provider exactly as
+It sends every document of the corpus (`corpus/`) to a provider exactly as
 `ai_extract` would, through the adapter catalogue (`heimdall_adapters::ai_extract`: its chunk
 settings and rate limit from `adapter.toml`, `chunks`, the `extract_entities` prompt, the
 `Extraction` output schema, `describe_source`, `locate`, `supports` and `plan`), scores entity and
 relation precision and recall per schema and citation validity, and checks the merge gate against
-the stored baseline (`backend/tests/ai_eval/baseline.json`).
+the stored baseline (`baseline.json`).
 
 ## API
 
@@ -51,8 +51,7 @@ workspace's tests on it meanwhile (`deploy/docker-compose.eval.yml` has a server
 
 ## Checking it against Python
 
-`scripts/rust_parity/ai_eval_fixtures.py` (from `backend/`, `uv run python ...`; `--check` in
-`backend.yml`) writes:
+`scripts/rust_parity/ai_eval_fixtures.py` (from `backend/`, `uv run python ...`; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes:
 
 - `tests/fixtures/corpus.json`: the repository's corpus as `load` reads it and its fingerprint;
   `fold` on made-up values; 330 `expected.jsonl` lines, valid and broken (mutated fields, bad JSON,
@@ -82,7 +81,7 @@ heimdall-ai-eval --test parity` runs on them (an absolute path). Seven seeds at 
   `TypeError` traceback; here reading fails (exit 1). A `dict()` over a list of pairs is read as
   Python reads it.
 - The default corpus is found from the crate's source directory (`CARGO_MANIFEST_DIR`), as Python
-  found it from its module file; it moves when card R26 removes `backend/`.
+  found it from its module file.
 
 ## Reference oddities ported, not fixed
 

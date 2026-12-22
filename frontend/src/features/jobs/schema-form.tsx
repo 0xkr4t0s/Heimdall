@@ -159,7 +159,7 @@ export function SchemaForm({
               id={id}
               value={value === undefined ? "" : String(value)}
               onChange={(e) => set(f.name, e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2.5 text-sm"
+              className="h-9 rounded-md border border-input bg-transparent px-2.5 text-base"
             >
               {f.nullable || !f.required ? (
                 <option value="">None</option>

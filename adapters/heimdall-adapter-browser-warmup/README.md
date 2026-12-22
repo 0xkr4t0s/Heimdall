@@ -21,8 +21,7 @@ the run to the operator for up to 30 minutes (`needs_human`, the wait doesn't co
 
 ## Parity
 
-`scripts/rust_parity/browser_warmup_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/`:
+`scripts/rust_parity/browser_warmup_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`:
 
 - `inputs.json`: pydantic's verdict on 246 raw inputs (adapter names around the pattern, including
   a final newline, which pydantic-core's `regex` refuses where Python's `re` would take it; 58 URLs
@@ -41,8 +40,7 @@ and 1,252 runs each, all matching).
 
 - A real Chromium is not driven by these tests: an adapter crate may not depend on
   `heimdall-browser`, so the Python test's fixture page and its live canary (example.com in a real
-  browser) are left to the browser runtime's own tests and the adapter canaries on the owner's
-  machine. A failing `goto` in Rust is the `Timeout` or `SourceUnavailable` that `heimdall-browser`
+  browser) are `crates/heimdall-adapters/tests/browser_warmup.rs`. A failing `goto` in Rust is the `Timeout` or `SourceUnavailable` that `heimdall-browser`
   maps Playwright's errors to (Python: an uncaught Playwright error, an `InternalError`).
 - The SDK test kit gained `FakeContext::with_browser(FakeBrowser)` so a test can name the leased
   profile (Python's `FakeContext(browser=...)` takes any session).

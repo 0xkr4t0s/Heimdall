@@ -22,6 +22,7 @@ import type {
   SummaryPoint,
 } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { AiMark } from "@/components/state-mark"
 import { StatusBadge, type Status } from "@/components/status-badge"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
@@ -29,8 +30,6 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
-
-import { AiDraftBadge } from "@/features/proposals/proposals-page"
 
 import { CaseAiUsage } from "./ai-usage"
 
@@ -88,7 +87,7 @@ export function CaseSummaryCard({ kase }: { kase: CaseOut }) {
       {latest.isPending ? (
         <Skeleton className="h-24" />
       ) : latest.isError ? (
-        <p className="text-sm text-destructive">
+        <p className="text-base text-destructive">
           Couldn't load the summary: {errorMessage(latest.error)}
         </p>
       ) : !summary ? (
@@ -105,17 +104,17 @@ export function CaseSummaryCard({ kase }: { kase: CaseOut }) {
           ) : null}
           {summary.sections.map((s, i) => (
             <div key={i} className="flex flex-col gap-1.5">
-              <h3 className="text-sm font-semibold">{s.title}</h3>
+              <h3 className="text-base font-semibold">{s.title}</h3>
               <Points caseId={caseId} points={s.points} />
             </div>
           ))}
           {summary.open_questions.length ? (
             <div className="flex flex-col gap-1.5">
-              <h3 className="text-sm font-semibold">Open questions</h3>
+              <h3 className="text-base font-semibold">Open questions</h3>
               <Points caseId={caseId} points={summary.open_questions} />
             </div>
           ) : null}
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {summary.focus ? `Focus: ${summary.focus}. ` : ""}
             Read {summary.entities} of {summary.entities_total} entities and{" "}
             {summary.notes} of {summary.notes_total} notes
@@ -199,7 +198,7 @@ export function NextStepsCard({ kase }: { kase: CaseOut }) {
       {latest.isPending ? (
         <Skeleton className="h-24" />
       ) : latest.isError ? (
-        <p className="text-sm text-destructive">
+        <p className="text-base text-destructive">
           Couldn't load suggestions: {errorMessage(latest.error)}
         </p>
       ) : !made ? (
@@ -239,7 +238,7 @@ export function NextStepsCard({ kase }: { kase: CaseOut }) {
         </ul>
       )}
       {made ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {made.focus ? `Focus: ${made.focus}. ` : ""}
           Chosen from {made.options} possible{" "}
           {made.options === 1 ? "run" : "runs"}. Generated{" "}
@@ -276,17 +275,17 @@ function SuggestionRow({
     <li className="flex flex-col gap-2 rounded-lg border px-3 py-2.5">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          <span className="flex flex-wrap items-center gap-2 text-base font-medium">
             {s.title}
             {s.noisy ? (
               // Fixed text, never the model's words: whether a run is noisy comes from the adapter.
-              <span className="rounded-md bg-warning-muted px-1.5 py-0.5 text-[12px] font-medium text-warning">
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-medium text-text-secondary">
                 Noisy: visible to third parties
               </span>
             ) : null}
           </span>
           <span
-            className="truncate font-mono text-[12px] text-muted-foreground"
+            className="truncate font-mono text-xs text-muted-foreground"
             title={s.value}
           >
             {value}
@@ -315,14 +314,12 @@ function SuggestionRow({
           </Button>
         )}
       </div>
-      <p className="text-sm">{s.why}</p>
+      <p className="text-base">{s.why}</p>
       {s.citations.length ? (
         <Citations caseId={caseId} citations={s.citations} />
       ) : null}
       {blocked && !s.started_job_id ? (
-        <span className="text-[12px] text-muted-foreground">
-          Off: {blocked}
-        </span>
+        <span className="text-xs text-muted-foreground">Off: {blocked}</span>
       ) : null}
       <ConfirmDialog
         open={confirming}
@@ -352,10 +349,10 @@ function CardHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id={id} className="text-base font-semibold">
+      <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>
-      {model ? <AiDraftBadge model={model} prompt={prompt} /> : null}
+      {model ? <AiMark model={model} prompt={prompt} /> : null}
     </div>
   )
 }
@@ -406,7 +403,7 @@ function FocusForm({
 
 function AiOffHint() {
   return (
-    <p className="text-[13px] text-muted-foreground">
+    <p className="text-sm text-muted-foreground">
       AI is off for this case. Change its LLM policy to use it.
     </p>
   )
@@ -442,7 +439,7 @@ function Citations({
   citations: CaseCitation[]
 }) {
   const chip =
-    "inline-flex max-w-full items-center rounded-md border px-1.5 py-0.5 text-[12px] text-muted-foreground hover:bg-accent"
+    "inline-flex max-w-full items-center rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent"
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Cited facts">
       {citations.map((c) => {

@@ -111,7 +111,7 @@ pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }
 
-/// The part for the routes the Python API never had: confirming with a verification bundle.
+/// The part for confirming with a verification bundle, which `heimdall-api` merges.
 pub fn openapi_added() -> Value {
     serde_json::from_str(include_str!("../data/openapi_added.json")).unwrap_or(Value::Null)
 }

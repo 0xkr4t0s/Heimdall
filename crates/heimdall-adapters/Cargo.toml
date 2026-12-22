@@ -55,12 +55,15 @@ flate2.workspace = true
 futures.workspace = true
 heimdall-browser.workspace = true
 hex.workspace = true
+image.workspace = true
 playwright-rs.workspace = true
 pretty_assertions.workspace = true
+regex.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
+url.workspace = true
 
 [lints]
 workspace = true

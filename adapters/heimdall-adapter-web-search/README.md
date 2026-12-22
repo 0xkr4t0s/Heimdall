@@ -13,7 +13,7 @@ N result pages and keeps the visible text of each as `text/plain` evidence (`Web
 | `src/parse.rs` | `search_url`, `target_url` (unwraps the engine's `/l/?uddg=` redirect, drops adverts), `parse_results`, `page_text` |
 | `src/lib.rs` | `WebSearchInput` (pydantic's verdicts and schema), the run, read mode, `internal` (06 §8) and the graph writes |
 | `tests/parity.rs` | Reads what `scripts/rust_parity/web_search_fixtures.py` wrote from the Python adapter |
-| `tests/fixtures/` | The reference's saved pages (hand-written results markup, see its `fixtures/README.md`) |
+| `tests/fixtures/` | The reference's saved pages (hand-written results markup, see `tests/fixtures/README.md`) |
 
 The Python contract tests need a browser, so they run on headless Chromium in
 `crates/heimdall-adapters/tests/web_search.rs` (an adapter crate may not depend on
@@ -25,8 +25,7 @@ refused too. `heimdall-browser` implements it.
 
 ## Parity
 
-`cd backend && uv run python ../scripts/rust_parity/web_search_fixtures.py` (`backend.yml` reruns it
-with `--check`) writes `tests/fixtures/parity/`: pydantic's verdict on 71 raw inputs and the schema,
+`scripts/rust_parity/web_search_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/parity/`: pydantic's verdict on 71 raw inputs and the schema,
 `parse_results` on the saved pages and 80 made-up results pages, 211 result links, search URLs,
 `page_text` cases, and `_internal` on 172 URLs. `--fuzz N --seed S --out DIR` writes a bigger set;
 `WEB_SEARCH_PARITY_DIR=DIR cargo test -p heimdall-adapter-web-search --test parity` runs on it

@@ -176,8 +176,8 @@ export function JobCard({
           onClick={() => setOpen((o) => !o)}
           className="flex min-w-0 flex-1 basis-80 flex-col text-left"
         >
-          <span className="truncate text-[15px] font-semibold">{title}</span>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="truncate text-base font-semibold">{title}</span>
+          <span className="text-sm text-muted-foreground">
             Job {job.id.slice(-6)} · started <Time value={job.created_at} />
           </span>
         </button>
@@ -246,7 +246,7 @@ export function JobCard({
           {results.isPending ? (
             <Skeleton className="h-16 w-full" />
           ) : (results.data ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">No results yet.</p>
+            <p className="text-base text-muted-foreground">No results yet.</p>
           ) : (
             <ol className="flex max-h-80 flex-col gap-1.5 overflow-y-auto font-mono text-xs">
               {results.data?.map((r) => (
@@ -298,11 +298,11 @@ function RunRow({
         <span className="min-w-40 font-medium">{tool}</span>
         <StatusBadge status={status} />
         {live?.message && status === "running" ? (
-          <span className="truncate text-[13px] text-muted-foreground">
+          <span className="truncate text-sm text-muted-foreground">
             {live.message}
           </span>
         ) : null}
-        <span className="ml-auto text-[13px] text-muted-foreground">
+        <span className="ml-auto text-sm text-muted-foreground">
           {live ? `${live.results} results, ${live.evidence} evidence` : null}
           {run.attempts > 1 ? ` · attempt ${run.attempts}` : null}
           {run.egress_route ? ` · route ${run.egress_route}` : null}
@@ -313,7 +313,7 @@ function RunRow({
       ) : null}
       {status === "needs_human" ? (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-muted px-3.5 py-2.5">
-          <span className="flex-1 text-sm text-warning">
+          <span className="flex-1 text-base text-warning">
             {live?.needsHuman || "This run is waiting for you."}
           </span>
           {run.queue === "browser" ? (
@@ -336,7 +336,7 @@ function RunRow({
         </div>
       ) : null}
       {status === "failed" && errorClass ? (
-        <p className="text-sm">
+        <p className="text-base">
           <span className="font-semibold text-destructive">{errorClass}</span>
           {errorText ? (
             <span className="text-text-secondary">: {errorText}</span>

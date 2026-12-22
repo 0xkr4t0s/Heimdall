@@ -220,7 +220,7 @@ function DateChip({
   return (
     <span
       className={cn(
-        "pointer-events-none absolute top-2 rounded-md border bg-card px-2 py-0.5 text-[13px]",
+        "pointer-events-none absolute top-2 rounded-md border bg-card px-2 py-0.5 text-sm",
         className
       )}
     >

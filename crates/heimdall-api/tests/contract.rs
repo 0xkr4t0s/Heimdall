@@ -4,16 +4,12 @@
 //! The server is set up as the recording's target must be: a freshly migrated database, an empty
 //! Redis database, default settings with a secrets key, empty evidence and map directories, no
 //! Anthropic key, the recording's operator, every adapter the reference had, and a worker: a loop here
-//! claims queued runs from Postgres and runs them with `heimdall-jobs`' runner, as card R19's worker
-//! will.
+//! claims queued runs from Postgres and runs them with `heimdall-jobs`' runner, as the worker
+//! does.
 //!
-//! Every exchange must be answered as recorded, except the ones [`STILL_TO_COME`] names: routes no
-//! crate on `main` serves yet and adapters not yet in the catalogue, each with the card that brings
-//! it. The test fails if any other exchange differs, and also when a listed one starts to pass, so
-//! the list shrinks as those cards land.
+//! Every exchange must be answered as recorded (gate G3).
 #![allow(clippy::unwrap_used)]
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -29,28 +25,6 @@ use heimdall_jobs::{Enqueuer, PgEnqueuer, queue};
 use heimdall_maps::TileService;
 use heimdall_store::testing::TestDatabase;
 use redis::aio::{ConnectionManager, ConnectionManagerConfig};
-
-/// The recording's exchanges that can't be answered as recorded until another card lands, by name,
-/// with why. Exchanges that only differ because an earlier listed one did are listed with it.
-const STILL_TO_COME: &[(&str, &str)] = &[
-    // The adapter list after runs (the list itself is answered since every adapter card is in).
-    ("adapters/list-after-runs", "adapter cards A2–A27: the catalogue lists only demo_echo"),
-    // The AI summary and suggestion routes (this crate, once A20 and A21 are in).
-    ("ai/summary-none", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
-    ("ai/summary-missing-case", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
-    ("ai/summary-missing-case-start", "R21 after A20 ai_summary: POST /api/cases/{id}/ai/summary"),
-    ("ai/summary-when-disabled", "R21 after A20 ai_summary: POST /api/cases/{id}/ai/summary"),
-    ("ai/summary-start", "R21 after A20 ai_summary: POST /api/cases/{id}/ai/summary"),
-    ("ai/summary-job", "R21 after A20 ai_summary: the summary job"),
-    ("ai/summary-after", "R21 after A20 ai_summary: GET /api/cases/{id}/ai/summary"),
-    ("ai/suggestions-none", "R21 after A21 ai_suggest: GET /api/cases/{id}/ai/suggestions"),
-    ("ai/suggestions-missing-case", "R21 after A21 ai_suggest: GET /api/cases/{id}/ai/suggestions"),
-    ("ai/suggestions-missing-case-start", "R21 after A21 ai_suggest: POST /api/cases/{id}/ai/suggestions"),
-    ("ai/suggestions-when-disabled", "R21 after A21 ai_suggest: POST /api/cases/{id}/ai/suggestions"),
-    ("ai/suggestions-start", "R21 after A21 ai_suggest: POST /api/cases/{id}/ai/suggestions"),
-    ("ai/suggestions-job", "R21 after A21 ai_suggest: the suggestions job"),
-    ("ai/suggestions-after", "R21 after A21 ai_suggest: GET /api/cases/{id}/ai/suggestions"),
-];
 
 const USERNAME: &str = "operator";
 const QUEUES: [&str; 4] = ["default", "media", "ai", "browser"];
@@ -81,7 +55,7 @@ async fn fresh_redis() -> Option<ConnectionManager> {
     Some(manager)
 }
 
-/// A worker for the test: claims queued runs and runs them to their end, as card R19's will.
+/// A worker for the test: claims queued runs and runs them to their end.
 fn spawn_worker(deps: Deps) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         let queues: Vec<String> = QUEUES.iter().map(|q| (*q).to_owned()).collect();
@@ -184,21 +158,10 @@ async fn replays_the_python_api_recording() {
     db.close().await;
     test_db.drop().await;
 
-    let to_come: BTreeMap<&str, &str> = STILL_TO_COME.iter().copied().collect();
-    let mut unexpected = Vec::new();
-    let mut now_passing = Vec::new();
-    let mut waiting = 0;
-    for exchange in &report.exchanges {
-        let same = exchange.outcome == Outcome::Same;
-        match (to_come.get(exchange.name.as_str()), same) {
-            (None, true) => {}
-            (None, false) => unexpected.push(exchange),
-            (Some(_), true) => now_passing.push(exchange.name.clone()),
-            (Some(_), false) => waiting += 1,
-        }
-    }
     let mut message = String::new();
-    for exchange in &unexpected {
+    let mut differ = 0;
+    for exchange in report.exchanges.iter().filter(|e| e.outcome != Outcome::Same) {
+        differ += 1;
         message.push_str(&format!("- {} ({} {})\n", exchange.name, exchange.method, exchange.path));
         match &exchange.outcome {
             Outcome::Differs(differences) => {
@@ -209,15 +172,10 @@ async fn replays_the_python_api_recording() {
             other => message.push_str(&format!("    {other:?}\n")),
         }
     }
+    assert!(!report.exchanges.is_empty());
     assert!(
-        unexpected.is_empty(),
-        "{} of {} exchanges differ from the recording ({waiting} more wait for other cards):\n{message}",
-        unexpected.len(),
+        differ == 0,
+        "{differ} of {} exchanges differ from the recording:\n{message}",
         report.exchanges.len()
     );
-    assert!(
-        now_passing.is_empty(),
-        "these exchanges are answered as recorded now; take them off STILL_TO_COME: {now_passing:?}"
-    );
-    assert_eq!(waiting, to_come.len(), "every listed exchange is in the recording");
 }

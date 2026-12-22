@@ -118,7 +118,7 @@ export function CaseListPage() {
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[760px] text-left">
-              <thead className="border-b text-[13px] text-muted-foreground">
+              <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-normal">Case</th>
                   <th className="px-3 py-3 font-normal">Tags</th>
@@ -175,12 +175,12 @@ function CaseRow({ item }: { item: CaseOut }) {
         <Link
           to="/cases/$caseId"
           params={{ caseId: item.id }}
-          className="text-[15px] font-semibold text-foreground hover:underline"
+          className="text-base font-semibold text-foreground hover:underline"
         >
           {item.title}
         </Link>
         {item.description ? (
-          <p className="line-clamp-1 text-[13px] text-muted-foreground">
+          <p className="line-clamp-1 text-sm text-muted-foreground">
             {item.description}
           </p>
         ) : null}
@@ -190,7 +190,7 @@ function CaseRow({ item }: { item: CaseOut }) {
           {item.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-md bg-secondary px-2 py-0.5 text-[12.5px] text-text-secondary"
+              className="rounded-md bg-secondary px-2 py-0.5 text-sm text-text-secondary"
             >
               {tag}
             </span>

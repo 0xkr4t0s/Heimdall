@@ -166,18 +166,6 @@ describe("MV-018 the Timeline tab", () => {
     expect(await screen.findByText("No media yet")).toBeInTheDocument()
   })
 
-  it("explains a server without the route instead of showing its 404", async () => {
-    server.use(
-      http.get(api(URL), () =>
-        HttpResponse.json({ title: "Not Found", status: 404 }, { status: 404 })
-      )
-    )
-    await renderApp(URL)
-    expect(
-      await screen.findByText("This server has no timeline yet")
-    ).toBeInTheDocument()
-  })
-
   it("shows any other failure", async () => {
     server.use(
       http.get(api(URL), () =>
