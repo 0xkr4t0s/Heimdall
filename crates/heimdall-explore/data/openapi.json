@@ -90,6 +90,96 @@
         ]
       }
     },
+    "/api/explore/chains": {
+      "post": {
+        "description": "How two things or two sets are connected: the shortest chains of links between them, with the evidence of each link (GRAPH-012). Changes nothing.",
+        "operationId": "explore_chains",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreChainsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreChains"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Explore Chains",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/explore/connected": {
+      "post": {
+        "description": "Which entities of a set have links to the most different things (GRAPH-012). Changes nothing.",
+        "operationId": "explore_connected",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreConnectedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreConnected"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Explore Connected",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
     "/api/explore/vocabulary": {
       "get": {
         "description": "The types and properties a query can name.",
@@ -394,6 +484,32 @@
               "saved"
             ],
             "title": "ExploreSetSaved",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "$ref": "#/components/schemas/ExploreStart"
+              }
+            },
+            "required": [
+              "start"
+            ],
+            "title": "ExploreSetStart",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "$ref": "#/components/schemas/ExploreRun"
+              }
+            },
+            "required": [
+              "run"
+            ],
+            "title": "ExploreSetRun",
             "type": "object"
           }
         ],
@@ -1615,6 +1731,21 @@
             "description": "How many entities a fixed list was given; null for a query.",
             "title": "Size"
           },
+          "starts_from": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The types its open start can be, empty for any; null when it has no open start. A set with one is read with `run`.",
+            "title": "Starts From"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string",
@@ -1636,6 +1767,7 @@
           "columns",
           "sort",
           "size",
+          "starts_from",
           "created_at",
           "updated_at"
         ],
@@ -1656,6 +1788,594 @@
           "items"
         ],
         "title": "EntitySetList",
+        "type": "object"
+      },
+      "ExploreStart": {
+        "description": "The place a search starts from, left open; `run` says what it is. A saved search of several steps has it at the far end of its links.",
+        "properties": {
+          "is": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "What it can be: types, with the kinds of them; anything when empty. Running the search from something else is an error.",
+            "title": "Is"
+          }
+        },
+        "title": "ExploreStart",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ExploreRun": {
+        "description": "A set whose open start is this.",
+        "properties": {
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "A set with an open start, usually a saved one."
+          },
+          "from": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "What it starts from."
+          }
+        },
+        "required": [
+          "set",
+          "from"
+        ],
+        "title": "ExploreRun",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ExploreChainsIn": {
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "The other end; `from` itself when left out: how its entities are connected with each other. Each end holds at most 10,000 entities."
+          },
+          "max_links": {
+            "type": "integer",
+            "default": 5,
+            "description": "Links in a chain, at most. From 1 to 8.",
+            "title": "Max Links"
+          },
+          "longer": {
+            "type": "integer",
+            "default": 0,
+            "description": "Also the chains up to this many links longer than the shortest. From 0 to 2.",
+            "title": "Longer"
+          },
+          "by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).",
+            "title": "By"
+          },
+          "shared": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Two entities of a case that hold the same value in one of these properties count as linked. Left out: contact details, addresses, accounts and identifiers, or none when `by` names links.",
+            "title": "Shared"
+          },
+          "across": {
+            "type": "boolean",
+            "default": true,
+            "description": "Go on in another case where an entity of it is the same thing.",
+            "title": "Across"
+          },
+          "hub": {
+            "type": "integer",
+            "default": 100,
+            "description": "A thing with more links than this, or a value more entities share, connects everything and says nothing: chains go round it. From 1 to 100,000.",
+            "title": "Hub"
+          },
+          "through": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Go through these however many links they have.",
+            "title": "Through"
+          },
+          "avoid": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "Never go through these."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "description": "Chains to list. From 1 to 100.",
+            "title": "Limit"
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "title": "ExploreChainsIn",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ExploreThing": {
+        "description": "An entity.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case": {
+            "$ref": "#/components/schemas/ExploreCase"
+          },
+          "schema": {
+            "type": "string",
+            "title": "Schema"
+          },
+          "caption": {
+            "type": "string",
+            "title": "Caption"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption"
+        ],
+        "title": "ExploreThing",
+        "type": "object"
+      },
+      "ExploreLink": {
+        "description": "What links an entity of a chain to the next.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "relation",
+              "property",
+              "value",
+              "same"
+            ],
+            "type": "string",
+            "description": "`relation`: an entity of its own says so (an `Ownership`). `property`: one names the other. `value`: both hold the same value. `same`: they are the same thing in two cases.",
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "description": "The relationship or the property; empty for `same`.",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "description": "In words, as the link runs: `owns`, `Owner`, `same email`.",
+            "title": "Label"
+          },
+          "forward": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It runs from the earlier entity to the later: that one is the owner, or names the other. Null when it has no direction.",
+            "title": "Forward"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship's own entity.",
+            "title": "Relation"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value they share.",
+            "title": "Value"
+          },
+          "values": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "description": "What the relationship says of itself (`percentage`, `startDate`), by property.",
+            "title": "Values"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Who says so: tools, `operator`, `ai`.",
+            "title": "Sources"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Evidence it cites (SHA-256).",
+            "title": "Evidence"
+          },
+          "first_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seen"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for `same`, which is worked out and not stated.",
+            "title": "Last Seen"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "label",
+          "forward",
+          "relation",
+          "value",
+          "values",
+          "sources",
+          "evidence",
+          "first_seen",
+          "last_seen"
+        ],
+        "title": "ExploreLink",
+        "type": "object"
+      },
+      "ExploreChain": {
+        "properties": {
+          "length": {
+            "type": "integer",
+            "description": "Links in it.",
+            "title": "Length"
+          },
+          "things": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreThing"
+            },
+            "type": "array",
+            "description": "From one end to the other.",
+            "title": "Things"
+          },
+          "links": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/ExploreLink"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "description": "Everything that links each entity to the next; one shorter than `things`.",
+            "title": "Links"
+          }
+        },
+        "required": [
+          "length",
+          "things",
+          "links"
+        ],
+        "title": "ExploreChain",
+        "type": "object"
+      },
+      "ExploreHubValue": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "kind": {
+            "type": "string",
+            "description": "The kind of value (`phone`).",
+            "title": "Kind"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "case_id",
+          "kind",
+          "value"
+        ],
+        "title": "ExploreHubValue",
+        "type": "object"
+      },
+      "ExploreHub": {
+        "description": "What chains went round: a thing, or a value many hold.",
+        "properties": {
+          "thing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreThing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thing"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreHubValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "n": {
+            "type": "integer",
+            "description": "Links the thing has, or entities that hold the value.",
+            "title": "N"
+          }
+        },
+        "required": [
+          "thing",
+          "value",
+          "n"
+        ],
+        "title": "ExploreHub",
+        "type": "object"
+      },
+      "ExploreChains": {
+        "properties": {
+          "chains": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreChain"
+            },
+            "type": "array",
+            "description": "The shortest first; of one length, those through the least connected things first.",
+            "title": "Chains"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Chains found, listed or not.",
+            "title": "Total"
+          },
+          "more": {
+            "type": "boolean",
+            "description": "There can be more of these lengths than were counted.",
+            "title": "More"
+          },
+          "from": {
+            "type": "integer",
+            "description": "Entities at that end.",
+            "title": "From"
+          },
+          "to": {
+            "type": "integer",
+            "description": "Entities at the other end.",
+            "title": "To"
+          },
+          "both": {
+            "type": "integer",
+            "description": "Entities in both sets; 0 when there is one set.",
+            "title": "Both"
+          },
+          "in_both": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreThing"
+            },
+            "type": "array",
+            "description": "At most 20 of those.",
+            "title": "In Both"
+          },
+          "searched": {
+            "type": "integer",
+            "description": "Every chain of up to this many links was looked at.",
+            "title": "Searched"
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "enum": [
+                  "size",
+                  "time"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it wasn't more: too much lies between the two, or it took too long. Null when the search was finished.",
+            "title": "Stopped"
+          },
+          "hubs": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreHub"
+            },
+            "type": "array",
+            "description": "What chains went round, the most connected first; at most 20.",
+            "title": "Hubs"
+          },
+          "hubs_total": {
+            "type": "integer",
+            "description": "How many there were.",
+            "title": "Hubs Total"
+          }
+        },
+        "required": [
+          "chains",
+          "total",
+          "more",
+          "from",
+          "to",
+          "both",
+          "in_both",
+          "searched",
+          "stopped",
+          "hubs",
+          "hubs_total"
+        ],
+        "title": "ExploreChains",
+        "type": "object"
+      },
+      "ExploreConnectedIn": {
+        "properties": {
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "Only links to something in this set count."
+          },
+          "by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).",
+            "title": "By"
+          },
+          "direction": {
+            "enum": [
+              "either",
+              "out",
+              "in"
+            ],
+            "type": "string",
+            "default": "either",
+            "description": "Which way the links run, seen from the entities of the set.",
+            "title": "Direction"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "description": "From 1 to 200.",
+            "title": "Limit"
+          }
+        },
+        "required": [
+          "set"
+        ],
+        "title": "ExploreConnectedIn",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ExploreLinkCount": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The relationship or the property, as `by` names it.",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "links": {
+            "type": "integer",
+            "title": "Links"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "links"
+        ],
+        "title": "ExploreLinkCount",
+        "type": "object"
+      },
+      "ExploreDegree": {
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/ExploreThing"
+          },
+          "things": {
+            "type": "integer",
+            "description": "Different things it is linked to.",
+            "title": "Things"
+          },
+          "links": {
+            "type": "integer",
+            "description": "Links to them; a thing can be linked in several ways.",
+            "title": "Links"
+          },
+          "by": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreLinkCount"
+            },
+            "type": "array",
+            "description": "The links by what they are, the commonest first.",
+            "title": "By"
+          }
+        },
+        "required": [
+          "entity",
+          "things",
+          "links",
+          "by"
+        ],
+        "title": "ExploreDegree",
+        "type": "object"
+      },
+      "ExploreConnected": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Entities in the set.",
+            "title": "Total"
+          },
+          "linked": {
+            "type": "integer",
+            "description": "Those with a link that counts.",
+            "title": "Linked"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreDegree"
+            },
+            "type": "array",
+            "description": "The most connected first.",
+            "title": "Items"
+          }
+        },
+        "required": [
+          "total",
+          "linked",
+          "items"
+        ],
+        "title": "ExploreConnected",
         "type": "object"
       }
     }

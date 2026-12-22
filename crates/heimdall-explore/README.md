@@ -1,6 +1,6 @@
 # heimdall-explore
 
-One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets. The Explorer screen over it is card Q2b.
+One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets; and on top of it how two sets are connected (card Q3a, GRAPH-012). The Explorer screen over it is card Q2b, the connections screen Q3b.
 
 | Module | Holds |
 |--------|-------|
@@ -8,6 +8,9 @@ One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011,
 | `check` | A query held to the FollowTheMoney model, with errors that say what would work. Pure |
 | `sql` | A checked set as SQL. The only place that builds a statement at run time |
 | `run` | `Asked`, `page`, `counts`, `members`, and `begin`, the read-only snapshot they run in |
+| `chains` | The shortest chains of links between two sets |
+| `links` | What links two entities of a chain, and who says so |
+| `connected` | The most connected things of a set |
 | `sets` | Saved sets: as a query, or as a fixed list (`graph.entity_set`, migration 0028) |
 | `vocabulary` | The types and properties a query can name |
 | `routes` | `router()`, mounted by `heimdall-api`; `openapi()`, its part of the document (`data/openapi.json`) |
@@ -29,7 +32,7 @@ The crate only reads the graph. What it writes are its own saved sets.
 ]}}
 ```
 
-A **set** is `{"find": …}`, `{"ids": […]}` or `{"saved": "<id>"}`. `find` keeps what passes every test in `where`:
+A **set** is `{"find": …}`, `{"ids": […]}`, `{"saved": "<id>"}`, or one of the two of [a search run from another start](#searches-that-run-from-another-start). `find` keeps what passes every test in `where`:
 
 | Test | True of an entity that |
 |------|------------------------|
@@ -52,6 +55,55 @@ What is easy to get wrong:
 
 Every bucket of a count carries the `test` that keeps exactly the entities it counted, so a click on a count is that test added to `where`.
 
+## Searches that run from another start
+
+A search of several steps is a `linked` inside a `linked`. Put `{"start": {}}` where it starts, and it can be saved and run from anything; `{"start": {"is": ["Person"]}}` says what it takes. "Who else owns what this person owns":
+
+```json
+{"find": {"where": [
+  {"linked": {"by": ["Ownership"], "direction": "out", "to": {"find": {"where": [
+    {"linked": {"by": ["Ownership"], "direction": "in", "to": {"start": {"is": ["Person"]}}}}
+  ]}}}},
+  {"not": {"in": {"start": {}}}}
+]}}
+```
+
+`{"run": {"set": {"saved": "<id>"}, "from": {"ids": ["…"]}}}` runs it. That is a set like any other: it can be counted, saved, kept as a list, searched for chains, or be what the next run starts from. Every open start in the set gets the same `from`. A saved set with an open start has `starts_from`, the types it takes (empty: any); it is null for the others. Asked for without a run, such a set is a 422.
+
+## Chains
+
+`POST /api/explore/chains` finds the shortest chains between something in `from` and something else in `to`. Without `to`, between the entities of `from`.
+
+```json
+{"from": {"ids": ["01K…"]}, "to": {"saved": "01K…"}, "max_links": 6, "longer": 1}
+```
+
+Four things link two entities, and each step of a chain has all that link its two, with sources, evidence and when they were seen:
+
+| `kind` | |
+|--------|--|
+| `relation` | A relationship says so (`Ownership`), with what it says of itself |
+| `property` | One names the other (an account's `owner`) |
+| `value` | Both hold the same value, in one case. `shared` names the properties; left out, those whose values belong to one person or thing or to few (`check::SHARED`: phone, email, address, register numbers, …), and none when `by` names links |
+| `same` | They are the same thing in two cases, by a strong match (GRAPH-006). `"across": false` stays in the case |
+
+| Field | Default | |
+|-------|---------|--|
+| `max_links` | 5 | Links in a chain, 1 to 8. Changing case is one |
+| `longer` | 0 | Also chains up to this many links longer than the shortest, 0 to 2 |
+| `by` | any | Only these relationships and properties, named as in `linked` |
+| `hub` | 100 | A thing with more links than this (of those that `by` allows), or a value that more entities share, connects everything: chains go round it. The answer lists them in `hubs` |
+| `through` | | Go through these however many links they have |
+| `avoid` | | A set never to go through, to look round what is known already. It wins over `through` |
+| `limit` | 10 | Chains listed, up to 100; `total` says how many there are |
+
+- A chain touches the two sets only with its ends, so an end can be a hub. A relationship is a link and never an end.
+- What is in both sets is listed in `in_both`: a chain of no links.
+- The shortest come first; of one length, those through the least connected things.
+- `searched` is the length up to which every chain was looked at. `stopped` says why it wasn't all that was asked for: `size` or `time`.
+
+`POST /api/explore/connected` ranks a set by how many different things each of its entities is linked to, with the links counted by what they are. `to`, `by` and `direction` narrow what counts: what most of these people have to do with is `{"set": <everything>, "to": <these people>}`.
+
 ## Building on it
 
 `Asked::new(conn, &set, loc, scope)` checks a set and gives something that can run. `scope` is a wall: the only cases it may read, whatever the query says. A question to a hosted model passes the cases that aren't `local_only`.
@@ -65,12 +117,18 @@ Every bucket of a count carries the `test` that keeps exactly the entities it co
 
 **A new kind of test** is a variant of `query::Test`, its check in `check`, its `SELECT` of ids in `sql::ids`, its schema in `data/openapi.json`, and a case in the second implementation of `tests/random.rs`. Old queries and saved sets stay as they are.
 
+`chains::chains(conn, &query, loc, scope)` and `connected::connected(conn, &query, limit, loc, scope)` take the same wall. A chain never enters a case outside it, also not over a match.
+
 ## Limits
 
 100 tests in a query with those of its saved sets, 12 levels, 1,000 values in a test, 10,000 entities named one by one or in a fixed list, 30 columns, 3 sort keys, 10 counts at once, 500 rows or 200 buckets an answer. A statement stops after 20 seconds with a 503.
 
+Chains: 10,000 entities at each end, 200,000 to avoid. A search stops, and says so, at 200,000 entities or 2,000,000 links read, or after 20 seconds; of one length it puts at most 5,000 chains together.
+
 On 140,000 entities with 1.26 million statements (Postgres 16, 4 cores, debug build): a page of a narrowed search 0.1 to 0.9 s, of all 87,400 entities of a case 0.5 s, of every case 1 s, two links deep over every case 1 s; four counts at once 0.2 to 4 s.
+
+Chains in a case of 130,000 entities (70,000 things, 60,000 relationships; 1,000,000 statements with two more cases; the same machine and build): between two things 0.9 to 2.8 s, up to 8 links long; 2,500 companies to 5,500 people 1.7 s, and 5.7 s with chains two links longer. Nearly all of that is the matching with other cases: without it, 0.05 s by links only and 0.2 s with shared values. The most connected of all 70,000 things: 1.3 s.
 
 ## Tests
 
-`tests/explore.rs` has a test for each rule, through the routes; every request taken and every answer is held to `data/openapi.json`. `tests/random.rs` asks 300 random searches of a random graph and compares each, its counts and its pages with a second implementation that goes through the tables entity by entity; `HEIMDALL_EXPLORE_SEED` picks another graph. Both need the test Postgres (docs/08 §8).
+`tests/explore.rs` has a test for each rule, through the routes; every request taken and every answer is held to `data/openapi.json`. `tests/random.rs` asks 300 random searches of a random graph and compares each, its counts and its pages with a second implementation that goes through the tables entity by entity; `HEIMDALL_EXPLORE_SEED` picks another graph. `tests/chains.rs` has the rules of chains, runs and rankings, and `random.rs` compares 250 random questions about chains with a second implementation that tries every way through the graph, 100 runs with the same search written out, and 100 rankings. All need the test Postgres (docs/08 §8).

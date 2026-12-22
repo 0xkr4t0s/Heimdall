@@ -857,7 +857,7 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
-### Critical test cases, `heimdall-explore` (card Q2a)
+### Critical test cases, `heimdall-explore` (cards Q2a and Q3a)
 
 New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the crate's README. `tests/explore.rs` (Postgres) goes through the routes, on a graph written through the graph's own services; every request that is taken and every answer is held to the crate's OpenAPI part.
 
@@ -869,6 +869,9 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
 - A scope keeps a search out of the other cases whatever it says.
 - `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
+- GRAPH-012, chains: the shortest with every link between each two and its evidence, the same from either end; round a thing or a shared value with too many links, unless it is asked for or is an end; what is to be avoided; between two sets, within one, and what is in both; nothing through what only a model proposed; merged entities as one until the merge is undone; into another case over a strong match, and never out of the scope.
+- GRAPH-012, runs: a saved search from one entity, a set, or its own answer; the wrong type, a missing start and a set made from itself are errors that say so.
+- GRAPH-012, random: chains, runs and rankings on a random graph against a second implementation (`tests/random.rs`).
 
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 

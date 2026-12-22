@@ -11,10 +11,10 @@ use heimdall_store::audit::{self, Entry};
 use sqlx::PgConnection;
 use time::OffsetDateTime;
 
-use crate::check::{MAX_IDS, check_view};
+use crate::check::{MAX_IDS, check_view, starts_from};
 use crate::error::{ExploreError, Result};
 use crate::query::{Set, View};
-use crate::run::{Asked, members};
+use crate::run::{Asked, load_saved, members};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct EntitySet {
@@ -27,6 +27,8 @@ pub struct EntitySet {
     pub view: View,
     /// How many entities a fixed list was given.
     pub size: Option<i64>,
+    /// The types its open start can be, empty for any; `None` when it has no open start.
+    pub starts_from: Option<Vec<String>>,
     pub created_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
 }
@@ -86,6 +88,7 @@ impl TryFrom<Found> for EntitySet {
             query: row.query.map(serde_json::from_value).transpose().map_err(unreadable)?,
             view: serde_json::from_value(row.view).map_err(unreadable)?,
             size: row.size,
+            starts_from: None,
             id: row.id,
             case_id: row.case_id,
             name: row.name,
@@ -111,7 +114,20 @@ pub async fn list(conn: &mut PgConnection, case_id: Option<&str>) -> Result<Vec<
     )
     .fetch_all(&mut *conn)
     .await?;
-    rows.into_iter().map(EntitySet::try_from).collect()
+    let mut found: Vec<EntitySet> = rows.into_iter().map(EntitySet::try_from).collect::<Result<_>>()?;
+    starts(conn, &mut found).await?;
+    Ok(found)
+}
+
+/// Fills in what each set can be run from, which the sets it uses decide too.
+async fn starts(conn: &mut PgConnection, sets: &mut [EntitySet]) -> Result<()> {
+    let queries: Vec<&Set> = sets.iter().filter_map(|set| set.query.as_ref()).collect();
+    let saved = load_saved(conn, &queries).await?;
+    for set in sets {
+        let types = set.query.as_ref().and_then(|query| starts_from(query, &saved));
+        set.starts_from = types.map(|types| types.into_iter().collect());
+    }
+    Ok(())
 }
 
 pub async fn get(conn: &mut PgConnection, id: &str) -> Result<EntitySet> {
@@ -125,7 +141,10 @@ pub async fn get(conn: &mut PgConnection, id: &str) -> Result<EntitySet> {
     )
     .fetch_optional(&mut *conn)
     .await?;
-    row.ok_or_else(|| ExploreError::refused(404, "saved set not found"))?.try_into()
+    let mut set = [row.ok_or_else(|| ExploreError::refused(404, "saved set not found"))?.try_into()?];
+    starts(conn, &mut set).await?;
+    let [set] = set;
+    Ok(set)
 }
 
 /// Saves a set. Naming entities one by one, or `fixed`, makes a fixed list. Runs in the caller's
@@ -141,7 +160,7 @@ pub async fn create(conn: &mut PgConnection, new: &NewSet) -> Result<EntitySet> 
     }
     check_view(&new.view, &vec!["body".into()]).map_err(ExploreError::Invalid)?;
     let scope = new.case_id.as_ref().map(|id| vec![id.clone()]);
-    let asked = Asked::new(conn, &new.set, &body("set"), scope).await?;
+    let asked = Asked::inside(conn, &new.set, &body("set"), scope, None, !new.fixed).await?;
     let entities = match &new.set {
         Set::Ids(ids) => {
             belong(conn, ids, new.case_id.as_deref(), &["body", "set", "ids"]).await?;
@@ -218,7 +237,7 @@ pub async fn update(conn: &mut PgConnection, id: &str, patch: &SetPatch) -> Resu
             ));
         }
         let scope = set.case_id.as_ref().map(|id| vec![id.clone()]);
-        Asked::inside(conn, query, &body("set"), scope, Some(id)).await?;
+        Asked::inside(conn, query, &body("set"), scope, Some(id), true).await?;
         changed.push("set");
         set.query = Some(query.clone());
     }

@@ -7,7 +7,7 @@
 //! on each read and nothing is stored. Merged clusters count as one entity on each side (any
 //! member's fingerprint or email matches; the root is reported). Only live values count.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heimdall_ftm::model;
 use sqlx::PgConnection;
@@ -151,10 +151,11 @@ pub async fn cross_case_matches(
     let email = by_email(conn, case_id, members.as_deref()).await?;
     let roots = roots_of(conn, strong.iter().chain(&email).flat_map(|(a, b)| [a.clone(), b.clone()])).await?;
     let mut pairs: Vec<((String, String), &'static str)> = Vec::new();
+    let mut known = HashSet::new();
     for (list, reason) in [(&strong, STRONG), (&email, EMAIL)] {
         for (a, b) in list {
             let key = (roots[a].clone(), roots[b].clone());
-            if !pairs.iter().any(|(k, _)| *k == key) {
+            if known.insert(key.clone()) {
                 pairs.push((key, reason));
             }
         }

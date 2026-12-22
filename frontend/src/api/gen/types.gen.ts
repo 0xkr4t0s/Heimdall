@@ -2294,6 +2294,12 @@ export type EntitySetOut = {
      */
     sort: Array<ExploreSort>;
     /**
+     * Starts From
+     *
+     * The types its open start can be, empty for any; null when it has no open start. A set with one is read with `run`.
+     */
+    starts_from: Array<string> | null;
+    /**
      * Updated At
      */
     updated_at: string;
@@ -2481,6 +2487,218 @@ export type ExploreCell = {
 };
 
 /**
+ * ExploreChain
+ */
+export type ExploreChain = {
+    /**
+     * Length
+     *
+     * Links in it.
+     */
+    length: number;
+    /**
+     * Links
+     *
+     * Everything that links each entity to the next; one shorter than `things`.
+     */
+    links: Array<Array<ExploreLink>>;
+    /**
+     * Things
+     *
+     * From one end to the other.
+     */
+    things: Array<ExploreThing>;
+};
+
+/**
+ * ExploreChains
+ */
+export type ExploreChains = {
+    /**
+     * Both
+     *
+     * Entities in both sets; 0 when there is one set.
+     */
+    both: number;
+    /**
+     * Chains
+     *
+     * The shortest first; of one length, those through the least connected things first.
+     */
+    chains: Array<ExploreChain>;
+    /**
+     * From
+     *
+     * Entities at that end.
+     */
+    from: number;
+    /**
+     * Hubs
+     *
+     * What chains went round, the most connected first; at most 20.
+     */
+    hubs: Array<ExploreHub>;
+    /**
+     * Hubs Total
+     *
+     * How many there were.
+     */
+    hubs_total: number;
+    /**
+     * In Both
+     *
+     * At most 20 of those.
+     */
+    in_both: Array<ExploreThing>;
+    /**
+     * More
+     *
+     * There can be more of these lengths than were counted.
+     */
+    more: boolean;
+    /**
+     * Searched
+     *
+     * Every chain of up to this many links was looked at.
+     */
+    searched: number;
+    /**
+     * Stopped
+     *
+     * Why it wasn't more: too much lies between the two, or it took too long. Null when the search was finished.
+     */
+    stopped: 'size' | 'time' | null;
+    /**
+     * To
+     *
+     * Entities at the other end.
+     */
+    to: number;
+    /**
+     * Total
+     *
+     * Chains found, listed or not.
+     */
+    total: number;
+};
+
+/**
+ * ExploreChainsIn
+ */
+export type ExploreChainsIn = {
+    /**
+     * Across
+     *
+     * Go on in another case where an entity of it is the same thing.
+     */
+    across?: boolean;
+    /**
+     * Never go through these.
+     */
+    avoid?: ExploreSet;
+    /**
+     * By
+     *
+     * Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).
+     */
+    by?: Array<string>;
+    from: ExploreSet;
+    /**
+     * Hub
+     *
+     * A thing with more links than this, or a value more entities share, connects everything and says nothing: chains go round it. From 1 to 100,000.
+     */
+    hub?: number;
+    /**
+     * Limit
+     *
+     * Chains to list. From 1 to 100.
+     */
+    limit?: number;
+    /**
+     * Longer
+     *
+     * Also the chains up to this many links longer than the shortest. From 0 to 2.
+     */
+    longer?: number;
+    /**
+     * Max Links
+     *
+     * Links in a chain, at most. From 1 to 8.
+     */
+    max_links?: number;
+    /**
+     * Shared
+     *
+     * Two entities of a case that hold the same value in one of these properties count as linked. Left out: contact details, addresses, accounts and identifiers, or none when `by` names links.
+     */
+    shared?: Array<string>;
+    /**
+     * Through
+     *
+     * Go through these however many links they have.
+     */
+    through?: Array<string>;
+    /**
+     * The other end; `from` itself when left out: how its entities are connected with each other. Each end holds at most 10,000 entities.
+     */
+    to?: ExploreSet;
+};
+
+/**
+ * ExploreConnected
+ */
+export type ExploreConnected = {
+    /**
+     * Items
+     *
+     * The most connected first.
+     */
+    items: Array<ExploreDegree>;
+    /**
+     * Linked
+     *
+     * Those with a link that counts.
+     */
+    linked: number;
+    /**
+     * Total
+     *
+     * Entities in the set.
+     */
+    total: number;
+};
+
+/**
+ * ExploreConnectedIn
+ */
+export type ExploreConnectedIn = {
+    /**
+     * By
+     *
+     * Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).
+     */
+    by?: Array<string>;
+    /**
+     * Direction
+     *
+     * Which way the links run, seen from the entities of the set.
+     */
+    direction?: 'either' | 'out' | 'in';
+    /**
+     * Limit
+     *
+     * From 1 to 200.
+     */
+    limit?: number;
+    set: ExploreSet;
+    /**
+     * Only links to something in this set count.
+     */
+    to?: ExploreSet;
+};
+
+/**
  * ExploreCount
  *
  * One way to count a set.
@@ -2572,6 +2790,31 @@ export type ExploreCountsIn = {
 };
 
 /**
+ * ExploreDegree
+ */
+export type ExploreDegree = {
+    /**
+     * By
+     *
+     * The links by what they are, the commonest first.
+     */
+    by: Array<ExploreLinkCount>;
+    entity: ExploreThing;
+    /**
+     * Links
+     *
+     * Links to them; a thing can be linked in several ways.
+     */
+    links: number;
+    /**
+     * Things
+     *
+     * Different things it is linked to.
+     */
+    things: number;
+};
+
+/**
  * ExploreEnds
  */
 export type ExploreEnds = {
@@ -2607,6 +2850,48 @@ export type ExploreFind = {
      * Where
      */
     where?: Array<ExploreTest>;
+};
+
+/**
+ * ExploreHub
+ *
+ * What chains went round: a thing, or a value many hold.
+ */
+export type ExploreHub = {
+    /**
+     * N
+     *
+     * Links the thing has, or entities that hold the value.
+     */
+    n: number;
+    /**
+     * Thing
+     */
+    thing: ExploreThing | null;
+    /**
+     * Value
+     */
+    value: ExploreHubValue | null;
+};
+
+/**
+ * ExploreHubValue
+ */
+export type ExploreHubValue = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Kind
+     *
+     * The kind of value (`phone`).
+     */
+    kind: string;
+    /**
+     * Value
+     */
+    value: string;
 };
 
 /**
@@ -2689,6 +2974,100 @@ export type ExploreItem = {
     values: {
         [key: string]: ExploreCell;
     };
+};
+
+/**
+ * ExploreLink
+ *
+ * What links an entity of a chain to the next.
+ */
+export type ExploreLink = {
+    /**
+     * Evidence
+     *
+     * Evidence it cites (SHA-256).
+     */
+    evidence: Array<string>;
+    /**
+     * First Seen
+     */
+    first_seen: string | null;
+    /**
+     * Forward
+     *
+     * It runs from the earlier entity to the later: that one is the owner, or names the other. Null when it has no direction.
+     */
+    forward: boolean | null;
+    /**
+     * Kind
+     *
+     * `relation`: an entity of its own says so (an `Ownership`). `property`: one names the other. `value`: both hold the same value. `same`: they are the same thing in two cases.
+     */
+    kind: 'relation' | 'property' | 'value' | 'same';
+    /**
+     * Label
+     *
+     * In words, as the link runs: `owns`, `Owner`, `same email`.
+     */
+    label: string;
+    /**
+     * Last Seen
+     *
+     * Null for `same`, which is worked out and not stated.
+     */
+    last_seen: string | null;
+    /**
+     * Name
+     *
+     * The relationship or the property; empty for `same`.
+     */
+    name: string;
+    /**
+     * Relation
+     *
+     * The relationship's own entity.
+     */
+    relation: string | null;
+    /**
+     * Sources
+     *
+     * Who says so: tools, `operator`, `ai`.
+     */
+    sources: Array<string>;
+    /**
+     * Value
+     *
+     * The value they share.
+     */
+    value: string | null;
+    /**
+     * Values
+     *
+     * What the relationship says of itself (`percentage`, `startDate`), by property.
+     */
+    values: {
+        [key: string]: Array<string>;
+    };
+};
+
+/**
+ * ExploreLinkCount
+ */
+export type ExploreLinkCount = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Links
+     */
+    links: number;
+    /**
+     * Name
+     *
+     * The relationship or the property, as `by` names it.
+     */
+    name: string;
 };
 
 /**
@@ -2807,6 +3186,22 @@ export type ExploreProperty = {
 };
 
 /**
+ * ExploreRun
+ *
+ * A set whose open start is this.
+ */
+export type ExploreRun = {
+    /**
+     * What it starts from.
+     */
+    from: ExploreSet;
+    /**
+     * A set with an open start, usually a saved one.
+     */
+    set: ExploreSet;
+};
+
+/**
  * ExploreSet
  *
  * Which entities. An object with one key.
@@ -2823,6 +3218,10 @@ export type ExploreSet = {
      * A saved set, by its id, as it is when the query runs.
      */
     saved: string;
+} | {
+    start: ExploreStart;
+} | {
+    run: ExploreRun;
 };
 
 /**
@@ -2869,6 +3268,20 @@ export type ExploreSpan = {
 };
 
 /**
+ * ExploreStart
+ *
+ * The place a search starts from, left open; `run` says what it is. A saved search of several steps has it at the far end of its links.
+ */
+export type ExploreStart = {
+    /**
+     * Is
+     *
+     * What it can be: types, with the kinds of them; anything when empty. Running the search from something else is an error.
+     */
+    is?: Array<string>;
+};
+
+/**
  * ExploreTest
  *
  * Something that is true or false of one entity. An object with one key.
@@ -2903,6 +3316,27 @@ export type ExploreTest = {
     any: Array<ExploreTest>;
 } | {
     not: ExploreTest;
+};
+
+/**
+ * ExploreThing
+ *
+ * An entity.
+ */
+export type ExploreThing = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: ExploreCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
 };
 
 /**
@@ -10421,6 +10855,64 @@ export type ExploreResponses = {
 };
 
 export type ExploreResponse = ExploreResponses[keyof ExploreResponses];
+
+export type ExploreChainsData = {
+    body: ExploreChainsIn;
+    path?: never;
+    query?: never;
+    url: '/api/explore/chains';
+};
+
+export type ExploreChainsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type ExploreChainsError = ExploreChainsErrors[keyof ExploreChainsErrors];
+
+export type ExploreChainsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExploreChains;
+};
+
+export type ExploreChainsResponse = ExploreChainsResponses[keyof ExploreChainsResponses];
+
+export type ExploreConnectedData = {
+    body: ExploreConnectedIn;
+    path?: never;
+    query?: never;
+    url: '/api/explore/connected';
+};
+
+export type ExploreConnectedErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The search took too long; narrow it.
+     */
+    503: unknown;
+};
+
+export type ExploreConnectedError = ExploreConnectedErrors[keyof ExploreConnectedErrors];
+
+export type ExploreConnectedResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExploreConnected;
+};
+
+export type ExploreConnectedResponse = ExploreConnectedResponses[keyof ExploreConnectedResponses];
 
 export type ExploreCountsData = {
     body: ExploreCountsIn;
