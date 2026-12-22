@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdaptersRouteImport } from './routes/_app/adapters'
+import { Route as AppCodeRouteImport } from './routes/_app/code'
 import { Route as AppExploreRouteImport } from './routes/_app/explore'
 import { Route as AppMapRouteImport } from './routes/_app/map'
 import { Route as AppMonitorsRouteImport } from './routes/_app/monitors'
@@ -54,6 +55,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAdaptersRoute = AppAdaptersRouteImport.update({
   id: '/adapters',
   path: '/adapters',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCodeRoute = AppCodeRouteImport.update({
+  id: '/code',
+  path: '/code',
   getParentRoute: () => AppRoute,
 } as any)
 const AppExploreRoute = AppExploreRouteImport.update({
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
+  '/code': typeof AppCodeRoute
   '/explore': typeof AppExploreRoute
   '/map': typeof AppMapRoute
   '/monitors': typeof AppMonitorsRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
+  '/code': typeof AppCodeRoute
   '/explore': typeof AppExploreRoute
   '/map': typeof AppMapRoute
   '/monitors': typeof AppMonitorsRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/adapters': typeof AppAdaptersRoute
+  '/_app/code': typeof AppCodeRoute
   '/_app/explore': typeof AppExploreRoute
   '/_app/map': typeof AppMapRoute
   '/_app/monitors': typeof AppMonitorsRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/adapters'
+    | '/code'
     | '/explore'
     | '/map'
     | '/monitors'
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/adapters'
+    | '/code'
     | '/explore'
     | '/map'
     | '/monitors'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/adapters'
+    | '/_app/code'
     | '/_app/explore'
     | '/_app/map'
     | '/_app/monitors'
@@ -381,6 +393,13 @@ declare module '@tanstack/react-router' {
       path: '/adapters'
       fullPath: '/adapters'
       preLoaderRoute: typeof AppAdaptersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/code': {
+      id: '/_app/code'
+      path: '/code'
+      fullPath: '/code'
+      preLoaderRoute: typeof AppCodeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/explore': {
@@ -588,6 +607,7 @@ const AppCasesCaseIdRouteWithChildren = AppCasesCaseIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAdaptersRoute: typeof AppAdaptersRoute
+  AppCodeRoute: typeof AppCodeRoute
   AppExploreRoute: typeof AppExploreRoute
   AppMapRoute: typeof AppMapRoute
   AppMonitorsRoute: typeof AppMonitorsRoute
@@ -602,6 +622,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdaptersRoute: AppAdaptersRoute,
+  AppCodeRoute: AppCodeRoute,
   AppExploreRoute: AppExploreRoute,
   AppMapRoute: AppMapRoute,
   AppMonitorsRoute: AppMonitorsRoute,

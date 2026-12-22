@@ -11,6 +11,9 @@ pub enum ToHelper {
     Paired { helper_id: String },
     /// Do `action` with `input`. `id` is unique on this connection.
     Request { id: u64, action: String, input: Value },
+    /// More for a request under way, for an action that takes it
+    /// ([`crate::action::Interactive`]).
+    Message { id: u64, message: Value },
     /// Stop that request; it still ends with `done` or `failed`.
     Cancel { id: u64 },
     /// The operator disconnected this helper in Settings: it forgets its key.

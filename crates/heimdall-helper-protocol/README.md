@@ -7,7 +7,8 @@ What Heimdall and the local helper say to each other (card K1, NFR-013, [ADR-006
 | `code` | `PairingCode`: 100 random bits as four groups of five, read back however a person types them |
 | `secure` | `Keys`, `Handshake` and the sealed channel (`Writer`, `Reader`), on the Noise protocol through the `snow` crate: `XXpsk0` to pair, `KK` for every later connection |
 | `message` | `ToHelper`, `FromHelper`, and `Failure` with its `FailureCode` |
-| `action` | The fixed list of actions, each a type with its input, the parts it streams and its output |
+| `action` | The fixed list of actions, each a type with its input, the parts it streams and its output. An `Interactive` one also takes messages while it runs |
+| `coding` | The actions of the coding container (AI-016): a session, what is on disk, cleaning up |
 
 On a connection the helper sends an `Opening` as text, then both exchange the handshake's messages, and from then on every WebSocket message is one sealed `ToHelper` or `FromHelper`. The module docs say why each pattern was chosen.
 

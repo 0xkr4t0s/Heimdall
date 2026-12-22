@@ -86,13 +86,13 @@ struct PairingOut {
     expires_at: OffsetDateTime,
 }
 
-fn internal(error: &dyn std::fmt::Display) -> Problem {
+pub(crate) fn internal(error: &dyn std::fmt::Display) -> Problem {
     tracing::error!(module = "helper", %error, "helper.route_failed");
     Problem::new(500, "Internal Server Error")
 }
 
 /// A failed action as the operator's problem.
-fn problem(failure: Failure) -> Problem {
+pub(crate) fn problem(failure: Failure) -> Problem {
     use FailureCode::{ConnectionLost, ContainerFailed, DockerUnavailable, Internal, NotConnected, TimedOut};
     let status = match failure.code {
         NotConnected | ConnectionLost | TimedOut | DockerUnavailable | ContainerFailed | Internal => 503,

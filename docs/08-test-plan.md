@@ -172,7 +172,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 
 ## 7. CI pipeline
 
-`lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. The workflows are `rust.yml` (§8), `frontend.yml` (the generated API client against `heimdall openapi`, lint, types, unit tests, build; the e2e job builds the images and runs `scripts/e2e-smoke.sh`) and `tools-py.yml` (the Python that remains).
+`lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. The workflows are `rust.yml` (§8), `frontend.yml` (the generated API client against `heimdall openapi`, lint, types, unit tests, build; the e2e job builds the images and runs `scripts/e2e-smoke.sh`), `tools-py.yml` (the Python that remains) and `images.yml` (the arm64 images: built, and the compose stack started on them, when a PR changes how they are put together; published from `main`).
 
 ## 8. Rust backend (ADR-0043)
 
@@ -1041,6 +1041,17 @@ New in Rust, so there is no parity to prove. Both ends use `heimdall-helper-prot
 - `tools/helper` (`tests/proxy.rs`, the proxy's own source): NFR-013 a listed host is reached; another host, port, method or spelling isn't; a listed name that leads to a private address isn't.
 - `heimdall-helper test` with real Docker (`.github/workflows/helper.yml`, on Linux): NFR-013 the container is sealed. The macOS job builds and tests the helper without Docker.
 - Settings (`frontend/src/features/settings/local-helper.test.tsx`): NFR-013 pairing with a wrong and a right code, an expired code, the two actions, disconnecting, a helper that isn't connected, and a missing secrets key.
+
+### Critical test cases, the Code panel (card K2)
+
+No test signs in to Claude. In CI, Claude Code itself runs only up to its sign-in screen.
+
+- `heimdall-helper-link` (`tests/code.rs`, Postgres and Redis, with a stand-in helper): AI-016 a session's output reaches the browser, a tab that opens later gets the past first, and keys and sizes reach the helper; the terminal opens once per token, for the signed-in operator, from a page of this host only; a terminal left open takes no keys after sign-out; stopping asks the program first and then takes the container away; a session that fails says why; a prompt is put in without being sent, and refused when a key is in it; neither what was typed nor what was shown is in the audit log.
+- `tools/helper` (`tests/coding.rs`, with the stand-in for `docker`): AI-016 only the copying container reaches the repository's host and only Claude's gets the sign-in; a session without its whole copy leaves nothing; only a session of this helper can be named; one runs at a time and can't be deleted meanwhile; the limits on disk and time end it; what is on disk is listed and cleaned up.
+- `tools/helper` (`tests/terminal.rs`, the image's own `terminal.py`): AI-016 a program gets a terminal with keys and a size, a long paste arrives whole, and it is told when the terminal closes.
+- `tools/helper` (`tests/docker.rs`, `#[ignore = "docker"]`; `helper.yml` runs it on Linux): AI-016 with real Docker, the real image is built, a session copies the source, Claude Code reaches its sign-in screen, and the session stops, goes on and is deleted without leaving anything.
+- Code screen (`frontend/src/features/code/`): AI-016 the states without a helper, starting, stopping, going on, the draft of a prompt from a failed run, a refused prompt, and the clean-up dialogs.
+- By hand on the operator's computer: signing in, and going on with a session after a real conversation.
 
 ### Critical test cases, `heimdall-recipes` (card W2.4)
 
