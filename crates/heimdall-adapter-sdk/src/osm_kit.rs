@@ -14,7 +14,7 @@ use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 
 use crate::context::RunContext;
 use crate::http::{HttpError, request_error_kind};
-use crate::{cancelled, check_public_url};
+use crate::{cancelled, check_url_on};
 
 /// One request. `label` names the service in errors and never the URL.
 #[derive(Debug, Clone)]
@@ -132,10 +132,10 @@ async fn fetch(ctx: &dyn RunContext, req: &OsmRequest) -> Result<OsmResponse, Ad
 
 /// `request`: the answer, or the typed error its status means. Redirects are not followed: these
 /// services answer in place, and a redirect means a misconfigured endpoint. An internal URL is
-/// refused before anything is sent (06 §8); a cancelled run stops the wait at once
-/// ([`crate::cancelled`]).
+/// refused before anything is sent (06 §8), and so is an onion address on any route but Tor; a
+/// cancelled run stops the wait at once ([`crate::cancelled`]).
 pub async fn request(ctx: &dyn RunContext, req: &OsmRequest) -> Result<OsmResponse, AdapterError> {
-    check_public_url(&req.url)?;
+    check_url_on(ctx.egress(), &req.url)?;
     if ctx.cancelled().is_set() {
         return Err(cancelled());
     }

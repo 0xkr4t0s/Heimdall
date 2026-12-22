@@ -91,3 +91,14 @@ async fn ui003_a_page_that_fails_to_open_fails_the_run_before_the_hand_off() {
     assert_eq!(error.class, ErrorClass::Timeout);
     assert!(ctx.handoffs().is_empty());
 }
+
+#[tokio::test]
+async fn ti004_an_onion_start_page_opens_over_tor_only() {
+    let url = format!("http://{}.onion/", "a".repeat(56));
+    let page = StandInPage::new();
+    let ctx = FakeContext::new(&adapter()).with_page(page.clone());
+    let input = WarmupInput::validate(&json!({"adapter": "web_search", "start_url": url})).unwrap();
+    let error = Adapter::run(&adapter(), &ctx, input).await.unwrap_err();
+    assert_eq!(error.class, ErrorClass::NotConfigured);
+    assert!(page.visited().is_empty() && ctx.handoffs().is_empty());
+}
