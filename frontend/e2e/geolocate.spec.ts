@@ -226,7 +226,9 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await question.getByLabel(/^To/).fill(field(Date.now() + 120_000))
   await question.getByRole("button", { name: "Search" }).click()
   const results = page.getByRole("list", { name: "Results by time" })
-  await results.getByRole("button", { name: /street\.png/ }).click()
+  // The newest: a run before this one left its picture at the same place.
+  const picture = results.getByRole("button", { name: /street\.png/ }).last()
+  await picture.click()
   await expect(results.getByText("In this case")).toBeVisible()
   await expect(
     page.getByRole("list", { name: "Already in Heimdall" })
@@ -241,7 +243,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await caseDialog.getByRole("button", { name: "Create case" }).click()
   await expect(page).toHaveURL(/\/cases\/[0-9A-Z]{26}$/)
   await page.goto(`${new URL(page.url()).pathname}/map/nearby${asked}`)
-  await results.getByRole("button", { name: /street\.png/ }).click()
+  await picture.click()
   await expect(
     results.getByRole("link", { name: "E2E geolocate" })
   ).toBeVisible()

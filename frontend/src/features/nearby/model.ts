@@ -239,7 +239,11 @@ export function hitsOf(held?: NearbyOut, job?: NearbyOut): NearbyHit[] {
     all.set(hit.id, hit)
   return [...all.values()].sort((a, b) => {
     const [x, y] = [startOf(a), startOf(b)]
-    return x === y ? a.distance_m - b.distance_m : x < y ? -1 : 1
+    if (x !== y) return x < y ? -1 : 1
+    return (
+      Date.parse(a.to ?? "") - Date.parse(b.to ?? "") ||
+      a.distance_m - b.distance_m
+    )
   })
 }
 
