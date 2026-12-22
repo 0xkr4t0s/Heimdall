@@ -743,3 +743,15 @@ There is no Python adapter to match. The tests make their own photos (texture at
 - MV-011 / EVD-008, the run (`tests/adapter.rs`): each check is one advisory result with one derived PNG overlay and its `transform`; checks can be switched off, and none at all is refused; what isn't an image of the case, is too large or can't be read is refused; a cancelled run stops.
 - MV-011, the result view (`frontend/src/features/jobs/result-view.test.tsx`): the overlay is loaded from the case's evidence and marked advisory, areas are listed, and a check that found nothing shows no picture.
 - NFR-012: adapters without a Python reference are named in `heimdall_adapters::WITHOUT_REFERENCE`; the catalogue, CLI and contract tests compare the others only.
+
+### Critical test cases, `heimdall-adapter-geo-cdse` (card W1.8)
+
+There is no Python adapter to match; a scripted server plays the catalogue, the token endpoint and Sentinel Hub. The catalogue's answers are recordings of 2026-12-22 (the two single scenes without their file list); the token and 429 answers follow the documentation.
+
+- GEO-004 search: the request for each satellite (area as a box or polygon, both days included, cloud limit for optical scenes only); scenes become results with the share of the area they cover; the answer is evidence; a search cut at `max_results` says so. When the second satellite's search fails, a retried error gives no scene yet, so none is listed twice; any other error keeps the first satellite's.
+- GEO-004 render: the scene's entry and the PNG are evidence, with the request, place and hash in the `transform`; radar asks for the scene's own mode, resolution and polarisation; a scene's name gives a time window that holds no other pass.
+- NFR-008: the client secret and the token appear in no evidence, result, summary, log or error text. Without an account a render names the two variables and sends nothing.
+- One token serves many renders, is replaced before it runs out or when the client changes, and once when it is refused.
+- Errors: a 429 waits milliseconds at Sentinel Hub and seconds elsewhere (NFR-005); a spent quota, refusal, outage, unreadable answer and wrong-sized picture become their typed errors and leave no picture; an empty picture is an error, a partly empty one says how much has data.
+- An unknown scene, one that doesn't cover the area, an area too big for the resolution and a style the scene can't have are refused before any quota is spent.
+- Live canaries: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary`. The search one needs no account and passed on 2026-12-22. Left: the render one, once an account is set, and one look at a scene through the tile service (the `PopularWebMercator256` tile grid is not in Copernicus' own example).

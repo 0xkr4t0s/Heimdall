@@ -58,6 +58,7 @@ catalogue! {
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
     fact_google => heimdall_adapter_fact_google,
+    geo_cdse => heimdall_adapter_geo_cdse,
     geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
@@ -91,6 +92,7 @@ catalogue! {
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",     // MG.7b
     "fact_google",      // W1.6
+    "geo_cdse",         // W1.8
     "geo_chronolocate", // W1.3
     "geo_embed",        // W1.11
     "geo_streetlevel",  // MG.5c

@@ -20,6 +20,7 @@ heimdall-adapter-capture-page.workspace = true
 heimdall-adapter-demo-echo.workspace = true
 heimdall-adapter-demo-geolocate.workspace = true
 heimdall-adapter-fact-google.workspace = true
+heimdall-adapter-geo-cdse.workspace = true
 heimdall-adapter-geo-embed.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
 heimdall-adapter-geo-overpass.workspace = true

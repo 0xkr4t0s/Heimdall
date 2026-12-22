@@ -360,6 +360,25 @@ Photos other people took near a point, from Mapillary. Where `geo_streetview` lo
 - **Nearest means nearest.** Mapillary cuts a full answer short in no stated order. A search that comes back full, or is refused as too big, is repeated over half the radius (at most five times) until one is complete. The run's summary says beyond which distance the list may have gaps.
 - **For the agent.** No photos near a place is weak evidence: coverage is patchy. Several `captured_at` dates at one spot feed `change_over_time`.
 
+### 6.5 Satellite scenes (`geo_cdse`, GEO-004)
+
+Dated pictures of a place from above, from the Copernicus Data Space Ecosystem: Sentinel-2 (optical, every few days, 10 m a pixel) and Sentinel-1 (radar, through cloud and at night). At 10 m a field, a runway, a large building or a burn scar shows; a car or a house doesn't. It is run as a job; the agent gets it through `geo_satellite_history` (W1.9), which builds on it. Nothing goes to the graph.
+
+- **Search** (`mode: search`, the default; no account needed). An area as `bbox` or `polygon` (GeoJSON), `date_from` and `date_to` (both days included, UTC), `satellite` (`sentinel-2`, the default, `sentinel-1` or `both`), `max_cloud` (default 30%, optical only) and `max_results` (default 50, at most 200, per satellite). Each scene is one `SentinelScene` result, newest first: its `id`, `acquired_at`, `cloud_cover` of the whole scene (not of the area), `coverage` (the share of the area it covers), footprint, orbit, and for radar the mode and polarisations. The catalogue's answers are evidence.
+- **Render** (`mode: render`; needs the account of [10 §2](10-runbook.md#2-first-time-setup)). A `scene_id` from a search and the area, optionally `style` and `resolution_m`. Without a resolution it takes the scene's own, or as coarse a one as keeps the longest side within `max_px` (2,048). Anything that can be refused is refused before Sentinel Hub is asked, because a picture costs quota.
+
+  | Style | For | Shows |
+  |-------|-----|-------|
+  | `true_color` | Sentinel-2 (default) | What the eye would see |
+  | `false_color` | Sentinel-2 | Near infrared as red: living plants bright red |
+  | `swir` | Sentinel-2 | Fires and burnt ground, through thin smoke (20 m) |
+  | `radar` | Sentinel-1 with two polarisations (default) | Buildings and ships bright, open water dark |
+  | `radar_gray` | Sentinel-1 (default with one) | One polarisation in grey |
+
+- **Evidence.** A render captures the scene's catalogue entry and the PNG. The PNG's `transform` (`op: sentinel_render`) holds the whole request with its script, the scene and its entry's hash, the `bbox`, the `corners`, the ground resolution and the processing units it cost, so the picture can be made again and laid on a map. The `SentinelRender` result repeats `corners` in the order MapLibre's image source takes them. Pixels without data are transparent; `data_share` says how much has data.
+- **Which scene is drawn.** Sentinel Hub picks data by time, not by name, so a render asks for the minutes the scene was taken in, which hold no other pass. Neighbouring tiles of the same pass fill the rest of the area.
+- **As a tile source.** Every result has a `tile_url`: that scene as a tile address for `HEIMDALL_MAP__IMAGERY` (§8), with `<INSTANCE_ID>` and `<LAYER>` to be replaced by the operator's own Sentinel Hub configuration ([10 §2](10-runbook.md#2-first-time-setup)). The tile service then fetches, limits and caches it like any imagery source, and `geo_tiles` can capture it. The instance id is part of each tile's address and so of the evidence of a captured tile.
+
 ### 6.6 Look-alike places and change from above (`geo_embed`, GEO-027)
 
 For "where else in this region is there a site like this one?" and "what was built or cleared here between these years?". The AlphaEarth Foundations dataset describes every 10 m of land by 64 numbers per year; places that look and behave alike have numbers that point the same way. It is run as a job; nothing goes to the graph. How it reads the files, and why, is in [ADR-0037](adr/0037-overhead-search-reads-public-embeddings-by-range.md).
@@ -444,7 +463,7 @@ The workbench needs a map before M5's collectors exist, so the shared map layer 
 - **MapLibre GL** in `frontend/src/features/map/`, styled from the theme tokens at runtime like the graph.
 - **The UI makes no third-party requests** (12 §10). Tiles come from the API:
   - **Vector basemap**: a local Protomaps `.pmtiles` extract on the blob volume (`heimdall map fetch-basemap` downloads it once through the egress route), served by the API with range requests. Works offline.
-  - **Imagery** (optional): a configured XYZ imagery source fetched by the **tile service** in the worker through `core.egress`, cached on disk, and served by the API from the cache. The API itself still never calls out ([ADR-0030](adr/0030-agent-in-the-loop-geolocation.md) explains the split). Sentinel-2 imagery from M5 plugs in as another source.
+  - **Imagery** (optional): a configured XYZ imagery source fetched by the **tile service** in the worker through `core.egress`, cached on disk, and served by the API from the cache. The API itself still never calls out ([ADR-0030](adr/0030-agent-in-the-loop-geolocation.md) explains the split). A Sentinel scene found by `geo_cdse` plugs in as another source (§6.5).
 - Layers in the workbench: candidates (ranked, coloured by status, leads marked), the solver's candidate space (shaded; eliminated area dimmed), Overpass hits, the sun-azimuth line, street-level and street view points (and the prior heatmap if GEO-018 returns).
 
 ### 8.1 How MG.4 built it
