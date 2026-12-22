@@ -30,6 +30,7 @@ heimdall-imaging.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
 heimdall-monitors.workspace = true
+heimdall-sanctions.workspace = true
 heimdall-store.workspace = true
 heimdall-worker.workspace = true
 redis.workspace = true

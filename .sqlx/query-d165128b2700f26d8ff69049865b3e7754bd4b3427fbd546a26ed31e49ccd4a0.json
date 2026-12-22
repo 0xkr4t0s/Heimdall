@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sanctions.dataset SET version = $2, checked_at = $5, last_error = NULL WHERE name = $1 AND layout = $4 AND (version = $2 OR checksum = $3) RETURNING name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d165128b2700f26d8ff69049865b3e7754bd4b3427fbd546a26ed31e49ccd4a0"
+}
