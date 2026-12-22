@@ -805,6 +805,7 @@
           "created_at",
           "finished_at",
           "error",
+          "dossier_id",
           "result",
           "report_available",
           "zip_available"
@@ -850,6 +851,18 @@
               }
             ],
             "description": "Why it failed"
+          },
+          "dossier_id": {
+            "title": "Dossier Id",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The dossier it is of, also before it is done"
           },
           "result": {
             "anyOf": [
@@ -1004,6 +1017,39 @@
           }
         }
       },
+      "DossierChain": {
+        "title": "DossierChain",
+        "type": "object",
+        "required": [
+          "kind",
+          "chains"
+        ],
+        "description": "How two sets are connected (GRAPH-012), within the case: `across` changes nothing here",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "chain"
+            ]
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "chains": {
+            "$ref": "#/components/schemas/ExploreChainsIn"
+          }
+        }
+      },
       "DossierMap": {
         "title": "DossierMap",
         "type": "object",
@@ -1148,6 +1194,9 @@
             "$ref": "#/components/schemas/DossierSet"
           },
           {
+            "$ref": "#/components/schemas/DossierChain"
+          },
+          {
             "$ref": "#/components/schemas/DossierMap"
           },
           {
@@ -1163,6 +1212,7 @@
             "text": "#/components/schemas/DossierText",
             "entity": "#/components/schemas/DossierEntity",
             "set": "#/components/schemas/DossierSet",
+            "chain": "#/components/schemas/DossierChain",
             "map": "#/components/schemas/DossierMap",
             "evidence": "#/components/schemas/DossierEvidence",
             "timeline": "#/components/schemas/DossierTimeline"
@@ -1826,6 +1876,215 @@
           }
         }
       },
+      "DossierStation": {
+        "title": "DossierStation",
+        "type": "object",
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "kind"
+        ],
+        "description": "An entity a chain ends at or goes through",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "description": "The type as people read it"
+          }
+        }
+      },
+      "DossierChainLink": {
+        "title": "DossierChainLink",
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "forward",
+          "relation",
+          "props",
+          "values",
+          "sources"
+        ],
+        "description": "One of the things that link an entity of a chain to the next",
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "relation",
+              "property",
+              "value"
+            ],
+            "description": "`value`: both hold the same one"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "forward": {
+            "title": "Forward",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the earlier entity to the later; null when it has no direction"
+          },
+          "relation": {
+            "title": "Relation",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship's own entity"
+          },
+          "props": {
+            "title": "Props",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierProp"
+            },
+            "description": "What the relationship says of itself"
+          },
+          "values": {
+            "title": "Values",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The value both hold, as each of them writes it"
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierSource"
+            }
+          }
+        }
+      },
+      "DossierOneChain": {
+        "title": "DossierOneChain",
+        "type": "object",
+        "required": [
+          "things",
+          "links"
+        ],
+        "properties": {
+          "things": {
+            "title": "Things",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierStation"
+            },
+            "description": "From one end to the other"
+          },
+          "links": {
+            "title": "Links",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DossierChainLink"
+              }
+            },
+            "description": "What links each to the next; one shorter than `things`"
+          }
+        }
+      },
+      "DossierChainNow": {
+        "title": "DossierChainNow",
+        "type": "object",
+        "required": [
+          "heading",
+          "chains",
+          "total",
+          "more",
+          "from",
+          "to",
+          "both",
+          "in_both",
+          "searched",
+          "cut_short"
+        ],
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "chains": {
+            "title": "Chains",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierOneChain"
+            },
+            "description": "The shortest first"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "Chains found, listed or not"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean",
+            "description": "There can be more than were counted"
+          },
+          "from": {
+            "title": "From",
+            "type": "integer",
+            "description": "Entities at that end"
+          },
+          "to": {
+            "title": "To",
+            "type": "integer",
+            "description": "Entities at the other end"
+          },
+          "both": {
+            "title": "Both",
+            "type": "integer",
+            "description": "Entities at both ends"
+          },
+          "in_both": {
+            "title": "In Both",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierStation"
+            },
+            "description": "The first of them"
+          },
+          "searched": {
+            "title": "Searched",
+            "type": "integer",
+            "description": "Every chain of up to this many links was looked at"
+          },
+          "cut_short": {
+            "title": "Cut Short",
+            "type": "boolean",
+            "description": "It wasn't all that was asked for: too much lies between the two, or it took too long"
+          }
+        }
+      },
       "DossierPlace": {
         "title": "DossierPlace",
         "type": "object",
@@ -2214,6 +2473,80 @@
           }
         }
       },
+      "DossierLiveChain": {
+        "title": "DossierLiveChain",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "chain"
+            ]
+          },
+          "now": {
+            "title": "Now",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierChainNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown"
+          },
+          "problem": {
+            "title": "Problem",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported"
+          },
+          "placed_at": {
+            "title": "Placed At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            }
+          },
+          "more_changes": {
+            "title": "More Changes",
+            "type": "integer",
+            "description": "Differences beside those in `changes`"
+          }
+        }
+      },
       "DossierLiveMap": {
         "title": "DossierLiveMap",
         "type": "object",
@@ -2447,6 +2780,9 @@
             "$ref": "#/components/schemas/DossierLiveSet"
           },
           {
+            "$ref": "#/components/schemas/DossierLiveChain"
+          },
+          {
             "$ref": "#/components/schemas/DossierLiveMap"
           },
           {
@@ -2461,6 +2797,7 @@
           "mapping": {
             "entity": "#/components/schemas/DossierLiveEntity",
             "set": "#/components/schemas/DossierLiveSet",
+            "chain": "#/components/schemas/DossierLiveChain",
             "map": "#/components/schemas/DossierLiveMap",
             "evidence": "#/components/schemas/DossierLiveEvidence",
             "timeline": "#/components/schemas/DossierLiveTimeline"

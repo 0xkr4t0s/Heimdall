@@ -43,6 +43,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
+import { MAX_COLUMNS as DOSSIER_COLUMNS } from "@/features/dossier/model"
 import { EntityPanel } from "@/features/graph/entity-panel"
 import { MAX_GRAPH_IDS } from "@/features/graph/model"
 import { useJobsRefresh } from "@/features/graph/use-jobs-refresh"
@@ -248,6 +250,8 @@ export function ExplorePage({
   const idle = stale || page.isPending || subjectTotal === 0
   const tooManyPicked = picked.size > MAX_PICKED
   const tooManyForGraph = picked.size > MAX_GRAPH_IDS
+  const tooManyColumns =
+    search.view !== "map" && askedFor.length > DOSSIER_COLUMNS
   const unfiltered = where.length === 0 && !links
 
   if (page.isSuccess && !stale && unfiltered && total === 0)
@@ -421,6 +425,28 @@ export function ExplorePage({
               <PlayIcon />
               Run a tool
             </Button>
+            {caseId ? (
+              <AddToDossier
+                caseId={caseId}
+                disabled={idle || tooManyColumns}
+                title={
+                  tooManyColumns
+                    ? `A dossier's table has at most ${DOSSIER_COLUMNS} columns`
+                    : undefined
+                }
+                block={
+                  search.view === "map"
+                    ? { kind: "map", set: subject }
+                    : {
+                        kind: "set",
+                        set: subject,
+                        // With what a relationship joins: it has no name.
+                        columns: askedFor,
+                        ...(search.sort ? { sort: search.sort } : {}),
+                      }
+                }
+              />
+            ) : null}
             {search.view === "map" ? null : (
               <Button
                 variant="outline"

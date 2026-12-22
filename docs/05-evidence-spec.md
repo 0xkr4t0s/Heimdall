@@ -145,6 +145,7 @@ A dossier ([ADR-0061](adr/0061-a-dossier-holds-questions-and-its-export-the-answ
 - **Evidence:** with `shown`, the files of evidence blocks and the bundles of confirmed locations shown whole; with `cited`, also what the shown values and time claims rest on, the media of timelines, and what those were made from. The rest of what is cited is in `left_out`.
 - **No notes, and no picture of the graph.** Audit rows only about the files that go along, and none that names an entity or note no block shows: what was done to an entity says more of it than its block does.
 - A block that can't be shown (its file was deleted, its saved set is gone, its search took too long) refuses the export.
+- **A chain of links** is searched in this case only, when the job reads it. Of each relationship on it the ends and what the report says of it go along, of each thing the values that link it to its neighbours and the one its name comes from. No other value of theirs does.
 - A map block becomes a drawing: numbered places on outlines of land and borders, with a scale, and a list under it.
 
 `selection` is `{"entities": "shown", "evidence": "shown" or "cited", "notes": "none"}`, and `manifest.json` has a further field `dossier`: its `id`, its `revision`, and for each block `id`, `kind` and the `entities` or `evidence` it shows. The version stays 1: the script checks such a ZIP as any other.

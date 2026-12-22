@@ -71,7 +71,10 @@ fn check(schema: &Value, value: &Value, at: &str) {
         let name = name.rsplit('/').next().unwrap();
         return match openapi()["components"]["schemas"].get(name) {
             Some(schema) => check(schema, value, at),
-            None => assert!(["ExploreSet", "ExploreSort", "MediaTimeline"].contains(&name), "{at}: {name}"),
+            None => assert!(
+                ["ExploreSet", "ExploreSort", "ExploreChainsIn", "MediaTimeline"].contains(&name),
+                "{at}: {name}"
+            ),
         };
     }
     if let Some(mapping) = schema["discriminator"]["mapping"].as_object() {
@@ -201,6 +204,7 @@ async fn core017_the_export_holds_what_the_blocks_show_and_nothing_else() {
     assert_eq!(manifest["dossier"]["blocks"][1]["entities"], json!([w.ada]));
     assert_eq!(manifest["dossier"]["blocks"][3]["entities"], json!([quay]));
     assert_eq!(export.listed["result"]["dossier_id"], dossier["id"]);
+    assert_eq!(export.listed["dossier_id"], dossier["id"]);
     assert_eq!(export.listed["result"]["entities"], 3);
 
     // With what the values rest on.
@@ -217,6 +221,81 @@ async fn core017_the_export_holds_what_the_blocks_show_and_nothing_else() {
     check(&json!({"type": "array", "items": {"$ref": "#/components/schemas/DossierListed"}}), &list, "list");
     assert_eq!(list[0]["blocks"], 6);
     assert!(list[0]["exported_at"].is_string());
+    env.db.drop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn core017_a_chain_is_searched_today_and_gives_away_only_its_links() {
+    let Some(env) = env(None).await else { return };
+    let w = world(&env).await;
+    let page = || Source { evidence_sha256: Some(w.page.clone()), ..Source::operator() };
+    let cy = env.state("Person", &[("name", "Cy"), ("position", "HIDDEN-pilot")], Source::operator()).await;
+    let dee = env.state("Company", &[("name", "Dee Ltd"), ("email", "office@dee.example")], page()).await;
+    let eve = env.state("Person", &[("name", "Eve"), ("email", "office@dee.example")], page()).await;
+    env.add(&eve, "Person", "email", "hidden@example.org").await;
+    let third = env.state("Person", &[("name", "Hidden Third")], Source::operator()).await;
+    let role = [("director", cy.as_str()), ("organization", dee.as_str()), ("role", "Chair")];
+    let role = env.state("Directorship", &role, page()).await;
+    env.add(&role, "Directorship", "director", &third).await;
+
+    let chains = json!({"from": {"ids": [cy]}, "to": {"ids": [eve]}});
+    let dossier = env
+        .dossier(json!([
+            {"kind": "chain", "heading": "How they know each other", "chains": chains},
+            {"kind": "chain", "chains": {"from": {"ids": [cy]}, "to": {"ids": [w.ada]}, "max_links": 2}},
+        ]))
+        .await;
+    let live = env.live(&dossier).await;
+    let now = &live[0]["now"];
+    assert_eq!((&now["total"], &now["searched"], &now["cut_short"]), (&json!(1), &json!(2), &json!(false)));
+    let chain = &now["chains"][0];
+    let names: Vec<&str> =
+        chain["things"].as_array().unwrap().iter().map(|t| t["caption"].as_str().unwrap()).collect();
+    assert_eq!(names, ["Cy", "Dee Ltd", "Eve"]);
+    assert_eq!(
+        (&chain["links"][0][0]["relation"], &chain["links"][0][0]["forward"]),
+        (&json!(role), &json!(true))
+    );
+    assert_eq!(chain["links"][0][0]["props"][0]["values"][0]["text"], "Chair");
+    assert_eq!(chain["links"][1][0]["values"], json!(["office@dee.example"]));
+    assert_eq!(chain["links"][1][0]["sources"][0]["evidence_sha256"], json!(w.page));
+    assert_eq!(live[1]["now"]["chains"], json!([]));
+
+    let export = env.frozen(&dossier, json!({})).await;
+    let (code, text) = verify(&export.zip, &[]);
+    assert_eq!(code, 0, "{text}");
+    for text in
+        ["How they know each other", "Dee Ltd", "Chair", "office@dee.example", "No chain of up to 2 links"]
+    {
+        assert!(export.html.contains(text), "{text}");
+    }
+    let all = export.all_text();
+    for text in ["HIDDEN-pilot", "hidden@example.org", "Hidden Third", &third, &w.ada] {
+        assert!(!all.contains(text), "{text}");
+    }
+    let lines: Vec<Value> =
+        export.text("graph.ftm.jsonl").lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    assert_eq!(lines.len(), 4);
+    let line = |id: &str| &lines.iter().find(|l| l["id"] == *id).unwrap()["properties"];
+    assert_eq!(line(&role), &json!({"director": [cy], "organization": [dee], "role": ["Chair"]}));
+    assert_eq!(line(&eve), &json!({"name": ["Eve"], "email": ["office@dee.example"]}));
+    let shown = export.manifest["dossier"]["blocks"][0]["entities"].as_array().unwrap();
+    assert!(shown.len() == 4 && shown.contains(&json!(role)), "{shown:?}");
+    let left_out = export.manifest["left_out"].as_array().unwrap();
+    assert!(left_out.contains(&json!({"sha256": w.page, "why": "not chosen for this export"})));
+
+    // Another value of the relationship, and a shorter way.
+    env.add(&role, "Directorship", "role", "Treasurer").await;
+    let live = env.live(&dossier).await;
+    assert_eq!(
+        live[0]["changes"],
+        json!([{"label": "Cy, Dee Ltd: Role", "added": ["Treasurer"], "removed": [], "more": false}])
+    );
+    env.state("Family", &[("person", cy.as_str()), ("relative", eve.as_str())], Source::operator()).await;
+    let live = env.live(&dossier).await;
+    let changes = live[0]["changes"].as_array().unwrap();
+    assert_eq!(changes.len(), 2, "one way came and one went: {changes:?}");
+    assert!(changes.iter().all(|change| change["label"] == "Cy to Eve"));
     env.db.drop().await;
 }
 
@@ -340,7 +419,15 @@ async fn core017_a_block_that_cant_be_shown_stops_the_export_and_no_other_block(
             json!({"kind": "map", "set": {"find": {"where": [{"type": {"is": ["Nope"]}}]}}}),
             json!(["body", "blocks", 1, "set", "find", "where", 0, "type", "is", 0]),
         ),
-        (json!({"kind": "chain"}), json!(["body", "blocks", 1, "kind"])),
+        (json!({"kind": "graph"}), json!(["body", "blocks", 1, "kind"])),
+        (
+            json!({"kind": "chain", "chains": {"from": {"ids": []}, "max_links": 9}}),
+            json!(["body", "blocks", 1, "chains", "max_links"]),
+        ),
+        (
+            json!({"kind": "chain", "chains": {"from": {"ids": []}, "to": {"saved": "nope"}}}),
+            json!(["body", "blocks", 1, "chains", "to", "saved"]),
+        ),
     ] {
         let body = json!({"title": "T", "blocks": [{"kind": "text", "text": ""}, block]});
         let (status, problem) = env.call("POST", &new, &body).await;

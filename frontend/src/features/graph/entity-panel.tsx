@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { usePaletteSelection } from "@/features/command-palette/selection"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
 import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
 import { EntitySanctions } from "@/features/entities/sanctions"
@@ -109,6 +110,10 @@ export function EntityPanel({
             <Share2Icon />
             {onExpand ? "Show only its network" : "Show in the graph"}
           </Button>
+          <AddToDossier
+            caseId={caseId}
+            block={{ kind: "entity", entity: entityId }}
+          />
         </div>
       )}
       {entity.isError ? (

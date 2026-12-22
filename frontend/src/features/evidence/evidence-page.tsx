@@ -38,6 +38,7 @@ import {
   canGeolocate,
   GeolocateButton,
 } from "@/features/geolocate/geolocate-button"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
 import { ExtractButton, hasText } from "@/features/proposals/extract-button"
 import { ReverseSearchButton } from "@/features/search/reverse-search-button"
 import { formatBytes, shortHash } from "@/lib/format"
@@ -354,6 +355,13 @@ function EvidenceDetail({
         {hasText(item.mime) ? (
           <ExtractButton caseId={item.case_id} evidenceSha256={item.sha256} />
         ) : null}
+        {/* A report isn't evidence for one. */}
+        {item.adapter === "case_export" ? null : (
+          <AddToDossier
+            caseId={item.case_id}
+            block={{ kind: "evidence", sha256: item.sha256 }}
+          />
+        )}
         <Button
           variant="outline"
           size="sm"

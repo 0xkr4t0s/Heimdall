@@ -16,6 +16,7 @@ const GRAPH_QUERIES = new Set([
   "getEntitySanctions",
   "explore",
   "exploreCounts",
+  "liveDossier",
 ])
 
 export function invalidateGraph(queryClient: QueryClient) {
