@@ -38,10 +38,23 @@ pub fn route_for(settings: &Settings, route_name: &str) -> Result<ResolvedRoute,
     })
 }
 
+/// The route onion services are reached over (06 §2). The name is fixed: a run's route label is what
+/// says that it went over Tor.
+pub const TOR_ROUTE: &str = "tor";
+
 /// How long [`ensure_route_up`] waits for the proxy by default.
 pub const ROUTE_CHECK_TIMEOUT: Duration = Duration::from_secs(3);
 
 impl ResolvedRoute {
+    /// Whether this is the Tor route: named [`TOR_ROUTE`], with a SOCKS5 proxy. A route of that name
+    /// without a proxy, or with an HTTP one, isn't Tor.
+    pub fn is_tor(&self) -> bool {
+        let socks = |proxy: &str| {
+            urlsplit(proxy).is_ok_and(|parts| matches!(parts.scheme.as_str(), "socks5" | "socks5h"))
+        };
+        self.label == TOR_ROUTE && self.proxy.as_deref().is_some_and(socks)
+    }
+
     /// The host and port of the route's proxy, `None` for a direct route. A proxy URL without a
     /// host or a port is a configuration error.
     pub fn proxy_endpoint(&self) -> Result<Option<(String, u16)>, AdapterError> {
@@ -78,4 +91,16 @@ pub async fn ensure_route_up(route: &ResolvedRoute, timeout: Duration) -> Result
             Err(AdapterError::source_unavailable(format!("egress route {} down", route.label)))
         }
     }
+}
+
+/// Refuses any route but Tor. For adapters that must never run over another one, whatever route the
+/// operator picked for them (06 §2); they call it before their first request.
+pub fn require_tor(route: &ResolvedRoute) -> Result<(), AdapterError> {
+    if route.is_tor() {
+        return Ok(());
+    }
+    Err(AdapterError::not_configured(format!(
+        "runs only over the {TOR_ROUTE} egress route, a SOCKS5 proxy, not over {}",
+        py_repr(&route.label)
+    )))
 }

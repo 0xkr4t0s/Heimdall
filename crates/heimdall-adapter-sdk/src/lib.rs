@@ -47,7 +47,9 @@ pub use context::{
 pub use heimdall_core::{AdapterError, ErrorClass};
 /// What adapters use of `heimdall-egress`: the run's route, the tool environment, the internal-URL
 /// check (06 §8).
-pub use heimdall_egress::{ResolvedRoute, check_public_url, tool_env};
+pub use heimdall_egress::{
+    ResolvedRoute, check_public_url, check_url_on, is_onion_url, require_tor, tool_env,
+};
 pub use http::{Http, HttpError};
 pub use meta::{AdapterKind, AdapterMeta};
 pub use registry::{RegisteredAdapter, Registry};

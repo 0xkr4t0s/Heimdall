@@ -231,7 +231,7 @@ An investigation can start from what the operator wants to know, or from a post,
 
 - **The plan.** The agent first looks at what the case has, which needs no approval, and then calls `propose_plan`: a summary, and up to 12 steps with a tool, what it is for, and what it will be asked about. The investigation waits (`plan`). For each step the runtime adds whether the input leaves the machine, whether it leaves a trace outside, and which targets are private in the case. The operator approves, leaves steps out, or sends the plan back with a note.
 - **Within the plan.** Only the tools it names run, tools on this machine included; any other call is refused with a word to propose a new plan. The approval stands in for the outside-tool approval (§6) for the steps that showed a trace, and releases the private targets they showed. Anything else that is private is held as in §6. The case's noisy-actions switch applies: with it off, `web_search` and the other outside tools aren't on offer.
-- **Its tools as jobs** are those of §6 and `inv_*`, `ti_*`, `capture_page`, `fact_google`, `geo_gdelt`, `media_c2pa` and `media_ingest`, as far as they are installed and on. Of these only `fact_google` counts as an outside tool, besides calls an adapter itself calls noisy.
+- **Its tools as jobs** are those of §6 and `inv_*`, `ti_*` (the dark web search over Tor among them), `capture_page`, `fact_google`, `geo_gdelt`, `media_c2pa` and `media_ingest`, as far as they are installed and on. Of these only `fact_google` counts as an outside tool, besides calls an adapter itself calls noisy.
 - **Its tools inside the run**, next to the looking tools:
 
 | Tool | What it does |

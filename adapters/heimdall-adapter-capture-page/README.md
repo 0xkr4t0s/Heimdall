@@ -6,10 +6,16 @@ the response headers, and a manifest that lists the others' hashes), optionally 
 Page Now and archive.today. Port of `backend/heimdall/adapters/capture_page/`, laid out as
 `heimdall-adapter-demo-echo` (card A1) and the browser adapters before it (A22, A24 to A27).
 
+It also holds `capture_onion` (card W2.16, TI-004), new in Rust: the same capture for pages on onion
+services. It takes onion addresses only and runs on the `tor` route only, has its own browser
+profiles (`capture_tor`), makes no archive submissions, and also emits the page's `HdOnionService`.
+`capture_page` refuses onion addresses.
+
 | File | What it holds |
 |------|---------------|
 | `adapter.toml`, `selectors.yaml`, `selectors.lock` | Copied from the Python adapter |
 | `src/lib.rs` | The adapter, `CaptureInput` (pydantic's verdicts, dump and JSON schema), the response recorder, the run, Save Page Now and archive.today |
+| `capture_onion.toml`, `src/onion.rs` | `capture_onion`: its manifest, input and run |
 | `src/parse.rs` | Pure functions: the archive services' answers (`strptime("%Y%m%d%H%M%S")` as CPython matches it), the TLS summary, the bundle's JSON |
 | `src/warc.rs` | The WARC as warcio 1.7.5 writes it: record headers and their order, digests, header encoding, one gzip member per record |
 | `src/pyurl.rs` | pydantic's `HttpUrl`, `urlsplit` (from `heimdall-ftm`) and `quote` |
@@ -19,7 +25,7 @@ Page Now and archive.today. Port of `backend/heimdall/adapters/capture_page/`, l
 | `tests/fixtures/site/`, `challenge.html` | The reference's synthetic site, copied |
 
 The contract tests on headless Chromium and the live canaries are in
-`crates/heimdall-adapters/tests/capture_page.rs` (an adapter crate may not depend on
+`crates/heimdall-adapters/tests/capture_page.rs` and `capture_onion.rs` (an adapter crate may not depend on
 `heimdall-browser`).
 
 ## What the SDK and the browser crate gained
