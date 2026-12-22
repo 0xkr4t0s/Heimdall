@@ -2336,6 +2336,7 @@ name = "heimdall-ai-eval"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "base64 0.23.1",
  "futures",
  "heimdall-adapter-sdk",
  "heimdall-adapters",
@@ -2344,8 +2345,10 @@ dependencies = [
  "heimdall-cases",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-ftm",
  "heimdall-geoint",
  "heimdall-geoint-types",
+ "heimdall-graph",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-solver",

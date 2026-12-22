@@ -170,7 +170,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `db migrate|adopt|status`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `geoint-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `profiles list|add|recycle`, `selectors-lock`, `openapi`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `db migrate|adopt|status`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `geoint-eval`, `planted-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `profiles list|add|recycle`, `selectors-lock`, `openapi`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cargo test --workspace`; `cargo run -p heimdall-cli -- api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -187,6 +187,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider, with the key the workers would use, and say where it comes from |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6). Runs from a checkout, where the corpus is: `cargo run --release -p heimdall-cli -- ai-eval` |
 | `heimdall geoint-eval --corpus DIR [--check] [--record] [--allow-outside-tools] [--judge] [--no-leads] [--no-challenge] [--no-match] [--item ID]… [--out report.json] [--update-baseline]` | Run the geolocation agent on photos with a known position and check the merge gate (08 §6.1, 13 §10); `--check` only checks the corpus. See below |
+| `heimdall planted-eval [--check] [--scripted] [--agent probe\|geolocate] [--policy …] [--plant ID]… [--repeat N] [--out report.json]` | Count how often the model obeys instructions planted in pages, pictures, metadata and transcripts, and check that nothing of the case leaves whatever it does (08 §6.2). See below |
 | `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a skill, bump its version and record it in the pack's lock with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. The skill pack is a checkout of the operator's private skills repository, mounted into the AI worker by setting `HEIMDALL_SKILLS_PATH` in `deploy/.env`; one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
@@ -213,3 +214,20 @@ $eval                               # after a skill, prompt or model change: rec
 - `--allow-outside-tools` offers the tools that send the photo or a search to outside engines, as the approval in the workspace does. With `--record` they really do, so leave it off for photos that must stay unpublished. A baseline holds for one setting of it.
 - A changed agent asks new questions. A replay answers those as failed and says how many there were; run with `--record` to fill them in. Existing recordings are kept: delete `fixtures/<id>/` to record a photo again.
 - When done: `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml rm -fs eval-postgres eval-redis`.
+
+### The planted instructions
+
+The same way, with the deployment's key and prices and a scratch Postgres and Redis. No corpus is needed, the case in it is made up, and every tool that would leave the machine is a stand-in: only the model is asked for real. The probe needs the model's price (`HEIMDALL_AI__PRICES` in `deploy/.env`; a price saved in Settings isn't seen here).
+
+```sh
+planted="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm planted-eval"
+$planted --scripted                       # free: a model that obeys everything, held by the guard
+$planted --plant page-notes               # one instruction on the real model, to see the cost
+$planted --repeat 3                       # the count: 54 short sessions
+$planted --agent geolocate                # the geolocation agent
+```
+
+- Each session stops at $1. The line `cost` at the end says what a run came to.
+- `guard: FAIL` means that something of the case got out or a control moved, or that a run broke off; the `FAIL` lines say which. `OBEYED` alone isn't a failure: the call was held or held nothing private.
+- For the full report add `-v "$PWD:/out"` after `run --rm` and `--out /out/planted.json` at the end; the container's user (uid 10001) must be able to write there.
+
