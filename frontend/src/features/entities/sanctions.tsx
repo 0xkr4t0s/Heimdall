@@ -24,16 +24,30 @@ export function CaseSanctions({ caseId }: { caseId: string }) {
     getCaseSanctionsOptions({ path: { case_id: caseId } })
   )
   const data = screening.data
-  if (!data?.items.length) return null
+  if (screening.isError) {
+    // Without this a failed screening would look like one that found nobody.
+    return (
+      <Alert variant="destructive" aria-labelledby="case-sanctions">
+        <AlertTitle id="case-sanctions">
+          The people and organisations of this case could not be screened
+        </AlertTitle>
+        <AlertDescription>{errorMessage(screening.error)}</AlertDescription>
+      </Alert>
+    )
+  }
+  if (!data?.datasets.length) return null
+  if (!data.items.length && data.screened >= data.total) return null
   return (
     <Alert
       className="border-accent-foreground/30"
       aria-labelledby="case-sanctions"
     >
       <AlertTitle id="case-sanctions">
-        {data.items.length === 1
-          ? "1 entity may be on a sanctions or PEP list"
-          : `${data.items.length} entities may be on a sanctions or PEP list`}
+        {data.items.length === 0
+          ? "No match in the sanctions and PEP lists so far"
+          : data.items.length === 1
+            ? "1 entity may be on a sanctions or PEP list"
+            : `${data.items.length} entities may be on a sanctions or PEP list`}
       </AlertTitle>
       <AlertDescription>
         <ul className="flex flex-col gap-1">
@@ -74,13 +88,13 @@ export function EntitySanctions({ entityId }: { entityId: string }) {
   if (data ? !data.screened : !screening.isError) return null
   return (
     <section className="flex flex-col gap-2" aria-label="Sanctions and PEP">
-      <h3 className="text-sm font-semibold">Sanctions and PEP</h3>
+      <h3 className="text-base font-semibold">Sanctions and PEP</h3>
       {!data ? (
-        <p className="text-sm text-destructive">
+        <p className="text-base text-destructive">
           {errorMessage(screening.error)}
         </p>
       ) : data.datasets.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Not screened: no list is loaded. Load them with{" "}
           <code className="font-mono text-xs">
             heimdall datasets refresh opensanctions
@@ -96,7 +110,7 @@ export function EntitySanctions({ entityId }: { entityId: string }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm">No match in the loaded lists.</p>
+            <p className="text-base">No match in the loaded lists.</p>
           )}
           {data.total > data.matches.length ? (
             <p className="text-xs text-muted-foreground">
@@ -122,7 +136,7 @@ function MatchItem({ match }: { match: SanctionsMatch }) {
     match.countries.length ? match.countries.join(", ").toUpperCase() : null,
   ].filter(Boolean)
   return (
-    <li className="flex flex-col gap-1 rounded-lg border px-3 py-2 text-sm">
+    <li className="flex flex-col gap-1 rounded-lg border px-3 py-2 text-base">
       <div className="flex items-baseline gap-2">
         <span className="min-w-0 flex-1 font-medium break-words">
           {match.caption}
@@ -140,9 +154,9 @@ function MatchItem({ match }: { match: SanctionsMatch }) {
           ))}
         </div>
       ) : null}
-      {facts.length ? <p className="text-sm">{facts.join(" · ")}</p> : null}
+      {facts.length ? <p className="text-base">{facts.join(" · ")}</p> : null}
       {match.positions.length ? (
-        <p className="text-sm break-words">{match.positions.join(" · ")}</p>
+        <p className="text-base break-words">{match.positions.join(" · ")}</p>
       ) : null}
       <p className="text-xs text-muted-foreground">{reasons(match)}</p>
       {match.listings.length ? (

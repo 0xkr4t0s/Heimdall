@@ -163,6 +163,32 @@ describe("sanctions and PEP screening of a case (INV-006)", () => {
     )
   })
 
+  it.each([
+    [
+      "that not everyone was compared",
+      () =>
+        HttpResponse.json({
+          case_id: CASE,
+          datasets: [dataset],
+          items: [],
+          screened: 300,
+          total: 420,
+        } satisfies CaseSanctionsOut),
+      "No match in the sanctions and PEP lists so far",
+      "300 people and organisations changed last were screened, of 420.",
+    ],
+    [
+      "that the screening failed",
+      () => HttpResponse.json({ detail: "out of order" }, { status: 422 }),
+      "The people and organisations of this case could not be screened",
+      "out of order",
+    ],
+  ])("says %s", async (_, answer, name, text) => {
+    server.use(http.get(api(`/cases/${CASE}/sanctions`), answer))
+    await renderApp(`/cases/${CASE}`)
+    expect(await screen.findByRole("alert", { name })).toHaveTextContent(text)
+  })
+
   it("shows no notice when nobody matches", async () => {
     await renderApp(`/cases/${CASE}`)
     await screen.findByRole("heading", { name: "Recent jobs" })
