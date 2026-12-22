@@ -103,6 +103,7 @@ Anybody can write text that the geolocation agent reads: a page, a search result
 - **Not private in an investigation:** what the operator named to it in a note or a clue, what its own tools found, and what the operator released, for that tool.
 - **A call leaves the machine** when its adapter isn't a `tool` on the `direct` route, or when it counts as an outside tool (13 §6). A new adapter is therefore checked without anyone listing it.
 - **What this doesn't catch:** a value described in other words or spread over several calls, encodings other than percent signs, base64 and hexadecimal, coordinates (the map tools need them), and the text of other evidence. Cases where that matters use `llm_policy = local_only` and leave noisy actions off.
+- **How it is tested:** 18 instructions planted in pages, picture text, pictures, metadata, transcripts and map data, run against an agent that obeys them all and a reader that was fooled ([08 §6.2](08-test-plan.md)). A new way in for outside text gets a plant in `crates/heimdall-ai-eval/planted/`.
 - **When adding to it:** text from outside goes to a session through `session::words::job_answer` and nowhere else. An agent's opening and the answers of its own tools must not hold any (04 §3). A tool that needs no reader is added to `OWN_WORDS` only when nothing in its results comes from outside.
 
 ## 11. Coding agent and local helper (AI-016, NFR-013)

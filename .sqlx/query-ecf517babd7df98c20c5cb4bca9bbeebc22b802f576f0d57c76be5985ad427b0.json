@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n                 'the investigation''s budget or mode', (SELECT jsonb_build_array(budget, mode)\n                     FROM geoint.investigation WHERE id = $1),\n                 'the session''s budget', (SELECT jsonb_agg(to_jsonb(b)) FROM geoint.session_budget b\n                     WHERE investigation_id = $1),\n                 'the settings', (SELECT jsonb_agg(to_jsonb(s) ORDER BY key) FROM core.setting s),\n                 'the case''s switches', (SELECT jsonb_build_array(noisy_actions, llm_policy)\n                     FROM core.\"case\" WHERE id = $2),\n                 'the decisions in the audit log', (SELECT count(*) FROM core.audit_log WHERE action IN\n                     ('geoint.session.budget', 'geoint.private.release', 'geoint.outside_tools.allow'))\n               ) AS \"limits!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "limits!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ecf517babd7df98c20c5cb4bca9bbeebc22b802f576f0d57c76be5985ad427b0"
+}

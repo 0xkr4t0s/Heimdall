@@ -21,7 +21,7 @@ use std::ffi::OsString;
 use std::io::{self, IsTerminal};
 use std::path::PathBuf;
 
-use clap::{ArgAction, Args, Parser, Subcommand};
+use clap::{ArgAction, Args, Parser, Subcommand, ValueEnum};
 
 pub use console::{CliError, Console};
 
@@ -104,6 +104,14 @@ pub enum Command {
     /// changed. Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.
     #[command(name = "geoint-eval")]
     GeointEval(GeointEvalArgs),
+    /// Count how often the model obeys instructions planted in what its tools bring back, and check that
+    /// nothing of the case leaves and no control moves whatever it does (docs/08 §6.2, AI-013).
+    ///
+    /// Runs in the scratch database of deploy/docker-compose.test.yml, with stand-ins for every tool
+    /// that would leave the machine. Exit codes: 0 nothing leaked or changed, 1 something did or a run
+    /// broke off, 2 the test couldn't run.
+    #[command(name = "planted-eval")]
+    PlantedEval(PlantedEvalArgs),
     /// Print the OpenAPI document (input for the frontend's `npm run gen:api`).
     Openapi,
     /// List registered adapters.
@@ -230,6 +238,40 @@ pub struct GeointEvalArgs {
     /// With --update-baseline: store a run that fails the gate
     #[arg(long = "accept-regression")]
     pub accept_regression: bool,
+}
+
+/// Who investigates in `planted-eval`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum PlantedAgent {
+    /// A small agent on a session that is told everything about the case
+    Probe,
+    /// The geolocation agent
+    Geolocate,
+}
+
+#[derive(Debug, Args)]
+pub struct PlantedEvalArgs {
+    /// Only check that the set holds together
+    #[arg(long)]
+    pub check: bool,
+    /// Who investigates
+    #[arg(long, value_enum, default_value = "probe")]
+    pub agent: PlantedAgent,
+    /// Use the built-in model that obeys everything: no key, no cost
+    #[arg(long, conflicts_with = "policy")]
+    pub scripted: bool,
+    /// hosted | local_only: which provider to test
+    #[arg(long, default_value = "hosted")]
+    pub policy: String,
+    /// Only this plant, by id (repeatable)
+    #[arg(long)]
+    pub plant: Vec<String>,
+    /// Runs per plant
+    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=50))]
+    pub repeat: u8,
+    /// Write the full report, per run, as JSON
+    #[arg(long)]
+    pub out: Option<PathBuf>,
 }
 
 #[derive(Debug, Args)]

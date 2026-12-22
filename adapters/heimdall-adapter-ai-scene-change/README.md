@@ -31,4 +31,4 @@ reference.
 cargo test -p heimdall-adapter-ai-scene-change
 ```
 
-The check with a real model is in `docs/08-test-plan.md` §6.2.
+The check with a real model is in `docs/08-test-plan.md` §6.3.

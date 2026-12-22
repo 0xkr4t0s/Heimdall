@@ -176,7 +176,7 @@ heimdall/
 | 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
 | 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
-| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
+| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval, planted-eval | `cli.py` |
 
 **Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
 

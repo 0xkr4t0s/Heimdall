@@ -1,4 +1,4 @@
-//! `ai_scene_change` on satellite pairs with known answers (GEO-031, 08 §6.2). Offline, the pairs are
+//! `ai_scene_change` on satellite pairs with known answers (GEO-031, 08 §6.3). Offline, the pairs are
 //! checked and scored with a scripted model; `live_pairs` asks the real one.
 #![allow(clippy::unwrap_used, clippy::print_stdout)] // `live_pairs` prints each answer
 

@@ -3,7 +3,7 @@
 Eleven pairs of Sentinel-2 pictures to check `ai_scene_change` (GEO-031, card Q10a) with a real model:
 five places where something happened, two where only the season changed, one pair two days apart, and
 three under cloud. `tests/scene_change.rs` reads them; how to run it is in
-[docs/08 §6.2](../../../docs/08-test-plan.md).
+[docs/08 §6.3](../../../docs/08-test-plan.md).
 
 `manifest.jsonl` has one pair a line: `id`, `before` and `after` (`<place>_<day>`, a file in
 `pictures/`), `latitude`, `verdicts` (the answers that are right), `where` (for a change: the part of
