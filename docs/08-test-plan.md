@@ -906,6 +906,19 @@ There is no Python adapter to match, but the reading and formatting are held to 
 - GRAPH-007: every phone number of an entity is offered as `Phone`, an AI proposal isn't (`heimdall-jobs/tests/pivots.rs`).
 - Frontend (`features/jobs/result-view.test.tsx`): country, line type, the search text and the written forms; an invalid number says what is wrong and which countries it may be of.
 
+### Critical test cases, the local helper (card K1)
+
+New in Rust, so there is no parity to prove. Both ends use `heimdall-helper-protocol`, and each is tested against a stand-in made of it, so a test can also be a wrong one.
+
+- `heimdall-helper-protocol` (`tests/channel.rs`): NFR-013 pairing works with the right code only; a connection works with the kept keys only, on both sides; a recorded handshake doesn't open a second time; a changed, repeated, left-out or shortened message doesn't open; a changed opening breaks the handshake; a message of 32 MiB passes and a larger one doesn't.
+- `heimdall-helper-link` (`tests/link.rs`, Postgres and Redis): NFR-013 pairing needs a fresh TOTP code and a second helper is refused; a used, expired or taken-back code is refused; a helper with a wrong key, an unknown one and a replayed connection are refused and never count as connected; a request with an `Origin` is refused; an action's parts, answer and failures arrive; dropping a call cancels it; a newer connection replaces the older; both ways of disconnecting forget the keys; each action is in the audit log before and after, without its input.
+- `heimdall-auth` (`tests/service.rs`): NFR-013 a confirming code is fresh and used up, and wrong ones count with failed sign-ins.
+- `tools/helper` (`tests/link.rs`): NFR-013 a program that doesn't know the code, one posing as Heimdall and a recorded answer get nothing after the handshake; an unknown action and an input with anything extra are refused; a cancel, a stop and a lost connection each remove the container; the program reconnects, keeps its pairing when it is only refused, and forgets it when told to over the sealed connection.
+- `tools/helper` (`tests/containers.rs`, with `tests/fake-docker.sh` for `docker`): NFR-013 every container gets every restriction and only the proxy is on the outer network; whatever fails, all that was made is removed; the limit on containers holds; what a killed helper left is removed; a Docker older than 28 is refused; a test that ends early isn't a pass.
+- `tools/helper` (`tests/proxy.rs`, the proxy's own source): NFR-013 a listed host is reached; another host, port, method or spelling isn't; a listed name that leads to a private address isn't.
+- `heimdall-helper test` with real Docker (`.github/workflows/helper.yml`, on Linux): NFR-013 the container is sealed. The macOS job builds and tests the helper without Docker.
+- Settings (`frontend/src/features/settings/local-helper.test.tsx`): NFR-013 pairing with a wrong and a right code, an expired code, the two actions, disconnecting, a helper that isn't connected, and a missing secrets key.
+
 ### Critical test cases, `heimdall-recipes` (card W2.4)
 
 New in Rust, so there are no Python fixtures. On the test Postgres and Redis, with stand-in adapters except where named.
@@ -932,7 +945,7 @@ New in Rust, so there are no Python fixtures. The engine's tests run the real ti
 - EVD-005, CORE-006: the weekly check and `heimdall verify` raise the critical alerts (`heimdall-worker/tests/worker.rs`, `heimdall-cli`), and so does the Verify button (`heimdall-api/tests/integrity.rs`).
 - Frontend (`features/monitors/monitors.test.tsx`): only `http(s)` addresses become links; an alert leaves the list once seen; pause, check now, delete after a question, and a new monitor with a tool that can be watched and is on. In "Waiting for you" (`features/inbox/`), alerts show what they found, also without a case, and are marked as seen there.
 - CORE-016 (`tests/rules.rs`, card Q7a), with a stand-in for what is started: a rule is off at first, hears only what comes after it is turned on, and starts once per alert, also with two workers at once; it hears only its case, kind and monitor, rests in an archived case and lets day-old news be; an alert raised by a job or an investigation a rule started starts nothing, also once the rule is gone; both daily limits, with running starts at their budget and ended ones at their cost; refused work leaves no rows and is told once; a fault of our own is tried again; the values are read as text from the closed list (`rules::values`).
-- CORE-016, for real (`heimdall-worker/tests/`): a rule starts `domain_pivot` on the host an alert names, and the tools refuse a public suffix (`worker.rs`); a rule starts the agent, whose rounds end at the rule's budget, whose trail has no step of the operator's and whose model is told nothing of the alert (`geolocate.rs`). `heimdall-ai/tests/ledger.rs`: a job's own limit refuses the call that would cross it and a model without a price.
+- CORE-016, for real (`heimdall-worker/tests/`): a rule starts `domain_pivot` on the host an alert names, and starts nothing on an IPv6 address, which none of its tools takes (`worker.rs`); a rule starts the agent, whose rounds end at the rule's budget, whose trail has no step of the operator's and whose model is told nothing of the alert (`geolocate.rs`). `heimdall-ai/tests/ledger.rs`: a job's own limit refuses the call that would cross it and a model without a price.
 - Left: one push to a real ntfy topic and Telegram chat ([10 §3](10-runbook.md)).
 
 ### Critical test cases, `heimdall-adapter-inv-avatar` (card W2.7)

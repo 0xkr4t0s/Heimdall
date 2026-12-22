@@ -681,8 +681,8 @@ async fn core016_a_rule_starts_a_recipe_on_what_an_alert_names() {
         .await
         .unwrap();
     tx.commit().await.unwrap();
-    // The recipe's tools take no public suffix, so they refuse the second one.
-    for url in ["https://Shop.Example/quay?x=1", "https://github.io/"] {
+    // None of the recipe's tools takes an IPv6 address for a domain, so the second starts nothing.
+    for url in ["https://Shop.Example/quay?x=1", "http://[2001:db8::7]/"] {
         let changes = json!({"changes": [{"change": "new", "title": "A shop", "url": url}]});
         let alert = NewAlert {
             kind: AlertKind::Changes,
