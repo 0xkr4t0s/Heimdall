@@ -10,7 +10,8 @@ import {
 } from "./company-view"
 
 // MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-003 / INV-004 / INV-005 /
-// INV-009: results with a readable view of their own; other kinds show their JSON.
+// INV-009 / TI-001 / TI-003 / TI-005: results with a readable view of their own; other kinds show
+// their JSON.
 export function ResultView({
   result,
   caseId,
@@ -64,6 +65,8 @@ export function ResultView({
     return <OcrView data={result.payload as unknown as OcrText} />
   if (result.kind === "PhoneNumber")
     return <PhoneView data={result.payload as unknown as PhoneNumber} />
+  if (result.kind === "WebsiteScan")
+    return <WebsiteScanView data={result.payload as unknown as WebsiteScan} />
   return <>{JSON.stringify(result.payload)}</>
 }
 
@@ -181,6 +184,23 @@ type PhoneNumber = {
   extension: string | null
   variants: { style: string; text: string }[]
   search_query: string
+}
+
+type WebsiteScan = {
+  report_url: string
+  scanned_at: string | null
+  url: string
+  final_url: string
+  title: string | null
+  status: number | null
+  ip: string | null
+  asn: string | null
+  asn_org: string | null
+  country: string | null
+  server: string | null
+  visibility: string | null
+  source: string | null
+  tags: string[]
 }
 
 type OcrText = {
@@ -616,6 +636,47 @@ function AvatarView({ data, caseId }: { data: AccountAvatar; caseId: string }) {
             : ` · not compared: ${data.note ?? "no reason given"}`}
         </div>
       </div>
+    </div>
+  )
+}
+
+// The scanned site is shown as text, not as a link: opening it would show its owner a visit.
+function WebsiteScanView({ data }: { data: WebsiteScan }) {
+  const network = [data.asn, data.asn_org, data.country].filter(Boolean)
+  const labels = [data.source, ...data.tags].filter(Boolean)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <a
+        href={data.report_url}
+        target="_blank"
+        rel="noreferrer noopener"
+        title="Open the scan's report on urlscan.io"
+        className="font-medium break-words text-accent-foreground hover:underline"
+      >
+        {data.title ?? data.final_url}
+      </a>
+      <div className="text-muted-foreground">
+        {[
+          data.scanned_at
+            ? `scanned ${data.scanned_at.slice(0, 16).replace("T", " ")} UTC`
+            : "scan time unknown",
+          data.status != null ? `HTTP ${data.status}` : null,
+          data.visibility !== "public" ? data.visibility : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      <dl className="flex flex-col gap-1">
+        <Row label="Address">{data.url}</Row>
+        {data.final_url !== data.url && (
+          <Row label="Ended on">{data.final_url}</Row>
+        )}
+        {data.ip && (
+          <Row label="Served from">{[data.ip, ...network].join(" · ")}</Row>
+        )}
+        {data.server && <Row label="Server">{data.server}</Row>}
+        {labels.length > 0 && <Row label="Tags">{labels.join(" · ")}</Row>}
+      </dl>
     </div>
   )
 }

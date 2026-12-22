@@ -486,6 +486,8 @@ The investigation agent, and the people and infrastructure lookups.
 
 **Status (2026-12-22), W2.10:** built, waiting for two keys (INV-005). `inv_company` takes a name, a register number or an LEI, asks GLEIF, Companies House and OpenCorporates (the last two once their keys are set), and writes the company, officers, owners, subsidiaries and addresses to the graph; other companies of a similar name are only listed. It is one adapter and not one per register, because what one says leads to the next. It needed three additions outside its crate: record ids for entities without a strong identifier (`EmitOptions::record`), an automatic merge of a company known by LEI with the same one known by register number, and the pivot kind `CompanyId`. GLEIF was checked live on 2026-12-22. Companies House and OpenCorporates are tested on answers written by hand after their documentation; the crate's README lists what to check once their keys are set.
 
+**Status (2026-12-22), W2.15:** the `ti_urlscan` half is done (TI-005). It searches urlscan.io for past scans of a domain (with the names under it) or of one address, and never submits one. It needs no key: urlscan.io then searches only the last 30 days, and the run says so. The live canary passed without a key. Open: whether a free account's key reaches further back. The `ti_hibp` half (TI-003) is a crate and thread of its own.
+
 ### W3 — Watch over time
 
 | WP | Work | Reqs | Depends | Start | Model | Reserved |

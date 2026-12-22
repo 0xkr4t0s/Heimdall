@@ -917,3 +917,14 @@ There is no Python adapter to match; a scripted server plays the three registers
 - NFR-008: the keys are in request headers and in no URL, capture or error.
 - The shared parts: `heimdall-graph/tests/routes.rs` (a company known by LEI and one known by register number merge, unless their LEIs differ; an entity without a strong identifier is found again by its record), `heimdall-jobs/tests/pivots.rs` (`CompanyId`), `frontend/src/features/jobs/company-view.test.tsx` (the three result views).
 - Live canaries: `cargo test -p heimdall-adapter-inv-company -- --ignored canary`. GLEIF's passed on 2026-12-22; the other two need their key.
+
+### Critical test cases, `heimdall-adapter-ti-urlscan` (card W2.15)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`; one answer and two refusals are recorded, the rest is written by hand in their shape (`tests/fixtures/README.md`).
+
+- TI-005 (`tests/adapter.rs`): a two-page search gives one result per scan, one `HdWebResult` per submitted address first seen at its earliest scan, and names in scope with the IP addresses they were served from, each citing its captured answer; a redirect off the site, a private IP address and an address on a bare IP add no infrastructure. Every request is a `GET` of the search, so no scan can be submitted.
+- The query can't be widened by the input; a public suffix, an internal host and an address with a password are refused. A search that repeats a page or lists nothing readable ends.
+- A later page that fails keeps what was found and the message says so; a first page that fails is the run's typed error. A search limited to recent scans is named in the message.
+- NFR-008: the key is in the request header and in no URL, capture, result, log line or error. Without a key the search still runs and sends no such header.
+- Frontend (`features/jobs/result-view.test.tsx`): a scan links to urlscan's report and never to the scanned site.
+- The canary is `#[ignore = "live: …"]` and needs no key; it passed on 2026-12-22.
