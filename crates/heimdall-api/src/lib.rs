@@ -50,6 +50,7 @@ use axum::http::{HeaderMap, Method, StatusCode, Uri, header};
 use axum::middleware::{Next, from_fn, from_fn_with_state};
 use axum::response::Response;
 use heimdall_auth::{AuthState, CurrentOperator};
+use heimdall_collector::CollectorState;
 use heimdall_core::config::Settings;
 use heimdall_evidence::{EvidenceState, UploadLimits};
 use heimdall_fusion::FusionState;
@@ -107,6 +108,11 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
+        .merge(heimdall_collector::router::<AppState>(CollectorState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            settings: state.settings.clone(),
+        }))
         .merge(heimdall_report::router::<AppState>(heimdall_report::ReportState {
             db: state.db.clone(),
             redis: state.redis.clone(),

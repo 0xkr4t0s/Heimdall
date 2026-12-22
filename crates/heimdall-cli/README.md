@@ -5,7 +5,7 @@ Layer 7 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/he
 | Command | Does | Built on |
 |---------|------|----------|
 | `api [--host] [--port]` | serves the API and the SPA | `heimdall_api::run` |
-| `worker [--queue]`, `collector` | a worker of one queue; the collector's heartbeat. Stop on Ctrl-C or SIGTERM | `heimdall_worker::worker::run`, `collector::run_collector` |
+| `worker [--queue]`, `collector` | a worker of one queue; the collector. Stop on Ctrl-C or SIGTERM | `heimdall_worker::worker::run`, `heimdall_collector::run_collector` |
 | `migrate [head]`, `db migrate` | runs the sqlx migrations as the schema owner; prints `migrated to head` | `heimdall_store::migrate::run` |
 | `db adopt` | takes over a database the Python backend built at Alembic's head (ADR-0045) | `migrate::adopt` |
 | `db status` | applied and pending versions, and whether Alembic built it; exit 1 while one is pending | `migrate::status` |

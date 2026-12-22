@@ -44,6 +44,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         // The first-uploader finder (INV-010); the rest of the crate's routes are in this crate's part.
         ("heimdall-fusion", heimdall_fusion::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
+        ("heimdall-collector", heimdall_collector::routes::openapi()),
         ("heimdall-report", heimdall_report::openapi()),
         ("heimdall-inbox", heimdall_inbox::routes::openapi()),
         ("heimdall-monitors", heimdall_monitors::routes::openapi()),

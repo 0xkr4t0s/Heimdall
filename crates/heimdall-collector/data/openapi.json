@@ -1,0 +1,1403 @@
+{
+  "paths": {
+    "/api/aois": {
+      "get": {
+        "description": "Areas of interest, all or those of a case.",
+        "operationId": "list_aois",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AoisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Aois",
+        "tags": [
+          "geo"
+        ]
+      },
+      "post": {
+        "description": "Draws an area. While it is active, the collector stores the aircraft in it (GEO-001).",
+        "operationId": "create_aoi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AoiIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Aoi",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/aois/{aoi_id}": {
+      "patch": {
+        "description": "Renames, redraws, switches on or off an area.",
+        "operationId": "update_aoi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aoi Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AoiPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Aoi",
+        "tags": [
+          "geo"
+        ]
+      },
+      "delete": {
+        "description": "Deletes an area. The positions collected in it stay.",
+        "operationId": "delete_aoi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aoi Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Aoi",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/watches": {
+      "get": {
+        "description": "Watched aircraft, all or those of a case, each with what was last seen of it.",
+        "operationId": "list_watches",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Watches",
+        "tags": [
+          "geo"
+        ]
+      },
+      "post": {
+        "description": "Watches an aircraft wherever it is (GEO-001). 409 when it is watched there already.",
+        "operationId": "create_watch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Watch",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/watches/{watch_id}": {
+      "patch": {
+        "description": "Relabels, switches on or off a watch.",
+        "operationId": "update_watch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Watch",
+        "tags": [
+          "geo"
+        ]
+      },
+      "delete": {
+        "description": "Stops watching. The positions collected stay.",
+        "operationId": "delete_watch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Watch",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/tracks": {
+      "get": {
+        "description": "Where an aircraft was, oldest point first. The last 24 hours unless told otherwise.",
+        "operationId": "get_track",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            },
+            "description": "The ICAO address."
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aircraft"
+              ],
+              "default": "aircraft",
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Track",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/positions": {
+      "get": {
+        "description": "The aircraft in a box at one moment, now unless told otherwise.",
+        "operationId": "get_positions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bbox",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bbox"
+            },
+            "description": "`west,south,east,north` in degrees."
+          },
+          {
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Positions",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/collector": {
+      "get": {
+        "description": "Whether the collector runs, which sources answer, and how much is stored.",
+        "operationId": "get_collector",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Collector",
+        "tags": [
+          "geo"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Aircraft": {
+        "title": "Aircraft",
+        "type": "object",
+        "description": "What the ADS-B services say an aircraft is.",
+        "properties": {
+          "icao24": {
+            "type": "string",
+            "description": "Six hex digits in lower case, with a `~` in front when it is not an ICAO address.",
+            "title": "Icao24"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ICAO type designator, like `A320`.",
+            "title": "Type Code"
+          },
+          "military": {
+            "type": "boolean",
+            "title": "Military"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last one it used.",
+            "title": "Callsign"
+          },
+          "first_seen": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First Seen"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Seen"
+          }
+        },
+        "required": [
+          "icao24",
+          "registration",
+          "type_code",
+          "military",
+          "callsign",
+          "first_seen",
+          "last_seen"
+        ]
+      },
+      "TrackPoint": {
+        "title": "TrackPoint",
+        "type": "object",
+        "description": "Where an aircraft was at one moment.",
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the position was received.",
+            "title": "Ts"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "alt_baro_ft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Barometric altitude in feet; `null` on the ground.",
+            "title": "Alt Baro Ft"
+          },
+          "gs_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ground speed in knots.",
+            "title": "Gs Kt"
+          },
+          "track_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Track Deg"
+          },
+          "on_ground": {
+            "type": "boolean",
+            "title": "On Ground"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "squawk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Squawk"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...",
+            "title": "Method"
+          },
+          "source": {
+            "type": "string",
+            "description": "The service that gave it.",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "ts",
+          "lat",
+          "lon",
+          "alt_baro_ft",
+          "gs_kt",
+          "track_deg",
+          "on_ground",
+          "callsign",
+          "squawk",
+          "method",
+          "source"
+        ]
+      },
+      "TrackOut": {
+        "title": "TrackOut",
+        "type": "object",
+        "description": "An aircraft's track, oldest point first (GEO-001).",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "aircraft"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "To"
+          },
+          "aircraft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` when it was never seen.",
+            "title": "Aircraft"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackPoint"
+            },
+            "title": "Points"
+          },
+          "sampled": {
+            "type": "boolean",
+            "description": "The window holds more positions than one answer, so there is one per sampling interval.",
+            "title": "Sampled"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "It holds more than that, too; the newest are here.",
+            "title": "Truncated"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "from",
+          "to",
+          "aircraft",
+          "points",
+          "sampled",
+          "truncated"
+        ]
+      },
+      "AircraftPosition": {
+        "title": "AircraftPosition",
+        "type": "object",
+        "description": "The last position of an aircraft before a moment.",
+        "properties": {
+          "icao24": {
+            "type": "string",
+            "description": "Six hex digits in lower case, with a `~` in front when it is not an ICAO address.",
+            "title": "Icao24"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ICAO type designator, like `A320`.",
+            "title": "Type Code"
+          },
+          "military": {
+            "type": "boolean",
+            "title": "Military"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the position was received.",
+            "title": "Ts"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "alt_baro_ft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Barometric altitude in feet; `null` on the ground.",
+            "title": "Alt Baro Ft"
+          },
+          "gs_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ground speed in knots.",
+            "title": "Gs Kt"
+          },
+          "track_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Track Deg"
+          },
+          "on_ground": {
+            "type": "boolean",
+            "title": "On Ground"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "squawk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Squawk"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...",
+            "title": "Method"
+          },
+          "source": {
+            "type": "string",
+            "description": "The service that gave it.",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "icao24",
+          "registration",
+          "type_code",
+          "military",
+          "ts",
+          "lat",
+          "lon",
+          "alt_baro_ft",
+          "gs_kt",
+          "track_deg",
+          "on_ground",
+          "callsign",
+          "squawk",
+          "method",
+          "source"
+        ]
+      },
+      "PositionsOut": {
+        "title": "PositionsOut",
+        "type": "object",
+        "description": "The aircraft in a box at one moment (GEO-001).",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AircraftPosition"
+            },
+            "title": "Items"
+          },
+          "sampled": {
+            "type": "boolean",
+            "description": "Taken from the samples, because the positions of that time are gone.",
+            "title": "Sampled"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "required": [
+          "at",
+          "items",
+          "sampled",
+          "truncated"
+        ]
+      },
+      "AoiOut": {
+        "title": "AoiOut",
+        "type": "object",
+        "description": "An area of interest (GEO-001).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A GeoJSON `Polygon` in longitude and latitude.",
+            "title": "Geometry"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "The collector asks about it.",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "name",
+          "geometry",
+          "active",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "AoisOut": {
+        "title": "AoisOut",
+        "type": "object",
+        "description": "Areas of interest, oldest first.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AoiOut"
+            },
+            "title": "Items"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AoiIn": {
+        "title": "AoiIn",
+        "type": "object",
+        "description": "A new area of interest. It has to fit in a circle of 250 nautical miles.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "Name"
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A GeoJSON `Polygon` in longitude and latitude.",
+            "title": "Geometry"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true,
+            "title": "Active"
+          }
+        },
+        "required": [
+          "name",
+          "geometry"
+        ]
+      },
+      "AoiPatch": {
+        "title": "AoiPatch",
+        "type": "object",
+        "description": "Changes to an area; what is left out stays.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          }
+        },
+        "required": []
+      },
+      "WatchOut": {
+        "title": "WatchOut",
+        "type": "object",
+        "description": "A watched aircraft (GEO-001).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "aircraft"
+            ],
+            "title": "Kind"
+          },
+          "id_type": {
+            "type": "string",
+            "enum": [
+              "icao24",
+              "registration",
+              "callsign"
+            ],
+            "title": "Id Type"
+          },
+          "identifier": {
+            "type": "string",
+            "title": "Identifier"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "aircraft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The aircraft seen last under this identifier.",
+            "title": "Aircraft"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "kind",
+          "id_type",
+          "identifier",
+          "label",
+          "active",
+          "created_at",
+          "updated_at",
+          "aircraft"
+        ]
+      },
+      "WatchesOut": {
+        "title": "WatchesOut",
+        "type": "object",
+        "description": "Watched aircraft, oldest first.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WatchOut"
+            },
+            "title": "Items"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "WatchIn": {
+        "title": "WatchIn",
+        "type": "object",
+        "description": "An aircraft to watch, by ICAO address, registration or callsign.",
+        "properties": {
+          "id_type": {
+            "type": "string",
+            "enum": [
+              "icao24",
+              "registration",
+              "callsign"
+            ],
+            "title": "Id Type"
+          },
+          "identifier": {
+            "type": "string",
+            "title": "Identifier"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "default": "",
+            "title": "Label"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true,
+            "title": "Active"
+          }
+        },
+        "required": [
+          "id_type",
+          "identifier"
+        ]
+      },
+      "WatchPatch": {
+        "title": "WatchPatch",
+        "type": "object",
+        "description": "Changes to a watch; what is left out stays.",
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          }
+        },
+        "required": []
+      },
+      "FlightSource": {
+        "title": "FlightSource",
+        "type": "object",
+        "description": "How one ADS-B service is doing.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "description": "Its home page, to credit it with.",
+            "title": "Url"
+          },
+          "last_ok": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ok"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last failure, until an answer comes.",
+            "title": "Error"
+          },
+          "resting_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It is not asked before this.",
+            "title": "Resting Until"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "last_ok",
+          "error_class",
+          "error",
+          "resting_until"
+        ]
+      },
+      "CollectorSettingsOut": {
+        "title": "CollectorSettingsOut",
+        "type": "object",
+        "description": "The collector's settings.",
+        "properties": {
+          "poll_s": {
+            "type": "integer",
+            "title": "Poll S"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "In the order they are tried.",
+            "title": "Sources"
+          },
+          "retention_days": {
+            "type": "integer",
+            "description": "How long every position is kept.",
+            "title": "Retention Days"
+          },
+          "sample_s": {
+            "type": "integer",
+            "description": "One position per interval of this many seconds is kept for good.",
+            "title": "Sample S"
+          }
+        },
+        "required": [
+          "poll_s",
+          "sources",
+          "retention_days",
+          "sample_s"
+        ]
+      },
+      "CollectorStorage": {
+        "title": "CollectorStorage",
+        "type": "object",
+        "description": "Bytes on disk, indexes included.",
+        "properties": {
+          "positions_bytes": {
+            "type": "integer",
+            "title": "Positions Bytes"
+          },
+          "samples_bytes": {
+            "type": "integer",
+            "title": "Samples Bytes"
+          }
+        },
+        "required": [
+          "positions_bytes",
+          "samples_bytes"
+        ]
+      },
+      "CollectorOut": {
+        "title": "CollectorOut",
+        "type": "object",
+        "description": "How the collector is doing (GEO-001, NFR-010).",
+        "properties": {
+          "running": {
+            "type": "boolean",
+            "description": "It wrote its heartbeat in the last two minutes.",
+            "title": "Running"
+          },
+          "heartbeat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat"
+          },
+          "active_areas": {
+            "type": "integer",
+            "title": "Active Areas"
+          },
+          "active_watches": {
+            "type": "integer",
+            "title": "Active Watches"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "Something is watched and no source has answered for five minutes.",
+            "title": "Stale"
+          },
+          "last_answer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Answer"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlightSource"
+            },
+            "description": "Empty before the first round.",
+            "title": "Sources"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CollectorSettingsOut"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/CollectorStorage"
+          }
+        },
+        "required": [
+          "running",
+          "heartbeat",
+          "active_areas",
+          "active_watches",
+          "stale",
+          "last_answer",
+          "sources",
+          "settings",
+          "storage"
+        ]
+      }
+    }
+  }
+}

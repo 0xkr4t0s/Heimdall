@@ -33,7 +33,9 @@ pub async fn worker(queue: &str, settings: Settings) -> Result<u8, CliError> {
 
 /// `heimdall collector`.
 pub async fn collector(settings: Settings) -> Result<u8, CliError> {
-    heimdall_worker::collector::run_collector(settings).await.map_err(CliError::failed)?;
+    heimdall_collector::run_collector(settings, heimdall_worker::worker::shutdown_signal())
+        .await
+        .map_err(CliError::failed)?;
     Ok(0)
 }
 

@@ -81,7 +81,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 
 ### Geo
 - GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
-- GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
+- GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected (`heimdall-collector`, `tests/flights.rs`).
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
 - GEO-013 (`tests/unit/test_geoint_registry.py`): Heimdall ships no skills, so these tests use fixture packages; the skill pack's own CI runs `heimdall geoint skills lint` on every real skill (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text, pinned in the pack's `skills.lock.json`). The lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; each skill directory is checked against its own lock and `--update-lock` writes it; `heimdall geoint skills lint` exits 1 on errors.
 - GEO-023 (MG.5e, `heimdall/adapters/web_search/test_adapter.py`): saved results pages parse into ranked results with title, address and snippet, out of the engine's redirect links, without adverts, repeats or unusable links; a page that says "no results" is zero results. Contract (headless Chromium, saved pages answering the engine and the result sites): one search takes one token and captures the results page (screenshot and HTML) that every result cites; no result link is followed without read mode; the challenge page goes to the operator and is not captured; the engine's refusal page fails the run as `Blocked`, not as zero results; read mode keeps only the text a page shows, as text evidence with the page as source, and writes the page to the graph with that text as proof; pages answering an error, a challenge, no text or nothing are reported and skipped; over-long text is cut and marked. Internal addresses: a result link, a redirect hop, a script's navigation, an image and a frame pointing at a local stand-in service never reach it, and the rest of the run goes on. Every input is noisy.
@@ -398,7 +398,7 @@ Fixtures from `scripts/rust_parity/worker_fixtures.py` on Python 3.12: `worker_s
 - CORE-003, CORE-004, ADR-0044 (`tests/worker.rs`): a queued job runs to its end; `NOTIFY` wakes an idle worker long before its poll; two workers share a queue and run 16 runs once each; `max_jobs = 1` runs never overlap; a worker leaves other queues' runs alone; a run claimed by a dead worker an hour ago runs when a worker starts; a stopping worker lets its run finish.
 - GEO-003, 13 §8 (from `test_api_asks_the_worker_through_arq`): two API misses for one tile share one worker fetch through a loopback imagery server behind the route's proxy; the kept answer serves a third ask without a fetch; an absent tile is `false`, a source error comes back as its adapter error, and with no worker the wait runs out.
 - ADR-0033: only the ai worker sweeps at start; a cron tick runs once across two workers of the queue.
-- EVD-005, CORE-006: the integrity check reports a missing blob and a forged audit row. Also the health line in arq's format, written at start with its TTL, and the collector's heartbeat with `int(30 * 4)` seconds to live.
+- EVD-005, CORE-006: the integrity check reports a missing blob and a forged audit row. Also the health line in arq's format, written at start with its TTL. (The collector's heartbeat is `heimdall-collector`'s since W3.3.)
 
 ### Critical test cases, `heimdall-agent` (card R20)
 
@@ -789,6 +789,26 @@ There is no Python adapter to match. The tests make their own photos (texture at
 - MV-011 / EVD-008, the run (`tests/adapter.rs`): each check is one advisory result with one derived PNG overlay and its `transform`; checks can be switched off, and none at all is refused; what isn't an image of the case, is too large or can't be read is refused; a cancelled run stops.
 - MV-011, the result view (`frontend/src/features/jobs/result-view.test.tsx`): the overlay is loaded from the case's evidence and marked advisory, areas are listed, and a check that found nothing shows no picture.
 - NFR-012: adapters without a Python reference are named in `heimdall_adapters::WITHOUT_REFERENCE`; the catalogue, CLI and contract tests compare the others only.
+
+### Critical test cases, `heimdall-collector` (card W3.3)
+
+New in Rust. Stand-in services on loopback, the test Postgres and Redis.
+
+- GEO-001, reading (`src/adsb.rs`, `src/area.rs`): a position is dated by its age against the answer's clock; estimates, positions over an hour old and an answer with a wrong clock are refused; odd text off the radio is left out; the circle asked for holds every side of the area; an area no source answers for, or whose sides cross, is refused.
+- GEO-001, rounds (`tests/flights.rs`): nothing watched asks nobody; an area and watched aircraft become a time series, without what lies outside the area and without repeats, also after a restart; each key goes to its own service alone; a source that needs a key isn't asked without one; 5xx, 403, 429, a page instead of JSON and a dropped connection each rest the source as long as they should and the next one answers; what is switched off or in an archived case isn't asked about; a route that is down asks nobody.
+- NFR-005: no 24 hours hold more requests to adsb.lol or airplanes.live than the quota; a 429 is followed to the end of the wait it names; a source without tokens is passed over and not counted as failed.
+- NFR-010 (`tests/series.rs`): positions 100 days old are dropped and their samples stay, on TimescaleDB (settled chunks are compressed) and on a plain Postgres; the old track is still told, coarser.
+- The routes: every answer is held to the crate's part of the OpenAPI document; areas and watches are audited; a long track is thinned, then cut; the map at a past moment.
+- Live canaries, by hand: `cargo test -p heimdall-collector --test live -- --ignored`. Not run yet.
+
+### Critical test cases, `heimdall-adapter-geo-opensky` (card W3.3)
+
+A scripted server plays OpenSky after its REST documentation; no recording yet, because it needs an account.
+
+- GEO-008: every flight in the window is listed once, also one that was under way when it began or ran over midnight; the newest get their track; today's flight comes from its track, because flights are only listed the day after; no flight is an answer, not an error.
+- NFR-008: the client secret and the token appear in no evidence or error text. Without an account nobody is asked. A refused token is replaced once.
+- Spent credits keep what was found and aren't retried; a short wait is retried and gives nothing yet, so nothing is listed twice.
+- Live canary: `python3 scripts/run_canaries.py geo_opensky` with the account set. Not run yet.
 
 ### Critical test cases, `heimdall-adapter-geo-cdse` (card W1.8)
 

@@ -1,0 +1,138 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.icao24 AS \"icao24!\", a.registration AS \"registration?\", a.type_code AS \"type_code?\",\n                  COALESCE(a.military, false) AS \"military!\", p.ts AS \"ts!\", p.lat AS \"lat!\", p.lon AS \"lon!\",\n                  p.alt_baro_ft, p.gs_kt, p.track_deg, p.on_ground AS \"on_ground!\", p.callsign, p.squawk,\n                  p.method, p.source AS \"source!\"\n           FROM (\n               SELECT DISTINCT ON (icao24) * FROM (\n                   SELECT ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign, squawk,\n                          method, source\n                   FROM geo.aircraft_position WHERE ts > $1 AND ts <= $2 AND NOT $3\n                   UNION ALL\n                   SELECT ts, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign, squawk,\n                          method, source\n                   FROM geo.aircraft_sample\n                   WHERE ts > $1 AND ts <= $2 AND $3\n                       AND bucket BETWEEN $1::timestamptz - interval '1 day' AND $2\n               ) every\n               ORDER BY icao24, ts DESC\n           ) p LEFT JOIN geo.aircraft a ON a.icao24 = p.icao24\n           WHERE p.lat BETWEEN $5 AND $7 AND p.lon BETWEEN $4 AND $6\n           ORDER BY p.icao24 LIMIT $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "icao24!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "registration?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "registration"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "type_code?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "type_code"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "military!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "ts!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "lat!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "lon!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "alt_baro_ft",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "gs_kt",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "track_deg",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "on_ground!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "callsign",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "squawk",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "method",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "source!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "da8f8f7a2be74cbc40130deec0d5cf260a7cf74c51e8c283cbc6b31d8e5845dd"
+}
