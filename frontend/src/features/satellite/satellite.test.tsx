@@ -249,8 +249,12 @@ describe("pictures over time (GEO-005)", () => {
     )
     expect(await screen.findByText("Something changed")).toBeInTheDocument()
     expect(
-      screen.getAllByText("The new scene and the last clear one")
-    ).not.toHaveLength(0)
+      screen.getByRole("heading", { name: "Site watch" })
+    ).toBeInTheDocument()
+    // The steps, once: in the job's own card.
+    expect(
+      screen.getByText("The new scene and the last clear one")
+    ).toBeInTheDocument()
     expect(
       screen.getByText("A new quay, about 1.0 km by 220 m")
     ).toBeInTheDocument()

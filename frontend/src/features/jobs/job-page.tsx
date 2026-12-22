@@ -7,7 +7,11 @@ import type { RecipeBrief } from "@/api/gen/types.gen"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isOverheadJob } from "@/features/map/overhead"
 import { OverheadView } from "@/features/map/overhead-view"
-import { recipeRun, waitsForChoice } from "@/features/recipes/model"
+import {
+  RECIPE_TITLE,
+  recipeRun,
+  waitsForChoice,
+} from "@/features/recipes/model"
 import { RecipeSteps } from "@/features/recipes/recipe-steps"
 import { SATELLITE_TITLE, satelliteJob } from "@/features/satellite/model"
 import { SatelliteView } from "@/features/satellite/satellite-view"
@@ -56,7 +60,7 @@ export function JobPage({
         : isOverheadJob(data)
           ? "Overhead search results"
           : satellite
-            ? SATELLITE_TITLE[satellite]
+            ? (RECIPE_TITLE[data.recipe ?? ""] ?? SATELLITE_TITLE[satellite])
             : "Job"
 
   return (
@@ -89,10 +93,7 @@ export function JobPage({
       ) : isOverheadJob(data) ? (
         <OverheadView job={data} />
       ) : satellite ? (
-        <>
-          {recipe ? <Steps run={recipe} caseId={caseId} /> : null}
-          <SatelliteView job={data} />
-        </>
+        <SatelliteView job={data} />
       ) : (
         <JobCard job={data} caseId={caseId} defaultOpen />
       )}
