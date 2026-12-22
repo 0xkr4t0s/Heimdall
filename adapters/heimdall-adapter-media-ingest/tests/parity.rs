@@ -17,7 +17,7 @@ use heimdall_adapter_media_ingest::{
     parse_progress, pick_media_file, scrub_info,
 };
 use heimdall_adapter_sdk::pyjson::{self, PyJson};
-use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::{FakeContext, fake_tool};
 use heimdall_adapter_sdk::{Adapter, AdapterError, AdapterInput, ResolvedRoute};
 use heimdall_core::canonical::sha256_hex;
 use pretty_assertions::assert_eq;
@@ -245,17 +245,15 @@ fn small_helpers_match() {
 // ---------- runs ----------
 
 fn scenario_bin(dir: &Path) -> String {
-    use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir).unwrap();
     let bin = dir.join("yt-dlp");
     let body = format!(
-        "#!/bin/sh\nMEDIA_INGEST_SCENARIOS=\"{}\" exec \"{}\" \"{}\" \"$@\"\n",
+        "MEDIA_INGEST_SCENARIOS=\"{}\" exec \"{}\" \"{}\" \"$@\"\n",
         self::dir().join("runs_scenarios.json").display(),
         common::python().display(),
         fixtures().join("fake_ytdlp_scenario.py").display()
     );
-    std::fs::write(&bin, body).unwrap();
-    std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+    fake_tool(&bin, &body).unwrap();
     bin.to_string_lossy().into_owned()
 }
 
