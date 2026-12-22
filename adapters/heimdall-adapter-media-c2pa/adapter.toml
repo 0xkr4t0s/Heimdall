@@ -1,0 +1,39 @@
+# W1.5 (MV-017, EVD-008): the C2PA Content Credentials of an image or video in the case.
+name = "media_c2pa"
+version = "1.0.0"
+kind = "tool"
+title = "Content Credentials (C2PA)"
+inputs = ["Evidence"]
+outputs = ["ContentCredentials"]
+source_key = "c2pa"
+enabled_by_default = true
+requires = []
+queue = "media"
+
+[rate_limit]
+# Local work only; the limit just bounds CPU use.
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 4
+
+[timeouts]
+run_s = 300  # the whole file is hashed; this is a backstop for multi-GB videos
+
+[egress]
+# heimdall-c2pa reads local files and has no HTTP client compiled in.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+c2pa_bin = "heimdall-c2pa"
+# A PEM file of further certificate authorities whose signers count as trusted, besides the C2PA
+# trust list built into the tool. Empty: none.
+trust_file = ""
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Image = "media_sha256"
+Video = "media_sha256"

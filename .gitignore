@@ -13,6 +13,7 @@ htmlcov/
 
 # Rust (ADR-0043)
 /target/
+/tools/c2pa/target/
 
 # Local tooling
 .DS_Store
