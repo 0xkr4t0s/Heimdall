@@ -29,7 +29,7 @@ let auth = heimdall_auth::router(AuthState { db, redis, settings: settings.auth.
 - `tests/contract.rs` replays the 13 auth exchanges of the API recording (`heimdall-contract`, R7) against `router()` inside the security headers: every answer, cookies included, is the one Python gave.
 - `tests/service.rs` and `tests/routes.rs` redo the Python sign-in tests (`test_api.py`) and cover what they don't reach: the counter per client and per lower-cased username, the rehash of an old hash, a Python-made hash signing in, idle sessions and the once-a-minute touch, logout, the CLI's create and reset, cookie settings, the plain 500s.
 
-Regenerate from the repository root on the backend's Python 3.12 (a rerun writes the same files; `--check` is run by `backend.yml`):
+Written on the Python backend's 3.12 (a rerun writes the same files; the generator is in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)):
 
 ```sh
 PYTHONPATH=backend uv run --project backend python scripts/rust_parity/auth_fixtures.py

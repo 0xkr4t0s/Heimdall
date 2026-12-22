@@ -1,8 +1,0 @@
-id 0
-opcode QUERY
-rcode NOERROR
-flags QR RD RA
-;QUESTION
-example.com. IN SOA
-;ANSWER
-example.com. 3600 IN SOA ns.icann.org. noc.dns.icann.org. 2026101201 7200 3600 1209600 3600

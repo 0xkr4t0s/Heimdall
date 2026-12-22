@@ -77,15 +77,7 @@ export function IncidentsPage({
 
   if (incidents.isPending) return <Skeleton className="h-64 w-full" />
   if (incidents.isError)
-    // The case itself loaded, so a 404 means that the server has no such route.
-    return isMissing(incidents.error) ? (
-      <Notice title="This server has no incidents yet">
-        Incidents come with the Rust server, and this one still runs the Python
-        server. Until the switch, confirmed locations are in the Map tab.
-      </Notice>
-    ) : (
-      <p className="text-destructive">{errorMessage(incidents.error)}</p>
-    )
+    return <p className="text-destructive">{errorMessage(incidents.error)}</p>
 
   const { items, total } = incidents.data
   const shown = eventId ?? items[0]?.entity_id

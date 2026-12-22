@@ -23,7 +23,7 @@ All fixtures are written by the Python reference (`docs/08` §8 rule 2), by `scr
 - `tests/parity.rs`, `scenarios.json`: 3 hand-written scenarios (the integration test's search end to end, thumbnail lookups and their 404s, two cases with the same pages) and 40 seeded random ones run the three routes on a database: each answer (status and body, or for a thumbnail its headers and the body's SHA-256) and, after each write, the graph and audit rows, read by SQL the fixture carries so both sides compare Postgres's own JSON.
 - `tests/contract.rs`: the 7 fusion exchanges of the API recording (`heimdall-contract`, R7) replay on `router()` with the recorded status, headers and body.
 
-Regenerate from the repository root (needs the test Postgres; it builds and drops a scratch database; a rerun writes the same files, and `--check` is run in `backend.yml`):
+Regenerate from the repository root (needs the test Postgres; it builds and drops a scratch database; a rerun writes the same files; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)):
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python scripts/rust_parity/fusion_fixtures.py

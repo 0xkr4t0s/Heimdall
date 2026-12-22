@@ -161,15 +161,8 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await confirm.getByRole("button", { name: "reference.png" }).click()
   await confirm.getByLabel(/What matches/).fill("Same gate")
   await confirm.getByRole("button", { name: "Confirm location" }).click()
-  // The Python API has no bundle route; the dialog then offers to confirm without one.
-  const plain = confirm.getByRole("button", {
-    name: "Confirm without a bundle",
-  })
-  const saved = trail.getByText("Verification bundle saved")
-  await expect(plain.or(saved).first()).toBeVisible()
-  if (await plain.isVisible()) await plain.click()
-  else
-    await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()
+  await expect(trail.getByText("Verification bundle saved")).toBeVisible()
+  await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()
   await expect(
     candidates.getByText("Checked by you", { exact: true })
   ).toBeVisible()

@@ -24,7 +24,7 @@ All fixtures are written by the Python reference (`docs/08` §8 rule 2), by `scr
 - `tests/maps.rs`: 28 tests redone from `test_maps.py` and this crate's part of `integration/test_map.py` (tile maths, extracts, retries, fetch end to end and fail-closed, traversal, the tile cache, the routes, the tile service on Redis).
 - `tests/contract.rs`: the 7 `map/*` exchanges of the API recording (`heimdall-contract`, R7) replay on `router()`.
 
-Regenerate from the repository root (a rerun writes the same files; `--check` runs in `backend.yml`):
+Regenerate from the repository root (a rerun writes the same files; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)):
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python scripts/rust_parity/maps_fixtures.py

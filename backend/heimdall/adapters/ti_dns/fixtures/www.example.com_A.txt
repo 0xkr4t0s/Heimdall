@@ -1,9 +1,0 @@
-id 0
-opcode QUERY
-rcode NOERROR
-flags QR RD RA
-;QUESTION
-www.example.com. IN A
-;ANSWER
-www.example.com. 300 IN CNAME edge.example-cdn.net.
-edge.example-cdn.net. 60 IN A 192.0.2.20

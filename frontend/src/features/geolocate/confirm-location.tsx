@@ -2,9 +2,8 @@ import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { ApiError, errorMessage } from "@/api/errors"
+import { errorMessage } from "@/api/errors"
 import {
-  confirmCandidateMutation,
   confirmWithBundleMutation,
   listEvidenceQueryKey,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -168,12 +167,6 @@ export function ConfirmLocationDialog({
       done()
     }
   )
-  const plain = useGeointMutation(inv.id, confirmCandidateMutation(), done)
-  // The Python API has no bundle route, and its 404 isn't about the candidate.
-  const noBundles =
-    confirm.error instanceof ApiError &&
-    (confirm.error as ApiError).status === 404 &&
-    /^no API route /.test((confirm.error as ApiError).message)
 
   const value = accuracy.trim() === "" ? null : Number(accuracy)
   const badAccuracy =
@@ -349,36 +342,12 @@ export function ConfirmLocationDialog({
             The accuracy is a number of metres above zero.
           </p>
         ) : null}
-        {noBundles ? (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center gap-2 rounded-lg border bg-secondary p-3 text-sm"
-          >
-            <span className="min-w-60 flex-1">
-              This server can't build a verification bundle yet: it still runs
-              the older backend. You can confirm the location without one.
-            </span>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={plain.isPending}
-              onClick={() =>
-                plain.mutate({
-                  path: { candidate_id: candidate.id },
-                  body: { accuracy_m: value },
-                })
-              }
-            >
-              Confirm without a bundle
-            </Button>
-          </div>
-        ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button
-            disabled={bad || confirm.isPending || plain.isPending}
+            disabled={bad || confirm.isPending}
             onClick={() =>
               confirm.mutate({
                 path: { candidate_id: candidate.id },

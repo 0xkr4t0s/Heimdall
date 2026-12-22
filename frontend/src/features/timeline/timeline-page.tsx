@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 
-import { ApiError, errorMessage } from "@/api/errors"
+import { errorMessage } from "@/api/errors"
 import { getTimelineOptions } from "@/api/gen/@tanstack/react-query.gen"
 import { Segmented } from "@/components/segmented"
 import {
@@ -24,20 +24,8 @@ export function TimelinePage({ caseId }: { caseId: string }) {
   const [range, setRange] = React.useState<"all" | "open">("all")
 
   if (timeline.isPending) return <Skeleton className="h-64 w-full" />
-  if (timeline.isError) {
-    // The case itself loaded, so a 404 means that the server has no such route.
-    const missing =
-      timeline.error instanceof ApiError && timeline.error.status === 404
-    return missing ? (
-      <Notice title="This server has no timeline yet">
-        The timeline comes with the Rust server, and this one still runs the
-        Python server. Until the switch, file dates and search results are in
-        the Jobs tab.
-      </Notice>
-    ) : (
-      <p className="text-destructive">{errorMessage(timeline.error)}</p>
-    )
-  }
+  if (timeline.isError)
+    return <p className="text-destructive">{errorMessage(timeline.error)}</p>
   const { items } = timeline.data
   if (items.length === 0)
     return (

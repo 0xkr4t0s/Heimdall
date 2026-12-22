@@ -1,9 +1,0 @@
-id 0
-opcode QUERY
-rcode NOERROR
-flags QR RD RA
-;QUESTION
-example.com. IN MX
-;ANSWER
-example.com. 3600 IN MX 10 Mail.Example.com.
-example.com. 3600 IN MX 20 mx2.example.net.

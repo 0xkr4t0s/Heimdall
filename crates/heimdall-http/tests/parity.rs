@@ -256,11 +256,11 @@ fn openapi_names_follow_python_title_case() {
     }
 }
 
-/// The frozen OpenAPI document with what FastAPI adds on its own taken out, then put back by
-/// `finish_document`, must be the frozen document again.
+/// The Python API's OpenAPI document with what FastAPI adds on its own taken out, then put back by
+/// `finish_document`, must be the same document again.
 #[test]
 fn finish_document_restores_what_fastapi_adds_to_the_frozen_document() {
-    let path = format!("{}/../../frontend/src/api/openapi.json", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/../heimdall-contract/recording/openapi.json", env!("CARGO_MANIFEST_DIR"));
     let frozen: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let mut stripped = frozen.clone();
     let standard_422 = openapi::validation_error_response();
@@ -286,7 +286,7 @@ fn finish_document_restores_what_fastapi_adds_to_the_frozen_document() {
     let schemas = stripped["components"]["schemas"].as_object_mut().unwrap();
     schemas.remove("ValidationError");
     schemas.remove("HTTPValidationError");
-    assert!(operations >= 91 && removed_422 > 50, "{operations} operations, {removed_422} with 422");
+    assert!(operations == 91 && removed_422 > 50, "{operations} operations, {removed_422} with 422");
 
     openapi::finish_document(&mut stripped);
     assert_eq!(stripped, frozen);

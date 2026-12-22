@@ -1462,37 +1462,4 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
       await screen.findByText("Verification bundle saved")
     ).toBeInTheDocument()
   })
-
-  it("offers to confirm without a bundle where the server can't build one", async () => {
-    const be = backend({ candidates: [candidate({ id: "K1" })] })
-    server.use(
-      http.post(api("/geoint/candidates/:id/confirm-with-bundle"), () =>
-        HttpResponse.json(
-          {
-            title: "Not Found",
-            detail:
-              "no API route /api/geoint/candidates/K1/confirm-with-bundle",
-            status: 404,
-          },
-          { status: 404 }
-        )
-      )
-    )
-    const user = userEvent.setup()
-    await renderApp(PAGE)
-    await user.click(await screen.findByRole("button", { name: /Tower/ }))
-    await user.click(screen.getByRole("button", { name: "Confirm location" }))
-    const dialog = await screen.findByRole("dialog")
-    await user.click(
-      within(dialog).getByRole("button", { name: "Confirm location" })
-    )
-    await user.click(
-      await within(dialog).findByRole("button", {
-        name: "Confirm without a bundle",
-      })
-    )
-    await waitFor(() =>
-      expect(be.sent.confirm).toEqual([{ id: "K1", accuracy_m: 250 }])
-    )
-  })
 })

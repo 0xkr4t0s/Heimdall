@@ -15,7 +15,7 @@ Private modules port what the standard library gives Python: `pystr` (whitespace
 
 ## Files that are generated
 
-`scripts/rust_parity/ftm_data.py` writes `schema/`, `data/` and `licenses/` from the library versions pinned in `backend/uv.lock` (recorded in `data/versions.json`); `scripts/rust_parity/ftm_fixtures.py` writes `tests/fixtures/` from the Python reference code. Rerun both after a library bump or a change to `backend/heimdall/graph/schema/heimdall.yml`, from the repository root:
+`scripts/rust_parity/ftm_data.py` writes `schema/`, `data/` and `licenses/` from the library versions pinned in `backend/uv.lock` (recorded in `data/versions.json`); `scripts/rust_parity/ftm_fixtures.py` writes `tests/fixtures/` from the Python reference code. Both are in the history ([scripts/rust_parity](../../scripts/rust_parity/README.md)). After a library bump, rerun both in a worktree of that commit and copy the files over; a change to `schema/heimdall.yml` is made here. In the worktree:
 
 ```sh
 PYTHONPATH=backend uv run --project backend python scripts/rust_parity/ftm_data.py
@@ -27,7 +27,7 @@ PYTHONPATH=backend uv run --project backend python scripts/rust_parity/ftm_fixtu
 | File | Read from |
 |------|-----------|
 | `schema/ftm/*.yaml` | `followthemoney`, unchanged |
-| `schema/heimdall.yml` | the Python backend's copy, which stays the reference until the switch |
+| `schema/heimdall.yml` | Heimdall's `Hd*` extension; edited here |
 | `data/territories.json`, `languages.json`, `transliteration.json` | `rigour` (and ICU through `normality` for the transliteration columns) |
 | `data/enums.json` | `followthemoney` (topics, genders) and `rigour` (MIME spellings) |
 | `data/phone.json` | `phonenumbers` (libphonenumber's metadata) |
