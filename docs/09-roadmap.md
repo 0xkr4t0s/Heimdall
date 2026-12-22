@@ -325,6 +325,8 @@ Turn a confirmed location into something a reader can check.
 | W1.11 | Overhead similarity `geo_embed`: windows of the public AlphaEarth satellite embedding files read by range request through `ctx.http`, a capped per-area cache, similarity to a picked patch and year-to-year change as a heat layer with top matches; no account, no training | GEO-027 | — | W1-A | Fable 5.2 medium | ADR-0037 |
 | W1.12 | Incident view: several media items of one event (an FtM `Event`) with each confirmed geolocation and verified time on one map and timeline; no video time alignment | MV-019 | W1.4, MG.8a | W1-B | Fable 5.2 medium | — |
 
+**Status (2026-12-22), W1.5:** done (MV-017). `media_c2pa` reads the Content Credentials of an image or video with `heimdall-c2pa` (`tools/c2pa/`), offline: signer, claimed actions, failed checks, the manifests of the files it was made from, and a status with what it does and doesn't prove. The whole report is derived evidence; the job view shows the result beside the metadata. A signer counts as trusted on the C2PA trust list built into the program, or on the operator's own list (`trust_file`). Left out: fetching a manifest kept elsewhere, revocation lookups, and offering the tool to the geolocation agent.
+
 ### W2 — Who is behind it
 
 The investigation agent, and the people and infrastructure lookups.

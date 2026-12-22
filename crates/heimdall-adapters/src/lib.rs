@@ -17,7 +17,8 @@
 //!
 //! The name on the left is the adapter's name (`adapter.toml` `name`); the crate is then reachable as
 //! `heimdall_adapters::demo_echo`, and the tests check that the two agree and that the adapter is one
-//! the Python reference has. Lines are kept in name order; two cards that add lines at once keep both.
+//! the Python reference has. An adapter the reference never had is also named in
+//! [`WITHOUT_REFERENCE`]. Lines are kept in name order; two cards that add lines at once keep both.
 
 use std::sync::Arc;
 
@@ -58,6 +59,7 @@ catalogue! {
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
     inv_username => heimdall_adapter_inv_username,
+    media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
@@ -73,6 +75,13 @@ catalogue! {
     web_search => heimdall_adapter_web_search,
 }
 
+/// The adapters the Python reference never had, in name order: tests that compare the catalogue with
+/// a recording of the reference leave them out ([`reference_registry`]).
+pub const WITHOUT_REFERENCE: &[&str] = &[
+    // One name per line.
+    "media_c2pa",
+];
+
 /// An adapter as the registry, API and runner hold it.
 pub fn erase<A: Adapter>(adapter: A) -> Arc<dyn DynAdapter> {
     Arc::new(adapter)
@@ -83,6 +92,12 @@ pub fn erase<A: Adapter>(adapter: A) -> Arc<dyn DynAdapter> {
 /// one name are refused, as in Python; the catalogue's tests make sure that can't reach `main`.
 pub fn registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapter> {
     Registry::new(adapters(), environ)
+}
+
+/// [`registry`] without the adapters of [`WITHOUT_REFERENCE`]: what the reference's recordings hold.
+pub fn reference_registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapter> {
+    let known = adapters().into_iter().filter(|a| !WITHOUT_REFERENCE.contains(&a.meta().name.as_str()));
+    Registry::new(known.collect(), environ)
 }
 
 /// `Registry.discover()`: the registry over this process's environment.
@@ -110,6 +125,14 @@ mod tests {
         let mut sorted = names.clone();
         sorted.sort();
         assert_eq!(names, sorted, "catalogue lines are kept in name order");
+    }
+
+    #[test]
+    fn core012_adapters_without_a_reference_are_in_the_catalogue_once_and_in_order() {
+        assert!(WITHOUT_REFERENCE.iter().all(|name| ADAPTER_NAMES.contains(name)));
+        assert!(WITHOUT_REFERENCE.is_sorted_by(|a, b| a < b));
+        let reference = reference_registry(&[]).unwrap();
+        assert_eq!(reference.len() + WITHOUT_REFERENCE.len(), ADAPTER_NAMES.len());
     }
 
     /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.

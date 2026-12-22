@@ -1,11 +1,15 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-016 / AI-001 / INV-001: metadata, OCR, extraction and username results get a
+// MV-007 / MV-016 / MV-017 / AI-001 / INV-001: metadata, OCR, Content Credentials, extraction and username results get a
 // readable view; other kinds show their JSON.
 export function ResultView({ result }: { result: ResultOut }) {
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
+  if (result.kind === "ContentCredentials")
+    return (
+      <CredentialsView data={result.payload as unknown as ContentCredentials} />
+    )
   if (result.kind === "ExtractionResult")
     return <ExtractionView data={result.payload as unknown as Extraction} />
   if (result.kind === "MediaMetadata")
@@ -200,6 +204,167 @@ function MetadataView({ data }: { data: MediaMetadata }) {
         </dl>
       </details>
     </div>
+  )
+}
+
+type CredentialsManifest = {
+  label: string
+  title: string | null
+  generator: string | null
+  signer: {
+    name: string | null
+    organization: string | null
+    serial: string | null
+    algorithm: string | null
+    time: string | null
+    time_trusted: boolean | null
+    revoked: boolean | null
+  } | null
+  actions: {
+    action: string
+    when: string | null
+    software: string | null
+    source_type: string | null
+    description: string | null
+  }[]
+  ingredients: {
+    title: string | null
+    format: string | null
+    relationship: string | null
+    manifest: string | null
+  }[]
+}
+
+type ContentCredentials = {
+  media_sha256: string
+  kind: "image" | "video"
+  status: "none" | "remote" | "unreadable" | "invalid" | "valid" | "trusted"
+  meaning: string
+  remote_url: string | null
+  manifests: CredentialsManifest[]
+  problems: { code: string; explanation: string | null }[]
+  ai_claimed: boolean
+  tool: string
+  evidence: string | null
+}
+
+const CREDENTIALS_STATUS: Record<ContentCredentials["status"], string> = {
+  none: "none found",
+  remote: "kept elsewhere, not checked",
+  unreadable: "could not be read",
+  invalid: "checks failed",
+  valid: "intact, signer not on the trust list",
+  trusted: "intact, signer on the trust list",
+}
+
+// Everything a manifest says is the signer's claim, so the view words it as one. The remote address
+// is only named, never a link: opening it would tell its host about the case (06 §5).
+function CredentialsView({ data }: { data: ContentCredentials }) {
+  const [own, ...earlier] = data.manifests
+  return (
+    <div className="flex flex-col gap-2 font-sans break-normal">
+      <div className="font-medium">
+        Content Credentials of {data.kind} {shortHash(data.media_sha256)}:{" "}
+        {CREDENTIALS_STATUS[data.status]}
+      </div>
+      <p
+        className={
+          data.status === "invalid"
+            ? "rounded-md bg-warning-muted px-2 py-1 text-warning"
+            : "text-muted-foreground"
+        }
+      >
+        {data.meaning}
+      </p>
+      {data.remote_url ? (
+        <dl>
+          <Row label="Kept at">{data.remote_url}</Row>
+        </dl>
+      ) : null}
+      {data.ai_claimed ? (
+        <p className="rounded-md bg-ai-muted px-2 py-1 text-ai">
+          The manifest says AI made some or all of this {data.kind}.
+        </p>
+      ) : null}
+      {own ? <ManifestDetails manifest={own} /> : null}
+      {earlier.map((m) => (
+        <details key={m.label}>
+          <summary className="cursor-pointer text-muted-foreground">
+            Made from {m.title ?? "a file"} with its own credentials
+          </summary>
+          <div className="mt-1">
+            <ManifestDetails manifest={m} />
+          </div>
+        </details>
+      ))}
+      {data.problems.length ? (
+        <dl className="flex flex-col gap-0.5">
+          {data.problems.map((p, i) => (
+            <Row key={i} label="Failed check">
+              {p.explanation ?? p.code}{" "}
+              <span className="text-muted-foreground">({p.code})</span>
+            </Row>
+          ))}
+        </dl>
+      ) : null}
+      <p className="text-[13px] text-muted-foreground">
+        {data.tool}
+        {data.evidence
+          ? ` · full report in evidence ${shortHash(data.evidence)}`
+          : ""}
+      </p>
+    </div>
+  )
+}
+
+function ManifestDetails({ manifest }: { manifest: CredentialsManifest }) {
+  const { signer } = manifest
+  return (
+    <dl className="flex flex-col gap-1">
+      <Row label="Signed by">
+        {signer?.name || signer?.organization ? (
+          <strong>
+            {[signer.name, signer.organization].filter(Boolean).join(", ")}
+          </strong>
+        ) : (
+          <span className="text-muted-foreground">not named</span>
+        )}
+        {signer?.revoked ? " (certificate revoked)" : ""}
+      </Row>
+      <Row label="Signed at">
+        {signer?.time ? (
+          <>
+            {signer.time}
+            {signer.time_trusted === false ? (
+              <span className="text-muted-foreground">
+                {" "}
+                (time stamp authority not on the trust list)
+              </span>
+            ) : null}
+          </>
+        ) : (
+          <span className="text-muted-foreground">no time stamp</span>
+        )}
+      </Row>
+      {manifest.generator ? (
+        <Row label="Written by">{manifest.generator}</Row>
+      ) : null}
+      {manifest.actions.map((a, i) => (
+        <Row key={i} label={i === 0 ? "Claims" : ""}>
+          {a.action.replace(/^c2pa\./, "").replaceAll("_", " ")}
+          {[a.source_type, a.software, a.when, a.description]
+            .filter(Boolean)
+            .map((part) => ` · ${part}`)
+            .join("")}
+        </Row>
+      ))}
+      {manifest.ingredients.map((g, i) => (
+        <Row key={i} label={i === 0 ? "Made from" : ""}>
+          {g.title ?? "an unnamed file"}
+          {g.manifest ? "" : " (without its own credentials)"}
+        </Row>
+      ))}
+    </dl>
   )
 }
 

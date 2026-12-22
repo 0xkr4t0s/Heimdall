@@ -69,6 +69,125 @@ describe("result views", () => {
     expect(screen.getByText(/All 1 tags and 1 timestamps/)).toBeInTheDocument()
   })
 
+  const credentials = {
+    media_sha256: SHA,
+    kind: "image",
+    mime: "image/jpeg",
+    status: "valid",
+    meaning: "Anyone can make such a signature under any name.",
+    remote_url: null,
+    manifests: [
+      {
+        label: "urn:c2pa:edit",
+        title: "edited.jpg",
+        generator: "Test editor 1.0",
+        signer: {
+          name: "Test signer",
+          organization: "Example Inc",
+          serial: "1",
+          algorithm: "Es256",
+          time: "2026-12-01T10:00:00Z",
+          time_trusted: false,
+          revoked: null,
+        },
+        actions: [
+          {
+            action: "c2pa.color_adjustments",
+            when: null,
+            software: "Test editor",
+            source_type: "compositeWithTrainedAlgorithmicMedia",
+            description: null,
+          },
+        ],
+        ingredients: [
+          {
+            title: "original.jpg",
+            format: "image/jpeg",
+            relationship: "parentOf",
+            manifest: "urn:c2pa:original",
+          },
+        ],
+      },
+      {
+        label: "urn:c2pa:original",
+        title: "original.jpg",
+        generator: null,
+        signer: null,
+        actions: [],
+        ingredients: [],
+      },
+    ],
+    problems: [
+      {
+        code: "signingCredential.untrusted",
+        explanation: "signing certificate untrusted",
+      },
+    ],
+    ai_claimed: true,
+    tool: "heimdall-c2pa 1.0.0 (c2pa 0.92.9, trust list 2026-12-22)",
+    evidence: SHA,
+  }
+
+  it("shows signer, claims, status and what the status means (MV-017)", () => {
+    render(<ResultView result={result("ContentCredentials", credentials)} />)
+    expect(
+      screen.getByText(/intact, signer not on the trust list/)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Anyone can make/)).toBeInTheDocument()
+    expect(screen.getByText("Test signer, Example Inc")).toBeInTheDocument()
+    expect(
+      screen.getByText(/time stamp authority not on the trust list/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "color adjustments · compositeWithTrainedAlgorithmicMedia · Test editor"
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByText(/AI made some or all/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Made from original.jpg with its own credentials/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/signing certificate untrusted/)
+    ).toBeInTheDocument()
+  })
+
+  it("says a missing manifest proves nothing, and links to no remote one (MV-017)", () => {
+    const empty = {
+      ...credentials,
+      manifests: [],
+      problems: [],
+      ai_claimed: false,
+      evidence: null,
+    }
+    const { unmount } = render(
+      <ResultView
+        result={result("ContentCredentials", {
+          ...empty,
+          status: "none",
+          meaning: "This file has no Content Credentials. That proves nothing.",
+        })}
+      />
+    )
+    expect(screen.getByText(/none found/)).toBeInTheDocument()
+    expect(screen.getByText(/That proves nothing/)).toBeInTheDocument()
+    expect(screen.queryByText("Signed by")).not.toBeInTheDocument()
+    unmount()
+    render(
+      <ResultView
+        result={result("ContentCredentials", {
+          ...empty,
+          status: "remote",
+          remote_url: "https://manifests.example/a.c2pa",
+        })}
+      />
+    )
+    expect(
+      screen.getByText("https://manifests.example/a.c2pa")
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("shows a stripped file's warning", () => {
     render(
       <ResultView

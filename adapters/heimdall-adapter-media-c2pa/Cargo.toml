@@ -1,0 +1,23 @@
+[package]
+name = "heimdall-adapter-media-c2pa"
+description = "Adapter media_c2pa (card W1.5): the C2PA Content Credentials of an image or video in the case (manifest, signer, claimed actions, validation status), read offline by heimdall-c2pa through the SDK's tool kit and kept as derived evidence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
