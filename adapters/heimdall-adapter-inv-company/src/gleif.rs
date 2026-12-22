@@ -12,6 +12,9 @@ use crate::record::{
 /// GLEIF's codes for the register at Companies House: England and Wales, Northern Ireland, Scotland.
 const COMPANIES_HOUSE: [&str; 3] = ["RA000585", "RA000586", "RA000587"];
 
+/// The most the API gives per page.
+pub const PAGE: usize = 200;
+
 fn address(raw: &Value) -> Option<Address> {
     let street = clean(&one_line(list(raw, "addressLines").map(|l| l.as_str().and_then(clean))));
     let part = |key| text(raw, key);

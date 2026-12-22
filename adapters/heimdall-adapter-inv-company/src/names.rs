@@ -1,7 +1,7 @@
 //! Whether two company names are the same name.
 
 /// Legal forms, each spelling with the one it stands for.
-const FORMS: [(&str, &str); 44] = [
+const FORMS: [(&str, &str); 47] = [
     ("limited", "ltd"),
     ("ltd", "ltd"),
     ("cyfyngedig", "ltd"),
@@ -38,11 +38,14 @@ const FORMS: [(&str, &str); 44] = [
     ("bv", "bv"),
     ("nv", "nv"),
     ("ab", "ab"),
+    ("aktiebolag", "ab"),
     ("as", "as"),
     ("a s", "as"),
+    ("aktieselskab", "as"),
     ("aps", "aps"),
     ("oy", "oy"),
     ("oyj", "oyj"),
+    ("sro", "sro"),
     ("sp z o o", "spzoo"),
     ("pty", "pty"),
     ("pte", "pte"),
@@ -91,6 +94,17 @@ fn take_apart(name: &str) -> Name {
 pub fn same_name(a: &str, b: &str) -> bool {
     let (a, b) = (take_apart(a), take_apart(b));
     a.core == b.core && (a.forms.is_empty() || b.forms.is_empty() || a.forms == b.forms)
+}
+
+/// The name as it was written, without the legal form at its end: `Siemens` of `Siemens AG`. A search
+/// by words finds `Siemens Aktiengesellschaft` with it, and not with the whole name.
+pub fn without_form(name: &str) -> String {
+    let core = take_apart(name).core;
+    let words: Vec<&str> = name.split_whitespace().collect();
+    (1..=words.len())
+        .map(|n| words[..n].join(" "))
+        .find(|start| take_apart(start).core == core)
+        .unwrap_or_else(|| name.to_owned())
 }
 
 /// Whether the name ends in a legal form no surname looks like, so it is an organisation's.

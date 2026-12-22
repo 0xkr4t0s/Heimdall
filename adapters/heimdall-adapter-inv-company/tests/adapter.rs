@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use heimdall_adapter_inv_company::names::{is_an_organisation, same_name};
+use heimdall_adapter_inv_company::names::{is_an_organisation, same_name, without_form};
 use heimdall_adapter_inv_company::record::{Kind, Source};
 use heimdall_adapter_inv_company::{CompanyInput, Lookup, adapter, companies_house, gleif, opencorporates};
 use heimdall_adapter_sdk::testing::{EmittedEntity, FakeContext, Reply, ScriptedServer, SeenRequest};
@@ -206,6 +206,15 @@ fn inv005_the_same_name_is_the_same_but_for_case_dots_and_legal_form() {
         [("Acme Ltd", "Acme plc"), ("Acme", "Acme Holdings Ltd"), ("Acme UK", "Acme"), ("Ltd", "Co")]
     {
         assert!(!same_name(a, b), "{a} / {b}");
+    }
+    for (name, want) in [
+        ("Siemens AG", "Siemens"),
+        ("J.P. Morgan S.A.", "J.P. Morgan"),
+        ("Foo, Inc.", "Foo,"),
+        ("Harbour Trading", "Harbour Trading"),
+        ("Ltd", "Ltd"),
+    ] {
+        assert_eq!(without_form(name), want);
     }
     assert!(is_an_organisation("SAMPLE AGENTS LLC"));
     assert!(!is_an_organisation("João de Sa") && !is_an_organisation("ALEX SPECIMEN"));
@@ -559,6 +568,60 @@ async fn inv005_long_lists_are_read_page_by_page_up_to_the_cap() {
     assert!(uk["notes"].as_array().unwrap().contains(&json!("Only 200 of 1000 officers were read")));
 }
 
+/// GLEIF doesn't sort by relevance, matches whole words and reads a comma as "or".
+#[tokio::test]
+async fn inv005_the_exact_name_is_found_on_any_page_of_gleifs_results() {
+    let server = serve(|req| {
+        let query = req.query_pairs();
+        let given = |key: &str| query.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone());
+        if given("filter[entity.legalName]").is_none() {
+            return registers(req);
+        }
+        let mut answer = parsed("gleif_search.json");
+        if given("page[number]").as_deref() != Some("3") {
+            answer["data"] = json!(vec![parsed("gleif_ultimate.json")["data"].clone(); 200]);
+        }
+        answer["meta"]["pagination"]["total"] = json!(1000);
+        Reply::ok(answer.to_string())
+    })
+    .await;
+    let ctx = context(&server, &[("max_search_pages", "3")]);
+    let raw = json!({"query": "Harbour, Trading Limited", "max_results": 4, "max_subsidiaries": 0});
+    let summary = run(&ctx, raw).await.unwrap();
+    assert_eq!(values(&entity(&ctx, "Company", "leiCode", HARBOUR), "registrationNumber"), ["01234567"]);
+    assert_eq!(summary.results, 2, "it, and the company the pages repeat");
+    let says = "GLEIF read 402 of the 1000 companies with these words in their name";
+    assert!(summary.message.contains(says), "{}", summary.message);
+    let asked: Vec<(String, String)> = server.requests()[0].query_pairs();
+    assert_eq!(asked[0], ("filter[entity.legalName]".to_owned(), "Harbour Trading".to_owned()));
+}
+
+#[tokio::test]
+async fn inv005_a_name_in_germany_is_not_looked_for_in_delaware() {
+    let server = serve(|req| {
+        let mut answer = parsed("gleif_search.json");
+        answer["data"].as_array_mut().unwrap().push(parsed("gleif_ultimate.json")["data"].clone());
+        if req.query_pairs().is_empty() { registers(req) } else { Reply::ok(answer.to_string()) }
+    })
+    .await;
+    for (place, want) in [("de", "Harbour Trading GmbH"), ("us", "Example Group, Inc.")] {
+        let ctx = context(&server, &[]);
+        run(&ctx, json!({"query": "Nothing Alike", "jurisdiction": place})).await.unwrap();
+        let results = ctx.results.lock().unwrap();
+        let names: Vec<&str> = results[1..].iter().map(|r| r["name"].as_str().unwrap()).collect();
+        assert_eq!(names, [want]);
+    }
+}
+
+#[tokio::test]
+async fn inv005_a_number_is_searched_as_written_and_without_spaces() {
+    let server = serve(|_| Reply::status(404)).await;
+    for (query, want) in [("fr:552 100 554", "552 100 554,552100554"), ("de:HRB1234", "HRB1234")] {
+        run(&context(&server, &[]), json!({"query": query})).await.unwrap();
+        assert_eq!(server.requests().last().unwrap().query_pairs()[0].1, want);
+    }
+}
+
 #[tokio::test]
 async fn inv005_a_cancelled_run_stops_before_the_next_request() {
     let server = serve(registers).await;
@@ -603,6 +666,15 @@ fn live(settings: &[(&str, &str)]) -> FakeContext {
 #[tokio::test]
 #[ignore = "live: api.gleif.org"]
 async fn canary_gleif() {
+    let ctx = live(&[]);
+    // The name is one of hundreds with these letters, and written `BP P.L.C.`.
+    run(&ctx, json!({"query": "BP plc", "jurisdiction": "gb", "max_subsidiaries": 0})).await.unwrap();
+    entity(&ctx, "Company", "leiCode", "213800LH1BZH3DI6G760");
+    // A direct and an ultimate parent.
+    let ctx = live(&[]);
+    run(&ctx, json!({"query": "549300CRVT18MXX0AG93", "max_subsidiaries": 0})).await.unwrap();
+    let parent = entity(&ctx, "Company", "leiCode", "213800LH1BZH3DI6G760");
+    assert_eq!(values(&entity(&ctx, "Ownership", "ownershipType", "direct"), "owner"), [parent.id.as_str()]);
     let ctx = live(&[]);
     // BP p.l.c.
     run(&ctx, json!({"query": "gb:00102498", "max_subsidiaries": 5})).await.unwrap();

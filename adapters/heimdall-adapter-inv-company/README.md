@@ -54,13 +54,22 @@ each statement citing the answer it was read from (03 §5). Two choices worth kn
 | `src/lib.rs` | The run |
 | `tests/fixtures/` | Written by hand: see its `README.md` |
 
+## GLEIF's search
+
+Checked against the real register on 2026-12-22; it has three habits the search works around:
+
+- Results come in no useful order: `BP P.L.C.` is 33rd of 616 for `BP`. Up to `max_search_pages` (5)
+  pages of 200 are read, and the run says when there were more.
+- Whole words are matched: `Siemens AG` doesn't find `Siemens Aktiengesellschaft`. The legal form is
+  left out of the search, and compared afterwards.
+- A comma in a filter means "or". It is used to ask for a number with and without its spaces, and
+  taken out of names.
+
 ## Not checked live
 
-The registers couldn't be reached where this was built. Run the canaries
-(`cargo test -p heimdall-adapter-inv-company -- --ignored`; two need the keys above) and check:
+Companies House and OpenCorporates, for want of a key. Set the two settings above, run the canaries
+(`cargo test -p heimdall-adapter-inv-company -- --ignored`) and check:
 
-- GLEIF: the filters `entity.registeredAs` and `entity.jurisdiction`, and the parent and exception
-  addresses.
 - Companies House: 100 officers and owners a page.
 - OpenCorporates: the shape of `controlling_entity` and `ultimate_controlling_company`, which its
   documentation doesn't give, and the calls the plan allows.

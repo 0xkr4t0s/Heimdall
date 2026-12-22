@@ -97,6 +97,8 @@ struct Run<'a> {
     found: BTreeSet<Source>,
     /// LEI records read, for parents that two companies share.
     leis: HashMap<String, CompanyRecord>,
+    /// How far GLEIF's results for a name were read, when not to the end.
+    cut: Option<String>,
     captured: i64,
 }
 
@@ -117,6 +119,7 @@ impl<'a> Run<'a> {
             asked: BTreeSet::new(),
             found: BTreeSet::new(),
             leis: HashMap::new(),
+            cut: None,
             captured: 0,
         }
     }
@@ -295,21 +298,63 @@ impl<'a> Run<'a> {
         Ok(Some((record, data)))
     }
 
-    /// LEI records matching a filter.
-    async fn lei_search(&mut self, params: Pairs) -> Result<Vec<(CompanyRecord, Value)>, AdapterError> {
+    /// A page of the LEI records matching a filter, how many GLEIF gave on it and how many it has. In a
+    /// filter's value a comma means "or".
+    async fn lei_search(
+        &mut self,
+        mut params: Pairs,
+        page: usize,
+    ) -> Result<(Vec<(CompanyRecord, Value)>, usize, usize), AdapterError> {
+        params.extend(pairs([("page[size]", gleif::PAGE.to_string()), ("page[number]", page.to_string())]));
         let Some((raw, sha)) = self.ask(Source::Gleif, &["lei-records"], params).await? else {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), 0, 0));
         };
         let items = raw.get("data").and_then(Value::as_array);
         let items = items.ok_or_else(|| unreadable(Source::Gleif, "no data list"))?;
-        Ok(items
+        let total = raw.pointer("/meta/pagination/total").and_then(Value::as_u64);
+        let total = total.and_then(|n| usize::try_from(n).ok()).unwrap_or(items.len());
+        let records = items
             .iter()
             .filter_map(|item| {
                 let mut record = gleif::record(item).ok()?;
                 record.evidence_sha256 = Some(sha.clone());
                 Some((record, item.clone()))
             })
-            .collect())
+            .collect();
+        Ok((records, items.len(), total))
+    }
+
+    /// LEI records of companies with the words of a name in theirs, those of exactly this name first.
+    /// GLEIF doesn't put the best match first (`BP P.L.C.` is 33rd of 616 for `BP`), so every page is
+    /// read, up to `max_search_pages`.
+    async fn lei_by_name(&mut self, name: &str) -> Result<Vec<(CompanyRecord, Value)>, AdapterError> {
+        let words = names::without_form(name).replace(',', " ");
+        let mut filter = pairs([("filter[entity.legalName]", pystr::collapse_space(&words))]);
+        if let Some(place) = &self.input.jurisdiction {
+            filter.push(("filter[entity.jurisdiction]".to_owned(), place.to_uppercase()));
+        }
+        let (mut same, mut rest) = (Vec::new(), Vec::new());
+        let mut read = 0;
+        for page in 1..=config_count(self.ctx, "max_search_pages")? {
+            let (found, listed, total) = self.lei_search(filter.clone(), page).await?;
+            read += listed;
+            for (record, data) in found {
+                // The filter `DE` also gives companies of Delaware, `US-DE`.
+                if !self.input.jurisdiction.as_deref().is_none_or(|place| within(&record, place)) {
+                    continue;
+                }
+                let list = if names::same_name(&record.name, name) { &mut same } else { &mut rest };
+                list.push((record, data));
+            }
+            self.cut = (read < total)
+                .then(|| format!("read {read} of the {total} companies with these words in their name"));
+            if listed == 0 || self.cut.is_none() {
+                break;
+            }
+        }
+        same.append(&mut rest);
+        same.truncate(usize::try_from(self.input.max_results).unwrap_or(1));
+        Ok(same)
     }
 
     async fn lei_by_number(
@@ -317,8 +362,12 @@ impl<'a> Run<'a> {
         jurisdiction: &str,
         number: &str,
     ) -> Result<Option<(CompanyRecord, Value)>, AdapterError> {
-        let filter = [("filter[entity.registeredAs]", number.to_owned()), ("page[size]", "20".to_owned())];
-        let found = self.lei_search(pairs(filter)).await?;
+        // As given and without spaces: GLEIF has `HRB 6684` and `552100554`, and finds neither by the
+        // other spelling.
+        let given = number.replace(',', " ");
+        let plain: String = given.chars().filter(|c| !c.is_whitespace()).collect();
+        let either = if plain == given { given } else { format!("{given},{plain}") };
+        let (found, ..) = self.lei_search(pairs([("filter[entity.registeredAs]", either)]), 1).await?;
         let mut same = found.into_iter().filter(|(record, _)| {
             record.jurisdiction.as_deref() == Some(jurisdiction)
                 && record.number.as_deref().is_some_and(|n| record::same_number(n, number))
@@ -467,11 +516,7 @@ impl<'a> Run<'a> {
         let most = self.input.max_results.to_string();
         let mut hits: Vec<Hit> = match source {
             Source::Gleif => {
-                let mut params = pairs([("filter[entity.legalName]", name.to_owned()), ("page[size]", most)]);
-                if let Some(place) = place {
-                    params.push(("filter[entity.jurisdiction]".to_owned(), place.to_uppercase()));
-                }
-                let found = self.lei_search(params).await?;
+                let found = self.lei_by_name(name).await?;
                 found
                     .into_iter()
                     .map(|(record, data)| Hit {
@@ -575,10 +620,9 @@ impl<'a> Run<'a> {
         let state = |source| {
             let (status, detail) = if let Some(e) = self.failures.get(&source) {
                 ("failed", Some(e.message.clone()))
-            } else if self.found.contains(&source) {
-                ("found", None)
             } else if self.asked.contains(&source) {
-                ("nothing", None)
+                let status = if self.found.contains(&source) { "found" } else { "nothing" };
+                (status, self.cut.clone().filter(|_| source == Source::Gleif))
             } else if self.key(source).is_none() {
                 let setting =
                     if source == Source::CompaniesHouse { COMPANIES_HOUSE_KEY } else { OPENCORPORATES_TOKEN };
@@ -590,6 +634,12 @@ impl<'a> Run<'a> {
         };
         Source::ALL.into_iter().map(state).collect()
     }
+}
+
+/// Whether a record is of a jurisdiction, or of a part of it (`us-de` of `us`).
+fn within(record: &CompanyRecord, place: &str) -> bool {
+    let rest = record.jurisdiction.as_deref().and_then(|own| own.strip_prefix(place));
+    rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
 }
 
 fn unreadable(source: Source, why: &str) -> AdapterError {
@@ -638,8 +688,12 @@ fn describe(lookup: &CompanyLookup, records: &[CompanyRecord]) -> String {
     }
     for state in &lookup.sources {
         if let Some(detail) = &state.detail {
-            let what = if state.status == "failed" { "failed" } else { "not asked" };
-            out += &format!(". {} {what}: {detail}", state.source.label());
+            let what = match state.status {
+                "failed" => " failed:",
+                "not_asked" => " not asked:",
+                _ => "",
+            };
+            out += &format!(". {}{what} {detail}", state.source.label());
         }
     }
     out

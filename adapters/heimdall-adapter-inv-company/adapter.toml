@@ -39,4 +39,5 @@ companies_house_endpoint = "https://api.company-information.service.gov.uk"
 gleif_endpoint = "https://api.gleif.org/api/v1"
 opencorporates_endpoint = "https://api.opencorporates.com/v0.4"
 max_officers = 300                 # officers, and as many owners, read of one company (100 a request)
+max_search_pages = 5               # of GLEIF's results for a name, 200 a page, in no useful order
 max_bytes = 5000000
