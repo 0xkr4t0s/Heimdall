@@ -62,6 +62,7 @@ catalogue! {
     geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
     geo_compare => heimdall_adapter_geo_compare,
     geo_embed => heimdall_adapter_geo_embed,
+    geo_firms => heimdall_adapter_geo_firms,
     geo_gdelt => heimdall_adapter_geo_gdelt,
     geo_gfw => heimdall_adapter_geo_gfw,
     geo_nominatim => heimdall_adapter_geo_nominatim,
@@ -111,6 +112,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_chronolocate",      // W1.3
     "geo_compare",           // W1.9
     "geo_embed",             // W1.11
+    "geo_firms",             // Q5a
     "geo_gdelt",             // W3.6
     "geo_gfw",               // Q5b
     "geo_opensky",           // W3.3
