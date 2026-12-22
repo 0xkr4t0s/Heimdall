@@ -6167,6 +6167,55 @@
         "title": "FeedbackIn",
         "type": "object"
       },
+      "FittingMapping": {
+        "properties": {
+          "columns": {
+            "description": "All columns of the table it was saved for",
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/TableMapping"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "same_columns": {
+            "description": "It was saved for a table with exactly these columns",
+            "title": "Same Columns",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "same_columns",
+          "id",
+          "name",
+          "columns",
+          "mapping",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "FittingMapping",
+        "type": "object"
+      },
       "FlightSource": {
         "description": "How one ADS-B service is doing.",
         "properties": {
@@ -7618,7 +7667,7 @@
             "type": "string"
           },
           "kind": {
-            "description": "What was read: ftm for an entity stream",
+            "description": "What was read: ftm for an entity stream, table for a spreadsheet",
             "title": "Kind",
             "type": "string"
           },
@@ -7626,6 +7675,17 @@
             "description": "Lines or rows of the file that hold something",
             "title": "Lines",
             "type": "integer"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableUsed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a table, how it was read and what its columns were taken for; only when one import is asked for"
           },
           "merged": {
             "description": "Entities merged because of what the import stated",
@@ -12985,6 +13045,136 @@
         "title": "SanctionsSubject",
         "type": "object"
       },
+      "SavedMapping": {
+        "properties": {
+          "columns": {
+            "description": "All columns of the table it was saved for",
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/TableMapping"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "columns",
+          "mapping",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SavedMapping",
+        "type": "object"
+      },
+      "SavedMappingIn": {
+        "properties": {
+          "columns": {
+            "description": "All columns of the table it is for",
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/TableMapping"
+          },
+          "name": {
+            "description": "From 1 to 200 characters",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "columns",
+          "mapping"
+        ],
+        "title": "SavedMappingIn",
+        "type": "object"
+      },
+      "SavedMappingList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SavedMapping"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SavedMappingList",
+        "type": "object"
+      },
+      "SavedMappingPatch": {
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Goes with the mapping",
+            "title": "Columns"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableMapping"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [],
+        "title": "SavedMappingPatch",
+        "type": "object"
+      },
       "ScoreBreakdown": {
         "properties": {
           "engine_points": {
@@ -14350,6 +14540,863 @@
         ],
         "title": "SunValue",
         "type": "object"
+      },
+      "TableColumn": {
+        "properties": {
+          "blanks": {
+            "description": "The words taken for nothing",
+            "items": {
+              "type": "string"
+            },
+            "title": "Blanks",
+            "type": "array"
+          },
+          "dates": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dmy",
+                  "mdy",
+                  "ymd",
+                  "unix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The order of its dates, where they give it away",
+            "title": "Dates"
+          },
+          "dates_unclear": {
+            "description": "Some of its dates can be two days, and nothing says which: give the order",
+            "title": "Dates Unclear",
+            "type": "boolean"
+          },
+          "decimal": {
+            "anyOf": [
+              {
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What stands before its decimals",
+            "title": "Decimal"
+          },
+          "decimal_unclear": {
+            "description": "Some of its numbers can be thousands or fractions",
+            "title": "Decimal Unclear",
+            "type": "boolean"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "filled": {
+            "description": "Rows with a value in it",
+            "title": "Filled",
+            "type": "integer"
+          },
+          "letter": {
+            "description": "Its letter in a spreadsheet",
+            "title": "Letter",
+            "type": "string"
+          },
+          "looks": {
+            "enum": [
+              "empty",
+              "email",
+              "url",
+              "ip",
+              "domain",
+              "lei",
+              "date",
+              "phone",
+              "country",
+              "gender",
+              "number",
+              "text"
+            ],
+            "title": "Looks",
+            "type": "string"
+          },
+          "name": {
+            "description": "What a mapping calls it; made unique, and `Column C` where it has no name",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "letter",
+          "filled",
+          "looks",
+          "dates",
+          "dates_unclear",
+          "decimal",
+          "decimal_unclear",
+          "examples",
+          "blanks"
+        ],
+        "title": "TableColumn",
+        "type": "object"
+      },
+      "TableColumnRead": {
+        "properties": {
+          "dates": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dmy",
+                  "mdy",
+                  "ymd",
+                  "unix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The order of its dates",
+            "title": "Dates"
+          },
+          "decimal": {
+            "anyOf": [
+              {
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What stands before its decimals",
+            "title": "Decimal"
+          },
+          "phone_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The country national phone numbers are dialled in, by its two letters",
+            "title": "Phone Country"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What stands between several values in one cell",
+            "title": "Split"
+          }
+        },
+        "required": [],
+        "title": "TableColumnRead",
+        "type": "object"
+      },
+      "TableEntity": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "known": {
+            "description": "The case shows it already",
+            "title": "Known",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "props": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Its values by property; another entity by its caption",
+            "title": "Props",
+            "type": "object"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          }
+        },
+        "required": [
+          "schema",
+          "caption",
+          "sheet",
+          "line",
+          "known",
+          "props"
+        ],
+        "title": "TableEntity",
+        "type": "object"
+      },
+      "TableGather": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The column with the date of a row",
+            "title": "Date"
+          }
+        },
+        "required": [],
+        "title": "TableGather",
+        "type": "object"
+      },
+      "TableJoined": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "with": {
+            "description": "What stands between them; a space when left out",
+            "title": "With",
+            "type": "string"
+          }
+        },
+        "required": [
+          "columns"
+        ],
+        "title": "TableJoined",
+        "type": "object"
+      },
+      "TableLeftOut": {
+        "properties": {
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example"
+          },
+          "lines": {
+            "description": "The first of them",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "prop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prop"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "thing": {
+            "title": "Thing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "thing",
+          "prop",
+          "reason",
+          "count",
+          "lines",
+          "example"
+        ],
+        "title": "TableLeftOut",
+        "type": "object"
+      },
+      "TableMapIn": {
+        "properties": {
+          "evidence_sha256": {
+            "description": "The uploaded file, evidence of the case",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/TableMapping"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/TableReading"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Files loaded under one source share the ids of their things; without one a file's things are its own",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "evidence_sha256",
+          "mapping"
+        ],
+        "title": "TableMapIn",
+        "type": "object"
+      },
+      "TableMapping": {
+        "description": "What the columns of a table mean: the things each row speaks of, and which column is which of their properties",
+        "properties": {
+          "blanks": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What stands for nothing in a cell; null for the usual words",
+            "title": "Blanks"
+          },
+          "columns": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TableColumnRead"
+            },
+            "description": "How columns are written, where that was corrected",
+            "title": "Columns",
+            "type": "object"
+          },
+          "things": {
+            "items": {
+              "$ref": "#/components/schemas/TableThing"
+            },
+            "title": "Things",
+            "type": "array"
+          }
+        },
+        "required": [
+          "things"
+        ],
+        "title": "TableMapping",
+        "type": "object"
+      },
+      "TableNote": {
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "message"
+        ],
+        "title": "TableNote",
+        "type": "object"
+      },
+      "TableOut": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TableColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "evidence_sha256": {
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "first_rows": {
+            "items": {
+              "$ref": "#/components/schemas/TableRow"
+            },
+            "title": "First Rows",
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "xls"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/TableNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "proposed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableMapping"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A first mapping by the columns' names; null when they don't say what the rows are about",
+            "title": "Proposed"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/TableReading"
+          },
+          "rows": {
+            "description": "Rows below the header that hold something",
+            "title": "Rows",
+            "type": "integer"
+          },
+          "saved": {
+            "description": "Saved mappings that fit, those for the same columns first",
+            "items": {
+              "$ref": "#/components/schemas/FittingMapping"
+            },
+            "title": "Saved",
+            "type": "array"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/TableSheet"
+            },
+            "title": "Sheets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidence_sha256",
+          "format",
+          "sheets",
+          "reading",
+          "columns",
+          "rows",
+          "first_rows",
+          "notes",
+          "proposed",
+          "saved"
+        ],
+        "title": "TableOut",
+        "type": "object"
+      },
+      "TablePreview": {
+        "properties": {
+          "created": {
+            "description": "Entities the case would show",
+            "title": "Created",
+            "type": "integer"
+          },
+          "entities": {
+            "description": "The first entities of each type",
+            "items": {
+              "$ref": "#/components/schemas/TableEntity"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "left_out": {
+            "description": "What wouldn't be used, by column and reason, the most frequent first",
+            "items": {
+              "$ref": "#/components/schemas/TableLeftOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "problems": {
+            "description": "The first 200, by line",
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "problems_total": {
+            "title": "Problems Total",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "schemata": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Entities by type, links among them",
+            "title": "Schemata",
+            "type": "object"
+          },
+          "skipped": {
+            "description": "Rows and entities that wouldn't be loaded",
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "statements": {
+            "description": "Values that would be added",
+            "title": "Statements",
+            "type": "integer"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "unused_columns": {
+            "description": "Columns that hold something no property takes",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unused Columns",
+            "type": "array"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "schemata",
+          "created",
+          "updated",
+          "unchanged",
+          "statements",
+          "entities",
+          "left_out",
+          "unused_columns",
+          "skipped",
+          "problems",
+          "problems_total"
+        ],
+        "title": "TablePreview",
+        "type": "object"
+      },
+      "TableReadIn": {
+        "properties": {
+          "evidence_sha256": {
+            "description": "The uploaded file, evidence of the case",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/TableReading"
+          }
+        },
+        "required": [
+          "evidence_sha256"
+        ],
+        "title": "TableReadIn",
+        "type": "object"
+      },
+      "TableReading": {
+        "description": "How to read a file. What is left out is worked out.",
+        "properties": {
+          "encoding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The encoding of a text file, such as windows-1251",
+            "title": "Encoding"
+          },
+          "header_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line that names the columns, from 1; 0 when none does",
+            "title": "Header Row"
+          },
+          "separator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The character between the values of a text file",
+            "title": "Separator"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sheet of a workbook; else the first that is shown and holds something",
+            "title": "Sheet"
+          }
+        },
+        "required": [],
+        "title": "TableReading",
+        "type": "object"
+      },
+      "TableRow": {
+        "properties": {
+          "cells": {
+            "description": "One for each column; null where the cell is empty",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "cells"
+        ],
+        "title": "TableRow",
+        "type": "object"
+      },
+      "TableSheet": {
+        "properties": {
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "hidden"
+        ],
+        "title": "TableSheet",
+        "type": "object"
+      },
+      "TableThing": {
+        "properties": {
+          "gather": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableGather"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a link: all rows about one pair become one link with their number and first and last date",
+            "title": "Gather"
+          },
+          "key": {
+            "description": "What the mapping calls it",
+            "title": "Key",
+            "type": "string"
+          },
+          "props": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/TableValueFrom"
+              },
+              "type": "array"
+            },
+            "title": "Props",
+            "type": "object"
+          },
+          "same_by": {
+            "description": "The columns that make it the same thing wherever they hold the same; none gives each row its own",
+            "items": {
+              "type": "string"
+            },
+            "title": "Same By",
+            "type": "array"
+          },
+          "schema": {
+            "description": "Its FollowTheMoney type",
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "schema",
+          "props"
+        ],
+        "title": "TableThing",
+        "type": "object"
+      },
+      "TableUsed": {
+        "description": "A reading and a mapping with nothing left open; both can be sent again as they are",
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/TableMapping"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/TableReading"
+          }
+        },
+        "required": [
+          "reading",
+          "mapping"
+        ],
+        "title": "TableUsed",
+        "type": "object"
+      },
+      "TableValueFrom": {
+        "anyOf": [
+          {
+            "properties": {
+              "column": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "column"
+            ],
+            "title": "FromColumn",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "joined": {
+                "$ref": "#/components/schemas/TableJoined"
+              }
+            },
+            "required": [
+              "joined"
+            ],
+            "title": "FromJoined",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "title": "FromText",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "thing": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "thing"
+            ],
+            "title": "FromThing",
+            "type": "object"
+          }
+        ],
+        "description": "Where a property's value comes from: a column, several columns as one value, a text that is the same on every row, or another thing of the row by its key",
+        "title": "TableValueFrom"
       },
       "TimeClaim": {
         "description": "What one source says about when a media item was made (03 \u00a77).",
@@ -19011,6 +20058,192 @@
         ]
       }
     },
+    "/api/cases/{case_id}/tables/import": {
+      "post": {
+        "description": "Load a table by a mapping, each value citing its file, sheet and row (GRAPH-009). All of it or nothing; it is listed with the case's imports and can be undone.",
+        "operationId": "import_table",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableMapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case, or no such evidence in it."
+          },
+          "409": {
+            "description": "The evidence file can't be read or no longer matches its hash."
+          },
+          "413": {
+            "description": "The file is larger than an import reads."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Table",
+        "tags": [
+          "tables"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/tables/preview": {
+      "post": {
+        "description": "What loading a table by a mapping would state and what it would leave out (GRAPH-009). Changes nothing.",
+        "operationId": "preview_table",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableMapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TablePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case, or no such evidence in it."
+          },
+          "409": {
+            "description": "The evidence file can't be read or no longer matches its hash."
+          },
+          "413": {
+            "description": "The file is larger than an import reads."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Table",
+        "tags": [
+          "tables"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/tables/read": {
+      "post": {
+        "description": "A CSV or Excel file of the case as a table: how it was read, its columns and what they hold, its first rows, and mappings to start from (GRAPH-009). Changes nothing.",
+        "operationId": "read_table",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case, or no such evidence in it."
+          },
+          "409": {
+            "description": "The evidence file can't be read or no longer matches its hash."
+          },
+          "413": {
+            "description": "The file is larger than an import reads."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Table",
+        "tags": [
+          "tables"
+        ]
+      }
+    },
     "/api/cases/{case_id}/timeline": {
       "get": {
         "description": "Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.",
@@ -23403,6 +24636,211 @@
         "summary": "Update Set",
         "tags": [
           "sets"
+        ]
+      }
+    },
+    "/api/table-mappings": {
+      "get": {
+        "description": "The saved mappings, last changed first (GRAPH-009).",
+        "operationId": "list_table_mappings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedMappingList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Table Mappings",
+        "tags": [
+          "tables"
+        ]
+      },
+      "post": {
+        "description": "Save a mapping for the next file with the same columns (GRAPH-009).",
+        "operationId": "create_table_mapping",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedMappingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedMapping"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Table Mapping",
+        "tags": [
+          "tables"
+        ]
+      }
+    },
+    "/api/table-mappings/{mapping_id}": {
+      "delete": {
+        "description": "Delete a saved mapping. What was loaded with it stays.",
+        "operationId": "delete_table_mapping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mapping_id",
+            "required": true,
+            "schema": {
+              "title": "Mapping Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such saved mapping."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Table Mapping",
+        "tags": [
+          "tables"
+        ]
+      },
+      "get": {
+        "description": "One saved mapping.",
+        "operationId": "get_table_mapping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mapping_id",
+            "required": true,
+            "schema": {
+              "title": "Mapping Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedMapping"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such saved mapping."
+          },
+          "409": {
+            "description": "It was saved by another version and can't be read."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Table Mapping",
+        "tags": [
+          "tables"
+        ]
+      },
+      "patch": {
+        "description": "Rename a saved mapping, or put another in its place.",
+        "operationId": "update_table_mapping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mapping_id",
+            "required": true,
+            "schema": {
+              "title": "Mapping Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedMappingPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedMapping"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such saved mapping."
+          },
+          "409": {
+            "description": "It was saved by another version and can't be read."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Table Mapping",
+        "tags": [
+          "tables"
         ]
       }
     },

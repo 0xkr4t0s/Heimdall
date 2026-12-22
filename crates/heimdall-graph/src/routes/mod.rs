@@ -32,7 +32,7 @@ use sqlx::{PgConnection, Postgres, Transaction};
 
 use crate::error::GraphError;
 
-pub use stream::EvidenceFiles;
+pub use stream::{EvidenceFiles, import_out, importable};
 
 /// The routes, for a state that holds the [`Database`] (the runtime role's pool).
 pub fn router<S>() -> Router<S>

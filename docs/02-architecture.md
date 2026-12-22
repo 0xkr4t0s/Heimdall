@@ -162,6 +162,7 @@ heimdall/
 | 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); routes | new in Rust (Q2a) |
+| 3 | `heimdall-tables` | CSV and Excel files that are evidence, read as tables, mapped to entities and links, previewed and loaded as an import; saved mappings (GRAPH-009); routes | new in Rust (Q1b) |
 | 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; routes and the helper's WebSocket | new in Rust (K1) |
 | 3 | `heimdall-collector` | The collector process: areas and watched aircraft, polling the ADS-B services with fallback, the position series and its retention (GEO-001, NFR-010); routes | new in Rust (W3.3) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |

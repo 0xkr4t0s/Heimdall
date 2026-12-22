@@ -15,7 +15,7 @@ use crate::resolution::{SuggestionLimits, resolve_many};
 use crate::service::{Origin, check_evidence, lock_case, now, obj};
 
 /// Rows sent to the database in one statement.
-const CHUNK: usize = 5_000;
+pub(super) const CHUNK: usize = 5_000;
 
 /// What one load suggests at most. A name or phone number on more rows than this is a placeholder or a
 /// switchboard, and nobody goes through more pairs than that.
@@ -176,7 +176,11 @@ pub(super) async fn refresh_statistics(conn: &mut PgConnection, changed: usize) 
 }
 
 /// Those of `ids` the case has.
-async fn held(conn: &mut PgConnection, case_id: &str, ids: &[String]) -> Result<HashMap<String, Held>> {
+pub(super) async fn held(
+    conn: &mut PgConnection,
+    case_id: &str,
+    ids: &[String],
+) -> Result<HashMap<String, Held>> {
     let mut out = HashMap::new();
     for chunk in ids.chunks(CHUNK) {
         let rows = sqlx::query!(
@@ -197,7 +201,7 @@ async fn held(conn: &mut PgConnection, case_id: &str, ids: &[String]) -> Result<
 }
 
 /// Those of the entities about which something is stated already.
-async fn shown(conn: &mut PgConnection, entities: &[Entity]) -> Result<HashSet<String>> {
+pub(super) async fn shown(conn: &mut PgConnection, entities: &[Entity]) -> Result<HashSet<String>> {
     let mut out = HashSet::new();
     for chunk in entities.chunks(CHUNK) {
         let ids: Vec<String> = chunk.iter().map(|e| e.id.clone()).collect();

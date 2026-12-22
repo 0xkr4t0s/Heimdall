@@ -147,9 +147,11 @@ merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status ['open'|
                  created_at, updated_at)                                         -- M2.3, one row per pair
 merge_log(id, case_id, kept_id, merged_id, actor ['operator'|'system'], reason, suggestion_id null,
           ts, undone_at null)                                                   -- M2.3
-import(id, case_id, kind ['ftm'|…], evidence_sha256, source null, actor, created_at, report jsonb,
-       undone_at null, undone_by null, undo_report jsonb null)                  -- Q1a, one row per load
+import(id, case_id, kind ['ftm'|'table'|…], evidence_sha256, source null, actor, created_at, report jsonb,
+       undone_at null, undone_by null, undo_report jsonb null,
+       mapping jsonb null)                                                      -- Q1a, one row per load; mapping Q1b
 import_statement(statement_id, import_id, sheet null, line)                     -- Q1a, pk (statement_id, import_id)
+table_mapping(id, name, columns jsonb, mapping jsonb, created_at, updated_at)    -- Q1b, belongs to no case
 entity_set(id, case_id null, name, note, query jsonb null, view jsonb, created_at, updated_at)   -- Q2a
 entity_set_member(set_id, entity_id)                                            -- Q2a, a fixed list's entities
 ```
@@ -166,6 +168,7 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 - Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status; entities known only from proposals aren't listed until one is accepted.
 - **Cross-case matches** (GRAPH-006, M2.5, `heimdall.graph.crosscase`). Entity resolution's strong rules applied across cases: the same §3 fingerprint, or, for people and organisations, the same email unless their strong identifiers differ; the schemata must fit together, as for a merge. Cases never share rows and nothing is merged or stored: the match is computed on each read from the indexed `fingerprint` and `value_norm`. A merged cluster matches as its root (any member's fingerprint or email counts), and only live values count: a strong identifier or email that was retracted or is still an AI proposal matches nothing. An answer holds at most 500 matches and says when more were left out.
 - `ai_meta` (migration `0009`, M2.7) holds what AI-002 asks for on `origin='ai'` statements: `{provider, model, prompt, quote, start, end}`, the model that answered, the prompt version, and the cited passage with its character offsets in the evidence item's `text_content`. A partial index on open proposals by case serves the proposals queue ([ADR-0024](adr/0024-ai-adapters-reach-the-llm-through-the-run-context.md)).
+- **Spreadsheets** (GRAPH-009, migration `0027`, [ADR-0067](adr/0067-spreadsheets-are-read-by-rules-and-doubt-is-left-out.md)). `import.mapping` is how the table of an import was read and what its columns were taken for, `{reading, mapping}` with nothing left open; null for an entity stream. `table_mapping` holds the saved mappings, which belong to no case, with the names of all columns of the table each was saved for. §5.2 has the rules.
 - **Saved sets** (GRAPH-011, migration `0028`, [ADR-0056](adr/0056-one-typed-query-over-the-graph.md)). `query` is the set as `heimdall-explore` writes it, asked again each time; null makes it a fixed list, whose entities are in `entity_set_member` as they were put in and are read as what they are merged into. A set with a `case_id` holds nothing from outside the case and is deleted with it. `view` is the columns and order it was saved with.
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
@@ -320,6 +323,32 @@ Limits: 64 MB, 150,000 entities and 600,000 values a file. The case's graph is l
 - Entities nothing is stated about any more are no longer shown. If a value still names one and a single entity is left of what it was merged with, it leads there.
 
 An import is undone once and for good; importing the file again is a new import that gives the same ids. After an undo an entity with a `hd-i-` id can come back under another schema, for a table loaded again with other columns chosen.
+
+### 5.2 Spreadsheets in (GRAPH-009)
+
+A CSV or Excel file (`.xlsx`, `.xls`) that is evidence of the case becomes entities and links through a **mapping** and is then an import like any other (§5.1): listed, undone in one step, each value with its sheet and row. The code is `heimdall_tables`, the reasons are in [ADR-0067](adr/0067-spreadsheets-are-read-by-rules-and-doubt-is-left-out.md), and the mapping's fields are in the [crate's README](../crates/heimdall-tables/README.md).
+
+**Reading** works out the encoding, the separator, the sheet, the row with the column names, the order of day and month and what stands before the decimals. All of it can be corrected. Nothing is asked of a model.
+
+**A mapping** names the things each row speaks of (an entity of a type, or a link between two others), the column behind each property, and for each thing the columns that make it the same thing:
+
+- Two rows with the same values in those columns are one entity. Values are compared as §3 compares them, so `+44 20 7946 0001` and `+442079460001` are one number. Two things of one type that are told by the same value are one entity as well: whoever calls in one row and is called in another.
+- A thing without such columns, or with one of them empty in a row, is its own entity in each row.
+- A link may gather its rows: all rows about one pair become one link, with `summary` "12 times" and the first and last date as `startDate` and `endDate`. Direction counts where the type has one or the link has a `role`: "A called B" and "B called A" are two links.
+
+**What is in doubt is left out and reported**, never guessed:
+
+| Cell | What happens |
+|------|--------------|
+| `03/04/2021`, and no date in the column tells the order | left out until the operator gives the order |
+| `4.47E+11`, or a number of over 15 digits in an Excel cell, for a phone, account or register number | left out: the file no longer holds the digits |
+| A national phone number, no country given | left out until the operator gives the country |
+| `1.234` where a number can be thousands or a fraction | kept as written |
+| `-`, `n/a`, `NULL` and the like | nothing; the list can be changed |
+
+**The preview** runs the code of the load up to the first write. It gives the same counts and problems, except for merges and suggestions, which are found only once the values are in the case.
+
+Limits: 64 MB a file, 1 GiB unpacked, 1,000 columns, and what one import takes (150,000 entities, 600,000 values). A call list of 50,000 rows between 3,000 numbers (8,970 entities) is previewed in 2 s and loaded in 6 s on four cores.
 
 ## 6. Confidence
 

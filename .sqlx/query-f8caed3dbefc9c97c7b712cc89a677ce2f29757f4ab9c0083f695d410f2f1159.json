@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.table_mapping SET name = coalesce($2, name), columns = coalesce($3, columns), mapping = coalesce($4, mapping), updated_at = $5 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Jsonb",
+        "Jsonb",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f8caed3dbefc9c97c7b712cc89a677ce2f29757f4ab9c0083f695d410f2f1159"
+}

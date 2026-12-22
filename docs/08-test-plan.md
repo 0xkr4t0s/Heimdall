@@ -926,6 +926,18 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - A scope keeps a search out of the other cases whatever it says.
 - `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
 
+### Critical test cases, `heimdall-tables` (card Q1b)
+
+New in Rust; the rules are in 03 §5.2. `tests/tables.rs` (Postgres) goes through the routes; every request that is taken and every answer is held to the OpenAPI document, and **every load is previewed first and has to report what the preview said**. Workbooks are made in the test; `tests/data/` holds the same made-up rows as LibreOffice wrote them to `.xls` and `.xlsx`.
+
+- GRAPH-009: a call list becomes one link for each pair and direction, with the number of calls and the first and last, each citing its own row; people and their companies come from one row; a workbook's sheet, header row, dates and numbers are found, and the sheet and row are cited.
+- GRAPH-009: dates that can be two days, numbers shortened by a spreadsheet program and national phone numbers are left out and named until the operator settles them.
+- GRAPH-009: a preview writes nothing; a mapping that doesn't fit is refused with its place; a saved one is offered for the same columns first, then where all it uses is there.
+- GRAPH-010: a table is undone as any import; loading it again adds nothing; the reading and mapping an import keeps can be sent again as they are.
+- Hostile files: a password, a cut file, a web page or picture under another name, a workbook that unpacks to more than the limit, cells at the far corners of a sheet, a file changed since its capture.
+- Units: encodings (UTF-8, UTF-16, Windows code pages), separators, broken quotes that cost one cell, and dates and numbers as written in several countries.
+- `speed` (`--ignored`, `--release`) is the measurement of 03 §5.2.
+
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
 New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).

@@ -1,0 +1,36 @@
+[package]
+name = "heimdall-tables"
+description = "Layer 3: CSV and Excel files of a case read, mapped and loaded as entities and links (GRAPH-009)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+calamine.workspace = true
+chardetng.workspace = true
+encoding_rs.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+zip = { workspace = true, features = ["deflate-flate2"] }
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true
