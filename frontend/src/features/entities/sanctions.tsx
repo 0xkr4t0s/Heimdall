@@ -80,9 +80,9 @@ export function EntitySanctions({ entityId }: { entityId: string }) {
           {errorMessage(screening.error)}
         </p>
       ) : data.datasets.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Not screened: no list is loaded. Load them with{" "}
-          <code className="font-mono text-[12px]">
+          <code className="font-mono text-xs">
             heimdall datasets refresh opensanctions
           </code>
           .
@@ -99,12 +99,12 @@ export function EntitySanctions({ entityId }: { entityId: string }) {
             <p className="text-sm">No match in the loaded lists.</p>
           )}
           {data.total > data.matches.length ? (
-            <p className="text-[12px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               The best {data.matches.length} of {data.total} matches.
             </p>
           ) : null}
           {data.cut_short ? (
-            <p className="text-[12px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Too many listed names are similar to compare them all. A birth
               date or a full name narrows it down.
             </p>
@@ -127,7 +127,7 @@ function MatchItem({ match }: { match: SanctionsMatch }) {
         <span className="min-w-0 flex-1 font-medium break-words">
           {match.caption}
         </span>
-        <span className="text-[12px] whitespace-nowrap text-muted-foreground">
+        <span className="text-xs whitespace-nowrap text-muted-foreground">
           score {match.score.toFixed(2)}
         </span>
       </div>
@@ -140,13 +140,13 @@ function MatchItem({ match }: { match: SanctionsMatch }) {
           ))}
         </div>
       ) : null}
-      {facts.length ? <p className="text-[13px]">{facts.join(" · ")}</p> : null}
+      {facts.length ? <p className="text-sm">{facts.join(" · ")}</p> : null}
       {match.positions.length ? (
-        <p className="text-[13px] break-words">{match.positions.join(" · ")}</p>
+        <p className="text-sm break-words">{match.positions.join(" · ")}</p>
       ) : null}
-      <p className="text-[12px] text-muted-foreground">{reasons(match)}</p>
+      <p className="text-xs text-muted-foreground">{reasons(match)}</p>
       {match.listings.length ? (
-        <ul className="flex flex-col gap-1 text-[12px]">
+        <ul className="flex flex-col gap-1 text-xs">
           {match.listings.map((listing, i) => (
             <li key={i}>
               <ListingLine listing={listing} />
@@ -189,7 +189,7 @@ function ListingLine({ listing }: { listing: SanctionsListing }) {
 
 function Datasets({ datasets }: { datasets: SanctionsDataset[] }) {
   return (
-    <ul className="flex flex-col gap-0.5 text-[12px] text-muted-foreground">
+    <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
       {datasets.map((d) => (
         <li key={d.name}>
           {d.title}, loaded <Time value={d.loaded_at} />
