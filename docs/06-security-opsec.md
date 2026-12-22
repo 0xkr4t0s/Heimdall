@@ -114,7 +114,7 @@ Anybody can write text that the agent of an investigation reads: a page, a searc
 
 ## 11. Coding agent and local helper (AI-016, NFR-013)
 
-Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helper and the coding container are built (cards K1 and K2); the review of its changes is card K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
+Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). Built with cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
 
 **The helper**
 
@@ -124,7 +124,7 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
 - **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
 - Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
-- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, and delete its sessions and sign-in. That reaches the operator's Claude account, and neither the computer nor a file on it.
+- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, delete its sessions and sign-in, and open a pull request with what a session changed. That reaches the operator's Claude account and a new branch of the repository, and neither the computer nor a file on it. `actions` in the helper's settings can leave the pull request (`code_pull_request`) out.
 
 **Its containers**
 
@@ -144,6 +144,19 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - **A drafted prompt** ("Fix this tool") holds the tool's name, version and error. The operator reads and can change it, the secret guard (§7) refuses it when one of Heimdall's secrets is in it, and it is put in the terminal without being sent. What the operator types or pastes there themselves isn't checked, and the panel says that it leaves the computer.
 - The audit log says when a session started and ended, when a terminal was opened, and that a prompt was put in and how long it was. It never holds what was typed or shown.
 - A session is stopped when it passes its limit on disk or time. Its volume stays until the operator deletes it.
+
+**Reviewing and sending a change (AI-016)**
+
+- Nothing the coding container says about its change is believed. A container of its own, without a network and without Claude's sign-in, prints the session's commits as one patch. The helper applies that to its own bare copy of the repository, which no container sees, and the diff, the file list and the marks come from there.
+- **What was shown is what is sent.** The patch goes into Git's index and never into a file, so nothing of it is run, checked out or opened on the computer. The result is a Git tree whose hash is the change's version. Sending names that version, and the helper sends exactly this tree, whatever the session did since. The API sends only a version it has shown since it started.
+- The helper's Git runs without hooks, and attributes in the repository can't hide a file from the diff. The operator's own Git configuration is used only to reach the repository and to put their name on the commit.
+- **Not sent at all:** a symbolic link, a submodule, a path outside the repository or into `.git`, a path with characters that can't be seen or that look like others (anything but printable ASCII), and a patch over 16 MB. The screen says what is in the way.
+- **Marked for a closer look:** egress, sign-in, evidence, migrations, dependencies, build and CI files, agent instructions, and the helper itself (`tools/helper/src/areas.rs`). A mark says where a file is, not whether it is good, and a file without one can still do harm.
+- The change goes to the branch `code/<session>` with an ordinary push, never `main` and never a forced one, and becomes a pull request through `gh`. Someone else's commits on that branch stop it. Git and `gh` use the sign-ins the operator has on the computer; neither reaches a container, and Heimdall never sees them.
+- GitHub runs a pull request's workflows as the pull request has them. A change to `.github/` therefore takes effect there as soon as it is sent, before it is merged.
+- The secret guard (§7) refuses a change, title or text that holds one of Heimdall's secrets.
+- **The checks** run in the coding container's image without Claude's sign-in, on the session's own files. What was built there earlier takes part, so a good result is a hint. CI on the pull request is the check that counts.
+- The audit log has the accepted version before anything is sent (`code.change_accepted`), and then the branch, the commit and the pull request (`code.change_sent`).
 
 ## 12. AI assistants over MCP (CORE-014)
 

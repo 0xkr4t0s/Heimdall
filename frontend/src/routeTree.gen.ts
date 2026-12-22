@@ -21,6 +21,7 @@ import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppCasesIndexRouteImport } from './routes/_app/cases/index'
 import { Route as AppCasesCaseIdRouteImport } from './routes/_app/cases/$caseId'
+import { Route as AppCodeSessionIdRouteImport } from './routes/_app/code_.$sessionId'
 import { Route as AppCasesCaseIdIndexRouteImport } from './routes/_app/cases/$caseId/index'
 import { Route as AppCasesCaseIdEvidenceRouteImport } from './routes/_app/cases/$caseId/evidence'
 import { Route as AppCasesCaseIdExploreRouteImport } from './routes/_app/cases/$caseId/explore'
@@ -95,6 +96,11 @@ const AppCasesIndexRoute = AppCasesIndexRouteImport.update({
 const AppCasesCaseIdRoute = AppCasesCaseIdRouteImport.update({
   id: '/cases/$caseId',
   path: '/cases/$caseId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCodeSessionIdRoute = AppCodeSessionIdRouteImport.update({
+  id: '/code_/$sessionId',
+  path: '/code/$sessionId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCasesCaseIdIndexRoute = AppCasesCaseIdIndexRouteImport.update({
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
+  '/code/$sessionId': typeof AppCodeSessionIdRoute
   '/cases/': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
+  '/code/$sessionId': typeof AppCodeSessionIdRoute
   '/cases': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
+  '/_app/code_/$sessionId': typeof AppCodeSessionIdRoute
   '/_app/cases/': typeof AppCasesIndexRoute
   '/_app/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/_app/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -283,6 +292,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/cases/$caseId'
+    | '/code/$sessionId'
     | '/cases/'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/explore'
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/'
+    | '/code/$sessionId'
     | '/cases'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/explore'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/'
     | '/_app/cases/$caseId'
+    | '/_app/code_/$sessionId'
     | '/_app/cases/'
     | '/_app/cases/$caseId/evidence'
     | '/_app/cases/$caseId/explore'
@@ -449,6 +461,13 @@ declare module '@tanstack/react-router' {
       path: '/cases/$caseId'
       fullPath: '/cases/$caseId'
       preLoaderRoute: typeof AppCasesCaseIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/code_/$sessionId': {
+      id: '/_app/code_/$sessionId'
+      path: '/code/$sessionId'
+      fullPath: '/code/$sessionId'
+      preLoaderRoute: typeof AppCodeSessionIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/cases/$caseId/': {
@@ -615,6 +634,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCasesCaseIdRoute: typeof AppCasesCaseIdRouteWithChildren
+  AppCodeSessionIdRoute: typeof AppCodeSessionIdRoute
   AppCasesIndexRoute: typeof AppCasesIndexRoute
   AppCasesCaseIdGeolocateInvestigationIdRoute: typeof AppCasesCaseIdGeolocateInvestigationIdRoute
   AppCasesCaseIdGeolocateInvestigationIdCheckRoute: typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
@@ -630,6 +650,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppCasesCaseIdRoute: AppCasesCaseIdRouteWithChildren,
+  AppCodeSessionIdRoute: AppCodeSessionIdRoute,
   AppCasesIndexRoute: AppCasesIndexRoute,
   AppCasesCaseIdGeolocateInvestigationIdRoute:
     AppCasesCaseIdGeolocateInvestigationIdRoute,

@@ -1075,6 +1075,17 @@ No test signs in to Claude. In CI, Claude Code itself runs only up to its sign-i
 - Code screen (`frontend/src/features/code/`): AI-016 the states without a helper, starting, stopping, going on, the draft of a prompt from a failed run, a refused prompt, and the clean-up dialogs.
 - By hand on the operator's computer: signing in, and going on with a session after a real conversation.
 
+### Critical test cases, reviewing and sending a change (card K3)
+
+No test reaches GitHub. The pull request is opened by a stand-in for `gh`, on a repository in a temporary folder.
+
+- `tools/helper` (`tests/change.rs`, with real Git and stand-ins for `docker` and `gh`): AI-016 the tree that was reviewed is the one that is sent, also when the session went on; a symbolic link, a submodule, a path outside the repository and one into `.git` are refused; hooks of the computer don't run; a second send adds to the pull request, and never over someone else's commits; a branch that was pushed without a pull request says so and where to open it; a push that is refused is a failure.
+- `tools/helper` (unit tests): AI-016 each marked area by path and name, what the container prints is read back or refused, and the marks cover paths that exist.
+- `tools/helper` (`tests/docker.rs`, with real Docker in CI): AI-016 a commit made in a session's volume is taken out, reviewed and checked.
+- `heimdall-helper-link` (`tests/changes.rs`): AI-016 only a version that was shown is sent; one with a secret of Heimdall in it isn't; the checks go on without the browser and can be stopped; both audit entries, without the change's text.
+- Review screen (`frontend/src/features/code/changes-page.test.tsx`): AI-016 marked files, problems that turn the button off, the checks, sending, and a change that moved on.
+- By hand on the operator's computer: a first pull request with their own Git and `gh`.
+
 ### Critical test cases, `heimdall-recipes` (card W2.4)
 
 New in Rust, so there are no Python fixtures. On the test Postgres and Redis, with stand-in adapters except where named.

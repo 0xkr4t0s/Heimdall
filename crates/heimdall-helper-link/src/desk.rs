@@ -19,6 +19,7 @@ use serde::Serialize;
 use time::OffsetDateTime;
 use tokio::sync::mpsc;
 
+use crate::changes::Changes;
 use crate::hub::{Call, Caller, Hub, Step};
 
 /// How long a terminal's token can be used, as in the live view (ADR-0013).
@@ -42,6 +43,7 @@ pub struct CodeDesk(Arc<Inner>);
 struct Inner {
     hub: Hub,
     state: Mutex<State>,
+    changes: Changes,
 }
 
 #[derive(Default)]
@@ -181,11 +183,16 @@ fn no_session() -> Failure {
 
 impl CodeDesk {
     pub fn new(hub: Hub) -> Self {
-        Self(Arc::new(Inner { hub, state: Mutex::default() }))
+        Self(Arc::new(Inner { hub, state: Mutex::default(), changes: Changes::default() }))
     }
 
     pub fn hub(&self) -> &Hub {
         &self.0.hub
+    }
+
+    /// What is known about the changes sessions made.
+    pub(crate) fn changes(&self) -> &Changes {
+        &self.0.changes
     }
 
     fn state(&self) -> MutexGuard<'_, State> {

@@ -1,5 +1,5 @@
-//! The `docker` program. This is the only place that starts a process, always with a list of
-//! arguments and never through a shell.
+//! The `docker` program. This and `git.rs` are the only places that start a process, always with a list
+//! of arguments and never through a shell.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -10,14 +10,12 @@ use heimdall_helper_protocol::{Failure, FailureCode};
 use tokio::process::{Child, Command};
 use tokio::time::timeout;
 
+use crate::program::{find, last_words};
+
 /// Networks that keep the computer itself out came with this version.
 const OLDEST: u32 = 28;
 /// For a command that only asks Docker to do something.
 const PATIENCE: Duration = Duration::from_secs(60);
-/// Where Docker Desktop, Homebrew, OrbStack and Colima put `docker`. A program started at login
-/// doesn't get the PATH of a terminal.
-const USUAL: [&str; 4] = ["/usr/local/bin", "/opt/homebrew/bin", "/usr/bin", "/snap/bin"];
-const USUAL_AT_HOME: [&str; 2] = [".docker/bin", ".orbstack/bin"];
 
 #[derive(Debug, Clone)]
 pub struct Docker {
@@ -31,18 +29,7 @@ fn unavailable(message: impl Into<String>) -> Failure {
 impl Docker {
     /// `chosen`, or the first `docker` in PATH or a usual place.
     pub fn find(chosen: Option<&Path>) -> Self {
-        let in_path = std::env::var_os("PATH").unwrap_or_default();
-        let home = std::env::home_dir().unwrap_or_default();
-        let mut folders = std::env::split_paths(&in_path)
-            .chain(USUAL.iter().map(PathBuf::from))
-            .chain(USUAL_AT_HOME.iter().map(|f| home.join(f)));
-        let program = match chosen {
-            Some(program) => program.to_owned(),
-            None => folders
-                .find(|f| f.is_absolute() && f.join("docker").is_file())
-                .map_or_else(|| "docker".into(), |f| f.join("docker")),
-        };
-        Self { program }
+        Self { program: find(chosen, "docker") }
     }
 
     fn command(&self, args: &[&str]) -> Command {
@@ -109,13 +96,6 @@ impl Docker {
     }
 }
 
-/// The last line that says something, cut to a readable length.
-pub fn last_words(output: &[u8]) -> String {
-    let text = String::from_utf8_lossy(output);
-    let line = text.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("it didn't say why");
-    line.chars().take(300).collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -126,12 +106,5 @@ mod tests {
         let failure = docker.version().await.unwrap_err();
         assert_eq!(failure.code, FailureCode::DockerUnavailable);
         assert!(failure.message.contains("isn't installed"), "{failure}");
-    }
-
-    #[test]
-    fn last_words_are_one_short_line() {
-        assert_eq!(last_words(b"first\nsecond \n\n"), "second");
-        assert_eq!(last_words(b""), "it didn't say why");
-        assert_eq!(last_words("é".repeat(999).as_bytes()).chars().count(), 300);
     }
 }

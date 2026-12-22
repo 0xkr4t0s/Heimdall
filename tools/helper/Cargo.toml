@@ -15,6 +15,7 @@ publish = false
 [dependencies]
 heimdall-helper-protocol = { path = "../../crates/heimdall-helper-protocol" }
 anyhow = "1.0.105"
+base64 = "0.23.1"
 clap = { version = "4.6", features = ["derive"] }
 futures = { version = "0.3.34", default-features = false, features = ["std"] }
 hex = "0.4.3"

@@ -10,6 +10,7 @@ The API's end of the local helper (card K1, NFR-013, [docs/06 §11](../../docs/0
 | `routes` | `router()`: `/helper…` for Settings, behind the sign-in; `openapi()`, this crate's part of the document (`data/openapi.json`) |
 | `desk` | `CodeDesk`: the coding session under way (card K2, AI-016), the last 1 MiB its terminal showed, and the terminals' tokens |
 | `code` | `code_router()`: `/code…` for the Code panel, behind the sign-in; `terminal_router()`: its WebSocket, mounted outside it with checks of its own |
+| `changes` | The changes of a session (card K3): `/code/review`, `/code/check` and `/code/pull-request`, part of `code_router()` |
 
 ## Calling an action
 
@@ -38,6 +39,10 @@ The process holds the call, not the browser tab, so a closed tab leaves Claude C
 
 A prompt from the panel goes in as one paste, and only while the program in the terminal takes pastes as text, so that a line break in it can't send anything.
 
+## A session's changes
+
+The helper compares, and this crate passes on what it says. It remembers which version of a session it showed and whether a secret of Heimdall is in it, and sends no other. The checks belong to the process like a session does: a closed tab leaves them running, and a restart forgets them. `code.change_accepted` is in the audit log before the helper is asked to send.
+
 ## Tests
 
-`tests/code.rs` does the same for the Code panel. `tests/link.rs` runs the routes and the WebSocket on the test Postgres and Redis, with a stand-in helper made of `heimdall-helper-protocol`.
+`tests/code.rs` and `tests/changes.rs` do the same for the Code panel. `tests/link.rs` runs the routes and the WebSocket on the test Postgres and Redis, with a stand-in helper made of `heimdall-helper-protocol`.

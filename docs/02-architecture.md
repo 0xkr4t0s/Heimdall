@@ -112,7 +112,7 @@ heimdall/
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
 ├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
-├── tools/helper/              # heimdall-helper, the program on the operator's computer that starts sealed containers: its own workspace and lock file (cards K1, K2)
+├── tools/helper/              # heimdall-helper, the program on the operator's computer that starts sealed containers: its own workspace and lock file (cards K1 to K3)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── frontend/
 │   ├── package.json
@@ -163,7 +163,7 @@ heimdall/
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); the shortest chains between two sets, the most connected things (GRAPH-012); one thing across cases, now or on a past date (GRAPH-013); routes | new in Rust (Q2a, Q3a, Q4a) |
 | 3 | `heimdall-tables` | CSV and Excel files that are evidence, read as tables, mapped to entities and links, previewed and loaded as an import; saved mappings (GRAPH-009); routes | new in Rust (Q1b) |
-| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; the coding session and its terminal (AI-016); routes, the helper's WebSocket and the terminal's | new in Rust (K1, K2) |
+| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; the coding session, its terminal, and the review and sending of its changes (AI-016); routes, the helper's WebSocket and the terminal's | new in Rust (K1 to K3) |
 | 3 | `heimdall-collector` | The collector process: areas, watched aircraft and vessels, polling the ADS-B services with fallback, the connection to the AIS network, the position series and their retention (GEO-001, GEO-002, NFR-010); routes | new in Rust (W3.3, W3.4) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 3 | `heimdall-sanctions` | Sanctions and PEP screening (INV-006): the OpenSanctions collections loaded into Postgres and kept current, the matcher that scores people and organisations of a case against them; the reference shelf (INV-011): any public dataset of FollowTheMoney lines, matched the same way, and one record copied into a case; routes | new in Rust (W2.11, Q6) |

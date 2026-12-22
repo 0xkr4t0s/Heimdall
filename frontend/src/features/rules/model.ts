@@ -63,6 +63,7 @@ const FIELD: Record<string, string> = {
   ldh_name: "domain name",
   canonical_url: "web address without tracking parts",
   source_url: "source's address",
+  acquired_at: "time",
 }
 const fieldText = (field: string) => FIELD[field] ?? field.replaceAll("_", " ")
 
@@ -151,6 +152,7 @@ export function changeTaken(
 const USUAL: Record<string, string[]> = {
   domain: ["values.ldh_name", "host"],
   url: ["url"],
+  taken_at: ["values.acquired_at"],
 }
 
 /** The first text field gets its usual source, the others none: a recipe that has several takes one. */

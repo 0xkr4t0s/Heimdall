@@ -2455,6 +2455,274 @@ export type ClueView = {
 };
 
 /**
+ * CodeChangeIn
+ *
+ * A kept coding session.
+ */
+export type CodeChangeIn = {
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
+ * CodeChangeOut
+ *
+ * What a session has committed, as the helper's own copy of the source sees it.
+ */
+export type CodeChangeOut = {
+    /**
+     * Author
+     *
+     * Who the commit says it is from: the name and address of Git on the operator's computer.
+     */
+    author: string;
+    /**
+     * Base
+     *
+     * The commit of the repository it starts from.
+     */
+    base: string;
+    /**
+     * Branch
+     *
+     * The branch it is sent to.
+     */
+    branch: string;
+    /**
+     * Branch State
+     *
+     * Whether the repository has that branch: not yet, as it was sent from here, or changed by somebody else since.
+     */
+    branch_state: 'new' | 'sent' | 'changed';
+    /**
+     * Files
+     */
+    files: Array<CodeChangedFile>;
+    /**
+     * Head
+     *
+     * The session's last commit.
+     */
+    head: string;
+    /**
+     * Holds Secret
+     *
+     * One of Heimdall's own secrets is in it, so it can't be sent.
+     */
+    holds_secret: boolean;
+    /**
+     * Messages
+     *
+     * The messages of the session's commits, the oldest first.
+     */
+    messages: Array<string>;
+    /**
+     * Problems
+     *
+     * Why it can't become a pull request. Empty when it can.
+     */
+    problems: Array<string>;
+    /**
+     * Repository
+     */
+    repository: string;
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * Target
+     *
+     * The branch a pull request asks to change.
+     */
+    target: string;
+    /**
+     * Uncommitted
+     *
+     * Files with changes that aren't committed and so aren't part of this.
+     */
+    uncommitted: Array<string>;
+    /**
+     * Version
+     *
+     * Names exactly what this shows, for the pull request.
+     */
+    version: string;
+};
+
+/**
+ * CodeChangedFile
+ *
+ * One file of a change.
+ */
+export type CodeChangedFile = {
+    /**
+     * Added
+     *
+     * Lines.
+     */
+    added: number;
+    /**
+     * Areas
+     *
+     * Parts of Heimdall where a small change can do much, by where the file is.
+     */
+    areas: Array<'egress' | 'sign_in' | 'evidence' | 'migrations' | 'dependencies' | 'build' | 'agent_instructions' | 'helper'>;
+    /**
+     * Diff
+     *
+     * The hunks as Git writes them, from the first @@. Empty when no line changed.
+     */
+    diff: string | null;
+    /**
+     * Executable
+     *
+     * The change makes it a file that can be run.
+     */
+    executable: boolean;
+    /**
+     * Kind
+     */
+    kind: 'added' | 'modified' | 'deleted';
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Removed
+     */
+    removed: number;
+    /**
+     * Unshown
+     *
+     * Why there is no diff.
+     */
+    unshown: 'binary' | 'too_large' | null;
+};
+
+/**
+ * CodeCheckReport
+ *
+ * What the checks said. The changed code runs in the same container, so it could make them say anything.
+ */
+export type CodeCheckReport = {
+    /**
+     * Head
+     *
+     * The commit they ran on.
+     */
+    head: string;
+    /**
+     * Steps
+     *
+     * Empty when nothing that changed has a check.
+     */
+    steps: Array<CodeCheckStep>;
+    /**
+     * Uncommitted
+     *
+     * They saw changes on top of it that aren't committed.
+     */
+    uncommitted: boolean;
+};
+
+/**
+ * CodeCheckStep
+ *
+ * One check.
+ */
+export type CodeCheckStep = {
+    /**
+     * Name
+     *
+     * The command.
+     */
+    name: string;
+    /**
+     * Output
+     *
+     * The end of what it printed, when it failed.
+     */
+    output: string;
+    /**
+     * Passed
+     */
+    passed: boolean;
+    /**
+     * Seconds
+     */
+    seconds: number;
+};
+
+/**
+ * CodeChecked
+ *
+ * The checks that ended last.
+ */
+export type CodeChecked = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Message
+     *
+     * Why not.
+     */
+    message: string | null;
+    /**
+     * Report
+     *
+     * None when they didn't come to an end.
+     */
+    report: CodeCheckReport | null;
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
+ * CodeChecking
+ *
+ * Checks under way.
+ */
+export type CodeChecking = {
+    /**
+     * Progress
+     *
+     * What runs now.
+     */
+    progress: string | null;
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * CodeChecksOut
+ *
+ * The checks of changes.
+ */
+export type CodeChecksOut = {
+    /**
+     * Last
+     */
+    last: CodeChecked | null;
+    /**
+     * Running
+     */
+    running: CodeChecking | null;
+};
+
+/**
  * CodeCleanUpIn
  *
  * What to delete.
@@ -2529,6 +2797,72 @@ export type CodePromptIn = {
      * Text
      */
     text: string;
+};
+
+/**
+ * CodePullRequestIn
+ *
+ * A change the operator has read.
+ */
+export type CodePullRequestIn = {
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     *
+     * As the review gave it.
+     */
+    version: string;
+};
+
+/**
+ * CodePullRequestOut
+ *
+ * The branch is in the repository whenever this is the answer.
+ */
+export type CodePullRequestOut = {
+    /**
+     * Branch
+     */
+    branch: string;
+    /**
+     * Commit
+     */
+    commit: string;
+    /**
+     * Open At
+     *
+     * Where the operator can open it themselves.
+     */
+    open_at: string | null;
+    /**
+     * Problem
+     *
+     * Why there is no pull request.
+     */
+    problem: string | null;
+    /**
+     * Updated
+     *
+     * It was open already and has the change now.
+     */
+    updated: boolean;
+    /**
+     * Url
+     *
+     * The pull request's address.
+     */
+    url: string | null;
 };
 
 /**
@@ -15813,6 +16147,63 @@ export type GetCodeResponses = {
 
 export type GetCodeResponse = GetCodeResponses[keyof GetCodeResponses];
 
+export type StopCodeChecksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/check';
+};
+
+export type StopCodeChecksResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopCodeChecksResponse = StopCodeChecksResponses[keyof StopCodeChecksResponses];
+
+export type GetCodeChecksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/check';
+};
+
+export type GetCodeChecksResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeChecksOut;
+};
+
+export type GetCodeChecksResponse = GetCodeChecksResponses[keyof GetCodeChecksResponses];
+
+export type StartCodeChecksData = {
+    body: CodeChangeIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/check';
+};
+
+export type StartCodeChecksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartCodeChecksError = StartCodeChecksErrors[keyof StartCodeChecksErrors];
+
+export type StartCodeChecksResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeChecksOut;
+};
+
+export type StartCodeChecksResponse = StartCodeChecksResponses[keyof StartCodeChecksResponses];
+
 export type CleanUpCodeData = {
     body: CodeCleanUpIn;
     path?: never;
@@ -15862,6 +16253,56 @@ export type InsertCodePromptResponses = {
 };
 
 export type InsertCodePromptResponse = InsertCodePromptResponses[keyof InsertCodePromptResponses];
+
+export type OpenCodePullRequestData = {
+    body: CodePullRequestIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/pull-request';
+};
+
+export type OpenCodePullRequestErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OpenCodePullRequestError = OpenCodePullRequestErrors[keyof OpenCodePullRequestErrors];
+
+export type OpenCodePullRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodePullRequestOut;
+};
+
+export type OpenCodePullRequestResponse = OpenCodePullRequestResponses[keyof OpenCodePullRequestResponses];
+
+export type ReviewCodeChangeData = {
+    body: CodeChangeIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/review';
+};
+
+export type ReviewCodeChangeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReviewCodeChangeError = ReviewCodeChangeErrors[keyof ReviewCodeChangeErrors];
+
+export type ReviewCodeChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeChangeOut;
+};
+
+export type ReviewCodeChangeResponse = ReviewCodeChangeResponses[keyof ReviewCodeChangeResponses];
 
 export type StopCodeSessionData = {
     body?: never;

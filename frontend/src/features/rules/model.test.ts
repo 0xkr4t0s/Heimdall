@@ -86,6 +86,9 @@ describe("what a rule takes from an alert (CORE-016)", () => {
       url: "url",
     })
     expect(usualTake(["username"], search)).toEqual({})
+    expect(usualTake(["taken_at"], ["url", "values.acquired_at"])).toEqual({
+      taken_at: "values.acquired_at",
+    })
     expect(usualRecipe([...RECIPES].reverse(), rdap)?.name).toBe("domain_pivot")
     expect(usualRecipe([], rdap)).toBeUndefined()
   })

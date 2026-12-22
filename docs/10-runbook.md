@@ -73,6 +73,14 @@ Code panel (optional, [06 §11](06-security-opsec.md#11-coding-agent-and-local-h
 
 Closing the tab leaves the session at work; **Stop** ends it and keeps its changes, and **Go on** opens it again with its conversation. Nothing can be pushed from the container. **Free build files** gives most of a session's disk back. Its other limits are under `[code]` in the helper's `config.toml` (`tools/helper/README.md`). If the container is out of memory, a build ends with `signal: 9`; build fewer crates at once or raise `memory_mb`.
 
+To send a change: ask Claude to commit it, then press **Review changes** on the session. Read the diff, the marked files first. **Run the checks** runs the tests and lints of the parts that changed, which can take an hour and needs the session to be stopped. **Open a pull request** pushes the branch `code/<session>` and opens the pull request; sending again after more commits adds to it. This uses `git` and the GitHub CLI on your computer:
+
+1. `git config --global user.name` and `user.email` must be set.
+2. Sign in once with `gh auth login` and choose HTTPS, and let it set up Git (`gh auth setup-git` does that later). The account needs to be able to push to the repository.
+3. A helper started at login may not find them; put their paths in `config.toml` as `git` and `gh` under `[code]`.
+
+Without `gh` the branch is still pushed, and the screen links to the page where GitHub opens the pull request.
+
 ## 3. Daily operation
 
 - The **Adapter health** page shows canary results and recent failure rates. Red means follow §5.
