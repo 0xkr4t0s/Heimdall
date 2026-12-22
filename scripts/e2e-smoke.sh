@@ -4,6 +4,8 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# Builds images of its own, never over the downloaded ones deploy/.env may name (10-runbook §4).
+export HEIMDALL_IMAGE_PREFIX="" HEIMDALL_IMAGE_TAG="dev" HEIMDALL_IMAGE_POLICY="build"
 compose=(docker compose -p heimdall-e2e -f "$root/deploy/docker-compose.yml")
 cleanup() { "${compose[@]}" down -v --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT

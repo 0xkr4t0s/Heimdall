@@ -172,7 +172,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 
 ## 7. CI pipeline
 
-`lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. The workflows are `rust.yml` (§8), `frontend.yml` (the generated API client against `heimdall openapi`, lint, types, unit tests, build; the e2e job builds the images and runs `scripts/e2e-smoke.sh`) and `tools-py.yml` (the Python that remains).
+`lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. The workflows are `rust.yml` (§8), `frontend.yml` (the generated API client against `heimdall openapi`, lint, types, unit tests, build; the e2e job builds the images and runs `scripts/e2e-smoke.sh`), `tools-py.yml` (the Python that remains) and `images.yml` (the arm64 images: built, and the compose stack started on them, when a PR changes how they are put together; published from `main`).
 
 ## 8. Rust backend (ADR-0043)
 

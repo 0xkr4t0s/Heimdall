@@ -13,7 +13,7 @@ Version 0.1 · 2026-10-03. Operating procedures for a running Heimdall instance.
 
 ```bash
 cp deploy/.env.example deploy/.env      # fill in values; leave unused API keys empty
-docker compose -f deploy/docker-compose.yml up -d --build          # the `migrate` service applies migrations first
+docker compose -f deploy/docker-compose.yml up -d --build          # the `migrate` service applies migrations first; to download the images instead: §4
 docker compose -f deploy/docker-compose.yml exec api heimdall create-operator   # prints the TOTP secret and otpauth URI
 open http://127.0.0.1:8080
 ```
@@ -104,6 +104,26 @@ To see what it did: `mcp.call` entries in the audit log. If a token leaks, press
 
 ## 4. Updating
 
+With the images GitHub builds ([ADR-0065](adr/0065-images-are-built-on-github-and-downloaded.md); arm64 only, such as a Mac with Apple silicon), set these once in `deploy/.env`:
+
+```bash
+HEIMDALL_IMAGE_PREFIX=ghcr.io/0xkr4t0s/
+HEIMDALL_IMAGE_TAG=main
+HEIMDALL_IMAGE_POLICY=missing
+```
+Then an update is a download:
+```bash
+git pull
+docker compose -f deploy/docker-compose.yml pull --policy always
+docker compose -f deploy/docker-compose.yml up -d    # migrations run automatically
+python3 scripts/run_canaries.py
+```
+- `--policy always` is needed: without it, compose keeps the `main` it already has. Don't add `--build` to `up`; that builds here again.
+- After a merge, GitHub needs a while to build. The commit an image holds: `docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' ghcr.io/0xkr4t0s/heimdall:main`.
+- To stay on one version, set `HEIMDALL_IMAGE_TAG` to a full commit hash. Commits that change only docs have no images.
+- Older images stay on disk: `docker image prune` removes the ones without a tag.
+
+Without those variables the images are built on this machine, which takes much longer and tens of GB of Docker's disk:
 ```bash
 git pull
 docker compose -f deploy/docker-compose.yml build
@@ -112,11 +132,11 @@ python3 scripts/run_canaries.py
 ```
 After the update that brings global search (M2.9, migration `0005`), index the text of evidence captured before it once: `docker compose -f deploy/docker-compose.yml exec api heimdall search reindex` (safe to re-run).
 
-Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run its canary (`python3 scripts/run_canaries.py media_ingest`).
+Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild (or merge it and download the new images) and run its canary (`python3 scripts/run_canaries.py media_ingest`).
 
 `media_c2pa` calls a signer trusted when its certificate leads to the C2PA trust list built into `heimdall-c2pa`. To trust further authorities (an agency's or a camera maker's own), mount a PEM file of their certificates into the media worker and set `HEIMDALL_ADAPTER__MEDIA_C2PA__TRUST_FILE` to its path. The list ages: refresh it as [`tools/c2pa/README.md`](../tools/c2pa/README.md) says.
 
-The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
+The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build on this machine with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
 
 ### 4.1 Switching from the Python backend
 
