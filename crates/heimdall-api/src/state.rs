@@ -13,6 +13,7 @@ use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::blobstore::BlobError;
 use heimdall_geoint::GeointRoutes;
 use heimdall_graph::routes::EvidenceFiles;
+use heimdall_helper_link::Hub;
 use heimdall_http::Sessions;
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Enqueuer, PgEnqueuer};
@@ -54,6 +55,8 @@ pub struct AppState {
     /// The geolocation agent runtime (`heimdall-agent`): its control routes, and the hook the jobs
     /// and geoint routes call (a cancelled job or a closed investigation stops the agent).
     pub agent: Arc<AgentRuntime>,
+    /// The operator's local helper: its connection ends in this process (NFR-013, ADR-0062).
+    pub helper: Hub,
 }
 
 impl AppState {
@@ -99,7 +102,8 @@ impl AppState {
             registry.clone(),
             settings.clone(),
         ));
-        Self { settings, db, redis, pubsub, store, registry, enqueuer, tiles, sessions, agent }
+        let helper = Hub::new(db.clone(), settings.secrets_key.clone());
+        Self { settings, db, redis, pubsub, store, registry, enqueuer, tiles, sessions, agent, helper }
     }
 }
 

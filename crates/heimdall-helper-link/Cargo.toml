@@ -1,0 +1,34 @@
+[package]
+name = "heimdall-helper-link"
+description = "Layer 3: the API's end of the local helper (NFR-013): pairing, the connection the helper opens, the calls made over it and their audit entries, and the routes of Settings."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+futures.workspace = true
+heimdall-auth.workspace = true
+heimdall-core.workspace = true
+heimdall-helper-protocol.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tokio-tungstenite = { workspace = true, features = ["connect"] }
+tower.workspace = true
+
+[lints]
+workspace = true
