@@ -13,7 +13,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::time::{Duration, Instant};
 
-use heimdall_graph::crosscase::cross_case_matches;
+use heimdall_graph::crosscase::{EMAIL, STATED, STRONG};
 use heimdall_graph::edges::edge_schemata;
 use heimdall_graph::service::roots_of;
 use heimdall_http::FieldError;
@@ -25,6 +25,7 @@ use crate::error::{ExploreError, Result};
 use crate::links::{Link, describe};
 use crate::query::{Chains, Set};
 use crate::run::{Asked, fetch, members};
+use crate::same::{self, Why};
 use crate::sql::{self, LIVE, Scope};
 
 /// Entities each end can have.
@@ -250,34 +251,11 @@ async fn things(conn: &mut PgConnection, ids: Vec<String>) -> Result<BTreeMap<St
     Ok(rows.into_iter().map(|thing| (thing.id.clone(), thing)).collect())
 }
 
-/// Which of `ids`, roots of any case, are the same thing as an entity of another case: pairs of
-/// one of them and the other, with why.
-async fn elsewhere(
-    conn: &mut PgConnection,
-    cases: BTreeSet<&str>,
-    scope: &Scope,
-    out: &mut HashMap<String, Vec<Same>>,
-) -> Result<()> {
-    let within = |case: &str| scope.as_ref().is_none_or(|cases| cases.iter().any(|id| id == case));
-    for case in cases {
-        for found in cross_case_matches(conn, case, None, usize::MAX).await?.items {
-            if within(&found.other.case_id) {
-                out.entry(found.entity.id).or_default().push(Same {
-                    id: found.other.id,
-                    case_id: found.other.case_id,
-                    why: found.reason,
-                });
-            }
-        }
-    }
-    Ok(())
-}
-
 /// The same thing in another case.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Same {
     pub id: String,
-    pub case_id: String,
+    /// In the words of [`heimdall_graph::crosscase`].
     pub why: &'static str,
 }
 
@@ -341,9 +319,8 @@ pub(crate) struct Web {
     hubs: Vec<u32>,
     /// Values that too many entities share.
     pub(crate) common: HashSet<Held>,
-    /// The same things in other cases, for the cases asked about.
+    /// The same things in other cases, for the entities whose links have been read.
     pub(crate) same: HashMap<String, Vec<Same>>,
-    matched: BTreeSet<String>,
 }
 
 impl Web {
@@ -493,17 +470,21 @@ impl Web {
             return Ok(false);
         }
         if way.across {
-            let new: BTreeSet<&str> =
-                cases.iter().map(String::as_str).filter(|case| !self.matched.contains(*case)).collect();
-            let done: Vec<String> = new.iter().map(|case| (*case).to_owned()).collect();
-            elsewhere(conn, new, &self.scope, &mut self.same).await?;
-            self.matched.extend(done);
-            for n in &nodes {
-                for same in self.same.get(self.id(*n)).cloned().unwrap_or_default() {
-                    let other = self.number(&same.id, &same.case_id);
-                    self.join(*n, other);
-                    self.links_read += 1;
-                }
+            let step = same::step(conn, &ids, &self.scope, same::NOW).await?;
+            for link in step.links {
+                let Some(other) = step.things.of(&link.b) else { continue };
+                let (near, far) = (self.numbers[&link.a], self.number(&other.id, &other.case_id));
+                self.join(near, far);
+                self.links_read += 1;
+                let why = match link.why {
+                    Why::Stated => STATED,
+                    Why::Identifier => STRONG,
+                    Why::Email => EMAIL,
+                };
+                self.same.entry(link.a).or_default().push(Same { id: link.b, why });
+            }
+            if step.truncated {
+                return Ok(false);
             }
         }
         for n in nodes {
