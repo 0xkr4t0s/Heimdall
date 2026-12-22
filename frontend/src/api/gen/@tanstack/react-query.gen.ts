@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, chronolocateInvestigation, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, endSession, evidenceContent, exportGraph, extractEntities, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getSession, getSpace, getSprite, getThumb, getTile, getTimeline, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listIncidents, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, removeIncidentMedia, resumeAgent, resumeRun, runAgent, search, setAnthropicKey, setSpendLimits, splitEntity, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, updateSessionBudget, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EndSessionData, EndSessionError, EndSessionResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, chatgptCallback, chooseAiPlan, chronolocateInvestigation, clearAiPlanChoice, clearAiPlanKey, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, endSession, evidenceContent, exportGraph, extractEntities, finishChatgptSignIn, getAiPlanModels, getAiPlans, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getSession, getSpace, getSprite, getThumb, getTile, getTimeline, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listIncidents, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, removeIncidentMedia, resumeAgent, resumeRun, runAgent, search, setAiPlanKey, setAnthropicKey, setSpendLimits, signOutOfChatgpt, splitEntity, startChatgptSignIn, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, updateSessionBudget, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ChatgptCallbackData, ChatgptCallbackResponse, ChooseAiPlanData, ChooseAiPlanError, ChooseAiPlanResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAiPlanChoiceData, ClearAiPlanChoiceResponse, ClearAiPlanKeyData, ClearAiPlanKeyError, ClearAiPlanKeyResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EndSessionData, EndSessionError, EndSessionResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, FinishChatgptSignInData, FinishChatgptSignInError, FinishChatgptSignInResponse, GetAiPlanModelsData, GetAiPlanModelsError, GetAiPlanModelsResponse, GetAiPlansData, GetAiPlansResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAiPlanKeyData, SetAiPlanKeyError, SetAiPlanKeyResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SignOutOfChatgptData, SignOutOfChatgptError, SignOutOfChatgptResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartChatgptSignInData, StartChatgptSignInResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -115,6 +115,203 @@ export const setAnthropicKeyMutation = (options?: Partial<Options<SetAnthropicKe
     };
     return mutationOptions;
 };
+
+/**
+ * Clear Ai Plan Choice
+ *
+ * Back to the Claude API.
+ */
+export const clearAiPlanChoiceMutation = (options?: Partial<Options<ClearAiPlanChoiceData>>): UseMutationOptions<ClearAiPlanChoiceResponse, DefaultError, Options<ClearAiPlanChoiceData>> => {
+    const mutationOptions: UseMutationOptions<ClearAiPlanChoiceResponse, DefaultError, Options<ClearAiPlanChoiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await clearAiPlanChoice({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Choose Ai Plan
+ *
+ * Run on this plan and model in place of the Claude API, for every hosted case. 409 when the plan
+ * isn't connected.
+ */
+export const chooseAiPlanMutation = (options?: Partial<Options<ChooseAiPlanData>>): UseMutationOptions<ChooseAiPlanResponse, ChooseAiPlanError, Options<ChooseAiPlanData>> => {
+    const mutationOptions: UseMutationOptions<ChooseAiPlanResponse, ChooseAiPlanError, Options<ChooseAiPlanData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await chooseAiPlan({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getAiPlansQueryKey = (options?: Options<GetAiPlansData>) => createQueryKey('getAiPlans', options);
+
+/**
+ * Get Ai Plans
+ *
+ * The subscriptions Heimdall can run on in place of the Claude API (ADR-0060), how each is connected
+ * and which one is chosen. Nothing is contacted, and no key or token is returned.
+ */
+export const getAiPlansOptions = (options?: Options<GetAiPlansData>) => queryOptions<GetAiPlansResponse, DefaultError, GetAiPlansResponse, ReturnType<typeof getAiPlansQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAiPlans({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAiPlansQueryKey(options)
+});
+
+export const chatgptCallbackQueryKey = (options?: Options<ChatgptCallbackData>) => createQueryKey('chatgptCallback', options);
+
+/**
+ * Chatgpt Callback
+ *
+ * Where OpenAI sends the browser after a sign-in. Public; the state in the address is checked.
+ */
+export const chatgptCallbackOptions = (options?: Options<ChatgptCallbackData>) => queryOptions<ChatgptCallbackResponse, DefaultError, ChatgptCallbackResponse, ReturnType<typeof chatgptCallbackQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await chatgptCallback({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: chatgptCallbackQueryKey(options)
+});
+
+/**
+ * Finish Chatgpt Sign In
+ *
+ * Finish a sign-in with the address the browser ended up on.
+ */
+export const finishChatgptSignInMutation = (options?: Partial<Options<FinishChatgptSignInData>>): UseMutationOptions<FinishChatgptSignInResponse, FinishChatgptSignInError, Options<FinishChatgptSignInData>> => {
+    const mutationOptions: UseMutationOptions<FinishChatgptSignInResponse, FinishChatgptSignInError, Options<FinishChatgptSignInData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await finishChatgptSignIn({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start Chatgpt Sign In
+ *
+ * Start a ChatGPT sign-in; the answer holds the address to open. returns_here says whether the
+ * browser can come back to Heimdall by itself.
+ */
+export const startChatgptSignInMutation = (options?: Partial<Options<StartChatgptSignInData>>): UseMutationOptions<StartChatgptSignInResponse, DefaultError, Options<StartChatgptSignInData>> => {
+    const mutationOptions: UseMutationOptions<StartChatgptSignInResponse, DefaultError, Options<StartChatgptSignInData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startChatgptSignIn({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Sign Out Of Chatgpt
+ *
+ * End the ChatGPT session. confirmed is false when OpenAI couldn't be told.
+ */
+export const signOutOfChatgptMutation = (options?: Partial<Options<SignOutOfChatgptData>>): UseMutationOptions<SignOutOfChatgptResponse, SignOutOfChatgptError, Options<SignOutOfChatgptData>> => {
+    const mutationOptions: UseMutationOptions<SignOutOfChatgptResponse, SignOutOfChatgptError, Options<SignOutOfChatgptData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await signOutOfChatgpt({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Clear Ai Plan Key
+ *
+ * Remove a plan's key. A plan that is chosen stays chosen, and AI runs stop until another choice.
+ */
+export const clearAiPlanKeyMutation = (options?: Partial<Options<ClearAiPlanKeyData>>): UseMutationOptions<ClearAiPlanKeyResponse, ClearAiPlanKeyError, Options<ClearAiPlanKeyData>> => {
+    const mutationOptions: UseMutationOptions<ClearAiPlanKeyResponse, ClearAiPlanKeyError, Options<ClearAiPlanKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await clearAiPlanKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set Ai Plan Key
+ *
+ * Enter or replace a plan's key. It is stored encrypted under HEIMDALL_SECRETS_KEY and never
+ * returned. 422 without accept_risk where the provider doesn't clearly allow this use.
+ */
+export const setAiPlanKeyMutation = (options?: Partial<Options<SetAiPlanKeyData>>): UseMutationOptions<SetAiPlanKeyResponse, SetAiPlanKeyError, Options<SetAiPlanKeyData>> => {
+    const mutationOptions: UseMutationOptions<SetAiPlanKeyResponse, SetAiPlanKeyError, Options<SetAiPlanKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setAiPlanKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getAiPlanModelsQueryKey = (options: Options<GetAiPlanModelsData>) => createQueryKey('getAiPlanModels', options);
+
+/**
+ * Get Ai Plan Models
+ *
+ * The models the connected account can use, asked of the provider by the AI worker.
+ */
+export const getAiPlanModelsOptions = (options: Options<GetAiPlanModelsData>) => queryOptions<GetAiPlanModelsResponse, GetAiPlanModelsError, GetAiPlanModelsResponse, ReturnType<typeof getAiPlanModelsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAiPlanModels({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAiPlanModelsQueryKey(options)
+});
 
 /**
  * Accept Proposal

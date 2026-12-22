@@ -56,6 +56,7 @@ use heimdall_fusion::FusionState;
 use heimdall_http::require_operator;
 use heimdall_http::security::security_headers;
 use heimdall_jobs::JobsState;
+use heimdall_jobs::plan_queue::RedisPlanDesk;
 use heimdall_maps::MapsState;
 use tower_http::catch_panic::CatchPanicLayer;
 
@@ -127,6 +128,7 @@ pub fn routes(state: AppState) -> Router {
             db: state.db.clone(),
             settings: state.settings.clone(),
             sessions: state.sessions.clone(),
+            desk: Arc::new(RedisPlanDesk::new(state.redis.clone())),
         }))
         .merge(heimdall_browser::routes::live_view_router(live_view))
         .nest("/api", behind_sign_in)

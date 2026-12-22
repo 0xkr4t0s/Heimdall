@@ -1,0 +1,738 @@
+#![allow(clippy::unwrap_used)]
+//! The operator's subscriptions (AI-014) against a stand-in for the providers on loopback: what is sent,
+//! what is made of the answers, the ChatGPT sign-in from Settings to a renewed token, and the choice of
+//! a plan in place of the Claude API.
+
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use async_trait::async_trait;
+use aws_lc_rs::rand::SystemRandom;
+use aws_lc_rs::rsa::{KeyPair, KeySize};
+use aws_lc_rs::signature::{KeyPair as _, RSA_PKCS1_SHA256};
+use axum::Router;
+use axum::body::{Body, Bytes};
+use axum::extract::State;
+use axum::http::{HeaderMap, Request, StatusCode, Uri};
+use axum::response::{IntoResponse, Response};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
+use heimdall_ai::ledger::{self, Call, LedgerError};
+use heimdall_ai::plans::chatgpt::{self, AuthServer};
+use heimdall_ai::plans::{PlanAnswer, PlanAuth, PlanConfig, PlanDesk, PlanId, PlanProvider, PlanTask};
+use heimdall_ai::policy::load_providers;
+use heimdall_ai::prompts::RenderedPrompt;
+use heimdall_ai::routes::{AiState, router};
+use heimdall_ai::{AiError, LlmProvider, OutputSchema, Usage};
+use heimdall_core::config::{Effort, Settings};
+use heimdall_core::errors::AdapterError;
+use heimdall_core::secret::Secret;
+use heimdall_core::vault::new_master_key;
+use heimdall_egress::{ResolvedRoute, build_sdk_http_client};
+use heimdall_http::{Problem, SessionStore, Sessions, SignedIn};
+use heimdall_store::testing::TestDatabase;
+use heimdall_store::{Database, sqlx};
+use pretty_assertions::assert_eq;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+const NO_ENV: [(&str, &str); 0] = [];
+const KEY: &str = "sk-plan-0123456789abcdefWXYZ";
+
+// --- the stand-in ---------------------------------------------------------------------------------
+
+#[derive(Clone, Debug)]
+struct Seen {
+    path: String,
+    auth: String,
+    agent: String,
+    session: String,
+    body: String,
+}
+
+impl Seen {
+    fn json(&self) -> Value {
+        serde_json::from_str(&self.body).unwrap()
+    }
+
+    fn field(&self, name: &str) -> String {
+        let mut pairs = url::form_urlencoded::parse(self.body.as_bytes());
+        pairs.find(|(k, _)| k == name).map(|(_, v)| v.into_owned()).unwrap_or_default()
+    }
+}
+
+struct Inner {
+    base: String,
+    key: KeyPair,
+    seen: Mutex<Vec<Seen>>,
+    /// Answers in order: status, content type, body.
+    script: Mutex<VecDeque<(u16, &'static str, String)>>,
+}
+
+#[derive(Clone)]
+struct Provider(Arc<Inner>);
+
+impl Provider {
+    async fn start() -> Self {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let this = Self(Arc::new(Inner {
+            base: format!("http://{}", listener.local_addr().unwrap()),
+            key: KeyPair::generate(KeySize::Rsa2048).unwrap(),
+            seen: Mutex::default(),
+            script: Mutex::default(),
+        }));
+        let app = Router::new().fallback(serve).with_state(this.clone());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        this
+    }
+
+    fn then(&self, status: u16, body: Value) -> &Self {
+        self.0.script.lock().unwrap().push_back((status, "application/json", body.to_string()));
+        self
+    }
+
+    fn stream(&self, events: &[Value]) -> &Self {
+        let text: String = events.iter().map(|e| format!("event: x\ndata: {e}\n\n")).collect();
+        self.0.script.lock().unwrap().push_back((200, "text/event-stream", text));
+        self
+    }
+
+    fn says(&self, text: &str) -> &Self {
+        self.stream(&[
+            json!({"type": "response.output_text.delta", "delta": text}),
+            json!({"type": "response.completed", "response": {
+                "model": "gpt-6.2-sol-1201", "usage": {"input_tokens": 100, "output_tokens": 7}}}),
+        ])
+    }
+
+    fn chats(&self, text: &str) -> &Self {
+        self.then(
+            200,
+            json!({
+                "model": "kimi-k3",
+                "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": text}}],
+                "usage": {"prompt_tokens": 50, "completion_tokens": 5},
+            }),
+        )
+    }
+
+    fn seen(&self) -> Vec<Seen> {
+        std::mem::take(&mut self.0.seen.lock().unwrap())
+    }
+
+    fn server(&self) -> AuthServer {
+        let client = build_sdk_http_client(&direct(), Duration::from_secs(5)).unwrap();
+        AuthServer::new(client).with_base_url(&self.0.base)
+    }
+
+    fn id_token(&self, claims: &Value) -> String {
+        let part = |v: &Value| B64.encode(v.to_string());
+        let signed = format!("{}.{}", part(&json!({"alg": "RS256", "kid": "k1"})), part(claims));
+        let mut signature = vec![0; self.0.key.public_modulus_len()];
+        self.0.key.sign(&RSA_PKCS1_SHA256, &SystemRandom::new(), signed.as_bytes(), &mut signature).unwrap();
+        format!("{signed}.{}", B64.encode(signature))
+    }
+}
+
+async fn serve(State(p): State<Provider>, uri: Uri, headers: HeaderMap, body: Bytes) -> Response {
+    let base = &p.0.base;
+    match uri.path() {
+        "/.well-known/openid-configuration" => {
+            return axum::Json(
+                json!({"jwks_uri": format!("{base}/jwks"), "revocation_endpoint": format!("{base}/revoke")}),
+            )
+            .into_response();
+        }
+        "/jwks" => {
+            let key = p.0.key.public_key();
+            let (n, e) = (
+                key.modulus().big_endian_without_leading_zero(),
+                key.exponent().big_endian_without_leading_zero(),
+            );
+            return axum::Json(json!({"keys": [
+                {"kty": "EC", "kid": "k1"},
+                {"kty": "RSA", "kid": "k1", "n": B64.encode(n), "e": B64.encode(e)},
+            ]}))
+            .into_response();
+        }
+        _ => {}
+    }
+    let header = |name: &str| headers.get(name).map(|v| v.to_str().unwrap().to_owned()).unwrap_or_default();
+    p.0.seen.lock().unwrap().push(Seen {
+        path: uri.path().to_owned(),
+        auth: header("authorization"),
+        agent: header("user-agent"),
+        session: header("x-opencode-session"),
+        body: String::from_utf8(body.to_vec()).unwrap(),
+    });
+    let next = p.0.script.lock().unwrap().pop_front();
+    let (status, kind, text) = next.unwrap_or((500, "application/json", "{}".to_owned()));
+    (StatusCode::from_u16(status).unwrap(), [("content-type", kind)], text).into_response()
+}
+
+fn direct() -> ResolvedRoute {
+    ResolvedRoute::new("direct", None)
+}
+
+fn plan(id: PlanId, p: &Provider, auth: PlanAuth) -> PlanProvider {
+    PlanProvider::new(PlanConfig {
+        plan: id.plan(),
+        model: "the-model".to_owned(),
+        vision: false,
+        auth,
+        route: direct(),
+        secrets: [KEY.to_owned()].into(),
+        effort: Effort::Max,
+        max_tokens: 16_000,
+        timeout: Duration::from_secs(5),
+    })
+    .unwrap()
+    .with_test_server(&p.0.base)
+}
+
+fn keyed(id: PlanId, p: &Provider) -> PlanProvider {
+    plan(id, p, PlanAuth::Key(Secret::new(KEY)))
+}
+
+fn prompt() -> RenderedPrompt {
+    RenderedPrompt {
+        id: "extract.v1".to_owned(),
+        system: "Be exact.".to_owned(),
+        user: "Who?".to_owned(),
+        images: Vec::new(),
+    }
+}
+
+async fn who(provider: &PlanProvider) -> Result<(Value, Usage), AiError> {
+    let json_schema =
+        json!({"type": "object", "properties": {"who": {"type": "string"}}, "required": ["who"]});
+    let accepts = |v: &Value| v["who"].is_string();
+    let schema = OutputSchema { name: "Who is it", json_schema: &json_schema, accepts: &accepts };
+    provider.structured(&prompt(), &schema, None).await.map(|s| (s.data, s.usage))
+}
+
+fn tokens(input: i64, output: i64) -> Usage {
+    Usage { input_tokens: Some(input), output_tokens: Some(output) }
+}
+
+// --- the plans with a key -------------------------------------------------------------------------
+
+#[tokio::test]
+async fn ai014_a_key_plan_is_asked_over_chat_completions_under_heimdalls_name() {
+    let p = Provider::start().await;
+    p.chats("<think>hm</think>```json\n{\"who\":\"Ann\"}\n```");
+    let (data, usage) = who(&keyed(PlanId::OpenCode, &p)).await.unwrap();
+    assert_eq!((data, usage), (json!({"who": "Ann"}), tokens(50, 5)));
+    let seen = p.seen();
+    assert_eq!(seen.len(), 1);
+    assert_eq!(
+        (seen[0].path.as_str(), seen[0].auth.as_str()),
+        ("/chat/completions", format!("Bearer {KEY}").as_str())
+    );
+    assert!(seen[0].agent.starts_with("heimdall/"), "{}", seen[0].agent);
+    assert_eq!(seen[0].session.len(), 32);
+    let body = seen[0].json();
+    assert_eq!((&body["model"], &body["max_tokens"]), (&json!("the-model"), &json!(16_000)));
+    let system = body["messages"][0]["content"].as_str().unwrap();
+    assert!(system.starts_with("Be exact.\n\n") && system.contains(r#""required":["who"]"#), "{system}");
+    assert_eq!(body["messages"][1], json!({"role": "user", "content": "Who?"}));
+
+    p.chats("hello");
+    let out = keyed(PlanId::Kimi, &p).complete(&prompt(), Some(5)).await.unwrap();
+    assert_eq!(
+        (out.text.as_str(), out.provenance.provider.as_str(), out.provenance.model.as_str()),
+        ("hello", "kimi", "kimi-k3")
+    );
+    assert_eq!(p.seen()[0].session, "");
+}
+
+#[tokio::test]
+async fn ai014_an_answer_off_the_schema_is_asked_for_once_more_and_both_are_counted() {
+    let p = Provider::start().await;
+    p.chats("no idea").chats(r#"{"who":"Bo"}"#);
+    assert_eq!(who(&keyed(PlanId::OpenCode, &p)).await.unwrap(), (json!({"who": "Bo"}), tokens(100, 10)));
+    let seen = p.seen();
+    assert_eq!(seen[0].session, seen[1].session);
+
+    p.chats("no idea").chats(r#"{"who":1}"#);
+    let e = who(&keyed(PlanId::MiniMax, &p)).await.unwrap_err();
+    assert_eq!((e.error_class(), e.usage), ("ParseError", Some(tokens(100, 10))));
+}
+
+#[tokio::test]
+async fn ai014_errors_say_what_to_do_and_never_hold_the_key() {
+    let p = Provider::start().await;
+    let cases = [
+        (
+            401,
+            json!({"error": {"message": format!("bad key {KEY}")}}),
+            1,
+            "NotConfigured",
+            "check it in Settings",
+        ),
+        (402, json!({}), 1, "Blocked", "usage limit"),
+        (403, json!({"error": {"message": format!("no {KEY}")}}), 1, "NotConfigured", "refused access"),
+        (404, json!({"error": {"message": "no such model"}}), 1, "InvalidInput", "no such model"),
+        (429, json!({"error": {"code": "insufficient_quota"}}), 1, "Blocked", "usage limit"),
+        (429, json!({}), 3, "RateLimited", "slow down"),
+        (503, json!({}), 3, "SourceUnavailable", "503"),
+    ];
+    for (status, body, calls, class, words) in cases {
+        for _ in 0..calls {
+            p.then(status, body.clone());
+        }
+        let e = who(&keyed(PlanId::Kimi, &p)).await.unwrap_err();
+        assert_eq!((p.seen().len(), e.error_class()), (calls, class), "{status}");
+        assert!(e.message.contains(words) && !e.message.contains(KEY), "{}", e.message);
+    }
+    let cut = json!({"choices": [{"finish_reason": "length", "message": {"content": "{"}}],
+                     "usage": {"prompt_tokens": 9, "completion_tokens": 1}});
+    p.then(200, cut);
+    let e = who(&keyed(PlanId::Kimi, &p)).await.unwrap_err();
+    assert_eq!((e.error_class(), e.usage), ("ParseError", Some(tokens(9, 1))));
+}
+
+#[tokio::test]
+async fn nfr008_a_prompt_with_the_plans_key_is_not_sent() {
+    let p = Provider::start().await;
+    let mut leaky = prompt();
+    leaky.user = format!("my key is {KEY}");
+    assert!(keyed(PlanId::Glm, &p).complete(&leaky, None).await.is_err());
+    assert!(p.seen().is_empty());
+}
+
+// --- ChatGPT --------------------------------------------------------------------------------------
+
+#[derive(Clone)]
+struct Op;
+
+impl SignedIn for Op {
+    fn csrf_token(&self) -> &str {
+        "csrf"
+    }
+}
+
+struct OneSession;
+
+#[async_trait]
+impl SessionStore<Op> for OneSession {
+    async fn resolve(&self, token: &str) -> Result<Option<Op>, Problem> {
+        Ok((token == "good").then_some(Op))
+    }
+}
+
+/// The worker's side, with the stand-in for OpenAI.
+struct Desk {
+    db: Database,
+    master: Option<Secret>,
+    provider: Provider,
+}
+
+#[async_trait]
+impl PlanDesk for Desk {
+    async fn ask(&self, task: PlanTask) -> Result<PlanAnswer, AdapterError> {
+        let (db, master, server) = (&self.db, self.master.as_ref(), self.provider.server());
+        let done = match task {
+            PlanTask::SignIn => chatgpt::complete(db, master, &server).await.map(|()| true),
+            PlanTask::Revoke => chatgpt::revoke(db, master, &server).await,
+            PlanTask::Models { .. } => unreachable!(),
+        };
+        Ok(match done {
+            Ok(confirmed) => PlanAnswer::Done { confirmed },
+            Err(e) => PlanAnswer::Failed { class: e.error_class().to_owned(), message: e.message },
+        })
+    }
+}
+
+struct Bench {
+    test_db: TestDatabase,
+    db: Database,
+    settings: Settings,
+    provider: Provider,
+    app: Router,
+}
+
+impl Bench {
+    async fn new() -> Option<Self> {
+        let test_db = TestDatabase::migrated().await?;
+        let db = test_db.runtime();
+        let settings = Settings { secrets_key: Some(new_master_key()), ..Settings::default() };
+        let provider = Provider::start().await;
+        let desk = Desk { db: db.clone(), master: settings.secrets_key.clone(), provider: provider.clone() };
+        let app = router(AiState {
+            db: db.clone(),
+            settings: Arc::new(settings.clone()),
+            sessions: Sessions::new(OneSession),
+            desk: Arc::new(desk),
+        });
+        Some(Self { test_db, db, settings, provider, app })
+    }
+
+    async fn send(
+        &self,
+        method: &str,
+        uri: &str,
+        body: Option<Value>,
+        signed_in: bool,
+    ) -> (StatusCode, String) {
+        let mut req = Request::builder().method(method).uri(uri).header("host", "localhost:8099");
+        if signed_in {
+            req = req.header("cookie", "heimdall_session=good").header("x-csrf-token", "csrf");
+        }
+        if body.is_some() {
+            req = req.header("content-type", "application/json");
+        }
+        let req = req.body(body.map_or_else(Body::empty, |b| Body::from(b.to_string()))).unwrap();
+        let res = self.app.clone().oneshot(req).await.unwrap();
+        let status = res.status();
+        let bytes = axum::body::to_bytes(res.into_body(), usize::MAX).await.unwrap();
+        (status, String::from_utf8(bytes.to_vec()).unwrap())
+    }
+
+    async fn ok(&self, method: &str, uri: &str, body: Option<Value>) -> Value {
+        let (status, text) = self.send(method, uri, body, true).await;
+        assert_eq!(status, StatusCode::OK, "{method} {uri}: {text}");
+        serde_json::from_str(&text).unwrap()
+    }
+
+    /// Start a sign-in; the query of the address OpenAI is asked at.
+    async fn begin(&self) -> std::collections::HashMap<String, String> {
+        let started = self.ok("POST", "/api/ai/plans/chatgpt/sign-in", None).await;
+        assert_eq!(started["returns_here"], true);
+        let url = url::Url::parse(started["url"].as_str().unwrap()).unwrap();
+        assert_eq!(url.host_str(), Some("auth.openai.com"));
+        url.query_pairs().into_owned().collect()
+    }
+
+    /// OpenAI's answer to the code: tokens named after `name`.
+    fn grant(
+        &self,
+        asked: &std::collections::HashMap<String, String>,
+        client_id: &str,
+        name: &str,
+        change: Value,
+    ) {
+        let mut claims = json!({
+            "iss": "https://auth.openai.com", "aud": [client_id], "sub": "user-1", "email": "op@example.org",
+            "nonce": asked["nonce"], "exp": time::OffsetDateTime::now_utc().unix_timestamp() + 600,
+        });
+        for (k, v) in change.as_object().unwrap() {
+            claims[k] = v.clone();
+        }
+        self.provider.then(200, json!({
+            "access_token": format!("access-{name}-0123456789"), "refresh_token": format!("refresh-{name}-0123456789"),
+            "id_token": self.provider.id_token(&claims), "expires_in": 3600, "scope": asked["scope"],
+        }));
+    }
+
+    async fn chatgpt(&self) -> Value {
+        self.ok("GET", "/api/ai/plans", None).await["plans"][0].clone()
+    }
+
+    async fn expire(&self) {
+        // The session is sealed; age it by rewriting it through the module's own refresh rule.
+        let mut conn = self.db.acquire().await.unwrap();
+        let master = self.settings.secrets_key.as_ref();
+        let mut session = chatgpt::session(&mut conn, master).await.unwrap().unwrap();
+        session.tokens.as_mut().unwrap().expires_at = 0;
+        let vault = heimdall_core::vault::Vault::new(master).unwrap();
+        let text = serde_json::to_string(&session).unwrap();
+        heimdall_ai::keys::put(&mut conn, &vault, chatgpt::SESSION, &text).await.unwrap();
+    }
+
+    fn on_chatgpt(&self) -> PlanProvider {
+        let auth = PlanAuth::ChatGpt { db: self.db.clone(), master: self.settings.secrets_key.clone() };
+        plan(PlanId::ChatGpt, &self.provider, auth)
+    }
+}
+
+#[tokio::test]
+async fn ai014_chatgpt_signs_in_renews_and_signs_out() {
+    let Some(b) = Bench::new().await else { return };
+    let asked = b.begin().await;
+    assert_eq!(asked["client_id"], "dynamic_agent_client");
+    assert_eq!(asked["agent_name_hint"], "Heimdall");
+    assert_eq!(asked["redirect_uri"], "http://127.0.0.1:8099/api/ai/plans/chatgpt/callback");
+    assert_eq!(b.ok("GET", "/api/ai/plans", None).await["sign_in_waiting"], true);
+
+    // Another state, or none, is turned away and leaves the sign-in waiting. Nothing is contacted.
+    for query in ["code=c&client_id=oaiapp_1&state=wrong", "code=c", ""] {
+        let (status, _) =
+            b.send("GET", &format!("/api/ai/plans/chatgpt/callback?{query}"), None, false).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{query}");
+    }
+    assert!(b.provider.seen().is_empty());
+
+    b.grant(&asked, "oaiapp_1", "one", json!({}));
+    let back =
+        format!("/api/ai/plans/chatgpt/callback?code=c0de&client_id=oaiapp_1&state={}", asked["state"]);
+    let (status, page) = b.send("GET", &back, None, false).await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let exchange = &b.provider.seen()[0];
+    assert_eq!(
+        (exchange.field("client_id"), exchange.field("code"), exchange.field("redirect_uri")),
+        ("oaiapp_1".to_owned(), "c0de".to_owned(), asked["redirect_uri"].clone())
+    );
+    use sha2::Digest;
+    let challenge = B64.encode(sha2::Sha256::digest(exchange.field("code_verifier")));
+    assert_eq!(challenge, asked["code_challenge"]);
+    // The answer counts once.
+    assert_eq!(b.send("GET", &back, None, false).await.0, StatusCode::CONFLICT);
+    let shown = b.chatgpt().await;
+    assert_eq!((&shown["connected"], &shown["account"]), (&json!(true), &json!("op@example.org")));
+
+    // Nothing readable is stored, shown or logged.
+    let rows: Vec<(String,)> = sqlx::query_as(
+        "SELECT value::text FROM core.setting UNION ALL SELECT details::text FROM core.audit_log",
+    )
+    .fetch_all(b.db.pool())
+    .await
+    .unwrap();
+    assert!(rows.iter().all(|(r,)| !r.contains("one-0123456789") && !r.contains("c0de")));
+
+    // A call: the Responses API as plan use wants it.
+    b.provider.says(r#"{"who":"Cy"}"#);
+    let provider = b.on_chatgpt();
+    assert_eq!(who(&provider).await.unwrap(), (json!({"who": "Cy"}), tokens(100, 7)));
+    let seen = b.provider.seen();
+    assert_eq!(
+        (seen[0].path.as_str(), seen[0].auth.as_str()),
+        ("/responses", "Bearer access-one-0123456789")
+    );
+    let body = seen[0].json();
+    assert_eq!(
+        (&body["store"], &body["stream"], &body["instructions"]),
+        (&json!(false), &json!(true), &json!("Be exact."))
+    );
+    assert_eq!(
+        (&body["reasoning"]["effort"], &body["text"]["format"]["name"]),
+        (&json!("xhigh"), &json!("Who_is_it"))
+    );
+    assert!(body.get("max_output_tokens").is_none());
+
+    // A token near its end is renewed once, however many runs ask at the same time.
+    b.expire().await;
+    b.provider.then(200, json!({"access_token": "access-two-0123456789", "refresh_token": "refresh-two-0123456789", "expires_in": 3600}));
+    let (master, server) = (b.settings.secrets_key.as_ref(), b.provider.server());
+    let renewals = (0..5).map(|_| chatgpt::fresh_token(&b.db, master, &server, None));
+    for token in futures::future::join_all(renewals).await {
+        assert_eq!(token.unwrap().expose(), "access-two-0123456789");
+    }
+    let seen = b.provider.seen();
+    assert_eq!((seen.len(), seen[0].field("refresh_token")), (1, "refresh-one-0123456789".to_owned()));
+
+    // A refused token is renewed and the call sent again; a server that is down ends no session.
+    b.provider.then(401, json!({"detail": "no"}));
+    b.provider.then(503, json!({}));
+    assert_eq!(who(&provider).await.unwrap_err().error_class(), "SourceUnavailable");
+    assert_eq!(b.chatgpt().await["connected"], true);
+    b.provider.seen();
+
+    // An ended grant signs out here, and says so.
+    b.expire().await;
+    b.provider.then(400, json!({"error": "invalid_grant"}));
+    let e = who(&provider).await.unwrap_err();
+    assert!(e.error_class() == "NotConfigured" && e.message.contains("sign in again"), "{}", e.message);
+    assert_eq!(b.chatgpt().await["connected"], false);
+    b.provider.seen();
+
+    // The next sign-in uses the client id from the first, and its address can be pasted.
+    let asked = b.begin().await;
+    assert_eq!((asked["client_id"].as_str(), asked["login_hint"].as_str()), ("oaiapp_1", "op@example.org"));
+    assert!(!asked.contains_key("agent_name_hint"));
+    b.grant(&asked, "oaiapp_1", "three", json!({}));
+    let address =
+        format!("http://127.0.0.1:8099/api/ai/plans/chatgpt/callback?code=x&state={}", asked["state"]);
+    b.ok("POST", "/api/ai/plans/chatgpt/finish", Some(json!({"address": address}))).await;
+    assert_eq!(b.chatgpt().await["connected"], true);
+    b.provider.seen();
+
+    b.provider.then(200, json!({}));
+    let out = b.ok("POST", "/api/ai/plans/chatgpt/sign-out", None).await;
+    assert_eq!((&out["confirmed"], &out["plans"]["plans"][0]["connected"]), (&json!(true), &json!(false)));
+    assert_eq!(b.provider.seen()[0].field("token"), "refresh-three-0123456789");
+    b.ok("POST", "/api/ai/plans/chatgpt/sign-out", Some(json!({"forget": true}))).await;
+    assert_eq!(b.begin().await["client_id"], "dynamic_agent_client");
+    b.test_db.drop().await;
+}
+
+#[tokio::test]
+async fn ai014_a_sign_in_that_doesnt_check_out_connects_nothing() {
+    let Some(b) = Bench::new().await else { return };
+    let wrong = [
+        json!({"nonce": "another"}),
+        json!({"aud": "someone-else"}),
+        json!({"iss": "https://auth.example.org"}),
+        json!({"exp": 1}),
+    ];
+    for change in wrong {
+        let asked = b.begin().await;
+        b.grant(&asked, "oaiapp_1", "bad", change.clone());
+        let back =
+            format!("/api/ai/plans/chatgpt/callback?code=c&client_id=oaiapp_1&state={}", asked["state"]);
+        let (status, page) = b.send("GET", &back, None, false).await;
+        assert!(status == StatusCode::CONFLICT && page.contains("check out"), "{change}: {page}");
+        assert_eq!(b.chatgpt().await["connected"], false, "{change}");
+    }
+    // A token signed with another key.
+    let asked = b.begin().await;
+    let forger = Provider::start().await;
+    let claims = json!({"iss": "https://auth.openai.com", "aud": "oaiapp_1", "sub": "u", "nonce": asked["nonce"], "exp": 9_999_999_999_i64});
+    b.provider
+        .then(200, json!({"access_token": "a", "refresh_token": "r", "id_token": forger.id_token(&claims)}));
+    let back = format!("/api/ai/plans/chatgpt/callback?code=c&client_id=oaiapp_1&state={}", asked["state"]);
+    assert_eq!(b.send("GET", &back, None, false).await.0, StatusCode::CONFLICT);
+    // Signed in, but without leave to use the plan.
+    let mut asked = b.begin().await;
+    asked.insert("scope".to_owned(), "openid email".to_owned());
+    b.grant(&asked, "oaiapp_1", "bare", json!({}));
+    let back = format!("/api/ai/plans/chatgpt/callback?code=c&client_id=oaiapp_1&state={}", asked["state"]);
+    let (_, page) = b.send("GET", &back, None, false).await;
+    assert!(page.contains("without allowing"), "{page}");
+    assert_eq!(b.chatgpt().await["connected"], false);
+    b.test_db.drop().await;
+}
+
+#[tokio::test]
+async fn ai014_chatgpt_failures_inside_the_stream() {
+    let Some(b) = Bench::new().await else { return };
+    let asked = b.begin().await;
+    b.grant(&asked, "oaiapp_1", "one", json!({}));
+    let back = format!("/api/ai/plans/chatgpt/callback?code=c&client_id=oaiapp_1&state={}", asked["state"]);
+    b.send("GET", &back, None, false).await;
+    b.provider.seen();
+    let p = &b.provider;
+    let failed = |code: &str| json!({"type": "response.failed", "response": {"error": {"code": code, "message": "m"}}});
+    let used = json!({"input_tokens": 3, "output_tokens": 2});
+    let cases = [
+        (vec![failed("subscription_sharing_usage_limit_exceeded")], 1, "Blocked"),
+        (vec![failed("subscription_sharing_usage_unavailable")], 3, "SourceUnavailable"),
+        (vec![failed("subscription_sharing_unsupported_capability")], 1, "InvalidInput"),
+        (vec![json!({"type": "response.incomplete", "response": {"usage": used}})], 1, "ParseError"),
+        (
+            vec![
+                json!({"type": "response.refusal.done"}),
+                json!({"type": "response.completed", "response": {"usage": used}}),
+            ],
+            1,
+            "ModelRefused",
+        ),
+        (
+            vec![json!({"type": "response.output_text.delta", "delta": "{\"who\":\"cut\"}"})],
+            3,
+            "SourceUnavailable",
+        ),
+    ];
+    for (events, calls, class) in cases {
+        for _ in 0..calls {
+            p.stream(&events);
+        }
+        let e = who(&b.on_chatgpt()).await.unwrap_err();
+        assert_eq!((e.error_class(), p.seen().len()), (class, calls), "{events:?}");
+    }
+    b.test_db.drop().await;
+}
+
+// --- Settings and the choice ----------------------------------------------------------------------
+
+#[tokio::test]
+async fn ai014_a_plan_is_chosen_in_place_of_the_claude_api_and_never_falls_back() {
+    let Some(mut b) = Bench::new().await else { return };
+    let key = |accept: bool| Some(json!({"api_key": KEY, "accept_risk": accept}));
+    // The provider's words come first where it doesn't clearly allow this.
+    for plan in ["opencode", "glm"] {
+        let (status, text) = b.send("PUT", &format!("/api/ai/plans/{plan}/key"), key(false), true).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{text}");
+    }
+    let choose = Some(json!({"plan": "glm", "model": "glm-5.4", "vision": false}));
+    assert_eq!(b.send("PUT", "/api/ai/plan-choice", choose.clone(), true).await.0, StatusCode::CONFLICT);
+    let out = b.ok("PUT", "/api/ai/plans/glm/key", key(true)).await;
+    assert!(!out.to_string().contains(KEY));
+    let glm = out["plans"].as_array().unwrap().iter().find(|p| p["id"] == "glm").unwrap();
+    assert_eq!(
+        (&glm["connected"], &glm["key_hint"], &glm["standing"]),
+        (&json!(true), &json!("WXYZ"), &json!("ruled_out"))
+    );
+    let out = b.ok("PUT", "/api/ai/plan-choice", choose).await;
+    assert_eq!(out["choice"], json!({"plan": "glm", "model": "glm-5.4", "vision": false}));
+    for (path, status) in [("nope", StatusCode::NOT_FOUND), ("chatgpt", StatusCode::CONFLICT)] {
+        assert_eq!(b.send("PUT", &format!("/api/ai/plans/{path}/key"), key(true), true).await.0, status);
+    }
+    for path in ["/api/ai/plans", "/api/ai/plans/glm/models"] {
+        assert_eq!(b.send("GET", path, None, false).await.0, StatusCode::UNAUTHORIZED);
+    }
+
+    // The workers run on it, also with a Claude key at hand.
+    b.settings.ai.anthropic_api_key = Some(Secret::new("sk-ant-environment-key"));
+    let load = async |s: &Settings| load_providers(&b.db, s, NO_ENV).await.unwrap();
+    let hosted = load(&b.settings).await.for_policy("hosted").unwrap();
+    assert_eq!((hosted.name().as_str(), hosted.model(), hosted.hosted()), ("glm", "glm-5.4", true));
+    let glm = hosted.as_any().downcast_ref::<PlanProvider>().unwrap();
+    assert!(glm.secrets().contains(KEY) && glm.secrets().contains("sk-ant-environment-key"));
+    // A plan that can't be used stops AI runs rather than sending the case to Anthropic.
+    let other = Settings { secrets_key: Some(new_master_key()), ..b.settings.clone() };
+    assert!(load(&other).await.for_policy("hosted").is_err());
+    b.ok("DELETE", "/api/ai/plans/glm/key", None).await;
+    let e = load(&b.settings).await.for_policy("hosted").unwrap_err();
+    assert!(e.message.contains("GLM Coding Plan has no key"), "{}", e.message);
+    sqlx::query("UPDATE core.setting SET value = '{\"plan\": \"later\"}' WHERE key = 'ai.plan'")
+        .execute(b.db.pool())
+        .await
+        .unwrap();
+    assert!(load(&b.settings).await.for_policy("hosted").is_err());
+    assert!(b.ok("GET", "/api/ai/plans", None).await["choice_problem"].is_string());
+    b.ok("DELETE", "/api/ai/plan-choice", None).await;
+    assert_eq!(load(&b.settings).await.for_policy("hosted").unwrap().name().as_str(), "anthropic");
+
+    let log: Vec<(String,)> =
+        sqlx::query_as("SELECT action FROM core.audit_log ORDER BY id").fetch_all(b.db.pool()).await.unwrap();
+    let log: Vec<&str> = log.iter().map(|(a,)| a.as_str()).collect();
+    assert_eq!(
+        log,
+        [
+            "settings.ai_plan_key_set",
+            "settings.ai_plan_chosen",
+            "settings.ai_plan_key_clear",
+            "settings.ai_plan_unchosen"
+        ]
+    );
+    b.test_db.drop().await;
+}
+
+#[tokio::test]
+async fn ai011_a_plan_counts_against_the_token_caps_and_costs_nothing() {
+    let Some(b) = Bench::new().await else { return };
+    sqlx::query("INSERT INTO core.\"case\" (id, title) VALUES ('c1', 'Case')")
+        .execute(b.test_db.owner().pool())
+        .await
+        .unwrap();
+    let mut ai = b.settings.ai.clone();
+    // No price for the model: with a dollar cap, that would refuse a Claude call.
+    ai.cap_day_usd = Some(0.01);
+    ai.cap_day_tokens = Some(1000);
+    let call = |provider: &str| Call {
+        case_id: "c1".to_owned(),
+        job_id: None,
+        run_id: None,
+        adapter: "ai_extract".to_owned(),
+        provider: provider.to_owned(),
+        model: "gpt-6.2-sol".to_owned(),
+        hosted: true,
+    };
+    let mut conn = b.db.begin().await.unwrap();
+    assert!(matches!(
+        ledger::reserve(&mut conn, &ai, &call("anthropic"), &prompt()).await,
+        Err(LedgerError::SpendCapReached(_))
+    ));
+    let row = ledger::reserve(&mut conn, &ai, &call("chatgpt"), &prompt()).await.unwrap();
+    ledger::settle(&mut conn, &ai, row, Some("gpt-6.2-sol-1201"), Some(&tokens(990, 9))).await.unwrap();
+    let totals = ledger::totals(&mut conn, None, None, None).await.unwrap();
+    assert_eq!((totals.hosted_tokens, totals.cost_micros, totals.unpriced_calls), (999, 0, 0));
+    assert!(matches!(
+        ledger::reserve(&mut conn, &ai, &call("chatgpt"), &prompt()).await,
+        Err(LedgerError::SpendCapReached(_))
+    ));
+    drop(conn);
+    b.test_db.drop().await;
+}

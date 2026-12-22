@@ -152,6 +152,7 @@ async fn ai_routes_answer_as_the_python_api_did() {
         db: test_db.runtime(),
         settings: Arc::new(recording_settings()),
         sessions: Sessions::new(Anyone),
+        desk: Arc::new(heimdall_ai::plans::NoDesk),
     };
     let app: Router = router(state).layer(from_fn(security_headers));
     let recording = Recording::bundled().unwrap();

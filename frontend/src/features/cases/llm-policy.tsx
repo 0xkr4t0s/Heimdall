@@ -15,11 +15,12 @@ import {
   FieldSet,
 } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useHostedName } from "@/hooks/use-hosted-name"
 
 type LlmPolicy = CaseOut["llm_policy"]
 
-const OPTIONS: { value: LlmPolicy; label: string }[] = [
-  { value: "hosted", label: "Claude API" },
+const OPTIONS: { value: LlmPolicy; label?: string }[] = [
+  { value: "hosted" },
   { value: "local_only", label: "Local model only" },
   { value: "disabled", label: "Off" },
 ]
@@ -27,6 +28,7 @@ const OPTIONS: { value: LlmPolicy; label: string }[] = [
 // AI-006, ADR-0010: which LLM may see this case's material. AI tasks follow it strictly.
 export function LlmPolicyField({ kase }: { kase: CaseOut }) {
   const queryClient = useQueryClient()
+  const hostedName = useHostedName()
   const save = useMutation({
     ...updateCaseMutation(),
     onSuccess: (c) =>
@@ -57,7 +59,7 @@ export function LlmPolicyField({ kase }: { kase: CaseOut }) {
             <Field key={o.value} orientation="horizontal">
               <RadioGroupItem id={id} value={o.value} />
               <FieldLabel htmlFor={id} className="font-normal">
-                {o.label}
+                {o.label ?? hostedName}
               </FieldLabel>
             </Field>
           )

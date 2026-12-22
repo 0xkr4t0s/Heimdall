@@ -1,10 +1,21 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT model, hosted, image_tokens, input_tokens, output_tokens FROM core.ai_usage WHERE id = $1",
+  "query": "SELECT provider, model, hosted, image_tokens, input_tokens, output_tokens FROM core.ai_usage WHERE id = $1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
+        "name": "provider",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
         "name": "model",
         "type_info": "Varchar",
         "origin": {
@@ -15,7 +26,7 @@
         }
       },
       {
-        "ordinal": 1,
+        "ordinal": 2,
         "name": "hosted",
         "type_info": "Bool",
         "origin": {
@@ -26,7 +37,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "image_tokens",
         "type_info": "Int8",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "input_tokens",
         "type_info": "Int8",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "output_tokens",
         "type_info": "Int8",
         "origin": {
@@ -69,8 +80,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "4474ad92ac7aa2376911314eed0c2f0e5b26aa94f655d0e256a48765b415cc22"
+  "hash": "86982983cdbafe34b990b230d5b9b35045efc166574c4f9ecf1e418cbeef89ae"
 }

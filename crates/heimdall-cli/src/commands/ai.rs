@@ -59,7 +59,7 @@ pub async fn providers(
         Ok(()) => {
             let db = runtime_db(settings)?;
             let loaded = load_providers(&db, settings, env.clone()).await;
-            db.close().await;
+            // Not closed: a ChatGPT session is renewed through it.
             match loaded {
                 Ok(p) => Ok(p),
                 Err(LoadError::Database(e)) => Err(unreachable_name(&e)),

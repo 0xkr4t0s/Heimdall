@@ -31,6 +31,7 @@ import {
 } from "@/hooks/use-density"
 import { readPreference, writePreference } from "@/lib/preferences"
 
+import { AiPlansField } from "./ai-plans"
 import { SpendCapsField } from "./spend-caps"
 
 type Option<T extends string> = {
@@ -181,7 +182,7 @@ function AiSection() {
       </h2>
       <p className="text-muted-foreground">
         Each case chooses which of these may see its material, on its overview.
-        New cases use the Claude API.
+        New cases use the Claude API, or the subscription you choose below.
       </p>
       {status.data ? (
         <dl className="grid gap-4 sm:grid-cols-2">
@@ -203,6 +204,7 @@ function AiSection() {
         <Skeleton className="h-12" />
       )}
       {status.data ? <AnthropicKeyField hosted={status.data.hosted} /> : null}
+      <AiPlansField />
       <SpendCapsField />
     </section>
   )

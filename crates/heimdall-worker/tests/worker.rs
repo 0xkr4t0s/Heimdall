@@ -358,6 +358,28 @@ fn health_lines_read_as_arqs() {
     );
 }
 
+// ---------- subscriptions ----------
+
+/// AI-014: the API asks over Redis, the `ai` worker does the task and its answer comes back. With
+/// nothing connected each task ends before any provider is contacted.
+#[tokio::test]
+async fn ai014_the_ai_worker_answers_for_the_subscriptions() {
+    use heimdall_ai::plans::{PlanAnswer, PlanDesk, PlanId, PlanTask};
+    use heimdall_jobs::plan_queue::RedisPlanDesk;
+    let Some(env) = env(&[]).await else { return };
+    let desk = RedisPlanDesk::new(env.deps.redis.clone()).with_wait(Duration::from_secs(10));
+    let running = start(worker(&env, spec("ai").unwrap(), fast()));
+    for task in [PlanTask::SignIn, PlanTask::Models { plan: PlanId::Kimi }] {
+        let answer = desk.ask(task.clone()).await.unwrap();
+        assert!(
+            matches!(&answer, PlanAnswer::Failed { class, .. } if class == "NotConfigured"),
+            "{task:?}: {answer:?}"
+        );
+    }
+    running.stop().await;
+    env.db.drop().await;
+}
+
 // ---------- tiles ----------
 
 const JPEG: &[u8] =

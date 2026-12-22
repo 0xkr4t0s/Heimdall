@@ -118,6 +118,8 @@ reqwest = { version = "0.13.5", default-features = false, features = [
 # RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
 # crypto provider reqwest's TLS already uses.
 rustls-pki-types = { version = "1.16", features = ["std"] }
+# Signs what the stand-in sign-in server of heimdall-ai's tests hands out.
+aws-lc-rs = "1.20"
 rustls-webpki = { version = "0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
 
 # Postgres and Redis

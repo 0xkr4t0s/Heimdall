@@ -17,7 +17,7 @@ flowchart LR
   H -- HTTP APIs --> API[Public / keyed APIs<br/>crt.sh, RDAP, Companies House, GLEIF,<br/>adsb.lol, OpenSky, Copernicus, GDELT, ...]
   H -- WebSocket --> AIS[aisstream.io]
   H -- Tor --> ONION[Onion services / Ahmia]
-  H -- HTTPS --> LLM[Claude API<br/>or local Ollama]
+  H -- HTTPS --> LLM[Claude API,<br/>a coding subscription<br/>or local Ollama]
   H -- Save Page Now --> ARC[Internet Archive / archive.today]
 ```
 
@@ -78,7 +78,7 @@ flowchart TB
 | Entity schema | FollowTheMoney's schema files + Heimdall extensions, read by `heimdall-ftm` (no Python library in the process) | [0005](adr/0005-followthemoney-entity-schema.md) |
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
 | Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash and crops in `heimdall-imaging`, Tesseract, faster-whisper (transcription, ADR-0018) | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md), [0018](adr/0018-transcription-with-faster-whisper.md) |
-| LLM | Provider trait in `heimdall-ai`: Anthropic Claude API (default), Ollama (local). The Messages API is written by hand on `heimdall-egress`'s client (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | [0010](adr/0010-llm-provider-abstraction.md) |
+| LLM | Provider trait in `heimdall-ai`: Anthropic Claude API (default), the operator's coding subscription ([0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)), Ollama (local). The Messages API is written by hand on `heimdall-egress`'s client (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | [0010](adr/0010-llm-provider-abstraction.md) |
 | File types | The system libmagic through the `magic` crate (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
 | Python that remains | Separate programs under `tools/py/`, each in its own hash-locked environment, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper (`heimdall-transcribe`). The image holds them with ffmpeg, ExifTool, Tesseract and the Whisper model ([`tools/py/README.md`](../tools/py/README.md)) | 0043, card R24 |

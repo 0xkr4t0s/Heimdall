@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-ai"
-description = "Layer 2: the LLM provider trait, the Claude and Ollama providers, versioned prompts, the per-case policy, the secret guard, the AI spend ledger with its caps, and the AI settings routes."
+description = "Layer 2: the LLM provider trait, the Claude, Ollama and subscription providers, versioned prompts, the per-case policy, the secret guard, the AI spend ledger with its caps, and the AI settings routes."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -20,6 +20,7 @@ heimdall-store.workspace = true
 rand.workspace = true
 regex.workspace = true
 reqwest.workspace = true
+rustls-webpki.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 sha2.workspace = true
@@ -30,14 +31,15 @@ tokio.workspace = true
 tracing.workspace = true
 unicode-normalization.workspace = true
 unicode-properties.workspace = true
+url.workspace = true
 
 [dev-dependencies]
+aws-lc-rs.workspace = true
 futures.workspace = true
 heimdall-contract.workspace = true
 pretty_assertions.workspace = true
 tempfile.workspace = true
 tower.workspace = true
-url.workspace = true
 
 [lints]
 workspace = true

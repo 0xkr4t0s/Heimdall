@@ -51,14 +51,15 @@ async fn served_document_and_docs_pages_are_public() {
     }
 }
 
-/// 08 §3: every operation of the served document but sign-in and health answers 401 without a
+/// 08 §3: every operation of the served document but sign-in, health and the ChatGPT callback (its state is checked) answers 401 without a
 /// session, as a problem (placeholder values are fine: the check runs first).
 #[tokio::test]
 async fn s08_every_non_public_route_needs_sign_in() {
     let evidence = tempfile::tempdir().unwrap();
     let app = heimdall_api::app(common::unreachable_state(evidence.path(), None));
     let doc = DOCUMENT.as_ref().unwrap();
-    let public = [("GET", "/api/health"), ("POST", "/api/auth/login")];
+    let public =
+        [("GET", "/api/health"), ("POST", "/api/auth/login"), ("GET", "/api/ai/plans/chatgpt/callback")];
     let mut checked = 0;
     for (path, ops) in doc["paths"].as_object().unwrap() {
         for method in ops.as_object().unwrap().keys() {
