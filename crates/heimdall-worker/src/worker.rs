@@ -183,6 +183,7 @@ impl Worker {
             registry: registry.clone(),
             settings: settings.clone(),
         });
+        let recipes = wiring::recipes(&registry, &settings);
         let tiles = Arc::new(TileService::new((*settings).clone(), redis.clone()));
         let deps = Deps {
             db,
@@ -196,6 +197,7 @@ impl Worker {
             tiles: Some(tiles.clone()),
             skills: Some(skill_loader(&settings)),
             agent: agent.hook,
+            recipes,
         };
         Ok(Self::new(spec, deps, agent.sweep, Some(tiles), redis_client, WorkerOptions::default()))
     }

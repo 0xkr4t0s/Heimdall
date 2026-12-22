@@ -490,6 +490,7 @@
               "discriminator": {
                 "mapping": {
                   "run": "#/components/schemas/InboxRun",
+                  "recipe": "#/components/schemas/InboxRecipe",
                   "investigation": "#/components/schemas/InboxInvestigation",
                   "proposals": "#/components/schemas/InboxProposals",
                   "merge": "#/components/schemas/InboxMerge"
@@ -499,6 +500,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/InboxRun"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxRecipe"
                 },
                 {
                   "$ref": "#/components/schemas/InboxInvestigation"
@@ -654,6 +658,67 @@
         ],
         "title": "InboxProposals",
         "type": "object"
+      },
+      "InboxRecipe": {
+        "description": "A recipe that asks you to choose images (docs/07 §3), answered at `/jobs/{job_id}/recipe/answer`.",
+        "properties": {
+          "kind": {
+            "const": "recipe",
+            "enum": [
+              "recipe"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "since": {
+            "format": "date-time",
+            "type": "string",
+            "title": "Since"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "recipe": {
+            "type": "string",
+            "description": "The recipe's name (`new_video`).",
+            "title": "Recipe"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "What it asks, in its own words.",
+            "title": "Prompt"
+          },
+          "options": {
+            "type": "integer",
+            "description": "How many images there are to choose from.",
+            "title": "Options"
+          },
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          }
+        },
+        "title": "InboxRecipe",
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "job_id",
+          "recipe",
+          "prompt",
+          "options",
+          "about"
+        ]
       },
       "InboxRun": {
         "description": "A run stopped at something only a person can pass (UI-003).",

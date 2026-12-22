@@ -8,7 +8,7 @@ import type {
   InboxProposals,
 } from "@/api/gen/types.gen"
 import { schemaLabel } from "@/features/graph/model"
-import { RECIPE_TITLE } from "@/features/jobs/jobs-page"
+import { RECIPE_TITLE } from "@/features/recipes/model"
 import { shortHash } from "@/lib/format"
 import type { Inbox, WaitingItem } from "./use-inbox"
 import { isLater, type Visit } from "./visit"
@@ -84,6 +84,8 @@ export function aboutText(about: InboxAbout): string {
   }
   return about.text ?? ""
 }
+
+export const recipeTitle = (recipe: string) => RECIPE_TITLE[recipe] ?? recipe
 
 /** "Certificate search: port.example" */
 export function workTitle(
@@ -184,6 +186,11 @@ export function describe(item: WaitingItem, sourceTitle: SourceTitle): Asks {
       return {
         title: `${sourceTitle(item.adapter)} needs a person`,
         detail: sentence(item.reason) || "It stopped and waits for you",
+      }
+    case "recipe":
+      return {
+        title: `Choose from ${count(item.options, "image")} for ${aboutText(item.about) || recipeTitle(item.recipe)}`,
+        detail: `${recipeTitle(item.recipe)}: ${item.prompt}`,
       }
     case "investigation":
       return describeInvestigation(item, sourceTitle)

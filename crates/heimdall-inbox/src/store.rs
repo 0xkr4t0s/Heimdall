@@ -38,6 +38,7 @@ pub struct Page<T> {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Waiting {
     Run(WaitingRun),
+    Recipe(WaitingRecipe),
     Investigation(WaitingInvestigation),
     Proposals(WaitingProposals),
     Merge(WaitingMerge),
@@ -61,6 +62,24 @@ pub struct WaitingRun {
     pub adapter: String,
     /// What the run asks for, in its own words.
     pub reason: String,
+    pub about: About,
+}
+
+/// A recipe that asks the operator to choose images (docs/07 §3). `GET /jobs/{job_id}/recipe` has
+/// the options, `POST /jobs/{job_id}/recipe/answer` takes the choice.
+#[derive(Debug, Serialize)]
+pub struct WaitingRecipe {
+    pub id: String,
+    pub case: CaseRef,
+    #[serde(serialize_with = "time")]
+    pub since: OffsetDateTime,
+    pub job_id: String,
+    /// The recipe's name (`new_video`).
+    pub recipe: String,
+    /// What it asks, in its own words.
+    pub prompt: String,
+    /// How many images there are to choose from.
+    pub options: i64,
     pub about: About,
 }
 
@@ -227,18 +246,20 @@ async fn names<'a>(
     Ok(rows.into_iter().map(|r| ((r.case_id, r.sha256), r.original_name)).collect())
 }
 
-/// Everything that waits: runs first, because they time out, then investigations, proposals and
-/// merge suggestions; within a kind, what has waited longest first.
+/// Everything that waits: runs first, because they time out, then recipes, investigations, proposals
+/// and merge suggestions; within a kind, what has waited longest first.
 pub async fn waiting(conn: &mut PgConnection) -> Result<Page<Waiting>, sqlx::Error> {
     let runs = waiting_runs(conn).await?;
+    let recipes = waiting_recipes(conn).await?;
     let investigations = waiting_investigations(conn).await?;
     let proposals = waiting_proposals(conn).await?;
     let merges = waiting_merges(conn).await?;
-    let total = runs.total + investigations.total + proposals.total + merges.total;
+    let total = runs.total + recipes.total + investigations.total + proposals.total + merges.total;
     let items = runs
         .items
         .into_iter()
         .map(Waiting::Run)
+        .chain(recipes.items.into_iter().map(Waiting::Recipe))
         .chain(investigations.items.into_iter().map(Waiting::Investigation))
         .chain(proposals.items.into_iter().map(Waiting::Proposals))
         .chain(merges.items.into_iter().map(Waiting::Merge))
@@ -286,6 +307,44 @@ async fn waiting_runs(conn: &mut PgConnection) -> Result<Page<WaitingRun>, sqlx:
             investigation_id: r.investigation_id,
             adapter: r.adapter,
             reason: r.reason.unwrap_or_default(),
+        })
+        .collect();
+    Ok(Page { items, total })
+}
+
+async fn waiting_recipes(conn: &mut PgConnection) -> Result<Page<WaitingRecipe>, sqlx::Error> {
+    // The state and its event are written in one transaction (`heimdall-recipes`). An archived case
+    // takes no answer.
+    let rows = sqlx::query!(
+        r#"SELECT j.id, j.case_id, c.title, j.recipe AS "recipe!", j.input,
+                  j.recipe_state #>> '{question,prompt}' AS prompt,
+                  jsonb_array_length(j.recipe_state #> '{question,options}')::bigint AS options,
+                  coalesce(e.ts, j.started_at, j.created_at) AS "since!", count(*) OVER () AS "total!"
+           FROM jobs.job j
+           JOIN core."case" c ON c.id = j.case_id
+           LEFT JOIN LATERAL (
+               SELECT ts FROM jobs.run_event
+               WHERE job_id = j.id AND type = 'waiting_for_input' ORDER BY id DESC LIMIT 1
+           ) e ON true
+           WHERE j.status = 'running' AND j.recipe_state ->> 'phase' = 'waiting' AND c.status = 'open'
+           ORDER BY "since!", j.id LIMIT $1"#,
+        MAX_ITEMS
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let names = names(conn, rows.iter().map(|r| (r.case_id.as_str(), &r.input))).await?;
+    let total = rows.first().map_or(0, |r| r.total);
+    let items = rows
+        .into_iter()
+        .map(|r| WaitingRecipe {
+            id: format!("recipe:{}", r.id),
+            about: about::about(&r.case_id, &r.input, &names),
+            case: CaseRef { id: r.case_id, title: r.title },
+            since: r.since,
+            job_id: r.id,
+            recipe: r.recipe,
+            prompt: r.prompt.unwrap_or_default(),
+            options: r.options.unwrap_or_default(),
         })
         .collect();
     Ok(Page { items, total })

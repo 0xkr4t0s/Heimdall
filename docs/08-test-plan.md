@@ -810,7 +810,7 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
-
+⟦H:
 ### Critical test cases, `heimdall-adapter-inv-phone` (card W2.9)
 
 There is no Python adapter to match, but the reading and formatting are held to the Python `phonenumbers` library: `scripts/phone_data.py` writes the numbering plans and the cases, and CI runs it with `--check`.
@@ -820,3 +820,17 @@ There is no Python adapter to match, but the reading and formatting are held to 
 - A run gives one result, captures nothing and emits nothing. Text that can't be read as a number is refused when the job is made.
 - GRAPH-007: every phone number of an entity is offered as `Phone`, an AI proposal isn't (`heimdall-jobs/tests/pivots.rs`).
 - Frontend (`features/jobs/result-view.test.tsx`): country, line type, the search text and the written forms; an invalid number says what is wrong and which countries it may be of.
+⟧⟦B:⟧⟦M:
+### Critical test cases, `heimdall-recipes` (card W2.4)
+
+New in Rust, so there are no Python fixtures. On the test Postgres and Redis, with stand-in adapters except where named.
+
+- CORE-013, the card's own test (`tests/domain_pivot.rs`): `domain_pivot` on the real `ti_dns`, `ti_rdap` and `ti_crtsh` against scripted servers finds the domain, its certificates, subdomains and their addresses in one job.
+- Waiting (`tests/chains.rs`): `new_video` stops for the frames with no run in flight, tells the event stream, and goes on with the answer; an answer must fit the question and name images of the case; of two answers at once one counts; with `frames: auto` it runs through.
+- Crash and concurrency: a transaction lost between two steps leaves the run unfinished and no step begun, and running it again starts the next step once; so do runs that end together.
+- Endings: a cancel while it waits and while it runs; an archived case; a failed step whose successors still have work; a fault in the recipe, which keeps what was found.
+- Left out and said so: tools that are off, noisy or missing, input a tool refuses, runs past the job's 100.
+- Routes (`tests/routes.rs`): every answer is held to the crate's OpenAPI part, and each recipe's form and its own check name the same fields, defaults and limits.
+- `heimdall-jobs`: the recorded reference scenario still matches, because a job that is no recipe has no `recipe_state` and its answer has no `recipe_run`. `heimdall-inbox`: a recipe that asks is listed as waiting and not as running.
+- Frontend (`features/recipes/recipes.test.tsx`, `features/graph/graph.test.tsx`): the steps with their states and notes, picking frames, starting from New job and from an entity in one click.
+⟧

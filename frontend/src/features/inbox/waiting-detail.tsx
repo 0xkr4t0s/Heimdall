@@ -29,6 +29,7 @@ import type {
   InboxInvestigation,
   InboxMerge,
   InboxProposals,
+  InboxRecipe,
   InboxRun,
   GeointState,
 } from "@/api/gen/types.gen"
@@ -83,6 +84,8 @@ export function WaitingDetail({
   switch (item.kind) {
     case "run":
       return <RunDetail item={item} now={now} {...shared} />
+    case "recipe":
+      return <RecipeDetail item={item} {...shared} />
     case "investigation":
       return <InvestigationDetail item={item} {...shared} />
     case "proposals":
@@ -283,6 +286,38 @@ function RunDetail({
           {others
             ? `Cancel the job and ${count(others, "other run")}`
             : "Cancel the job"}
+        </Button>
+      </Actions>
+    </div>
+  )
+}
+
+// ---------- a recipe that asks to choose images ----------
+
+function RecipeDetail({ item, ...shared }: { item: InboxRecipe } & Shared) {
+  const sourceTitle = useSourceTitle()
+  const cancel = useAnswer(cancelJobMutation(), "Cancelled the job")
+  const { title, detail } = describe(item, sourceTitle)
+  return (
+    <div className="flex flex-col gap-3.5">
+      <Heading title={title} text={detail} />
+      <CaseLink item={item} />
+      <Actions {...shared}>
+        <Link
+          to="/cases/$caseId/jobs/$jobId"
+          params={{ caseId: item.case.id, jobId: item.job_id }}
+          className={buttonVariants()}
+          {...pressedBy("Enter")}
+        >
+          Choose them
+          <Key name="Enter" />
+        </Link>
+        <Button
+          variant="outline"
+          disabled={cancel.isPending}
+          onClick={() => cancel.mutate({ path: { job_id: item.job_id } })}
+        >
+          Cancel the job
         </Button>
       </Actions>
     </div>

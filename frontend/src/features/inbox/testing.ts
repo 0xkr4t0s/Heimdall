@@ -3,6 +3,7 @@ import type {
   InboxInvestigation,
   InboxMerge,
   InboxProposals,
+  InboxRecipe,
   InboxRun,
   InboxRunningJob,
 } from "@/api/gen/types.gen"
@@ -74,6 +75,25 @@ export function waitingProposals(
     proposal_ids: ["P1", "P2", "P3"],
     schemas: { Address: 2, UserAccount: 1 },
     statements: 5,
+    ...over,
+  }
+}
+
+export function waitingRecipe(over: Partial<InboxRecipe> = {}): InboxRecipe {
+  return {
+    kind: "recipe",
+    id: "recipe:J5",
+    case: kase,
+    since: "2026-10-03T08:30:00Z",
+    job_id: "J5",
+    recipe: "new_video",
+    prompt: "Pick the frames to search.",
+    options: 12,
+    about: {
+      evidence: null,
+      evidence_total: 0,
+      text: "https://video.example/1",
+    },
     ...over,
   }
 }

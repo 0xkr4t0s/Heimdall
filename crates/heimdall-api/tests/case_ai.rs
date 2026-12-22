@@ -178,6 +178,7 @@ async fn api() -> Option<Api> {
         tiles: None,
         skills: None,
         agent: Arc::new(NoAgent),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     let worker = tokio::spawn(async move {
         let queues = ["default".to_owned(), "ai".to_owned()];

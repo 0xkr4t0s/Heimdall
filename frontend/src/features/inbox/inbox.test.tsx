@@ -13,6 +13,7 @@ import {
   waitingInvestigation,
   waitingMerge,
   waitingProposals,
+  waitingRecipe,
   waitingRun,
 } from "./testing"
 
@@ -265,6 +266,22 @@ describe("answering from the list (UI-007)", () => {
     expect(
       within(detail()).getByText("It gives up in 2 minutes.")
     ).toBeInTheDocument()
+  })
+
+  it("opens the job of a recipe that asks to choose images", async () => {
+    backend({ waiting: [waitingRecipe()], waiting_total: 1 })
+    const user = userEvent.setup()
+    const { router } = await renderApp("/")
+    expect(await options()).toEqual([
+      "Choose from 12 images for https://video.example/1",
+    ])
+    expect(detail()).toHaveTextContent("New video: Pick the frames to search.")
+    await user.keyboard("{Enter}")
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        `/cases/${makeCase().id}/jobs/J5`
+      )
+    )
   })
 
   it("resumes a run that has no browser", async () => {

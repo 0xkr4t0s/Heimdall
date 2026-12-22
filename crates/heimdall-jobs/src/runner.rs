@@ -22,7 +22,7 @@ use heimdall_store::Database;
 use heimdall_store::audit::{self, Entry};
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
-use sqlx::PgConnection;
+use sqlx::{Connection, PgConnection};
 
 use crate::agent::AgentHook;
 use crate::context::{ContextParts, Failure, Tiles, WorkerRate, WorkerRunContext};
@@ -32,6 +32,7 @@ use crate::geoint::{GeointRun, WorkerGeoint};
 use crate::llm::{LlmRun, ProvidersFn, WorkerLlm};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job, is_terminal_run, now};
 use crate::queue::Enqueuer;
+use crate::recipe::{Advanced, Phase, RecipeHook, StepStatus};
 use crate::service::{Staged, finalize_job};
 use crate::signals;
 use crate::skills::{SkillLoader, WorkerSkills};
@@ -87,6 +88,8 @@ pub struct Deps {
     pub skills: Option<SkillLoader>,
     /// The geolocation agent runtime (13 §4).
     pub agent: Arc<dyn AgentHook>,
+    /// The server-side recipes (07 §3), asked for the next step when a recipe's job runs dry.
+    pub recipes: Arc<dyn RecipeHook>,
 }
 
 impl Deps {
@@ -606,6 +609,8 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
             }
         }
     }
+    let mut added = advance_recipe(deps, &mut tx, &mut job).await?;
+    events.append(&mut added.events);
     events.extend(finalize_job(&mut tx, &mut job).await?);
     let requeue = run.status == "queued";
     let (attempt, queue) = (run.attempts + 1, run.queue.clone());
@@ -618,6 +623,9 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
     if let Some(t) = &thumbs {
         deps.enqueuer.enqueue(&t.id, &t.queue, 1, 0.0).await?;
     }
+    for r in &added.runs {
+        deps.enqueuer.enqueue(&r.id, &r.queue, 1, 0.0).await?;
+    }
     advance_investigation(deps, settled).await;
     tracing::info!(
         module = "jobs.runner",
@@ -628,6 +636,48 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
         "run.finished"
     );
     Ok(())
+}
+
+/// Once every run of a recipe's job has ended, stages its next step in the same transaction
+/// (ADR-0039). The job is locked, so of two runs that end together only the later one gets here.
+/// A fault in the recipe ends the chain, never the run that has just finished.
+async fn advance_recipe(deps: &Deps, tx: &mut PgConnection, job: &mut Job) -> Result<Advanced> {
+    if job.cancel_requested || !job.recipe_state.as_ref().is_some_and(|r| r.is_open()) {
+        return Ok(Advanced::default());
+    }
+    let going = sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM jobs.adapter_run
+                          WHERE job_id = $1 AND status IN ('queued', 'running', 'needs_human')) AS "going!""#,
+        job.id
+    )
+    .fetch_one(&mut *tx)
+    .await?;
+    if going {
+        return Ok(Advanced::default());
+    }
+    let before = job.recipe_state.clone();
+    let mut savepoint = tx.begin().await?;
+    let advanced = match deps.recipes.next(&mut savepoint, job).await {
+        Ok(advanced) => {
+            savepoint.commit().await?;
+            advanced
+        }
+        Err(e) => {
+            savepoint.rollback().await?;
+            tracing::error!(module = "jobs.runner", job_id = %job.id, error = %e, "recipe.next_failed");
+            job.recipe_state = before;
+            if let Some(recipe) = &mut job.recipe_state {
+                if let Some(step) = recipe.steps.iter_mut().find(|s| !s.status.ended()) {
+                    step.notes
+                        .push("the next step could not be worked out; the worker's log says why".to_owned());
+                }
+                recipe.close(Phase::Failed, StepStatus::Failed);
+            }
+            Advanced::default()
+        }
+    };
+    models::save_job(&mut *tx, job).await?;
+    Ok(advanced)
 }
 
 /// On worker start: makes claimable again the runs that are still queued (but not one a worker

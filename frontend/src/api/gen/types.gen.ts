@@ -2777,7 +2777,7 @@ export type InboxOut = {
     /**
      * Waiting
      */
-    waiting: Array<InboxRun | InboxInvestigation | InboxProposals | InboxMerge>;
+    waiting: Array<InboxRun | InboxRecipe | InboxInvestigation | InboxProposals | InboxMerge>;
     /**
      * Waiting Total
      *
@@ -2836,6 +2836,52 @@ export type InboxProposals = {
      * Statements
      */
     statements: number;
+};
+
+/**
+ * InboxRecipe
+ *
+ * A recipe that asks you to choose images (docs/07 §3), answered at `/jobs/{job_id}/recipe/answer`.
+ */
+export type InboxRecipe = {
+    about: InboxAbout;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'recipe';
+    /**
+     * Options
+     *
+     * How many images there are to choose from.
+     */
+    options: number;
+    /**
+     * Prompt
+     *
+     * What it asks, in its own words.
+     */
+    prompt: string;
+    /**
+     * Recipe
+     *
+     * The recipe's name (`new_video`).
+     */
+    recipe: string;
+    /**
+     * Since
+     */
+    since: string;
 };
 
 /**
@@ -3379,6 +3425,10 @@ export type JobOut = {
      * Recipe
      */
     recipe: string | null;
+    /**
+     * Only on the job of a server-side recipe: its steps, and what it waits for
+     */
+    recipe_run?: RecipeBrief | null;
     /**
      * Runs
      */
@@ -4093,6 +4143,324 @@ export type ProposedStatement = {
      * Value
      */
     value: string;
+};
+
+/**
+ * RecipeAnswerIn
+ */
+export type RecipeAnswerIn = {
+    /**
+     * Chosen
+     *
+     * SHA-256 of the images: options of the question, or other images of the case (a crop of one)
+     */
+    chosen: Array<string>;
+    /**
+     * Input
+     *
+     * Changes to the recipe's input; new_video takes engines and geolocate here
+     */
+    input?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * RecipeAsk
+ */
+export type RecipeAsk = {
+    /**
+     * Max
+     */
+    max: number;
+    /**
+     * Min
+     */
+    min: number;
+    /**
+     * Prompt
+     */
+    prompt: string;
+    /**
+     * Step
+     */
+    step: string;
+};
+
+/**
+ * RecipeBrief
+ *
+ * A recipe's job as job lists carry it: without the question's options.
+ */
+export type RecipeBrief = {
+    /**
+     * Phase
+     *
+     * waiting: the recipe needs your choice, and no run is in flight
+     */
+    phase: 'running' | 'waiting' | 'done' | 'cancelled' | 'failed';
+    question: RecipeAsk | null;
+    /**
+     * Steps
+     */
+    steps: Array<RecipeStep>;
+};
+
+/**
+ * RecipeChoice
+ */
+export type RecipeChoice = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Value
+     *
+     * SHA-256 of an image of the case
+     */
+    value: string;
+};
+
+/**
+ * RecipeIn
+ */
+export type RecipeIn = {
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Recipe
+     *
+     * A name from GET /api/recipes
+     */
+    recipe: string;
+};
+
+/**
+ * RecipeOut
+ */
+export type RecipeOut = {
+    /**
+     * Enabled
+     *
+     * Its first step has a tool that is on
+     */
+    enabled: boolean;
+    /**
+     * Input Schema
+     *
+     * JSON schema of the input
+     */
+    input_schema: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Off Reason
+     */
+    off_reason: string | null;
+    /**
+     * Steps
+     */
+    steps: Array<RecipeStepName>;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tools
+     *
+     * The installed tools it can use
+     */
+    tools: Array<RecipeTool>;
+};
+
+/**
+ * RecipePivotOut
+ */
+export type RecipePivotOut = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Input
+     *
+     * The input that starts it (POST /api/cases/{case_id}/recipes)
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Kind
+     *
+     * Url, Video or a schema name
+     */
+    kind: string;
+    /**
+     * Off Reason
+     */
+    off_reason: string | null;
+    /**
+     * Recipe
+     */
+    recipe: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * RecipeQuestion
+ */
+export type RecipeQuestion = {
+    /**
+     * Max
+     */
+    max: number;
+    /**
+     * Min
+     */
+    min: number;
+    /**
+     * Options
+     */
+    options: Array<RecipeChoice>;
+    /**
+     * Prompt
+     */
+    prompt: string;
+    /**
+     * Step
+     */
+    step: string;
+};
+
+/**
+ * RecipeRunOut
+ */
+export type RecipeRunOut = {
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Job Status
+     */
+    job_status: string;
+    /**
+     * Phase
+     *
+     * waiting: the recipe needs your choice, and no run is in flight
+     */
+    phase: 'running' | 'waiting' | 'done' | 'cancelled' | 'failed';
+    question: RecipeQuestion | null;
+    /**
+     * Recipe
+     */
+    recipe: string;
+    /**
+     * Steps
+     */
+    steps: Array<RecipeStep>;
+};
+
+/**
+ * RecipeStep
+ */
+export type RecipeStep = {
+    /**
+     * Chosen
+     */
+    chosen: Array<string>;
+    /**
+     * Investigation Id
+     *
+     * The geolocation it opened
+     */
+    investigation_id: string | null;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Notes
+     */
+    notes: Array<string>;
+    /**
+     * Runs
+     *
+     * IDs of the runs it started
+     */
+    runs: Array<string>;
+    /**
+     * Status
+     *
+     * failed: none of its runs succeeded; skipped: it had nothing to do, its notes say why
+     */
+    status: 'pending' | 'running' | 'waiting' | 'done' | 'failed' | 'skipped' | 'cancelled';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * RecipeStepName
+ */
+export type RecipeStepName = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * RecipeTool
+ */
+export type RecipeTool = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Title
+     */
+    title: string;
 };
 
 /**
@@ -6969,6 +7337,36 @@ export type CreateNoteResponses = {
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
 
+export type StartRecipeData = {
+    body: RecipeIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/recipes';
+};
+
+export type StartRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartRecipeError = StartRecipeErrors[keyof StartRecipeErrors];
+
+export type StartRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobAccepted;
+};
+
+export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
+
 export type GetTimelineData = {
     body?: never;
     path: {
@@ -7166,6 +7564,38 @@ export type ListPivotsResponses = {
 };
 
 export type ListPivotsResponse = ListPivotsResponses[keyof ListPivotsResponses];
+
+export type ListEntityRecipesData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}/recipes';
+};
+
+export type ListEntityRecipesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEntityRecipesError = ListEntityRecipesErrors[keyof ListEntityRecipesErrors];
+
+export type ListEntityRecipesResponses = {
+    /**
+     * Response List Entity Recipes Api Entities  Entity Id  Recipes Get
+     *
+     * Successful Response
+     */
+    200: Array<RecipePivotOut>;
+};
+
+export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
 
 export type SplitEntityData = {
     body: SplitIn;
@@ -8200,6 +8630,66 @@ export type CancelJobResponses = {
 
 export type CancelJobResponse = CancelJobResponses[keyof CancelJobResponses];
 
+export type GetRecipeRunData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/jobs/{job_id}/recipe';
+};
+
+export type GetRecipeRunErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRecipeRunError = GetRecipeRunErrors[keyof GetRecipeRunErrors];
+
+export type GetRecipeRunResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecipeRunOut;
+};
+
+export type GetRecipeRunResponse = GetRecipeRunResponses[keyof GetRecipeRunResponses];
+
+export type AnswerRecipeData = {
+    body: RecipeAnswerIn;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/jobs/{job_id}/recipe/answer';
+};
+
+export type AnswerRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnswerRecipeError = AnswerRecipeErrors[keyof AnswerRecipeErrors];
+
+export type AnswerRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    202: RecipeRunOut;
+};
+
+export type AnswerRecipeResponse = AnswerRecipeResponses[keyof AnswerRecipeResponses];
+
 export type JobResultsData = {
     body?: never;
     path: {
@@ -8462,6 +8952,24 @@ export type UpdateNoteResponses = {
 };
 
 export type UpdateNoteResponse = UpdateNoteResponses[keyof UpdateNoteResponses];
+
+export type ListRecipesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/recipes';
+};
+
+export type ListRecipesResponses = {
+    /**
+     * Response List Recipes Api Recipes Get
+     *
+     * Successful Response
+     */
+    200: Array<RecipeOut>;
+};
+
+export type ListRecipesResponse = ListRecipesResponses[keyof ListRecipesResponses];
 
 export type StartHandoffData = {
     body?: never;

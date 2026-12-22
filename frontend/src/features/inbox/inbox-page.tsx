@@ -4,6 +4,7 @@ import {
   BotIcon,
   CopyIcon,
   InboxIcon,
+  ImagesIcon,
   MonitorIcon,
   SparklesIcon,
 } from "lucide-react"
@@ -188,6 +189,7 @@ function Lists({
 
 const ICON = {
   run: MonitorIcon,
+  recipe: ImagesIcon,
   investigation: BotIcon,
   proposals: SparklesIcon,
   merge: CopyIcon,
