@@ -61,7 +61,7 @@ flowchart TB
 | `tor` | SOCKS5 proxy for the Tor egress route. | 1 |
 | `ollama` | Optional local LLM and embeddings. | 0–1 |
 
-Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these. One of them runs Claude Code on a copy of the source for the **Code** panel ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
+Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these. One kind answers AI runs with the operator's own Claude Code, Copilot or Grok subscription (AI-014). Another runs Claude Code on a copy of the source for the **Code** panel ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
 
 ## 4. Technology stack
 
@@ -142,7 +142,7 @@ heimdall/
 
 | Layer | Crate | Holds | Python origin |
 |-------|-------|-------|---------------|
-| 0 | `heimdall-helper-protocol` | What Heimdall and the local helper say to each other: the pairing code, the encrypted channel, the messages and the fixed list of actions (NFR-013), with those of a coding session (AI-016). `tools/helper` uses it too | new in Rust (K1, K2) |
+| 0 | `heimdall-helper-protocol` | What Heimdall and the local helper say to each other: the pairing code, the encrypted channel, the messages and the fixed list of actions (NFR-013), with those of a coding session (AI-016) and of the subscriptions (AI-014). `tools/helper` uses it too | new in Rust (K1, K2, S2) |
 | 0 | `heimdall-core` | Settings from the same `HEIMDALL_` variables, typed adapter errors, ULIDs, canonical JSON, logging with secret redaction, the vault, evidence reference types | `core/` config, errors, ids, canonical, logging, vault; `evidence/types.py` |
 | 1 | `heimdall-store` | Postgres pool, migrations and their runner (`run`, `adopt`, `status`), transactions, the audit log and its hash chain, scratch databases for tests | `alembic/`, `audit/`, session setup |
 | 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
@@ -163,7 +163,7 @@ heimdall/
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); the shortest chains between two sets, the most connected things (GRAPH-012); one thing across cases, now or on a past date (GRAPH-013); routes | new in Rust (Q2a, Q3a, Q4a) |
 | 3 | `heimdall-tables` | CSV and Excel files that are evidence, read as tables, mapped to entities and links, previewed and loaded as an import; saved mappings (GRAPH-009); routes | new in Rust (Q1b) |
-| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; the coding session, its terminal, and the review and sending of its changes (AI-016); routes, the helper's WebSocket and the terminal's | new in Rust (K1 to K3) |
+| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; the coding session, its terminal, and the review and sending of its changes (AI-016); signing in to the subscriptions it runs (AI-014); routes, the helper's WebSocket and the terminal's | new in Rust (K1 to K3, S2) |
 | 3 | `heimdall-collector` | The collector process: areas, watched aircraft and vessels, polling the ADS-B services with fallback, the connection to the AIS network, the position series and their retention (GEO-001, GEO-002, NFR-010); routes | new in Rust (W3.3, W3.4) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 3 | `heimdall-sanctions` | Sanctions and PEP screening (INV-006): the OpenSanctions collections loaded into Postgres and kept current, the matcher that scores people and organisations of a case against them; the reference shelf (INV-011): any public dataset of FollowTheMoney lines, matched the same way, and one record copied into a case; routes | new in Rust (W2.11, Q6) |

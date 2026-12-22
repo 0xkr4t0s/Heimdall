@@ -16,7 +16,8 @@ use serde_json::{Map, Value, json};
 
 use super::chatgpt::{self, ReceiveError};
 use super::desk::{PlanAnswer, PlanTask};
-use super::{Choice, PLANS, Plan, PlanId, Standing};
+use super::helper::{self, HelperAccess, HelperCaller, HelperProvider};
+use super::{Choice, PLANS, Plan, PlanId, Reach, Standing};
 use crate::keys::{self, KeyError};
 use crate::limits::validate_api_key;
 use crate::ojson::OJson;
@@ -47,8 +48,8 @@ fn plan_named(name: &str) -> Result<&'static Plan, Problem> {
 
 fn key_plan(name: &str) -> Result<&'static Plan, Problem> {
     let plan = plan_named(name)?;
-    if plan.id == PlanId::ChatGpt {
-        return Err(Problem::new(409, "ChatGPT is connected by signing in, not with a key"));
+    if !plan.takes_key() {
+        return Err(Problem::new(409, format!("{} is connected by signing in, not with a key", plan.name)));
     }
     Ok(plan)
 }
@@ -73,6 +74,12 @@ async fn connection(
     plan: &Plan,
 ) -> Result<Connection, RouteError> {
     let master = settings.secrets_key.as_ref();
+    if let Reach::Helper(_) = plan.reach {
+        return Ok(Connection {
+            connected: helper::signed_in(conn, plan.id).await?,
+            ..Connection::default()
+        });
+    }
     if plan.id == PlanId::ChatGpt {
         return match chatgpt::session(conn, master).await {
             Ok(session) => Ok(session.map_or_else(Connection::default, |s| Connection {
@@ -103,7 +110,11 @@ async fn plans_json(settings: &Settings, conn: &mut PgConnection) -> Result<Stri
             "id": plan.id,
             "name": plan.name,
             "company": plan.company,
-            "connects_with": if plan.id == PlanId::ChatGpt { "sign_in" } else { "key" },
+            "connects_with": match plan.reach {
+                Reach::Helper(_) => "helper",
+                Reach::Api { .. } if plan.takes_key() => "key",
+                Reach::Api { .. } => "sign_in",
+            },
             "standing": plan.standing,
             "says": plan.says,
             "says_url": plan.says_url,
@@ -193,12 +204,14 @@ async fn clear_plan_key<O: SignedIn>(
 
 // --- the worker's part ----------------------------------------------------------------------------
 
+fn failed(class: &str, message: String) -> Problem {
+    Problem::new(if class == "NotConfigured" { 409 } else { 502 }, message)
+}
+
 /// Ask the worker; its failure as the problem the operator reads.
 async fn ask<O>(state: &AiState<O>, task: PlanTask) -> Result<PlanAnswer, Problem> {
     match state.desk.ask(task).await {
-        Ok(PlanAnswer::Failed { class, message }) => {
-            Err(Problem::new(if class == "NotConfigured" { 409 } else { 502 }, message))
-        }
+        Ok(PlanAnswer::Failed { class, message }) => Err(failed(&class, message)),
         Ok(answer) => Ok(answer),
         Err(e) => Err(Problem::new(503, e.message)),
     }
@@ -210,6 +223,14 @@ async fn get_plan_models<O: SignedIn>(
     Path(plan): Path<String>,
 ) -> RouteResult {
     let plan = plan_named(&plan)?;
+    let access = HelperAccess {
+        desk: state.helper.clone(),
+        caller: HelperCaller { actor: "operator".to_owned(), case_id: None },
+    };
+    if let Some(provider) = HelperProvider::new(plan, access) {
+        let models = provider.models().await.map_err(|e| failed(e.error_class(), e.message.clone()))?;
+        return Ok(json(json!({"models": models}).to_string()));
+    }
     match ask(&state, PlanTask::Models { plan: plan.id }).await? {
         PlanAnswer::Models { models } => Ok(json(json!({"models": models}).to_string())),
         _ => Err(RouteError::Internal),

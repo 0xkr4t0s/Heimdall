@@ -11,6 +11,7 @@ The API's end of the local helper (card K1, NFR-013, [docs/06 §11](../../docs/0
 | `desk` | `CodeDesk`: the coding session under way (card K2, AI-016), the last 1 MiB its terminal showed, and the terminals' tokens |
 | `code` | `code_router()`: `/code…` for the Code panel, behind the sign-in; `terminal_router()`: its WebSocket, mounted outside it with checks of its own |
 | `changes` | The changes of a session (card K3): `/code/review`, `/code/check` and `/code/pull-request`, part of `code_router()` |
+| `plans` | `SignInDesk`: the sign-in to a subscription under way (card S2, AI-014), and `plans_router()`: `/helper/sign-in…` and `/helper/plans…`, behind the sign-in |
 
 ## Calling an action
 
@@ -24,7 +25,7 @@ let report = loop {
 };
 ```
 
-`call.output().await` skips the parts. `Hub::call_raw` takes a name and JSON, for passing on a call that came from another process.
+`call.output().await` skips the parts. `Hub::call_raw` takes a name and JSON, for passing on a call that came from another process. `Hub` is also `heimdall-ai`'s `HelperDesk`, which is how a plan's question gets here: from the API itself, or from the `ai` worker through `heimdall_jobs::helper_queue`.
 
 - An `Interactive` action takes messages: `call.say(&message)`, once its first event has arrived.
 - **Dropping the call cancels it.** There is no other way to cancel. The helper stops what it started, and the audit log says `cancelled`.
@@ -45,4 +46,4 @@ The helper compares, and this crate passes on what it says. It remembers which v
 
 ## Tests
 
-`tests/code.rs` and `tests/changes.rs` do the same for the Code panel. `tests/link.rs` runs the routes and the WebSocket on the test Postgres and Redis, with a stand-in helper made of `heimdall-helper-protocol`.
+`tests/code.rs` and `tests/changes.rs` do the same for the Code panel and `tests/plans.rs` for the subscriptions. `tests/link.rs` runs the routes and the WebSocket on the test Postgres and Redis, with a stand-in helper made of `heimdall-helper-protocol`.

@@ -18,7 +18,8 @@ use heimdall_core::new_id;
 use heimdall_core::secret::Secret;
 use heimdall_core::vault::new_master_key;
 use heimdall_helper_link::{
-    CodeDesk, CodeState, HelperState, Hub, code_router, link_router, router, terminal_router,
+    CodeDesk, CodeState, HelperState, Hub, SignInDesk, code_router, link_router, plans_router, router,
+    terminal_router,
 };
 use heimdall_helper_protocol::{
     FromHelper, Handshake, HelperInfo, Keys, Opening, PATH, PairingCode, PublicKey, Purpose, Reader,
@@ -97,7 +98,13 @@ impl Env {
             sign_in_age: Duration::ZERO,
         };
         let app = Router::new()
-            .nest("/api", router(state).merge(code_router(code.clone())).layer(Extension(operator)))
+            .nest(
+                "/api",
+                router(state)
+                    .merge(code_router(code.clone()))
+                    .merge(plans_router(SignInDesk::new(hub.clone())))
+                    .layer(Extension(operator)),
+            )
             .merge(link_router::<()>(hub.clone()))
             .merge(terminal_router(code));
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -125,7 +132,7 @@ impl Env {
         // The end of a call is written just after its answer.
         sleep(Duration::from_millis(200)).await;
         heimdall_store::sqlx::query_as(
-            "SELECT action, details FROM core.audit_log WHERE action LIKE 'helper.%' OR action LIKE 'code.%' ORDER BY id",
+            "SELECT action, details FROM core.audit_log WHERE action LIKE 'helper.%' OR action LIKE 'code.%' OR action LIKE 'settings.%' ORDER BY id",
         )
         .fetch_all(self.test_db.superuser().pool())
         .await

@@ -127,7 +127,7 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). Built wit
 - The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
 - **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
 - Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
-- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, delete its sessions and sign-in, and open a pull request with what a session changed. That reaches the operator's Claude account and a new branch of the repository, and neither the computer nor a file on it. `actions` in the helper's settings can leave the pull request (`code_pull_request`) out.
+- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, delete its sessions and sign-in, open a pull request with what a session changed, and put questions to the subscriptions the operator signed in to. That reaches the operator's accounts there and a new branch of the repository, and neither the computer nor a file on it. `actions` in the helper's settings can leave the pull request (`code_pull_request`) out.
 
 **Its containers**
 
@@ -160,6 +160,14 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). Built wit
 - The secret guard (§7) refuses a change, title or text that holds one of Heimdall's secrets.
 - **The checks** run in the coding container's image without Claude's sign-in, on the session's own files. What was built there earlier takes part, so a good result is a hint. CI on the pull request is the check that counts.
 - The audit log has the accepted version before anything is sent (`code.change_accepted`), and then the branch, the commit and the pull request (`code.change_sent`).
+
+**The subscription containers (AI-014)**
+
+- Claude Code, GitHub Copilot and Grok, unmodified and at pinned versions, answer single questions for AI runs ([ADR-0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)). They see case text, so they never share a container, an image or a sign-in with the coding container.
+- Each question gets a new container. The question goes in on stdin and is never in a command, a log or the audit log. The container reaches only the hosts of its provider (`tools/helper/src/ask.rs`), and the program's own tools, web access and memory are off, so text on a captured page can't make it do anything but answer.
+- The operator signs in through the provider's own flow. Settings shows the address to open, only when it is `https`, and passes on the code the page gives. Neither is logged or written down. The sign-in stays in a volume that only this provider's containers get. *Sign out* deletes it; without a running helper Heimdall only forgets it, and says so.
+- The question of an AI run crosses Redis from the worker to the API sealed under `HEIMDALL_SECRETS_KEY`, with a time limit. The API passes on `ask` and nothing else, so a worker can't start a coding session or sign anything out.
+- The secret guard, the case's AI policy and the token caps are checked before a question leaves the worker, as for every provider (§7).
 
 ## 12. AI assistants over MCP (CORE-014)
 

@@ -1081,6 +1081,18 @@ New in Rust, so there is no parity to prove. Both ends use `heimdall-helper-prot
 - `heimdall-helper test` with real Docker (`.github/workflows/helper.yml`, on Linux): NFR-013 the container is sealed. The macOS job builds and tests the helper without Docker.
 - Settings (`frontend/src/features/settings/local-helper.test.tsx`): NFR-013 pairing with a wrong and a right code, an expired code, the two actions, disconnecting, a helper that isn't connected, and a missing secrets key.
 
+### Critical test cases, subscriptions through the helper (card S2)
+
+No test signs in to a provider. In CI the three programs run only up to their sign-in.
+
+- `heimdall-ai` (`tests/plans.rs`, with a stand-in helper): AI-014 a question carries the schema and its answer is held to it; each failure says what to do; NFR-008 a prompt with a secret never gets to the helper; a plan is chosen only once signed in, and stops AI runs when it isn't any more.
+- `heimdall-jobs` (`tests/helper_queue.rs`, Redis): AI-014 a question of 20 MiB and its answer cross, and nothing stays behind; what waits is sealed; no action but `ask` passes, nor a request sealed with another key; a cancelled run stops the helper.
+- `heimdall-helper-link` (`tests/plans.rs`): AI-014 the provider's words come first; the address, the code and the end of a sign-in; one that fails or is given up connects nothing; no question and no code is in the audit log.
+- `tools/helper` (`tests/ask.rs`, with the stand-in for `docker`): AI-014 each provider's container gets its own hosts and its own sign-in only, the question is on stdin, and the program's failures and cut-off answers are told apart.
+- `tools/helper` (`tests/docker.rs`, `#[ignore = "docker"]`): AI-014 the three real images are built and each program asks for a sign-in.
+- Settings (`frontend/src/features/settings/ai-plans.test.tsx`): AI-014 signing in with a code, what the helper needs, a failed sign-in, and a sign-out that left the sign-in on the computer.
+- By hand on the operator's computer: signing in to each provider and asking one question with a picture.
+
 ### Critical test cases, the Code panel (card K2)
 
 No test signs in to Claude. In CI, Claude Code itself runs only up to its sign-in screen.

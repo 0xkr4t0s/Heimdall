@@ -28,7 +28,7 @@ use crate::keys;
 use crate::ledger::{self, LedgerError, Totals};
 use crate::limits::{SpendLimits, refusal, validate_api_key};
 use crate::ojson::OJson;
-use crate::plans::{self, PlanDesk};
+use crate::plans::{self, HelperDesk, PlanDesk};
 use crate::policy::{DEFAULT_POLICY, LLM_POLICIES};
 use crate::pydantic::{Obj, list};
 
@@ -39,6 +39,8 @@ pub struct AiState<O> {
     pub sessions: Sessions<O>,
     /// Where the subscription routes send what only the worker may do.
     pub desk: Arc<dyn PlanDesk>,
+    /// The local helper, for the subscriptions it runs.
+    pub helper: Arc<dyn HelperDesk>,
 }
 
 impl<O> Clone for AiState<O> {
@@ -48,6 +50,7 @@ impl<O> Clone for AiState<O> {
             settings: self.settings.clone(),
             sessions: self.sessions.clone(),
             desk: self.desk.clone(),
+            helper: self.helper.clone(),
         }
     }
 }

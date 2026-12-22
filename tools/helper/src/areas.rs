@@ -25,7 +25,10 @@ const PLACES: &[(Area, &[&str])] = &[
             "crates/heimdall-ai/src/guard.rs",
             "crates/heimdall-ai/src/keys.rs",
             "crates/heimdall-ai/src/plans/",
+            "crates/heimdall-helper-link/src/plans.rs",
             "frontend/src/features/auth/",
+            "tools/helper/images/ask/",
+            "tools/helper/src/ask.rs",
         ],
     ),
     (Area::Evidence, &["crates/heimdall-evidence/", "crates/heimdall-core/src/evidence.rs"]),
@@ -124,6 +127,7 @@ mod tests {
             ("Claude.md", vec![Area::AgentInstructions]),
             ("frontend/.claude/settings.json", vec![Area::AgentInstructions]),
             ("tools/helper/src/areas.rs", vec![Area::Helper]),
+            ("tools/helper/src/ask.rs", vec![Area::SignIn, Area::Helper]),
             ("adapters/heimdall-adapter-ti-rdap/src/lib.rs", vec![]),
             ("docs/migrations/notes.md", vec![]),
         ] {

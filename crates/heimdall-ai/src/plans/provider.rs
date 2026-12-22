@@ -18,7 +18,7 @@ use reqwest::header::HeaderMap;
 use serde_json::{Value, json};
 
 use super::chatgpt::{self, AuthServer};
-use super::{Plan, PlanId};
+use super::{Plan, PlanId, Reach};
 use crate::claude::{MAX_RETRIES, effort_name, parse_retry_after, retry_timeout, should_retry};
 use crate::guard::{Secrets, check_prompt};
 use crate::prompts::RenderedPrompt;
@@ -29,7 +29,7 @@ use crate::types::{AiError, AiErrorClass, Completion, Provenance, ProviderName, 
 /// Heimdall says who it is to every plan. Never another client's name.
 pub(crate) const USER_AGENT: &str = concat!("heimdall/", env!("CARGO_PKG_VERSION"));
 /// About 130,000 tokens: what the smaller models behind the key plans take beside their answer.
-const KEY_PLAN_CHARS: i64 = 400_000;
+pub(super) const KEY_PLAN_CHARS: i64 = 400_000;
 
 /// How a plan's requests are signed.
 #[derive(Clone)]
@@ -73,10 +73,10 @@ pub struct PlanProvider {
 }
 
 /// One answer.
-struct Answer {
-    text: String,
-    model: Option<String>,
-    usage: Usage,
+pub(super) struct Answer {
+    pub(super) text: String,
+    pub(super) model: Option<String>,
+    pub(super) usage: Usage,
 }
 
 enum Fault {
@@ -98,16 +98,24 @@ impl From<AiError> for Fault {
 pub struct PlanModel {
     pub id: String,
     pub name: String,
+    /// It takes pictures. `None` when the list doesn't say.
+    pub vision: Option<bool>,
 }
 
 impl PlanProvider {
     pub fn new(config: PlanConfig) -> Result<Self, AiError> {
+        let Reach::Api { base_url, models_url } = config.plan.reach else {
+            return Err(AiError::not_configured(format!(
+                "{} is asked through the local helper",
+                config.plan.name
+            )));
+        };
         let client = build_sdk_http_client(&config.route, config.timeout)?;
         Ok(Self {
             server: AuthServer::new(client.clone()),
             client,
-            base_url: config.plan.base_url.to_owned(),
-            models_url: config.plan.models_url.to_owned(),
+            base_url: base_url.to_owned(),
+            models_url: models_url.to_owned(),
             config,
             sleep_between_retries: true,
         })
@@ -178,17 +186,7 @@ impl PlanProvider {
         schema: Option<&OutputSchema<'_>>,
         max_tokens: Option<u32>,
     ) -> Result<Value, AiError> {
-        let mut system = prompt.system.clone();
-        if let Some(schema) = schema {
-            // The plans' models differ in what `response_format` they take; all of them read.
-            if !system.is_empty() {
-                system.push_str("\n\n");
-            }
-            system.push_str(&format!(
-                "Answer with one JSON value that matches this JSON schema, and nothing before or after it:\n{}",
-                schema.json_schema
-            ));
-        }
+        let system = system_with(prompt, schema);
         let user = if prompt.images.is_empty() {
             json!(prompt.user)
         } else {
@@ -503,9 +501,65 @@ fn read_models(body: &Value) -> Option<Vec<PlanModel>> {
         }
         let id = item["slug"].as_str().or_else(|| item["id"].as_str()).filter(|id| !id.is_empty())?;
         let name = item["display_name"].as_str().or_else(|| item["name"].as_str()).unwrap_or(id);
-        Some(PlanModel { id: id.to_owned(), name: name.to_owned() })
+        Some(PlanModel { id: id.to_owned(), name: name.to_owned(), vision: None })
     };
     Some(items.iter().filter_map(read).collect())
+}
+
+/// The system text, with the schema in it. The plans' models differ in what `response_format` they take;
+/// all of them read.
+pub(super) fn system_with(prompt: &RenderedPrompt, schema: Option<&OutputSchema<'_>>) -> String {
+    let mut system = prompt.system.clone();
+    if let Some(schema) = schema {
+        if !system.is_empty() {
+            system.push_str("\n\n");
+        }
+        system.push_str(&format!(
+            "Answer with one JSON value that matches this JSON schema, and nothing before or after it:\n{}",
+            schema.json_schema
+        ));
+    }
+    system
+}
+
+/// Holds answers to a schema here. One that doesn't match is asked for once more, and both are counted.
+pub(super) struct Held<'a> {
+    prompt: &'a RenderedPrompt,
+    schema: &'a OutputSchema<'a>,
+    spent: Option<Usage>,
+}
+
+impl<'a> Held<'a> {
+    pub(super) const TIMES: usize = 2;
+
+    pub(super) fn to(prompt: &'a RenderedPrompt, schema: &'a OutputSchema<'a>) -> Self {
+        Self { prompt, schema, spent: None }
+    }
+
+    /// The JSON of an answer that matches, with what every answer so far used.
+    pub(super) fn take(
+        &mut self,
+        answered: Result<Answer, AiError>,
+    ) -> Result<Option<(Value, Answer)>, AiError> {
+        let mut answer = answered.map_err(|e| match (self.spent, e.usage) {
+            (Some(before), Some(more)) => e.with_usage(both(before, more)),
+            (Some(before), None) => e.with_usage(before),
+            (None, _) => e,
+        })?;
+        answer.usage = self.spent.map_or(answer.usage, |before| both(before, answer.usage));
+        self.spent = Some(answer.usage);
+        let data = json_in(&answer.text).filter(|v| v.is_object() && (self.schema.accepts)(v));
+        Ok(data.map(|data| (data, answer)))
+    }
+
+    /// None did.
+    pub(super) fn failed(self) -> AiError {
+        let e = AiError::new(
+            AiErrorClass::Adapter(ErrorClass::ParseError),
+            format!("{}: output does not match {}", self.prompt.id, self.schema.name),
+        );
+        e.with_usage(self.spent.unwrap_or_default())
+    }
 }
 
 fn data_url(image: &heimdall_imaging::ImagePart) -> String {
@@ -526,7 +580,7 @@ fn format_name(name: &str) -> String {
     if name.is_empty() { "answer".to_owned() } else { name }
 }
 
-fn cut_off() -> AiError {
+pub(super) fn cut_off() -> AiError {
     AiError::parse_error("the output hit the model's limit before it was complete")
 }
 
@@ -603,8 +657,6 @@ impl LlmProvider for PlanProvider {
         Ok(Completion { text: answer.text, provenance, usage: answer.usage })
     }
 
-    /// The answer is held to the schema here. One that doesn't match is asked for once more, and both
-    /// are counted.
     async fn structured(
         &self,
         prompt: &RenderedPrompt,
@@ -613,28 +665,15 @@ impl LlmProvider for PlanProvider {
     ) -> Result<Structured, AiError> {
         self.preflight(prompt).await?;
         let conversation = conversation_id();
-        let read = |text: &str| json_in(text).filter(|v| v.is_object() && (schema.accepts)(v));
-        let mut spent: Option<Usage> = None;
-        for _ in 0..2 {
-            let answer =
-                self.ask(prompt, Some(schema), max_tokens, &conversation).await.map_err(|e| {
-                    match (spent, e.usage) {
-                        (Some(before), Some(more)) => e.with_usage(both(before, more)),
-                        (Some(before), None) => e.with_usage(before),
-                        (None, _) => e,
-                    }
-                })?;
-            let usage = spent.map_or(answer.usage, |before| both(before, answer.usage));
-            if let Some(data) = read(&answer.text) {
-                return Ok(Structured { data, provenance: self.provenance(&answer, prompt), usage });
+        let mut held = Held::to(prompt, schema);
+        for _ in 0..Held::TIMES {
+            let answered = self.ask(prompt, Some(schema), max_tokens, &conversation).await;
+            if let Some((data, answer)) = held.take(answered)? {
+                let provenance = self.provenance(&answer, prompt);
+                return Ok(Structured { data, provenance, usage: answer.usage });
             }
-            spent = Some(usage);
         }
-        let e = AiError::new(
-            AiErrorClass::Adapter(ErrorClass::ParseError),
-            format!("{}: output does not match {}", prompt.id, schema.name),
-        );
-        Err(e.with_usage(spent.unwrap_or_default()))
+        Err(held.failed())
     }
 
     async fn embed(&self, _texts: &[String]) -> Result<Vec<Vec<f64>>, AiError> {

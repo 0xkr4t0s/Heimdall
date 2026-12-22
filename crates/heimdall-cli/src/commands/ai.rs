@@ -5,6 +5,7 @@ use std::str::FromStr;
 use std::time::{Duration, Instant};
 
 use heimdall_ai::AiError;
+use heimdall_ai::plans::HelperCaller;
 use heimdall_ai::policy::{KeySource, LoadError, Providers, build_providers, load_providers};
 use heimdall_ai::prompts::{Prompts, render};
 use heimdall_ai::pystr::py_strip;
@@ -58,7 +59,9 @@ pub async fn providers(
         Err(name) => Err(name),
         Ok(()) => {
             let db = runtime_db(settings)?;
-            let loaded = load_providers(&db, settings, env.clone()).await;
+            let caller = HelperCaller { actor: "operator".to_owned(), case_id: None };
+            let helper = heimdall_jobs::helper_queue::access(settings, caller);
+            let loaded = load_providers(&db, settings, env.clone(), &helper).await;
             // Not closed: a ChatGPT session is renewed through it.
             match loaded {
                 Ok(p) => Ok(p),
