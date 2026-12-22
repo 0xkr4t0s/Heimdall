@@ -1,0 +1,43 @@
+# MG.7b (GEO-011, GEO-013, GEO-014; 13 §4): one round of the geolocation agent. The agent runtime
+# starts it with {investigation_id, round} (HEIMDALL_GEOINT__AGENT_ADAPTER, default ai_geolocate).
+name = "ai_geolocate"
+version = "1.0.0"
+kind = "ai"
+title = "Geolocation agent (AI)"
+inputs = []
+outputs = ["GeolocateRound"]
+source_key = "llm"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per model call, shared by every ai adapter run (source_key "llm").
+rate = 1
+per_seconds = 2
+burst = 2
+concurrency = 2
+
+[timeouts]
+# One model call, up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).
+run_s = 900
+
+[egress]
+# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).
+# What a round wants from outside it asks for as a tool call, which is a job of its own.
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+max_images = 6             # pictures per round: the subject and the newest pictures the tools returned
+max_skills = 8             # skills loaded per round, those triage and earlier rounds asked for first
+max_chars = 200000         # of the text a round gives the model; a local model's context can be less
+reference_chars = 30000    # per reference file a round asked for
+max_clues = 20             # new clues per round
+max_candidates = 10        # new candidates per round
+max_tool_calls = 8         # tool calls per round (the runtime takes at most 20)
+triage_confidence = 0.3    # the most a first guess counts for
+triage_version = 0         # 0: the latest geolocate_triage.vN.md
+round_version = 0          # 0: the latest geolocate_round.vN.md

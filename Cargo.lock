@@ -1319,6 +1319,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-geolocate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ai-suggest"
 version = "0.1.0"
 dependencies = [
@@ -1810,6 +1828,7 @@ dependencies = [
  "flate2",
  "futures",
  "heimdall-adapter-ai-extract",
+ "heimdall-adapter-ai-geolocate",
  "heimdall-adapter-ai-suggest",
  "heimdall-adapter-ai-summary",
  "heimdall-adapter-browser-warmup",
@@ -2424,13 +2443,16 @@ dependencies = [
  "heimdall-adapter-sdk",
  "heimdall-adapters",
  "heimdall-agent",
+ "heimdall-ai",
  "heimdall-browser",
  "heimdall-core",
  "heimdall-evidence",
  "heimdall-geoint",
+ "heimdall-geoint-types",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-store",
+ "image",
  "pretty_assertions",
  "redis",
  "serde",

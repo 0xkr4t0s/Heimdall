@@ -1,0 +1,48 @@
+# heimdall-adapter-ai-geolocate
+
+The adapter `ai_geolocate` (card MG.7b; GEO-011, GEO-013, GEO-014): the vision agent of the geolocation
+workbench. One run is one round of an investigation, started by the agent runtime (`heimdall-agent`)
+with `{investigation_id, round}`. The round reads the investigation, shows the model the picture, what
+the last tool calls returned and the loaded skills, checks everything the model answers, writes clues,
+candidates and a trail step, and ends with tool calls or a reason to stop. How it works and why:
+[docs/13 §4.3](../../docs/13-geolocation.md).
+
+There is no Python adapter of this name, so there is nothing to compare it with: it is listed in
+`heimdall_adapters::WITHOUT_REFERENCE`, and its two prompts in `heimdall-ai`'s parity test.
+
+| File | What it holds |
+|------|---------------|
+| `adapter.toml` | The manifest and the limits of a round |
+| `src/lib.rs` | `adapter()`, the run: triage or a later round, the writes, `GeolocateRound` (the result) |
+| `src/input.rs` | `RoundInput` |
+| `src/reply.rs` | `TriageReply` and `RoundReply`: the reply schemas the model fills (every key required, no unions, no free-key objects) |
+| `src/check.rs` | What of a reply is kept: closed lists, constraints, boxes, clue references, repeats, tools. What isn't is a `Dropped { what, item, why }` |
+| `src/briefing.rs` | The text of a prompt: the investigation, tool results, skills on offer, tools |
+| `src/pictures.rs` | The pictures of a round, their labels, and pixels as shown to pixels as stored |
+| `src/facts.rs` | A finished `geo_overpass` search as facts for the solver |
+| `src/text.rs` | Clipping, and keeping block tags in data from closing a prompt's block |
+| `tests/adapter.rs` | Rounds on the SDK's test kit with a scripted model |
+
+The prompts are `crates/heimdall-ai/prompts/geolocate_triage.v1.md` and `geolocate_round.v1.md`. A
+changed prompt is a new version file. They name the clue types, scene tags and constraint kinds in
+prose; a test holds them to the lists in `heimdall-geoint-types`.
+
+## The round's trail step
+
+A `triage` or `round` step with: `round`, `reasoning` (what the operator reads), `scene_tags` (triage),
+`skills` and `references` (asked for, loaded by later rounds), `skills_loaded` (`id@version`),
+`clue_ids`, `candidate_ids`, `tool_calls`, `done`, `dropped` (at most 50) and `ai` (provider, model,
+prompt). Which skills and reference files a round loads is read back from these steps, so a round
+holds no state of its own.
+
+## Tests
+
+`cargo test -p heimdall-adapter-ai-geolocate` needs nothing. `heimdall-worker`'s `tests/geolocate.rs`
+runs an investigation through the real runtime, runner, tools and database with a scripted model. The
+same file holds the live run (`live_rounds`, ignored): every image of a folder through up to four
+rounds with the hosted model, its trail printed.
+
+```
+HEIMDALL_LIVE_PHOTOS=/path/to/photos \
+  cargo test -p heimdall-worker --test geolocate -- --ignored --nocapture live_rounds
+```
