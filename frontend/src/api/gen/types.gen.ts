@@ -2669,7 +2669,7 @@ export type InboxInvestigation = {
      *
      * Null only when the stored state can't be read.
      */
-    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'round_failed' | null;
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'budget.usd' | 'budget.minutes' | 'round_failed' | null;
     /**
      * Since
      */
@@ -4341,6 +4341,97 @@ export type SeenWeather = {
      * Sun Out
      */
     sun_out?: boolean;
+};
+
+/**
+ * SessionBudgetIn
+ *
+ * A field left out stays as it is; null goes back to the setting (`HEIMDALL_GEOINT__SESSION_MAX_USD`, `HEIMDALL_GEOINT__SESSION_MAX_MINUTES`).
+ */
+export type SessionBudgetIn = {
+    /**
+     * Max Minutes
+     */
+    max_minutes?: number | null;
+    /**
+     * Max Usd
+     */
+    max_usd?: number | null;
+};
+
+/**
+ * SessionBudgetView
+ *
+ * What the investigation's sessions have used and may use. Minutes are those in which a run of the investigation was going; waiting for the operator is free.
+ */
+export type SessionBudgetView = {
+    /**
+     * Exhausted
+     *
+     * Why nothing more runs, or null.
+     */
+    exhausted: string | null;
+    /**
+     * Max Minutes
+     */
+    max_minutes: number;
+    /**
+     * Max Usd
+     */
+    max_usd: number;
+    /**
+     * Used Minutes
+     */
+    used_minutes: number;
+    /**
+     * Used Usd
+     */
+    used_usd: number;
+};
+
+/**
+ * SessionInfo
+ */
+export type SessionInfo = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+    /**
+     * Ended Why
+     *
+     * `context_full`, `model_changed`, `unreadable`, `evidence_deleted` or `operator`.
+     */
+    ended_why: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Messages
+     *
+     * Messages in the conversation, the model's and those to it.
+     */
+    messages: number;
+    /**
+     * Model
+     */
+    model: string;
+};
+
+/**
+ * SessionView
+ */
+export type SessionView = {
+    budget: SessionBudgetView;
+    /**
+     * The newest session, open or ended; null when the investigation has had none.
+     */
+    session: SessionInfo | null;
 };
 
 /**
@@ -7811,6 +7902,96 @@ export type RunAgentResponses = {
 };
 
 export type RunAgentResponse = RunAgentResponses[keyof RunAgentResponses];
+
+export type EndSessionData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/session';
+};
+
+export type EndSessionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EndSessionError = EndSessionErrors[keyof EndSessionErrors];
+
+export type EndSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionView;
+};
+
+export type EndSessionResponse = EndSessionResponses[keyof EndSessionResponses];
+
+export type GetSessionData = {
+    body?: never;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/session';
+};
+
+export type GetSessionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSessionError = GetSessionErrors[keyof GetSessionErrors];
+
+export type GetSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionView;
+};
+
+export type GetSessionResponse = GetSessionResponses[keyof GetSessionResponses];
+
+export type UpdateSessionBudgetData = {
+    body: SessionBudgetIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/session';
+};
+
+export type UpdateSessionBudgetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateSessionBudgetError = UpdateSessionBudgetErrors[keyof UpdateSessionBudgetErrors];
+
+export type UpdateSessionBudgetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessionView;
+};
+
+export type UpdateSessionBudgetResponse = UpdateSessionBudgetResponses[keyof UpdateSessionBudgetResponses];
 
 export type GetSpaceData = {
     body?: never;

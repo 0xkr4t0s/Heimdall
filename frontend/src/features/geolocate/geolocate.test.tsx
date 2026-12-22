@@ -560,39 +560,44 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     ).toBeInTheDocument()
     expect(overlayKinds()).not.toContain("draft")
 
+    // It rests on a clue, so it is confirmed on the check screen, which leads back here.
     await user.click(
-      within(list).getByRole("button", { name: "Confirm location" })
+      within(list).getByRole("link", { name: "Confirm location" })
     )
-    const dialog = await screen.findByRole("dialog")
-    expect(within(dialog).getByLabelText(/Accuracy in metres/)).toHaveValue(
-      "250"
-    )
+    const confirm = await screen.findByRole("button", {
+      name: "Confirm (1 left to judge)",
+    })
+    expect(confirm).toBeDisabled()
+    expect(screen.getByLabelText(/Accuracy in metres/)).toHaveValue("250")
+    await user.click(screen.getByRole("button", { name: "Same" }))
     await user.click(
-      within(dialog).getByRole("button", { name: "Confirm location" })
+      await screen.findByRole("button", { name: "Confirm Tower" })
     )
-    expect(await within(list).findByText("Checked by you")).toBeInTheDocument()
+    const after = await screen.findByRole("list", { name: "Candidates" })
+    expect(await within(after).findByText("Checked by you")).toBeInTheDocument()
     expect(be.sent.bundle).toEqual([
       {
         id: "K1",
         accuracy_m: 250,
-        subject_box: null,
+        subject_box: [0.1, 0.1, 0.4, 0.3],
         reference_sha256: null,
         reference_box: null,
-        note: "",
+        note: "Same: Blue sign.",
       },
     ])
+    await user.click(within(after).getByRole("button", { name: /Tower/ }))
     expect(
       await screen.findByText("Confirmed the location")
     ).toBeInTheDocument()
     // Confirmed: no second confirmation, and links to where the finding now lives.
     expect(
-      within(list).queryByRole("button", { name: "Confirm location" })
+      within(after).queryByRole("link", { name: "Confirm location" })
     ).not.toBeInTheDocument()
     expect(
-      within(list).getByRole("link", { name: "Show on the case map" })
+      within(after).getByRole("link", { name: "Show on the case map" })
     ).toHaveAttribute("href", `/cases/${CASE}/map`)
     expect(
-      within(list).getByRole("link", { name: "Open in the graph" })
+      within(after).getByRole("link", { name: "Open in the graph" })
     ).toHaveAttribute("href", `/cases/${CASE}/graph?root=geo-entity-1`)
   })
 
@@ -1347,7 +1352,7 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     ).toHaveTextContent("Polish road sign")
   })
 
-  it("confirms with the regions and the reference that were compared", async () => {
+  it("confirms a place without clues in the dialog, with the regions and the reference that were compared", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       left: 0,
       top: 0,
@@ -1461,5 +1466,329 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     expect(
       await screen.findByText("Verification bundle saved")
     ).toBeInTheDocument()
+  })
+})
+
+describe("Checking a location (UI-008, GEO-012)", () => {
+  const VIEW = "a".repeat(64)
+  const FAR = "b".repeat(64)
+  const QUAY = "c".repeat(64)
+  const CHECK = `${PAGE}/check`
+
+  /** Two places, three clues, and what they can be compared with: two views and an upload. */
+  function checkable(over: Partial<GeointState> = {}) {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+    } as DOMRect)
+    const be = backend({
+      clues: [
+        clue({ id: "C1", summary: "Banded lighthouse", origin: "ai" }),
+        clue({
+          id: "C2",
+          summary: "Two cranes",
+          bbox: [0.5, 0.4, 0.9, 0.8],
+          status: "proposed",
+        }),
+        clue({ id: "C3", summary: "Palm trees", status: "rejected" }),
+      ],
+      candidates: [
+        candidate({
+          id: "K1",
+          label: "South Quay",
+          origin: "ai",
+          rank: 1,
+          score: 0.6,
+          reasoning: "The pier bends the same way.",
+          supports: ["C2", "C3"],
+          contradicts: ["C1"],
+        }),
+        candidate({ id: "K2", label: "West Terminal", rank: 2 }),
+      ],
+      ...over,
+    })
+    const views = [
+      [FAR, 3.5],
+      [VIEW, 2.295],
+    ] as const
+    be.addStep(
+      {
+        tool: "geo_streetview",
+        status: "succeeded",
+        results_total: 2,
+        results: views.map(([sha, lon]) => ({
+          kind: "StreetView",
+          payload: { evidence_sha256: sha, actual: { lon, lat: 48.8584 } },
+        })),
+        evidence: views.map(([sha256]) => ({ sha256, mime: "image/png" })),
+      },
+      { kind: "tool_result" }
+    )
+    be.addStep(
+      {
+        event: "challenge",
+        candidate_id: "K1",
+        assessment: "The port map draws the pier straight.",
+        contradictions: [{ text: "Pier shape differs", severity: "weak" }],
+      },
+      { kind: "runtime" }
+    )
+    server.use(
+      http.get(api("/cases/:id/evidence"), () =>
+        HttpResponse.json({
+          items: [
+            makeEvidence(),
+            makeEvidence({ sha256: QUAY, original_name: "quay.jpg" }),
+          ],
+          next_cursor: null,
+        })
+      )
+    )
+    return be
+  }
+  const drag = (testId: string, to: number) => {
+    const surface = screen.getByTestId(testId)
+    fireEvent.pointerDown(surface, { clientX: 20, clientY: 10, button: 0 })
+    fireEvent.pointerMove(surface, { clientX: to, clientY: 50 })
+    fireEvent.pointerUp(surface, { clientX: to, clientY: 50 })
+  }
+  const cards = async () =>
+    within(
+      await screen.findByRole("list", { name: "Clues of this place" })
+    ).getAllByRole("listitem")
+
+  it("opens from the shortlist on the best place, with the nearest view beside it", async () => {
+    checkable()
+    const user = userEvent.setup()
+    const { router } = await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("link", { name: "Check side by side" })
+    )
+    expect(
+      await screen.findByRole("heading", { name: "Is this South Quay?" })
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(CHECK)
+    // Taken 37 m away, so it comes before the upload; the one 88 km away is last.
+    const reference = await screen.findByRole("group", { name: "Reference" })
+    expect(
+      within(reference)
+        .getAllByRole("button")
+        .map((b) => [b.textContent, b.getAttribute("aria-pressed")])
+    ).toEqual([
+      ["Street view, 37 m away", "true"],
+      ["quay.jpg", "false"],
+      ["Street view, 88 km away", "false"],
+    ])
+    // The clue the operator rejected isn't asked about.
+    expect(
+      (await cards()).map(
+        (c) => within(c).getAllByRole("button")[0].textContent
+      )
+    ).toEqual([
+      "1. Street signFrom the agentBanded lighthouse",
+      "2. Street signTwo cranes",
+    ])
+  })
+
+  it("keeps the agent's reasoning, and which side a clue is on, closed until asked", async () => {
+    checkable()
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    const show = await screen.findByRole("button", {
+      name: "Show the agent's reasoning",
+    })
+    expect(screen.getByText("The pier bends the same way.")).not.toBeVisible()
+    expect(screen.getByText(/Clues against it/)).not.toBeVisible()
+    await user.click(show)
+    const reasoning = screen.getByRole("region", { name: "Reasoning" })
+    expect(reasoning).toHaveTextContent("The pier bends the same way.")
+    expect(reasoning).toHaveTextContent("Clues for it: 2. Clues against it: 1.")
+    expect(reasoning).toHaveTextContent("Weak: Pier shape differs")
+  })
+
+  it("confirms once every clue is marked, by keyboard, and sends the marks and what was compared", async () => {
+    const be = checkable()
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    await screen.findByTestId("check-reference")
+    expect(
+      screen.getByRole("button", { name: "Confirm (2 left to judge)" })
+    ).toBeDisabled()
+    // Clue 1 is up: draw it in the reference, then mark it, which goes on to clue 2.
+    drag("check-reference", 100)
+    await user.keyboard("1")
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "1 same, 0 different, 0 can't tell"
+    )
+    drag("check-reference", 160)
+    // Typing a number in a field marks nothing.
+    await user.type(screen.getByLabelText(/What convinces you/), "All 3 fit")
+    expect(
+      screen.getByRole("button", { name: "Confirm (1 left to judge)" })
+    ).toBeDisabled()
+    ;(document.activeElement as HTMLElement).blur()
+    await user.keyboard("3")
+    await user.click(screen.getByRole("button", { name: "Confirm South Quay" }))
+    await waitFor(() =>
+      expect(be.sent.bundle).toEqual([
+        {
+          id: "K1",
+          accuracy_m: 250,
+          subject_box: [0.1, 0.1, 0.9, 0.8],
+          reference_sha256: VIEW,
+          reference_box: [0.1, 0.1, 0.8, 0.5],
+          note: "All 3 fit. Same: Banded lighthouse. Can't tell: Two cranes.",
+        },
+      ])
+    )
+    // Opened by its address, so there is nothing to go back to but the workspace.
+    expect(
+      await screen.findByRole("list", { name: "Candidates" })
+    ).toBeInTheDocument()
+  })
+
+  it("takes a mark off again, and keeps the others when the screen is left", async () => {
+    checkable()
+    const user = userEvent.setup()
+    const { router } = await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("link", { name: "Check side by side" })
+    )
+    const [first, second] = await cards()
+    await user.click(within(first).getByRole("button", { name: "Different" }))
+    await user.click(within(second).getByRole("button", { name: "Same" }))
+    await user.click(within(second).getByRole("button", { name: "Same" }))
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "0 same, 1 different, 0 can't tell"
+    )
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(router.state.location.pathname).toBe(PAGE))
+    await user.click(
+      await screen.findByRole("link", { name: "Check side by side" })
+    )
+    expect(
+      within((await cards())[0]).getByRole("button", { name: "Different" })
+    ).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("leaves the keys to an open dialog, and compares with nothing when asked to", async () => {
+    const be = checkable()
+    const user = userEvent.setup()
+    const { router } = await renderApp(`${CHECK}?candidate=K1`)
+    await user.click(
+      await screen.findByRole("button", { name: "All pictures (3)" })
+    )
+    await screen.findByRole("dialog")
+    await user.keyboard("1{Escape}")
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    )
+    expect(router.state.location.pathname).toBe(CHECK)
+    expect(
+      screen.getByRole("button", { name: "Confirm (2 left to judge)" })
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "All pictures (3)" }))
+    await user.click(
+      await screen.findByRole("button", { name: "None of these" })
+    )
+    expect(await screen.findByText(/No picture chosen/)).toBeInTheDocument()
+    await user.keyboard("12")
+    await user.click(screen.getByRole("button", { name: "Confirm South Quay" }))
+    await waitFor(() =>
+      expect(be.sent.bundle).toMatchObject([
+        {
+          reference_sha256: null,
+          reference_box: null,
+          note: "Same: Banded lighthouse. Different: Two cranes.",
+        },
+      ])
+    )
+  })
+
+  it("rules a place out with the marks as the reason, and goes on to the next", async () => {
+    const be = checkable()
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    await screen.findByTestId("check-reference")
+    await user.keyboard("2")
+    await user.click(screen.getByRole("button", { name: "Not this place" }))
+    await user.click(await screen.findByRole("button", { name: "Rule it out" }))
+    expect(
+      await screen.findByRole("heading", { name: "Is this West Terminal?" })
+    ).toBeInTheDocument()
+    expect(be.sent.reject).toEqual([
+      { id: "K1", reason: "Different: Banded lighthouse." },
+    ])
+    // It has no clues: nothing to judge, and the dialog confirms it as before.
+    expect(screen.getByText(/no clues to judge/)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Confirm location" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(
+      await within(dialog).findByRole("img", { name: /Reference: Street view/ })
+    ).toBeInTheDocument()
+  })
+
+  it("takes a region typed as numbers", async () => {
+    checkable()
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    await screen.findByTestId("check-reference")
+    await user.click(screen.getByText("Regions of clue 1 as numbers"))
+    const fields = screen.getByRole("group", {
+      name: "Clue 1 in the reference, in percent",
+    })
+    for (const [name, value] of [
+      ["Left", "20"],
+      ["Top", "30"],
+      ["Right", "50"],
+      ["Bottom", "60"],
+    ])
+      await user.type(within(fields).getByLabelText(name), value)
+    expect(await screen.findByTestId("check-reference-region")).toHaveStyle({
+      left: "20%",
+      top: "30%",
+      width: "30%",
+      height: "30%",
+    })
+  })
+
+  it("compares a video's clue on the frame it was read from", async () => {
+    const frame = "f".repeat(64)
+    const be = checkable({
+      investigation: investigation({ subject_kind: "video" }),
+    })
+    be.state.clues[0].frame_sha256 = frame
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    expect(await screen.findByAltText("Your picture")).toHaveAttribute(
+      "src",
+      `/api/evidence/${frame}/content?case_id=${CASE}`
+    )
+    await user.keyboard("1")
+    expect(screen.getByLabelText("Your video")).toBeInTheDocument()
+    await user.keyboard("1")
+    await user.click(
+      await screen.findByRole("button", { name: "Confirm South Quay" })
+    )
+    await waitFor(() =>
+      expect(be.sent.bundle).toMatchObject([
+        { subject_box: null, reference_sha256: VIEW, reference_box: null },
+      ])
+    )
+  })
+
+  it("has nothing to check once the location is confirmed", async () => {
+    checkable({ investigation: investigation({ status: "confirmed" }) })
+    await renderApp(CHECK)
+    expect(
+      await screen.findByText(
+        "This investigation already has its confirmed location."
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Open the investigation" })
+    ).toHaveAttribute("href", PAGE)
   })
 })

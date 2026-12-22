@@ -6,6 +6,7 @@
 //!   `adapter.toml` (04 §3, §4).
 //! - [`RunContext`] and its sessions ([`context`]): what an adapter may touch while it runs. The job
 //!   runner implements them; [`testing::FakeContext`] implements them for tests.
+//! - [`session`]: the adapter's part of a continuous investigation (AI-012).
 //! - [`Registry`]: adapters with their effective config and its hash (CORE-012, NFR-012).
 //! - [`events`]: the run event names and wire shape.
 //! - Kits: [`tool_kit`] (the one place a process is started), [`osm_kit`], [`revimg_kit`],
@@ -32,6 +33,7 @@ pub mod pyurl;
 pub mod pyyaml;
 pub mod registry;
 pub mod revimg_kit;
+pub mod session;
 pub mod testing;
 pub mod tool_kit;
 
@@ -51,6 +53,7 @@ pub use meta::{AdapterKind, AdapterMeta};
 pub use registry::{RegisteredAdapter, Registry};
 /// The HTTP types `ctx.http` speaks, so adapters use the same version.
 pub use reqwest;
+pub use session::{SessionAgent, SessionAnswer, SessionEnd, SessionPrompt, SessionTool, picture_label};
 
 /// The message of [`cancelled`].
 pub const CANCELLED: &str = "run cancelled";
