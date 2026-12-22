@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT DISTINCT st.entity_id, st.prop FROM graph.statement st\n           JOIN unnest($3::varchar[], $4::text[]) AS want(prop, norm) ON st.prop = want.prop AND st.value_norm = want.norm\n           WHERE st.case_id = $1 AND NOT (st.entity_id = ANY($2::varchar[])) AND st.retracted_at IS NULL\n             AND (st.ai_status IS NULL OR st.ai_status = 'accepted')",
+  "query": "SELECT entity_id, prop, value_norm AS \"value_norm!\" FROM graph.statement\n           WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL\n             AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')",
   "describe": {
     "columns": [
       {
@@ -24,20 +24,30 @@
             "name": "prop"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "value_norm!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value_norm"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
-        "Text",
         "VarcharArray",
-        "VarcharArray",
-        "TextArray"
+        "VarcharArray"
       ]
     },
     "nullable": [
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "166e50a18b5bf3b25ab208940a9339754101d53826622fd95d17138fa7f35766"
+  "hash": "eb003f99f27d4d73c2f534895dd2decf3f37ee9da7de4b3536def03adc67811b"
 }

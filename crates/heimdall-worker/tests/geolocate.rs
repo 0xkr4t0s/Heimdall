@@ -1,0 +1,404 @@
+//! `ai_geolocate` through the real agent runtime, runner, tools and database (GEO-011, GEO-013,
+//! GEO-014, GEO-023, GEO-024): an investigation started as the API starts it, advanced by the workers that end its
+//! jobs, with a scripted model and a made-up skill. `live_rounds` does the same with the hosted
+//! model on the operator's own photos.
+#![allow(clippy::unwrap_used)]
+
+use std::io::Cursor;
+use std::path::Path;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use heimdall_ai::provider::LlmProvider;
+use heimdall_ai::testing::{FakeProvider, fixed_providers};
+use heimdall_ai::types::Usage;
+use heimdall_core::Settings;
+use heimdall_evidence::FilesystemBlobStore;
+use heimdall_evidence::service::{Provenance, capture_bytes};
+use heimdall_geoint::registry;
+use heimdall_geoint::service::{self, NewInvestigation};
+use heimdall_geoint_types::{Budget, GeointState};
+use heimdall_imaging::ImageLimits;
+use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
+use heimdall_store::testing::TestDatabase;
+use heimdall_worker::queues::spec;
+use heimdall_worker::wiring::{self, AgentResources, AgentWiring};
+use heimdall_worker::{Worker, WorkerOptions};
+use pretty_assertions::assert_eq;
+use redis::aio::ConnectionManager;
+use serde_json::{Value, json};
+use tokio::sync::oneshot;
+use tokio::task::JoinHandle;
+
+struct Env {
+    db: TestDatabase,
+    deps: Deps,
+    agent: AgentWiring,
+    runtime: heimdall_agent::AgentRuntime,
+    client: redis::Client,
+    dir: tempfile::TempDir,
+}
+
+async fn env(extra: &[(&str, String)]) -> Option<Env> {
+    let db = TestDatabase::migrated().await?;
+    let url =
+        std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:56379/0".to_owned());
+    let client = redis::Client::open(url).unwrap();
+    let redis = ConnectionManager::new(client.clone())
+        .await
+        .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
+    let dir = tempfile::tempdir().unwrap();
+    let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+    let mut vars = vec![("HEIMDALL_EVIDENCE_DIR", path("evidence")), ("HEIMDALL_MAP_DIR", path("map"))];
+    vars.extend(extra.iter().cloned());
+    let settings = Arc::new(Settings::from_vars(vars.into_iter().map(|(k, v)| (k.to_owned(), v))).unwrap());
+    let environ: Vec<(String, String)> = std::env::vars().collect();
+    let registry = Arc::new(heimdall_adapters::registry(&environ).unwrap());
+    let database = db.runtime();
+    let enqueuer: Arc<dyn Enqueuer> = Arc::new(PgEnqueuer::new(database.clone()));
+    let resources = AgentResources {
+        db: database.clone(),
+        redis: redis.clone(),
+        enqueuer: enqueuer.clone(),
+        registry: registry.clone(),
+        settings: settings.clone(),
+    };
+    let agent = wiring::agent(&resources);
+    let runtime = heimdall_agent::AgentRuntime::new(
+        database.clone(),
+        redis.clone(),
+        enqueuer.clone(),
+        registry.clone(),
+        settings.clone(),
+    );
+    let deps = Deps {
+        db: database,
+        redis,
+        store: FilesystemBlobStore::new(dir.path().join("evidence")).unwrap(),
+        registry,
+        settings,
+        enqueuer,
+        browsers: None,
+        providers: None,
+        tiles: None,
+        skills: None,
+        agent: agent.hook.clone(),
+    };
+    Some(Env { db, deps, agent, runtime, client, dir })
+}
+
+struct Running {
+    stop: oneshot::Sender<()>,
+    handle: JoinHandle<heimdall_worker::Result<heimdall_worker::worker::Counts>>,
+}
+
+fn start(env: &Env, queue: &str) -> Running {
+    let options = WorkerOptions {
+        poll: Duration::from_millis(100),
+        shutdown_grace: Duration::from_secs(5),
+        health_interval: Duration::from_secs(3600),
+        tile_wait: Duration::from_millis(200),
+    };
+    // Without the minute's sweep: every step below has to come from the job that ended before it.
+    let mut spec = spec(queue).unwrap();
+    spec.crons.clear();
+    let worker =
+        Worker::new(spec, env.deps.clone(), env.agent.sweep.clone(), None, env.client.clone(), options);
+    let (stop, rx) = oneshot::channel::<()>();
+    let handle = tokio::spawn(worker.run(async move {
+        let _ = rx.await;
+    }));
+    Running { stop, handle }
+}
+
+/// A case with `photo` in it and an investigation on the photo.
+async fn open(env: &Env, photo: Vec<u8>, max_rounds: i64) -> String {
+    let case_id = heimdall_core::ids::new_id();
+    sqlx::query(r#"INSERT INTO core."case" (id, title) VALUES ($1, 'Geolocate test')"#)
+        .bind(&case_id)
+        .execute(env.deps.db.pool())
+        .await
+        .unwrap();
+    let mut conn = env.deps.db.begin().await.unwrap();
+    let provenance = Provenance::new("upload", "operator");
+    let subject = capture_bytes(&mut conn, &env.deps.store, &case_id, photo, &provenance).await.unwrap();
+    let new = NewInvestigation {
+        subject_sha256: subject.sha256.to_string(),
+        subject_kind: None,
+        title: "Street".to_owned(),
+        mode: "autopilot".to_owned(),
+        budget: None,
+    };
+    let budget = Budget { max_rounds, max_tool_calls: 30, max_input_tokens: 400_000 };
+    let id = service::create_investigation(&mut conn, &case_id, &new, &budget).await.unwrap().id;
+    conn.commit().await.unwrap();
+    id
+}
+
+async fn state(env: &Env, id: &str) -> GeointState {
+    let mut conn = env.deps.db.acquire().await.unwrap();
+    service::read_state(&mut conn, id, None, 500).await.unwrap()
+}
+
+/// Waits until the agent has stopped working on the investigation.
+async fn settled(env: &Env, id: &str, within: Duration) -> GeointState {
+    let started = Instant::now();
+    loop {
+        let now = state(env, id).await;
+        if now.investigation.status.as_str() != "running" || started.elapsed() > within {
+            return now;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+fn photo() -> Vec<u8> {
+    let img = image::RgbImage::from_fn(2400, 1600, |x, y| image::Rgb([(x % 251) as u8, (y % 241) as u8, 90]));
+    let mut out = Cursor::new(Vec::new());
+    img.write_to(&mut out, image::ImageFormat::Png).unwrap();
+    out.into_inner()
+}
+
+/// A made-up skill, as the operator's pack holds them (docs/13 §5).
+fn made_up_skill(root: &Path) {
+    let dir = root.join("test-poles");
+    std::fs::create_dir_all(dir.join("references")).unwrap();
+    std::fs::write(dir.join("references/notes.md"), "Made up.\n").unwrap();
+    std::fs::write(
+        dir.join("SKILL.md"),
+        "---\nname: test-poles\ndescription: Use when the picture shows a made-up pole.\n---\n# Test poles\n\nMADE-UP BODY\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("skill.toml"),
+        "id = \"test-poles\"\nversion = \"1.2.0\"\nclue_types = [\"other\"]\nscene_tags = [\"road\"]\nregions = [\"*\"]\ntools = []\nreferences = [\"references/notes.md\"]\n",
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them() {
+    let Some(mut env) = env(&[]).await else { return };
+    let triage = json!({
+        "assessment": "A road with poles.", "scene_tags": ["road"], "skills": ["test-poles"],
+        "guesses": [{"label": "Southern Poland", "lat": 50.5, "lon": 18.0, "radius_m": 200000,
+                     "confidence": 0.9, "reasoning": "The fields."}],
+        "tool_calls": [{"tool": "media_crop", "reason": "Read the pole.",
+            "input": "{\"image_sha256\":\"subject\",\"x\":100,\"y\":100,\"width\":300,\"height\":200}"}],
+    });
+    let round = json!({
+        "assessment": "The pole settles the country.",
+        "clues": [{"ref": "n1", "type": "bollard", "summary": "Pole with two holes",
+            "reading": [{"key": "holes", "value": "2"}], "picture": "subject", "box": [300, 200, 600, 400],
+            "confidence": 0.8, "skill": "test-poles",
+            "constraints": [{"kind": "country_in", "value": "[\"PL\"]"}, {"kind": "near_volcano", "value": "1"}]}],
+        "places": [{"label": "Near Opole", "lat": 50.67, "lon": 17.92, "radius_m": 30000, "confidence": 0.6,
+                    "supports": ["n1"], "contradicts": [], "reasoning": "The pole."}],
+        "tool_calls": [], "skills": [], "references": [], "leads": [], "work_done": true,
+        "work_done_reason": "Nothing left to read.",
+    });
+    let challenge = json!({"assessment": "One thing doesn't fit.", "contradictions": [
+        {"text": "No such hill there.", "clues": [], "picture": "subject", "weight": "strong"}]});
+    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
+    // The model takes pictures half the photo's size, so its pixels are not the photo's.
+    let mut model =
+        FakeProvider::new([triage.to_string(), round.to_string(), challenge.to_string()]).with_usage(usage);
+    model.image_limits = ImageLimits::edge(1200);
+    let model = Arc::new(model);
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+    let pack = env.dir.path().join("skills");
+    made_up_skill(&pack);
+    env.deps.skills = Some(Arc::new(move || {
+        registry::load(Path::new("/nonexistent"), Some(&pack), false).map_err(|e| e.to_string())
+    }));
+
+    let id = open(&env, photo(), 8).await;
+    let workers = [start(&env, "ai"), start(&env, "default")];
+    env.runtime.start(&id).await.unwrap();
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+    assert_eq!(end.investigation.status.as_str(), "waiting", "{trail}");
+
+    // What the model was asked: the photo alone, then the photo with the crop its call made.
+    let asked = model.prompts();
+    let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
+    assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v2", "geolocate_challenge.v1"]);
+    assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2, 2]);
+    let sizes: Vec<_> = asked[1].images.iter().map(|i| (i.width(), i.height())).collect();
+    assert_eq!(sizes, [(1200, 800), (600, 400)]);
+    assert!(asked[1].user.contains("MADE-UP BODY") && !asked[0].user.contains("MADE-UP BODY"));
+    assert!(asked[0].user.contains("test-poles@1.2.0"));
+    // Outside tools stay out until the case allows noisy actions.
+    assert!(asked[0].user.contains("- media_crop: ") && !asked[0].user.contains("revimg_yandex"));
+
+    // What it left behind.
+    assert_eq!(end.clues.len(), 1, "{trail}");
+    let clue = serde_json::to_value(&end.clues[0]).unwrap();
+    assert_eq!(
+        (&clue["skill"], &clue["origin"], &clue["status"]),
+        (&json!("test-poles@1.2.0"), &json!("ai"), &json!("proposed"))
+    );
+    assert_eq!(clue["bbox"], json!([0.25, 0.25, 0.5, 0.5]));
+    assert_eq!(
+        clue["ai_meta"],
+        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v2"})
+    );
+    assert_eq!(end.candidates.len(), 2);
+    let opole = end.candidates.iter().find(|c| c.label == "Near Opole").unwrap();
+    assert_eq!(serde_json::to_value(opole).unwrap()["supports"], json!([end.clues[0].id]));
+    // The challenge lowered the score of the candidate that led, through the solver.
+    assert!(asked[2].user.contains("Near Opole"));
+    assert_eq!(serde_json::to_value(opole).unwrap()["score_parts"]["challenge"], json!(-0.3));
+    assert_eq!(end.investigation.skills, ["test-poles@1.2.0"]);
+    let used = serde_json::to_value(&end.investigation.used).unwrap();
+    assert_eq!(
+        (&used["rounds"], &used["tool_calls"], &used["input_tokens"], &used["output_tokens"]),
+        (&json!(2), &json!(1), &json!(3000), &json!(300))
+    );
+
+    // The trail explains the round, with what was thrown away.
+    let steps: Vec<Value> = end.steps.iter().map(|s| serde_json::to_value(s).unwrap()).collect();
+    let of = |kind: &str| steps.iter().find(|s| s["kind"] == kind).unwrap()["payload"].clone();
+    assert_eq!(of("triage")["scene_tags"], json!(["road"]));
+    assert_eq!(of("tool_result")["status"], "succeeded");
+    assert_eq!(of("round")["done"], "Nothing left to read.");
+    assert_eq!(of("round")["dropped"][0]["what"], "constraint");
+    let challenged = steps.iter().find(|s| s["payload"]["event"] == "challenge").unwrap();
+    assert_eq!(challenged["payload"]["candidate_id"], json!(opole.id));
+
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
+    env.db.drop().await;
+}
+
+/// A web page that names the place, through the real services and database. The searches are steps
+/// already on the trail: nothing here may reach the network.
+#[tokio::test]
+async fn geo023_a_place_a_web_page_names_becomes_a_candidate_with_that_page_as_evidence() {
+    let Some(mut env) = env(&[]).await else { return };
+    let page = "https://blog.example/tower";
+    let label = format!("W-{}", &heimdall_core::canonical::sha256_hex(page)[..8]);
+    let round = json!({
+        "assessment": "A page names the town.", "clues": [], "places": [], "tool_calls": [], "skills": [],
+        "references": [], "work_done": true, "work_done_reason": "Settled.",
+        "leads": [{"page": label, "place": "Krapkowice", "country": "PL", "quote": "tower in Krapkowice",
+                   "confidence": 0.9, "reasoning": "The same tower."}],
+    });
+    let challenge = json!({"assessment": "Thin.", "contradictions": [
+        {"text": "Only one page says so.", "clues": ["C1"], "picture": "", "weight": "weak"}]});
+    let model = Arc::new(FakeProvider::new([round.to_string(), challenge.to_string()]));
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+
+    let id = open(&env, photo(), 8).await;
+    let mut conn = env.deps.db.begin().await.unwrap();
+    let mut inv = service::locked(&mut conn, &id).await.unwrap();
+    let text = b"The old water tower in Krapkowice.".to_vec();
+    let provenance = Provenance::new("upload", "operator");
+    let text = capture_bytes(&mut conn, &env.deps.store, &inv.case_id, text, &provenance).await.unwrap();
+    let text = text.sha256.to_string();
+    let result = |call: &str, tool: &str, input: Value, results: Value| {
+        json!({"call_id": call, "round": 0, "tool": tool, "input": input, "status": "succeeded",
+               "results": results})
+    };
+    for (kind, payload) in [
+        ("triage", json!({"round": 0, "reasoning": "A tower.", "scene_tags": [], "skills": []})),
+        (
+            "tool_result",
+            result(
+                "0.1",
+                "web_search",
+                json!({"query": "tower"}),
+                json!([
+                    {"kind": "WebSearchHit", "payload": {"rank": 1, "url": page, "canonical_url": page, "title": "Tower"}},
+                    {"kind": "WebPageText", "payload": {"rank": 1, "url": page, "text_sha256": text}},
+                ]),
+            ),
+        ),
+        (
+            "tool_result",
+            result(
+                "0.2",
+                "geo_nominatim",
+                json!({"query": "Krapkowice", "limit": 3, "country_codes": ["pl"]}),
+                json!([
+                    {"kind": "NominatimPlace", "payload": {"display_name": "Krapkowice, Poland", "lat": 50.475,
+                        "lon": 17.965, "bbox": [17.9, 50.44, 18.0, 50.5]}},
+                ]),
+            ),
+        ),
+    ] {
+        let Value::Object(payload) = payload else { unreachable!() };
+        service::add_step(&mut conn, &mut inv, kind, payload, None, None, &service::Live::default())
+            .await
+            .unwrap();
+    }
+    conn.commit().await.unwrap();
+
+    let workers = [start(&env, "ai"), start(&env, "default")];
+    env.runtime.start(&id).await.unwrap();
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+    assert_eq!((end.clues.len(), end.candidates.len()), (1, 1), "{trail}");
+    let clue = &end.clues[0];
+    assert_eq!((clue.evidence_sha256.as_deref(), &clue.value["page"]), (Some(text.as_str()), &json!(page)));
+    let place = serde_json::to_value(&end.candidates[0]).unwrap();
+    assert_eq!((&place["status"], &place["supports"]), (&json!("proposed"), &json!([clue.id])));
+    assert_eq!((&place["ai_meta"]["lead"], &place["ai_meta"]["lead_evidence"]), (&json!(page), &json!(text)));
+    assert_eq!(place["score_parts"]["challenge"], json!(-0.1));
+    let events: Vec<&str> = end.steps.iter().filter_map(|s| s.payload.get("event")?.as_str()).collect();
+    assert!(events.contains(&"leads") && events.contains(&"challenge"), "{events:?}");
+    assert_eq!(model.prompts().len(), 2);
+
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
+}
+
+/// `HEIMDALL_LIVE_PHOTOS=<folder> cargo test -p heimdall-worker --test geolocate -- --ignored
+/// --nocapture live_rounds`: every image in the folder through up to four rounds, its trail printed.
+/// The key is read as the worker reads it (`HEIMDALL_AI__ANTHROPIC_API_KEY`); the pack from
+/// `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, if set.
+#[tokio::test]
+#[ignore = "live: asks the hosted model and the public map services, and costs money"]
+async fn live_rounds() {
+    let vars: Vec<(&str, String)> = [
+        "HEIMDALL_AI__ANTHROPIC_API_KEY",
+        "HEIMDALL_AI__MODEL",
+        "HEIMDALL_GEOINT__AUTO_TOOLS",
+        "HEIMDALL_EGRESS__ROUTES",
+    ]
+    .into_iter()
+    .filter_map(|name| std::env::var(name).ok().map(|v| (name, v)))
+    .collect();
+    let mut env = env(&vars).await.unwrap();
+    if let Ok(pack) = std::env::var("HEIMDALL_GEOINT__EXTRA_SKILLS_DIR") {
+        env.deps.skills = Some(Arc::new(move || {
+            registry::load(Path::new("/nonexistent"), Some(Path::new(&pack)), false)
+                .map_err(|e| e.to_string())
+        }));
+    }
+    let _workers = ["ai", "default", "media"].map(|q| start(&env, q));
+    let folder = std::env::var("HEIMDALL_LIVE_PHOTOS").unwrap();
+    let mut photos: Vec<_> = std::fs::read_dir(folder).unwrap().map(|e| e.unwrap().path()).collect();
+    photos.sort();
+    for path in photos {
+        let id = open(&env, std::fs::read(&path).unwrap(), 4).await;
+        env.runtime.start(&id).await.unwrap();
+        let end = settled(&env, &id, Duration::from_secs(1200)).await;
+        println!("=== {}\n{}", path.display(), serde_json::to_string(&end).unwrap());
+        assert_eq!(end.investigation.status.as_str(), "waiting");
+        assert!(!end.candidates.is_empty());
+    }
+    env.db.drop().await;
+}

@@ -17,19 +17,24 @@
 //!
 //! The name on the left is the adapter's name (`adapter.toml` `name`); the crate is then reachable as
 //! `heimdall_adapters::demo_echo`, and the tests check that the two agree and that the adapter is one
-//! the Python reference has, or is named in [`WITHOUT_REFERENCE`]. Lines are kept in name order; two cards that add lines at once keep both.
+//! the Python reference has. Lines are kept in name order; two cards that add lines at once keep both.
+//!
+//! An adapter written in Rust first, which Python never had, also gets a line in
+//! [`WITHOUT_REFERENCE`]. The tests that compare the catalogue with what Python recorded run on
+//! [`reference_registry`], which leaves those out.
 
 use std::sync::Arc;
 
 pub use heimdall_adapter_sdk::registry::DuplicateAdapter;
 use heimdall_adapter_sdk::{Adapter, DynAdapter, Registry};
 
-/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list.
+/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list. Where a
+/// crate holds a second adapter, it names that one's module (`crate::module`).
 macro_rules! catalogue {
-    ($($name:ident => $krate:ident),* $(,)?) => {
+    ($($name:ident => $($krate:ident)::+),* $(,)?) => {
         $(
             #[doc = concat!("The `", stringify!($name), "` adapter crate.")]
-            pub use $krate as $name;
+            pub use $($krate)::+ as $name;
         )*
 
         /// The names of the compiled-in adapters, in catalogue order.
@@ -45,21 +50,29 @@ macro_rules! catalogue {
 catalogue! {
     // One line per adapter card, in name order.
     ai_extract => heimdall_adapter_ai_extract,
+    ai_geolocate => heimdall_adapter_ai_geolocate,
     ai_suggest => heimdall_adapter_ai_suggest,
     ai_summary => heimdall_adapter_ai_summary,
     browser_warmup => heimdall_adapter_browser_warmup,
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
+    fact_google => heimdall_adapter_fact_google,
     geo_cdse => heimdall_adapter_geo_cdse,
+    geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
+    geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_streetlevel => heimdall_adapter_geo_streetlevel,
     geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
+    geo_weather => heimdall_adapter_geo_weather,
     inv_username => heimdall_adapter_inv_username,
+    media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
+    media_forensics => heimdall_adapter_media_forensics,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
     media_metadata => heimdall_adapter_media_metadata,
@@ -74,10 +87,18 @@ catalogue! {
     web_search => heimdall_adapter_web_search,
 }
 
-/// The adapters written after the switch to Rust, which the Python reference never had, in name order.
-/// Tests that compare the catalogue with a recording of the reference leave them out.
+/// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
+/// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "geo_cdse", // W1.8
+    "ai_geolocate",     // MG.7b
+    "fact_google",      // W1.6
+    "geo_cdse",         // W1.8
+    "geo_chronolocate", // W1.3
+    "geo_embed",        // W1.11
+    "geo_streetlevel",  // MG.5c
+    "geo_weather",      // W1.3
+    "media_c2pa",       // W1.5
+    "media_forensics",  // W1.7
 ];
 
 /// An adapter as the registry, API and runner hold it.
@@ -92,10 +113,11 @@ pub fn registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapt
     Registry::new(adapters(), environ)
 }
 
-/// [`registry`] without the adapters of [`WITHOUT_REFERENCE`]: what the reference's recordings show.
+/// The registry without the adapters Python never had ([`WITHOUT_REFERENCE`]): what the tests compare
+/// with the reference's recordings.
 pub fn reference_registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapter> {
-    let ported = adapters().into_iter().filter(|a| !WITHOUT_REFERENCE.contains(&a.meta().name.as_str()));
-    Registry::new(ported.collect(), environ)
+    let ported = |a: &Arc<dyn DynAdapter>| !WITHOUT_REFERENCE.contains(&a.meta().name.as_str());
+    Registry::new(adapters().into_iter().filter(ported).collect(), environ)
 }
 
 /// `Registry.discover()`: the registry over this process's environment.
@@ -117,12 +139,28 @@ mod tests {
     }
 
     #[test]
+    fn core012_the_reference_registry_leaves_out_what_python_never_had() {
+        let reference = reference_registry(&[]).unwrap();
+        assert_eq!(reference.len() + WITHOUT_REFERENCE.len(), ADAPTER_NAMES.len());
+        assert!(WITHOUT_REFERENCE.iter().all(|name| ADAPTER_NAMES.contains(name)));
+        assert!(WITHOUT_REFERENCE.is_sorted());
+    }
+
+    #[test]
     fn core012_each_adapter_is_re_exported_under_its_own_name() {
         let names: Vec<String> = adapters().iter().map(|a| a.meta().name.clone()).collect();
         assert_eq!(names, ADAPTER_NAMES);
         let mut sorted = names.clone();
         sorted.sort();
         assert_eq!(names, sorted, "catalogue lines are kept in name order");
+    }
+
+    #[test]
+    fn core012_adapters_without_a_reference_are_in_the_catalogue_once_and_in_order() {
+        assert!(WITHOUT_REFERENCE.iter().all(|name| ADAPTER_NAMES.contains(name)));
+        assert!(WITHOUT_REFERENCE.is_sorted_by(|a, b| a < b));
+        let reference = reference_registry(&[]).unwrap();
+        assert_eq!(reference.len() + WITHOUT_REFERENCE.len(), ADAPTER_NAMES.len());
     }
 
     /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.

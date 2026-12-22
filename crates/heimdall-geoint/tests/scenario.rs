@@ -208,8 +208,10 @@ async fn geo010_geo012_routes_and_calls_answer_as_the_python_code_did() {
     let recording = Recording::parse(SCENARIO).unwrap();
     let runtime = test_db.runtime();
     let agent = Arc::new(StubAgent::default());
+    let evidence = tempfile::tempdir().unwrap();
     let state = GeointRoutes {
         db: runtime.clone(),
+        store: heimdall_evidence::FilesystemBlobStore::new(evidence.path()).unwrap(),
         default_budget: GeointRoutes::budget_of(&heimdall_core::config::GeointSettings::default()),
         agent: agent.clone(),
     };

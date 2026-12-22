@@ -126,6 +126,15 @@ fn prompts_match_python() {
     assert!(ops > 50, "{ops}");
 }
 
+/// Prompts written in Rust first, for adapters Python never had. One file per line, in name order.
+const WITHOUT_REFERENCE: &[&str] = &[
+    "geolocate_challenge.v1.md", // MG.7c
+    "geolocate_judge.v1.md",     // MG.11a
+    "geolocate_round.v1.md",     // MG.7b
+    "geolocate_round.v2.md",     // MG.7c
+    "geolocate_triage.v1.md",    // MG.7b
+];
+
 #[test]
 fn shipped_prompts_are_the_python_files() {
     let backend = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../backend/heimdall/ai/prompts");
@@ -133,13 +142,17 @@ fn shipped_prompts_are_the_python_files() {
         return; // the Python reference is gone (R26)
     }
     for (file, text) in heimdall_ai::prompts::SHIPPED {
+        if WITHOUT_REFERENCE.contains(&file) {
+            assert!(!backend.join(file).exists(), "{file} is in the reference");
+            continue;
+        }
         assert_eq!(std::fs::read_to_string(backend.join(file)).unwrap(), text, "{file}");
     }
     let count = std::fs::read_dir(&backend)
         .unwrap()
         .filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "md"))
         .count();
-    assert_eq!(count, heimdall_ai::prompts::SHIPPED.len());
+    assert_eq!(count + WITHOUT_REFERENCE.len(), heimdall_ai::prompts::SHIPPED.len());
 }
 
 // --- guard ----------------------------------------------------------------------------------------
@@ -150,7 +163,7 @@ fn png(kind: &str) -> Vec<u8> {
 }
 
 fn image(label: &str, rgba: bool) -> ImagePart {
-    prepare_image(&png(if rgba { "rgba" } else { "rgb" }), label, heimdall_imaging::vision::DEFAULT_MAX_EDGE)
+    prepare_image(&png(if rgba { "rgba" } else { "rgb" }), label, heimdall_imaging::ImageLimits::default())
         .unwrap()
 }
 
@@ -456,7 +469,10 @@ async fn claude_provider_matches_python() {
                 |c| json!({"data": c.data, "provenance": provenance(&c.provenance), "usage": [c.usage.input_tokens, c.usage.output_tokens]}),
             )
         };
-        let expected_outcome = with_cache_writes_counted_twice(&case["outcome"], &case["responses"]);
+        let expected_outcome = with_stop_reason_first(
+            &with_cache_tokens_as_billed(&case["outcome"], &case["responses"]),
+            &case["responses"],
+        );
         assert!(
             same_outcome(&got, &expected_outcome, "Claude API returned an unexpected body"),
             "{name}: got {got}, Python {}",
@@ -497,23 +513,47 @@ fn with_cached_system(body: &Value) -> Value {
     body
 }
 
-/// The listed difference in usage: the crate counts the answer's cache-write tokens twice (a
-/// 1-hour write bills at 2x input), Python once.
-fn with_cache_writes_counted_twice(outcome: &Value, responses: &Value) -> Value {
-    let written = responses
-        .as_array()
-        .unwrap()
-        .iter()
-        .rev()
-        .filter_map(|r| serde_json::from_str::<Value>(s(&r["body"])).ok())
-        .find_map(|b| b["usage"]["cache_creation_input_tokens"].as_i64())
-        .unwrap_or(0);
+/// The body of the last response that is JSON.
+fn last_answer(responses: &Value) -> Value {
+    let bodies = responses.as_array().unwrap().iter().rev();
+    bodies.filter_map(|r| serde_json::from_str(s(&r["body"])).ok()).next().unwrap_or(Value::Null)
+}
+
+/// The listed difference in usage: the crate counts cache tokens at what they bill, Python once each.
+/// A 1-hour write bills at 2x input; a read at a twentieth on Opus 5.5, the fixtures' model.
+fn with_cache_tokens_as_billed(outcome: &Value, responses: &Value) -> Value {
+    let answer = last_answer(responses);
+    let count = |name: &str| answer["usage"][name].as_i64().unwrap_or(0);
+    let (written, read) = (count("cache_creation_input_tokens"), count("cache_read_input_tokens"));
     let mut outcome = outcome.clone();
     for side in ["ok", "error"] {
         if let Some(input) = outcome[side]["usage"][0].as_i64() {
-            outcome[side]["usage"][0] = json!(input + written);
+            outcome[side]["usage"][0] = json!(input + written - read + (read + 19) / 20);
         }
     }
+    outcome
+}
+
+/// The listed difference in structured calls: the crate reads the stop reason before the output, so a
+/// refusal or a cut-off answer is reported as that where Python said the output didn't match, and
+/// output that doesn't match keeps what it cost.
+fn with_stop_reason_first(outcome: &Value, responses: &Value) -> Value {
+    let mut outcome = outcome.clone();
+    if !outcome["error"]["message"].as_str().is_some_and(|m| m.ends_with("output does not match Person")) {
+        return outcome;
+    }
+    let answer = last_answer(responses);
+    match answer["stop_reason"].as_str() {
+        Some("refusal") => {
+            outcome["error"]["class"] = json!("ModelRefused");
+            outcome["error"]["message"] = json!("the model declined the request (no category)");
+        }
+        Some("max_tokens") => {
+            outcome["error"]["message"] = json!("the output hit max_tokens before it was complete");
+        }
+        _ => {}
+    }
+    outcome["error"]["usage"] = json!([answer["usage"]["input_tokens"], answer["usage"]["output_tokens"]]);
     outcome
 }
 

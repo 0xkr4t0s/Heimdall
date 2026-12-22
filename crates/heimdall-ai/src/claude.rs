@@ -4,8 +4,8 @@
 //! The Python provider drives the official Python SDK (anthropic 1.13.0); this one speaks the
 //! Messages API directly and keeps what the SDK did for it: the beta endpoint, the headers, up to two
 //! retries with the SDK's backoff and its reading of `retry-after`, `retry-after-ms` and
-//! `x-should-retry`, the schema transform for structured output, and the order in which a reply is
-//! checked (each text block against the schema first, then the stop reason). Traffic goes through
+//! `x-should-retry`, and the schema transform for structured output. Unlike the SDK it reads the stop
+//! reason before the output, so a refusal or a cut-off answer is reported as that. Traffic goes through
 //! the configured egress route (06 §2) with a client from `heimdall-egress`; a route that is down
 //! fails closed. Nothing ambient is read: the key and the base URL are passed in.
 
@@ -18,10 +18,11 @@ use heimdall_core::config::Effort;
 use heimdall_core::errors::ErrorClass;
 use heimdall_core::secret::Secret;
 use heimdall_egress::{ROUTE_CHECK_TIMEOUT, ResolvedRoute, build_sdk_http_client, ensure_route_up};
-use heimdall_imaging::assert_metadata_free;
+use heimdall_imaging::{ImageLimits, assert_metadata_free};
 use reqwest::header::HeaderMap;
 use serde_json::{Map, Value, json};
 
+use crate::claude_models::{cache_read_per_mille, image_limits};
 use crate::guard::{Secrets, check_prompt};
 use crate::prompts::RenderedPrompt;
 use crate::provider::{LlmProvider, OutputSchema, read_output};
@@ -38,6 +39,9 @@ pub const API_VERSION: &str = "2023-06-01";
 /// rounds minutes apart). The API prices a 1-hour write at 2x input and a read at a fraction of it;
 /// see [`usage`] for how the spend ledger counts both. Generally available: no beta header.
 pub const CACHE_TTL: &str = "1h";
+/// The stop reason of Claude 5.6 and later when the output never came to match the schema it was
+/// given: a billed 200 whose content is to be thrown away.
+pub const SCHEMA_ENFORCEMENT_FAILED: &str = "schema_enforcement_failed";
 /// The SDK's defaults: two retries, backoff from half a second up to eight.
 pub const MAX_RETRIES: u32 = 2;
 const INITIAL_RETRY_DELAY: f64 = 0.5;
@@ -220,11 +224,21 @@ impl ClaudeProvider {
         tokio::time::sleep(Duration::from_secs_f64(seconds)).await;
     }
 
+    /// The model that answered: after a server-side fallback the top-level model names it.
+    fn answered_by<'a>(&'a self, msg: &'a Value) -> &'a str {
+        msg.get("model").and_then(Value::as_str).filter(|m| !m.is_empty()).unwrap_or(&self.config.model)
+    }
+
     fn provenance(&self, msg: &Value, prompt: &RenderedPrompt) -> Provenance {
-        // After a server-side fallback the top-level model names the model that answered.
-        let model =
-            msg.get("model").and_then(Value::as_str).filter(|m| !m.is_empty()).unwrap_or(&self.config.model);
-        Provenance { provider: ProviderName::Anthropic, model: model.to_owned(), prompt: prompt.id.clone() }
+        let model = self.answered_by(msg).to_owned();
+        Provenance { provider: ProviderName::Anthropic, model, prompt: prompt.id.clone() }
+    }
+
+    /// Send the body and count what the answer cost.
+    async fn ask(&self, body: &Value) -> Result<(Value, Usage), AiError> {
+        let msg = self.send(body).await?;
+        let usage = usage(&msg, self.answered_by(&msg))?;
+        Ok((msg, usage))
     }
 }
 
@@ -327,17 +341,28 @@ fn status_error(status: u16, headers: &HeaderMap) -> AiError {
 
 /// Everything billed as input, in tokens at the plain input rate: the API counts cache writes and
 /// reads apart from `input_tokens`. A 1-hour cache write ([`CACHE_TTL`]) bills at twice the input
-/// rate, so its tokens count twice; a read bills at a fraction of it but counts once. The spend
-/// ledger only knows an input and an output price, so this keeps its cost and caps from ever falling
-/// short of the bill (they run high on reads). Python counted every cache token once.
-fn usage(msg: &Value) -> Result<Usage, AiError> {
+/// rate, so its tokens count twice; a read counts at the fraction the answering model bills it at
+/// ([`cache_read_per_mille`]), rounded up. The spend ledger multiplies this by the input price, so its
+/// cost, the caps and an investigation's token budget all follow the bill. Python counted every cache
+/// token once.
+fn usage(msg: &Value, model: &str) -> Result<Usage, AiError> {
     let u = msg.get("usage").filter(|u| u.is_object()).ok_or_else(unexpected_body)?;
     let count = |name: &str| u.get(name).and_then(Value::as_i64);
     let input = count("input_tokens").ok_or_else(unexpected_body)?;
     let output = count("output_tokens").ok_or_else(unexpected_body)?;
     let written = count("cache_creation_input_tokens").unwrap_or(0);
     let read = count("cache_read_input_tokens").unwrap_or(0);
+    let read = (read * cache_read_per_mille(model) + 999) / 1000;
     Ok(Usage { input_tokens: Some(input + 2 * written + read), output_tokens: Some(output) })
+}
+
+/// Two answers to one call, both billed.
+fn both(a: Usage, b: Usage) -> Usage {
+    let sum = |a: Option<i64>, b: Option<i64>| Some(a.unwrap_or(0) + b.unwrap_or(0));
+    Usage {
+        input_tokens: sum(a.input_tokens, b.input_tokens),
+        output_tokens: sum(a.output_tokens, b.output_tokens),
+    }
 }
 
 /// The text blocks of a reply, in order.
@@ -350,8 +375,12 @@ fn text_blocks(msg: &Value) -> Result<Vec<&str>, AiError> {
         .collect())
 }
 
+fn stop_reason(msg: &Value) -> Option<&str> {
+    msg.get("stop_reason").and_then(Value::as_str)
+}
+
 fn check_stop(msg: &Value, usage: Usage) -> Result<(), AiError> {
-    match msg.get("stop_reason").and_then(Value::as_str) {
+    match stop_reason(msg) {
         Some("refusal") => {
             let category = msg
                 .get("stop_details")
@@ -366,6 +395,14 @@ fn check_stop(msg: &Value, usage: Usage) -> Result<(), AiError> {
         Some("max_tokens") => {
             Err(AiError::parse_error("the output hit max_tokens before it was complete").with_usage(usage))
         }
+        Some("model_context_window_exceeded") => {
+            Err(AiError::parse_error("the output filled the model's context window before it was complete")
+                .with_usage(usage))
+        }
+        Some(SCHEMA_ENFORCEMENT_FAILED) => Err(AiError::parse_error(format!(
+            "the model could not make its output fit the schema ({SCHEMA_ENFORCEMENT_FAILED})"
+        ))
+        .with_usage(usage)),
         _ => Ok(()),
     }
 }
@@ -393,6 +430,10 @@ impl LlmProvider for ClaudeProvider {
         true
     }
 
+    fn image_limits(&self) -> ImageLimits {
+        image_limits(&self.config.model)
+    }
+
     fn as_any(&self) -> &dyn std::any::Any {
         self
     }
@@ -403,8 +444,7 @@ impl LlmProvider for ClaudeProvider {
         max_tokens: Option<u32>,
     ) -> Result<Completion, AiError> {
         self.preflight(prompt).await?;
-        let msg = self.send(&self.body(prompt, max_tokens, None)?).await?;
-        let usage = usage(&msg)?;
+        let (msg, usage) = self.ask(&self.body(prompt, max_tokens, None)?).await?;
         let texts = text_blocks(&msg)?;
         check_stop(&msg, usage)?;
         Ok(Completion { text: texts.concat(), provenance: self.provenance(&msg, prompt), usage })
@@ -419,17 +459,23 @@ impl LlmProvider for ClaudeProvider {
         self.preflight(prompt).await?;
         let transformed = transform_schema(schema.json_schema).map_err(|e| AiError::invalid_input(e.0))?;
         let format = json!({"schema": transformed, "type": "json_schema"});
-        let msg = self.send(&self.body(prompt, max_tokens, Some(format))?).await?;
-        // The SDK validates every text block while it reads the reply, before anything else.
+        let body = self.body(prompt, max_tokens, Some(format))?;
+        let (mut msg, mut usage) = self.ask(&body).await?;
+        if stop_reason(&msg) == Some(SCHEMA_ENFORCEMENT_FAILED) {
+            // The request is valid and the same one can succeed: once more, and both are paid for.
+            let (again, more) = self.ask(&body).await.map_err(|e| e.with_usage(usage))?;
+            (msg, usage) = (again, both(usage, more));
+        }
+        check_stop(&msg, usage)?;
+        // As the SDK does: every text block has to match, and the first is the answer.
         let mut parsed = Vec::new();
         for text in text_blocks(&msg)? {
             let value = read_output(text, schema).ok_or_else(|| {
                 AiError::parse_error(format!("{}: output does not match {}", prompt.id, schema.name))
+                    .with_usage(usage)
             })?;
             parsed.push(value);
         }
-        let usage = usage(&msg)?;
-        check_stop(&msg, usage)?;
         let Some(data) = parsed.into_iter().next() else {
             return Err(AiError::parse_error(format!("{}: no structured output in the response", prompt.id))
                 .with_usage(usage));

@@ -3,7 +3,7 @@
 //!
 //! A value is read by the type of its field: `HEIMDALL_DB__POOL_SIZE=20` is a number,
 //! `HEIMDALL_LOG_JSON=no` a bool, and a map, list or whole section takes JSON
-//! (`HEIMDALL_AI__PRICES='{"claude-opus-5-5": {"input": 5, "output": 25}}'`). A field inside a map
+//! (`HEIMDALL_AI__PRICES='{"claude-opus-5-6": {"input": 4, "output": 20}}'`). A field inside a map
 //! can also be set on its own (`HEIMDALL_MAP__IMAGERY__AERIAL__URL=...`). Names are matched in any
 //! case, unknown variables are ignored, and `HEIMDALL_ADAPTER__<NAME>__<KEY>` belongs to the
 //! adapter registry. Secrets are [`Secret`], so logging and serialisation never reveal them (06 §7).
@@ -234,7 +234,7 @@ pub struct AiSettings {
 impl Default for AiSettings {
     fn default() -> Self {
         Self {
-            model: "claude-opus-5-5".to_owned(),
+            model: "claude-opus-5-6".to_owned(),
             anthropic_api_key: None,
             effort: Effort::High,
             max_tokens: 16000,
@@ -277,7 +277,7 @@ impl Default for FusionSettings {
 
 /// 13 §6: the tools that send nothing about the case to a third party. A trailing `*` matches a
 /// prefix.
-pub const DEFAULT_AUTO_TOOLS: [&str; 14] = [
+pub const DEFAULT_AUTO_TOOLS: [&str; 15] = [
     "media_crop",
     "media_ocr",
     "media_metadata",
@@ -292,6 +292,7 @@ pub const DEFAULT_AUTO_TOOLS: [&str; 14] = [
     "geo_terrain",
     "geo_satellite_history",
     "geo_match",
+    "geo_weather",
 ];
 
 /// Geolocation workbench (docs/13). Each new investigation's default budget (13 §4); the operator
@@ -450,6 +451,28 @@ impl Default for MapSettings {
     }
 }
 
+/// Trusted timestamps (EVD-006, 05 §6): the RFC 3161 authority that stamps capture manifests. Off
+/// while `url` is unset. New with the Rust backend; the Python reference has no such section.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TimestampSettings {
+    /// Where time-stamp queries are posted, e.g. `https://freetsa.org/tsr`.
+    pub url: Option<String>,
+    /// The authority's root certificate(s), PEM. Needed with `url`: a token that doesn't lead to one
+    /// of them is refused.
+    pub ca_file: Option<PathBuf>,
+    /// Egress route the authority is reached through.
+    pub route: String,
+    /// The pause between two queries of a sweep, in seconds.
+    pub interval_s: u32,
+}
+
+impl Default for TimestampSettings {
+    fn default() -> Self {
+        Self { url: None, ca_file: None, route: "vpn".to_owned(), interval_s: 15 }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -471,6 +494,7 @@ pub struct Settings {
     pub fusion: FusionSettings,
     pub geoint: GeointSettings,
     pub map: MapSettings,
+    pub timestamp: TimestampSettings,
 
     /// Set as one JSON object in `HEIMDALL_EGRESS__ROUTES` (06 §2).
     pub egress_routes: BTreeMap<String, EgressRoute>,
@@ -496,6 +520,7 @@ impl Default for Settings {
             fusion: FusionSettings::default(),
             geoint: GeointSettings::default(),
             map: MapSettings::default(),
+            timestamp: TimestampSettings::default(),
             egress_routes: BTreeMap::from([("direct".to_owned(), EgressRoute::default())]),
             upload_max_bytes_video: 4 * 1024 * 1024 * 1024,
             upload_max_bytes_other: 100 * 1024 * 1024,
@@ -655,6 +680,20 @@ mod tests {
         assert!(!settings.log_json);
         assert_eq!(settings.map_dir(), PathBuf::from("/data/map"));
         assert_eq!(settings.egress_routes["tor"].proxy.as_deref(), Some("socks5h://tor:9050"));
+    }
+
+    #[test]
+    fn evd006_timestamps_are_off_until_an_authority_is_set() {
+        assert_eq!(load(&[]).unwrap().timestamp.url, None);
+        let settings = load(&[
+            ("HEIMDALL_TIMESTAMP__URL", "https://tsa.example/tsr"),
+            ("HEIMDALL_TIMESTAMP__CA_FILE", "/run/tsa-root.pem"),
+            ("HEIMDALL_TIMESTAMP__INTERVAL_S", "2"),
+        ])
+        .unwrap();
+        assert_eq!(settings.timestamp.url.as_deref(), Some("https://tsa.example/tsr"));
+        assert_eq!(settings.timestamp.ca_file, Some(PathBuf::from("/run/tsa-root.pem")));
+        assert_eq!((settings.timestamp.route.as_str(), settings.timestamp.interval_s), ("vpn", 2));
     }
 
     #[test]

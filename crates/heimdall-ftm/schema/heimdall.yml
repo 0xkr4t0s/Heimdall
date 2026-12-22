@@ -301,7 +301,8 @@ HdConflictEvent:
 
 HdGeolocation:
   # A location the operator confirmed for an image, frame or video in the geolocation workbench
-  # (13 §7, GEO-012). One per (subject, investigation); only the operator writes it.
+  # (13 §7, GEO-012). One per (subject, investigation); only the operator writes the place, and
+  # `geo_chronolocate` adds the time to it (GEO-025).
   label: "Geolocation"
   plural: "Geolocations"
   extends:
@@ -348,6 +349,9 @@ HdGeolocation:
     confirmedAt:
       label: "Confirmed at"
       type: date
+    timeRange:
+      label: "Taken between"
+      description: "When the media was made, as an ISO 8601 interval in UTC; '..' is an open start (GEO-025)"
 
 HdAirplane:
   # FtM's `Airplane.icaoCode` is the type designator (A320), not the transponder address.

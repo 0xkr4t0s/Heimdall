@@ -41,7 +41,7 @@ use heimdall_geoint_types::{
     CandidateScore, CandidateView, ClueView, SolverElimination, SolverFacts, SolverRanked, SolverSummary,
 };
 use serde_json::{Map, Value, json};
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
 
 pub use geom::EARTH_RADIUS_M;
@@ -82,6 +82,8 @@ pub struct Options {
     pub w_confidence: f64,
     /// The learned prior's slot; 0 while GEO-018 is deferred.
     pub w_prior: f64,
+    /// The most a challenge pass takes off a score (GEO-024).
+    pub max_challenge: f64,
     pub country_tolerance_m: f64,
     pub biome_tolerance_m: f64,
     /// How far from a `viewpoint`'s point a candidate may be.
@@ -100,6 +102,7 @@ impl Default for Options {
             w_soft: 1.0,
             w_confidence: 1.0,
             w_prior: 0.0,
+            max_challenge: 1.0,
             country_tolerance_m: 5_000.0,
             biome_tolerance_m: 25_000.0,
             viewpoint_radius_m: 1_000.0,
@@ -168,7 +171,8 @@ fn kept_run(
             .iter()
             .map(|c| json!({"id": c.id, "status": c.status, "confidence": c.confidence, "constraints": c.constraints}))
             .collect::<Vec<_>>(),
-        "facts": facts.map(|f| serde_json::to_value(f).unwrap_or(Value::Null)),
+        // Challenges are about candidates, not about this part.
+        "facts": facts.map(|f| serde_json::to_value(&f.near_feature).unwrap_or(Value::Null)),
         "options": format!("{options:?}"),
     }));
     {
@@ -233,9 +237,19 @@ fn text(total: i64, gone: &[SolverElimination], conflicts: usize) -> String {
     line
 }
 
+/// The ISO codes of the countries within `within_m` metres of a point, at the resolution candidates
+/// are tested at. Empty at sea. A place two countries claim has both codes.
+pub fn countries_at(lat: f64, lon: f64, within_m: f64) -> Result<BTreeSet<String>, SolverError> {
+    let layers = layers()?;
+    let around = geom::geodesic_circle(lon, lat, within_m.max(1.0))?;
+    let units = layers.fine.unit_tree.intersecting(&layers.fine.units, &around)?;
+    Ok(units.into_iter().flat_map(|unit| layers.codes[unit].iter().cloned()).collect())
+}
+
 /// Combine the clues' constraints, eliminate and rank the candidates (13 §4.1, GEO-012).
 ///
-/// `facts` is tool output the solver can't work out itself (feature hits for `near_feature`).
+/// `facts` is what the solver can't work out itself: feature hits for `near_feature`, and what a
+/// challenge pass found against a candidate (GEO-024), which lowers that candidate's score.
 /// `prior` maps candidate IDs to a learned prior in 0..1; its weight is 0 for now (GEO-018).
 pub fn solve(
     clues: &[ClueView],
@@ -246,7 +260,11 @@ pub fn solve(
 ) -> Result<Solution, SolverError> {
     let run = kept_run(clues, facts, options)?;
     let empty = HashMap::new();
-    let (scores, gone, countries, in_play) = run.judge(candidates, prior.unwrap_or(&empty))?;
+    let (scores, gone, countries, in_play) = run.judge(
+        candidates,
+        prior.unwrap_or(&empty),
+        facts.map(|f| f.challenges.as_slice()).unwrap_or_default(),
+    )?;
     let mut ranked: Vec<&CandidateScore> = scores.iter().filter(|sc| sc.rank.is_some()).collect();
     ranked.sort_by_key(|sc| sc.rank.unwrap_or(0));
     let to_value = |v: Result<Value, serde_json::Error>| v.map_err(|e| SolverError::Data(e.to_string()));

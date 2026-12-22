@@ -1,13 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { ExpandIcon, PlayIcon, Share2Icon, XIcon } from "lucide-react"
-import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import {
-  createJobMutation,
   getEntityOptions,
-  listJobsQueryKey,
   listPivotsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { PivotOut, StatementOut } from "@/api/gen/types.gen"
@@ -18,9 +15,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { usePaletteSelection } from "@/features/command-palette/selection"
 import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
 import { propLabel, schemaLabel } from "./model"
+import { pivotBlocked, pivotValue, useRunPivot } from "./use-run-pivot"
 
 // GRAPH-002/007: one entity's values, every statement with where it came from, and the tools that
 // can take it as input, each one click away.
@@ -54,6 +53,16 @@ export function EntityPanel({
   const pivots = useQuery({
     ...listPivotsOptions({ path: { entity_id: entityId } }),
     enabled: entity.data?.case_id === caseId,
+  })
+  // The command palette offers the same pivots while this entity is open (UI-004).
+  usePaletteSelection({
+    caseId,
+    entityId,
+    caption:
+      entity.data && !elsewhere
+        ? entity.data.caption || schemaLabel(entity.data.schema)
+        : undefined,
+    onJobStarted,
   })
 
   return (
@@ -214,30 +223,7 @@ function Pivots({
   noisyActions: boolean
   onJobStarted: (jobId: string) => void
 }) {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const run = useMutation({
-    ...createJobMutation(),
-    onSuccess: (job, vars) => {
-      onJobStarted(job.job_id)
-      void queryClient.invalidateQueries({
-        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
-      })
-      const title =
-        pivots?.find((p) => p.adapter === vars.body.adapters[0])?.title ?? "Job"
-      toast.success(`Started ${title}`, {
-        action: {
-          label: "Open job",
-          onClick: () =>
-            void navigate({
-              to: "/cases/$caseId/jobs/$jobId",
-              params: { caseId, jobId: job.job_id },
-            }),
-        },
-      })
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  })
+  const run = useRunPivot(onJobStarted)
 
   return (
     <section className="flex flex-col gap-2">
@@ -253,11 +239,7 @@ function Pivots({
       ) : (
         <ul className="flex flex-col gap-1.5">
           {pivots.map((p) => {
-            const blocked = !p.enabled
-              ? (p.off_reason ?? "turned off")
-              : p.noisy && !noisyActions
-                ? "needs noisy actions on for this case"
-                : null
+            const blocked = pivotBlocked(p, noisyActions)
             const pending =
               run.isPending &&
               run.variables?.body.adapters[0] === p.adapter &&
@@ -274,9 +256,7 @@ function Pivots({
                     className="truncate font-mono text-[12px] text-muted-foreground"
                     title={p.value}
                   >
-                    {/^[0-9a-f]{64}$/.test(p.value)
-                      ? shortHash(p.value)
-                      : p.value}
+                    {pivotValue(p)}
                   </span>
                   {blocked ? (
                     <span className="text-[12px] text-muted-foreground">
@@ -289,12 +269,7 @@ function Pivots({
                   variant="outline"
                   aria-label={`Run ${p.title} on ${p.value}`}
                   disabled={blocked !== null || run.isPending}
-                  onClick={() =>
-                    run.mutate({
-                      path: { case_id: caseId },
-                      body: { adapters: [p.adapter], input: p.input },
-                    })
-                  }
+                  onClick={() => void run.run(caseId, p)}
                 >
                   {pending ? <Spinner /> : <PlayIcon />}
                   Run

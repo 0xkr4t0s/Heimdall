@@ -4,8 +4,9 @@ The AI layer in Rust (card R10, ADR-0043): the provider trait every AI task uses
 
 | Module | Holds | Python it ports |
 |--------|-------|-----------------|
-| `provider` | `LlmProvider` (`complete`, `structured`, `embed`, `vision`, `input_chars`), `OutputSchema`, the typed `structured::<T>()` helper | `ai/providers/base.py` |
+| `provider` | `LlmProvider` (`complete`, `structured`, `embed`, `vision`, `input_chars`, `image_limits`), `OutputSchema`, the typed `structured::<T>()` helper | `ai/providers/base.py` |
 | `claude` | `ClaudeProvider`: the Messages API over `heimdall-egress`'s SDK client, fail closed when the route is down | `ai/providers/claude.py` and the parts of the `anthropic` SDK 1.13.0 it uses |
+| `claude_models` | What differs by model and isn't in a reply: the picture size (`image_limits`) and the price of a cache read | — |
 | `ollama` | `OllamaProvider`: chat, structured output, embeddings, the context-size check, the vision model | `ai/providers/ollama.py` |
 | `schema` | `transform_schema`: the JSON schema the API's structured output accepts | `anthropic.lib._parse._transform` |
 | `prompts` | `Prompts` (shipped in `prompts/`, or a directory), `load`, `versions`, `render` | `ai/prompts.py` |
@@ -43,7 +44,10 @@ AI_PARITY_DIR=/tmp/ai cargo test -p heimdall-ai --test parity                  #
 ## Where it knowingly differs
 
 - **No `anthropic` crate.** The Messages API is written by hand on `heimdall-egress`'s SDK client, matching what SDK 1.13.0 sends and does: `POST /v1/messages?beta=true`, the same headers and body, 2 retries on `x-should-retry`/408/409/429/5xx and connection errors with its `retry-after-ms`/`retry-after` and backoff rules, its status mapping. The pinned `anthropic` crate turns on serde_json's `preserve_order` for the whole workspace (feature unification), which would change key order in every crate. It sends `user-agent: heimdall` and none of the SDK's `x-stainless-*` headers.
-- **Prompt caching with a 1-hour TTL** (owner decision, 2026-12-19; Python sends none). The system prompt goes as one text block with `cache_control: {"type": "ephemeral", "ttl": "1h"}` (`claude::CACHE_TTL`), so calls of the same prompt version within the hour read it from cache. The usage the ledger settles counts cache-write tokens twice (a 1-hour write bills at 2x input) and reads once, so ledger cost and caps never fall short of the bill. The parity test rewrites Python's `system` string and usage to this form before comparing.
+- **Prompt caching with a 1-hour TTL** (owner decision, 2026-12-19; Python sends none). The system prompt goes as one text block with `cache_control: {"type": "ephemeral", "ttl": "1h"}` (`claude::CACHE_TTL`), so calls of the same prompt version within the hour read it from cache. `Usage.input_tokens` is in tokens at the plain input price: a cache-write token counts twice (a 1-hour write bills at 2x input) and a read at the fraction the answering model bills (a tenth; a twentieth on Opus and Sonnet 5.5 and 5.6; a fortieth on Fable and Mythos 5.1 and 5.2; a model `claude_models` doesn't list gets a tenth, the highest), so ledger cost, caps and an investigation's token budget follow the bill with no cache prices in the price table. The parity test rewrites Python's `system` string and usage to this form before comparing.
+- **The stop reason is read before the output.** Python checked a structured reply's text against the schema first, so a refusal or a cut-off reply was a `ParseError` without usage and its paid tokens never reached the ledger. `schema_enforcement_failed` (Claude 5.6 and later: a billed 200 whose content is to be thrown away) is sent once more, both answers are paid for, and a second one is a `ParseError` that says so. `model_context_window_exceeded` is a `ParseError` like `max_tokens`. Output that doesn't match the schema carries its usage too. The parity test rewrites the expected outcome for these.
+- **Picture sizes by model.** `LlmProvider::image_limits` says what a picture is fitted to: 2,576 px and 4,784 visual tokens for Claude 4.7 and later, 1,568 px and 1,568 tokens for older ones (the sizes above which the API shrinks a picture itself, which would shift the pixel positions a model gives), 1,568 px for Ollama as in Python.
+- **The default model** is `claude-opus-5-6` (Python: `claude-opus-5-5`). `tests/contract.rs` and `heimdall-api`'s replay set the recording's.
 - **Three AI error classes.** `ModelRefused`, `AiDisabled` and `SpendCapReached` are their own classes in Python (stored by name). `heimdall-core`'s `ErrorClass` has no such classes, so `AiError` carries `AiErrorClass` and `into_adapter_error` makes them `Blocked` (also never retried). R18 should store `AiError::error_class()`, or `ErrorClass` should gain the three.
 - Bodies Python's provider crashes on (a 2xx that isn't a message, missing `usage`, embeddings that aren't numbers: `AttributeError`, `TypeError`) are `ParseError("Claude API returned an unexpected body")` / `("Ollama returned an unexpected body")`.
 - `FakeProvider`: output that doesn't match is `ParseError("<prompt>: output does not match <schema>")` (Python: pydantic's `ValidationError`); a script that ran out is `InvalidInput` (Python: `IndexError`).
@@ -57,7 +61,6 @@ AI_PARITY_DIR=/tmp/ai cargo test -p heimdall-ai --test parity                  #
 
 ## Python behaviour ported as it is
 
-- A structured reply's text blocks are checked against the schema before the stop reason, so a refusal or a cut-off reply whose text doesn't validate is `ParseError` without usage: those paid tokens are not settled into the ledger.
 - `pause_turn`, a null stop reason and HTTP 201 are taken as normal answers.
 - Ollama: a 302 (no redirect is followed without `Location`) reads as "Ollama returned no message".
 - The day window is `ts >= midnight UTC` of the reservation time: a call reserved before midnight and settled after counts for the earlier day.

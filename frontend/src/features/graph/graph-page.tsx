@@ -65,6 +65,10 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
   const [selected, setSelected] = React.useState<string | null>(root ?? null)
   // Pivot jobs started here: when one ends, the graph reloads to show what it found.
   const [pivotJobs, setPivotJobs] = React.useState<string[]>([])
+  const followJob = React.useCallback(
+    (id: string) => setPivotJobs((all) => [...all, id]),
+    []
+  )
 
   const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
   const facets = useQuery(getGraphFacetsOptions({ path: { case_id: caseId } }))
@@ -263,7 +267,7 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
               sourceTitle={sourceTitle}
               captionOf={(id) => view.nodes.find((n) => n.id === id)?.caption}
               onOpen={setSelected}
-              onJobStarted={(id) => setPivotJobs((all) => [...all, id])}
+              onJobStarted={followJob}
               onExpand={() => expand(selected)}
               onFocus={() => focus(selected)}
               onClose={() => setSelected(null)}

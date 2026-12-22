@@ -19,7 +19,7 @@ npm run build
 - `src/components/ui/`: shadcn components, generated with `npx shadcn@latest add <name>`. They are our code: edit them here.
 - `src/components/`: Heimdall components shared across features (`AppShell`, `StatusBadge`, `PageHeader`).
 - `src/index.css`: theme tokens. Keep in sync with `docs/12-ui-design.md` §3.
-- `src/api/`: generated OpenAPI client (`npm run gen:api`), added when the API exists (M0.6/M0.8).
+- `src/api/`: generated OpenAPI client (`npm run gen:api`). `openapi.json` is the Python API's document; routes that are new in Rust come from their crate's `data/openapi.json`, listed in `openapi-ts.config.ts`. `npx openapi-ts` alone regenerates the client after changing one of those.
 
 ## Rules
 

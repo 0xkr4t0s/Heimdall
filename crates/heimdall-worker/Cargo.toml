@@ -28,7 +28,11 @@ tokio.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+heimdall-imaging.workspace = true
 axum.workspace = true
+heimdall-ai.workspace = true
+heimdall-geoint-types.workspace = true
+image.workspace = true
 pretty_assertions.workspace = true
 serde.workspace = true
 serde_json.workspace = true

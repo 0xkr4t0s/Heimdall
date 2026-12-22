@@ -6,6 +6,8 @@ import { ResultView } from "./result-view"
 
 const SHA = "852b0022b732e58c7f422ffa2e5abd0cc3245098df64e21fa2205bc51b1731d6"
 
+const CASE = "01K6CASE0000000000000000001"
+
 function result(kind: string, payload: Record<string, unknown>): ResultOut {
   return {
     id: "01K6RESULT0000000000000001",
@@ -25,9 +27,40 @@ const created = {
 }
 
 describe("result views", () => {
+  it("shows a fact check with its publisher, rating and claim (MV-010)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("FactCheckHit", {
+          query: "the harbour bridge collapsed",
+          url: "https://checks.example.org/harbour-bridge",
+          title: "No, the harbour bridge did not collapse",
+          publisher: "Example Checks",
+          publisher_site: "checks.example.org",
+          rating: "False",
+          claim: "The harbour bridge collapsed on Monday",
+          claimant: "Viral posts",
+          claim_date: null,
+          review_date: "2026-11-03T00:00:00Z",
+        })}
+      />
+    )
+    expect(
+      screen.getByRole("link", {
+        name: "No, the harbour bridge did not collapse",
+      })
+    ).toHaveAttribute("href", "https://checks.example.org/harbour-bridge")
+    expect(screen.getByText("Example Checks · 2026-11-03")).toBeInTheDocument()
+    expect(screen.getByText("False")).toBeInTheDocument()
+    expect(
+      screen.getByText("The harbour bridge collapsed on Monday")
+    ).toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("MediaMetadata", {
           media_sha256: SHA,
           kind: "image",
@@ -69,9 +102,145 @@ describe("result views", () => {
     expect(screen.getByText(/All 1 tags and 1 timestamps/)).toBeInTheDocument()
   })
 
+  const credentials = {
+    media_sha256: SHA,
+    kind: "image",
+    mime: "image/jpeg",
+    status: "valid",
+    meaning: "Anyone can make such a signature under any name.",
+    remote_url: null,
+    manifests: [
+      {
+        label: "urn:c2pa:edit",
+        title: "edited.jpg",
+        generator: "Test editor 1.0",
+        signer: {
+          name: "Test signer",
+          organization: "Example Inc",
+          serial: "1",
+          algorithm: "Es256",
+          time: "2026-12-01T10:00:00Z",
+          time_trusted: false,
+          revoked: null,
+        },
+        actions: [
+          {
+            action: "c2pa.color_adjustments",
+            when: null,
+            software: "Test editor",
+            source_type: "compositeWithTrainedAlgorithmicMedia",
+            description: null,
+          },
+        ],
+        ingredients: [
+          {
+            title: "original.jpg",
+            format: "image/jpeg",
+            relationship: "parentOf",
+            manifest: "urn:c2pa:original",
+            problems: [
+              {
+                code: "assertion.dataHash.mismatch",
+                explanation: "asset hash error",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        label: "urn:c2pa:original",
+        title: "original.jpg",
+        generator: null,
+        signer: null,
+        actions: [],
+        ingredients: [],
+      },
+    ],
+    problems: [
+      {
+        code: "signingCredential.untrusted",
+        explanation: "signing certificate untrusted",
+      },
+    ],
+    ai_claimed: true,
+    tool: "heimdall-c2pa 1.0.0 (c2pa 0.92.9, trust list 2026-12-22)",
+    evidence: SHA,
+  }
+
+  it("shows signer, claims, status and what the status means (MV-017)", () => {
+    render(
+      <ResultView
+        result={result("ContentCredentials", credentials)}
+        caseId={CASE}
+      />
+    )
+    expect(
+      screen.getByText(/intact, signer not on the trust list/)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Anyone can make/)).toBeInTheDocument()
+    expect(screen.getByText("Test signer, Example Inc")).toBeInTheDocument()
+    expect(
+      screen.getByText(/time stamp authority not on the trust list/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "color adjustments · compositeWithTrainedAlgorithmicMedia · Test editor"
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByText(/AI made some or all/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Made from original.jpg with its own credentials/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/failed when added: asset hash error/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/signing certificate untrusted/)
+    ).toBeInTheDocument()
+  })
+
+  it("says a missing manifest proves nothing, and links to no remote one (MV-017)", () => {
+    const empty = {
+      ...credentials,
+      manifests: [],
+      problems: [],
+      ai_claimed: false,
+      evidence: null,
+    }
+    const { unmount } = render(
+      <ResultView
+        caseId={CASE}
+        result={result("ContentCredentials", {
+          ...empty,
+          status: "none",
+          meaning: "This file has no Content Credentials. That proves nothing.",
+        })}
+      />
+    )
+    expect(screen.getByText(/none found/)).toBeInTheDocument()
+    expect(screen.getByText(/That proves nothing/)).toBeInTheDocument()
+    expect(screen.queryByText("Signed by")).not.toBeInTheDocument()
+    unmount()
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("ContentCredentials", {
+          ...empty,
+          status: "remote",
+          remote_url: "https://manifests.example/a.c2pa",
+        })}
+      />
+    )
+    expect(
+      screen.getByText("https://manifests.example/a.c2pa")
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("shows a stripped file's warning", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("MediaMetadata", {
           media_sha256: SHA,
           kind: "image",
@@ -100,6 +269,7 @@ describe("result views", () => {
   it("lists OCR lines with their confidence (MV-016)", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("OcrText", {
           image_sha256: SHA,
           text_sha256: null,
@@ -122,6 +292,7 @@ describe("result views", () => {
   it("shows a username hit with its parsed profile (INV-001)", () => {
     render(
       <ResultView
+        caseId={CASE}
         result={result("AccountHit", {
           platform: "GitHub",
           username: "alice_example",
@@ -153,8 +324,51 @@ describe("result views", () => {
     expect(document.querySelector("img")).toBeNull()
   })
 
+  const check = {
+    check: "copied_areas",
+    title: "Copied areas",
+    image_sha256: SHA,
+    overlay_sha256: "ab".repeat(32),
+    width: 640,
+    height: 480,
+    summary: "One area appears twice.",
+    reading: "Areas in the same colour match each other almost exactly.",
+    advisory: true,
+    regions: [
+      { label: "1a", x: 40, y: 60, width: 72, height: 64 },
+      { label: "1b", x: 300, y: 200, width: 72, height: 64 },
+    ],
+    measurements: { pairs: 1 },
+  }
+
+  it("shows a forensic check as an advisory overlay with its areas (MV-011)", () => {
+    render(<ResultView result={result("ForensicCheck", check)} caseId={CASE} />)
+    const overlay = screen.getByRole("img", { name: "Copied areas overlay" })
+    const url = `/api/evidence/${check.overlay_sha256}/content?case_id=${CASE}`
+    expect(overlay).toHaveAttribute("src", url)
+    expect(overlay.closest("a")).toHaveAttribute("href", url)
+    expect(screen.getByText("One area appears twice.")).toBeInTheDocument()
+    expect(screen.getByText(/advisory only/)).toBeInTheDocument()
+    expect(screen.getByText(check.reading)).toBeInTheDocument()
+    expect(screen.getByText(/72×64 px at 300, 200/)).toBeInTheDocument()
+  })
+
+  it("shows a forensic check that found nothing without an image (MV-011)", () => {
+    const nothing = {
+      ...check,
+      overlay_sha256: null,
+      regions: [],
+      summary: "No area was found twice.",
+    }
+    render(
+      <ResultView result={result("ForensicCheck", nothing)} caseId={CASE} />
+    )
+    expect(screen.getByText("No area was found twice.")).toBeInTheDocument()
+    expect(screen.queryByRole("img")).toBeNull()
+  })
+
   it("falls back to JSON for other kinds", () => {
-    render(<ResultView result={result("Echo", { step: 2 })} />)
+    render(<ResultView result={result("Echo", { step: 2 })} caseId={CASE} />)
     expect(screen.getByText('{"step":2}')).toBeInTheDocument()
   })
 })

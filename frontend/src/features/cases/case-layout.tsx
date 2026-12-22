@@ -22,6 +22,8 @@ const TABS = [
   { to: "/cases/$caseId/graph", label: "Graph", exact: false },
   { to: "/cases/$caseId/proposals", label: "Proposals", exact: false },
   { to: "/cases/$caseId/map", label: "Map", exact: false },
+  { to: "/cases/$caseId/timeline", label: "Timeline", exact: false },
+  { to: "/cases/$caseId/incidents", label: "Incidents", exact: false },
   { to: "/cases/$caseId/evidence", label: "Evidence", exact: false },
   { to: "/cases/$caseId/jobs", label: "Jobs", exact: false },
   { to: "/cases/$caseId/notes", label: "Notes", exact: false },

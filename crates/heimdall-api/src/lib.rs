@@ -8,8 +8,8 @@
 //!   behind the operator check (`RequireOperator`), which runs before a route reads its parameters,
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
-//!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps` and the
-//!   browser hand-off of `heimdall-browser` are nested under `/api` inside this crate's. The live
+//!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
+//!   `heimdall-timeline` and the browser hand-off of `heimdall-browser` are nested under `/api` inside this crate's. The live
 //!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
@@ -26,6 +26,7 @@
 //! peer, as the Python server ran with `proxy_headers=False`: behind a reverse proxy every client is
 //! the proxy (an open question for the owner, kept as Python has it).
 
+pub mod chronolocation;
 pub mod health;
 pub mod mimetypes;
 pub mod openapi;
@@ -71,8 +72,10 @@ pub fn routes(state: AppState) -> Router {
     let behind_sign_in: Router = Router::new()
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
+        .merge(heimdall_graph::routes::stream_router::<AppState>())
         .merge(heimdall_geoint::router::<AppState>())
         .merge(heimdall_agent::router::<AppState>())
+        .merge(chronolocation::router().with_state::<AppState>(state.clone()))
         .merge(heimdall_jobs::router::<AppState>(JobsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -96,6 +99,7 @@ pub fn routes(state: AppState) -> Router {
             tiles: state.tiles.clone(),
         }))
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
+        .merge(heimdall_timeline::router::<AppState>())
         .route_layer(guard)
         .with_state(state.clone());
 

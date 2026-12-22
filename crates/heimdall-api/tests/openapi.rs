@@ -1,6 +1,7 @@
 //! The OpenAPI document against the frozen `frontend/src/api/openapi.json` (docs/08 §8, card R21):
 //! the merged document is the frozen one without the routes no crate on `main` serves yet, and those
-//! are exactly the ones `data/not_mounted.json` names. Plus 08 §3: every route the document lists,
+//! are exactly the ones `data/not_mounted.json` names. The routes that are new in Rust come on top and
+//! touch none of the frozen ones. Plus 08 §3: every route the document lists,
 //! other than sign-in and health, needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
 #![allow(clippy::unwrap_used)]
 
@@ -8,7 +9,7 @@ mod common;
 
 use std::collections::BTreeSet;
 
-use heimdall_api::openapi::{DOCUMENT, NOT_MOUNTED, merge, parts};
+use heimdall_api::openapi::{DOCUMENT, NOT_MOUNTED, added, merge, parts};
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 
@@ -33,7 +34,7 @@ fn schema_refs(value: &Value, found: &mut BTreeSet<String>) {
 
 #[test]
 fn merged_document_is_the_frozen_one_without_the_routes_still_to_come() {
-    let served = DOCUMENT.as_ref().unwrap().clone();
+    let served = merge(&parts()).unwrap();
     let mut expected = frozen();
     let not_mounted: BTreeSet<&str> = NOT_MOUNTED.iter().map(|(p, _)| p.as_str()).collect();
     let paths = expected["paths"].as_object_mut().unwrap();
@@ -72,6 +73,27 @@ fn merged_document_is_the_frozen_one_without_the_routes_still_to_come() {
     }
     for name in &reached {
         assert!(served_schemas.contains_key(name), "schema {name} is missing");
+    }
+}
+
+#[test]
+fn routes_new_in_rust_are_served_beside_the_frozen_ones() {
+    let served = DOCUMENT.as_ref().unwrap();
+    let frozen = frozen();
+    let schemas = served["components"]["schemas"].as_object().unwrap();
+    for (owner, part) in added() {
+        for (path, item) in part["paths"].as_object().unwrap() {
+            assert!(frozen["paths"].get(path).is_none(), "{owner}: {path} is a route Python had");
+            assert_eq!(&served["paths"][path], item, "{path}");
+        }
+        for name in part["components"]["schemas"].as_object().unwrap().keys() {
+            assert!(frozen["components"]["schemas"].get(name).is_none(), "{owner}: {name} is taken");
+        }
+        let mut reached = BTreeSet::new();
+        schema_refs(&part, &mut reached);
+        for name in reached {
+            assert!(schemas.contains_key(&name), "{owner}: schema {name} is missing");
+        }
     }
 }
 

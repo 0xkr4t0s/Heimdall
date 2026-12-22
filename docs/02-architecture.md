@@ -94,12 +94,14 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | Database access / migrations | sqlx: queries checked against the schema at build time (`.sqlx/` holds the committed check data), SQL migrations under `migrations/` starting from one baseline equal to Alembic's head, no ORM | [0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md) |
 | Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | [ADR-0044](adr/0044-runs-claimed-from-postgres.md) (card R18) |
 | HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
+| RFC 3161 tokens | Read by a small DER reader in `heimdall-evidence`; signatures and certificate paths checked by `rustls-webpki` on aws-lc-rs, which reqwest's TLS already brings in (RustCrypto's `cms` and `x509-tsp` had only release candidates for the current `der`) | card X.3 |
 | Browser automation | Playwright's own Node driver through `playwright-rs`, one driver and one Chromium per run, only in `heimdall-browser`; Chromium installed by that driver | [0046](adr/0046-browser-runtime-playwright-rs.md) (card R25) |
 | Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |
 | LLM | The provider trait of ADR-0010; Claude's Messages API written by hand on `heimdall-egress`'s client, matching what the Python SDK sends (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | card R10 |
 | File types | The system libmagic through the `magic` crate, as python-magic uses it (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
 | Python that remains | Separate programs under `tools/py/`, each in its own hash-locked environment, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper (`heimdall-transcribe`). The tools image (`deploy/images/tools.Dockerfile`) holds them with ffmpeg, ExifTool, Tesseract and the Whisper model, and the Rust image is built on it ([`tools/py/README.md`](../tools/py/README.md)) | 0043, card R24 |
+| Content Credentials | `heimdall-c2pa` (`tools/c2pa/`), a separate Rust program around the `c2pa` crate with no HTTP client compiled in: linked into the backend, that crate would turn on serde_json's `preserve_order` for the whole workspace ([`tools/c2pa/README.md`](../tools/c2pa/README.md)) | card W1.5 |
 | Lint / types / tests | rustfmt, clippy (warnings are errors), `cargo test`, `cargo deny`, `cargo xtask check-layers` | [08 §8](08-test-plan.md) |
 
 ## 5. Repository layout
@@ -181,6 +183,7 @@ heimdall/
 ├── migrations/                # SQL migrations run by sqlx: 0012_baseline.sql, then one file per change (ADR-0045)
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
+├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── scripts/rust_parity/       # fixture generators: the Python reference writes what the crates must match
 └── backend/                   # the Python reference, frozen; deleted at gate G3
@@ -198,8 +201,8 @@ heimdall/
 | 1 | `heimdall-http` | Problem responses, request parameters checked with FastAPI's and pydantic's errors, session and CSRF guard (the session store is a trait `heimdall-auth` implements), security headers and fallbacks, pagination and cursors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py`, the middleware and catch-all of `api/app.py` |
 | 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
 | 1 | `heimdall-contract` | The recorded exchanges of the Python API (every route, ids and timestamps as variables) and the test harness that replays them against any base URL and reports each difference | new; recorded by `scripts/rust_parity/contract_api.py` |
-| 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, routes | `evidence/` |
-| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, routes | `graph/` (rest) |
+| 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, trusted timestamps (EVD-006), routes | `evidence/` |
+| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, entity streams in and out, routes | `graph/` (rest) |
 | 2 | `heimdall-ai` | Provider trait, Claude, Ollama, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
 | 2 | `heimdall-auth` | Argon2id, TOTP, server-side sessions, CSRF, routes | `auth/` |
 | 2 | `heimdall-solver` | The constraint solver and its bundled layers, pure and offline | `geoint/solver.py`, `geoint/data/` |
@@ -211,11 +214,12 @@ heimdall/
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
 | 4 | `heimdall-adapters` | The adapter catalogue: the one list of compiled-in adapters (`registry()`), and each adapter crate re-exported under its adapter name (`heimdall_adapters::ai_extract`) | `Registry.discover()` |
+| 4 | `heimdall-timeline` | Time claims about each media item of a case, their trust and conflicts, the best estimate of when it was made (MV-018); the media of one event with their confirmed locations and times (MV-019); routes | new in Rust (W1.4, W1.12) |
 | 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
 | 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
-| 6 | `heimdall-ai-eval` | Extraction eval and, later, the geolocation eval | `ai_eval/` |
-| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval | `cli.py` |
+| 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
+| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
 
 **Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests, as the Python API does), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
 
@@ -228,7 +232,7 @@ heimdall/
 4. **Three wiring lists are shared.** A card adds exactly its own line to one of them, and that line is the only edit it makes outside its crate: an adapter card adds its crate to `heimdall-adapters`; a domain card adds its router to `heimdall-api`; the agent card adds its hook to `heimdall-worker`. If the list's crate isn't on `main` yet, the card leaves the line to that crate's card, which wires everything `main` holds. Two cards that add lines at once keep both.
 5. **Adapters never see the database.** They hold a run context, as today. A platform crate that does writes its own SQL with `sqlx::query!` for its own tables and takes a `&mut PgConnection`, so the caller owns the transaction ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)); a change to a query or a migration refreshes `.sqlx/` in the same commit.
 6. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
-7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 26 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
+7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 27 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
 
 ## 6. Key runtime flows
 
