@@ -3,12 +3,11 @@
 #![allow(clippy::unwrap_used)]
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
 use heimdall_adapter_inv_email::parse::{Line, Profile, Status, parse_line, parse_profile};
 use heimdall_adapter_inv_email::{EmailInput, adapter, control_address};
-use heimdall_adapter_sdk::testing::{FakeContext, Reply, ScriptedServer};
+use heimdall_adapter_sdk::testing::{FakeContext, Reply, ScriptedServer, fake_tool};
 use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, DynAdapter, ErrorClass, ResolvedRoute, RunSummary, is_cancelled,
 };
@@ -36,11 +35,10 @@ impl Tool {
         fs::write(dir.path().join("lines"), lines).unwrap();
         let here = dir.path().display();
         let script = format!(
-            "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'holehe 1.61'; exit 0; fi\n\
+            "if [ \"$1\" = --version ]; then echo 'holehe 1.61'; exit 0; fi\n\
              printf '%s\\n' \"$@\" > {here}/args\nenv > {here}/env\ncat {here}/lines\n{after}\n"
         );
-        fs::write(dir.path().join("tool"), script).unwrap();
-        fs::set_permissions(dir.path().join("tool"), fs::Permissions::from_mode(0o755)).unwrap();
+        fake_tool(&dir.path().join("tool"), &script).unwrap();
         Self { dir }
     }
 
