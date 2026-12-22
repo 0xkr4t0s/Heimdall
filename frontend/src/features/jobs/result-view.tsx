@@ -1,9 +1,16 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
+import {
+  type CompanyCandidate,
+  CompanyCandidateView,
+  type CompanyLookup,
+  CompanyLookupView,
+  type CompanyRecord,
+  CompanyRecordView,
+} from "./company-view"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-003 /
-// INV-004 / INV-009: metadata, fact-check, forensic checks, OCR, Content Credentials, extraction,
-// username, avatar, email and phone results get a readable view; other kinds show their JSON.
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-003 / INV-004 / INV-005 /
+// INV-009: results with a readable view of their own; other kinds show their JSON.
 export function ResultView({
   result,
   caseId,
@@ -25,6 +32,20 @@ export function ResultView({
       <AvatarView
         data={result.payload as unknown as AccountAvatar}
         caseId={caseId}
+      />
+    )
+  if (result.kind === "CompanyLookup")
+    return (
+      <CompanyLookupView data={result.payload as unknown as CompanyLookup} />
+    )
+  if (result.kind === "CompanyRecord")
+    return (
+      <CompanyRecordView data={result.payload as unknown as CompanyRecord} />
+    )
+  if (result.kind === "CompanyCandidate")
+    return (
+      <CompanyCandidateView
+        data={result.payload as unknown as CompanyCandidate}
       />
     )
   if (result.kind === "ContentCredentials")

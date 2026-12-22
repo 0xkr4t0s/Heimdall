@@ -34,6 +34,7 @@ heimdall-adapter-geo-terrain.workspace = true
 heimdall-adapter-geo-tiles.workspace = true
 heimdall-adapter-geo-weather.workspace = true
 heimdall-adapter-inv-avatar.workspace = true
+heimdall-adapter-inv-company.workspace = true
 heimdall-adapter-inv-email.workspace = true
 heimdall-adapter-inv-phone.workspace = true
 heimdall-adapter-inv-username.workspace = true

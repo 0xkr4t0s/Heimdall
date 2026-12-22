@@ -213,6 +213,27 @@ pub fn entity_id(case_id: &str, schema: &str, props: &Props) -> Result<String, I
     })
 }
 
+/// `hd-r-<sha1>`: the ID of an entity that has no strong identifier but comes from a source's own
+/// numbered record (an officer of a company register, one appointment). The same record read again
+/// lands on the same entity. It says nothing across sources or cases, so it gives no fingerprint:
+/// two records of one person stay two entities until they are merged.
+pub fn record_id(case_id: &str, schema: &str, source: &str, record: &str) -> String {
+    format!("hd-r-{}", sha1([case_id, schema, source, record].map(str::to_owned)))
+}
+
+/// The number a company has in its country's register, as [`n::company`] writes it without an LEI
+/// (`gb:00445790`), whether or not an LEI is known too. `None` without a usable pair.
+pub fn register_number(props: &Props) -> Option<String> {
+    n::company(Some(first(props, "jurisdiction")?), Some(first(props, "registrationNumber")?), None).ok()
+}
+
+/// Whether numbers in this register are given out once for the whole country, so that (jurisdiction,
+/// number) names one company (03 §3). German numbers repeat between courts, and American, Canadian and
+/// Emirati ones between states.
+pub fn numbers_are_national(jurisdiction: &str) -> bool {
+    !matches!(jurisdiction, "de" | "us" | "ca" | "ae") && !jurisdiction.contains('-')
+}
+
 /// Case-independent SHA-1 of (schema family, strong identifier); `None` without one.
 pub fn fingerprint(schema: &str, props: &Props) -> Result<Option<String>, IdentityError> {
     let Some(key) = strong_key(schema, props)? else { return Ok(None) };

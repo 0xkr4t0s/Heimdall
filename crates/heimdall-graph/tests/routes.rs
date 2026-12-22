@@ -464,3 +464,85 @@ async fn inv003_accounts_sharing_an_avatar_are_suggested_never_merged() {
     api.entity(&cid, "HdSameAvatar", link(1, 2)).await;
     assert_eq!(api.get(&suggestions).await.body["items"], json!([]));
 }
+
+/// INV-005, GRAPH-003: one company known by its LEI from one source and by its register number from
+/// another is one entity; different LEIs and other countries stay apart.
+#[tokio::test]
+async fn inv005_an_lei_record_and_a_register_record_of_one_company_merge() {
+    let Some(api) = Api::new().await else { return };
+    let case = api.case("c").await;
+    let by_number = api
+        .entity(
+            &case,
+            "Company",
+            json!({"name": ["Harbour Trading Ltd"], "jurisdiction": ["gb"], "registrationNumber": ["01234567"]}),
+        )
+        .await;
+    let abroad = api
+        .entity(
+            &case,
+            "Company",
+            json!({"name": ["Autre"], "jurisdiction": ["fr"], "registrationNumber": ["01234567"]}),
+        )
+        .await;
+    let by_lei = api
+        .entity(
+            &case,
+            "Company",
+            json!({"name": ["HARBOUR TRADING LIMITED"], "leiCode": ["529900T8BM49AURSDO55"],
+                   "jurisdiction": ["GB"], "registrationNumber": ["01 234 567"]}),
+        )
+        .await;
+    assert_eq!(by_lei["id"], by_number["id"], "{by_lei}");
+    assert_ne!(abroad["id"], by_number["id"]);
+    // Another LEI under the same number is another company; the number's owner is not touched.
+    let other = api
+        .entity(
+            &case,
+            "Company",
+            json!({"name": ["Other"], "leiCode": ["213800LH1BZH3DI6G760"], "jurisdiction": ["gb"],
+                   "registrationNumber": ["01234567"]}),
+        )
+        .await;
+    assert_ne!(other["id"], by_number["id"]);
+    // Read again by its LEI alone, it is still the merged one.
+    let again =
+        api.entity(&case, "Company", json!({"name": ["Harbour"], "leiCode": ["529900T8BM49AURSDO55"]})).await;
+    assert_eq!(again["id"], by_number["id"]);
+    // Two German courts give out the same number: it doesn't make the two companies one.
+    let hrb = json!({"name": ["Hafen GmbH"], "jurisdiction": ["de"], "registrationNumber": ["HRB 1234"]});
+    let hamburg = api.entity(&case, "Company", hrb).await;
+    let munich = api
+        .entity(
+            &case,
+            "Company",
+            json!({"name": ["Berg GmbH"], "leiCode": ["5493001KJTIIGC8Y1R12"], "jurisdiction": ["de"],
+                   "registrationNumber": ["HRB 1234"]}),
+        )
+        .await;
+    assert_ne!(munich["id"], hamburg["id"]);
+}
+
+/// The same record of a source read twice is one entity, though nothing identifies it in the world.
+#[tokio::test]
+async fn inv005_an_entity_without_a_strong_identifier_is_found_again_by_its_record() {
+    let Some(api) = Api::new().await else { return };
+    let case = api.case("c").await;
+    let source = Source::operator();
+    let mut conn = api.db.runtime().begin().await.unwrap();
+    let mut props = Props::new();
+    props.set("name", ["Jane Example"]);
+    let mut ids = Vec::new();
+    for record in ["officer:1", "officer:1", "officer:2"] {
+        let options = WriteOptions {
+            unkeyed_id: Some(heimdall_ftm::record_id(&case, "Person", "inv_company", record)),
+            ..WriteOptions::default()
+        };
+        let written =
+            service::write_entity(&mut conn, &case, "Person", &props, &source, options).await.unwrap();
+        ids.push(written.entity.id);
+    }
+    assert_eq!(ids[0], ids[1]);
+    assert_ne!(ids[0], ids[2]);
+    assert!(ids[0].starts_with("hd-r-"));
+}

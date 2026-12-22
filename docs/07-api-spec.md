@@ -132,7 +132,7 @@ No adapter matches `ti_pdns_*` and `ti_ip_*` before W2.14; those steps pick them
 | `reverse_video_search` | `media_ingest` → `media_keyframes` → *(operator selects frames)* → `revimg_*` × frames → fusion |
 | `reverse_image_search` | `revimg_*` → fusion |
 | `media_inspect` | `media_metadata` → `media_c2pa` → `media_ocr` → `media_forensics` |
-| `company_lookup` | `inv_companies_house`, `inv_gleif`, `inv_opencorporates`?, `inv_opensanctions_match` |
+| `company_lookup` | `inv_company` (Companies House, GLEIF, OpenCorporates?), `inv_opensanctions_match` |
 | `page_capture` | `capture_page` (+ archive if enabled) |
 | `geolocate_round` · `geolocate_tool` | Started only by the geolocation agent runtime (13 §4.2), never by the UI: one `geolocate_round` job per agent round (the agent adapter, input `{investigation_id, round}`) and one `geolocate_tool` job per tool call the round asked for. Both carry `investigation_id` |
 | `monitor` | Started only by the monitors engine: one check of one monitor, one run of its adapter ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)) |
