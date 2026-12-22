@@ -229,6 +229,12 @@ describe("jobs panel (UI-002)", () => {
     )
     await renderApp(`/cases/${CASE}/jobs`)
     expect(await screen.findByText("What else was here")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Open results" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(
+        new RegExp(`^/cases/${CASE}/map/nearby\\?.*km=5.*job=${failed.id}`)
+      )
+    )
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Run again" }))

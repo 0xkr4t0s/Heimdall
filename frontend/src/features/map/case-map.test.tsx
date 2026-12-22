@@ -406,6 +406,36 @@ describe("Case Map tab (GEO-003 part)", () => {
     ).toBeInTheDocument()
   })
 
+  it("asks what else was at a location, a file's position and any point (GEO-030)", async () => {
+    serve({ entities: [geolocation()], results: [metadata()] })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    const search = (link: HTMLElement) =>
+      Object.fromEntries(
+        new URL(link.getAttribute("href")!, "http://localhost").searchParams
+      )
+    const confirmed = await screen.findByRole("region", {
+      name: "Confirmed locations",
+    })
+    const name = "What else was here?"
+    expect(
+      search(await within(confirmed).findByRole("link", { name }))
+    ).toMatchObject({ at: "48.85840, 2.29450", name: "Harbour gate" })
+    const gps = screen.getByRole("region", { name: "GPS in file metadata" })
+    expect(
+      search(await within(gps).findByRole("link", { name }))
+    ).toMatchObject({ at: "51.50070, -0.12460" })
+
+    // An empty point of the map, in the last day while the map shows now.
+    await user.click(screen.getByText("click at 52"))
+    const bar = screen.getByText("52.00000, -5.20000").parentElement!
+    const asked = search(within(bar).getByRole("link", { name }))
+    expect(asked.at).toBe("52.00000, -5.20000")
+    expect(Date.parse(asked.to) - Date.parse(asked.from)).toBe(86_400_000)
+    await user.click(within(bar).getByRole("button", { name: "Close" }))
+    expect(screen.queryByText("52.00000, -5.20000")).not.toBeInTheDocument()
+  })
+
   it("shows confirmed geolocations and evidence GPS, on the map and in words", async () => {
     serve({
       entities: [geolocation()],

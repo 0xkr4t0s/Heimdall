@@ -663,6 +663,14 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     expect(
       within(after).getByRole("link", { name: "Open in the graph" })
     ).toHaveAttribute("href", `/cases/${CASE}/graph?root=geo-entity-1`)
+    expect(
+      within(after).getByRole("link", { name: "What else was here?" })
+    ).toHaveAttribute(
+      "href",
+      expect.stringMatching(
+        new RegExp(`^/cases/${CASE}/map/nearby\\?at=.*name=Tower`)
+      )
+    )
   })
 
   it("GEO-025: starts the run that works out when it was taken, once a place is confirmed", async () => {

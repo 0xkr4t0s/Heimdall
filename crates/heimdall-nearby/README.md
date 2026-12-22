@@ -13,7 +13,9 @@ What else was at a place in a window of time (card Q5d, GEO-030, [ADR-0057](../.
 | `movers` | Tracks of every source put together, their names, and the pairs (`heimdall_collector::near`) |
 | `routes` | `router(NearbyState)`, mounted by `heimdall-api`; `openapi()`, its part of the document (`data/openapi.json`) |
 
-## For the screen (Q5e)
+## For the screen
+
+Built in Q5e: `frontend/src/features/nearby/`. What it keeps to:
 
 1. Ask `POST /nearby` and show it at once. Start `POST /cases/{id}/nearby` when the operator wants the outside sources too, and read `GET /nearby/{job_id}` whenever the job's events say that something changed.
 2. **Show both lists of sources.** One that is named in both means earlier searches in the first and this one in the second. When the job has ended, asking `POST /nearby` again gives everything in one answer, with pairs across the archive and the collector.

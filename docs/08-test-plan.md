@@ -1038,6 +1038,8 @@ The rules are tested without a database (`place`, `hit`, `question`, and `near` 
 - GEO-030, who met whom: coming alongside is a meeting; lying side by side all along, passing, another height and a gap are not; the pairs found among 40 ships drifting at random are those a full comparison finds.
 - GEO-030, sources: an empty Heimdall names all eight, and where nothing is collected says so; a table that can't be read fails alone; one result found in two cases is there once, and deleted evidence isn't offered.
 - GEO-030, the job: every source that is on and reaches the time gets an input its adapter takes; the others are named with the reason; none left is a 409 and no job; failed, empty and running runs are told apart.
+- GEO-030, the screen: the address is asked as it stands, and nothing is asked before the time is known; a failed answer or source never reads as "nothing found"; a job that asked something else isn't mixed in; hits of both answers are listed once, by time.
+- GEO-030, adding a hit: stored positions become evidence first; another case's file is copied and has to be the same bytes, else nothing enters the graph; a try that failed half-way is done again without doubles; what the case has already is said, and an archived case offers nothing. In the browser test one case's located picture is found from another and added there.
 - Live: `cargo test -p heimdall-nearby --test live -- --ignored --nocapture` asks the three sources that need no key about an airport three days ago (about 50 MB).
 
 ### Critical test cases, tracks and the time slider (cards W3.5 and W3.9)

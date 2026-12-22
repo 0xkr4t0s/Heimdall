@@ -32,6 +32,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { GeolocateButton } from "@/features/geolocate/geolocate-button"
 import { formatDistance } from "@/features/geolocate/model"
+import { nearbyIncident } from "@/features/nearby/model"
 import {
   Axis,
   Lane,
@@ -244,7 +245,7 @@ function IncidentView({
             </p>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             to="/cases/$caseId/graph"
             params={{ caseId }}
@@ -252,6 +253,14 @@ function IncidentView({
             className={cn(buttonVariants({ variant: "outline" }))}
           >
             Open in graph
+          </Link>
+          <Link
+            to="/cases/$caseId/map/nearby"
+            params={{ caseId }}
+            search={nearbyIncident(data)}
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            What else was here?
           </Link>
           <Button onClick={() => setAdding(true)}>Add media</Button>
         </div>

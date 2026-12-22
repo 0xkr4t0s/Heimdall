@@ -22,6 +22,7 @@ import { StateMark } from "@/components/state-mark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MapView, type MapClick } from "@/features/map/map-view"
+import { NearbyMediaLink } from "@/features/nearby/nearby-link"
 import { readPreference, writePreference } from "@/lib/preferences"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
@@ -1151,6 +1152,15 @@ function CandidateDetail({
               >
                 Open in the graph
               </Link>
+            ) : null}
+            {centre ? (
+              <NearbyMediaLink
+                button
+                caseId={caseId}
+                point={centre}
+                sha256={investigation.subject_sha256}
+                name={candidateName(c)}
+              />
             ) : null}
             {readOnly ? null : (
               <ChronolocateButton

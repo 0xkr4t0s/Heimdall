@@ -210,6 +210,51 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible()
   await noSidewaysScroll(page)
 
+  // What else was there (GEO-030): the file doesn't say when it was made, so the operator does.
+  const caseMapUrl = page.url()
+  await onMap.getByRole("link", { name: "What else was here?" }).first().click()
+  await expect(
+    page.getByText(/The time of this place isn't known/)
+  ).toBeVisible()
+  const question = page.getByRole("form", { name: "Place and time" })
+  await expect(question.getByLabel("Latitude, longitude")).toHaveValue(position)
+  const field = (ms: number) =>
+    new Date(ms - new Date(ms).getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 16)
+  await question.getByLabel(/^From/).fill(field(Date.now() - 3_600_000))
+  await question.getByLabel(/^To/).fill(field(Date.now() + 120_000))
+  await question.getByRole("button", { name: "Search" }).click()
+  const results = page.getByRole("list", { name: "Results by time" })
+  await results.getByRole("button", { name: /street\.png/ }).click()
+  await expect(results.getByText("In this case")).toBeVisible()
+  await expect(
+    page.getByRole("list", { name: "Already in Heimdall" })
+  ).toContainText("Nothing found. From earlier searches only.")
+  await noSidewaysScroll(page)
+
+  // The same question in another case finds the picture there, and adds it with its evidence.
+  const asked = new URL(page.url()).search
+  await page.goto("/cases")
+  await page.getByRole("button", { name: "New case" }).first().click()
+  await caseDialog.getByLabel("Title").fill("E2E nearby")
+  await caseDialog.getByRole("button", { name: "Create case" }).click()
+  await expect(page).toHaveURL(/\/cases\/[0-9A-Z]{26}$/)
+  await page.goto(`${new URL(page.url()).pathname}/map/nearby${asked}`)
+  await results.getByRole("button", { name: /street\.png/ }).click()
+  await expect(
+    results.getByRole("link", { name: "E2E geolocate" })
+  ).toBeVisible()
+  await results.getByRole("button", { name: "Add to the case" }).click()
+  await expect(results.getByText("In this case")).toBeVisible()
+  await results.getByRole("link", { name: "Graph" }).click()
+  await expect(
+    page
+      .getByRole("navigation", { name: "Entities in view" })
+      .getByRole("button", { name: "street.png Image" })
+  ).toBeVisible()
+  await page.goto(caseMapUrl)
+
   // And the graph has the geolocation, linked to the picture.
   await sections.getByRole("link", { name: "Graph" }).click()
   const inView = page.getByRole("navigation", { name: "Entities in view" })
