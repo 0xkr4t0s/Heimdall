@@ -96,6 +96,37 @@ describe("what the operator may do next", () => {
     expect(held.actions).toEqual(["cancel"])
     expect(held.held).toHaveLength(1)
   })
+
+  it("keeps calls held for private details apart from the approval (AI-013)", () => {
+    const calls = [
+      call({ id: "1.1", state: "held", outside: true }),
+      {
+        ...call({ id: "1.2", state: "held", outside: false }),
+        private: [{ kind: "name", value: "Jane Doering", field: "query" }],
+      },
+    ]
+    const controls = (outside_tools: "ask" | "allowed", paused = false) =>
+      agentControls(
+        inv(
+          { phase: "tools", outside_tools, paused, calls },
+          { status: "waiting" }
+        )
+      )
+    const asked = controls("ask")
+    expect(asked.held.map((c) => c.id)).toEqual(["1.1"])
+    expect(asked.privateCalls.map((c) => c.id)).toEqual(["1.2"])
+    const allowed = controls("allowed")
+    expect(allowed.held).toEqual([])
+    expect(allowed.actions).toEqual(["cancel"])
+    // After a pause the runtime asks again, so going on is the header's to offer.
+    expect(controls("allowed", true)).toMatchObject({
+      privateCalls: [],
+      actions: ["resume", "next", "cancel"],
+    })
+    expect(
+      agentLine(inv({ wait: wait("private_values") }, { status: "waiting" }))
+    ).toMatchObject({ tone: "warning" })
+  })
 })
 
 describe("what the agent is doing", () => {

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT payload->>'text' AS \"text!\" FROM geoint.step\n               WHERE investigation_id = $1 AND kind = 'operator' AND payload->>'action' = 'feedback'\n                 AND payload->>'text' IS NOT NULL\n           UNION ALL SELECT summary || ' ' || value::text FROM geoint.clue\n               WHERE investigation_id = $1 AND origin = 'operator'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "text!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0872e2853dc00f88a43a5939ed6152cfbbaeaa475ee6b301ba738f134a8ec8b5"
+}

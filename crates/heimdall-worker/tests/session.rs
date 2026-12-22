@@ -2,6 +2,7 @@
 //! schema the model takes.
 #![allow(clippy::unwrap_used)]
 
+use heimdall_agent::guard;
 use heimdall_agent::rules::is_tool;
 use heimdall_agent::session::{looking, words};
 use heimdall_ai::conversation::{Conversation, Tool};
@@ -21,7 +22,7 @@ fn ai012_every_tool_of_the_catalogue_can_be_offered_in_a_session() {
             approval: ToolApproval::Auto,
             input_schema: registered.adapter.input_schema().as_object().unwrap().clone(),
         };
-        match words::job_tool(&offer) {
+        match words::job_tool(&offer, guard::leaves(meta)) {
             Some(tool) => tools.push(tool),
             None => unusable.push(meta.name.clone()),
         }
@@ -34,4 +35,22 @@ fn ai012_every_tool_of_the_catalogue_can_be_offered_in_a_session() {
     let prompt = RenderedPrompt::new("test.v1", "", "Look.");
     assert!(tools.len() > 15, "{} tools", tools.len());
     Conversation::new(&prompt, &tools).unwrap();
+}
+
+/// AI-013: which calls are checked for private details of the case before they run. A tool that isn't
+/// named here sends its input out, or has to be looked at.
+#[test]
+fn ai013_only_the_tools_that_work_on_this_machine_go_unchecked() {
+    let registry = heimdall_adapters::registry(&[]).unwrap();
+    let mut stay: Vec<&str> = registry
+        .iter()
+        .map(|r| r.adapter.meta())
+        .filter(|meta| is_tool(&meta.name) && !guard::leaves(meta))
+        .map(|meta| meta.name.as_str())
+        .collect();
+    stay.sort_unstable();
+    assert_eq!(
+        stay,
+        ["geo_suncalc", "media_crop", "media_keyframes", "media_metadata", "media_ocr", "media_transcribe",]
+    );
 }

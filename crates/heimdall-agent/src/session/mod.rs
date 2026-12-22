@@ -16,11 +16,13 @@
 //! - [`store`]: the rows, and the guarded transactions a run writes in.
 //! - [`budget`]: dollars and minutes.
 //! - [`looking`]: `evidence_list` and `evidence_view`.
+//! - [`reader`]: text from outside, which the model gets only as quotes a separate call picked (AI-013).
 //! - [`words`]: everything the runtime says to the model, tool results included.
 
 pub mod budget;
 pub mod control;
 pub mod looking;
+pub mod reader;
 pub mod recover;
 mod run;
 pub mod store;

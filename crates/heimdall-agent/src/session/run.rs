@@ -5,23 +5,27 @@ use std::future::Future;
 use std::pin::pin;
 use std::time::{Duration, Instant};
 
-use heimdall_adapter_sdk::{AdapterError, SessionAnswer, SessionEnd, cancelled, picture_label};
+use futures::StreamExt as _;
+use heimdall_adapter_sdk::{AdapterError, ErrorClass, SessionAnswer, SessionEnd, cancelled, picture_label};
 use heimdall_ai::conversation::{Conversation, Part, Role, Tool, ToolCall, ToolResult};
 use heimdall_ai::prompts;
 use heimdall_ai::reply::{Outcome, Turn, TurnOptions, Unfinished};
 use heimdall_ai::turn::{Caller, TurnError, take_turn};
-use heimdall_ai::{AiError, LlmProvider};
+use heimdall_ai::{AiError, AiErrorClass, LlmProvider};
 use heimdall_geoint::service::{self, GeointError};
-use heimdall_geoint_types::{MAX_CALLS_PER_ROUND, Phase, ToolRequest};
+use heimdall_geoint_types::{MAX_CALLS_PER_ROUND, Phase, ToolRequest, ToolResult as GeointResult};
 use heimdall_imaging::ImageLimits;
 use heimdall_jobs::agent::{RoundEnd, SessionRun};
 use heimdall_jobs::events;
+use heimdall_jobs::llm::AskError;
 use serde_json::{Map, Value, json};
 use tokio::time::MissedTickBehavior;
 
+use crate::guard;
 use crate::rules::{self, cut};
 use crate::runtime::{AgentRuntime, end_round, is_final, parse_agent};
 use crate::session::looking::{self, Seen, View};
+use crate::session::reader::{self, Contents, Outside, Reading};
 use crate::session::store::{Begun, Found, Known, Out, Round, Session, Writing};
 use crate::session::{budget, store, words};
 
@@ -31,6 +35,8 @@ const TURN: Duration = Duration::from_secs(600);
 const ROOM: Duration = Duration::from_secs(300);
 /// What a run keeps back to store a turn before the runner stops it.
 const MARGIN: Duration = Duration::from_secs(5);
+/// How many results are read at once.
+const READERS: usize = 4;
 /// How often a run shows that it is alive.
 const BEAT: Duration = Duration::from_secs(20);
 /// What a turn that was cut off gets on the second try: the most any Claude model writes.
@@ -189,7 +195,9 @@ impl Runner<'_> {
             .await
             .map_err(|e| self.geoint(e))?;
         for offer in &offered.tools {
-            match words::job_tool(offer) {
+            let leaves =
+                self.runtime.registry.get(&offer.tool).is_none_or(|r| guard::leaves(r.adapter.meta()));
+            match words::job_tool(offer, leaves) {
                 Some(tool) => tools.push(tool),
                 None => tracing::warn!(tool = %offer.tool, "session.tool_without_usable_schema"),
             }
@@ -261,6 +269,7 @@ impl Runner<'_> {
             return Ok(false);
         }
 
+        self.read(session, &calls, &mut known).await?;
         let mut shown = Shown::new(&session.conversation, limits);
         let mut results = Vec::new();
         for call in &calls {
@@ -269,7 +278,8 @@ impl Runner<'_> {
             let answered = self.alive(&session.id, async {
                 match found {
                     Some(Known::Answer(answer)) => self.parts(answer, &mut shown).await,
-                    Some(Known::Result(result)) => self.parts(words::job_answer(&result), &mut shown).await,
+                    // `read` has made an answer of each.
+                    Some(Known::Result(_)) => Err(AdapterError::parse_error("a result wasn't read").into()),
                     None => self.look(call, &mut shown).await,
                 }
             });
@@ -283,6 +293,121 @@ impl Runner<'_> {
         session.heard_seq = heard_seq;
         self.keep(session, stored, &shown.new).await?;
         Ok(true)
+    }
+
+    /// Makes answers of the jobs' results. What came from outside is read by a call of its own first
+    /// ([`reader`]), and the answer is kept, so that a run that takes over doesn't pay for it again.
+    async fn read(
+        &self,
+        session: &Session,
+        calls: &[ToolCall],
+        known: &mut BTreeMap<String, Known>,
+    ) -> Step<()> {
+        // Calls that asked for the same share a job and its result.
+        let mut jobs: BTreeMap<String, (Box<GeointResult>, Vec<ToolCall>)> = BTreeMap::new();
+        for call in calls {
+            if let Some(Known::Result(result)) = known.get(&call.id) {
+                let same = jobs.entry(result.call_id.clone()).or_insert_with(|| (result.clone(), Vec::new()));
+                same.1.push(call.clone());
+            }
+        }
+        let mut unread = Vec::new();
+        for (result, same) in jobs.into_values() {
+            let mut contents = Contents::new();
+            if let Some(run_id) = result.run_id.as_deref().filter(|_| reader::is_outside(&result)) {
+                let mut conn = self.runtime.db.acquire().await.map_err(|e| self.db(e))?;
+                contents = store::contents(&mut conn, &self.round.case_id, run_id)
+                    .await
+                    .map_err(|e| self.geoint(e))?;
+            }
+            let texts = reader::texts(&result, &contents);
+            if texts.is_empty() {
+                let answer = reader::answer(&result, &contents, &Reading::default());
+                known.extend(same.iter().map(|c| (c.id.clone(), Known::Answer(answer.clone()))));
+            } else {
+                unread.push((result, contents, texts, same));
+            }
+        }
+        if unread.is_empty() {
+            return Ok(());
+        }
+        if self.spend(session).await?.exhausted().is_some() {
+            return Err(Stop::End(SessionEnd::Yielded));
+        }
+        let reading = async {
+            let mut readings = futures::stream::iter(unread)
+                .map(|(result, contents, texts, same)| async move {
+                    let read = self.reading(&result, &texts).await;
+                    (result, contents, texts, same, read)
+                })
+                .buffer_unordered(READERS);
+            let mut stop = None;
+            // One that failed doesn't lose what the others have been paid for.
+            while let Some((result, contents, texts, same, read)) = readings.next().await {
+                let (reading, ai) = match read {
+                    Ok(read) => read,
+                    Err(e) => {
+                        stop.get_or_insert(e);
+                        continue;
+                    }
+                };
+                let answer = reader::answer(&result, &contents, &reading);
+                let files: Vec<String> = contents.into_keys().collect();
+                let mut w = self.writing(Some(&session.id), &files).await?;
+                for call in &same {
+                    w.answered(&session.id, &call.id, &call.name, &answer)
+                        .await
+                        .map_err(|e| self.geoint(e))?;
+                    known.insert(call.id.clone(), Known::Answer(answer.clone()));
+                }
+                // The conversation holds words of these files: deleting one has to take them out.
+                w.add_pictures(&session.id, &files).await.map_err(|e| self.geoint(e))?;
+                let counts = reading.counts(&texts);
+                let mut step = json!({
+                    "event": "outside_read", "round": w.st.round, "call_id": result.call_id, "tool": result.tool,
+                    "texts": counts.texts, "quoted": counts.quoted, "withheld": counts.withheld, "ai": ai,
+                });
+                if reading.is_failed() {
+                    step["failed"] = json!(true);
+                }
+                let step = step.as_object().cloned().unwrap_or_default();
+                w.step("runtime", step).await.map_err(|e| self.geoint(e))?;
+                self.commit(w).await?;
+            }
+            stop.map_or(Ok(()), Err)
+        };
+        self.alive(&session.id, reading).await?
+    }
+
+    /// Has the texts read by the case's model, without tools and without the conversation.
+    async fn reading(
+        &self,
+        result: &GeointResult,
+        texts: &[Outside],
+    ) -> Step<(Reading, BTreeMap<String, String>)> {
+        let left = self.run.deadline.saturating_duration_since(Instant::now()).saturating_sub(MARGIN);
+        let limit = left.min(TURN);
+        let asked = self.run.llm.ask(reader::request(result, texts), &reader::accepts);
+        match tokio::time::timeout(limit, asked).await {
+            Ok(Ok(reply)) => Ok((Reading::new(texts, &reply.data), reply.provenance)),
+            // Text that a model won't read, or that broke its output, isn't passed on unread.
+            Ok(Err(AskError::Ai(e)))
+                if matches!(
+                    e.class,
+                    AiErrorClass::ModelRefused | AiErrorClass::Adapter(ErrorClass::ParseError)
+                ) =>
+            {
+                tracing::warn!(tool = %result.tool, error = %e, "session.reader_failed");
+                Ok((Reading::failed(), BTreeMap::new()))
+            }
+            Ok(Err(AskError::Ai(e))) => Err(self.ai(e)),
+            Ok(Err(AskError::Adapter(e))) => Err(e.into()),
+            Err(_) => {
+                let why =
+                    format!("reading what {} found took longer than {} s", result.tool, limit.as_secs());
+                Err(AdapterError::timeout(why).into())
+            }
+        }
     }
 
     /// The job a call asks for, or why there can't be one.
@@ -402,6 +527,16 @@ impl Runner<'_> {
         seen: Option<Seen>,
         limits: ImageLimits,
     ) -> Step<Result<View, String>> {
+        let page = {
+            let mut conn = self.runtime.db.acquire().await.map_err(|e| self.db(e))?;
+            looking::is_page(&mut conn, &self.round.case_id, &self.round.investigation_id, sha256)
+                .await
+                .map_err(|e| self.db(e))?
+        };
+        if page {
+            let why = "isn't shown: it is a page from outside, and what a page says reaches you as quotes";
+            return Ok(Err(format!("{} {why}", picture_label(sha256))));
+        }
         let raw = match looking::read(self.run.ctx, sha256).await? {
             Ok(raw) => raw,
             Err(why) => return Ok(Err(why)),
