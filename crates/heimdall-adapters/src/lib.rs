@@ -17,7 +17,7 @@
 //!
 //! The name on the left is the adapter's name (`adapter.toml` `name`); the crate is then reachable as
 //! `heimdall_adapters::demo_echo`, and the tests check that the two agree and that the adapter is one
-//! the Python reference has. Lines are kept in name order; two cards that add lines at once keep both.
+//! the Python reference has, or is named in [`WITHOUT_REFERENCE`]. Lines are kept in name order; two cards that add lines at once keep both.
 
 use std::sync::Arc;
 
@@ -51,6 +51,7 @@ catalogue! {
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
+    geo_cdse => heimdall_adapter_geo_cdse,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_streetview => heimdall_adapter_geo_streetview,
@@ -73,6 +74,12 @@ catalogue! {
     web_search => heimdall_adapter_web_search,
 }
 
+/// The adapters written after the switch to Rust, which the Python reference never had, in name order.
+/// Tests that compare the catalogue with a recording of the reference leave them out.
+pub const WITHOUT_REFERENCE: &[&str] = &[
+    "geo_cdse", // W1.8
+];
+
 /// An adapter as the registry, API and runner hold it.
 pub fn erase<A: Adapter>(adapter: A) -> Arc<dyn DynAdapter> {
     Arc::new(adapter)
@@ -83,6 +90,12 @@ pub fn erase<A: Adapter>(adapter: A) -> Arc<dyn DynAdapter> {
 /// one name are refused, as in Python; the catalogue's tests make sure that can't reach `main`.
 pub fn registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapter> {
     Registry::new(adapters(), environ)
+}
+
+/// [`registry`] without the adapters of [`WITHOUT_REFERENCE`]: what the reference's recordings show.
+pub fn reference_registry(environ: &[(String, String)]) -> Result<Registry, DuplicateAdapter> {
+    let ported = adapters().into_iter().filter(|a| !WITHOUT_REFERENCE.contains(&a.meta().name.as_str()));
+    Registry::new(ported.collect(), environ)
 }
 
 /// `Registry.discover()`: the registry over this process's environment.

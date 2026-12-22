@@ -1,0 +1,63 @@
+{
+ "id": "S1C_EW_GRDM_1SDH_20261129T175651_20261129T175752_010555_0151AF_1822_COG",
+ "bbox": [
+  -43.571354,
+  78.326515,
+  -12.295628,
+  83.334915
+ ],
+ "type": "Feature",
+ "collection": "sentinel-1-grd",
+ "stac_version": "1.1.0",
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -43.571354,
+     81.229538
+    ],
+    [
+     -30.35236,
+     78.326515
+    ],
+    [
+     -12.295628,
+     79.853714
+    ],
+    [
+     -20.327732,
+     83.334915
+    ],
+    [
+     -43.571354,
+     81.229538
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "created": "2026-11-29T17:18:06.146945Z",
+  "datetime": "2026-11-29T17:56:51.653505Z",
+  "platform": "sentinel-1c",
+  "instruments": [
+   "sar"
+  ],
+  "end_datetime": "2026-11-29T17:57:52.754833Z",
+  "product:type": "EW_GRDM_1S",
+  "constellation": "sentinel-1",
+  "start_datetime": "2026-11-29T17:56:51.653505Z",
+  "sat:orbit_state": "ascending",
+  "processing:level": "L1",
+  "sar:polarizations": [
+   "HH",
+   "HV"
+  ],
+  "sar:frequency_band": "C",
+  "sat:absolute_orbit": 10555,
+  "sat:relative_orbit": 132,
+  "sar:instrument_mode": "EW",
+  "sar:pixel_spacing_range": 40.0,
+  "sar:pixel_spacing_azimuth": 40.0
+ }
+}

@@ -78,7 +78,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/map/tiles/{source}/{z}/{x}/{y}` | An imagery tile from the cache. On a miss the API asks the default worker's tile service and waits up to `map.tile_wait_s`: 200 with the image, 204 when the source has no tile there, 503 when the source failed, 504 when the worker didn't answer in time. The API makes no outbound request (13 §8, [ADR-0030](adr/0030-agent-in-the-loop-geolocation.md)) | GEO-003 |
 | `GET/POST /api/aois` · `GET/POST /api/watches` | AOIs and watches | GEO-001/002 |
 | `GET /api/geo/tracks?kind=&id=&from=&to=` · `GET /api/geo/positions?bbox=&at=` | Track queries | GEO-003 |
-| `GET /api/geo/imagery/search?aoi=&from=&to=&max_cloud=` | STAC search | GEO-004 |
+| `POST /api/jobs` with adapter `geo_cdse` | Satellite scene search and render ([13 §6.5](13-geolocation.md#65-satellite-scenes-geo_cdse-geo-004)); no route of its own, because the API never calls a source itself | GEO-004 |
 | `GET/POST /api/monitors` · `GET /api/alerts` · `POST /api/alerts/{id}/seen` | Monitors and alerts | CORE-008/009 |
 | `GET /api/search?q=&case_id=&kind=&limit=&cursor=` | Global search over notes, evidence text (OCR, transcripts, page text) and job results, best first. `q` takes web-search syntax (`"a phrase"`, `or`, `-word`); `kind` (repeatable) is `entity`, `note`, `evidence` or `result`. Each hit carries its case, a title and a snippet as plain and matched runs (`[{text, match}]`), never markup. Entities are found by their live statements (not retracted, no pending AI proposals, not merged away) and carry `entity_schema`; every word must be in one value of the entity (ADR-0019) | CORE-007 |
 | `POST /api/cases/{case_id}/export` | Export → job → ZIP | CORE-011 |

@@ -627,3 +627,15 @@ Fixtures from `scripts/rust_parity/web_search_fixtures.py`, which calls the Pyth
 
 - Contract tests on Chromium (`heimdall-adapters/tests/web_search.rs`): every run is noisy and the adapter is a browser adapter; GEO-023 search, capture and results; a page that says no results is zero results; UI-003 a challenge is handed to the operator; an outright refusal is blocked, not zero results; read mode keeps the visible text of result pages as text evidence; internal addresses are never opened; pages that can't be read are reported and skipped. The canary is `#[ignore = "live: …"]`.
 - GEO-023 parity (`tests/parity.rs`): the input schema and raw inputs as pydantic judges them; results pages parse into the hits Python finds; result links (DuckDuckGo redirects, Python's `urlsplit` and `parse_qsl`) lead where Python says; search URLs; the text kept from read pages; internal addresses refused as Python refuses them.
+
+### Critical test cases, `heimdall-adapter-geo-cdse` (card W1.8)
+
+There is no Python adapter to match; a scripted server plays the catalogue, the token endpoint and Sentinel Hub. The scenes in the fixtures carry values read from the real catalogue, trimmed by hand; one scene and the Sentinel-2 footprints are made up.
+
+- GEO-004 search: the request for each satellite (area as a box or polygon, both days included, cloud limit for optical scenes only); scenes become results with the share of the area they cover; the answer is evidence; a search cut at `max_results` says so.
+- GEO-004 render: the scene's entry and the PNG are evidence, with the request, place and hash in the `transform`; radar asks for the scene's own mode, resolution and polarisation; a scene's name gives a time window that holds no other pass.
+- NFR-008: the client secret and the token appear in no evidence, result, summary, log or error text. Without an account a render names the two variables and sends nothing.
+- One token serves many renders, is replaced before it runs out or when the client changes, and once when it is refused.
+- Errors: a 429 waits milliseconds at Sentinel Hub and seconds elsewhere (NFR-005); a spent quota, refusal, outage, unreadable answer and wrong-sized picture become their typed errors and leave no picture; an empty picture is an error, a partly empty one says how much has data.
+- An unknown scene, one that doesn't cover the area, an area too big for the resolution and a style the scene can't have are refused before any quota is spent.
+- Left: the two live canaries (`cargo test -p heimdall-adapter-geo-cdse -- --ignored canary`; the search needs no account), real recordings for the fixtures, and one look at a scene through the tile service (the `PopularWebMercator256` tile grid is not in Copernicus' own example).
