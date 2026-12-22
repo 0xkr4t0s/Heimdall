@@ -425,14 +425,18 @@ async fn inv003_accounts_sharing_an_avatar_are_suggested_never_merged() {
         accounts.push(a["id"].as_str().unwrap().to_owned());
     }
     let suggestions = format!("/api/cases/{cid}/merge-suggestions");
-    assert_eq!(api.get(&suggestions).await.body, json!([]), "a shared username alone suggests nothing");
+    assert_eq!(
+        api.get(&suggestions).await.body["items"],
+        json!([]),
+        "a shared username alone suggests nothing"
+    );
 
     let link = |a: usize, b: usize| json!({"subject": [accounts[a]], "object": [accounts[b]], "phashDistance": ["2"]});
     let first = api.entity(&cid, "HdSameAvatar", link(0, 1)).await;
     let again = api.entity(&cid, "HdSameAvatar", link(1, 0)).await;
     assert_eq!(first["id"], again["id"], "one link whichever account is named first");
     api.entity(&cid, "HdSameAvatar", link(0, 2)).await;
-    let open = api.get(&suggestions).await.body;
+    let open = api.get(&suggestions).await.body["items"].clone();
     let open = open.as_array().unwrap();
     assert_eq!(open.len(), 2);
     assert!(open.iter().all(|s| s["reason"] == "same avatar"));
@@ -455,5 +459,5 @@ async fn inv003_accounts_sharing_an_avatar_are_suggested_never_merged() {
     let rejected = api.post(&reject, json!({})).await;
     assert!(rejected.status < 300, "{}", rejected.body);
     api.entity(&cid, "HdSameAvatar", link(1, 2)).await;
-    assert_eq!(api.get(&suggestions).await.body, json!([]));
+    assert_eq!(api.get(&suggestions).await.body["items"], json!([]));
 }

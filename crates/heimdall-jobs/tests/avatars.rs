@@ -15,6 +15,7 @@ use heimdall_core::config::Settings;
 use heimdall_evidence::blobstore::FilesystemBlobStore;
 use heimdall_ftm::Props;
 use heimdall_graph::resolution::list_suggestions;
+use heimdall_jobs::adapter_state::set_adapter_override;
 use heimdall_jobs::agent::NoAgent;
 use heimdall_jobs::queue::RecordingEnqueuer;
 use heimdall_jobs::runner::{Deps, execute_run};
@@ -225,7 +226,7 @@ async fn inv003_accounts_sharing_an_avatar_are_linked_and_suggested_across_searc
         )
         .await;
     assert_eq!(added.len(), 1);
-    assert_eq!(bench.job_status("JOB1").await, "running", "the job waits for the avatars");
+    assert_eq!(bench.job_status("JOB1").await, "queued", "the job waits for the avatars");
     assert_eq!(execute_run(&bench.deps, &added[0]).await.unwrap(), "succeeded");
     assert_eq!(bench.job_status("JOB1").await, "succeeded");
     assert_eq!(bench.suggested().await, owned(&[("GitHub", "Reddit")]));
@@ -265,10 +266,9 @@ async fn inv003_a_search_without_avatars_adds_no_run() {
     let Some(bench) = Bench::new().await else { return };
     assert!(bench.search("JOB1", &[("Forum", Value::Null)]).await.is_empty());
     assert_eq!(bench.job_status("JOB1").await, "succeeded");
-    sqlx::query("INSERT INTO jobs.adapter_state (adapter, enabled) VALUES ('inv_avatar', false)")
-        .execute(bench.db.owner().pool())
-        .await
-        .unwrap();
+    let mut conn = bench.db.runtime().acquire().await.unwrap();
+    set_adapter_override(&mut conn, "inv_avatar", Some(false), None).await.unwrap();
+    drop(conn);
     let off = bench.search("JOB2", &[("GitHub", json!("https://gh.example/scene-1-200.png"))]).await;
     assert!(off.is_empty(), "the adapter is switched off");
     bench.db.drop().await;
