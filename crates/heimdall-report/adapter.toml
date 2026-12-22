@@ -1,0 +1,35 @@
+# W1.1 (CORE-011): a case as a report and a ZIP. A run of the platform, not a source: it reads the
+# database, so it lives in heimdall-report and is started by POST /cases/{case_id}/export only. It
+# isn't in the adapter catalogue.
+name = "case_export"
+version = "1.0.0"
+kind = "tool"
+title = "Case export"
+inputs = []
+outputs = ["CaseExport"]
+source_key = "heimdall"
+enabled_by_default = true
+requires = []
+# The default worker holds the time-stamp authority's root certificate (05 §6).
+queue = "default"
+
+[rate_limit]
+# Reads and copies the whole selection: one at a time.
+rate = 1
+per_seconds = 1
+burst = 1
+concurrency = 1
+
+[timeouts]
+# Every chosen file is hashed and copied; a case can hold hours of video.
+run_s = 7200
+
+[egress]
+# Opens no connection itself. A time stamp goes over HEIMDALL_TIMESTAMP__ROUTE.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]

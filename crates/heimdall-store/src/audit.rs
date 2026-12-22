@@ -124,10 +124,24 @@ impl AuditRow {
             &self.canonical_details,
         )
     }
+
+    /// What is hashed after `prev_hash`: the row without `id` and `row_hash`, as canonical JSON. A
+    /// copy of the log that carries this text can be checked without the database (05 §7).
+    pub fn canonical_row(&self) -> String {
+        canonical_row(
+            &self.prev_hash,
+            self.ts,
+            &self.actor,
+            &self.action,
+            self.case_id.as_deref(),
+            self.subject_type.as_deref(),
+            self.subject_id.as_deref(),
+            &self.canonical_details,
+        )
+    }
 }
 
-/// `SHA-256(prev_hash || canonical_json(row without row_hash))`. The row's canonical JSON is put
-/// together here, keys in order, because the details arrive already canonical.
+/// `SHA-256(prev_hash || canonical_json(row without row_hash))`.
 #[allow(clippy::too_many_arguments)]
 fn row_hash(
     prev_hash: &str,
@@ -139,9 +153,27 @@ fn row_hash(
     subject_id: Option<&str>,
     canonical_details: &str,
 ) -> String {
+    let row =
+        canonical_row(prev_hash, ts, actor, action, case_id, subject_type, subject_id, canonical_details);
+    sha256_hex(format!("{prev_hash}{row}"))
+}
+
+/// The row's canonical JSON, put together here, keys in order, because the details arrive already
+/// canonical.
+#[allow(clippy::too_many_arguments)]
+fn canonical_row(
+    prev_hash: &str,
+    ts: OffsetDateTime,
+    actor: &str,
+    action: &str,
+    case_id: Option<&str>,
+    subject_type: Option<&str>,
+    subject_id: Option<&str>,
+    canonical_details: &str,
+) -> String {
     let text = |value: &str| canonical_json(&Value::String(value.to_owned()));
     let optional = |value: Option<&str>| value.map_or_else(|| "null".to_owned(), text);
-    let payload = format!(
+    format!(
         r#"{{"action":{},"actor":{},"case_id":{},"details":{},"prev_hash":{},"subject_id":{},"subject_type":{},"ts":{}}}"#,
         text(action),
         text(actor),
@@ -151,8 +183,7 @@ fn row_hash(
         optional(subject_id),
         optional(subject_type),
         text(&py_isoformat(ts)),
-    );
-    sha256_hex(format!("{prev_hash}{payload}"))
+    )
 }
 
 /// Starts a string that stands in for a number in [`canonical_stored`]. Postgres refuses U+0000
@@ -384,6 +415,36 @@ pub async fn read(conn: &mut PgConnection, after_id: i64, limit: i64) -> Result<
         .collect())
 }
 
+/// Every row of one case, in id order. Rows of other cases lie between them in the chain, so their
+/// `prev_hash` need not be the `row_hash` of the row before.
+pub async fn read_case(conn: &mut PgConnection, case_id: &str) -> Result<Vec<AuditRow>, AuditError> {
+    let rows = sqlx::query!(
+        r#"SELECT id, ts, actor, action, case_id, subject_type, subject_id, details::text AS "details!",
+                  prev_hash, row_hash
+           FROM core.audit_log WHERE case_id = $1 ORDER BY id"#,
+        case_id,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            stored_row(
+                row.id,
+                row.ts,
+                row.actor,
+                row.action,
+                row.case_id,
+                row.subject_type,
+                row.subject_id,
+                &row.details,
+                row.prev_hash,
+                row.row_hash,
+            )
+        })
+        .collect())
+}
+
 /// A row as Postgres holds it, `details` being its jsonb text.
 #[allow(clippy::too_many_arguments)]
 fn stored_row(
@@ -465,6 +526,7 @@ mod tests {
             r#""prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","#,
             r#""subject_id":null,"subject_type":null,"ts":"2026-10-03T12:00:00+00:00"}"#,
         );
+        assert_eq!(row().canonical_row(), canonical);
         assert_eq!(row().content_hash(), sha256_hex(format!("{GENESIS}{canonical}")));
     }
 
