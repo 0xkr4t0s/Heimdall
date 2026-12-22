@@ -38,17 +38,31 @@ export function SearchSetup({
   /** The chosen query images, in order. */
   frames: string[]
   recipe: "reverse_video_search" | "reverse_image_search"
-  /** The waiting recipe this search is the answer to; it then goes on in that job. */
-  answers?: { jobId: string; max: number }
+  /** The waiting recipe this search is the answer to; it then goes on in that job. `engines` and
+   * `geolocate` are what it was started with; no engines means every one that is on. */
+  answers?: {
+    jobId: string
+    max: number
+    engines: string[] | null
+    geolocate: boolean
+  }
 }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const adapters = useQuery(listAdaptersOptions())
   const engines = enginesOf(adapters.data ?? [])
-  const [off, setOff] = React.useState(() => new Set(readEnginesOff()))
+  const [turnedOff, setOff] = React.useState<Set<string> | null>(null)
+  const asked = answers?.engines
+  const off =
+    turnedOff ??
+    new Set(
+      asked
+        ? engines.map((e) => e.name).filter((name) => !asked.includes(name))
+        : readEnginesOff()
+    )
   const chosen = engines.filter((e) => e.enabled && !off.has(e.name))
   const limit = Math.min(maxFrames(chosen.length), answers?.max ?? Infinity)
-  const [geolocate, setGeolocate] = React.useState(false)
+  const [geolocate, setGeolocate] = React.useState(answers?.geolocate ?? false)
 
   const search = useMutation({
     ...createJobMutation(),
@@ -99,13 +113,17 @@ export function SearchSetup({
     if (on) next.delete(name)
     else next.add(name)
     setOff(next)
-    writeEnginesOff([...next])
+    // The engines of one recipe are no preference for the next search.
+    if (!asked) writeEnginesOff([...next])
   }
 
+  // A recipe can go on with the geolocation alone when there is no engine to search on.
+  const onlyGeolocate =
+    answers !== undefined && geolocate && !engines.some((e) => e.enabled)
   const problem =
     frames.length === 0
       ? "Choose at least one frame."
-      : chosen.length === 0
+      : chosen.length === 0 && !onlyGeolocate
         ? "Turn on at least one engine."
         : frames.length > limit
           ? `One search takes at most ${count(limit, "frame")} with ${count(chosen.length, "engine")}.`
@@ -136,7 +154,9 @@ export function SearchSetup({
       <div className="flex flex-col gap-2 border-t pt-4">
         <Button disabled={problem !== null || pending} onClick={submit}>
           {pending ? <Spinner /> : <SearchIcon />}
-          {searchLabel(frames.length, chosen.length)}
+          {onlyGeolocate
+            ? "Open a geolocation"
+            : searchLabel(frames.length, chosen.length)}
         </Button>
         <p
           className={

@@ -212,6 +212,46 @@ describe("recipes (CORE-013)", () => {
     )
   })
 
+  it("keeps the engines and the geolocation it was started with", async () => {
+    const other = { ...engine, name: "revimg_other", title: "Other engine" }
+    const job = videoJob({
+      input: {
+        url: "https://video.example/1",
+        engines: ["revimg_yandex"],
+        geolocate: true,
+      },
+    })
+    serve(() => job)
+    let answer: unknown
+    server.use(
+      http.get(api("/adapters"), () => HttpResponse.json([engine, other])),
+      http.post(
+        api("/jobs/01K6JOBVIDEO/recipe/answer"),
+        async ({ request }) => {
+          answer = await request.json()
+          return HttpResponse.json({}, { status: 202 })
+        }
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/jobs/01K6JOBVIDEO`)
+    await user.click(await screen.findByRole("button", { name: "0:15.0" }))
+    expect(
+      screen.getByRole("switch", {
+        name: "Also open a geolocation on the first frame",
+      })
+    ).toBeChecked()
+    await user.click(
+      screen.getByRole("button", { name: "Search 1 frame on 1 engine" })
+    )
+    await waitFor(() =>
+      expect(answer).toEqual({
+        chosen: [F2],
+        input: { engines: ["revimg_yandex"], geolocate: true },
+      })
+    )
+  })
+
   it("turns to the frames when the recipe starts to wait", async () => {
     let job = videoJob({
       recipe_run: {

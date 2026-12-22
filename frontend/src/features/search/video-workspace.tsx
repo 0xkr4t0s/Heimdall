@@ -7,7 +7,11 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { useJobEvents } from "@/features/jobs/use-job-events"
-import { recipeRun, waitsForChoice } from "@/features/recipes/model"
+import {
+  recipeRun,
+  startedWith,
+  waitsForChoice,
+} from "@/features/recipes/model"
 import { CropDialog } from "./crop-dialog"
 import { FrameStrip } from "./frame-strip"
 import { KEYFRAMES, evidenceUrl, keyframesOf, type Frame } from "./model"
@@ -154,7 +158,11 @@ export function VideoWorkspace({
             caseId={caseId}
             frames={chosen}
             recipe="reverse_video_search"
-            answers={asks ? { jobId: job.id, max: asks.max } : undefined}
+            answers={
+              asks
+                ? { jobId: job.id, max: asks.max, ...startedWith(job) }
+                : undefined
+            }
           />
         </div>
       </div>

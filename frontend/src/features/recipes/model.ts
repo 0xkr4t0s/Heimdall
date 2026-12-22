@@ -38,6 +38,21 @@ export function recipeSubject(job: JobOut): string | null {
   return null
 }
 
+/** What `new_video` was started with that can still change when it asks for frames. */
+export function startedWith(job: JobOut): {
+  engines: string[] | null
+  geolocate: boolean
+} {
+  const { engines, geolocate } = job.input
+  const names = Array.isArray(engines)
+    ? engines.filter((name) => typeof name === "string")
+    : []
+  return {
+    engines: names.length ? names : null,
+    geolocate: geolocate === true,
+  }
+}
+
 export const STEP_LABEL: Record<RecipeStep["status"], string> = {
   pending: "To come",
   running: "Running",
