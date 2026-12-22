@@ -875,6 +875,17 @@ New in Rust, so there is no parity to prove. No service was reachable when it wa
 - Frontend (`features/map/case-map.test.tsx`, `features/jobs/result-view.test.tsx`): reports of several jobs are gathered by place, each once; the list says that nobody checked them and links the articles; the switch takes the dots off the map.
 - Live canary: `cargo test -p heimdall-adapter-geo-gdelt -- --ignored canary` (passed 2026-12-22, 97 files in about 2 s).
 
+### Critical test cases, `heimdall-adapter-geo-firms` (card Q5a)
+
+New in Rust, so there is no parity to prove. A scripted server plays FIRMS; its tables are written by hand after NASA's examples (`tests/fixtures/README.md`).
+
+- GEO-030: the hot spots around a point (nearest first) or in a box or polygon (strongest first), each with how exact its place and time are; one that may lie within the radius or the window counts; the circle's boxes hold all of it, also across the 180th meridian and at a pole.
+- GEO-030: each day is asked of the product that has it; "no fire seen" and "no data" are different answers, and the satellites without data are named; an open window says that the last passes may be missing.
+- NFR-008: the map key, which is part of every address, is in no evidence, result, message or error, also when the answer quotes it. Without a key nobody is asked.
+- NFR-005: a refusal for too many requests, by status or in words, waits ten minutes.
+- A failure that is tried again gives nothing yet; any other keeps what was found, in one evidence item with every answer as sent. Rows that can't be read are counted, and an answer of another shape is an error.
+- Live canary: `python3 scripts/run_canaries.py geo_firms` with the key set. Not run yet.
+
 ### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
 
 New in Rust, so there is no parity to prove. The answer in `tests/fixtures/` is written by hand.

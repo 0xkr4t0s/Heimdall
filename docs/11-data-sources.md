@@ -168,6 +168,20 @@ How GDELT's files are laid out, checked 2026-12-22 on all files of 2026-12-20:
 - **A file's day is the day GDELT read the article.** An event's own day is nearly always the same; a few rows are dated a day, a month, a year or ten years earlier, and count only if that day is in the range.
 - **Quality:** software wrote every row and nobody checked it. Of 18 violent events of that day picked at random, several were no conflict at all (a celebrity's Christmas presents, a football transfer) and others sat on the capital the article named. One article gives a row per pair of actors: 4,971 violent events with a named place were 3,115 articles and places. Every event in a town has the town's one coordinate, and an event known only by region or country has its middle point.
 
+### Fires
+
+| Source | Adapter | Access / limits | Conf. |
+|--------|---------|-----------------|-------|
+| NASA FIRMS (active fires) | `geo_firms` (Q5a, GEO-030) | Free map key, by email, as part of the path: `https://firms.modaps.eosdis.nasa.gov/api/area/csv/<key>/<product>/<west,south,east,north>/<days>/<first day>`, 1 to 5 days a request. **5,000 transactions in 10 minutes** per key; a request costs about 2 a day asked for. Heimdall: one request every 2 s (burst 5), one run at a time; a run of 31 days is about 30 requests. ([API](https://firms.modaps.eosdis.nasa.gov/api/area/), read 2026-12-22, not yet called) | ◐ |
+
+What the data is, from NASA's documentation and, where marked *, from [others' checks of the live service](https://pypi.org/project/firms-client/):
+
+- **Satellites:** VIIRS on Suomi NPP, NOAA-20 and NOAA-21 (pixels from 375 m) and MODIS on Terra and Aqua (from 1 km). Each sees a place about twice a day, more often towards the poles. Landsat is left out: it covers only the United States and Canada.
+- **Two products each:** `_NRT` within about 3 hours of the pass, `_SP` (final) months later, from 2000-11 for MODIS and 2012-01 for VIIRS. `/api/data_availability/csv/<key>/ALL` says which days each holds, and the adapter asks for a day where it is. Only `_SP` says what the heat is (vegetation, volcano, other static source, offshore)*.
+- **How exact:** the position is the middle of the pixel, whose size on the ground is in `scan` and `track`; the time is when the scan of its strip began, to the minute, and a strip takes up to 5 (MODIS) or 6 (VIIRS) minutes. When the fire began or ended isn't known.
+- **No detection isn't no fire:** cloud, thick smoke and trees hide fires, and a short one burns between two passes. A satellite can also lose days, which come back as an empty table like days without fires*: Suomi NPP has had no data since 2026-11-02*.
+- **A detection isn't always a fire:** gas flares, furnaces and volcanoes are hot too, and low confidence by day is often sun glint.
+
 ## Graph and interop references
 
 | Project | Relevance | Status | Conf. |

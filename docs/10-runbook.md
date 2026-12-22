@@ -41,6 +41,8 @@ Feature search over a country ([13 §6.8](13-geolocation.md)): `geo_overture` ne
 
 Conflict events ([11](11-data-sources.md#conflict-events)): `geo_gdelt` needs no account and is on. Start **Conflict events in the news (GDELT)** from New job with a box and at most 31 days; a month is about 3,000 files and 200 MB. Its reports show on the case's Map tab.
 
+Fires seen by satellite ([11](11-data-sources.md#fires)): get a free map key at [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/api/map_key/) (it comes by email), put it in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_FIRMS__MAP_KEY`, and restart the stack. Then run its canary (`python3 scripts/run_canaries.py geo_firms`). Start **Fires seen by satellite (NASA FIRMS)** from New job with a point, a box or a polygon and at most 31 days.
+
 Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python3 scripts/run_canaries.py geo_streetview`). If it fails, or interface is left in a picture, fix the `sources.google` section of `adapters/heimdall-adapter-geo-streetview/selectors.yaml` as in §5 (bump `version`, then `cargo run -p heimdall-cli -- selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
 
 ## 3. Daily operation
