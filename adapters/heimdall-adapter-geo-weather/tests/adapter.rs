@@ -590,10 +590,65 @@ fn geo025_the_chronolocation_input_reads_back_as_written() {
     assert_eq!(errors[0].msg, "a window ends before it begins");
 }
 
-// ---------- canaries ----------
+// ---------- the real archive's answers, recorded on 2026-12-22 ----------
 
 /// The floods west of Valencia on 29 October 2024: a day of rain no archive can miss.
 const FLOOD: (f64, f64) = (39.47, -0.72);
+/// 28 to 30 October 2024 there.
+const FLOOD_ANSWER: &str = include_str!("fixtures/2026-12-22_valencia_flood.json");
+
+#[tokio::test]
+async fn geo025_a_recorded_answer_reads_as_weather() {
+    let server = ScriptedServer::start(|_| Reply::ok(FLOOD_ANSWER)).await.unwrap();
+    let days = json!({"date_from": "2024-10-28", "date_to": "2024-10-30"});
+    let (ctx, outcome) = look_up(&server, days).await;
+    outcome.unwrap();
+    let found = history(&ctx);
+    // Each hour's sum belongs to the hour before its time stamp, so the days differ a little from sums
+    // by time stamp (7.6, 119.7 and 13.6).
+    let rain: Vec<Option<f64>> = found.days.iter().map(|d| d.precipitation_mm).collect();
+    assert_eq!(rain, [Some(6.6), Some(121.9), Some(11.1)]);
+    assert_eq!((found.elevation_m, found.hours.without_data), (Some(290.0), 0));
+
+    let case = case(&server).await;
+    let claims =
+        json!([claim("upload", "medium", Some("2024-10-28T12:00:00Z"), Some("2024-10-30T18:00:00Z"))]);
+    let (_, found) = case.run(claims, flooded()).await.unwrap();
+    assert_flood(&found);
+}
+
+#[tokio::test]
+async fn geo025_recorded_refusals_say_why() {
+    for (status, body, class, says) in [
+        (
+            429,
+            include_str!("fixtures/2026-12-22_daily_limit.json"),
+            ErrorClass::RateLimited,
+            "Daily API request limit exceeded",
+        ),
+        (400, include_str!("fixtures/2026-12-22_invalid_date.json"), ErrorClass::ParseError, "Invalid date"),
+    ] {
+        let server = ScriptedServer::start(move |_| Reply { status, ..Reply::ok(body) }).await.unwrap();
+        let error = look_up(&server, json!({})).await.1.unwrap_err();
+        assert_eq!(error.class, class);
+        assert!(error.message.contains(says), "{}", error.message);
+    }
+}
+
+/// The place, and rain in the picture.
+fn flooded() -> Value {
+    json!({
+        "latitude": FLOOD.0, "longitude": FLOOD.1, "weather": {"seen": {"precipitation": "rain"}},
+    })
+}
+
+fn assert_flood(found: &Chronolocation) {
+    assert_eq!(found.weather.as_ref().unwrap().effect, Effect::Narrowed);
+    let noon = midnight("2024-10-29") + DAY / 2;
+    assert!(found.windows.iter().any(|w| w.from <= Some(noon) && w.to >= Some(noon)), "{:?}", found.windows);
+}
+
+// ---------- canaries ----------
 
 fn live(ctx: FakeContext) -> FakeContext {
     #[allow(clippy::disallowed_methods)] // a live canary's own client, outside CI
@@ -624,11 +679,6 @@ async fn canary_geo_chronolocate_finds_the_rain() {
     case.ctx = live(case.ctx);
     let claims =
         json!([claim("upload", "medium", Some("2024-10-27T00:00:00Z"), Some("2024-10-31T00:00:00Z"))]);
-    let place = json!({
-        "latitude": FLOOD.0, "longitude": FLOOD.1, "weather": {"seen": {"precipitation": "rain"}},
-    });
-    let (_, found) = case.run(claims, place).await.unwrap();
-    assert_eq!(found.weather.unwrap().effect, Effect::Narrowed);
-    let noon = midnight("2024-10-29") + DAY / 2;
-    assert!(found.windows.iter().any(|w| w.from <= Some(noon) && w.to >= Some(noon)), "{:?}", found.windows);
+    let (_, found) = case.run(claims, flooded()).await.unwrap();
+    assert_flood(&found);
 }

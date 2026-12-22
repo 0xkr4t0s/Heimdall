@@ -25,9 +25,12 @@ docs/13 §6.6.
 ## Tests
 
 `cargo test -p heimdall-adapter-geo-weather` needs nothing: `ScriptedServer` plays the archive with
-made-up weather. `crates/heimdall-api/tests/chronolocation.rs` goes from the request to the graph on the
+made-up weather, and with the real answers in `tests/fixtures/`, recorded on 2026-12-22. `crates/heimdall-api/tests/chronolocation.rs` goes from the request to the graph on the
 test Postgres and Redis. The canaries ask the real archive:
 
 ```
 cargo test -p heimdall-adapter-geo-weather -- --ignored canary
 ```
+
+The free quota is counted per address, so from a shared exit they can fail with "Daily API request limit
+exceeded".

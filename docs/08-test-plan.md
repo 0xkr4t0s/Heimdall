@@ -664,7 +664,7 @@ New in Rust, so there are no Python fixtures; the rules are 03 §7.
 
 ### Critical test cases, `heimdall-adapter-geo-weather` (card W1.3)
 
-New in Rust, so there are no Python fixtures; the rules are 13 §6.6. The archive is a scripted server with made-up weather.
+New in Rust, so there are no Python fixtures; the rules are 13 §6.6. The archive is a scripted server with made-up weather, and with three answers recorded from the real one on 2026-12-22 (the Valencia flood of 29 October 2024, a refused date, the daily limit).
 
 - GEO-025, the weather (`tests/adapter.rs`): which hours each word for the sky, the precipitation and the ground allows, high cloud passing for a clear sky; an hour's sum belongs to the hour before its time stamp; hours without data are kept and counted; the request holds the place rounded to a hundredth of a degree; an answer that isn't the archive's shape is a parse error.
 - GEO-025, the run (`tests/adapter.rs`): claims, shadows and weather narrow the time together; what would leave no time is set aside and named; what lies before the part that was searched stays possible; the file's own date is only compared; the confidence follows the least trusted thing that narrowed the time; evidence of another case is refused; a failed lookup writes nothing.
