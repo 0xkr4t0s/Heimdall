@@ -491,6 +491,8 @@ pub struct FakeContext {
     pub emits: Mutex<Vec<EmitCall>>,
     pub case_reads: Mutex<Vec<ReadCase>>,
     pub tile_requests: Mutex<Vec<TileRequest>>,
+    /// What `earlier_results` finds besides this run's own results: `(kind, payload)`, oldest first.
+    pub earlier: Vec<(String, Value)>,
     pub findings: Option<CaseFindings>,
     pub geoint_state: Option<GeointState>,
     pub fake_geoint: FakeGeoint,
@@ -528,6 +530,7 @@ impl FakeContext {
             emits: Mutex::new(Vec::new()),
             case_reads: Mutex::new(Vec::new()),
             tile_requests: Mutex::new(Vec::new()),
+            earlier: Vec::new(),
             findings: None,
             geoint_state: None,
             fake_geoint: FakeGeoint::default(),
@@ -595,6 +598,12 @@ impl FakeContext {
 
     pub fn with_llm(mut self, llm: FakeLlm) -> Self {
         self.llm = Some(llm);
+        self
+    }
+
+    /// Results of earlier runs in this case, for `earlier_results`; the newest last.
+    pub fn with_earlier(mut self, results: impl IntoIterator<Item = (String, Value)>) -> Self {
+        self.earlier = results.into_iter().collect();
         self
     }
 
@@ -783,6 +792,21 @@ impl RunContext for FakeContext {
     async fn result_value(&self, result: Value) -> Result<(), AdapterError> {
         lock(&self.results).push(result);
         Ok(())
+    }
+
+    /// This run's results have no kind here, so any with the key counts.
+    async fn earlier_results(&self, kind: &str, keys: &[String]) -> Result<Vec<Value>, AdapterError> {
+        let own = self.results();
+        let all = self.earlier.iter().filter(|(k, _)| k == kind).map(|(_, v)| v).chain(&own);
+        let mut newest: BTreeMap<&str, &Value> = BTreeMap::new();
+        for value in all {
+            if let Some(key) =
+                value.get("key").and_then(Value::as_str).filter(|k| keys.iter().any(|w| w == k))
+            {
+                newest.insert(key, value);
+            }
+        }
+        Ok(newest.into_values().cloned().collect())
     }
 
     async fn capture(&self, data: CaptureData, options: CaptureOptions) -> Result<EvidenceRef, AdapterError> {

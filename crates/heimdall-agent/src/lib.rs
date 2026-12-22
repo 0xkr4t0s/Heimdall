@@ -22,5 +22,5 @@ pub mod testing;
 pub mod unattended;
 
 pub use routes::{AgentRoutes, router};
-pub use runtime::AgentRuntime;
+pub use runtime::{AgentRuntime, PlanDecision};
 pub use unattended::Unattended;

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.dossier_block (dossier_id, id, \"position\", block, placed_at, placed)\n           SELECT $1, x.id, x.n, x.block, x.placed_at, x.placed\n           FROM unnest($2::varchar[], $3::jsonb[], $4::timestamptz[], $5::jsonb[])\n                WITH ORDINALITY AS x(id, block, placed_at, placed, n)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "VarcharArray",
+        "JsonbArray",
+        "TimestamptzArray",
+        "JsonbArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "28260d7c843f597ae8fd30c79c84777ee0086ba846fe9366c4bcabab9da7e93d"
+}

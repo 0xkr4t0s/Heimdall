@@ -35,7 +35,7 @@ def test_every_adapter_has_a_canary() -> None:
     }
     # The AI adapters are measured by `heimdall ai-eval` (08 §6). `ai_geolocate`'s live run costs money,
     # so it is started by hand (`heimdall-worker`'s tests/geolocate.rs). The others ask no outside source.
-    ai = {"ai_extract", "ai_geolocate", "ai_scene_change", "ai_suggest", "ai_summary"}
+    ai = {"ai_extract", "ai_geolocate", "ai_investigate", "ai_scene_change", "ai_suggest", "ai_summary"}
     without = {
         "demo_geolocate",
         "geo_compare",

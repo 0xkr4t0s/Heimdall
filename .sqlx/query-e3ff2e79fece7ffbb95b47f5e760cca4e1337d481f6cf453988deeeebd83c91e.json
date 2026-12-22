@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT attribution FROM geo.ais_credit WHERE attribution <> '' ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "attribution",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.ais_credit",
+            "name": "attribution"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e3ff2e79fece7ffbb95b47f5e760cca4e1337d481f6cf453988deeeebd83c91e"
+}

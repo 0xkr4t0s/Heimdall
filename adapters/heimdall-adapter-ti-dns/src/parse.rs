@@ -34,6 +34,49 @@ pub struct DnsRecord {
     pub ttl: i64,
 }
 
+/// All the values one record type has now: what a monitor compares (TI-006). An empty set says there
+/// are none; a type that got no answer has no set.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DnsRecordSet {
+    pub domain: String,
+    pub rrtype: String,
+    /// Sorted. An SOA record is without its serial, which counts up with every edit of the zone and
+    /// on some servers by itself.
+    pub values: Vec<String>,
+    pub evidence_sha256: String,
+}
+
+/// The values of each asked type that was answered. NXDOMAIN answers for every type: nothing is there
+/// but, at most, the CNAME that leads to the missing name (RFC 6604).
+pub fn record_sets(domain: &str, asked: &[String], answers: &[DnsAnswer]) -> Vec<(String, Vec<String>)> {
+    let missing = answers.iter().find(|a| a.rcode == "NXDOMAIN");
+    asked
+        .iter()
+        .filter_map(|rrtype| {
+            let own = answers.iter().find(|a| a.rrtype == *rrtype && a.rcode == "NOERROR");
+            let answer = own.or(missing)?;
+            let mut values: Vec<String> = answer
+                .records
+                .iter()
+                // Of a chain of CNAMEs only the first is the domain's own.
+                .filter(|r| r.rrtype == *rrtype && (rrtype != "CNAME" || r.name == domain))
+                .map(|r| if rrtype == "SOA" { without_serial(&r.value) } else { r.value.clone() })
+                .collect();
+            values.sort();
+            values.dedup();
+            Some((rrtype.clone(), values))
+        })
+        .collect()
+}
+
+fn without_serial(soa: &str) -> String {
+    let mut fields: Vec<&str> = soa.split(' ').collect();
+    if fields.len() == 7 {
+        fields.remove(2);
+    }
+    fields.join(" ")
+}
+
 /// An answer: its rcode (`NOERROR`, `NXDOMAIN`, `SERVFAIL`, ...) and records.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DnsAnswer {

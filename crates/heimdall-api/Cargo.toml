@@ -56,7 +56,7 @@ image.workspace = true
 pretty_assertions.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
-tokio-tungstenite.workspace = true
+tokio-tungstenite = { workspace = true, features = ["connect"] }
 futures.workspace = true
 
 [lints]

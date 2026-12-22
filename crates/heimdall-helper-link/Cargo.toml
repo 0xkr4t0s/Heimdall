@@ -31,7 +31,7 @@ tracing.workspace = true
 [dev-dependencies]
 async-trait.workspace = true
 pretty_assertions.workspace = true
-tokio-tungstenite.workspace = true
+tokio-tungstenite = { workspace = true, features = ["connect"] }
 tower.workspace = true
 
 [lints]

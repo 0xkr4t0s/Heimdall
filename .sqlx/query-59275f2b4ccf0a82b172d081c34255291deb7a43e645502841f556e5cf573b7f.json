@@ -1,0 +1,129 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.mmsi AS \"mmsi!\", v.name AS \"name?\", v.ship_type AS \"ship_type?\", v.length_m AS \"length_m?\",\n                  p.ts AS \"ts!\", p.lat AS \"lat!\", p.lon AS \"lon!\", p.sog_kt, p.cog_deg, p.heading_deg,\n                  p.nav_status, p.method AS \"method!\", p.source AS \"source!\"\n           FROM (\n               SELECT DISTINCT ON (mmsi) * FROM (\n                   SELECT ts, lat, lon, mmsi, sog_kt, cog_deg, heading_deg, nav_status, method, source\n                   FROM geo.vessel_position WHERE ts > $1 AND ts <= $2 AND NOT $3\n                   UNION ALL\n                   SELECT ts, lat, lon, mmsi, sog_kt, cog_deg, heading_deg, nav_status, method, source\n                   FROM geo.vessel_sample\n                   WHERE ts > $1 AND ts <= $2 AND $3\n                       AND bucket BETWEEN $1::timestamptz - interval '1 day' AND $2\n               ) every\n               ORDER BY mmsi, ts DESC\n           ) p LEFT JOIN geo.vessel v ON v.mmsi = p.mmsi\n           WHERE p.lat BETWEEN $5 AND $7 AND p.lon BETWEEN $4 AND $6\n           ORDER BY p.mmsi LIMIT $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "name?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ship_type?",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "ship_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "length_m?",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "length_m"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "ts!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "lat!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "lon!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "sog_kt",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "cog_deg",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "heading_deg",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "nav_status",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "method!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "source!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      true,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "59275f2b4ccf0a82b172d081c34255291deb7a43e645502841f556e5cf573b7f"
+}

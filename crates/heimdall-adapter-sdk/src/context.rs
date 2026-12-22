@@ -583,6 +583,13 @@ pub trait RunContext: Send + Sync {
         let _ = kind;
         self.result_value(result).await
     }
+    /// What this adapter already told of these things in this case: for each of `keys`, the newest result
+    /// of `kind` whose payload's `key` field is that text, whichever run gave it, this one included. An
+    /// adapter that follows a source uses it to capture each thing once (CORE-015).
+    async fn earlier_results(&self, kind: &str, keys: &[String]) -> Result<Vec<Value>, AdapterError> {
+        let _ = (kind, keys);
+        Err(AdapterError::not_configured("this context keeps no earlier results"))
+    }
     /// Stores evidence, hashed before it is kept (EVD-001).
     async fn capture(&self, data: CaptureData, options: CaptureOptions) -> Result<EvidenceRef, AdapterError>;
     /// An XYZ tile of a configured imagery source (None: the first configured picture source),

@@ -39,6 +39,21 @@ export function mergeGraphs(parts: (GraphOut | undefined)[]): GraphView {
   return { nodes: [...nodes.values()], edges: drawn, truncated }
 }
 
+/** The entities of a set and the links between them, from each one's own neighbourhood. */
+export function graphOfSet(
+  parts: (GraphOut | undefined)[],
+  ids: string[]
+): GraphOut {
+  const members = new Set(ids)
+  const { nodes, edges, truncated } = mergeGraphs(parts)
+  return {
+    nodes: nodes.filter((n) => members.has(n.id)),
+    // mergeGraphs drops those with an end that isn't drawn.
+    edges,
+    truncated,
+  }
+}
+
 /** How many values wait in Proposals for each entity that is already in the graph. */
 export function uncheckedValues(
   proposals: ProposalOut[] | undefined,
@@ -113,6 +128,9 @@ export function schemaToken(schema: string): string {
     if (schemata.includes(schema)) return token
   return "--chart-5"
 }
+
+/** Entities the graph opens at once from the Explorer: each asks for its links on its own. */
+export const MAX_GRAPH_IDS = 100
 
 export type SincePreset = "any" | "1d" | "7d" | "30d"
 

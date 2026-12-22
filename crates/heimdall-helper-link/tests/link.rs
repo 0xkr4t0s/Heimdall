@@ -1,6 +1,7 @@
 //! NFR-013: the API's end of the local helper, over a real WebSocket and the test Postgres and Redis.
 //! The helper here is a stand-in (`kit`); the real one has its own tests in `tools/helper/`.
 #![allow(clippy::unwrap_used)]
+#![allow(clippy::disallowed_methods)] // WebSockets to the API under test, on loopback
 
 use std::time::Duration;
 

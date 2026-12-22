@@ -14,7 +14,9 @@ use sqlx::postgres::PgRow;
 use sqlx::{PgConnection, Postgres, Row, Transaction};
 use time::OffsetDateTime;
 
-use crate::check::{self, Order, OrderBy, Picks, SavedSet, Tally, check, check_counts, check_view};
+use crate::check::{
+    self, Checked, Order, OrderBy, Picks, SavedSet, Started, Tally, check, check_counts, check_view,
+};
 use crate::error::{ExploreError, Result};
 use crate::query::{
     Bound, Count, CountField, Mark, Per, Set, SortField, Span, Test, TypeTest, ValueTest, View,
@@ -62,19 +64,22 @@ impl Asked {
     /// where the request has it, for the errors. `scope` limits which cases it may read: a
     /// question to a hosted model leaves the `local_only` ones out here.
     pub async fn new(conn: &mut PgConnection, set: &Set, loc: &[LocPart], scope: Scope) -> Result<Self> {
-        Self::inside(conn, set, loc, scope, None).await
+        Self::inside(conn, set, loc, scope, None, false).await
     }
 
-    /// The same for the query of the saved set `inside`, which can't use itself.
+    /// The same for a query that is saved: the set `inside` can't use itself, and with `open` its
+    /// start can stay open. Such a set is only checked; it can't be run.
     pub(crate) async fn inside(
         conn: &mut PgConnection,
         set: &Set,
         loc: &[LocPart],
         scope: Scope,
         inside: Option<&str>,
+        open: bool,
     ) -> Result<Self> {
-        let saved = load_saved(conn, set).await?;
-        let picks = check(set, loc.to_vec(), &saved, inside).map_err(ExploreError::Invalid)?;
+        let saved = load_saved(conn, &[set]).await?;
+        let Checked { picks, starts } =
+            check(set, loc.to_vec(), &saved, inside, open).map_err(ExploreError::Invalid)?;
         let named: Vec<String> = check::cases_in(&picks).into_iter().collect();
         if !named.is_empty() {
             let known: Vec<String> =
@@ -84,6 +89,16 @@ impl Asked {
             if let Some(unknown) = named.iter().find(|id| !known.contains(id)) {
                 let msg = format!("there is no case {unknown}");
                 return Err(ExploreError::Invalid(vec![FieldError { loc: loc.to_vec(), msg }]));
+            }
+        }
+        for Started { from, is, schemata, loc } in starts {
+            let mut sql = picked(&from, &scope);
+            sql.push(" SELECT caption, schema FROM picked WHERE NOT schema = ANY(").push_bind(schemata);
+            sql.push("::varchar[]) ORDER BY id LIMIT 1");
+            if let Some(row) = fetch(conn, sql).await?.first() {
+                let (caption, schema): (String, String) = (row.try_get("caption")?, row.try_get("schema")?);
+                let msg = format!("this search starts from {}; {caption} is {schema}", is.join(" or "));
+                return Err(ExploreError::Invalid(vec![FieldError { loc, msg }]));
             }
         }
         Ok(Self { picks, scope })
@@ -101,10 +116,11 @@ impl Asked {
     }
 }
 
-/// Every saved set `set` uses, directly or through another.
-async fn load_saved(conn: &mut PgConnection, set: &Set) -> Result<BTreeMap<String, SavedSet>> {
+/// Every saved set that `sets` use, directly or through another.
+pub(crate) async fn load_saved(conn: &mut PgConnection, sets: &[&Set]) -> Result<BTreeMap<String, SavedSet>> {
     let mut out: BTreeMap<String, SavedSet> = BTreeMap::new();
-    let mut wanted: Vec<String> = check::saved_in(set).into_iter().collect();
+    let named: BTreeSet<String> = sets.iter().flat_map(|set| check::saved_in(set)).collect();
+    let mut wanted: Vec<String> = named.into_iter().collect();
     while !wanted.is_empty() {
         let rows = sqlx::query!(
             "SELECT id, name, case_id, query FROM graph.entity_set WHERE id = ANY($1::varchar[])",
@@ -127,7 +143,7 @@ async fn load_saved(conn: &mut PgConnection, set: &Set) -> Result<BTreeMap<Strin
     Ok(out)
 }
 
-async fn fetch(conn: &mut PgConnection, mut sql: Sql) -> Result<Vec<PgRow>> {
+pub(crate) async fn fetch(conn: &mut PgConnection, mut sql: Sql) -> Result<Vec<PgRow>> {
     // Each query is its own text; keeping its plan would only fill the connection's cache.
     Ok(sql.build().persistent(false).fetch_all(&mut *conn).await?)
 }

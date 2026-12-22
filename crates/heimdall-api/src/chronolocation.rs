@@ -143,6 +143,13 @@ async fn gather(
     seen: Option<Seen>,
 ) -> Result<(String, ChronolocateInput), Fail> {
     let found = read_state(conn, investigation_id, None, 0).await?;
+    if found.investigation.goal.is_some() {
+        return Err(Problem::new(
+            409,
+            "the investigation has no picture whose shadows and weather tell the time",
+        )
+        .into());
+    }
     let case_id = found.investigation.case_id.clone();
     let place = place(conn, &found).await?;
     let subject = &found.investigation.subject_sha256;

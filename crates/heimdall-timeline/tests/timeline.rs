@@ -110,7 +110,18 @@ async fn mv018_every_time_claim_of_the_case_is_on_its_media_item() {
     let range =
         json!([{"kind": "time_range", "value": {"earliest": "2026-09-20T00:00:00Z", "latest": null}}]);
     seed.clue("banner", "inv", "accepted", range.clone()).await;
-    seed.clue("refused", "inv", "rejected", range).await;
+    seed.clue("refused", "inv", "rejected", range.clone()).await;
+    // An investigation of a post says nothing of when a picture was taken (GEO-026).
+    seed.investigation("inv-post", "page", "image").await;
+    seed.clue("said", "inv-post", "accepted", range).await;
+    seed.run("sun-post", "geo_suncalc", Some("inv-post"), ask(51.91)).await;
+    seed.result("sun-post", "SunResult", sun.clone()).await;
+    sqlx::query(
+        "UPDATE geoint.investigation SET subject_kind = 'text', goal = 'Where?' WHERE id = 'inv-post'",
+    )
+    .execute(&seed.pool)
+    .await
+    .unwrap();
     seed.run("street", "geo_streetview", Some("inv"), json!({})).await;
     let view = json!({"pano_id": "p", "capture_date": "2024-06", "source": "google", "contributed": false});
     seed.result("street", "StreetView", view.clone()).await;

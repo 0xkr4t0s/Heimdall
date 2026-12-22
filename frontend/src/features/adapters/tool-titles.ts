@@ -9,8 +9,9 @@ import { listAdaptersOptions } from "@/api/gen/@tanstack/react-query.gen"
 const NOT_TOOLS: Record<string, string> = {
   operator: "You",
   ai: "AI",
-  // Heimdall's own, so not in the list of tools (CORE-011).
+  // Heimdall's own, so not in the list of tools (CORE-011, AI-003).
   case_export: "Case report",
+  report_narrative: "Report narrative",
 }
 
 /** Tool titles by id; empty until the list has loaded. */

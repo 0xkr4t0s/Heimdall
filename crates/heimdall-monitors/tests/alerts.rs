@@ -48,7 +48,10 @@ async fn core008_the_routes_answer_as_documented() {
     documented("MonitorKindsOut", &kinds);
     let adapters: Vec<&str> =
         kinds["items"].as_array().unwrap().iter().map(|k| k["adapter"].as_str().unwrap()).collect();
-    assert_eq!(adapters, ["fact_google", "inv_username", "ti_rdap", "web_search"]);
+    assert_eq!(
+        adapters,
+        ["capture_channel", "fact_google", "inv_username", "ti_crtsh", "ti_dns", "ti_rdap", "web_search"]
+    );
 
     // A check asked for by hand waits for the one that runs.
     assert_eq!(env.call("POST", &format!("{uri}/check"), None).await.0, 409);
@@ -80,7 +83,7 @@ async fn core008_a_monitor_that_could_never_run_is_refused() {
         ("every_s", json!(60), 422, "greater than or equal to 900"),
         ("every_s", json!(1e9), 422, "less than or equal to 7776000"),
         ("severity", json!("loud"), 422, "'info', 'warning' or 'critical'"),
-        ("adapter", json!("demo_echo"), 422, "choose one of fact_google"),
+        ("adapter", json!("demo_echo"), 422, "choose one of capture_channel"),
         ("input", json!({}), 422, "Field required"),
         ("input", json!({"query": "q", "loud": true}), 409, "noisy actions are off"),
         ("case_id", json!("NONE"), 404, "case not found"),

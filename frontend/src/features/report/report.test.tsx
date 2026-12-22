@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
-import type { EntityOut, ExportOut } from "@/api/gen/types.gen"
+import type {
+  EntityOut,
+  ExportOut,
+  LatestNarrative,
+  NarrativeDraftOut,
+} from "@/api/gen/types.gen"
 import { FakeEventSource } from "@/test/event-source"
 import { api, makeCase, makeEvidence, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
@@ -109,6 +114,7 @@ describe("CORE-011 the Report tab", () => {
         entities: "all",
         evidence: "cited",
         notes: "all",
+        narrative: null,
       },
     ])
 
@@ -184,6 +190,7 @@ describe("CORE-011 the Report tab", () => {
           entities: ["e2"],
           evidence: [makeEvidence().sha256],
           notes: [],
+          narrative: null,
         },
       ])
     )
@@ -235,5 +242,198 @@ describe("CORE-011 the Report tab", () => {
     await renderApp(URL)
     expect(await screen.findByText(/Reopen it to make/)).toBeVisible()
     expect(screen.queryByRole("button", { name: "Make report" })).toBeNull()
+  })
+})
+
+const citation = {
+  entity_id: null,
+  caption: null,
+  statement_id: null,
+  note_id: null,
+  evidence_sha256: null,
+  source: null,
+  quote: null,
+}
+const draft: NarrativeDraftOut = {
+  job_id: "01K6JOB000000000000000000D",
+  run_id: "01K6RUN000000000000000000D",
+  created_at: "2026-12-22T10:00:00Z",
+  provider: "anthropic",
+  model: "claude-opus-5-6",
+  prompt: "report_narrative.v1",
+  focus: "",
+  text: "## The fire\n\nAda Byron owns the quay [1]. It burned in May [2].",
+  sources: [
+    {
+      ...citation,
+      ref: "F1",
+      text: "Ada Byron: owner Quay Holdings",
+      entity_id: "e1",
+      caption: "Ada Byron",
+      statement_id: 7,
+    },
+    { ...citation, ref: "N1", text: "Fire in May", note_id: "n1" },
+  ],
+  sentences: 2,
+  uncited: 1,
+  dropped: [],
+  entities: 2,
+  notes: 1,
+  locations: 0,
+  files: 1,
+  truncated: false,
+}
+
+/** Serves the drafts, and keeps what each was asked for. */
+function serveDrafts(latest: LatestNarrative) {
+  const state = { latest, asked: [] as unknown[] }
+  server.use(
+    http.get(api(`/cases/${CASE}/export/narrative`), () =>
+      HttpResponse.json(state.latest)
+    ),
+    http.post(api(`/cases/${CASE}/export/narrative`), async ({ request }) => {
+      state.asked.push(await request.json())
+      state.latest = { latest: draft, pending_job_id: null, error: null }
+      return HttpResponse.json({ job_id: draft.job_id }, { status: 202 })
+    })
+  )
+  return state
+}
+const none: LatestNarrative = {
+  latest: null,
+  pending_job_id: null,
+  error: null,
+}
+
+describe("AI-003 the drafted narrative", () => {
+  it("drafts from the choice, and puts in only what the operator took over", async () => {
+    const state = serve([])
+    const drafts = serveDrafts(none)
+    const user = userEvent.setup()
+    await renderApp(URL)
+    // Enter in the focus drafts; it doesn't make the report.
+    await user.type(
+      await screen.findByLabelText("Narrative focus"),
+      "the fire{Enter}"
+    )
+    const preview = await screen.findByRole("article", { name: "Draft" })
+    expect(drafts.asked).toEqual([
+      { entities: "all", evidence: "cited", notes: "all", focus: "the fire" },
+    ])
+    expect(state.sent).toEqual([])
+    expect(preview).toHaveTextContent("Written by AI")
+    expect(preview).toHaveTextContent("claude-opus-5-6")
+    expect(preview).toHaveTextContent("1 sentence without a source left out")
+    expect(
+      within(preview).getByRole("heading", { name: "The fire" })
+    ).toBeVisible()
+
+    const make = screen.getByRole("button", { name: "Make report" })
+    await user.click(make)
+    await waitFor(() => expect(state.sent).toHaveLength(1))
+    expect(state.sent[0]).toMatchObject({ narrative: null })
+
+    await user.click(
+      within(preview).getByRole("button", { name: "Edit and use" })
+    )
+    const text = screen.getByLabelText("Narrative text")
+    expect(text).toHaveValue(draft.text)
+    const sources = () => screen.getByRole("list", { name: "Sources" })
+    expect(within(sources()).getAllByRole("listitem")).toHaveLength(2)
+    expect(
+      within(sources()).getByRole("link", { name: /Ada Byron: owner/ })
+    ).toHaveAttribute("target", "_blank")
+
+    // A source nothing cites any more goes from the list.
+    await user.clear(text)
+    await user.type(text, "It burned [[2].")
+    expect(within(sources()).getAllByRole("listitem")).toHaveLength(1)
+    await user.click(make)
+    await waitFor(() => expect(state.sent).toHaveLength(2))
+    expect(state.sent[1]).toMatchObject({
+      narrative: { run_id: draft.run_id, text: "It burned [2]." },
+    })
+
+    await user.click(
+      screen.getByRole("button", { name: "Leave out of the report" })
+    )
+    expect(screen.queryByLabelText("Narrative text")).toBeNull()
+  })
+
+  it("keeps the text while the operator looks something up", async () => {
+    serve([])
+    serveDrafts({ ...none, latest: draft })
+    const user = userEvent.setup()
+    const { router } = await renderApp(URL)
+    await user.click(
+      await screen.findByRole("button", { name: "Edit and use" })
+    )
+    await user.type(screen.getByLabelText("Narrative text"), " Mine.")
+    await act(() =>
+      router.navigate({ to: "/cases/$caseId/notes", params: { caseId: CASE } })
+    )
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Narrative text")).toBeNull()
+    )
+    await act(() =>
+      router.navigate({ to: "/cases/$caseId/report", params: { caseId: CASE } })
+    )
+    expect(await screen.findByLabelText("Narrative text")).toHaveValue(
+      `${draft.text} Mine.`
+    )
+  })
+
+  it("says why a narrative was refused, and which source is unknown", async () => {
+    serve([])
+    serveDrafts({ ...none, latest: draft })
+    server.use(
+      http.post(api(`/cases/${CASE}/export`), () =>
+        HttpResponse.json(
+          {
+            title: "Invalid input",
+            status: 422,
+            detail: "request does not match the schema",
+            errors: [
+              {
+                loc: ["body", "narrative"],
+                msg: "Drafted from more than this",
+              },
+            ],
+          },
+          { status: 422 }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(URL)
+    await user.click(
+      await screen.findByRole("button", { name: "Edit and use" })
+    )
+    await user.click(screen.getByRole("button", { name: "Make report" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Drafted from more than this"
+    )
+    await user.type(screen.getByLabelText("Narrative text"), " And [[9].")
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "[9] is not among this draft's sources"
+    )
+  })
+
+  it("says why a draft failed, and that AI is off", async () => {
+    serve([])
+    serveDrafts({ ...none, error: "the daily cap is used up" })
+    const { unmount } = await renderApp(URL)
+    expect(
+      await screen.findByText(/last draft failed: the daily cap/)
+    ).toBeVisible()
+    unmount()
+    server.use(
+      http.get(api("/cases/:id"), () =>
+        HttpResponse.json(makeCase({ llm_policy: "disabled" }))
+      )
+    )
+    await renderApp(URL)
+    expect(await screen.findByText(/AI is off for this case/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Draft with AI" })).toBeNull()
   })
 })

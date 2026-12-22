@@ -20,6 +20,7 @@ import { NewJobDialog } from "@/features/jobs/new-job-dialog"
 const TABS = [
   { to: "/cases/$caseId", label: "Overview", exact: true },
   { to: "/cases/$caseId/graph", label: "Graph", exact: false },
+  { to: "/cases/$caseId/explore", label: "Explorer", exact: false },
   { to: "/cases/$caseId/proposals", label: "Proposals", exact: false },
   { to: "/cases/$caseId/map", label: "Map", exact: false },
   { to: "/cases/$caseId/timeline", label: "Timeline", exact: false },
