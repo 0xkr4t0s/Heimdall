@@ -1,0 +1,38 @@
+# W1.8 (GEO-004, 13 §6.5): Sentinel-2 and Sentinel-1 scenes from the Copernicus Data Space Ecosystem.
+# Searching the catalogue needs no account; rendering goes through Sentinel Hub and needs the OAuth
+# client of a free account (10-runbook §2). Results and evidence only; nothing goes to the graph.
+name = "geo_cdse"
+version = "1.0.0"
+kind = "api"
+title = "Sentinel satellite images (Copernicus)"
+inputs = []
+outputs = ["SentinelScene", "SentinelRender"]
+source_key = "cdse"
+enabled_by_default = true
+requires = []             # the search works without an account; a render says what is missing
+
+[rate_limit]
+# 11-data-sources: Sentinel Hub allows 300 requests a minute and the account 4 connections.
+rate = 1
+per_seconds = 1
+burst = 4
+concurrency = 2
+
+[timeouts]
+run_s = 180
+
+[egress]
+default_route = "direct"  # bulk, target-neutral source (06 §2)
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+stac_url = "https://stac.dataspace.copernicus.eu/v1"
+token_url = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+process_url = "https://sh.dataspace.copernicus.eu/process/v1"
+client_id = ""            # HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_ID
+client_secret = ""        # HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_SECRET
+max_px = 2048             # longest side of a render; Sentinel Hub stops at 2500
+max_bytes = 60000000      # an answer bigger than this is refused (06 §8)

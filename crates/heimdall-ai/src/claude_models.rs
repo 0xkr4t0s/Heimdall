@@ -1,5 +1,5 @@
-//! What differs between Claude models and isn't in a reply: the picture size a model takes and what it
-//! bills for reading its prompt cache. Read off the model's id; an id that says nothing gets the
+//! What differs between Claude models and isn't in a reply: the picture size a model takes, what it
+//! bills for reading its prompt cache and how many strict tools it takes. Read off the model's id; an id that says nothing gets the
 //! cautious answer.
 
 use heimdall_imaging::ImageLimits;
@@ -36,6 +36,14 @@ pub fn cache_read_per_mille(model: &str) -> i64 {
     }
 }
 
+/// How many tools with strict schemas one request takes: 20 up to Claude 5.5, 256 after it.
+pub fn strict_tools(model: &str) -> usize {
+    match family_and_version(model) {
+        Some((_, version)) if version > (5, 5) => 256,
+        _ => 20,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -57,6 +65,15 @@ mod tests {
             "",
         ] {
             assert_eq!(image_limits(model), ImageLimits::CLAUDE_STANDARD, "{model}");
+        }
+    }
+
+    #[test]
+    fn ai012_strict_tools_by_model() {
+        for (model, most) in
+            [("claude-opus-5-6", 256), ("claude-opus-5-5", 20), ("claude-opus-4-8", 20), ("claude-next", 20)]
+        {
+            assert_eq!(strict_tools(model), most, "{model}");
         }
     }
 

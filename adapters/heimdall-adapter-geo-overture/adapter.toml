@@ -1,4 +1,4 @@
-# U3 (GEO-029, 13 §6.7, ADR-0051): map features of one kind near others ("rail bridges over 100 m that
+# U3 (GEO-029, 13 §6.8, ADR-0051): map features of one kind near others ("rail bridges over 100 m that
 # cross a river") over a whole country, from the public Overture Maps files, read by range request.
 name = "geo_overture"
 version = "1.0.0"

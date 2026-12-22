@@ -145,9 +145,10 @@ fn vocabulary_matches_python() {
     assert_eq!(strings(&v["clue_statuses"]), names(g::ClueStatus::ALL));
     assert_eq!(strings(&v["candidate_statuses"]), names(g::CandidateStatus::ALL));
     assert_eq!(strings(&v["step_kinds"]), names(g::StepKind::ALL));
-    // Newer than the reference: geo_overture (GEO-029).
-    let tools: Vec<&str> = vocab::TOOLS.into_iter().filter(|t| *t != "geo_overture").collect();
-    assert_eq!(strings(&v["tools"]), tools);
+    // New in Rust (cards U3 and W1.3).
+    let ported: Vec<&str> =
+        vocab::TOOLS.into_iter().filter(|tool| !["geo_overture", "geo_weather"].contains(tool)).collect();
+    assert_eq!(strings(&v["tools"]), ported);
     assert_eq!(strings(&v["scene_tags"]), vocab::SCENE_TAGS.map(str::to_owned).to_vec());
     assert_eq!(v["any_scene"], vocab::ANY_SCENE);
     assert_eq!(v["streetview_meta"], vocab::STREETVIEW_META);

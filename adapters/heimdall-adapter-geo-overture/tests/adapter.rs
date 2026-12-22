@@ -375,6 +375,17 @@ async fn geo029_a_second_run_reads_from_the_cache_until_a_file_changes() {
 }
 
 #[tokio::test]
+async fn geo029_what_a_stopped_run_left_in_the_cache_goes_when_the_next_starts() {
+    let bench = Bench::with(world(), |_, _| Reply::status(403)).await;
+    let left = bench.dir.path().join("left");
+    std::fs::write(&left, vec![0; 2_000_000]).unwrap();
+    // The source refuses at once, so this run never reaches the tidying at its end.
+    let ctx = bench.context(json!({"cache_mb": 1}));
+    run(&ctx, bridges(json!({}))).await.unwrap_err();
+    assert!(!left.exists());
+}
+
+#[tokio::test]
 async fn geo029_a_search_over_the_cap_is_refused_with_the_amount() {
     let bench = Bench::new().await;
     let ctx = bench.context(json!({"max_read_mb": 0}));

@@ -191,6 +191,13 @@ struct Searched {
     files: Value,
 }
 
+/// Brings the cache back within its bound; a failure costs only disk space.
+async fn tidy(ctx: &dyn RunContext, dir: std::path::PathBuf, most: u64) {
+    if let Err(e) = blocking(move || trim(&dir, most)).await {
+        ctx.log().info("overture.trim_failed", &[("reason", json!(e.kind().to_string()))]);
+    }
+}
+
 async fn search(ctx: &dyn RunContext, input: &OvertureInput) -> Result<RunSummary, AdapterError> {
     let constraint = &input.constraint;
     let refused = |e| AdapterError::invalid_input(e);
@@ -207,6 +214,10 @@ async fn search(ctx: &dyn RunContext, input: &OvertureInput) -> Result<RunSummar
 
     let cache_most = config_int(ctx, "cache_mb")?.saturating_mul(1_000_000);
     let cache = if cache_most > 0 { Some(ctx.cache_dir()?) } else { None };
+    if let Some(dir) = cache.clone() {
+        // A run that was cancelled or killed left its parts behind.
+        tidy(ctx, dir, cache_most).await;
+    }
     let keep = cache.clone().map(|dir| Cache { dir, most: cache_most });
     let most = config_int(ctx, "max_read_mb")?.saturating_mul(1_000_000);
     let endpoint = config_text(ctx, "endpoint");
@@ -235,9 +246,7 @@ async fn search(ctx: &dyn RunContext, input: &OvertureInput) -> Result<RunSummar
     let answer = search::run(ctx, &source, question).await;
     if let Some(dir) = cache {
         // Also after a failure: what it read helps the next try, within the same bounds.
-        if let Err(e) = blocking(move || trim(&dir, cache_most)).await {
-            ctx.log().info("overture.trim_failed", &[("reason", json!(e.kind().to_string()))]);
-        }
+        tidy(ctx, dir, cache_most).await;
     }
     let answer = answer?;
 

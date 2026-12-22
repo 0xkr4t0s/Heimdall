@@ -219,7 +219,7 @@ pub const CONSTRAINT_KINDS: [&str; 11] = [
 
 /// Tools the agent may ask for (13 §6), sorted. `revimg_*` stands for every reverse image search
 /// adapter.
-pub const TOOLS: [&str; 18] = [
+pub const TOOLS: [&str; 19] = [
     "geo_match",
     "geo_nominatim",
     "geo_overpass",
@@ -231,6 +231,7 @@ pub const TOOLS: [&str; 18] = [
     "geo_suncalc",
     "geo_terrain",
     "geo_tiles",
+    "geo_weather",
     "media_crop",
     "media_keyframes",
     "media_metadata",

@@ -53,6 +53,7 @@ heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" }
+heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
@@ -62,9 +63,11 @@ heimdall-adapter-geo-streetview = { path = "adapters/heimdall-adapter-geo-street
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
 heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
+heimdall-adapter-geo-weather = { path = "adapters/heimdall-adapter-geo-weather" }
 heimdall-adapter-inv-username = { path = "adapters/heimdall-adapter-inv-username" }
 heimdall-adapter-media-c2pa = { path = "adapters/heimdall-adapter-media-c2pa" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
+heimdall-adapter-media-forensics = { path = "adapters/heimdall-adapter-media-forensics" }
 heimdall-adapter-media-ingest = { path = "adapters/heimdall-adapter-media-ingest" }
 heimdall-adapter-media-keyframes = { path = "adapters/heimdall-adapter-media-keyframes" }
 heimdall-adapter-media-metadata = { path = "adapters/heimdall-adapter-media-metadata" }
@@ -267,6 +270,10 @@ opt-level = 3
 
 # geo_embed scores some 10^6 cells in 64 bands per run.
 [profile.dev.package.heimdall-adapter-geo-embed]
+opt-level = 3
+
+# The forensic checks go over every pixel many times (15 to 45 qualities, 32 distances).
+[profile.dev.package.heimdall-adapter-media-forensics]
 opt-level = 3
 
 [profile.dev.package.png]

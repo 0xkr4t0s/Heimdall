@@ -1490,6 +1490,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-cdse"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "image",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-embed"
 version = "0.1.0"
 dependencies = [
@@ -1652,6 +1670,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-weather"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-inv-username"
 version = "0.1.0"
 dependencies = [
@@ -1702,6 +1737,21 @@ dependencies = [
  "sha2",
  "tempfile",
  "tiff",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-media-forensics"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-geoint-types",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
  "tokio",
 ]
 
@@ -1967,6 +2017,7 @@ dependencies = [
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-fact-google",
+ "heimdall-adapter-geo-cdse",
  "heimdall-adapter-geo-embed",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
@@ -1976,9 +2027,11 @@ dependencies = [
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
+ "heimdall-adapter-geo-weather",
  "heimdall-adapter-inv-username",
  "heimdall-adapter-media-c2pa",
  "heimdall-adapter-media-crop",
+ "heimdall-adapter-media-forensics",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
  "heimdall-adapter-media-metadata",
@@ -2039,6 +2092,7 @@ dependencies = [
  "async-trait",
  "axum",
  "base64 0.23.1",
+ "futures",
  "heimdall-contract",
  "heimdall-core",
  "heimdall-egress",
@@ -2051,6 +2105,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "sha2",
  "sqlx",
  "tempfile",
  "thiserror",
@@ -2114,6 +2169,7 @@ dependencies = [
  "heimdall-evidence",
  "heimdall-fusion",
  "heimdall-geoint",
+ "heimdall-geoint-types",
  "heimdall-graph",
  "heimdall-http",
  "heimdall-jobs",
@@ -2121,13 +2177,16 @@ dependencies = [
  "heimdall-store",
  "heimdall-timeline",
  "hex",
+ "image",
  "pretty_assertions",
  "redis",
  "serde",
  "serde_json",
  "sha2",
+ "sqlx",
  "tempfile",
  "thiserror",
+ "time",
  "tokio",
  "tokio-tungstenite 0.29.0",
  "tower",

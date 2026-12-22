@@ -246,7 +246,7 @@ export function JobCard({
                   key={r.id}
                   className="rounded-md bg-muted px-2.5 py-1.5 break-all"
                 >
-                  <ResultView result={r} />
+                  <ResultView result={r} caseId={caseId} />
                 </li>
               ))}
             </ol>

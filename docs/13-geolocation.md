@@ -282,7 +282,7 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Transcript | `media_transcribe` | exists | yes | Language and spoken place names as `audio` clues. |
 | Satellite / basemap tile at a point | `geo_tiles` | exists (MG.4) | yes | Through the tile service (§8); captured when used in a comparison. |
 | OSM feature search | `geo_overpass` | MG.5a (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over a box or a polygon (its outer ring); areas over `max_area_km2` (2,500) are refused before any request, hits are cut at `max_results` (500). Query and answer are evidence; hits are run results (point, tags, radius), not graph writes. |
-| Feature search over a country | `geo_overture` | exists (U3, GEO-029, §6.7) | yes | The same constraint over a whole country or any box or polygon, from Overture's monthly public files read by range request; at most `max_read_mb` (12,000) per run. Fewer tags than Overpass, and up to a month old. |
+| Feature search over a country | `geo_overture` | exists (U3, GEO-029, §6.8) | yes | The same constraint over a whole country or any box or polygon, from Overture's monthly public files read by range request; at most `max_read_mb` (12,000) per run. Fewer tags than Overpass, and up to a month old. |
 | Geocode a place name | `geo_nominatim` | MG.5a (GEO-015) | yes | Forward (a name, optionally limited to countries or a box) and reverse (a point to its address). 1 req/s, a User-Agent naming the application, identical requests cached for a day. Used for readable text and for leads (place names on pages found). |
 | Sun position | `geo_suncalc` | MG.5b (GEO-016) | yes | Local computation, no network. Absorbs MV-012. |
 | Street-level imagery near a point | `geo_streetlevel` | exists (MG.5c, GEO-017, §6.4) | yes | Mapillary (key-gated) by point; sends coordinates, no case media; images captured as evidence for side-by-side comparison. |
@@ -299,7 +299,13 @@ Only tools whose adapter is installed are described to the model; a tool call fo
 
 The "runs without asking" set is a config list (`HEIMDALL_GEOINT__AUTO_TOOLS`); anything sending case media to a third party is outside it by default. **Outside tools are approved once per investigation** (owner decision 2026-12-18): the first time the agent asks for one, the investigation waits for the operator to allow outside tools for this investigation, listing which tools and what they send. Once allowed, the agent calls them freely for the rest of that investigation, each call still a job with its evidence and the noisy badge. The approval is an `operator` step in the trail and is recorded on the investigation (`agent.outside_tools_allowed_at`); the operator can withdraw it at any time, and a new investigation asks again. Until it is given, only local tools run. The case's noisy-actions switch applies as it does elsewhere: with it off, outside tools aren't offered at all.
 
-How the runtime applies it (MG.7a). A tool is *outside* when it isn't matched by `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names; a trailing `*` matches a prefix; the default is the "yes" rows above), or when the adapter itself calls that input noisy (04 §3). The investigation's decision is `agent.outside_tools`:
+Tools built in Rust after the port, which the Python reference doesn't have (they join the table above when `backend/` goes, card R26):
+
+| Tool | Adapter | Card | Runs without asking | Notes |
+|------|---------|------|---------------------|-------|
+| Weather on past days | `geo_weather` | W1.3 (GEO-025, §6.7) | yes | Open-Meteo's archive by place and dates: what the weather was each day, and which hours fit the sky, precipitation and ground a picture shows. Sends the place rounded to a hundredth of a degree and the dates, no case media. |
+
+How the runtime applies it (MG.7a). A tool is *outside* when it isn't matched by `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names; a trailing `*` matches a prefix; the default is the "yes" rows of both tables above), or when the adapter itself calls that input noisy (04 §3). The investigation's decision is `agent.outside_tools`:
 
 | State | Offered to the agent | A call to an outside tool |
 |-------|----------------------|---------------------------|
@@ -355,6 +361,25 @@ Photos other people took near a point, from Mapillary. Where `geo_streetview` lo
 - **Nearest means nearest.** Mapillary cuts a full answer short in no stated order. A search that comes back full, or is refused as too big, is repeated over half the radius (at most five times) until one is complete. The run's summary says beyond which distance the list may have gaps.
 - **For the agent.** No photos near a place is weak evidence: coverage is patchy. Several `captured_at` dates at one spot feed `change_over_time`.
 
+### 6.5 Satellite scenes (`geo_cdse`, GEO-004)
+
+Dated pictures of a place from above, from the Copernicus Data Space Ecosystem: Sentinel-2 (optical, every few days, 10 m a pixel) and Sentinel-1 (radar, through cloud and at night). At 10 m a field, a runway, a large building or a burn scar shows; a car or a house doesn't. It is run as a job; the agent gets it through `geo_satellite_history` (W1.9), which builds on it. Nothing goes to the graph.
+
+- **Search** (`mode: search`, the default; no account needed). An area as `bbox` or `polygon` (GeoJSON), `date_from` and `date_to` (both days included, UTC), `satellite` (`sentinel-2`, the default, `sentinel-1` or `both`), `max_cloud` (default 30%, optical only) and `max_results` (default 50, at most 200, per satellite). Each scene is one `SentinelScene` result, newest first: its `id`, `acquired_at`, `cloud_cover` of the whole scene (not of the area), `coverage` (the share of the area it covers), footprint, orbit, and for radar the mode and polarisations. The catalogue's answers are evidence.
+- **Render** (`mode: render`; needs the account of [10 §2](10-runbook.md#2-first-time-setup)). A `scene_id` from a search and the area, optionally `style` and `resolution_m`. Without a resolution it takes the scene's own, or as coarse a one as keeps the longest side within `max_px` (2,048). Anything that can be refused is refused before Sentinel Hub is asked, because a picture costs quota.
+
+  | Style | For | Shows |
+  |-------|-----|-------|
+  | `true_color` | Sentinel-2 (default) | What the eye would see |
+  | `false_color` | Sentinel-2 | Near infrared as red: living plants bright red |
+  | `swir` | Sentinel-2 | Fires and burnt ground, through thin smoke (20 m) |
+  | `radar` | Sentinel-1 with two polarisations (default) | Buildings and ships bright, open water dark |
+  | `radar_gray` | Sentinel-1 (default with one) | One polarisation in grey |
+
+- **Evidence.** A render captures the scene's catalogue entry and the PNG. The PNG's `transform` (`op: sentinel_render`) holds the whole request with its script, the scene and its entry's hash, the `bbox`, the `corners`, the ground resolution and the processing units it cost, so the picture can be made again and laid on a map. The `SentinelRender` result repeats `corners` in the order MapLibre's image source takes them. Pixels without data are transparent; `data_share` says how much has data.
+- **Which scene is drawn.** Sentinel Hub picks data by time, not by name, so a render asks for the minutes the scene was taken in, which hold no other pass. Neighbouring tiles of the same pass fill the rest of the area.
+- **As a tile source.** Every result has a `tile_url`: that scene as a tile address for `HEIMDALL_MAP__IMAGERY` (§8), with `<INSTANCE_ID>` and `<LAYER>` to be replaced by the operator's own Sentinel Hub configuration ([10 §2](10-runbook.md#2-first-time-setup)). The tile service then fetches, limits and caches it like any imagery source, and `geo_tiles` can capture it. The instance id is part of each tile's address and so of the evidence of a captured tile.
+
 ### 6.6 Look-alike places and change from above (`geo_embed`, GEO-027)
 
 For "where else in this region is there a site like this one?" and "what was built or cleared here between these years?". The AlphaEarth Foundations dataset describes every 10 m of land by 64 numbers per year; places that look and behave alike have numbers that point the same way. It is run as a job; nothing goes to the graph. How it reads the files, and why, is in [ADR-0037](adr/0037-overhead-search-reads-public-embeddings-by-range.md).
@@ -365,7 +390,38 @@ For "where else in this region is there a site like this one?" and "what was bui
 - **Output.** One `OverheadLayer` result (the scale, median, share of the area with data, attribution, and `corners` in the order MapLibre's image source takes them), one `OverheadMatch` per place, best first, and one PNG evidence item: the heat layer. Its `transform` (`op: overhead_embedding`) names every file read with its version and a hash of the bytes used, so the search can be repeated and checked. The job page lays the layer on the map with the places beside it.
 - **Limits.** 10 m a pixel and a whole year in one description: good for solar farms, quarries, airfields, large buildings, clearings and kinds of farmland, not for vehicles, single houses or a date. A match is a lead to compare on imagery, not a finding.
 
-### 6.7 Feature search over a country (`geo_overture`, GEO-029)
+### 6.7 Past weather and when it was taken (`geo_weather`, `geo_chronolocate`, GEO-025)
+
+Two adapters in one crate, `heimdall-adapter-geo-weather`, on one source (11, Open-Meteo's archive).
+
+**What a picture shows** (`seen`) is said in four words, each optional: `sky` (`clear`, `partly_cloudy`, `overcast`), `precipitation` (`none`, `rain`, `snow`), `ground` (`dry`, `wet`, `snow`) and `sun_out` (true when something casts a shadow). A `weather_season` clue gives them under the same keys in its `value`; other keys are for people to read.
+
+**Which hours fit.** The archive is a model on a grid of 9 to 25 km, so an hour is ruled out only when it clearly disagrees, the hour before or after may match in its place, and an hour without data is kept and counted. "Clouds" are low and middle clouds, because high ones can pass for a clear sky.
+
+| Seen | An hour fits when |
+|------|-------------------|
+| `clear` | clouds cover at most 40% |
+| `partly_cloudy` | the whole sky is at least 10% covered, high clouds included, and clouds cover at most 95% |
+| `overcast` | the whole sky is at least 70% covered, high clouds included |
+| `sun_out` | clouds cover at most 90% |
+| `none` falling | at most 0.5 mm fell (models drizzle) |
+| `rain`, `snow` | at least 0.1 mm of rain, or 0.1 cm of snow, fell |
+| `dry` ground | at most 1 mm fell in the hour and the three before, and no more than 10 cm of snow lies (the model overstates it) |
+| `wet` ground | at least 0.2 mm fell from six hours before to one after, or at least 1 cm of snow lies |
+| `snow` on the ground | at least 1 cm of snow lies, or at least 0.1 cm fell in the day before |
+
+**`geo_weather`** takes a place, `date_from` and `date_to` (at most 366 days) and optionally `seen`. The result (`WeatherHistory`) has the weather by day (UTC), and with `seen` the days and windows that fit; the archive's answer is evidence. Lists are cut (14 days, 20 windows) and the totals say so. Nothing goes to the graph.
+
+**`geo_chronolocate`** answers "when was this taken" for a confirmed location. The operator starts it with **Work out when it was taken** on the confirmed candidate, or through the route in 07 §2; the agent isn't offered it, because it writes to the graph. The route gathers the input:
+
+- the media's time claims from the timeline ([03 §7](03-data-model.md#7-time-claims)): when Heimdall saved it, the upload, the earliest copies reverse search found, the dates of accepted clues. The file's own date and the dates of street and satellite pictures are compared with the outcome and set no limit; what a dated picture shows does, as a `change_over_time` clue with a `time_range`;
+- the `sun` constraints and the weather of accepted clues, or the weather in the request. What the agent only proposed has no say (AI-001).
+
+It then narrows the time left, one thing after the other: the claims from the most trusted to the least, the shadows, the weather. What would leave no time at all is `set_aside`, not used and named; the others are `narrowed` or `fits`. Shadows imply `sun_out`. Shadows and weather are checked back from the latest possible time over at most 1,096 days (`max_days`); when the claims allow an earlier time than that, the start stays open and the result says what was `searched`.
+
+The result (`Chronolocation`) has the `time_range` from the first to the last possible moment, the windows left inside it (often a few minutes on each of several days), every claim, shadow and the weather with its effect and evidence, and `trust`, the least among what narrowed the time. The whole working is captured as a JSON report derived from the media, whose `transform` lists the evidence it rests on. The finding is `timeRange` on the location's `HdGeolocation` (03 §2), citing that report, with confidence 0.95, 0.8 or 0.5 for high, medium or low trust. A second run, after another clue was accepted, adds its own.
+
+### 6.8 Feature search over a country (`geo_overture`, GEO-029)
 
 Finds features of one kind near others over a whole country ("rail bridges over 100 m that cross a river in Germany"), so a `near_feature` constraint can narrow the map before there is a region to look at. How it reads the data, and why: [ADR-0051](adr/0051-country-wide-search-reads-overture-files-by-range.md).
 
@@ -420,7 +476,7 @@ The workbench needs a map before M5's collectors exist, so the shared map layer 
 - **MapLibre GL** in `frontend/src/features/map/`, styled from the theme tokens at runtime like the graph.
 - **The UI makes no third-party requests** (12 §10). Tiles come from the API:
   - **Vector basemap**: a local Protomaps `.pmtiles` extract on the blob volume (`heimdall map fetch-basemap` downloads it once through the egress route), served by the API with range requests. Works offline.
-  - **Imagery** (optional): a configured XYZ imagery source fetched by the **tile service** in the worker through `core.egress`, cached on disk, and served by the API from the cache. The API itself still never calls out ([ADR-0030](adr/0030-agent-in-the-loop-geolocation.md) explains the split). Sentinel-2 imagery from M5 plugs in as another source.
+  - **Imagery** (optional): a configured XYZ imagery source fetched by the **tile service** in the worker through `core.egress`, cached on disk, and served by the API from the cache. The API itself still never calls out ([ADR-0030](adr/0030-agent-in-the-loop-geolocation.md) explains the split). A Sentinel scene found by `geo_cdse` plugs in as another source (§6.5).
 - Layers in the workbench: candidates (ranked, coloured by status, leads marked), the solver's candidate space (shaded; eliminated area dimmed), Overpass hits, the sun-azimuth line, street-level and street view points (and the prior heatmap if GEO-018 returns).
 
 ### 8.1 How MG.4 built it

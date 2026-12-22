@@ -2,7 +2,7 @@
 
 The adapter `geo_overture` (card U3, GEO-029): map features of one kind near others over a whole
 country, from Overture Maps' public GeoParquet files, read by range request. Written in Rust; there is
-no Python reference. What it takes and gives is in [docs/13 §6.7](../../docs/13-geolocation.md), why it
+no Python reference. What it takes and gives is in [docs/13 §6.8](../../docs/13-geolocation.md), why it
 works this way in [ADR-0051](../../docs/adr/0051-country-wide-search-reads-overture-files-by-range.md).
 
 | File | What it holds |

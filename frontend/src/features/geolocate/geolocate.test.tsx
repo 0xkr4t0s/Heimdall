@@ -592,6 +592,34 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     ).toHaveAttribute("href", `/cases/${CASE}/graph?root=geo-entity-1`)
   })
 
+  it("GEO-025: starts the run that works out when it was taken, once a place is confirmed", async () => {
+    backend({
+      investigation: investigation({ status: "confirmed" }),
+      candidates: [candidate({ status: "confirmed", entity_id: "geo-1" })],
+    })
+    const asked: unknown[] = []
+    server.use(
+      http.post(
+        api("/geoint/investigations/:id/chronolocate"),
+        ({ params }) => {
+          asked.push(params.id)
+          return HttpResponse.json({ job_id: "J-WHEN" }, { status: 202 })
+        }
+      )
+    )
+    const user = userEvent.setup()
+    const { router } = await renderApp(PAGE)
+    const list = await screen.findByRole("list", { name: "Candidates" })
+    await user.click(within(list).getByRole("button", { name: /Tower/ }))
+    await user.click(
+      within(list).getByRole("button", { name: "Work out when it was taken" })
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/cases/${CASE}/jobs/J-WHEN`)
+    )
+    expect(asked).toEqual([INV])
+  })
+
   it("refuses coordinates that aren't a place, by keyboard", async () => {
     const be = backend()
     const user = userEvent.setup()

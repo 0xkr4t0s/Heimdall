@@ -239,6 +239,23 @@ pub struct Call {
     pub hosted: bool,
 }
 
+/// About what a call's prompt will be billed as, before the provider has counted it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Estimate {
+    pub input_tokens: i64,
+    /// Of which pictures.
+    pub image_tokens: i64,
+    pub images: u32,
+}
+
+impl Estimate {
+    pub fn of(prompt: &RenderedPrompt) -> Self {
+        let (input_tokens, image_tokens) = estimate_input_tokens(prompt);
+        let images = u32::try_from(prompt.images.len()).unwrap_or(u32::MAX);
+        Self { input_tokens, image_tokens, images }
+    }
+}
+
 /// Check the caps and write the call's row with an estimate of its prompt, in one step. Fails with
 /// [`LedgerError::SpendCapReached`] when a hosted call would cross a cap. Call it in a
 /// transaction, and commit before calling the provider, so the reservation outlives the worker.
@@ -248,8 +265,19 @@ pub async fn reserve(
     call: &Call,
     prompt: &RenderedPrompt,
 ) -> Result<i64, LedgerError> {
+    reserve_estimate(conn, ai, call, &prompt.id, Estimate::of(prompt)).await
+}
+
+/// [`reserve`] for a call whose prompt isn't one [`RenderedPrompt`]: a turn of a conversation.
+pub async fn reserve_estimate(
+    conn: &mut PgConnection,
+    ai: &AiSettings,
+    call: &Call,
+    prompt_id: &str,
+    estimate: Estimate,
+) -> Result<i64, LedgerError> {
     let (limits, _) = load_limits(conn, ai).await?;
-    let (input_tokens, image_tokens) = estimate_input_tokens(prompt);
+    let Estimate { input_tokens, image_tokens, images } = estimate;
     let price = if call.hosted { limits.price_for(&call.model) } else { None };
     if call.hosted && limits.capped() {
         sqlx::query!("SELECT pg_advisory_xact_lock($1)", LOCK_KEY).execute(&mut *conn).await?;
@@ -259,7 +287,7 @@ pub async fn reserve(
             return Err(LedgerError::SpendCapReached(why));
         }
     }
-    let images = i32::try_from(prompt.images.len()).unwrap_or(i32::MAX);
+    let images = i32::try_from(images).unwrap_or(i32::MAX);
     let id = sqlx::query_scalar!(
         "INSERT INTO core.ai_usage (case_id, job_id, run_id, adapter, provider, model, prompt, hosted, images,
                                     image_tokens, input_tokens, output_tokens, cost_micros, pending)
@@ -271,7 +299,7 @@ pub async fn reserve(
         call.adapter,
         call.provider,
         call.model,
-        prompt.id,
+        prompt_id,
         call.hosted,
         images,
         image_tokens,
