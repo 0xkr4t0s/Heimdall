@@ -1,13 +1,15 @@
 //! How well a listed entity fits one of the case, 0 to 1, with what the score is made of. Pure.
 //!
 //! The better of the best pair of names and a shared identifier, moved by what else both sides
-//! say: birth date, country, gender, numbers in an organisation's name. The rules and numbers are in
-//! the crate's README; they follow the shape of OpenSanctions' own `logic-v2` matcher (names carry
+//! say: birth date, country, gender, LEI, numbers in an organisation's name. The rules and numbers
+//! are in docs/03 §9; they follow the shape of OpenSanctions' own `logic-v2` matcher (names carry
 //! the score, contradictions take from it), not its code.
 
 use std::collections::BTreeSet;
 
 use serde::Serialize;
+
+use heimdall_ftm::normalize;
 
 use crate::names::{Kind, Name, Word};
 
@@ -16,6 +18,10 @@ pub const DEFAULT_MIN_SCORE: f64 = 0.7;
 
 /// The same number on both sides.
 const IDENTIFIER: f64 = 0.95;
+/// The same number of two organisations in a country without one national register, where another
+/// court or state may have given it to somebody else.
+const LOCAL_NUMBER: f64 = 0.7;
+const LOCAL_REGISTERS: [&str; 4] = ["ae", "ca", "de", "us"];
 /// An alias the source calls weak only counts when it is the same, and then for less.
 const WEAK_NAME: f64 = 0.8;
 /// One word in common while either side has more: "Ali" is no match for "Ali Hassan".
@@ -33,6 +39,8 @@ const BIRTH_DAY_DIFFERS: f64 = -0.1;
 const COUNTRY_DIFFERS: f64 = -0.1;
 const GENDER_DIFFERS: f64 = -0.2;
 const NUMBER_DIFFERS: f64 = -0.3;
+/// Two LEIs are two companies, whatever else they share.
+const LEI_DIFFERS: f64 = -0.3;
 
 /// What is compared, of the case's entity and of the listed one alike.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,6 +73,7 @@ pub enum Aspect {
     Country,
     Gender,
     Number,
+    Lei,
 }
 
 /// Something beside the name that moved the score.
@@ -95,15 +104,26 @@ pub fn identifier(value: &str) -> Option<String> {
 /// How well `listed` fits `mine`; `None` when neither a name nor an identifier links them.
 pub fn fit(mine: &Profile, listed: &Profile) -> Option<Fit> {
     let name = best_name(mine, listed);
-    let countries_differ = differ(&mine.countries, &listed.countries);
-    // Registration numbers are only unique within a country.
-    let identifiers: Vec<String> = if countries_differ {
-        Vec::new()
-    } else {
-        mine.identifiers.intersection(&listed.identifiers).cloned().collect()
+    let (my_countries, their_countries) = (countries(mine), countries(listed));
+    let countries_differ = differ(&my_countries, &their_countries);
+    let leis_differ = differ(&leis(mine), &leis(listed));
+    // An LEI is unique in the world, other numbers only within a country; and a register number that
+    // two LEIs were filed under names neither (as entity resolution has it, 03 §5).
+    let identifiers: Vec<String> = mine
+        .identifiers
+        .intersection(&listed.identifiers)
+        .filter(|id| is_lei(id) || !(countries_differ || leis_differ))
+        .cloned()
+        .collect();
+    let local = mine.kind == Kind::Organisation
+        && my_countries.union(&their_countries).any(|c| LOCAL_REGISTERS.contains(c))
+        && !identifiers.iter().any(|id| is_lei(id));
+    let linked = match (identifiers.is_empty(), local) {
+        (true, _) => 0.0,
+        (false, true) => LOCAL_NUMBER,
+        (false, false) => IDENTIFIER,
     };
-    let main =
-        name.as_ref().map_or(0.0, |n| n.score).max(if identifiers.is_empty() { 0.0 } else { IDENTIFIER });
+    let main = name.as_ref().map_or(0.0, |n| n.score).max(linked);
     if main <= 0.0 {
         return None;
     }
@@ -126,12 +146,28 @@ pub fn fit(mine: &Profile, listed: &Profile) -> Option<Fit> {
     {
         adjust(Aspect::Number, NUMBER_DIFFERS);
     }
+    if leis_differ {
+        adjust(Aspect::Lei, LEI_DIFFERS);
+    }
     let moved: f64 = adjustments.iter().map(|a| a.points).sum();
     let score = ((main + moved).clamp(0.0, 1.0) * 1000.0).round() / 1000.0;
     Some(Fit { score, name, identifiers, adjustments })
 }
 
-fn differ(a: &BTreeSet<String>, b: &BTreeSet<String>) -> bool {
+fn is_lei(identifier: &str) -> bool {
+    normalize::lei(identifier).is_ok()
+}
+
+fn leis(profile: &Profile) -> BTreeSet<&str> {
+    profile.identifiers.iter().map(String::as_str).filter(|id| is_lei(id)).collect()
+}
+
+/// The countries, without a part of one (`us-de` is `us`).
+fn countries(profile: &Profile) -> BTreeSet<&str> {
+    profile.countries.iter().map(|c| c.split_once('-').map_or(c.as_str(), |(country, _)| country)).collect()
+}
+
+fn differ<T: Ord>(a: &BTreeSet<T>, b: &BTreeSet<T>) -> bool {
     !a.is_empty() && !b.is_empty() && a.is_disjoint(b)
 }
 
@@ -421,6 +457,10 @@ mod tests {
             (found.score, found.name, found.identifiers),
             (IDENTIFIER, None, vec!["1027700000000".to_owned()])
         );
+        // A register of one state or court may not be the other's.
+        mine.countries = set(&["us-de"]);
+        listed.countries = set(&["us"]);
+        assert_eq!(fit(&mine, &listed).unwrap().score, LOCAL_NUMBER);
         // The same number in two countries' registers is two companies.
         mine.countries = set(&["gb"]);
         listed.countries = set(&["ru"]);
@@ -431,6 +471,30 @@ mod tests {
     fn inv006_identifiers_are_compared_without_their_punctuation() {
         assert_eq!(identifier("10-277 000/00a").as_deref(), Some("1027700000A"));
         assert_eq!((identifier("1234"), identifier("ABCDEF"), identifier("")), (None, None, None));
+    }
+
+    #[test]
+    fn inv006_two_leis_are_two_companies_whatever_their_register_number() {
+        const ONE: &str = "529900T8BM49AURSDO55";
+        const OTHER: &str = "5493001KJTIIGC8Y1R12";
+        let company = |name: &str, country: &str, ids: &[&str]| {
+            let mut out = profile(Kind::Organisation, &[name]);
+            out.countries = set(&[country]);
+            out.identifiers = set(ids);
+            out
+        };
+        let mine = company("Northwind", "gb", &[ONE, "00445790"]);
+        assert_eq!(fit(&mine, &company("Romashka", "gb", &[OTHER, "00445790"])), None);
+        // Of the same name, it is still worth a look, and says why it may be wrong.
+        let found = fit(&mine, &company("Northwind", "gb", &[OTHER, "00445790"])).unwrap();
+        assert_eq!((found.score, found.identifiers), (0.7, vec![]));
+        assert_eq!(
+            found.adjustments,
+            [Adjustment { aspect: Aspect::Lei, agrees: false, points: LEI_DIFFERS }]
+        );
+        // One LEI is one company in any country, and one side without an LEI goes by the number.
+        assert_eq!(fit(&mine, &company("Romashka", "cy", &[ONE])).unwrap().score, 0.85);
+        assert_eq!(fit(&mine, &company("Romashka", "gb", &["00445790"])).unwrap().score, IDENTIFIER);
     }
 
     #[test]

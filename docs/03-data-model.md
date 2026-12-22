@@ -311,7 +311,7 @@ The incident view (MV-019, `heimdall_timeline::incident`) shows the images and v
 **The score** is between 0 and 1; matches from 0.7 are shown (`min_score`).
 
 - *Names* are compared word by word in any order, without case, accents, punctuation, titles and company forms, in Latin letters: Cyrillic is written as English does it, and spellings of one sound (`Mohammed`, `Muhammad`) are close. Common business words (`trading`, `bank`) weigh less than the telling ones. A word that only the listed name has costs little, one that only the case's name has costs more. One word in common gives at most 0.6. A weak alias counts only when it is the same, with 0.8. Other alphabets (Arabic, Chinese) meet only names in the same script.
-- *An identifier in common* (register, tax or passport number, LEI) gives 0.95, unless both are organisations with no country in common.
-- *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3. What one side doesn't say changes nothing.
+- *An identifier in common* (register, tax or passport number, LEI) gives 0.95. A number other than an LEI doesn't count without a country in common, nor between two organisations whose LEIs differ (the rule entities merge by, §5). For organisations in the United Arab Emirates, Canada, Germany and the United States it gives 0.7, because their registers are kept by state or court and numbers repeat.
+- *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3; another LEI −0.3. What one side doesn't say changes nothing.
 
 Each match says which two names fit, what moved the score, the risk topics (`sanction`, `role.pep`, …), positions, designations and the source lists.

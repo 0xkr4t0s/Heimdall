@@ -222,6 +222,7 @@ const ASPECTS: Record<SanctionsAdjustment["aspect"], string> = {
   country: "country",
   gender: "gender",
   number: "number in the name",
+  lei: "LEI",
 }
 
 function adjustmentLabel({ aspect, agrees }: SanctionsAdjustment): string {

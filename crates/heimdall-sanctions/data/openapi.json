@@ -278,7 +278,8 @@
               "birth_date",
               "country",
               "gender",
-              "number"
+              "number",
+              "lei"
             ]
           },
           "agrees": {
