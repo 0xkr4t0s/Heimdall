@@ -1,0 +1,123 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.id, j.case_id, c.title, j.recipe, j.input, j.status,\n                  coalesce(j.started_at, j.created_at) AS \"since!\", w.adapters AS \"adapters!\",\n                  w.runs AS \"runs!\", w.ended AS \"ended!\", count(*) OVER () AS \"total!\"\n           FROM jobs.job j\n           JOIN core.\"case\" c ON c.id = j.case_id\n           CROSS JOIN LATERAL (\n               SELECT array_agg(DISTINCT adapter) AS adapters, count(*) AS runs,\n                      count(*) FILTER (WHERE status IN ('succeeded', 'failed', 'cancelled')) AS ended\n               FROM jobs.adapter_run WHERE job_id = j.id\n           ) w\n           WHERE j.investigation_id IS NULL AND j.status IN ('queued', 'running')\n             AND j.id IN (SELECT job_id FROM jobs.adapter_run WHERE status IN ('queued', 'running'))\n           ORDER BY \"since!\", j.id LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "recipe",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "recipe"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "input"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "since!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "adapters!",
+        "type_info": "VarcharArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "runs!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "ended!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3bb37bd8aeb68d3c8506693a499ed2cb34e3859f2e2445d8ae79c3cd2c19f023"
+}

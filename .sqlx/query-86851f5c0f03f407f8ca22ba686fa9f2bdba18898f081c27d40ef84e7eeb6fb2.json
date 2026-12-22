@@ -1,0 +1,114 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title, i.subject_sha256, i.agent,\n                  e.original_name AS subject_name, coalesce(s.ts, i.updated_at) AS \"since!\",\n                  count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           JOIN evidence.item e ON e.case_id = i.case_id AND e.sha256 = i.subject_sha256\n           LEFT JOIN LATERAL (\n               SELECT ts FROM geoint.step\n               WHERE investigation_id = i.id AND kind = 'operator'\n                 AND payload ->> 'action' IN ('agent.start', 'agent.next', 'agent.resume',\n                                              'outside_tools.allow')\n               ORDER BY seq DESC LIMIT 1\n           ) s ON true\n           CROSS JOIN LATERAL (\n               SELECT count(*) FILTER (WHERE r.status IN ('queued', 'running')) AS working,\n                      count(*) FILTER (WHERE r.status = 'needs_human') AS stuck\n               FROM jobs.job j JOIN jobs.adapter_run r ON r.job_id = j.id\n               WHERE j.investigation_id = i.id\n           ) w\n           WHERE i.status = 'running' AND (w.working > 0 OR w.stuck = 0)\n           ORDER BY \"since!\", i.id LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "subject_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "subject_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "agent",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "agent"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "subject_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "since!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "86851f5c0f03f407f8ca22ba686fa9f2bdba18898f081c27d40ef84e7eeb6fb2"
+}
