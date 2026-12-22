@@ -54,7 +54,13 @@ async fn entity_locked(conn: &mut PgConnection, entity_id: &str) -> Result<Entit
         .ok_or_else(|| GraphError::new(404, format!("no such entity: {entity_id}")))
 }
 
-async fn keep_apart(conn: &mut PgConnection, case_id: &str, a: &str, b: &str, reason: &str) -> Result<()> {
+pub(crate) async fn keep_apart(
+    conn: &mut PgConnection,
+    case_id: &str,
+    a: &str,
+    b: &str,
+    reason: &str,
+) -> Result<()> {
     let (first, second) = pair(a, b);
     sqlx::query!(
         "INSERT INTO graph.merge_suggestion (id, case_id, entity_a, entity_b, reason, score, status) \
@@ -137,6 +143,20 @@ pub async fn merge(
     reason: &str,
     suggestion_id: Option<&str>,
 ) -> Result<Merged> {
+    let (merged, entry) = merge_unaudited(conn, kept_id, merged_id, actor, reason, suggestion_id).await?;
+    audit::append(conn, entry).await?;
+    Ok(merged)
+}
+
+/// [`merge`], with its audit row for the caller to append.
+pub(crate) async fn merge_unaudited(
+    conn: &mut PgConnection,
+    kept_id: &str,
+    merged_id: &str,
+    actor: &str,
+    reason: &str,
+    suggestion_id: Option<&str>,
+) -> Result<(Merged, Entry)> {
     let first = entity(conn, kept_id).await?;
     let second = entity(conn, merged_id).await?;
     if first.case_id != second.case_id {
@@ -194,8 +214,7 @@ pub async fn merge(
     let kept = refresh_entity(conn, &kept.id).await?;
     refresh_referrers(conn, &moved).await?;
     let entry = merge_entry(actor, &kept.case_id, &kept.id, &log.id, &other.id, reason, &kept.schema);
-    audit::append(conn, entry).await?;
-    Ok(Merged { log, kept })
+    Ok((Merged { log, kept }, entry))
 }
 
 fn merge_entry(

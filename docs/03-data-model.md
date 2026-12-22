@@ -292,7 +292,7 @@ Limits: 64 MB, 150,000 entities and 600,000 values a file. The case's graph is l
 
 - Values that only it stated are retracted. A value stays that another standing import states, or that the operator or an adapter stated apart.
 - Merges the system made come apart unless what is left still supports them. The pairs aren't kept apart, so importing the file again merges them again.
-- The operator's own merges, splits and pairs kept apart stay.
+- The operator's own merges, splits and pairs kept apart stay. One about an entity that only the import stated goes on for what had been merged into that entity when they decided, if that still belongs together.
 - Suggestions that nothing supports any more go.
 - Entities nothing is stated about any more are no longer shown. If a value still names one and a single entity is left of what it was merged with, it leads there.
 

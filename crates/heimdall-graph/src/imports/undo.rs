@@ -3,8 +3,9 @@
 //! What the case holds afterwards is what it would hold if the file had never been loaded: values only
 //! imports state go once no import that still stands states them, and entities the values had brought
 //! together come apart, unless what is left still says that they are one. Decisions of the operator
-//! stay: a merge they made, a pair they keep apart. No row is deleted but open suggestions that nothing
-//! supports any more.
+//! stay: a merge they made, a pair they keep apart. One they made about an entity that only the import
+//! stated goes on for what had been merged into that entity when they made it. No row is deleted but
+//! open suggestions that nothing supports any more.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
@@ -12,14 +13,17 @@ use heimdall_store::audit::{self, Entry};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::PgConnection;
+use time::OffsetDateTime;
 
 use super::load::{SUGGESTIONS, plan_for_growth, refresh_statistics};
 use super::{Import, get};
 use crate::error::{GraphError, Result};
 use crate::matching::{Matcher, Merge, SameEntity};
 use crate::models::MergeLog;
-use crate::resolution::{SYSTEM, entity, recompute_schema, referrers, resolve_many, write_merges};
-use crate::service::{SAME_AVATAR, lock_case, now, obj, own_props_of, refresh_roots, roots_of};
+use crate::resolution::{
+    SYSTEM, entity, keep_apart, merge_unaudited, recompute_schema, referrers, resolve_many, write_merges,
+};
+use crate::service::{SAME_AVATAR, compatible, lock_case, now, obj, own_props_of, refresh_roots, roots_of};
 
 /// What an undo did.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,6 +86,7 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     let empty: Vec<String> = clusters.members().filter(|id| !clusters.live.contains(*id)).cloned().collect();
     let named = named(conn, &empty).await?;
     let apart = clusters.come_apart(&named);
+    hand_on_kept_apart(conn, case_id, &clusters).await?;
     let mut entries = unmerge(conn, case_id, actor, import_id, &apart).await?;
     let members: Vec<String> = clusters.members().cloned().collect();
     for members in clusters.clusters.values() {
@@ -96,9 +101,11 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     // Accounts that came apart may still share an avatar.
     again.extend(avatar_links(conn, &members).await?.into_iter().filter(|id| !clusters.live.contains(id)));
     let resolved = resolve_many(conn, case_id, &again, Some(SUGGESTIONS)).await?;
+    let handed_on = hand_on_merges(conn, &clusters).await?;
     // Some come apart only to merge again, around another entity.
-    report.unmerged = apart.len().saturating_sub(resolved.merged);
+    report.unmerged = apart.len().saturating_sub(resolved.merged + handed_on.len());
     entries.extend(resolved.audit);
+    entries.extend(handed_on);
     entries.extend(keep_named(conn, case_id, &clusters, &named).await?);
     let roots = roots_of(conn, members.clone()).await?;
     let mut stale: BTreeSet<String> = roots.values().cloned().collect();
@@ -214,6 +221,8 @@ struct Clusters {
     clusters: BTreeMap<String, Vec<String>>,
     /// The standing merge of each merged-away member.
     merges: BTreeMap<String, MergeLog>,
+    /// What each member had merged into it.
+    merged_into: BTreeMap<String, Vec<String>>,
     live: HashSet<String>,
     /// For each live member, which others it still belongs with: the number of its group.
     group: HashMap<String, usize>,
@@ -249,7 +258,11 @@ impl Clusters {
         let decided: Vec<(&str, &str)> =
             decided.map(|log| (log.kept_id.as_str(), log.merged_id.as_str())).collect();
         let group = matcher.groups(&decided);
-        Ok(Self { clusters, merges, live, group })
+        let mut merged_into: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for log in merges.values() {
+            merged_into.entry(log.kept_id.clone()).or_default().push(log.merged_id.clone());
+        }
+        Ok(Self { clusters, merges, merged_into, live, group })
     }
 
     fn members(&self) -> impl Iterator<Item = &String> {
@@ -307,6 +320,70 @@ impl Clusters {
                 }
             }
             out.extend(cut.into_iter().filter_map(|id| self.merges.get(id)));
+        }
+        out
+    }
+
+    /// Whom a decision made at `at` about `id` is about now. While something is stated about the entity,
+    /// that is itself. Else it is what the system had made one with it by then, if that belongs together:
+    /// it is what the operator saw under that name. A merge after the decision says nothing about it.
+    fn stands_for<'a>(&'a self, id: &'a str, at: OffsetDateTime) -> Option<&'a str> {
+        if self.live.contains(id) {
+            return Some(id);
+        }
+        let mut seen = vec![id];
+        let mut next = 0;
+        while let Some(id) = seen.get(next).copied() {
+            next += 1;
+            let up = self.merges.get(id).into_iter();
+            let down = self.merged_into.get(id).into_iter().flatten().filter_map(|id| self.merges.get(id));
+            for log in up.chain(down).filter(|log| log.actor == SYSTEM && log.ts <= at) {
+                let other = if log.merged_id == id { &log.kept_id } else { &log.merged_id };
+                if !seen.contains(&other.as_str()) {
+                    seen.push(other);
+                }
+            }
+        }
+        let mut left = seen.into_iter().filter(|id| self.live.contains(*id));
+        let first = left.next()?;
+        left.all(|id| self.group.get(id) == self.group.get(first)).then_some(first)
+    }
+
+    /// The operator's merges of which one side or both have nothing stated about them any more, as pairs
+    /// of what they are about now.
+    fn decided_about(&self) -> Vec<(&str, &str, &MergeLog)> {
+        let decided = |log: &&MergeLog| log.actor != SYSTEM;
+        let ends = |log: &MergeLog| [log.kept_id.clone(), log.merged_id.clone()];
+        let mut out = Vec::new();
+        let mut done: HashSet<&str> = HashSet::new();
+        for log in self.merges.values().filter(decided) {
+            if done.contains(log.id.as_str()) || ends(log).iter().all(|id| self.live.contains(id)) {
+                continue;
+            }
+            // The operator's merges that hang together through entities nothing is stated about say one
+            // thing: all of these are one.
+            let mut group = vec![log];
+            let mut next = 0;
+            while let Some(log) = group.get(next).copied() {
+                next += 1;
+                done.insert(&log.id);
+                for id in [&log.kept_id, &log.merged_id].into_iter().filter(|id| !self.live.contains(*id)) {
+                    let up = self.merges.get(id).into_iter();
+                    let down = self.merged_into.get(id).into_iter().flatten();
+                    for log in up.chain(down.filter_map(|id| self.merges.get(id))).filter(decided) {
+                        if !group.iter().any(|known| known.id == log.id) {
+                            group.push(log);
+                        }
+                    }
+                }
+            }
+            let about = group
+                .iter()
+                .flat_map(|log| [&log.kept_id, &log.merged_id].map(|id| (self.stands_for(id, log.ts), *log)));
+            let about: Vec<(&str, &MergeLog)> = about.filter_map(|(id, log)| Some((id?, log))).collect();
+            if let Some(((first, _), others)) = about.split_first() {
+                out.extend(others.iter().filter(|(id, _)| id != first).map(|(id, log)| (*first, *id, *log)));
+            }
         }
         out
     }
@@ -371,6 +448,54 @@ async fn unmerge(
             .details(obj(json!({"merge_id": log.id, "merged_id": log.merged_id, "import_id": import_id})))
     };
     Ok(merges.iter().map(entry).collect())
+}
+
+/// Merge what the operator made one through entities that nothing is stated about any more. Returns the
+/// audit rows.
+async fn hand_on_merges(conn: &mut PgConnection, clusters: &Clusters) -> Result<Vec<Entry>> {
+    let mut entries = Vec::new();
+    for (a, b, log) in clusters.decided_about() {
+        let roots = roots_of(conn, [a, b]).await?;
+        if roots[a] == roots[b] {
+            continue;
+        }
+        let (a, b) = (entity(conn, &roots[a]).await?, entity(conn, &roots[b]).await?);
+        // One of them can be of another kind without what the import said.
+        if compatible(&a.schema, &b.schema).is_none() {
+            continue;
+        }
+        let (kept, gone) = if (a.created_at, &a.id) <= (b.created_at, &b.id) { (a, b) } else { (b, a) };
+        let merged = merge_unaudited(conn, &kept.id, &gone.id, &log.actor, &log.reason, None);
+        entries.push(merged.await?.1);
+    }
+    Ok(entries)
+}
+
+/// Keep apart what the operator kept apart under the name of entities that nothing is stated about any
+/// more. Before anything is resolved anew, which would else merge or suggest it again.
+async fn hand_on_kept_apart(conn: &mut PgConnection, case_id: &str, clusters: &Clusters) -> Result<()> {
+    let gone: Vec<String> = clusters.members().filter(|id| !clusters.live.contains(*id)).cloned().collect();
+    let pairs = sqlx::query!(
+        r#"SELECT entity_a AS "a!", entity_b AS "b!", reason AS "reason!", updated_at AS "at!"
+           FROM graph.merge_suggestion WHERE status = 'rejected' AND entity_a = ANY($1::varchar[])
+           UNION SELECT entity_a, entity_b, reason, updated_at
+           FROM graph.merge_suggestion WHERE status = 'rejected' AND entity_b = ANY($1::varchar[])"#,
+        &gone,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let known: HashSet<&str> = clusters.members().map(String::as_str).collect();
+    for pair in &pairs {
+        // The other one may be in a cluster that this undo doesn't touch.
+        let about = [pair.a.as_str(), pair.b.as_str()]
+            .map(|id| if known.contains(id) { clusters.stands_for(id, pair.at) } else { Some(id) });
+        let [Some(a), Some(b)] = about else { continue };
+        let one = clusters.group.get(a).is_some_and(|group| clusters.group.get(b) == Some(group));
+        if !one && (a, b) != (pair.a.as_str(), pair.b.as_str()) {
+            keep_apart(conn, case_id, a, b, &pair.reason).await?;
+        }
+    }
+    Ok(())
 }
 
 /// An entity nothing is stated about, but which some value still names, leads to what it was one with:

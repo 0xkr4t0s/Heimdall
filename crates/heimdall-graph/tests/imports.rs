@@ -8,8 +8,8 @@ mod support;
 
 use heimdall_ftm::model;
 use heimdall_graph::imports::{self, Batch, Import, Load, Place, UndoReport};
-use heimdall_graph::resolution::{list_suggestions, merge, split, undo_merge};
-use heimdall_graph::service::{Origin, Source, WriteOptions, write_entity};
+use heimdall_graph::resolution::{decide_suggestion, list_suggestions, merge, split, undo_merge};
+use heimdall_graph::service::{Origin, Source, WriteOptions, root_of, write_entity};
 use heimdall_store::sqlx::{self, PgConnection};
 use pretty_assertions::assert_eq;
 use serde_json::{Value, json};
@@ -504,6 +504,76 @@ async fn graph010_a_merge_the_operator_made_stays() {
     commit!(api, conn => undo_merge(conn, &merge_id, "operator"));
     assert_eq!(shown(&mut conn, &case).await, expected);
     assert_eq!(sizes(&api, &case).await, [2, 2, 2, 2]);
+    drop(conn);
+    api.drop().await;
+}
+
+/// What the operator decides about an entity of the file, they decide about everything that shows under
+/// it: what other sources had said about it by then.
+#[tokio::test]
+async fn graph010_a_decision_about_an_entity_of_the_import_goes_on_for_what_was_merged_into_it() {
+    let Some(api) = Api::new().await else { return };
+    let mut conn = api.runtime.acquire().await.unwrap();
+    let root = async |conn: &mut PgConnection, value: &str, case: &str| -> String {
+        let id: String = sqlx::query_scalar(
+            "SELECT entity_id FROM graph.statement WHERE value = $1 AND case_id = $2 AND origin = 'operator' \
+             AND retracted_at IS NULL",
+        )
+        .bind(value)
+        .bind(case)
+        .fetch_one(&mut *conn)
+        .await
+        .unwrap();
+        root_of(conn, &id).await.unwrap()
+    };
+    let text = stream(&[
+        company("n", json!({"name": ["North"], "email": ["north@example.com"]})),
+        company("s", json!({"name": ["South"], "email": ["south@example.com", "later@example.com"]})),
+    ]);
+    let found = [
+        [("name", "Same Ltd"), ("email", "north@example.com"), ("country", "gb")],
+        [("name", "Same Ltd"), ("email", "south@example.com"), ("country", "gb")],
+    ];
+    let suggested = async |conn: &mut PgConnection, case: &str| {
+        list_suggestions(conn, case, 10)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|s| s.suggestion.id)
+            .collect::<Vec<_>>()
+    };
+
+    // The file is older, so what the adapter finds is merged into its entities, and those are what the
+    // operator says are one.
+    let case = api.case().await;
+    let import = api.import(&case, &text, None).await;
+    for company in &found {
+        api.write(&case, "Company", company, adapter()).await;
+    }
+    let (north, south) = (root(&mut conn, "North", &case).await, root(&mut conn, "South", &case).await);
+    commit!(api, conn => merge(conn, &north, &south, "operator", "merged by the operator", None));
+    // Merged into it only after that, because of the file alone, so the operator said nothing about it.
+    api.write(&case, "Organization", &[("name", "Later"), ("email", "later@example.com")], adapter()).await;
+    assert_eq!(sizes(&api, &case).await[0], 1);
+    undo(&api, &import).await;
+    let expected = [
+        r#"Company {"country=gb (a)", "email=north@example.com (a)", "email=south@example.com (a)", "name=Same Ltd (a)"}"#,
+        r#"Organization {"email=later@example.com (a)", "name=Later (a)"}"#,
+    ];
+    assert_eq!(shown(&mut conn, &case).await, expected);
+
+    // Or that they differ.
+    let case = api.case().await;
+    let import = api.import(&case, &text, Some("other")).await;
+    for company in &found {
+        api.write(&case, "Company", company, adapter()).await;
+    }
+    let open = suggested(&mut conn, &case).await;
+    assert_eq!(open.len(), 1);
+    commit!(api, conn => decide_suggestion(conn, &case, &open[0], false, "operator"));
+    undo(&api, &import).await;
+    assert_eq!(sizes(&api, &case).await[0], 2);
+    assert_eq!(suggested(&mut conn, &case).await, Vec::<String>::new());
     drop(conn);
     api.drop().await;
 }

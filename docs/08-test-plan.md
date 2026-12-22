@@ -306,7 +306,7 @@ Imports as batches (card Q1a, `tests/imports.rs`).
 
 - GRAPH-010 `graph010_an_undone_import_leaves_what_there_would_be_without_it`: 40 seeded cases of four files that share things and merge. With one of the files undone the case shows what it shows where that file was never loaded, and with all of them undone, in any order, nothing.
 - `graph010_a_load_decides_as_single_writes_do`: the same entities loaded and written one at a time give the same case.
-- `graph010_every_import_is_listed_and_undone_in_one_step`, `graph010_a_value_leads_to_its_place_in_the_file`, `graph010_what_something_else_states_too_stays`, `graph010_merges_an_import_caused_come_apart_and_the_others_stay`, `graph010_a_merge_the_operator_made_stays`, `graph010_values_split_off_and_suggestions_go_with_the_import`, `graph010_a_reference_to_what_only_the_import_stated_leads_to_what_it_was_one_with`, `graph010_a_sheet_loaded_again_under_other_columns_becomes_what_it_says_now`, `graph010_one_name_on_many_rows_suggests_nothing`.
+- `graph010_every_import_is_listed_and_undone_in_one_step`, `graph010_a_value_leads_to_its_place_in_the_file`, `graph010_what_something_else_states_too_stays`, `graph010_merges_an_import_caused_come_apart_and_the_others_stay`, `graph010_a_merge_the_operator_made_stays`, `graph010_a_decision_about_an_entity_of_the_import_goes_on_for_what_was_merged_into_it`, `graph010_values_split_off_and_suggestions_go_with_the_import`, `graph010_a_reference_to_what_only_the_import_stated_leads_to_what_it_was_one_with`, `graph010_a_sheet_loaded_again_under_other_columns_becomes_what_it_says_now`, `graph010_one_name_on_many_rows_suggests_nothing`.
 - `tests/import_speed.rs` (`#[ignore]`) measures the times in 03 §5.1.
 
 ### Critical test cases, `heimdall-auth` (card R11)
