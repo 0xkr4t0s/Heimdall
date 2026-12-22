@@ -41,7 +41,7 @@ use heimdall_geoint_types::{
     CandidateScore, CandidateView, ClueView, SolverElimination, SolverFacts, SolverRanked, SolverSummary,
 };
 use serde_json::{Map, Value, json};
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
 
 pub use geom::EARTH_RADIUS_M;
@@ -231,6 +231,15 @@ fn text(total: i64, gone: &[SolverElimination], conflicts: usize) -> String {
             &format!("; {conflicts} conflict{} between constraints", if conflicts != 1 { "s" } else { "" });
     }
     line
+}
+
+/// The ISO codes of the countries within `within_m` metres of a point, at the resolution candidates
+/// are tested at. Empty at sea. A place two countries claim has both codes.
+pub fn countries_at(lat: f64, lon: f64, within_m: f64) -> Result<BTreeSet<String>, SolverError> {
+    let layers = layers()?;
+    let around = geom::geodesic_circle(lon, lat, within_m.max(1.0))?;
+    let units = layers.fine.unit_tree.intersecting(&layers.fine.units, &around)?;
+    Ok(units.into_iter().flat_map(|unit| layers.codes[unit].iter().cloned()).collect())
 }
 
 /// Combine the clues' constraints, eliminate and rank the candidates (13 §4.1, GEO-012).
