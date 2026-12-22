@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE line AS (\n               SELECT sha256, derived_from_sha256, adapter FROM evidence.item\n               WHERE case_id = $1 AND sha256 = $3\n               UNION\n               SELECT i.sha256, i.derived_from_sha256, i.adapter\n               FROM line l JOIN evidence.item i ON i.case_id = $1 AND i.sha256 = l.derived_from_sha256)\n           SELECT coalesce(bool_or(adapter IS NOT NULL AND NOT starts_with(adapter, 'geo_')\n                                   AND NOT starts_with(adapter, 'media_')), false)\n                  AND NOT coalesce(bool_or(sha256 = (\n                      SELECT subject_sha256 FROM geoint.investigation WHERE id = $2)), false) AS \"page!\"\n           FROM line",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "page!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "bfe55df59c96c548bd1adb511f11e2dc9925d182ff5781e838690cd86a7e3ea2"
+}

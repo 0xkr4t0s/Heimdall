@@ -1,6 +1,6 @@
 # heimdall-helper-link
 
-The API's end of the local helper (card K1, NFR-013, [docs/06 §10](../../docs/06-security-opsec.md#10-coding-agent-and-local-helper-ai-016-nfr-013)). The helper itself is `tools/helper`, and what the two say to each other is `heimdall-helper-protocol`.
+The API's end of the local helper (card K1, NFR-013, [docs/06 §11](../../docs/06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)). The helper itself is `tools/helper`, and what the two say to each other is `heimdall-helper-protocol`.
 
 | Module | Holds |
 |--------|-------|

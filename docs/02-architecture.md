@@ -61,7 +61,7 @@ flowchart TB
 | `tor` | SOCKS5 proxy for the Tor egress route. | 1 |
 | `ollama` | Optional local LLM and embeddings. | 0–1 |
 
-Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these ([06 §10](06-security-opsec.md#10-coding-agent-and-local-helper-ai-016-nfr-013)).
+Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
 
 ## 4. Technology stack
 
@@ -199,7 +199,7 @@ heimdall/
 3. A worker claims the run from Postgres, acquires a rate-limit token for the source, resolves the egress route, and calls `adapter.run(ctx, input)`.
 4. The adapter streams **events** (`progress`, `result`, `evidence`, `entity`, `needs_human`, `log`) through `ctx`. Events are persisted and published on Redis channel `job:{id}`.
 5. The API relays events to the UI over SSE (`GET /api/jobs/{id}/events`).
-6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run. Entity resolution doesn't wait for this: it runs with each `emit_entity` (03 §5, ADR-0022). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
+6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run. Entity resolution doesn't wait for this: it runs with each `emit_entity` (03 §5, ADR-0022). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021), and a succeeded username search an `inv_avatar` run, after which accounts sharing an avatar are linked (INV-003, 03 §5); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
 7. A **recipe** (07 §3) is one job whose runs are added step by step. The transaction that ends the last run of a step also adds the next step's runs, or the question the operator has to answer, so the job is `running` until the last step has ended ([ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)).
 
 ### 6.2 Reverse video search (MV-001)

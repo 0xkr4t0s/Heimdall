@@ -1,6 +1,6 @@
 # heimdall-helper
 
-A program on your computer that does a fixed list of things for the Heimdall that runs on it (card K1, NFR-013). Heimdall's containers must not hold the keys to Docker, because whoever holds them controls the computer. This program holds them instead, and starts containers only from its own images, always sealed. How it is protected is in [docs/06 §10](../../docs/06-security-opsec.md#10-coding-agent-and-local-helper-ai-016-nfr-013), and why it exists in [ADR-0062](../../docs/adr/0062-coding-agent-behind-a-local-helper.md).
+A program on your computer that does a fixed list of things for the Heimdall that runs on it (card K1, NFR-013). Heimdall's containers must not hold the keys to Docker, because whoever holds them controls the computer. This program holds them instead, and starts containers only from its own images, always sealed. How it is protected is in [docs/06 §11](../../docs/06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013), and why it exists in [ADR-0062](../../docs/adr/0062-coding-agent-behind-a-local-helper.md).
 
 It runs on macOS and Linux and needs Docker 28 or newer (Docker Desktop, OrbStack, Colima or Docker Engine).
 

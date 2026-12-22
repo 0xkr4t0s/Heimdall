@@ -370,6 +370,13 @@ function backend(initial: Partial<GeointState> = {}) {
       "outside-tools/withdraw",
     ].map(control),
     http.post(
+      api("/geoint/investigations/:id/held/release"),
+      async ({ request }) => {
+        record("release", await request.json())
+        return HttpResponse.json(state.investigation)
+      }
+    ),
+    http.post(
       api("/geoint/candidates/:id/reject"),
       async ({ request, params }) => {
         record("reject", {
@@ -1192,6 +1199,55 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     await waitFor(() =>
       expect(be.sent.control).toEqual(["outside-tools/allow", "resume"])
     )
+  })
+
+  it("asks before a call sends private details, naming them (AI-013)", async () => {
+    const held = (id: string, kind: string, value: string, input: object) => ({
+      ...call({ id, outside: false, input: input as Record<string, unknown> }),
+      private: [{ kind, value, field: "query" }],
+    })
+    const be = backend({
+      investigation: investigation({
+        status: "waiting",
+        agent: {
+          phase: "tools",
+          round: 1,
+          outside_tools: "allowed",
+          calls: [
+            held("1.1", "name", "Jane Doering", { query: "jane doering" }),
+            held("1.2", "evidence", SUBJECT, { evidence_sha256: SUBJECT }),
+          ],
+          wait: {
+            ...WAIT,
+            reason: "private_values" as never,
+            tools: ["web_search"],
+          },
+        },
+      }),
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const prompt = await screen.findByRole("region", {
+      name: "Private details",
+    })
+    expect(within(prompt).getByText("Name: Jane Doering")).toBeInTheDocument()
+    expect(within(prompt).getByText("query: jane doering")).toBeInTheDocument()
+    expect(
+      within(prompt).getByAltText("Picture this call sends")
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("region", { name: "Allow outside tools" })
+    ).not.toBeInTheDocument()
+    expect(
+      within(controls()).queryByRole("button", { name: /Continue|Next round/ })
+    ).not.toBeInTheDocument()
+    const [first] = within(prompt).getAllByRole("button", { name: /^Send it/ })
+    await user.click(first)
+    await waitFor(() => expect(be.sent.release).toEqual([{ calls: ["1.1"] }]))
+    await user.click(
+      within(prompt).getByRole("button", { name: "Go on without them" })
+    )
+    await waitFor(() => expect(be.sent.control).toEqual(["resume"]))
   })
 
   it("withdraws outside tools", async () => {

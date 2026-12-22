@@ -101,6 +101,12 @@ fn fast() -> WorkerOptions {
     }
 }
 
+/// A queue without its cron jobs, for a test that counts what the worker did: a tick that falls
+/// inside the test (`stamp_evidence` has one every minute) counts as a finished job too.
+fn runs_only(queue: &str) -> QueueSpec {
+    QueueSpec { crons: Vec::new(), ..spec(queue).unwrap() }
+}
+
 /// A running worker and the way to stop it.
 struct Running {
     stop: oneshot::Sender<()>,
@@ -126,12 +132,6 @@ fn start(worker: Worker) -> Running {
 /// at once on one Redis don't take each other's requests).
 fn worker(env: &Env, spec: QueueSpec, options: WorkerOptions) -> Worker {
     Worker::new(spec, env.deps.clone(), None, None, env.client.clone(), options)
-}
-
-/// The default queue without its cron jobs, for tests that count what the worker did: some of them
-/// run every minute, and one that comes due during the test is counted too.
-fn without_crons() -> QueueSpec {
-    QueueSpec { crons: vec![], ..spec("default").unwrap() }
 }
 
 async fn make_case(env: &Env) -> String {
@@ -199,7 +199,7 @@ async fn runs(env: &Env, job_id: &str) -> Vec<(String, String, i32, Option<Strin
 #[tokio::test]
 async fn core004_a_queued_job_runs_to_its_end_in_the_worker() {
     let Some(env) = env(&[]).await else { return };
-    let w = worker(&env, without_crons(), fast());
+    let w = worker(&env, runs_only("default"), fast());
     let stats = w.stats();
     let running = start(w);
     let case_id = make_case(&env).await;
@@ -241,8 +241,8 @@ async fn adr0044_notify_wakes_an_idle_worker_before_its_poll() {
 #[tokio::test]
 async fn adr0044_two_workers_share_a_queue_and_run_each_run_once() {
     let Some(env) = env(&[]).await else { return };
-    let a = start(worker(&env, spec("default").unwrap(), fast()));
-    let b = start(worker(&env, spec("default").unwrap(), fast()));
+    let a = start(worker(&env, runs_only("default"), fast()));
+    let b = start(worker(&env, runs_only("default"), fast()));
     let case_id = make_case(&env).await;
     let each: Vec<Value> = (0..16).map(|i| json!({"message": format!("item {i}")})).collect();
     let job_id = echo_job(&env, &case_id, json!({"steps": 2, "delay_s": 0.05}), Some(each)).await;
@@ -328,7 +328,7 @@ async fn core004_orphans_are_recovered_when_a_worker_starts() {
 #[tokio::test]
 async fn a_stopping_worker_lets_its_runs_finish() {
     let Some(env) = env(&[]).await else { return };
-    let running = start(worker(&env, without_crons(), fast()));
+    let running = start(worker(&env, runs_only("default"), fast()));
     let case_id = make_case(&env).await;
     let job_id =
         echo_job(&env, &case_id, json!({"message": "finish me", "steps": 3, "delay_s": 0.3}), None).await;

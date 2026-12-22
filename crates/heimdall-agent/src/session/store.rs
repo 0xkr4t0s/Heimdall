@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 
 use crate::runtime::{Result, internal, is_final, parse_agent, refused};
+use crate::session::reader::Contents;
 
 /// An open session and what the run knows of it.
 #[derive(Debug, Clone)]
@@ -391,6 +392,24 @@ fn read_answer(value: &Value) -> SessionAnswer {
         pictures: pictures.filter_map(|p| p.as_str().map(str::to_owned)).collect(),
         is_error: value["is_error"].as_bool().unwrap_or_default(),
     }
+}
+
+/// The texts of the files a call captured, for the reader (AI-013). A page's text is left out as HTML when
+/// it was also captured as plain text.
+pub async fn contents(conn: &mut PgConnection, case_id: &str, run_id: &str) -> Result<Contents> {
+    let rows = sqlx::query!(
+        r#"SELECT sha256, text_content AS "text!" FROM evidence.item i
+           WHERE case_id = $1 AND run_id = $2 AND deleted_at IS NULL AND text_content <> ''
+             AND (mime IN ('text/plain', 'text/vtt') OR NOT EXISTS (
+                 SELECT 1 FROM evidence.item o WHERE o.case_id = i.case_id AND o.run_id = i.run_id
+                   AND o.deleted_at IS NULL AND o.text_content <> '' AND o.mime = 'text/plain'))
+           ORDER BY captured_at, sha256 LIMIT 5"#,
+        case_id,
+        run_id
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows.into_iter().map(|r| (r.sha256, r.text)).collect())
 }
 
 /// The number of the newest step of the trail.

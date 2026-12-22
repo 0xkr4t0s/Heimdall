@@ -1,0 +1,55 @@
+{
+  "kind": "search#companies",
+  "items_per_page": 10,
+  "start_index": 0,
+  "total_results": 3,
+  "items": [
+    {
+      "kind": "searchresults#company",
+      "title": "HARBOUR TRADING LIMITED",
+      "company_number": "01234567",
+      "company_status": "active",
+      "company_type": "ltd",
+      "date_of_creation": "1999-02-03",
+      "address_snippet": "1 Harbour Road, Exampleton, England, EX1 1AA",
+      "address": {
+        "premises": "1",
+        "address_line_1": "Harbour Road",
+        "locality": "Exampleton",
+        "postal_code": "EX1 1AA",
+        "country": "England"
+      },
+      "links": {
+        "self": "/company/01234567"
+      },
+      "matches": {
+        "title": [
+          1,
+          15
+        ]
+      }
+    },
+    {
+      "kind": "searchresults#company",
+      "title": "HARBOUR TRADING (EXAMPLETON) LTD",
+      "company_number": "07654321",
+      "company_status": "dissolved",
+      "company_type": "ltd",
+      "date_of_cessation": "2015-01-06",
+      "address_snippet": "2 Quay Street, Exampleton",
+      "links": {
+        "self": "/company/07654321"
+      }
+    },
+    {
+      "kind": "searchresults#company",
+      "title": "HARBOUR TRADING LLP",
+      "company_number": "OC300001",
+      "company_status": "active",
+      "company_type": "llp",
+      "links": {
+        "self": "/company/OC300001"
+      }
+    }
+  ]
+}

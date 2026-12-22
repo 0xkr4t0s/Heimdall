@@ -39,9 +39,11 @@ Street-level photos ([13 §6.4](13-geolocation.md)): register an application on 
 
 Feature search over a country ([13 §6.8](13-geolocation.md)): `geo_overture` needs no account and is on. One search can read up to 12 GB of map files; on a slow or metered line set `HEIMDALL_ADAPTER__GEO_OVERTURE__MAX_READ_MB` lower. Its cache (`HEIMDALL_ADAPTER__GEO_OVERTURE__CACHE_MB`, 2,048; 0 turns it off) lies in `cache/geo_overture` on the evidence volume, isn't in the backup and can be deleted at any time.
 
+Conflict events ([11](11-data-sources.md#conflict-events)): `geo_gdelt` needs no account and is on. Start **Conflict events in the news (GDELT)** from New job with a box and at most 31 days; a month is about 3,000 files and 200 MB. Its reports show on the case's Map tab.
+
 Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python3 scripts/run_canaries.py geo_streetview`). If it fails, or interface is left in a picture, fix the `sources.google` section of `adapters/heimdall-adapter-geo-streetview/selectors.yaml` as in §5 (bump `version`, then `cargo run -p heimdall-cli -- selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
 
-Local helper (optional, [06 §10](06-security-opsec.md#10-coding-agent-and-local-helper-ai-016-nfr-013)): a program on this computer that starts sealed containers for Heimdall. It needs Docker 28 or newer, the Rust toolchain to install it, and `HEIMDALL_SECRETS_KEY` in `deploy/.env`.
+Local helper (optional, [06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)): a program on this computer that starts sealed containers for Heimdall. It needs Docker 28 or newer, the Rust toolchain to install it, and `HEIMDALL_SECRETS_KEY` in `deploy/.env`.
 
 1. `cargo install --path tools/helper --locked`, then `heimdall-helper test`. The first run builds two small images and downloads what they are built on. Every line should say `ok`.
 2. In **Settings → Local helper**, press **Pair a helper** and enter an authenticator code. Run `heimdall-helper pair` and paste the code Settings shows.

@@ -340,10 +340,10 @@ impl Adapter for AiExtract {
             let total: usize = props.iter().map(|(_, values)| values.len()).sum();
             let options = EmitOptions {
                 evidence: Some(item.reference.clone()),
-                confidence: None,
                 ai: provenance.clone(),
                 citations: Some(citations),
                 skip_invalid: true,
+                ..EmitOptions::default()
             };
             let emitted = match ctx.emit_entity(&p.schema, &props, options).await {
                 Ok(emitted) => emitted,

@@ -1,0 +1,11 @@
+{
+  "message": "API key supplied but not found in database!",
+  "status": 401,
+  "errors": [
+    {
+      "title": "API key supplied but not found in database!",
+      "detail": "API key supplied but not found in database!",
+      "status": 401
+    }
+  ]
+}
