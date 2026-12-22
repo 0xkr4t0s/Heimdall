@@ -31,8 +31,8 @@ pub use constraint::{
 pub use datetime::PyDateTime;
 pub use geojson::{Area, Geometry, Position, Ring};
 pub use solver::{
-    ConflictWhat, ConstraintRole, FeatureHits, SolverConflict, SolverConstraint, SolverElimination,
-    SolverFacts, SolverRanked, SolverSpace, SolverSummary, SolverTime,
+    Challenge, ConflictWhat, ConstraintRole, Contradiction, FeatureHits, SolverConflict, SolverConstraint,
+    SolverElimination, SolverFacts, SolverRanked, SolverSpace, SolverSummary, SolverTime,
 };
 pub use views::{CandidateView, ClueView, GeointState, InvestigationView, StepView};
 pub use vocab::{

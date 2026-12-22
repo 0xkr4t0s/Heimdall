@@ -79,7 +79,7 @@ async fn overture(ctx: &dyn RunContext, result: &ToolResult) -> Result<Option<So
         let Some(file) = ctx.read_evidence(&e.sha256).await? else { continue };
         let Ok(raw) = tokio::fs::read(&file.path).await else { continue };
         if let Some(hits) = read(&raw) {
-            return Ok(Some(SolverFacts { near_feature: vec![hits] }));
+            return Ok(Some(SolverFacts { near_feature: vec![hits], ..SolverFacts::default() }));
         }
     }
     Ok(None)
@@ -104,7 +104,8 @@ pub async fn of(ctx: &dyn RunContext, result: &ToolResult) -> Result<Option<Solv
     let found = i64::try_from(points.len()).unwrap_or(i64::MAX);
     let truncated = found != result.results_total || points.len() > MAX_POINTS;
     points.truncate(MAX_POINTS);
-    Ok(Some(SolverFacts { near_feature: vec![FeatureHits { value, searched, points, truncated }] }))
+    let near_feature = vec![FeatureHits { value, searched, points, truncated }];
+    Ok(Some(SolverFacts { near_feature, ..SolverFacts::default() }))
 }
 
 /// The payload of the step that carries `facts`: still a `ToolResult` of the same call, without the
