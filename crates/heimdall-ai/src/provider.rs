@@ -5,7 +5,9 @@ use heimdall_imaging::ImageLimits;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+use crate::conversation::Conversation;
 use crate::prompts::RenderedPrompt;
+use crate::reply::{Turn, TurnOptions};
 use crate::types::{AiError, Completion, ProviderName, Structured};
 
 /// The output a structured call asks for: the JSON schema sent to the model (pydantic's
@@ -59,6 +61,26 @@ pub trait LlmProvider: Send + Sync {
         schema: &OutputSchema<'_>,
         max_tokens: Option<u32>,
     ) -> Result<Structured, AiError>;
+
+    /// True when the provider can hold a conversation with tools ([`converse`](Self::converse)).
+    fn converses(&self) -> bool {
+        false
+    }
+
+    /// The model's next turn in a conversation (AI-012), added to it unless the turn didn't finish. The
+    /// caller goes through [`take_turn`](crate::turn::take_turn), which keeps the spend caps and the
+    /// ledger. An error leaves the conversation as it was.
+    async fn converse(
+        &self,
+        conversation: &mut Conversation,
+        _options: TurnOptions<'_>,
+    ) -> Result<Turn, AiError> {
+        Err(AiError::not_configured(format!(
+            "{}: the case's model ({}) can't hold a conversation with tools",
+            conversation.prompt_id(),
+            self.model()
+        )))
+    }
 
     async fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f64>>, AiError>;
 

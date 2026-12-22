@@ -203,7 +203,7 @@ heimdall/
 | 1 | `heimdall-contract` | The recorded exchanges of the Python API (every route, ids and timestamps as variables) and the test harness that replays them against any base URL and reports each difference | new; recorded by `scripts/rust_parity/contract_api.py` |
 | 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, trusted timestamps (EVD-006), routes | `evidence/` |
 | 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, entity streams in and out, routes | `graph/` (rest) |
-| 2 | `heimdall-ai` | Provider trait, Claude, Ollama, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
+| 2 | `heimdall-ai` | Provider trait, Claude, Ollama, conversations with tools, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
 | 2 | `heimdall-auth` | Argon2id, TOTP, server-side sessions, CSRF, routes | `auth/` |
 | 2 | `heimdall-solver` | The constraint solver and its bundled layers, pure and offline | `geoint/solver.py`, `geoint/data/` |
 | 2 | `heimdall-adapter-sdk` | The `Adapter` trait, the run context traits, manifest, events, the tool kit for external programs, browser, case and reverse-image kits, the test kit | `adapters/base.py`, `testing.py`, `*_kit.py`, `registry.py` |

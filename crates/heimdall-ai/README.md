@@ -4,24 +4,53 @@ The AI layer in Rust (card R10, ADR-0043): the provider trait every AI task uses
 
 | Module | Holds | Python it ports |
 |--------|-------|-----------------|
-| `provider` | `LlmProvider` (`complete`, `structured`, `embed`, `vision`, `input_chars`, `image_limits`), `OutputSchema`, the typed `structured::<T>()` helper | `ai/providers/base.py` |
+| `provider` | `LlmProvider` (`complete`, `structured`, `converse`, `embed`, `vision`, `input_chars`, `image_limits`), `OutputSchema`, the typed `structured::<T>()` helper | `ai/providers/base.py` |
 | `claude` | `ClaudeProvider`: the Messages API over `heimdall-egress`'s SDK client, fail closed when the route is down | `ai/providers/claude.py` and the parts of the `anthropic` SDK 1.13.0 it uses |
-| `claude_models` | What differs by model and isn't in a reply: the picture size (`image_limits`) and the price of a cache read | — |
+| `claude_models` | What differs by model and isn't in a reply: the picture size (`image_limits`), the price of a cache read and how many strict tools a request takes | — |
+| `conversation` | `Conversation`: a history with tools that only grows; `Tool`, `ToolCall`, `ToolResult`, `Part`; storing and restoring it | new (AI-012) |
+| `reply` | A streamed reply put together, `Turn`, `Outcome`, `Unfinished`, `TurnOptions`, `TurnEvent` | new (AI-012) |
+| `turn` | `take_turn`: one turn within the caps, written to the ledger | new (AI-012) |
 | `ollama` | `OllamaProvider`: chat, structured output, embeddings, the context-size check, the vision model | `ai/providers/ollama.py` |
 | `schema` | `transform_schema`: the JSON schema the API's structured output accepts | `anthropic.lib._parse._transform` |
 | `prompts` | `Prompts` (shipped in `prompts/`, or a directory), `load`, `versions`, `render` | `ai/prompts.py` |
-| `guard` | `secret_values`, `check_prompt`, `check_text` | `ai/guard.py` |
+| `guard` | `secret_values`, `check_prompt`, `check_conversation`, `check_text` | `ai/guard.py` |
 | `policy` | `Providers` (`for_policy`, `embedder_for`), `build_providers`, `load_providers`, `LLM_POLICIES` | `ai/policy.py` |
 | `keys` | The Anthropic key's `core.setting` row (`put`, `clear`, `info`, `get`); the cipher is `heimdall_core::vault` | `core/vault.py` (database half) |
 | `limits` | `SpendLimits`, `TokenPrice`, `refusal`, the limits and key bodies checked as pydantic checks them | `ai/ledger.py` (models), `AnthropicKeyIn` |
-| `ledger` | `reserve`, `settle`, `release`, `totals`, `load_limits`/`save_limits`/`clear_limits`, estimates | `ai/ledger.py` |
+| `ledger` | `reserve`, `reserve_estimate`, `settle`, `release`, `totals`, `load_limits`/`save_limits`/`clear_limits`, estimates | `ai/ledger.py` |
 | `routes` | `router()`, the 7 routes; `openapi()` | `api/routes/ai.py` (status, key), `api/routes/spend.py` |
-| `testing` | `FakeProvider`, `fixed_providers` | `ai/testing.py` |
+| `testing` | `FakeProvider`, `ScriptedTurn`, `fixed_providers` | `ai/testing.py` |
 | `types` | `Completion`, `Structured`, `Provenance`, `Usage`, `AiError` | `ai/types.py` |
 
 Database functions take the caller's `&mut PgConnection`. `reserve` must run in a transaction (the advisory lock is transaction-scoped) that the caller commits before calling the provider. `routes::router(AiState { db, settings, sessions })` puts every route behind the operator check; `heimdall-api` (R21) merges it. Each request is one transaction.
 
 Not here: extraction, summaries and suggestions start and read jobs (R18); the proposals queue is `heimdall-graph`'s; `ctx.llm` (the worker side that reserves, calls and settles) is R18's.
+
+## A conversation with tools
+
+```rust,ignore
+let mut conversation = Conversation::new(&prompt, &tools)?;
+loop {
+    let turn = take_turn(&db, &ai, &caller, provider, &mut conversation, TurnOptions::default()).await?;
+    // store the conversation here
+    match turn.outcome {
+        Outcome::Calls(calls) => conversation.answer(&run(calls).await, &[])?,
+        Outcome::Paused => {}
+        Outcome::Done | Outcome::Unfinished { .. } => break,
+    }
+}
+```
+
+- **The history only grows.** Claude ties a turn's reasoning to the system prompt, the tools and every earlier message, and refuses a conversation in which any of it changed. `Conversation` has no way to edit or remove, and keeps each block as the JSON text that is sent, the model's own byte for byte. It is stored as strings, so a `jsonb` column can't reorder it. `Opening` and `Message`s can be stored apart (a row per message); `Conversation::restore` puts them together and checks that every call has its result.
+- **Tools** go with `strict: true` and the schema `transform_schema` makes. They can't change once a conversation is open. Read the input into a type all the same, and answer with `ToolResult::error` when it doesn't fit. Claude 5.5 and older take 20 strict tools in a request, later ones 256; more are refused before sending. No tool can be forced (Claude 5.5 and later refuse it): the prompt has to steer.
+- **Results** are given all at once, one for each call. What a tool returned goes in its result; the note beside the results is for Heimdall's and the operator's own words.
+- **How a turn ends:** `Calls`, `Done`, `Paused`, or `Unfinished` (`CutOff` at `max_tokens`, `ContextFull`, `Refused`, `SchemaFailed` after one more try). An unfinished turn is thrown away, paid for, and leaves the conversation as it was. So does an error. A `Done` turn without text adds nothing either: say something before asking again.
+- **A stream that breaks off** is asked for again within the call's two retries. The broken answer's prompt and the text it had written (3 characters a token) are counted as paid. `TurnEvent::Restarted` tells a listener to forget what it was shown.
+- **When another model takes over** (server-side fallback), the first model's reasoning and calls are left out of what goes back, as the API asks, and the `fallback` block stays in its place. The part the declining model wrote is counted, at the price of the model that answered.
+- **Cache breakpoints** (1 hour) sit on the system prompt and on the last two messages to the model. `take_turn` reserves what the last turn read at the cache-read rate while the cache is warm, and everything as a cache write after 55 minutes.
+- **Left to the caller:** reading the case's LLM policy before each turn, storing the conversation after it, a limit on how long a turn may take (drop the future; its ledger row keeps the estimate), and picture counts (`Conversation::images`; the API takes 600 in a request, 100 on a 200,000-token model).
+- **In tests**, `FakeProvider::conversing([ScriptedTurn::calls(…), ScriptedTurn::says(…)])` plays turns. It signs each turn with a digest of what came before and refuses a conversation whose past was changed, also one stored by an earlier process.
+- Ollama holds no conversations: `converses()` is false and `converse` is `NotConfigured`.
 
 ## Checking it against Python
 
