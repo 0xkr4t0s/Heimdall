@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: [yt-dlp, maigret, sherlock, transcribe]
+        tool: [yt-dlp, maigret, sherlock, holehe, transcribe]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -55,11 +55,16 @@ jobs:
           uv venv --python 3.12 "$RUNNER_TEMP/${{ matrix.tool }}"
           VIRTUAL_ENV="$RUNNER_TEMP/${{ matrix.tool }}" uv pip install --require-hashes -r "tools/py/${{ matrix.tool }}/requirements.txt"
       - name: Start the tool
-        if: matrix.tool != 'transcribe'
+        if: matrix.tool != 'transcribe' && matrix.tool != 'holehe'
         run: |
           bin="$RUNNER_TEMP/${{ matrix.tool }}/bin"
           "$bin/${{ matrix.tool }}" --version
           if [ "${{ matrix.tool }}" = yt-dlp ]; then "$bin/deno" --version; fi
+      - name: holehe CLI on the real library, the sites played by a mock
+        if: matrix.tool == 'holehe'
+        run: |
+          VIRTUAL_ENV="$RUNNER_TEMP/holehe" uv pip install pytest
+          "$RUNNER_TEMP/holehe/bin/python" -m pytest tools/py/holehe -rs
       - uses: actions/cache@v4
         if: matrix.tool == 'transcribe'
         with:
@@ -82,5 +87,6 @@ jobs:
       - name: The tools run as the image's user
         run: |
           docker run --rm heimdall-tools:ci heimdall-transcribe --version
+          docker run --rm heimdall-tools:ci heimdall-holehe --version
           docker run --rm heimdall-tools:ci heimdall-c2pa --version
           docker run --rm heimdall-tools:ci sh -c 'yt-dlp --version && maigret --version && sherlock --version'

@@ -785,6 +785,15 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
+### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
+
+New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).
+
+- The CLI on the real holehe (`tools/py/holehe/test_holehe.py`, in CI's `envs` job, the sites played by httpx's mock transport): INV-004 a hit is kept only when the site denies the control address; a refusal or a page the check can't read is `unanswered`, never a no; without a route nothing counts as answered and no proxy URL is printed; the checks that can be noticed run only with `--loud`, and every password recovery check is among them.
+- The adapter (`tests/adapter.rs`, a shell script in the CLI's place): INV-004 accounts from both sources with evidence, confidence and entities; Gravatar gets the hash and never the address; no profile is not an error; one source failing is named and the other kept; NFR-008 with no answer from either the run fails and gives nothing; the route's proxy is in no message; CORE-005 a cancelled run asks nobody; only `thorough` is noisy.
+- GRAPH-007: an email value is offered as `EmailAddress`, AI proposals not (`heimdall-jobs/tests/pivots.rs`).
+- The canary is `#[ignore = "live: …"]` and needs `HEIMDALL_TEST_EMAIL`, an address of your own.
+
 ### Critical test cases, `heimdall-inbox` (card V3a)
 
 New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.

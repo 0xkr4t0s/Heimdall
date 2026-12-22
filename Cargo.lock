@@ -1703,6 +1703,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-inv-email"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-inv-username"
 version = "0.1.0"
 dependencies = [
@@ -2045,6 +2062,7 @@ dependencies = [
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
  "heimdall-adapter-geo-weather",
+ "heimdall-adapter-inv-email",
  "heimdall-adapter-inv-username",
  "heimdall-adapter-media-c2pa",
  "heimdall-adapter-media-crop",

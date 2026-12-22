@@ -289,7 +289,7 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 
 ## M3 — Investigations
 
-`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
+`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_email` (holehe + Gravatar) · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
 Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed fields in the graph; company lookup → company, officers and ownership graph; sanctions matches shown.
 
 **Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Not in scope: avatar capture and same-avatar links (INV-003) and the `username_sweep` recipe.
@@ -403,7 +403,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.5 | Translation `ai_translate`: OCR text, transcripts, page text and fields translated through `ctx.llm` as derived text evidence, searchable beside the original | AI-010 | — | W2-A | Opus 5.5 medium | — |
 | W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
 | W2.7 | Avatar capture and perceptual hashing; merge suggestions for accounts sharing an avatar | INV-003 | — | W2-A | Opus 5.5 medium | — |
-| W2.8 | Email pivot `inv_email`: holehe in its own locked environment (as ADR-0027) plus Gravatar | INV-004 | — | W2-A | Opus 5.5 medium | — |
+| W2.8 | Email pivot `inv_email`: holehe in its own locked environment (as ADR-0027) plus Gravatar. **Built** (2026-12-22, Rust; live run still to do): hits are tested with an address nobody has, and any email value in the graph is a pivot | INV-004 | — | W2-A | Opus 5.5 medium | — |
 | W2.9 | Phone pivot (local, libphonenumber) | INV-009 | — | W2-A | Opus 5.5 medium | — |
 | W2.10 | Company lookup: Companies House, GLEIF, OpenCorporates when a key is set; FtM companies, officers and ownership | INV-005 | — | W2-A | Fable 5.2 medium | — |
 | W2.11 | Sanctions and PEP screening: bulk loader and local matcher for OpenSanctions (sanctions and PEP collections only; size on disk in the PR), scheduled refresh, scored matches | INV-006 | — | W2-A | Fable 5.2 medium | migration 0014 |
