@@ -414,6 +414,21 @@ async fn geo031_without_a_clear_picture_nothing_is_compared_and_nobody_is_told()
 }
 
 #[tokio::test]
+async fn geo031_an_alert_the_rule_can_do_nothing_with_reaches_the_operator() {
+    let Some(env) = env(true).await else { return };
+    // As a rule made by hand can be: a field that a new picture doesn't have.
+    sqlx::query(r#"UPDATE monitors.rule SET take = '{"taken_at": "values.no_such"}'"#)
+        .execute(env.deps.db.pool())
+        .await
+        .unwrap();
+    env.pass(12, None, 0.0).await;
+    env.look().await;
+    let [alert] = &env.alerts().await[..] else { panic!("one alert") };
+    assert_eq!((alert.title.as_str(), alert.seen_at), ("The quay: 1 new satellite picture", None));
+    env.db.drop().await;
+}
+
+#[tokio::test]
 async fn core008_a_monitor_on_scenes_without_a_rule_alerts_as_every_monitor_does() {
     let Some(env) = env(false).await else { return };
     env.pass(12, None, 0.0).await;

@@ -85,6 +85,18 @@ pub(crate) async fn hold(
     Ok(())
 }
 
+/// The rule that was to look can't take from the alert what it needs, so the operator gets it after all.
+pub(crate) async fn release(conn: &mut PgConnection, alert_id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "UPDATE monitors.alert SET seen_at = NULL, push_after = clock_timestamp() \
+         WHERE id = $1 AND seen_at IS NOT NULL AND payload->'look' IS NULL",
+        alert_id
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 /// Writes what the job of a rule found on the alert that started it. Returns the alert's id, or None when no
 /// alert did. An alert that has been told as changed stays as it is: another rule's look can't take it back.
 pub async fn write(conn: &mut PgConnection, look: &Look) -> Result<Option<String>, sqlx::Error> {
