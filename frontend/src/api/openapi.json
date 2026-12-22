@@ -66,6 +66,732 @@
         "title": "AccountLinkOut",
         "type": "object"
       },
+      "Across": {
+        "description": "One thing in every case that knows it (GRAPH-013).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The moment it is shown as of; null for now",
+            "title": "At"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossChanges"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the date shown until now; null without one",
+            "title": "Changes"
+          },
+          "entities": {
+            "description": "It and what it is the same as in other cases, by when they became known",
+            "items": {
+              "$ref": "#/components/schemas/AcrossPart"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity asked for, or what it was merged into",
+            "title": "Entity"
+          },
+          "known": {
+            "description": "Whether anything was said about the entity by then. If not, the lists are empty",
+            "title": "Known",
+            "type": "boolean"
+          },
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Linked",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/AcrossNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossProperty"
+            },
+            "title": "Properties",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "There is more than is listed",
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "words": {
+            "description": "The last one first",
+            "items": {
+              "$ref": "#/components/schemas/AcrossWord"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "known",
+          "entity",
+          "entities",
+          "links",
+          "words",
+          "properties",
+          "linked",
+          "notes",
+          "changes",
+          "truncated"
+        ],
+        "title": "Across",
+        "type": "object"
+      },
+      "AcrossCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AcrossCase",
+        "type": "object"
+      },
+      "AcrossChange": {
+        "description": "A value with statements that came or went since.",
+        "properties": {
+          "came": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Came",
+            "type": "array"
+          },
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "is": {
+            "description": "Someone says it now",
+            "title": "Is",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "property": {
+            "title": "Property",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "was": {
+            "description": "Someone said it on the date shown",
+            "title": "Was",
+            "type": "boolean"
+          },
+          "went": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Went",
+            "type": "array"
+          }
+        },
+        "required": [
+          "property",
+          "label",
+          "value",
+          "cut",
+          "entity",
+          "was",
+          "is",
+          "came",
+          "went"
+        ],
+        "title": "AcrossChange",
+        "type": "object"
+      },
+      "AcrossChanges": {
+        "description": "What is different now from the date shown. What came and went in between isn't in it.",
+        "properties": {
+          "joined": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossMoved"
+            },
+            "title": "Joined",
+            "type": "array"
+          },
+          "left": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossMoved"
+            },
+            "title": "Left",
+            "type": "array"
+          },
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Linked",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Written or edited since, as they are now",
+            "items": {
+              "$ref": "#/components/schemas/AcrossNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "unlinked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Unlinked",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossChange"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "joined",
+          "left",
+          "values",
+          "linked",
+          "unlinked",
+          "notes"
+        ],
+        "title": "AcrossChanges",
+        "type": "object"
+      },
+      "AcrossEdge": {
+        "description": "A line of the graph with this thing at one end.",
+        "properties": {
+          "directed": {
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "prop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prop"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship it stands for; null when `prop` of `source` names `target`",
+            "title": "Relation"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "schema",
+          "prop",
+          "directed",
+          "sources",
+          "evidence"
+        ],
+        "title": "AcrossEdge",
+        "type": "object"
+      },
+      "AcrossEntity": {
+        "description": "An entity as it was called on the date shown.",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/AcrossCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption"
+        ],
+        "title": "AcrossEntity",
+        "type": "object"
+      },
+      "AcrossLink": {
+        "description": "Why two of the entities are one thing.",
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "why": {
+            "description": "The operator said so, they have the same strong identifier, or (people and organisations) the same email",
+            "enum": [
+              "stated",
+              "identifier",
+              "email"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "why"
+        ],
+        "title": "AcrossLink",
+        "type": "object"
+      },
+      "AcrossMoved": {
+        "description": "An entity that became part of the thing or left it, and the one that shows it.",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity"
+        ],
+        "title": "AcrossMoved",
+        "type": "object"
+      },
+      "AcrossNote": {
+        "properties": {
+          "body_md": {
+            "title": "Body Md",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_since": {
+            "description": "It was edited after the date shown, and this is its text now",
+            "title": "Edited Since",
+            "type": "boolean"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_id",
+          "case_id",
+          "body_md",
+          "created_at",
+          "updated_at",
+          "edited_since"
+        ],
+        "title": "AcrossNote",
+        "type": "object"
+      },
+      "AcrossPart": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/AcrossCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "known_since": {
+            "description": "When the first value of it that is shown came into the graph",
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
+          "merged": {
+            "description": "What was merged into it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Merged",
+            "type": "array"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption",
+          "merged",
+          "known_since"
+        ],
+        "title": "AcrossPart",
+        "type": "object"
+      },
+      "AcrossProperty": {
+        "properties": {
+          "disagree": {
+            "description": "The property has one true value, and those said can't all be right",
+            "title": "Disagree",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "total": {
+            "description": "How many different values it has",
+            "title": "Total",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "values": {
+            "description": "The first 200 of them",
+            "items": {
+              "$ref": "#/components/schemas/AcrossValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "type",
+          "disagree",
+          "total",
+          "values"
+        ],
+        "title": "AcrossProperty",
+        "type": "object"
+      },
+      "AcrossStatement": {
+        "description": "Who says a value, and where.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "entity_id": {
+            "description": "The one of `entities` that shows it",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "known_since": {
+            "description": "When it was first said, or when a model's word was accepted",
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last said; null when that was after the date shown",
+            "title": "Last Seen"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "retracted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was taken back, if that was after the date shown",
+            "title": "Retracted At"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "The tool, or `operator`",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_id",
+          "case_id",
+          "source",
+          "origin",
+          "run_id",
+          "evidence_sha256",
+          "confidence",
+          "known_since",
+          "last_seen",
+          "retracted_at"
+        ],
+        "title": "AcrossStatement",
+        "type": "object"
+      },
+      "AcrossValue": {
+        "properties": {
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it names, when it is another entity",
+            "title": "Entity"
+          },
+          "said": {
+            "description": "The first 50 of them",
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Said",
+            "type": "array"
+          },
+          "total": {
+            "description": "How many statements say it",
+            "title": "Total",
+            "type": "integer"
+          },
+          "value": {
+            "description": "The value as first said, up to 1,000 characters",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "cut",
+          "entity",
+          "total",
+          "said"
+        ],
+        "title": "AcrossValue",
+        "type": "object"
+      },
+      "AcrossWord": {
+        "description": "What the operator said about two entities.",
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "b": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "contradicted": {
+            "description": "The two were said not to be the same, and both are part of this thing by way of others",
+            "title": "Contradicted",
+            "type": "boolean"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "description": "For DELETE /api/same-as/{word_id}",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "a",
+          "b",
+          "same",
+          "note",
+          "decided_at",
+          "contradicted"
+        ],
+        "title": "AcrossWord",
+        "type": "object"
+      },
       "AdapterMetrics": {
         "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
         "properties": {
@@ -11457,6 +12183,75 @@
         "title": "RunOut",
         "type": "object"
       },
+      "SameAsIn": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "description": "True: they are the same thing. False: they aren't, whatever the rules of matching say",
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "same"
+        ],
+        "title": "SameAsIn",
+        "type": "object"
+      },
+      "SameAsOut": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "a",
+          "b",
+          "same",
+          "note",
+          "decided_at"
+        ],
+        "title": "SameAsOut",
+        "type": "object"
+      },
       "ScoreBreakdown": {
         "properties": {
           "engine_points": {
@@ -17110,6 +17905,77 @@
         ]
       }
     },
+    "/api/entities/{entity_id}/across": {
+      "get": {
+        "description": "One thing in every case that knows it: the entity with what it is the same as in other cases, every value with who says it and where, what disagrees, its links and notes. With a date, as Heimdall knew it then, and what changed since (GRAPH-013).",
+        "operationId": "entity_across",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A time in the past, or a day, which stands for its end in UTC.",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Across"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such entity."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "It took too long."
+          }
+        },
+        "summary": "Entity Across",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
     "/api/entities/{entity_id}/cross-case-matches": {
       "get": {
         "description": "Entities of other cases that are the same thing as this one (or the entity it was merged\ninto), with their cases (GRAPH-006).",
@@ -20523,6 +21389,100 @@
         "summary": "Resume Run",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/same-as": {
+      "post": {
+        "description": "Say that two entities of different cases are the same thing, or aren't. It takes the place of what was said about them before. Nothing is merged. Audited in both cases (GRAPH-013).",
+        "operationId": "state_same_as",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SameAsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameAsOut"
+                }
+              }
+            },
+            "description": "That was said already."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameAsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such entity."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "State Same As",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/same-as/{word_id}": {
+      "delete": {
+        "description": "Take back what was said about two entities; the rules of matching decide again. Audited.",
+        "operationId": "withdraw_same_as",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "word_id",
+            "required": true,
+            "schema": {
+              "title": "Word Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Nothing is said under this id, or it was taken back."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Same As",
+        "tags": [
+          "explore"
         ]
       }
     },

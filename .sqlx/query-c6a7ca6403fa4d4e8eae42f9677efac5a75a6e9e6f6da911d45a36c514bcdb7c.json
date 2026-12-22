@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT st.entity_id FROM graph.statement own JOIN graph.statement st ON st.value_norm = own.value_norm AND st.prop = own.prop JOIN graph.entity e ON e.id = st.entity_id AND e.base_schema = ANY($4::varchar[]) WHERE own.entity_id = ANY($1::varchar[]) AND own.prop = ANY($2::varchar[]) AND graph.known_at(own.first_seen, own.retracted_at, own.ai_status, own.decided_at, $3) AND graph.known_at(st.first_seen, st.retracted_at, st.ai_status, st.decided_at, $3) AND ($5::varchar[] IS NULL OR st.case_id = ANY($5::varchar[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "Timestamptz",
+        "VarcharArray",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c6a7ca6403fa4d4e8eae42f9677efac5a75a6e9e6f6da911d45a36c514bcdb7c"
+}

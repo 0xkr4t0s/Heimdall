@@ -870,6 +870,13 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - A scope keeps a search out of the other cases whatever it says.
 - `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
 
+Card Q4a (`tests/across.rs`; the rules are in 03 §10.1):
+
+- GRAPH-013: every value has its cases, sources and evidence, and values that can't all be right are marked, a rough date beside an exact one not; matches are followed from case to case, and one that can't be the entity asked for stays out.
+- The operator's word: it adds a match and takes one away, in the page and in the cross-case matches alike; the last word on two clusters counts; it is taken back; two of one case, schemata that don't fit and unaccepted proposals are refused; each case's log has a row, which doesn't name the other's entity; nothing is merged.
+- A scope hides the entities of other cases, their names and what was said about them.
+- A past date: `graph013_a_past_date_shows_what_was_shown_then` writes a random history (statements, proposals decided, retractions, merges, undone merges, splits, words) and looks at entities as it goes; asked for those moments at the end, each page is as it was, and its changes lead from then to now. While it goes, what is one thing is compared with the cross-case matches of `heimdall-graph`. `HEIMDALL_EXPLORE_SEED` picks another history.
+
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
 New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).

@@ -3,12 +3,13 @@
 //! database from the state. A query is too long and too nested for a URL, so asking is a `POST`
 //! that changes nothing.
 
-use ::time::OffsetDateTime;
+use ::time::{Duration, OffsetDateTime};
 use axum::Router;
 use axum::extract::{FromRef, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
+use heimdall_graph::routes::input::datetime;
 use heimdall_graph::routes::output::{self, time};
 use heimdall_http::body::Json;
 use heimdall_http::problem::no_content;
@@ -17,9 +18,11 @@ use heimdall_store::Database;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::across;
 use crate::error::ExploreError;
 use crate::query::{Count, Mark, Set, Sort, Test, View};
 use crate::run::{self, Asked, Bucket, Cell, Counted, Counts, Item, Named, Page, Shown};
+use crate::same;
 use crate::sets::{self, EntitySet, NewSet, SetPatch};
 use crate::vocabulary::vocabulary;
 
@@ -40,6 +43,9 @@ where
         .route("/explore", post(explore))
         .route("/explore/counts", post(explore_counts))
         .route("/explore/vocabulary", get(explore_vocabulary))
+        .route("/entities/{entity_id}/across", get(entity_across))
+        .route("/same-as", post(state_same_as))
+        .route("/same-as/{word_id}", delete(withdraw_same_as))
         .route("/sets", get(list_sets).post(create_set))
         .route("/sets/{set_id}", get(get_set).patch(update_set).delete(delete_set))
 }
@@ -283,6 +289,81 @@ async fn explore_counts(State(db): State<Database>, Json(body): Json<CountsIn>) 
 /// The types and properties a query can name.
 async fn explore_vocabulary() -> Response {
     output::json(StatusCode::OK, &vocabulary())
+}
+
+// --- one thing across cases -----------------------------------------------------------------------
+
+/// The moment `at` names: a time, or a day, which means its end in UTC.
+fn moment(text: &str) -> Result<OffsetDateTime, ExploreError> {
+    let invalid = |msg: String| ExploreError::Invalid(vec![FieldError::new(["query", "at"], msg)]);
+    let mut at = datetime(text).map_err(invalid)?;
+    let day = text.len() == 10 && text.bytes().filter(|b| *b == b'-').count() == 2;
+    if day {
+        at = at.saturating_add(Duration::days(1)) - Duration::microseconds(1);
+    }
+    let now = heimdall_core::timeutil::utcnow();
+    match at <= now {
+        true => Ok(at),
+        // Today isn't over; it is meant as far as it goes.
+        false if day && at - Duration::days(1) < now => Ok(now),
+        false => Err(invalid("a date in the past, or none for now".to_owned())),
+    }
+}
+
+/// One thing in every case that knows it, now or as it was on a past date (GRAPH-013).
+async fn entity_across(State(db): State<Database>, path: PathParams, query: QueryParams) -> Answer {
+    let at = query.get("at").map(moment).transpose()?;
+    let id = path.get("entity_id").unwrap_or_default().to_owned();
+    let mut tx = run::begin(&db).await?;
+    let found = across::across(&mut tx, &id, &None, at).await?;
+    tx.commit().await?;
+    Ok(output::json(StatusCode::OK, &found))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SameAsIn {
+    a: String,
+    b: String,
+    same: bool,
+    #[serde(default)]
+    note: String,
+}
+
+#[derive(Serialize)]
+struct SameAsOut {
+    id: String,
+    a: String,
+    b: String,
+    same: bool,
+    note: String,
+    #[serde(serialize_with = "time")]
+    decided_at: OffsetDateTime,
+}
+
+/// Say that two entities of different cases are the same, or aren't (GRAPH-013).
+async fn state_same_as(State(db): State<Database>, Json(body): Json<SameAsIn>) -> Answer {
+    let (_, note) = words(None, Some(body.note))?;
+    let mut tx = db.begin().await?;
+    let (word, new) = same::state(&mut tx, &body.a, &body.b, body.same, &note.unwrap_or_default()).await?;
+    tx.commit().await?;
+    let out = SameAsOut {
+        id: word.id,
+        a: word.entity_a,
+        b: word.entity_b,
+        same: word.same,
+        note: word.note,
+        decided_at: word.decided_at,
+    };
+    Ok(output::json(if new { StatusCode::CREATED } else { StatusCode::OK }, &out))
+}
+
+/// Take back what was said about two entities.
+async fn withdraw_same_as(State(db): State<Database>, path: PathParams) -> Answer {
+    let mut tx = db.begin().await?;
+    same::withdraw(&mut tx, path.get("word_id").unwrap_or_default()).await?;
+    tx.commit().await?;
+    Ok(no_content())
 }
 
 // --- saved sets -----------------------------------------------------------------------------------

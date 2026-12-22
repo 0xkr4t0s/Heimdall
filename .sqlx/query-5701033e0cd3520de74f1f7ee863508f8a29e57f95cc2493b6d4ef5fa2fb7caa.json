@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT st.value_norm AS \"email!\", st.entity_id FROM graph.statement st\n           WHERE st.prop = 'email' AND st.value_norm IN (\n               SELECT own.value_norm FROM graph.statement own\n               WHERE own.entity_id = ANY($1::varchar[]) AND own.prop = 'email'\n                 AND graph.known_at(own.first_seen, own.retracted_at, own.ai_status, own.decided_at, $2))\n             AND graph.known_at(st.first_seen, st.retracted_at, st.ai_status, st.decided_at, $2)\n             AND ($3::varchar[] IS NULL OR st.case_id = ANY($3::varchar[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value_norm"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "5701033e0cd3520de74f1f7ee863508f8a29e57f95cc2493b6d4ef5fa2fb7caa"
+}

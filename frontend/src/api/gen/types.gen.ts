@@ -55,6 +55,495 @@ export type AccountLinkOut = {
 };
 
 /**
+ * Across
+ *
+ * One thing in every case that knows it (GRAPH-013).
+ */
+export type Across = {
+    /**
+     * At
+     *
+     * The moment it is shown as of; null for now
+     */
+    at: string | null;
+    /**
+     * Changes
+     *
+     * From the date shown until now; null without one
+     */
+    changes: AcrossChanges | null;
+    /**
+     * Entities
+     *
+     * It and what it is the same as in other cases, by when they became known
+     */
+    entities: Array<AcrossPart>;
+    /**
+     * Entity
+     *
+     * The entity asked for, or what it was merged into
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Known
+     *
+     * Whether anything was said about the entity by then. If not, the lists are empty
+     */
+    known: boolean;
+    /**
+     * Linked
+     */
+    linked: Array<AcrossEdge>;
+    /**
+     * Links
+     */
+    links: Array<AcrossLink>;
+    /**
+     * Notes
+     *
+     * Newest first
+     */
+    notes: Array<AcrossNote>;
+    /**
+     * Properties
+     */
+    properties: Array<AcrossProperty>;
+    /**
+     * Truncated
+     *
+     * There is more than is listed
+     */
+    truncated: boolean;
+    /**
+     * Words
+     *
+     * The last one first
+     */
+    words: Array<AcrossWord>;
+};
+
+/**
+ * AcrossCase
+ */
+export type AcrossCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * AcrossChange
+ *
+ * A value with statements that came or went since.
+ */
+export type AcrossChange = {
+    /**
+     * Came
+     */
+    came: Array<AcrossStatement>;
+    /**
+     * Cut
+     */
+    cut: boolean;
+    /**
+     * Entity
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Is
+     *
+     * Someone says it now
+     */
+    is: boolean;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Was
+     *
+     * Someone said it on the date shown
+     */
+    was: boolean;
+    /**
+     * Went
+     */
+    went: Array<AcrossStatement>;
+};
+
+/**
+ * AcrossChanges
+ *
+ * What is different now from the date shown. What came and went in between isn't in it.
+ */
+export type AcrossChanges = {
+    /**
+     * Joined
+     */
+    joined: Array<AcrossMoved>;
+    /**
+     * Left
+     */
+    left: Array<AcrossMoved>;
+    /**
+     * Linked
+     */
+    linked: Array<AcrossEdge>;
+    /**
+     * Notes
+     *
+     * Written or edited since, as they are now
+     */
+    notes: Array<AcrossNote>;
+    /**
+     * Unlinked
+     */
+    unlinked: Array<AcrossEdge>;
+    /**
+     * Values
+     */
+    values: Array<AcrossChange>;
+};
+
+/**
+ * AcrossEdge
+ *
+ * A line of the graph with this thing at one end.
+ */
+export type AcrossEdge = {
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * Evidence
+     */
+    evidence: Array<string>;
+    /**
+     * Prop
+     */
+    prop: string | null;
+    /**
+     * Relation
+     *
+     * The relationship it stands for; null when `prop` of `source` names `target`
+     */
+    relation: AcrossEntity | null;
+    /**
+     * Schema
+     */
+    schema: string;
+    source: AcrossEntity;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    target: AcrossEntity;
+};
+
+/**
+ * AcrossEntity
+ *
+ * An entity as it was called on the date shown.
+ */
+export type AcrossEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: AcrossCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * AcrossLink
+ *
+ * Why two of the entities are one thing.
+ */
+export type AcrossLink = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Why
+     *
+     * The operator said so, they have the same strong identifier, or (people and organisations) the same email
+     */
+    why: 'stated' | 'identifier' | 'email';
+};
+
+/**
+ * AcrossMoved
+ *
+ * An entity that became part of the thing or left it, and the one that shows it.
+ */
+export type AcrossMoved = {
+    entity: AcrossEntity;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * AcrossNote
+ */
+export type AcrossNote = {
+    /**
+     * Body Md
+     */
+    body_md: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Edited Since
+     *
+     * It was edited after the date shown, and this is its text now
+     */
+    edited_since: boolean;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * AcrossPart
+ */
+export type AcrossPart = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: AcrossCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Known Since
+     *
+     * When the first value of it that is shown came into the graph
+     */
+    known_since: string;
+    /**
+     * Merged
+     *
+     * What was merged into it
+     */
+    merged: Array<string>;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * AcrossProperty
+ */
+export type AcrossProperty = {
+    /**
+     * Disagree
+     *
+     * The property has one true value, and those said can't all be right
+     */
+    disagree: boolean;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Total
+     *
+     * How many different values it has
+     */
+    total: number;
+    /**
+     * Type
+     */
+    type: string;
+    /**
+     * Values
+     *
+     * The first 200 of them
+     */
+    values: Array<AcrossValue>;
+};
+
+/**
+ * AcrossStatement
+ *
+ * Who says a value, and where.
+ */
+export type AcrossStatement = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Entity Id
+     *
+     * The one of `entities` that shows it
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Known Since
+     *
+     * When it was first said, or when a model's word was accepted
+     */
+    known_since: string;
+    /**
+     * Last Seen
+     *
+     * When it was last said; null when that was after the date shown
+     */
+    last_seen: string | null;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Retracted At
+     *
+     * When it was taken back, if that was after the date shown
+     */
+    retracted_at: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * The tool, or `operator`
+     */
+    source: string;
+};
+
+/**
+ * AcrossValue
+ */
+export type AcrossValue = {
+    /**
+     * Cut
+     */
+    cut: boolean;
+    /**
+     * Entity
+     *
+     * What it names, when it is another entity
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Said
+     *
+     * The first 50 of them
+     */
+    said: Array<AcrossStatement>;
+    /**
+     * Total
+     *
+     * How many statements say it
+     */
+    total: number;
+    /**
+     * Value
+     *
+     * The value as first said, up to 1,000 characters
+     */
+    value: string;
+};
+
+/**
+ * AcrossWord
+ *
+ * What the operator said about two entities.
+ */
+export type AcrossWord = {
+    a: AcrossEntity;
+    b: AcrossEntity;
+    /**
+     * Contradicted
+     *
+     * The two were said not to be the same, and both are part of this thing by way of others
+     */
+    contradicted: boolean;
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     *
+     * For DELETE /api/same-as/{word_id}
+     */
+    id: string;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Same
+     */
+    same: boolean;
+};
+
+/**
  * AdapterMetrics
  *
  * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
@@ -6870,6 +7359,60 @@ export type RunOut = {
 };
 
 /**
+ * SameAsIn
+ */
+export type SameAsIn = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Same
+     *
+     * True: they are the same thing. False: they aren't, whatever the rules of matching say
+     */
+    same: boolean;
+};
+
+/**
+ * SameAsOut
+ */
+export type SameAsOut = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Same
+     */
+    same: boolean;
+};
+
+/**
  * ScoreBreakdown
  */
 export type ScoreBreakdown = {
@@ -10212,6 +10755,51 @@ export type UpdateEntityResponses = {
 
 export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
 
+export type EntityAcrossData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * At
+         *
+         * A time in the past, or a day, which stands for its end in UTC.
+         */
+        at?: string | null;
+    };
+    url: '/api/entities/{entity_id}/across';
+};
+
+export type EntityAcrossErrors = {
+    /**
+     * No such entity.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * It took too long.
+     */
+    503: unknown;
+};
+
+export type EntityAcrossError = EntityAcrossErrors[keyof EntityAcrossErrors];
+
+export type EntityAcrossResponses = {
+    /**
+     * Successful Response
+     */
+    200: Across;
+};
+
+export type EntityAcrossResponse = EntityAcrossResponses[keyof EntityAcrossResponses];
+
 export type ListEntityCrossCaseMatchesData = {
     body?: never;
     path: {
@@ -12380,6 +12968,73 @@ export type ResumeRunResponses = {
 };
 
 export type ResumeRunResponse = ResumeRunResponses[keyof ResumeRunResponses];
+
+export type StateSameAsData = {
+    body: SameAsIn;
+    path?: never;
+    query?: never;
+    url: '/api/same-as';
+};
+
+export type StateSameAsErrors = {
+    /**
+     * No such entity.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StateSameAsError = StateSameAsErrors[keyof StateSameAsErrors];
+
+export type StateSameAsResponses = {
+    /**
+     * That was said already.
+     */
+    200: SameAsOut;
+    /**
+     * Successful Response
+     */
+    201: SameAsOut;
+};
+
+export type StateSameAsResponse = StateSameAsResponses[keyof StateSameAsResponses];
+
+export type WithdrawSameAsData = {
+    body?: never;
+    path: {
+        /**
+         * Word Id
+         */
+        word_id: string;
+    };
+    query?: never;
+    url: '/api/same-as/{word_id}';
+};
+
+export type WithdrawSameAsErrors = {
+    /**
+     * Nothing is said under this id, or it was taken back.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type WithdrawSameAsError = WithdrawSameAsErrors[keyof WithdrawSameAsErrors];
+
+export type WithdrawSameAsResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type WithdrawSameAsResponse = WithdrawSameAsResponses[keyof WithdrawSameAsResponses];
 
 export type SearchData = {
     body?: never;

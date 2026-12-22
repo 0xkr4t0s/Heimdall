@@ -1,0 +1,101 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, entity_a, entity_b, same, note, decided_at, withdrawn_at FROM graph.same_as WHERE (entity_a = ANY($1::varchar[]) OR entity_b = ANY($1::varchar[])) AND graph.stood_at(decided_at, withdrawn_at, $2) ORDER BY decided_at DESC, id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_a",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "entity_a"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entity_b",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "entity_b"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "same",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "same"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "withdrawn_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "withdrawn_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "d8e070a5147a8f541e15917c56cfc624f67b2fac4a623ee9c0230253f594758a"
+}

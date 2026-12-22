@@ -8,7 +8,7 @@ The entity graph in Rust (card R9, ADR-0043): statements with provenance, the on
 | `edges` | The edges an entity's entity-typed values make | `graph/edges.py` |
 | `resolution` | Strong-identifier auto-merge, merge suggestions, merge, undo, split, the merge log; new in Rust, "same avatar" suggestions from `HdSameAvatar` links (INV-003) | `graph/resolution.py` |
 | `proposals` | The AI proposals queue: list, accept with edits, reject | `graph/proposals.py` |
-| `crosscase` | Entities matching an entity of another case | `graph/crosscase.py` |
+| `crosscase` | Entities matching an entity of another case; what the operator said about two of them (`graph.same_as`, written by `heimdall-explore`) comes before the rules | `graph/crosscase.py` |
 | `queries` | Entity lists, an entity's statements, value pivots, neighbourhoods, the whole-case view, facets | `graph/queries.py` |
 | `models` | The rows of `graph.*` | `graph/models.py` |
 | `stream` | Entity streams in and out (GRAPH-008): `export`, `read`, `import` | none (card X.2) |
