@@ -97,6 +97,13 @@ pub enum Command {
     /// Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.
     #[command(name = "ai-eval")]
     AiEval(AiEvalArgs),
+    /// Measure how close the geolocation agent gets on photos with a known position, and check the
+    /// merge gate (docs/13 §10, GEO-021).
+    ///
+    /// Runs in the scratch database of deploy/docker-compose.test.yml; nothing of the deployment is
+    /// changed. Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.
+    #[command(name = "geoint-eval")]
+    GeointEval(GeointEvalArgs),
     /// Print the OpenAPI document (input for the frontend's `npm run gen:api`).
     Openapi,
     /// List registered adapters.
@@ -162,6 +169,61 @@ pub struct AiEvalArgs {
     /// Seconds between model calls (default: ai_extract's rate limit)
     #[arg(long, allow_hyphen_values = true)]
     pub interval: Option<f64>,
+    /// Store this run as the baseline (whole corpus only)
+    #[arg(long = "update-baseline")]
+    pub update_baseline: bool,
+    /// With --update-baseline: store a run that fails the gate
+    #[arg(long = "accept-regression")]
+    pub accept_regression: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct GeointEvalArgs {
+    /// Corpus directory: manifest.jsonl, photos/, chains/ and fixtures/
+    #[arg(long)]
+    pub corpus: PathBuf,
+    /// Only check the corpus: every photo there, without GPS, its position in its country
+    #[arg(long)]
+    pub check: bool,
+    /// Run tool calls that have no recording for real, and record them
+    #[arg(long)]
+    pub record: bool,
+    /// Offer the tools that send the photo or a search outside (with --record, they do)
+    #[arg(long = "allow-outside-tools")]
+    pub allow_outside_tools: bool,
+    /// hosted | local_only: which provider to evaluate
+    #[arg(long, default_value = "hosted")]
+    pub policy: String,
+    /// Only this photo, by id (repeatable)
+    #[arg(long)]
+    pub item: Vec<String>,
+    /// Rounds per photo
+    #[arg(long = "max-rounds", default_value_t = 8, value_parser = clap::value_parser!(i64).range(1..=100))]
+    pub max_rounds: i64,
+    /// Tool calls per photo
+    #[arg(long = "max-tool-calls", default_value_t = 30, value_parser = clap::value_parser!(i64).range(0..=500))]
+    pub max_tool_calls: i64,
+    /// Input tokens per photo
+    #[arg(long = "max-input-tokens", default_value_t = 400_000, value_parser = clap::value_parser!(i64).range(1000..=20_000_000))]
+    pub max_input_tokens: i64,
+    /// Switch clue-driven leads off
+    #[arg(long = "no-leads")]
+    pub no_leads: bool,
+    /// Switch the challenge pass off
+    #[arg(long = "no-challenge")]
+    pub no_challenge: bool,
+    /// Switch picture matching off
+    #[arg(long = "no-match")]
+    pub no_match: bool,
+    /// Have the model compare the agent's reasoning with the reference chains
+    #[arg(long)]
+    pub judge: bool,
+    /// Baseline file (default: baseline.json in the corpus)
+    #[arg(long)]
+    pub baseline: Option<PathBuf>,
+    /// Write the full report, per photo, as JSON
+    #[arg(long)]
+    pub out: Option<PathBuf>,
     /// Store this run as the baseline (whole corpus only)
     #[arg(long = "update-baseline")]
     pub update_baseline: bool,

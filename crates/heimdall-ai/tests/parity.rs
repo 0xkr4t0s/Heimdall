@@ -129,6 +129,7 @@ fn prompts_match_python() {
 /// Prompts written in Rust first, for adapters Python never had. One file per line, in name order.
 const WITHOUT_REFERENCE: &[&str] = &[
     "geolocate_challenge.v1.md", // MG.7c
+    "geolocate_judge.v1.md",     // MG.11a
     "geolocate_round.v1.md",     // MG.7b
     "geolocate_round.v2.md",     // MG.7c
     "geolocate_triage.v1.md",    // MG.7b

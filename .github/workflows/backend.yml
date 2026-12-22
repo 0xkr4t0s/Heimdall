@@ -17,6 +17,7 @@ on:
       - "crates/heimdall-evidence/tests/fixtures/**"
       # The Rust graph's parity fixtures are written by the Python graph code (card R9).
       - "scripts/rust_parity/graph_fixtures.py"
+      - "scripts/rust_parity/ftm_stream_fixtures.py"
       - "crates/heimdall-graph/tests/fixtures/**"
       - "scripts/rust_parity/cases_fixtures.py"
       - "crates/heimdall-cases/tests/fixtures/**"
@@ -178,6 +179,8 @@ jobs:
         run: uv run python ../scripts/rust_parity/adapters_fixtures.py --check
       - name: Rust graph fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/graph_fixtures.py --check
+      - name: The entity stream fixture is what FollowTheMoney writes
+        run: uv run python ../scripts/rust_parity/ftm_stream_fixtures.py --check
       - name: Rust fusion fixtures match the Python reference
         run: uv run python ../scripts/rust_parity/fusion_fixtures.py --check
       - name: Rust maps fixtures match the Python reference

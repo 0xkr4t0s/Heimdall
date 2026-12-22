@@ -1,0 +1,53 @@
+# The geolocation evaluation on a deployment's images (docs/13 §10, docs/10-runbook.md §10): the
+# deployment's tools, browser, routes and AI key, with a scratch Postgres and Redis of its own.
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm geoint-eval --help
+# HEIMDALL_EVAL_CORPUS in deploy/.env names the corpus directory on the host.
+services:
+  geoint-eval:
+    extends:
+      file: docker-compose.yml
+      service: browser-worker
+    profiles: ["eval"]
+    # The browser image: a recording run also drives Chromium (web_search, geo_streetview).
+    entrypoint: ["tini", "--", "browser-entrypoint", "heimdall", "geoint-eval", "--corpus", "/corpus"]
+    command: []
+    environment:
+      HEIMDALL_GEOINT__EXTRA_SKILLS_DIR: /skills
+      HEIMDALL_TEST_SUPER_URL: postgres://postgres:scratch@eval-postgres:5432/heimdall
+      HEIMDALL_TEST_OWNER_URL: postgres://heimdall:scratch@eval-postgres:5432/heimdall
+      HEIMDALL_TEST_APP_URL: postgres://heimdall_app:scratch@eval-postgres:5432/heimdall
+      HEIMDALL_TEST_REDIS_URL: redis://eval-redis:6379/0
+    volumes:
+      - ${HEIMDALL_SKILLS_PATH:-./skills}:/skills:ro
+      - ${HEIMDALL_EVAL_CORPUS:?set HEIMDALL_EVAL_CORPUS to the corpus directory}:/corpus
+    depends_on:
+      eval-postgres: { condition: service_healthy }
+      eval-redis: { condition: service_healthy }
+    restart: "no"
+
+  # In memory and only on the compose network: nothing in it outlives the run.
+  eval-postgres:
+    profiles: ["eval"]
+    image: timescale/timescaledb-ha:pg16.15-ts2.30.2
+    environment:
+      POSTGRES_PASSWORD: scratch
+      HEIMDALL_DB_OWNER_PASSWORD: scratch
+      HEIMDALL_DB_APP_PASSWORD: scratch
+    volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /home/postgres/pgdata:uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d heimdall -c 'select 1' >/dev/null"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  eval-redis:
+    profiles: ["eval"]
+    image: redis:7.4.11-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
