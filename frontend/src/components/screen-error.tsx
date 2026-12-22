@@ -30,7 +30,8 @@ export function ScreenError({ error, reset }: ErrorComponentProps) {
         <EmptyHeader>
           <EmptyTitle>This screen couldn't be shown</EmptyTitle>
           <EmptyDescription>
-            An error stopped it from being drawn. Try again, or open another screen.
+            An error stopped it from being drawn. Try again, or open another
+            screen.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
