@@ -5,8 +5,8 @@
 //!
 //! Nothing here does I/O. The schema files (`schema/`) and the tables the Python libraries carry
 //! (`data/`: country names, phone number plans, the public suffix list, Unicode tables at
-//! Python's version) are written by `scripts/rust_parity/ftm_data.py` from the versions pinned in
-//! `backend/uv.lock` and compiled in. `tests/parity.rs` holds the crate to what the Python code
+//! Python's version) are written by `scripts/rust_parity/ftm_data.py` (the phone number plans by
+//! `scripts/phone_data.py`) from the versions in `data/versions.json` and compiled in. `tests/parity.rs` holds the crate to what the Python code
 //! answers; the README lists the few places where it knowingly answers differently.
 //!
 //! - [`model`]: schemata, properties, inheritance, edges ([`model::model`] is the shared instance).
@@ -14,6 +14,7 @@
 //! - [`normalize`]: one function per identifier kind.
 //! - [`props`]: [`props::clean_props`], [`props::caption`], [`props::pivot_forms`].
 //! - [`identity`]: [`identity::entity_id`], [`identity::fingerprint`], [`identity::strong_key`].
+//! - [`phone`]: libphonenumber's reading, region, type and formats of a number.
 //! - [`names`]: [`names::pick_name`]. [`territory`]: the country list.
 //! - [`pyurl`]: Python's `urlsplit`, `parse_qsl`, `urlencode` and `urlunsplit` as the reference uses
 //!   them (adapters read result links with it).
@@ -24,7 +25,7 @@ mod idna;
 pub mod model;
 pub mod names;
 pub mod normalize;
-mod phone;
+pub mod phone;
 pub mod props;
 mod psl;
 mod pyip;
