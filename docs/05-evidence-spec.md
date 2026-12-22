@@ -47,13 +47,20 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
    The manifest `verification.json` names them, is itself an evidence item, and its hash identifies the bundle:
 
    ```
-   {type: "geolocation_verification", version: 1, created_at, case_id, investigation_id, candidate_id,
+   {type: "geolocation_verification", version: 2, created_at, case_id, investigation_id, candidate_id,
     location: {latitude, longitude, accuracy_m, label}, note,
+    marks: [{clue_id, type, summary, origin, side: "supports" | "contradicts",
+             verdict: "same" | "different" | "cant_tell", marked_at,
+             subject: {sha256, region}, reference: {sha256, name, region} | null}],
     challenge: the newest challenge of this candidate that got an answer (13 §4), or null,
     subject: {sha256, name, mime, size, origin, source_url, captured_at, adapter, adapter_version, derived_from, transform},
     parts: [{role, sha256, mime, size, …}],     # crop: box in pixels; reference: as subject; side_by_side: left, right
     left_out: [{role, why}]}
    ```
+
+   `marks` is what the operator said about each clue the place is judged on, in the investigation's order (UI-008, 13 §11.3). The subject's `sha256` is the frame for a clue read from one. A `region` is `[x0, y0, x1, y1]` as shares of the picture, or null when none was drawn (the pixel boxes of `parts` are what was cut). A clue can have been compared with another picture than the bundle's `reference`; `reference` is null when it was judged without one. The list is empty for a place without clues.
+
+   Version 1 (before V4b) is the same without `marks`: the operator's marks, if any, are in its `note`. A reader takes both versions.
 
    The new items have `origin = "derived"`, `derived_from` the subject and `transform.tool = "heimdall-geoint"`. They are captured in the transaction that confirms the candidate, so a confirmed location never cites half a bundle. The sweep of §6 stamps page captures only; `timestamp::stamp_item` can stamp a manifest.
 
@@ -109,7 +116,7 @@ audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per 
 
 - An entity that was merged stands for the one it was merged into. Only live statements count: nothing retracted, and no AI proposal that wasn't accepted. A value an AI proposed and the operator accepted says so, with the model.
 - Relationships between two included entities come along. A link to an entity that isn't included is only counted.
-- A confirmed location (`HdGeolocation`) brings its media's entity, its verification bundle (§2 rule 9: the manifest and every part) and the media, whatever evidence was picked.
+- A confirmed location (`HdGeolocation`) brings its media's entity, its verification bundle (§2 rule 9: the manifest, every part and every picture a mark names) and the media, whatever evidence was picked. The report lists the marks: each clue as same, different or can't tell, and the picture it was compared with.
 - Included evidence brings what it was derived from when "cited" is picked, and its time-stamp tokens always.
 - Cited evidence that isn't in the ZIP is in `left_out` with its hash and the reason: not chosen, or deleted from the case.
 - With only some entities, a note about another entity stays out. The case description isn't put in the report; with everything picked, audit rows may quote it.
