@@ -1,0 +1,9 @@
+{"data":[
+{"id":"1000000000000001","geometry":{"type":"Point","coordinates":[19.93560,50.05400]},"computed_geometry":{"type":"Point","coordinates":[19.93550,50.05400]},"compass_angle":80.5,"computed_compass_angle":92.25,"captured_at":1655294400000,"camera_type":"perspective","is_pano":false,"width":4032,"height":3024,"sequence":"seqAAAAAAAAAAAAAAAAAAA","creator":{"username":"mapper_one","id":"900000000000001"}},
+{"id":"1000000000000002","geometry":{"type":"Point","coordinates":[19.93510,50.05400]},"compass_angle":270.0,"captured_at":1655294402500,"camera_type":"perspective","is_pano":false,"width":4032,"height":3024,"sequence":"seqAAAAAAAAAAAAAAAAAAA","creator":{"username":"mapper_one","id":"900000000000001"}},
+{"id":"1000000000000003","geometry":{"type":"Point","coordinates":[19.93500,50.05430]},"computed_geometry":{"type":"Point","coordinates":[19.93500,50.05425]},"compass_angle":10.0,"computed_compass_angle":12.0,"captured_at":1718445600000,"camera_type":"spherical","is_pano":true,"width":5760,"height":2880,"sequence":"seqBBBBBBBBBBBBBBBBBBB","creator":{"username":"mapper_two","id":"900000000000002"}},
+{"id":"1000000000000004","geometry":{"type":"Point","coordinates":[19.93500,50.05395]},"compass_angle":-1.0,"captured_at":0,"camera_type":"fisheye","is_pano":false,"width":1920,"height":1080,"sequence":"seqCCCCCCCCCCCCCCCCCCC"},
+{"id":"1000000000000005","geometry":{"type":"Point","coordinates":[19.93565,50.05440]},"compass_angle":5.0,"captured_at":1655294400000,"camera_type":"perspective","is_pano":false,"width":4032,"height":3024,"sequence":"seqAAAAAAAAAAAAAAAAAAA"},
+{"id":"../me","geometry":{"type":"Point","coordinates":[19.93500,50.05400]}},
+{"id":"1000000000000006"}
+]}

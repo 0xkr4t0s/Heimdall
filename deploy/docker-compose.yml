@@ -56,6 +56,10 @@ services:
   worker:
     <<: *heimdall
     command: ["heimdall", "worker", "--queue", "default"]
+    volumes:
+      - evidence:/evidence
+      # Root certificates of a timestamp authority (HEIMDALL_TIMESTAMP__CA_FILE, 05 §6).
+      - ./certs:/certs:ro
 
   # Heavy tool adapters (media_ingest's yt-dlp downloads; keyframes and metadata from M1.2/M1.3).
   media-worker:

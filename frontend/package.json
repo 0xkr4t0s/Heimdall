@@ -28,6 +28,7 @@
     "@tanstack/react-router": "^1.170.41",
     "@tanstack/react-table": "^9.2.4",
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "cn": "^0.4.0",
     "cytoscape": "^3.34.3",
     "input-otp": "^1.5.0",
