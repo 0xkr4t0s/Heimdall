@@ -23,6 +23,7 @@ heimdall-adapter-fact-google.workspace = true
 heimdall-adapter-geo-cdse.workspace = true
 heimdall-adapter-geo-compare.workspace = true
 heimdall-adapter-geo-embed.workspace = true
+heimdall-adapter-geo-gdelt.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
 heimdall-adapter-geo-overpass.workspace = true
 heimdall-adapter-geo-overture.workspace = true

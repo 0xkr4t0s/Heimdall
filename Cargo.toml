@@ -57,6 +57,7 @@ heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" 
 heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
 heimdall-adapter-geo-compare = { path = "adapters/heimdall-adapter-geo-compare" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
+heimdall-adapter-geo-gdelt = { path = "adapters/heimdall-adapter-geo-gdelt" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
 heimdall-adapter-geo-overture = { path = "adapters/heimdall-adapter-geo-overture" }
@@ -192,6 +193,8 @@ geos-sys = "=2.0.9"
 geos-src = "=0.2.4"
 # gzip, for the solver's bundled layers.
 flate2 = "1.1.11"
+# ZIP archives. Each crate turns on the compressors it needs (geo_gdelt: GDELT's event files).
+zip = { version = "9.10.0", default-features = false }
 # heimdall-adapter-geo-tiles: zlib-ng's deflate in safe Rust, with the settings Pillow's PNG writer
 # passes (level 6, memory level 9, filtered strategy), which flate2 doesn't expose.
 zlib-rs = "0.6.10"

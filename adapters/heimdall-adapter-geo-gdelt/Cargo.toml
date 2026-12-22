@@ -1,0 +1,30 @@
+[package]
+name = "heimdall-adapter-geo-gdelt"
+description = "Adapter geo_gdelt (card W3.6, GEO-006): conflict events over an area and date range from GDELT's public event files, for the case map and, if asked for, the graph."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+time.workspace = true
+tokio.workspace = true
+zip = { workspace = true, features = ["deflate-flate2"] }
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+
+[lints]
+workspace = true

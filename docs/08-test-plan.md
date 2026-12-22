@@ -788,6 +788,17 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
+### Critical test cases, conflict events (card W3.6)
+
+`heimdall-adapter-geo-gdelt`, new in Rust. `tests/adapter.rs` runs on real rows of 2026-12-20 (`tests/fixtures/`) behind a scripted server.
+
+- GEO-006: the events of the kind, days and area asked for, from both table formats; rows of one article at one place are one report; what is placed only in a region or country is left out and counted; the evidence holds every matching row as published and each file's address and hash.
+- GEO-006: nothing goes to the graph unless the job asks for it; then each listed report is an `HdConflictEvent` that cites the evidence.
+- A past day without its daily file is read by the quarter hour; today is read up to now; days the source has no files for are named, so a gap never reads as "no events".
+- A passing failure is asked again; a file that isn't a zip or has other columns ends the run with a parse error and no results.
+- Frontend (`features/map/case-map.test.tsx`, `features/jobs/result-view.test.tsx`): reports of several jobs are gathered by place, each once; the list says that nobody checked them and links the articles; the switch takes the dots off the map.
+- Live canary: `cargo test -p heimdall-adapter-geo-gdelt -- --ignored canary` (passed 2026-12-22, 97 files in about 2 s).
+
 ### Critical test cases, `heimdall-inbox` (card V3a)
 
 New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.

@@ -1,9 +1,10 @@
 import type { ResultOut } from "@/api/gen/types.gen"
+import type { ConflictReport } from "@/features/map/case-map"
 import { shortHash } from "@/lib/format"
 
 // MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, fact-check, forensic
-// checks, OCR, Content Credentials, extraction and username results get a readable view; other
-// kinds show their JSON.
+// checks, OCR, Content Credentials, extraction, username and conflict event (GEO-006) results get a
+// readable view; other kinds show their JSON.
 export function ResultView({
   result,
   caseId,
@@ -20,6 +21,8 @@ export function ResultView({
     )
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
+  if (result.kind === "ConflictEvent")
+    return <ConflictView data={result.payload as unknown as ConflictReport} />
   if (result.kind === "ContentCredentials")
     return (
       <CredentialsView data={result.payload as unknown as ContentCredentials} />
@@ -510,6 +513,40 @@ function FactCheckView({ data }: { data: FactCheckHit }) {
           </Row>
         )}
         <Row label="Searched for">{data.query}</Row>
+      </dl>
+    </div>
+  )
+}
+
+function ConflictView({ data }: { data: ConflictReport }) {
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="font-medium break-words">
+        {data.event_type}, {data.place}
+      </div>
+      <div className="text-muted-foreground">
+        {data.date} · {data.lat.toFixed(4)}, {data.lon.toFixed(4)}
+        {data.precision === "place"
+          ? ""
+          : ` (the middle of the ${data.precision})`}
+      </div>
+      <dl className="flex flex-col gap-1">
+        {data.actors.length > 0 && (
+          <Row label="Named">{data.actors.join(", ")}</Row>
+        )}
+        <Row label="Mentions">{data.mentions}</Row>
+        {data.url && (
+          <Row label="Article">
+            <a
+              href={data.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="text-accent-foreground hover:underline"
+            >
+              {data.url}
+            </a>
+          </Row>
+        )}
       </dl>
     </div>
   )
