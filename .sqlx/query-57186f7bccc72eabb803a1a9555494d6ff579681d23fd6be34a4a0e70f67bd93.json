@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT icao24, callsign, registration FROM geo.aircraft WHERE icao24 = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "icao24",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "icao24"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "callsign",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "callsign"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "registration",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "registration"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "57186f7bccc72eabb803a1a9555494d6ff579681d23fd6be34a4a0e70f67bd93"
+}

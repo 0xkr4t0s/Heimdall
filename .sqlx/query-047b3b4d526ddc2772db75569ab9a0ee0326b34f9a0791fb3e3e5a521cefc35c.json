@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM monitors.area_mover WHERE aoi_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "047b3b4d526ddc2772db75569ab9a0ee0326b34f9a0791fb3e3e5a521cefc35c"
+}

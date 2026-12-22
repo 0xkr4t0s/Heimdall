@@ -28,6 +28,8 @@ pub enum AlertKind {
     Audit,
     /// A rule is over its limits for the day, or can't start what it should (CORE-016).
     Rule,
+    /// An aircraft or ship entered or left an area, went dark or loiters in it (GEO-007).
+    Area,
 }
 
 impl AlertKind {
@@ -38,6 +40,7 @@ impl AlertKind {
             Self::Integrity => "integrity",
             Self::Audit => "audit",
             Self::Rule => "rule",
+            Self::Area => "area",
         }
     }
 }

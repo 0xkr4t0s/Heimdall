@@ -617,6 +617,7 @@ MG.8a is the workspace worked by hand, on the API of MG.2 alone. MG.8b added wha
   - What has no time always shows. A conflict report counts for its whole day in UTC. A picture's time is its best estimate from the Timeline.
   - At most 20 tracks are drawn, and the list says how many were left out.
   - Ships (W3.4) join as a second `MoverKind`; the README of `heimdall-collector` lists the places.
+  - **Alerts on an area** (W3.7, GEO-007; `area-alerts.tsx`): the bell in its row. The rules are in [ADR-0069](adr/0069-area-alerts-are-read-from-the-stored-positions.md), the alerts on the Monitors screen.
 
 ### 11.2 How MG.8b built the agent's side
 

@@ -98,6 +98,22 @@ impl Area {
         }
         inside
     }
+
+    /// How far a place is from the nearest side, in nautical miles, inside or out. Measured on the flat
+    /// around the place, so good to about a percent within a degree of it.
+    pub fn distance_to_border_nm(&self, lat: f64, lon: f64) -> f64 {
+        let east = 60.0 * lat.to_radians().cos();
+        let flat = |[x, y]: Position| [(x - lon) * east, (y - lat) * 60.0];
+        let sides = self.rings.iter().flat_map(|ring| ring.windows(2));
+        let distances = sides.map(|side| {
+            let ([x1, y1], [x2, y2]) = (flat(side[0]), flat(side[1]));
+            let (dx, dy) = (x2 - x1, y2 - y1);
+            let length = dx * dx + dy * dy;
+            let along = if length > 0.0 { (-(x1 * dx + y1 * dy) / length).clamp(0.0, 1.0) } else { 0.0 };
+            (x1 + along * dx).hypot(y1 + along * dy)
+        });
+        distances.fold(f64::INFINITY, f64::min)
+    }
 }
 
 fn bounds(ring: &[Position]) -> [f64; 4] {
@@ -158,6 +174,17 @@ mod tests {
         assert!(!area.contains(51.7, 4.7), "in the hole");
         assert!(!area.contains(50.9, 5.0) && !area.contains(52.0, 6.1));
         assert_eq!(Area::from_geojson(&area.to_geojson()), Ok(area));
+    }
+
+    #[test]
+    fn geo007_the_distance_to_the_border() {
+        let area =
+            polygon(json!([[[4.0, 60.0], [6.0, 60.0], [6.0, 61.0], [4.0, 61.0], [4.0, 60.0]]])).unwrap();
+        // A degree of longitude is half as long at 60 degrees north.
+        for (lat, lon, nm) in [(60.5, 6.1, 2.95), (60.5, 5.9, 2.95), (61.1, 5.0, 6.0), (60.0, 5.0, 0.0)] {
+            assert!((area.distance_to_border_nm(lat, lon) - nm).abs() < 0.05, "{lat}, {lon}");
+        }
+        assert!((area.distance_to_border_nm(61.1, 6.2) - 6.0_f64.hypot(5.8)).abs() < 0.1, "a corner");
     }
 
     #[test]

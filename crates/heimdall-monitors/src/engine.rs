@@ -375,7 +375,7 @@ async fn lock_opt(conn: &mut PgConnection, id: &str) -> Result<Option<Row>, sqlx
     .await
 }
 
-fn severity(name: &str) -> AlertSeverity {
+pub(crate) fn severity(name: &str) -> AlertSeverity {
     match name {
         "critical" => AlertSeverity::Critical,
         "warning" => AlertSeverity::Warning,

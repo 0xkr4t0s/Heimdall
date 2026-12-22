@@ -162,6 +162,54 @@ describe("alerts (CORE-009)", () => {
     expect(screen.queryByRole("button", { name: "Mark as seen" })).toBeNull()
   })
 
+  it("says who did what in an area (GEO-007)", async () => {
+    const event = {
+      what: "enter",
+      how: "crossed",
+      kind: "vessel",
+      id: "244000001",
+      name: "NORDIC STAR",
+      ts: "2026-12-22T08:00:00Z",
+      lat: 53.4,
+      lon: -6.2,
+      speed_kt: 12,
+      silent_s: null,
+    }
+    alerts = [
+      {
+        ...alert,
+        kind: "area",
+        title: "Dublin bay: 7 entered, 1 went dark",
+        monitor_id: null,
+        payload: {
+          area: "Dublin bay",
+          area_id: "A1",
+          counts: { enter: 7, dark: 1 },
+          events: [
+            event,
+            { ...event, name: "EIN12", what: "dark", silent_s: 5400 },
+            ...Array.from({ length: 4 }, (_, i) => ({
+              ...event,
+              name: `Ship ${i}`,
+            })),
+          ],
+        },
+      },
+    ]
+    const user = userEvent.setup()
+    await renderApp("/monitors")
+    const card = await screen.findByRole("listitem", { name: alerts[0].title })
+    expect(card).toHaveTextContent("NORDIC STAREntered")
+    expect(card).toHaveTextContent("Not heard for 90 minutes")
+    expect(card).not.toHaveTextContent("Ship 3")
+    expect(
+      within(card).getByRole("link", { name: "Open the map" })
+    ).toHaveAttribute("href", "/cases/c1/map")
+    await user.click(within(card).getByRole("button", { name: "Show 1 more" }))
+    expect(card).toHaveTextContent("Ship 3")
+    expect(card).toHaveTextContent("And 2 more.")
+  })
+
   it("names the damaged files of an integrity alert and opens them in their case", async () => {
     const sha = "a".repeat(64)
     alerts = [

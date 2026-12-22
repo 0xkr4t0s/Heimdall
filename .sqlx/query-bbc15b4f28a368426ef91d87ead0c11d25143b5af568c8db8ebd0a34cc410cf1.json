@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO monitors.area_alert (aoi_id, aircraft, vessels, who, enter, leave, dark_min, loiter_min, severity)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)\n         ON CONFLICT (aoi_id) DO UPDATE SET aircraft = EXCLUDED.aircraft, vessels = EXCLUDED.vessels,\n             who = EXCLUDED.who, enter = EXCLUDED.enter, leave = EXCLUDED.leave, dark_min = EXCLUDED.dark_min,\n             loiter_min = EXCLUDED.loiter_min, severity = EXCLUDED.severity, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Bool",
+        "Bool",
+        "Varchar",
+        "Bool",
+        "Bool",
+        "Int4",
+        "Int4",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bbc15b4f28a368426ef91d87ead0c11d25143b5af568c8db8ebd0a34cc410cf1"
+}
