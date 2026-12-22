@@ -22,6 +22,10 @@ pub enum CronTask {
     VerifyIntegrity,
     /// Trusted timestamps for new capture manifests (EVD-006). Not in the reference.
     StampEvidence,
+    /// Settles the monitors' checks that ended and starts the ones that are due (CORE-008).
+    RunMonitors,
+    /// Sends new alerts to the webhook, when one is set (CORE-009).
+    PushAlerts,
     /// `advance_investigations_task`: ADR-0033's safety net for geolocation investigations.
     AdvanceInvestigations,
 }
@@ -79,6 +83,21 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
                 name: "cron:stamp_evidence",
                 task: CronTask::StampEvidence,
                 schedule: CronSchedule { second: Some(40), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
+            CronJob {
+                name: "cron:run_monitors",
+                task: CronTask::RunMonitors,
+                schedule: CronSchedule { second: Some(10), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
+            // Apart from the monitors: a slow webhook doesn't hold up a check.
+            CronJob {
+                name: "cron:push_alerts",
+                task: CronTask::PushAlerts,
+                schedule: CronSchedule { second: Some(25), ..CronSchedule::default() },
                 run_at_startup: false,
                 unique: true,
             },

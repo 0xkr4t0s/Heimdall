@@ -21,7 +21,7 @@ use axum::Router;
 use axum::extract::{FromRef, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_geoint_types::{Budget, CandidateIn, ClueIn, Phase, lax};
 use heimdall_graph::routes::output;
@@ -33,6 +33,7 @@ use serde_json::{Value, json};
 use sqlx::{Postgres, Transaction};
 
 use crate::bundle::{self, BundleRequest};
+use crate::check::{self, MarkIn};
 use crate::input::{self, Body, to_value};
 use crate::service::{self, Confirmation, GeointError, InvestigationChanges, NewInvestigation, Writer};
 
@@ -102,6 +103,8 @@ where
         .route("/geoint/investigations/{investigation_id}/candidates", post(add_candidate))
         .route("/geoint/candidates/{candidate_id}/confirm", post(confirm_candidate))
         .route("/geoint/candidates/{candidate_id}/confirm-with-bundle", post(confirm_with_bundle))
+        .route("/geoint/candidates/{candidate_id}/marks", get(list_marks))
+        .route("/geoint/candidates/{candidate_id}/marks/{clue_id}", put(save_mark))
         .route("/geoint/candidates/{candidate_id}/reject", post(reject_candidate))
 }
 
@@ -111,7 +114,8 @@ pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }
 
-/// The part for confirming with a verification bundle, which `heimdall-api` merges.
+/// The part for the marks of a check and for confirming with a verification bundle, which
+/// `heimdall-api` merges.
 pub fn openapi_added() -> Value {
     serde_json::from_str(include_str!("../data/openapi_added.json")).unwrap_or(Value::Null)
 }
@@ -423,6 +427,24 @@ async fn confirm_with_bundle(State(st): State<GeointRoutes>, path: PathParams, b
     let (candidate, bundle) = bundle::confirm_with_bundle(&st.db, &st.store, &id, &request).await?;
     st.agent.advance(&candidate.investigation_id).await?;
     Ok(output::json(StatusCode::OK, &json!({ "candidate": candidate, "bundle": bundle })))
+}
+
+/// `GET /geoint/candidates/{candidate_id}/marks`: what the operator marked on a place so far.
+async fn list_marks(State(st): State<GeointRoutes>, path: PathParams) -> Answer {
+    let id = param(&path, "candidate_id");
+    let mut conn = st.db.acquire().await?;
+    let items = check::list_marks(&mut conn, &id).await?;
+    Ok(output::json(StatusCode::OK, &json!({ "items": items })))
+}
+
+/// `PUT /geoint/candidates/{candidate_id}/marks/{clue_id}`: replaces what is marked for one clue.
+async fn save_mark(State(st): State<GeointRoutes>, path: PathParams, body: Body) -> Answer {
+    let (id, clue_id) = (param(&path, "candidate_id"), param(&path, "clue_id"));
+    let (mark, _) = body.read::<MarkIn>(input::mark_in)?;
+    let mut tx = begin(&st.db).await?;
+    let mark = check::save_mark(&mut tx, &id, &clue_id, &mark).await?;
+    tx.commit().await?;
+    Ok(output::json(StatusCode::OK, &mark))
 }
 
 #[derive(Deserialize)]

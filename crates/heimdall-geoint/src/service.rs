@@ -102,7 +102,7 @@ pub fn new_id() -> String {
 }
 
 /// Now, to the microsecond (what Postgres keeps, and what Python's `utcnow()` holds).
-fn now() -> OffsetDateTime {
+pub(crate) fn now() -> OffsetDateTime {
     let at = OffsetDateTime::now_utc();
     at.replace_nanosecond(at.nanosecond() / 1000 * 1000).unwrap_or(at)
 }
@@ -392,7 +392,7 @@ async fn fetch_clue(conn: &mut PgConnection, id: &str) -> Result<Option<ClueView
     .map(ClueView::from))
 }
 
-async fn clues_of(conn: &mut PgConnection, investigation_id: &str) -> Result<Vec<ClueView>> {
+pub(crate) async fn clues_of(conn: &mut PgConnection, investigation_id: &str) -> Result<Vec<ClueView>> {
     Ok(sqlx::query_as!(
         ClueRecord,
         r#"SELECT id, investigation_id, frame_sha256, type AS clue_type, value, summary, bbox, origin, status,
@@ -420,6 +420,11 @@ async fn fetch_candidate(conn: &mut PgConnection, id: &str) -> Result<Option<Can
     .await?
     .map(CandidateView::try_from)
     .transpose()
+}
+
+/// The candidate, or 404.
+pub(crate) async fn candidate(conn: &mut PgConnection, id: &str) -> Result<CandidateView> {
+    fetch_candidate(conn, id).await?.ok_or_else(|| GeointError::new(404, "candidate not found"))
 }
 
 async fn candidates_of(conn: &mut PgConnection, investigation_id: &str) -> Result<Vec<CandidateView>> {
@@ -542,7 +547,7 @@ async fn case_exists(conn: &mut PgConnection, case_id: &str) -> Result<bool> {
         .is_some())
 }
 
-async fn audit_entry(
+pub(crate) async fn audit_entry(
     conn: &mut PgConnection,
     w: &Writer,
     action: &str,
@@ -1416,6 +1421,8 @@ pub struct Confirmation {
     /// The parts of the verification bundle `evidence_sha256` is the manifest of, as
     /// `{role, sha256, mime}` ([`crate::bundle`]); kept in the trail when there are any.
     pub bundle: Vec<Value>,
+    /// What the operator marked, as `{clue_id, verdict}` ([`crate::check`]); kept likewise.
+    pub marks: Vec<Value>,
 }
 
 /// The candidate and its investigation, if the operator can confirm the candidate now. `lock` holds
@@ -1529,6 +1536,9 @@ pub async fn confirm_candidate(
     }
     if !how.bundle.is_empty() {
         payload.insert("bundle".to_owned(), json!(how.bundle));
+    }
+    if !how.marks.is_empty() {
+        payload.insert("marks".to_owned(), json!(how.marks));
     }
     add_step(conn, &mut inv, "operator", payload, None, None, &Live::default()).await?;
     fetch_candidate(conn, candidate_id).await?.ok_or_else(|| GeointError::new(404, "candidate not found"))

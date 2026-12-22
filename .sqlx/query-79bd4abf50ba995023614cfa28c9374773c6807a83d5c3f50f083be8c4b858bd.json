@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT adapter FROM monitors.monitor WHERE job_id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "adapter"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "79bd4abf50ba995023614cfa28c9374773c6807a83d5c3f50f083be8c4b858bd"
+}

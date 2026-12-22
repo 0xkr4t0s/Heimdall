@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH unseen AS (\n               SELECT a.*, coalesce(a.monitor_id, a.dedupe_key, a.id) AS subject, c.title AS case_title,\n                      CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END AS rank\n               FROM monitors.alert a LEFT JOIN core.\"case\" c ON c.id = a.case_id\n               WHERE a.seen_at IS NULL AND (a.case_id IS NULL OR c.status = 'open')\n           )\n           SELECT subject AS \"subject!\", max(ts) AS \"since!\", count(*) AS \"alerts!\", min(rank) AS \"rank!\",\n                  (array_agg(id ORDER BY ts DESC, id DESC))[1:200] AS \"ids!\",\n                  (array_agg(title ORDER BY ts DESC, id DESC))[1] AS \"title!\",\n                  (array_agg(kind ORDER BY ts DESC, id DESC))[1] AS \"kind!\",\n                  min(monitor_id) AS monitor_id, min(case_id) AS case_id, min(case_title) AS case_title,\n                  count(*) OVER () AS \"total!\"\n           FROM unseen GROUP BY subject ORDER BY min(rank), max(ts), subject LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "subject!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "since!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "alerts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "rank!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "ids!",
+        "type_info": "VarcharArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "title!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "kind!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "monitor_id",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "case_id",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "case_title",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "85a44e58a8dcca635fb5ff55691d8df1e2e984e723fc6d3936274b04018a32d6"
+}

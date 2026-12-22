@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geo.aoi SET name = COALESCE($2, name), active = COALESCE($3, active),\n             geom = COALESCE(ST_GeomFromGeoJSON($4::text), geom), updated_at = now()\n         WHERE id = $1 RETURNING case_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aoi",
+            "name": "case_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "b4613add682a29d36dc9bad300a4236b447956ce974a39104e0e710377ce601a"
+}

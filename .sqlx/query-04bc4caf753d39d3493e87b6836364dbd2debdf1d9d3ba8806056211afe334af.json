@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM jobs.adapter_run\n                          WHERE job_id = $1 AND status IN ('queued', 'running', 'needs_human')) AS \"going!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "going!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "04bc4caf753d39d3493e87b6836364dbd2debdf1d9d3ba8806056211afe334af"
+}

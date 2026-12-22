@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type {
   CandidateView,
+  CheckMarkIn,
+  CheckMarkView,
   ClueView,
   GeointState,
   InvestigationView,
@@ -202,6 +204,8 @@ function backend(initial: Partial<GeointState> = {}) {
     ...initial,
   }
   const sent: Record<string, unknown[]> = {}
+  /** What is saved of the checks, by candidate and clue. */
+  const marks = new Map<string, CheckMarkView>()
   const record = (key: string, body: unknown) => (sent[key] ??= []).push(body)
   const addStep = (
     payload: Record<string, unknown>,
@@ -297,6 +301,29 @@ function backend(initial: Partial<GeointState> = {}) {
         return HttpResponse.json(confirmed(params.id))
       }
     ),
+    http.get(api("/geoint/candidates/:id/marks"), ({ params }) =>
+      HttpResponse.json({
+        items: [...marks.values()].filter((m) => m.candidate_id === params.id),
+      })
+    ),
+    http.put(
+      api("/geoint/candidates/:id/marks/:clue"),
+      async ({ request, params }) => {
+        const body = (await request.json()) as Required<CheckMarkIn>
+        const [id, clueId] = [String(params.id), String(params.clue)]
+        record("mark", { clue: clueId, ...body })
+        const at = new Date().toISOString()
+        const saved = {
+          candidate_id: id,
+          clue_id: clueId,
+          ...body,
+          marked_at: body.verdict ? at : null,
+          updated_at: at,
+        }
+        marks.set(`${id}/${clueId}`, saved)
+        return HttpResponse.json(saved)
+      }
+    ),
     http.post(
       api("/geoint/candidates/:id/confirm-with-bundle"),
       async ({ request, params }) => {
@@ -367,7 +394,7 @@ function backend(initial: Partial<GeointState> = {}) {
       }
     )
   )
-  return { state, sent, addStep, gets: () => gets }
+  return { state, sent, marks, addStep, gets: () => gets }
 }
 
 const overlayKinds = () =>
@@ -582,7 +609,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
         subject_box: [0.1, 0.1, 0.4, 0.3],
         reference_sha256: null,
         reference_box: null,
-        note: "Same: Blue sign.",
+        note: "",
       },
     ])
     await user.click(within(after).getByRole("button", { name: /Tower/ }))
@@ -1608,7 +1635,14 @@ describe("Checking a location (UI-008, GEO-012)", () => {
     expect(reasoning).toHaveTextContent("Weak: Pier shape differs")
   })
 
-  it("confirms once every clue is marked, by keyboard, and sends the marks and what was compared", async () => {
+  /** Confirm waits until the last mark is saved. */
+  const confirmPlace = async (user: ReturnType<typeof userEvent.setup>) => {
+    const button = screen.getByRole("button", { name: "Confirm South Quay" })
+    await waitFor(() => expect(button).toBeEnabled())
+    await user.click(button)
+  }
+
+  it("confirms once every clue is marked, by keyboard, and sends what was compared", async () => {
     const be = checkable()
     const user = userEvent.setup()
     await renderApp(CHECK)
@@ -1630,7 +1664,7 @@ describe("Checking a location (UI-008, GEO-012)", () => {
     ).toBeDisabled()
     ;(document.activeElement as HTMLElement).blur()
     await user.keyboard("3")
-    await user.click(screen.getByRole("button", { name: "Confirm South Quay" }))
+    await confirmPlace(user)
     await waitFor(() =>
       expect(be.sent.bundle).toEqual([
         {
@@ -1639,10 +1673,37 @@ describe("Checking a location (UI-008, GEO-012)", () => {
           subject_box: [0.1, 0.1, 0.9, 0.8],
           reference_sha256: VIEW,
           reference_box: [0.1, 0.1, 0.8, 0.5],
-          note: "All 3 fit. Same: Banded lighthouse. Can't tell: Two cranes.",
+          note: "All 3 fit",
         },
       ])
     )
+    // The marks went ahead of it, each with where the clue is in the reference.
+    expect(be.sent.mark).toEqual([
+      {
+        clue: "C1",
+        verdict: null,
+        reference_sha256: VIEW,
+        regions: { [VIEW]: [0.1, 0.1, 0.5, 0.5] },
+      },
+      {
+        clue: "C1",
+        verdict: "same",
+        reference_sha256: VIEW,
+        regions: { [VIEW]: [0.1, 0.1, 0.5, 0.5] },
+      },
+      {
+        clue: "C2",
+        verdict: null,
+        reference_sha256: VIEW,
+        regions: { [VIEW]: [0.1, 0.1, 0.8, 0.5] },
+      },
+      {
+        clue: "C2",
+        verdict: "cant_tell",
+        reference_sha256: VIEW,
+        regions: { [VIEW]: [0.1, 0.1, 0.8, 0.5] },
+      },
+    ])
     // Opened by its address, so there is nothing to go back to but the workspace.
     expect(
       await screen.findByRole("list", { name: "Candidates" })
@@ -1673,6 +1734,124 @@ describe("Checking a location (UI-008, GEO-012)", () => {
     ).toHaveAttribute("aria-pressed", "true")
   })
 
+  const saved = (over: Partial<CheckMarkView>): CheckMarkView => ({
+    candidate_id: "K1",
+    clue_id: "C1",
+    verdict: null,
+    reference_sha256: null,
+    regions: {},
+    marked_at: null,
+    updated_at: "2026-12-22T08:00:00Z",
+    ...over,
+  })
+
+  it("goes on with a check that was left in another tab or before a reload", async () => {
+    const be = checkable()
+    be.marks.set(
+      "K1/C1",
+      saved({
+        verdict: "different",
+        reference_sha256: QUAY,
+        regions: { [QUAY]: [0.2, 0.2, 0.6, 0.6] },
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    // The picture it was compared with, not the nearest view; and the next clue is up.
+    expect(await screen.findByTestId("check-reference")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "quay.jpg" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    const [first, second] = await cards()
+    expect(
+      within(first).getByRole("button", { name: "Different" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(within(second).getAllByRole("button")[0]).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    await user.keyboard("1")
+    await confirmPlace(user)
+    await waitFor(() =>
+      expect(be.sent.bundle).toMatchObject([
+        { reference_sha256: QUAY, reference_box: [0.2, 0.2, 0.6, 0.6] },
+      ])
+    )
+    expect(be.sent.mark).toHaveLength(1)
+  })
+
+  it("says when a mark isn't saved, keeps it, and doesn't confirm without it", async () => {
+    const be = checkable()
+    let down = true
+    server.use(
+      http.put(api("/geoint/candidates/:id/marks/:clue"), () =>
+        down
+          ? HttpResponse.json(
+              { detail: "The database is away" },
+              { status: 503 }
+            )
+          : undefined
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    await screen.findByTestId("check-reference")
+    await user.keyboard("12")
+    const alert = await screen.findByRole("alert")
+    await waitFor(() =>
+      expect(alert).toHaveTextContent(
+        "Your marks on 2 clues aren't saved: The database is away"
+      )
+    )
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "1 same, 1 different, 0 can't tell"
+    )
+    expect(
+      screen.getByRole("button", { name: "Confirm South Quay" })
+    ).toBeDisabled()
+    down = false
+    await user.click(within(alert).getByRole("button", { name: "Try again" }))
+    await waitFor(() =>
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    )
+    expect([...be.marks.values()].map((m) => m.verdict)).toEqual([
+      "same",
+      "different",
+    ])
+    await confirmPlace(user)
+    await waitFor(() => expect(be.sent.bundle).toHaveLength(1))
+  })
+
+  it("asks for nothing while the saved marks can't be read", async () => {
+    const be = checkable()
+    be.marks.set("K1/C1", saved({ verdict: "same" }))
+    let down = true
+    server.use(
+      http.get(api("/geoint/candidates/:id/marks"), () =>
+        down
+          ? HttpResponse.json(
+              { detail: "The database is away" },
+              { status: 503 }
+            )
+          : undefined
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your marks on this place couldn't be read: The database is away"
+    )
+    expect(
+      screen.queryByRole("list", { name: "Clues of this place" })
+    ).not.toBeInTheDocument()
+    down = false
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    expect(
+      await screen.findByRole("button", { name: "Confirm (1 left to judge)" })
+    ).toBeInTheDocument()
+  })
+
   it("leaves the keys to an open dialog, and compares with nothing when asked to", async () => {
     const be = checkable()
     const user = userEvent.setup()
@@ -1695,16 +1874,20 @@ describe("Checking a location (UI-008, GEO-012)", () => {
     )
     expect(await screen.findByText(/No picture chosen/)).toBeInTheDocument()
     await user.keyboard("12")
-    await user.click(screen.getByRole("button", { name: "Confirm South Quay" }))
+    await confirmPlace(user)
     await waitFor(() =>
       expect(be.sent.bundle).toMatchObject([
         {
           reference_sha256: null,
           reference_box: null,
-          note: "Same: Banded lighthouse. Different: Two cranes.",
+          note: "",
         },
       ])
     )
+    expect([...be.marks.values()]).toMatchObject([
+      { clue_id: "C1", verdict: "same", reference_sha256: null },
+      { clue_id: "C2", verdict: "different", reference_sha256: null },
+    ])
   })
 
   it("rules a place out with the marks as the reason, and goes on to the next", async () => {
@@ -1769,9 +1952,7 @@ describe("Checking a location (UI-008, GEO-012)", () => {
     await user.keyboard("1")
     expect(screen.getByLabelText("Your video")).toBeInTheDocument()
     await user.keyboard("1")
-    await user.click(
-      await screen.findByRole("button", { name: "Confirm South Quay" })
-    )
+    await confirmPlace(user)
     await waitFor(() =>
       expect(be.sent.bundle).toMatchObject([
         { subject_box: null, reference_sha256: VIEW, reference_box: null },

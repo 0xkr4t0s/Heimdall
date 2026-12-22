@@ -83,6 +83,7 @@ async fn env(extra: &[(&str, String)]) -> Option<Env> {
         tiles: None,
         skills: None,
         agent: agent.hook.clone(),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     Some(Env { db, deps, agent, runtime, client, dir })
 }

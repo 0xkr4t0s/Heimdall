@@ -1,0 +1,38 @@
+# heimdall-monitors
+
+Monitors and alerts (card W3.1, CORE-008, CORE-009, [ADR-0041](../../docs/adr/0041-monitors-are-jobs-compared-by-key.md)). A monitor is one adapter with one input, run again on a schedule; what is new or changed raises an alert. Tables: [docs/03 §4](../../docs/03-data-model.md), migration `0017`.
+
+| Module | Holds |
+|--------|-------|
+| `watch` | `WATCHES`: which adapters can be watched, and what makes two of their results the same. Pure |
+| `diff` | What differs between a check and what the monitor knows. Pure |
+| `schedule` | When the next check is due, and what a failure means for it. Pure |
+| `store` | The monitors: create, list, change, delete, check now |
+| `engine` | `Engine::tick(now)`: settles the checks that ended, starts the ones due. The default worker calls it every minute |
+| `alerts` | `raise`, `clear`, `list`, `unseen`, `mark_seen` |
+| `integrity` | The alerts of the integrity check (EVD-005) and the audit chain (CORE-006) |
+| `push` | `push_alerts`: the optional webhook, every minute |
+| `routes` | `router()`, mounted by `heimdall-api`; `openapi()`, its part of the document (`data/openapi.json`) |
+
+## Watching one more adapter
+
+1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result.
+2. Add a result to `result_of` in `tests/watch.rs`, made from the adapter's own type, so a renamed field fails there.
+
+Nothing else changes: the API, the form and the worker read the table. Choose the key so that it survives a rerun (no rank, time or evidence hash in it), and set `gone` only when the source's answer is complete.
+
+## Raising an alert from another crate
+
+`alerts::raise(conn, NewAlert { … })` in the caller's transaction. Give a lasting condition a `dedupe_key`: it then has one unseen alert, which counts `times`. `alerts::clear` marks it as seen when the condition is over, if that needs no look. The inbox groups by monitor, then by `dedupe_key`.
+
+## What the engine does
+
+- **A check** is a job with recipe `monitor`, started by `system`. The first that succeeds records what is there.
+- **Holds back:** one check in flight per `source_key`, two per queue, one on the browser queue. The longest due goes first.
+- **Pauses** itself after `Blocked`, `ChallengeRequired`, `InvalidInput` or `NotConfigured`, or when the check can't be started. Resuming clears the failure and checks at once.
+- **Backs off** after any other failure: the wait doubles up to a day; one alert at the third in a row, cleared when a check succeeds.
+- An archived case's monitors rest. A cancelled check is no failure.
+
+## Tests
+
+`tests/monitors.rs` and `tests/alerts.rs` need the test Postgres and Redis; the webhook is a loopback server behind the route's proxy. Every answer is held to `data/openapi.json`.

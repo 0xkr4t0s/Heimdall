@@ -5,6 +5,7 @@ import { LoginPage } from "@/features/auth/login-page"
 type LoginSearch = { redirect?: string }
 
 export const Route = createFileRoute("/login")({
+  staticData: { title: "Sign in" },
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     redirect:
       typeof search.redirect === "string" && search.redirect.startsWith("/")

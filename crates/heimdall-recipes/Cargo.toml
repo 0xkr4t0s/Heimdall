@@ -1,0 +1,38 @@
+[package]
+name = "heimdall-recipes"
+description = "Layer 5: server-side recipes (CORE-013): named chains of adapter runs that run as one job, step by step, and can wait for the operator's choice."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-fusion.workspace = true
+heimdall-geoint.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-jobs.workspace = true
+heimdall-store.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-adapters.workspace = true
+heimdall-evidence.workspace = true
+pretty_assertions.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

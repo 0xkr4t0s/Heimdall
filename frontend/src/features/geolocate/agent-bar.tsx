@@ -267,7 +267,7 @@ function PolicyFact({ kase }: { kase: CaseOut | undefined }) {
   )
 }
 
-function BudgetDialog({
+export function BudgetDialog({
   investigation: inv,
   canGoOn,
   onClose,
