@@ -9,6 +9,9 @@
 //! `frontend/src/api/openapi.json` by `scripts/rust_parity/api_fixtures.py`. The routes no crate on
 //! `main` serves yet ([`NOT_MOUNTED`]) are left out; the test `tests/openapi.rs` holds the merged
 //! document to the frozen one minus those.
+//!
+//! Routes the Python API never had come from [`added`]: crates that add a feature after the port. They
+//! are not in the frozen document.
 
 use std::sync::LazyLock;
 
@@ -45,6 +48,12 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-browser", heimdall_browser::routes::openapi()),
         ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]
+}
+
+/// The parts of the crates whose routes are new in Rust. `heimdall-graph`'s is its entity streams
+/// (GRAPH-008); the rest of its routes are the frozen document's.
+pub fn added() -> Vec<(&'static str, Value)> {
+    vec![("heimdall-graph", heimdall_graph::routes::openapi())]
 }
 
 /// Two parts that describe one path or schema differently.
@@ -114,7 +123,8 @@ pub fn merge(parts: &[(&'static str, Value)]) -> Result<Value, Conflict> {
 }
 
 /// The document the API serves, merged once.
-pub static DOCUMENT: LazyLock<Result<Value, Conflict>> = LazyLock::new(|| merge(&parts()));
+pub static DOCUMENT: LazyLock<Result<Value, Conflict>> =
+    LazyLock::new(|| merge(&[parts(), added()].concat()));
 
 /// The document as the bytes FastAPI's `JSONResponse` writes: compact, non-ASCII as is.
 static DOCUMENT_BYTES: LazyLock<Vec<u8>> = LazyLock::new(|| match &*DOCUMENT {

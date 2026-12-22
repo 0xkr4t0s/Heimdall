@@ -56,7 +56,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | done (M2.4: Graph tab on Cytoscape, `GET /api/cases/{id}/graph` with `source`/`since`, `.../graph/facets`) |
 | GRAPH-006 | S | M2 | The system shall flag when an entity in one case matches an entity in another case, and show the link. | done (M2.5: strong-match rules across cases, computed on read) |
 | GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | done (M2.4: `[pivot]` in adapter.toml, `GET /api/entities/{id}/pivots`, Run in the entity panel. R18, 2026-12-18: the pivots route ported as `heimdall-jobs`) |
-| GRAPH-008 | S | any | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | planned |
+| GRAPH-008 | S | any | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | done (X.2, 2026-12-22: `heimdall_graph::stream`, `GET /api/cases/{id}/graph/export`, `POST /api/cases/{id}/graph/import`; no button in the UI yet) |
 
 ## MV — Media verification
 

@@ -40,7 +40,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 - Table `core.audit_log` is **append-only**. The DB role used by the app has `INSERT, SELECT` on it but no `UPDATE`/`DELETE`, and a trigger rejects modifications.
 - **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and alerts on any break.
-- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export.
+- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), entity stream import (`graph.import`, on the file).
 
 ## 4. Integrity verification (EVD-005)
 
@@ -64,7 +64,7 @@ report.html                 # human-readable report
 manifest.json               # every included evidence item: sha256, size, mime, captured_at, source_url, adapter@version
 manifest.sha256             # sha256sum-compatible list of all files in the ZIP
 evidence/<sha256>.<ext>     # blobs
-graph.ftm.jsonl             # FtM entity stream of included entities (GRAPH-008)
+graph.ftm.jsonl             # FtM entity stream of included entities (GRAPH-008, 03 §5.1: `heimdall_graph::stream::export`)
 audit.jsonl                 # audit log rows for the case, with the hash chain
 ```
 A `verify` script (`scripts/verify_export.py`, standard library only) checks the hashes and the audit chain of an export offline.

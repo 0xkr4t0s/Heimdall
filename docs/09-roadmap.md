@@ -366,7 +366,7 @@ The investigation agent, and the people and infrastructure lookups.
 | WP | Work | Reqs | Depends | Model | Reserved |
 |----|------|------|---------|-------|----------|
 | X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case | UI-004 | — | Opus 5.5 medium | — |
-| X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
+| X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence. **Done** (2026-12-22): `heimdall_graph::stream` and its two routes ([03 §5.1](03-data-model.md)); every one of FollowTheMoney's 66 concrete schemata comes in and goes out unchanged, checked against the library. API only: the UI has no button for it yet | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
 | X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script | EVD-006 | — | Opus 5.5 medium | — |
 
 ### Deferred
