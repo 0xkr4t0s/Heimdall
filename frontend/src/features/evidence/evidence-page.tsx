@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { CopyIcon, UploadIcon } from "lucide-react"
+import { CopyIcon, TableIcon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -23,7 +23,7 @@ import type { EvidenceOut, NearDuplicatesOut } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Time } from "@/components/time"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Empty,
   EmptyContent,
@@ -38,6 +38,7 @@ import {
   canGeolocate,
   GeolocateButton,
 } from "@/features/geolocate/geolocate-button"
+import { fileKind } from "@/features/import/model"
 import { ExtractButton, hasText } from "@/features/proposals/extract-button"
 import { ReverseSearchButton } from "@/features/search/reverse-search-button"
 import { formatBytes, shortHash } from "@/lib/format"
@@ -138,6 +139,14 @@ export function EvidencePage({
             e.target.value = ""
           }}
         />
+        <Link
+          to="/cases/$caseId/evidence/import"
+          params={{ caseId }}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          <TableIcon />
+          Import data
+        </Link>
         <Button
           onClick={() => fileInput.current?.click()}
           disabled={upload.isPending}
@@ -350,6 +359,17 @@ function EvidenceDetail({
         <ReverseSearchButton item={item} />
         {canGeolocate(item.mime) ? (
           <GeolocateButton caseId={item.case_id} sha256={item.sha256} />
+        ) : null}
+        {fileKind(item) ? (
+          <Link
+            to="/cases/$caseId/evidence/import"
+            params={{ caseId: item.case_id }}
+            search={{ sha: item.sha256 }}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <TableIcon />
+            Import into the graph
+          </Link>
         ) : null}
         {hasText(item.mime) ? (
           <ExtractButton caseId={item.case_id} evidenceSha256={item.sha256} />

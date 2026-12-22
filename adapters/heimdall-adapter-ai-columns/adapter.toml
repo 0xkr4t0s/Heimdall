@@ -1,0 +1,33 @@
+# Q1c (GRAPH-009, AI-002, 03 §5.2): what the columns of a spreadsheet mean, as a mapping for the form.
+name = "ai_columns"
+version = "1.0.0"
+kind = "ai"
+title = "What a spreadsheet's columns mean (AI)"
+inputs = []
+outputs = ["ColumnProposal"]
+source_key = "llm"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per model call, shared by every ai adapter run (source_key "llm").
+rate = 1
+per_seconds = 2
+burst = 2
+concurrency = 2
+
+[timeouts]
+# One model call, up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).
+run_s = 600
+
+[egress]
+# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+max_chars = 60000   # of the table shown to the model; rows go first, then examples
+prompt_version = 0  # 0: the latest map_columns.vN.md

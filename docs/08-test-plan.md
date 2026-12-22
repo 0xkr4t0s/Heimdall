@@ -126,6 +126,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 5. Geolocation by hand (`frontend/e2e/geolocate.spec.ts`, MG.8a; UI-006, GEO-010, GEO-003): at 1280 px, upload an image → **Geolocate** from Evidence → drag a clue box on the picture → place a candidate with a click on the map → switch the mode and raise the budget → confirm it against a second picture, with its bundle → the location is on the case Map tab and the `HdGeolocation` is in the graph, linked to the image. Then in the dark theme with the keyboard alone: a clue with a typed region, a `not_within` area with typed corners, a candidate with typed coordinates, reject it, and move a pane divider. No page scrolls sideways.
 6. Command palette (`frontend/e2e/command-palette.spec.ts`, X.1; UI-004), by keyboard: jump to a case by title → find an entity by part of its name and open it in the graph → run a tool on it → start a `demo_echo` job from the palette → Succeeded.
 7. One thing across cases (`frontend/e2e/across.spec.ts`, Q4b; GRAPH-013): find a person by search → open their page → say that a person of another case is the same, with a reason → both birth dates stand side by side → a note kept in the other case → look back to before anything was known → take the word back → its links open in the Explorer.
+8. A file into a case and out again (`frontend/e2e/import.spec.ts`, Q1c; GRAPH-009, GRAPH-008, GRAPH-010): from the empty graph, upload a call list → use a column from the sheet → say which way its dates are written → preview → import → undo it from the list → import an entity stream → open the graph.
 
 ## 5. Live canaries
 
@@ -170,6 +171,14 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - CI checks the pairs and the scoring with a scripted model, and that the shipped prompt takes what the adapter gives it (`heimdall-ai-eval`, `tests/scene_change.rs`).
 - With a real model, from a checkout: `HEIMDALL_AI__ANTHROPIC_API_KEY=… cargo test -p heimdall-ai-eval --test scene_change -- --ignored --nocapture live_pairs`. It makes eleven calls with two pictures each, prints every answer with its tokens, and fails with the list of wrong ones. `HEIMDALL_SCENE_PAIRS=harvest,snow` asks only those. Run it before a change of the prompt, the model or `shown.rs` merges.
 - Left: the first run. The Claude API refuses the project's key from the cloud, so it is the operator's to start.
+
+### 6.4 What a table's columns mean (GRAPH-009)
+
+`crates/heimdall-ai-eval/tests/columns.rs` holds seven made-up tables with known answers: a call list, a German bank statement, company officers, a guest list with two people of one name, accounts with several addresses in a cell, a fleet with its owner, and a visitor list with a cell that gives orders. An answer is right when the import takes it whole, each column that matters is the property it should be, the right things are linked, and nothing is told apart by a column that doesn't tell it.
+
+- CI checks this with a scripted model, and that the shipped prompt takes what the adapter gives it.
+- With a real model, from a checkout: `HEIMDALL_AI__ANTHROPIC_API_KEY=… cargo test -p heimdall-ai-eval --test columns -- --ignored --nocapture live_tables`. It makes seven short calls, prints every answer with its tokens, and fails with the list of wrong ones. `HEIMDALL_TABLES=calls,planted` asks only those. Run it before a change of the prompt, the model or the offered types merges.
+- Left: the first run. It costs money, so it is the operator's to allow.
 
 ## 7. CI pipeline
 
@@ -985,6 +994,15 @@ New in Rust; the rules are in 03 §5.2. `tests/tables.rs` (Postgres) goes throug
 - Hostile files: a password, a cut file, a web page or picture under another name, a workbook that unpacks to more than the limit (whatever its parts are called), one line of half a million broken quotes, cells at the far corners of a sheet, a file changed since its capture.
 - Units: encodings (UTF-8, UTF-16, Windows code pages), separators, broken quotes that cost one cell, and dates and numbers as written in several countries.
 - `speed` (`--ignored`, `--release`) is the measurement of 03 §5.2.
+
+### Critical test cases, `heimdall-adapter-ai-columns` and the import screen (card Q1c)
+
+- GRAPH-009, AI-002 (`tests/adapter.rs`, scripted model): a call list becomes a mapping with its model and prompt version, and nothing reaches the graph; types, properties, columns and links that don't fit are left out and named; a person isn't told by a name alone; a small model sees fewer rows; every type offered exists, with the ends the prompt names.
+- AI-013: a cell can't leave its place in the prompt. A file of another case is refused before a model is asked.
+- With `heimdall-tables`: §6.4.
+- GRAPH-009 (frontend, `features/import/`): what is previewed is what is imported, and a change asks for a new preview; what the file leaves open is asked; a half-filled value isn't sent; the thing the server refuses is marked; a kept mapping is the start for the same columns; nothing is added to an archived case.
+- AI-002 (frontend): the proposal fills in the form with the AI mark and can be taken back; it doesn't overwrite what was changed meanwhile; stopping it cancels the job; it isn't offered where AI is off.
+- GRAPH-008, GRAPH-010 (frontend): an entity stream is loaded without a mapping; an import is undone once, after a question.
 
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
