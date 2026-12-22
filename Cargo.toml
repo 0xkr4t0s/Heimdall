@@ -48,6 +48,7 @@ heimdall-recipes = { path = "crates/heimdall-recipes" }
 heimdall-mcp = { path = "crates/heimdall-mcp" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-monitors = { path = "crates/heimdall-monitors" }
+heimdall-nearby = { path = "crates/heimdall-nearby" }
 heimdall-report = { path = "crates/heimdall-report" }
 heimdall-worker = { path = "crates/heimdall-worker" }
 heimdall-api = { path = "crates/heimdall-api" }

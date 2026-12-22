@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT case_id FROM graph.entity\n           WHERE schema = 'HdGeolocation' AND merged_into IS NULL\n               AND ($1::text[] IS NULL OR case_id = ANY($1))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "case_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "da264e188ab597ab8491303b7fa552c0c7fa7f6de66cc644344b11e8d7e64bd8"
+}

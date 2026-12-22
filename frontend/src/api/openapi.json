@@ -14683,6 +14683,837 @@
         "title": "NearFeatureValue",
         "type": "object"
       },
+      "NearbyCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "NearbyCase",
+        "type": "object"
+      },
+      "NearbyHit": {
+        "properties": {
+          "case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyCase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case"
+          },
+          "details": {
+            "additionalProperties": true,
+            "description": "What the source says about it, in its own fields.",
+            "title": "Details",
+            "type": "object"
+          },
+          "distance_m": {
+            "description": "From the point asked about; from the edge of an area, 0 inside.",
+            "title": "Distance M",
+            "type": "number"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The confirmed location.",
+            "title": "Entity Id"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In that case, while it is there.",
+            "title": "Evidence Sha256"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From"
+          },
+          "id": {
+            "description": "The same for the same thing in the next answer.",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_place": {
+            "description": "`maybe`: with that error it can also have been outside.",
+            "enum": [
+              "inside",
+              "maybe"
+            ],
+            "title": "In Place",
+            "type": "string"
+          },
+          "in_window": {
+            "enum": [
+              "inside",
+              "maybe"
+            ],
+            "title": "In Window",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "kind": {
+            "enum": [
+              "aircraft",
+              "ship",
+              "fire",
+              "conflict_event",
+              "satellite_scene",
+              "media"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "nearest_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When what moved was at `lat`, `lon`.",
+            "title": "Nearest At"
+          },
+          "position_basis": {
+            "description": "How the position is known: `sent` by the aircraft or ship, `worked_out` by receivers or radar, on the line `between` two received positions, the middle of a satellite's `pixel`, the middle of the town or place a report names (`named_place`), somewhere in the `searched_area`, the `mean` of a ship's positions, its `port`, a picture that `covers` the place, `confirmed` by you, or as the `file` says.",
+            "enum": [
+              "sent",
+              "worked_out",
+              "between",
+              "pixel",
+              "named_place",
+              "searched_area",
+              "mean",
+              "port",
+              "covers",
+              "confirmed",
+              "file"
+            ],
+            "title": "Position Basis",
+            "type": "string"
+          },
+          "position_error_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far off the position can be. Null: the source doesn't say.",
+            "title": "Position Error M"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "As in `sources`.",
+            "title": "Source",
+            "type": "string"
+          },
+          "time_basis": {
+            "description": "What `from` and `to` are: the first and last time it was `seen` in the place, how long it `lasted`, the span in which its one `moment` lies, the `news_day` with the day before, or `undated`: it existed by `to`.",
+            "enum": [
+              "seen",
+              "lasted",
+              "moment",
+              "news_day",
+              "undated"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_error_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far off `from` and `to` can be. Null: the source doesn't say.",
+            "title": "Time Error S"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: it hadn't ended when the source last looked.",
+            "title": "To"
+          },
+          "visits": {
+            "description": "When what moved was in the place; at most 50.",
+            "items": {
+              "$ref": "#/components/schemas/NearbyVisit"
+            },
+            "title": "Visits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "title",
+          "lat",
+          "lon",
+          "distance_m",
+          "position_error_m",
+          "position_basis",
+          "in_place",
+          "from",
+          "to",
+          "time_error_s",
+          "time_basis",
+          "in_window",
+          "nearest_at",
+          "visits",
+          "case",
+          "job_id",
+          "run_id",
+          "result_id",
+          "entity_id",
+          "evidence_sha256",
+          "details"
+        ],
+        "title": "NearbyHit",
+        "type": "object"
+      },
+      "NearbyIn": {
+        "description": "A place and a window of time.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.",
+            "title": "Area"
+          },
+          "from": {
+            "description": "With its zone.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Give either point or area.",
+            "title": "Point"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Around the point; 5000 when it isn't given.",
+            "title": "Radius M"
+          },
+          "to": {
+            "description": "At most 28 days after `from`. A window that reaches into the future ends now.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "together": {
+            "$ref": "#/components/schemas/NearbyTogether"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "NearbyIn",
+        "type": "object"
+      },
+      "NearbyJob": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "partial",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "status"
+        ],
+        "title": "NearbyJob",
+        "type": "object"
+      },
+      "NearbyJobIn": {
+        "description": "A place, a window of time, and whom to ask.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.",
+            "title": "Area"
+          },
+          "from": {
+            "description": "With its zone.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Give either point or area.",
+            "title": "Point"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Around the point; 5000 when it isn't given.",
+            "title": "Radius M"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outside sources to ask, by adapter; all of them when it isn't given.",
+            "title": "Sources"
+          },
+          "to": {
+            "description": "At most 28 days after `from`. A window that reaches into the future ends now.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "together": {
+            "$ref": "#/components/schemas/NearbyTogether"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "NearbyJobIn",
+        "type": "object"
+      },
+      "NearbyMeeting": {
+        "description": "Two that stayed near each other. Positions say that, not that anything passed between them.",
+        "properties": {
+          "distance_m": {
+            "description": "Of that middle, as a hit's.",
+            "title": "Distance M",
+            "type": "number"
+          },
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "lat": {
+            "description": "The middle between them then.",
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "nearest_at": {
+            "format": "date-time",
+            "title": "Nearest At",
+            "type": "string"
+          },
+          "nearest_m": {
+            "description": "The least distance between them, to the minute.",
+            "title": "Nearest M",
+            "type": "number"
+          },
+          "pair": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyParty"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Pair",
+            "type": "array"
+          },
+          "still": {
+            "description": "Both lay still for most of it, as in a port or on an apron.",
+            "title": "Still",
+            "type": "boolean"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pair",
+          "from",
+          "to",
+          "nearest_m",
+          "nearest_at",
+          "lat",
+          "lon",
+          "distance_m",
+          "still"
+        ],
+        "title": "NearbyMeeting",
+        "type": "object"
+      },
+      "NearbyOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "hits": {
+            "description": "By time, the undated last.",
+            "items": {
+              "$ref": "#/components/schemas/NearbyHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyJob"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "meetings": {
+            "description": "Those that moved first.",
+            "items": {
+              "$ref": "#/components/schemas/NearbyMeeting"
+            },
+            "title": "Meetings",
+            "type": "array"
+          },
+          "meetings_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the list of pairs lacks.",
+            "title": "Meetings Note"
+          },
+          "question": {
+            "$ref": "#/components/schemas/NearbyQuestion"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/NearbySource"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "question",
+          "sources",
+          "hits",
+          "meetings",
+          "meetings_note",
+          "job",
+          "computed_at"
+        ],
+        "title": "NearbyOut",
+        "type": "object"
+      },
+      "NearbyParty": {
+        "properties": {
+          "identifier": {
+            "description": "The ICAO address or the MMSI.",
+            "title": "Identifier",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "aircraft",
+              "ship"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identifier",
+          "title"
+        ],
+        "title": "NearbyParty",
+        "type": "object"
+      },
+      "NearbyPoint": {
+        "properties": {
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "NearbyPoint",
+        "type": "object"
+      },
+      "NearbyQuestion": {
+        "description": "The question as it was read.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.",
+            "title": "Area"
+          },
+          "from": {
+            "description": "With its zone.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Give either point or area.",
+            "title": "Point"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Around the point; 5000 when it isn't given.",
+            "title": "Radius M"
+          },
+          "to": {
+            "description": "At most 28 days after `from`. A window that reaches into the future ends now.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "together": {
+            "$ref": "#/components/schemas/NearbyTogether"
+          }
+        },
+        "required": [
+          "point",
+          "radius_m",
+          "area",
+          "from",
+          "to",
+          "together"
+        ],
+        "title": "NearbyQuestion",
+        "type": "object"
+      },
+      "NearbySource": {
+        "properties": {
+          "hits": {
+            "description": "Hits in this answer.",
+            "title": "Hits",
+            "type": "integer"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "more": {
+            "description": "Hits farther away that the list leaves out.",
+            "title": "More",
+            "type": "integer"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The run that asked it.",
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "`aircraft`, `ships` or `media` for what Heimdall holds itself, else the adapter.",
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "description": "`empty`: it was asked and has nothing for this place and time. `incomplete`: there is more than was read. `not_covered`: it doesn't reach this place or time. `not_asked`: `message` says why.",
+            "enum": [
+              "found",
+              "empty",
+              "incomplete",
+              "not_covered",
+              "failed",
+              "running",
+              "not_asked"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "too_vague": {
+            "description": "What it has that is too inexact to say anything about this place.",
+            "title": "Too Vague",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "title",
+          "state",
+          "hits",
+          "more",
+          "too_vague",
+          "message",
+          "run_id"
+        ],
+        "title": "NearbySource",
+        "type": "object"
+      },
+      "NearbyTogether": {
+        "description": "What counts as two aircraft or ships staying near each other.",
+        "properties": {
+          "minutes": {
+            "default": 10,
+            "description": "For how long at least.",
+            "maximum": 1440,
+            "minimum": 5,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "within_m": {
+            "default": 500,
+            "description": "How near, in metres.",
+            "maximum": 5000,
+            "minimum": 50,
+            "title": "Within M",
+            "type": "number"
+          }
+        },
+        "required": [],
+        "title": "NearbyTogether",
+        "type": "object"
+      },
+      "NearbyVisit": {
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "NearbyVisit",
+        "type": "object"
+      },
       "NextStepOut": {
         "properties": {
           "adapter": {
@@ -23816,6 +24647,65 @@
         ]
       }
     },
+    "/api/cases/{case_id}/nearby": {
+      "post": {
+        "description": "Asks the outside sources what else was there then, as one job of the case with a run for each. A source that is off or doesn't reach that time is named as not asked (GEO-030).",
+        "operationId": "start_nearby_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyJobIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "409": {
+            "description": "The case is archived, or no source can be asked"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Nearby Job",
+        "tags": [
+          "nearby"
+        ]
+      }
+    },
     "/api/cases/{case_id}/notes": {
       "get": {
         "description": "The case's notes; with `entity_id`, only the notes on that entity (CORE-010).",
@@ -28424,6 +29314,84 @@
         "summary": "Check Monitor",
         "tags": [
           "monitors"
+        ]
+      }
+    },
+    "/api/nearby": {
+      "post": {
+        "description": "What Heimdall already holds about a place and a window of time, of every case (GEO-030). Asks nobody.",
+        "operationId": "search_nearby",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Nearby",
+        "tags": [
+          "nearby"
+        ]
+      }
+    },
+    "/api/nearby/{job_id}": {
+      "get": {
+        "description": "What the runs of such a job found so far, and how each source did (GEO-030).",
+        "operationId": "get_nearby_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such search"
+          }
+        },
+        "summary": "Get Nearby Job",
+        "tags": [
+          "nearby"
         ]
       }
     },
