@@ -2540,6 +2540,7 @@ dependencies = [
  "heimdall-evidence",
  "heimdall-geoint",
  "heimdall-geoint-types",
+ "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-store",

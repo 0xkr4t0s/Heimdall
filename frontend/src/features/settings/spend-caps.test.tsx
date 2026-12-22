@@ -35,8 +35,8 @@ describe("AI spend caps in Settings (AI-011)", () => {
     await user.type(screen.getByLabelText("Tokens per day"), "2,000,000")
     await user.type(screen.getByLabelText("US dollars per case"), "5")
     await user.type(
-      screen.getByLabelText("claude-opus-5-5 input, $ per million tokens"),
-      "5"
+      screen.getByLabelText("claude-opus-5-6 input, $ per million tokens"),
+      "4"
     )
     await user.click(screen.getByRole("button", { name: "Save caps" }))
     expect(
@@ -44,8 +44,8 @@ describe("AI spend caps in Settings (AI-011)", () => {
     ).toBeInTheDocument()
     expect(sent).toBeNull()
     await user.type(
-      screen.getByLabelText("claude-opus-5-5 output, $ per million tokens"),
-      "25"
+      screen.getByLabelText("claude-opus-5-6 output, $ per million tokens"),
+      "20"
     )
     await user.click(screen.getByRole("button", { name: "Save caps" }))
     await waitFor(() =>
@@ -54,7 +54,7 @@ describe("AI spend caps in Settings (AI-011)", () => {
         day_tokens: 2000000,
         case_usd: 5,
         day_usd: null,
-        prices: { "claude-opus-5-5": { input: 5, output: 25 } },
+        prices: { "claude-opus-5-6": { input: 4, output: 20 } },
       })
     )
     expect(

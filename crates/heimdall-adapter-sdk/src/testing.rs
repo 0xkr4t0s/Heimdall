@@ -31,6 +31,7 @@ use heimdall_ftm::{CleanValue, Props};
 use heimdall_geoint_types::{
     CandidateIn, CandidateScore, ClueIn, GeointState, OutsideTools, StepKind, ToolBox, ToolRequest, Usage,
 };
+use heimdall_imaging::ImageLimits;
 use serde_json::{Map, Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -122,6 +123,7 @@ pub struct FakeLlm {
     pub is_hosted: bool,
     pub max_input_chars: Option<i64>,
     pub has_vision: bool,
+    pub image_limits: ImageLimits,
     pub calls: Mutex<Vec<LlmRequest>>,
 }
 
@@ -134,6 +136,7 @@ impl FakeLlm {
             is_hosted: true,
             max_input_chars: None,
             has_vision: true,
+            image_limits: ImageLimits::default(),
             calls: Mutex::new(Vec::new()),
         }
     }
@@ -151,6 +154,10 @@ impl LlmSession for FakeLlm {
 
     async fn vision(&self) -> Result<bool, AdapterError> {
         Ok(self.has_vision)
+    }
+
+    async fn image_limits(&self) -> Result<ImageLimits, AdapterError> {
+        Ok(self.image_limits)
     }
 
     async fn structured_value(&self, request: LlmRequest) -> Result<LlmReply<Value>, AdapterError> {
