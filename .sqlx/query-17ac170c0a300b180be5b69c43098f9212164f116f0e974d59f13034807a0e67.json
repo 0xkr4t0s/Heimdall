@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE reference.dataset SET version = $2, published_on = $6, file_url = $7, checked_at = $5, last_error = NULL WHERE name = $1 AND layout = $4 AND (version = $2 OR checksum = $3) RETURNING name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Timestamptz",
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "17ac170c0a300b180be5b69c43098f9212164f116f0e974d59f13034807a0e67"
+}

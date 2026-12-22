@@ -16,7 +16,7 @@ Claude Code is a separate program with its own sign-in. Editors run it as it is 
 - **Heimdall's private key is sealed in the database** under `HEIMDALL_SECRETS_KEY` ([ADR-0028](0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)); the helper's is in the Keychain on a Mac and in a file only its owner reads on Linux. The pairing code is only ever in the API's memory.
 - **The coding container holds a fresh clone of the source, a test database and Claude's sign-in, and nothing else.** It has no evidence, database, `.env`, home folder or GitHub credentials, and isn't on Heimdall's network. A proxy outside it allows Claude's addresses and the package registries. The clone is made by a container of its own that never gets the sign-in, so the one that runs Claude Code has no way to GitHub.
 - **Claude Code runs unmodified, in its own terminal shown in the panel.** The operator signs in through Claude's own flow. Heimdall and the helper never read, copy or offer the login. The API process holds the session, not the browser tab, so a closed tab doesn't end it.
-- **A change leaves as a patch.** The helper reads no Git configuration or hooks the container wrote; it applies the patch to its own clean clone, pushes a branch and opens a pull request, never to `main`. Nothing changes in the running Heimdall.
+- **A change leaves as a patch.** The helper reads no Git configuration or hooks the container wrote; it applies the patch to its own clean clone, pushes a branch and opens a pull request, never to `main`. Nothing changes in the running Heimdall. As built (K3), the clone is a bare one and the patch only ever goes into Git's index: the operator reviews the resulting tree and exactly that tree is sent, with the Git and `gh` sign-ins of the computer.
 - **Calls that carry case text use other containers** (the coding subscriptions, planned separately): one per provider, no source, no tools, and a sign-in volume of their own, because code built in the coding container could plant a hook in Claude's configuration.
 
 ## Alternatives considered
@@ -33,4 +33,4 @@ Claude Code is a separate program with its own sign-in. Editors run it as it is 
 - A malicious package in a build could take Claude's login from the container. The proxy limits where it could be sent, not whether.
 - Installed code runs with full access to the evidence, so review stays the real protection. Installing from Heimdall, and scripts that run on a case's evidence, are proposed and not chosen.
 - W2.6's tools are not offered to the coding container: they read cases.
-- Reserved for the cards: migrations 0035 (K1) and 0036 (K3, if needed).
+- Reserved for the cards: migrations 0035 (K1) and 0036 (K3), which K3 didn't need.

@@ -79,9 +79,11 @@ cpus = 4.0
 processes = 2048
 disk_gb = 60                    # a session that passes this is stopped; a full build takes about 40
 hours = 12                      # for one run of a session
+# git = "/path/to/git"          # what a change is sent with, when they aren't in a usual place
+# gh = "/path/to/gh"
 ```
 
-The folder also holds the pairing and, on Linux or with `HEIMDALL_HELPER_DIR`, the private key. Only you can read it; the helper refuses to start when others can.
+The folder also holds the pairing, the helper's own copy of the repository (`source-….git`, made anew when deleted) and, on Linux or with `HEIMDALL_HELPER_DIR`, the private key. Only you can read it; the helper refuses to start when others can.
 
 ## How it is built
 
@@ -91,8 +93,10 @@ The folder also holds the pairing and, on Linux or with `HEIMDALL_HELPER_DIR`, t
 | `src/link.rs` | Pairing, the connection, the requests under way on it |
 | `src/actions.rs` | The list of actions, checked against the settings |
 | `src/sandbox.rs` | How every container is started and removed |
-| `src/docker.rs` | The one place that starts a process: `docker` |
-| `src/coding.rs` | The coding container (card K2): copying the source, Claude Code's run, what sessions keep on disk |
+| `src/docker.rs`, `src/git.rs` | The only places that start a process: `docker`, and `git` and `gh`. `src/program.rs` finds them |
+| `src/coding.rs` | The coding container (cards K2, K3): copying the source, Claude Code's run, taking a change out, the checks, what sessions keep on disk |
+| `src/source.rs` | The helper's own copy of the repository: comparing a change with it, and sending one (card K3) |
+| `src/areas.rs` | Which paths a review marks. A new crate or file that guards something belongs here |
 | `src/volumes.rs` | The only things a container leaves behind: volumes the helper names itself |
 | `src/images.rs`, `images/` | The images, built from files inside the program. `images/proxy.rs` is the only way out of a container |
 | `src/settings.rs`, `src/state.rs` | `config.toml`; the pairing and the key |
@@ -104,6 +108,14 @@ It is a workspace of its own with its own `Cargo.lock` and `deny.toml`, because 
 `images/code/` is its image: Claude Code as published, at the version in `package-lock.json`, with the toolchains Heimdall's tests need. `clone.sh` copies the source, `session.sh` starts Postgres and Redis and then Claude Code on the terminal that `terminal.py` makes, and `CLAUDE.md` tells it where it is. `managed-settings.json` turns off what would go round the proxy or change the program.
 
 To update Claude Code, change its version in `package.json`, run `npm install --package-lock-only` there, and run the test with real Docker (below). The image's tag follows from its files, so the next session builds the new one. **Delete old images** in the Code panel removes earlier ones; what Docker keeps from building them goes with `docker builder prune`.
+
+## How a change leaves
+
+1. `images/code/change.sh` prints the session's commits as a patch, in a container without a network and without the sign-in. `coding.rs` reads at most 16 MB of it.
+2. `source.rs` fetches the repository into its bare copy and applies the patch to a temporary index there. No file of the change is ever written to a folder, and hooks are off. The tree that comes out is what the operator sees, and its commit's hash is the `version`, kept under `refs/heimdall/reviewed/<session>`.
+3. `code_pull_request` names a version. The helper commits that same tree with the operator's name, pushes it to `code/<session>` without force, and opens the pull request with `gh api`, or finds the one that is open.
+
+`images/code/check.py` picks the checks by the paths that changed: `cargo` for the crates, npm for the frontend, and the workspaces under `tools/`. They run where Claude Code ran, so their result helps the operator and decides nothing.
 
 **To add an action:**
 
@@ -119,6 +131,6 @@ What else a container can have, when an action needs it:
 
 ## Tests
 
-`cargo test` needs neither Docker nor Heimdall: `tests/link.rs` plays Heimdall, or a program that poses as it, and `tests/containers.rs` and `tests/coding.rs` use a stand-in for `docker`. `tests/terminal.rs` needs Python 3.
+`cargo test` needs neither Docker nor Heimdall: `tests/link.rs` plays Heimdall, or a program that poses as it, and `tests/containers.rs` and `tests/coding.rs` use a stand-in for `docker`. `tests/change.rs` adds real Git on a repository in a temporary folder and a stand-in for `gh`. `tests/terminal.rs` needs Python 3.
 
-With real Docker, `heimdall-helper test` checks the seal and `cargo test --test docker -- --ignored` runs a coding session as far as it goes without a sign-in. CI does both on Linux (`.github/workflows/helper.yml`).
+With real Docker, `heimdall-helper test` checks the seal and `cargo test --test docker -- --ignored` runs a coding session as far as it goes without a sign-in, then reviews and checks a change made in it. CI does both on Linux (`.github/workflows/helper.yml`).

@@ -23,7 +23,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
   HEIMDALL_EGRESS__ROUTES='{"direct":{}, "vpn":{"proxy":"http://gluetun:8888"}, "tor":{"proxy":"socks5h://tor:9050"}}'
   ```
 - Every adapter declares `default_route` in `adapter.toml`. The operator can override it per adapter and per case.
-- **Defaults:** `vpn` for all browser adapters and all lookups that touch target-related infrastructure (page capture, social capture, urlscan); `tor` for onion access (required, enforced); `direct` only for bulk, target-neutral data (OpenSanctions download, Copernicus, GDELT, ADS-B/AIS feeds).
+- **Defaults:** `vpn` for all browser adapters and all lookups that touch target-related infrastructure (page capture, social capture, urlscan); `tor` for onion access (required, enforced); `direct` only for bulk, target-neutral data (OpenSanctions and reference dataset downloads, Copernicus, GDELT, ADS-B/AIS feeds).
 - **Onion services** (TI-004) are reached over the route named `tor` only, and it must be a SOCKS5 proxy. `ti_ahmia` and `capture_onion` refuse to run on any other route, whatever the operator set for them; when Tor is down the run ends with `SourceUnavailable("egress route tor down")` before anything is sent. Every other adapter that opens an address refuses an onion one before asking for it, so the name never reaches a VPN's or the host's resolver.
 - Pages over Tor are opened by the same Chromium as every other page, not by Tor Browser: a site can tell it from Tor Browser's users, and scripts run. `capture_onion` has its own profiles (`source_key` `capture_tor`), so no cookie is shared with pages opened over another route.
 - A VPN container (gluetun, compose profile `vpn`) provides the `vpn` route through its HTTP proxy; CONNECT tunnelling means DNS resolves at the VPN exit. If the route is down, adapters that need it **fail closed** with `SourceUnavailable("egress route vpn down")`. They never fall back to direct.
@@ -117,7 +117,7 @@ Anybody can write text that the agent of an investigation reads: a page, a searc
 
 ## 11. Coding agent and local helper (AI-016, NFR-013)
 
-Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helper and the coding container are built (cards K1 and K2); the review of its changes is card K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
+Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). Built with cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
 
 **The helper**
 
@@ -127,7 +127,7 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
 - **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
 - Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
-- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, and delete its sessions and sign-in. That reaches the operator's Claude account, and neither the computer nor a file on it.
+- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, delete its sessions and sign-in, and open a pull request with what a session changed. That reaches the operator's Claude account and a new branch of the repository, and neither the computer nor a file on it. `actions` in the helper's settings can leave the pull request (`code_pull_request`) out.
 
 **Its containers**
 
@@ -148,6 +148,19 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - The audit log says when a session started and ended, when a terminal was opened, and that a prompt was put in and how long it was. It never holds what was typed or shown.
 - A session is stopped when it passes its limit on disk or time. Its volume stays until the operator deletes it.
 
+**Reviewing and sending a change (AI-016)**
+
+- Nothing the coding container says about its change is believed. A container of its own, without a network and without Claude's sign-in, prints the session's commits as one patch. The helper applies that to its own bare copy of the repository, which no container sees, and the diff, the file list and the marks come from there.
+- **What was shown is what is sent.** The patch goes into Git's index and never into a file, so nothing of it is run, checked out or opened on the computer. The result is a Git tree whose hash is the change's version. Sending names that version, and the helper sends exactly this tree, whatever the session did since. The API sends only a version it has shown since it started.
+- The helper's Git runs without hooks, and attributes in the repository can't hide a file from the diff. The operator's own Git configuration is used only to reach the repository and to put their name on the commit.
+- **Not sent at all:** a symbolic link, a submodule, a path outside the repository or into `.git`, a path with characters that can't be seen or that look like others (anything but printable ASCII), and a patch over 16 MB. The screen says what is in the way.
+- **Marked for a closer look:** egress, sign-in, evidence, migrations, dependencies, build and CI files, agent instructions, and the helper itself (`tools/helper/src/areas.rs`). A mark says where a file is, not whether it is good, and a file without one can still do harm.
+- The change goes to the branch `code/<session>` with an ordinary push, never `main` and never a forced one, and becomes a pull request through `gh`. Someone else's commits on that branch stop it. Git and `gh` use the sign-ins the operator has on the computer; neither reaches a container, and Heimdall never sees them.
+- GitHub runs a pull request's workflows as the pull request has them. A change to `.github/` therefore takes effect there as soon as it is sent, before it is merged.
+- The secret guard (§7) refuses a change, title or text that holds one of Heimdall's secrets.
+- **The checks** run in the coding container's image without Claude's sign-in, on the session's own files. What was built there earlier takes part, so a good result is a hint. CI on the pull request is the check that counts.
+- The audit log has the accepted version before anything is sent (`code.change_accepted`), and then the branch, the commit and the pull request (`code.change_sent`).
+
 ## 12. AI assistants over MCP (CORE-014)
 
 An AI assistant the operator already uses can read cases and start runs through `POST /api/mcp` ([ADR-0040](adr/0040-an-mcp-server-inside-the-api.md)). What it reads goes to that assistant's provider, so the door is narrow:
@@ -156,7 +169,7 @@ An AI assistant the operator already uses can read cases and start runs through 
 - **Its own tokens.** A token opens the MCP endpoint and no other route, and the operator's session doesn't open the endpoint. A token is 256 random bits, shown once and kept as its SHA-256; it starts with `hdmcp_`, so a leaked one can be recognised. It only reads unless it was made to start jobs. Revoking works at once.
 - **No web pages.** A request with an `Origin` header is refused, whatever its token, so a page that finds the port gets nothing.
 - **Case policy.** Only cases whose AI policy is `hosted` are there. The others answer like cases that don't exist, by any id, in every tool.
-- **The same gates as the operator's runs.** A run is an ordinary job with `mcp:<token name>` as its actor. A tool that is off, the case's noisy switch, an archived case and each source's rate limit hold. Adapters that ask an AI model can't be started, because they spend the operator's AI budget. A CAPTCHA or a recipe's question waits for the operator.
+- **The same gates as the operator's runs.** A run is an ordinary job with `mcp:<token name>` as its actor. A tool that is off, the case's noisy switch, an archived case and each source's rate limit hold. Adapters that ask an AI model can't be started, nor can recipes that use one (`site_watch`), because they spend the operator's AI budget. A CAPTCHA or a recipe's question waits for the operator.
 - **Audited.** Every tool call writes one `mcp.call` entry with the token's name, the tool, the arguments (secrets left out, long ones cut, with their hash) and the outcome, in the transaction that does the work. A call that can't be recorded isn't answered. Turning the server on or off and making or revoking a token are recorded too.
 - **Held to a rate**: 120 calls a minute per token, 20 of them starting or stopping jobs. Past that, one entry a minute says so.
 

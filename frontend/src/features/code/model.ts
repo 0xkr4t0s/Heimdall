@@ -58,7 +58,7 @@ function fenced(text: string): string {
  * `text` with every character that doesn't show written as its number. A page can hide instructions in
  * such characters, and Claude Code would read what the operator couldn't see.
  */
-function allVisible(text: string): string {
+export function allVisible(text: string): string {
   return text.replace(
     /[^\P{C}\n\t]|\p{Variation_Selector}|\p{Default_Ignorable_Code_Point}/gu,
     (c) => `\\u{${c.codePointAt(0)?.toString(16)}}`

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM monitors.rule\n                          WHERE monitor_id = $1 AND active AND recipe = ANY($2::varchar[]) AND 'new' = ANY(changes)\n                         ) AS \"looked_at!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "looked_at!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "98ff7e77dfcd645face4f883094d8883cb8c96f762dc2c1413e7f0f13b768619"
+}

@@ -8,6 +8,7 @@
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::change::{CodeCheck, CodePullRequest, CodeReview};
 use crate::coding::{CodeCleanUp, CodeSession, CodeStorage};
 
 /// Something Heimdall may ask the helper for. The value itself is the input.
@@ -26,8 +27,16 @@ pub trait Interactive: Action {
 }
 
 /// The names of every action of this version.
-pub const ALL: [&str; 5] =
-    [Status::NAME, TestContainer::NAME, CodeSession::NAME, CodeStorage::NAME, CodeCleanUp::NAME];
+pub const ALL: [&str; 8] = [
+    Status::NAME,
+    TestContainer::NAME,
+    CodeSession::NAME,
+    CodeStorage::NAME,
+    CodeCleanUp::NAME,
+    CodeReview::NAME,
+    CodeCheck::NAME,
+    CodePullRequest::NAME,
+];
 
 /// What an action that streams nothing streams.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

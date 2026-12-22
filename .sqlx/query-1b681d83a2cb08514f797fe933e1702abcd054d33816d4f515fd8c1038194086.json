@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT schema, ends, properties, count(*) OVER () AS \"total!\" FROM reference.link\n           WHERE dataset_id = $1 AND ends @> ARRAY[$2::text] ORDER BY id LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "reference.link",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ends",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "reference.link",
+            "name": "ends"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "properties",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "reference.link",
+            "name": "properties"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "1b681d83a2cb08514f797fe933e1702abcd054d33816d4f515fd8c1038194086"
+}

@@ -7,11 +7,12 @@ import type {
   EntityDetail,
   MapConfig,
   MediaTimeline,
+  MonitorOut,
   ResultOut,
   TimelineOut,
 } from "@/api/gen/types.gen"
 import { makeEstimate, makeMedia } from "@/features/timeline/testing"
-import { api, makeCase, makeJob, server } from "@/test/msw"
+import { api, demoAdapter, makeCase, makeJob, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 import {
   boundsOfPoints,
@@ -23,11 +24,15 @@ import {
   metadataJobIds,
 } from "./case-map"
 import type { MapViewProps } from "./map-view"
+import { squareAround } from "./site-watch"
 import {
   makeArea,
   makeCollector,
   makePoint,
   makePosition,
+  makeShipWatch,
+  makeVesselPoint,
+  makeVesselPosition,
   makeWatch,
   trackingHandlers,
   type Tracking,
@@ -60,6 +65,18 @@ vi.mock("./map-view", () => ({
         }
       >
         click other aircraft
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({
+            lng: 0,
+            lat: 0,
+            features: [{ key: "vessel:211000001" }],
+          })
+        }
+      >
+        click other ship
       </button>
       <output data-testid="overlay">
         {JSON.stringify(overlay?.features.map((f) => f.properties))}
@@ -313,6 +330,18 @@ describe("case map helpers (GEO-003)", () => {
   })
 })
 
+describe("watched places (GEO-031)", () => {
+  it("draws a square on the ground, wider in degrees further north", () => {
+    expect(squareAround([10, 0], 10)).toEqual([
+      9.95508, -0.04492, 10.04492, 0.04492,
+    ])
+    const [w, s, e, n] = squareAround([10, 60], 10)!
+    expect((e - w) / (n - s)).toBeCloseTo(2, 3)
+    expect(squareAround([10, 84.5], 10)).toBeNull()
+    expect(squareAround([179.99, 0], 10)).toBeNull()
+  })
+})
+
 describe("Case Map tab (GEO-003 part)", () => {
   function serve({
     entities = [] as EntityDetail[],
@@ -513,18 +542,7 @@ describe("Case Map tab (GEO-003 part)", () => {
     const asked: URL[] = []
     serve({
       tracking: {
-        // A watched ship isn't an aircraft, and ships aren't drawn yet.
-        watches: [
-          makeWatch(),
-          makeWatch({
-            id: "W2",
-            kind: "vessel",
-            id_type: "mmsi",
-            identifier: "250000001",
-            label: "The ferry",
-            aircraft: null,
-          }),
-        ],
+        watches: [makeWatch()],
         areas: [makeArea()],
         points: [0.4, 0.38, 0.02, 0.01].map((h) => makePoint(ago(h))),
         positions: [makePosition("abc123"), makePosition("4ca87c")],
@@ -545,7 +563,6 @@ describe("Case Map tab (GEO-003 part)", () => {
     expect(
       within(section).getByRole("link", { name: "adsb.lol" })
     ).toHaveAttribute("href", "https://adsb.lol")
-    expect(within(section).queryByText("The ferry")).toBeNull()
     const box = asked.find((u) => u.pathname.endsWith("/positions"))!
     expect(box.searchParams.get("bbox")).toBe("-10,50,0,60")
     expect(box.searchParams.get("at")).toBeNull()
@@ -582,6 +599,162 @@ describe("Case Map tab (GEO-003 part)", () => {
       within(section).getByRole("switch", { name: "Show aircraft on the map" })
     )
     expect(drawn().filter((p) => p.mover || p.key === key)).toEqual([])
+  })
+
+  it("shows ships with their tracks, and watches one picked on the map (GEO-002)", async () => {
+    const asked: URL[] = []
+    const collector = makeCollector()
+    serve({
+      tracking: {
+        watches: [
+          makeWatch(),
+          makeShipWatch(),
+          makeShipWatch({ id: "S2", identifier: "250000001", vessel: null }),
+        ],
+        areas: [makeArea()],
+        // Ten minutes apart, as a ship in port is stored.
+        vesselPoints: [0.4, 0.24, 0.08].map((h) => makeVesselPoint(ago(h))),
+        vessels: [
+          makeVesselPosition(211000001, { name: "ELBE", ship_type: 80 }),
+          makeVesselPosition(244123456),
+        ],
+        collector: {
+          ...collector,
+          ships: {
+            ...collector.ships,
+            connected: true,
+            active_watches: 2,
+            credits: ["AISHub contributors"],
+            source: {
+              name: "Open Waters",
+              url: "https://openwaters.io",
+              connected: true,
+              last_message: ago(0),
+              error: null,
+              error_class: null,
+              resting_until: null,
+              areas_left_out: ["A1"],
+              vessels_left_out: ["250000001"],
+            },
+          },
+        },
+        onAsk: (url) => asked.push(url),
+      },
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByText("move the map"))
+    const section = await screen.findByRole("region", { name: "Ships" })
+    expect(await within(section).findByText("2 ships now.")).toBeInTheDocument()
+    expect(
+      await within(section).findByText(/Under way, 11.4 kt at/)
+    ).toBeInTheDocument()
+    expect(within(section).getByText(/AISHub contributors/)).toBeInTheDocument()
+    expect(within(section).getAllByText(/Not followed: more/)).toHaveLength(1)
+    expect(screen.getByText(/Aircraft only: the areas/)).toBeInTheDocument()
+    expect(
+      asked
+        .find((u) => u.pathname.endsWith("/vessel-positions"))!
+        .searchParams.get("bbox")
+    ).toBe("-10,50,0,60")
+
+    const key = "vessel:244123456"
+    expect(drawn().filter((p) => p.key === key && p.lineWidth)).toHaveLength(1)
+    const ships = () => drawn().filter((p) => p.mover === "vessel")
+    expect(ships()).toEqual([
+      expect.objectContaining({ key: "vessel:211000001" }),
+      expect.objectContaining({ key, label: "NOORDZEE" }),
+    ])
+
+    const watched = vi.fn()
+    server.use(
+      http.post(api("/watches"), async ({ request }) => {
+        watched(await request.json())
+        return HttpResponse.json(makeShipWatch({ id: "S3" }), { status: 201 })
+      })
+    )
+    await user.click(screen.getByText("click other ship"))
+    await user.click(
+      await within(section).findByRole("button", { name: "Watch this ship" })
+    )
+    expect(watched).toHaveBeenCalledWith({
+      id_type: "mmsi",
+      identifier: "211000001",
+      case_id: CASE,
+    })
+    // Its track is asked for, though nobody watches it yet.
+    expect(asked.some((u) => u.searchParams.get("mmsi") === "211000001")).toBe(
+      true
+    )
+
+    // Each kind has a switch of its own.
+    await user.click(
+      within(section).getByRole("switch", { name: "Show ships on the map" })
+    )
+    expect(ships()).toEqual([])
+    expect(drawn().some((p) => p.key === key)).toBe(false)
+    expect(
+      screen.getByRole("switch", { name: "Show aircraft on the map" })
+    ).toBeChecked()
+  })
+
+  it("moves ships with the slider (GEO-003)", async () => {
+    serve({
+      tracking: {
+        watches: [makeShipWatch()],
+        vesselPoints: [30, 29.9, 29.8].map((h) => makeVesselPoint(ago(h))),
+      },
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByRole("button", { name: "7 days" }))
+    slide(29.7)
+    await waitFor(() =>
+      expect(drawn().find((p) => p.mover)).toMatchObject({
+        mover: "vessel",
+        label: "NOORDZEE",
+      })
+    )
+    slide(10)
+    expect(
+      await screen.findByText(/Not heard at this moment. Last heard/)
+    ).toBeInTheDocument()
+    expect(drawn().filter((p) => p.mover)).toEqual([])
+  })
+
+  it("watches a ship by its MMSI, and says when ships can't come in", async () => {
+    const collector = makeCollector()
+    serve({
+      tracking: {
+        collector: {
+          ...collector,
+          ships: { ...collector.ships, stale: true, active_watches: 1 },
+        },
+      },
+    })
+    const sent = vi.fn()
+    server.use(
+      http.post(api("/watches"), async ({ request }) => {
+        sent(await request.json())
+        return HttpResponse.json(makeShipWatch(), { status: 201 })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    expect(
+      await screen.findByText(/no connection to the AIS network/)
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Watch a ship" }))
+    const form = screen.getByRole("form", { name: "Watch a ship" })
+    await user.type(within(form).getByLabelText("MMSI"), "244123456")
+    await user.click(within(form).getByRole("button", { name: "Watch" }))
+    await waitFor(() => expect(form).not.toBeInTheDocument())
+    expect(sent).toHaveBeenCalledWith({
+      id_type: "mmsi",
+      identifier: "244123456",
+      label: "",
+      case_id: CASE,
+    })
   })
 
   it("goes back in time: aircraft, reports and pictures follow the slider (GEO-003)", async () => {
@@ -738,6 +911,225 @@ describe("Case Map tab (GEO-003 part)", () => {
     refuse = false
     await user.click(save)
     await waitFor(() => expect(form).not.toBeInTheDocument())
+  })
+
+  /** A watched place with what its last picture came to. */
+  const site: MonitorOut = {
+    id: "mon1",
+    case_id: CASE,
+    case_title: "Case",
+    name: "The quay",
+    adapter: "geo_cdse",
+    input: { bbox: [4.1, 51.9, 4.2, 52] },
+    every_s: 86_400,
+    severity: "info",
+    media: "keep",
+    media_waiting: 0,
+    active: true,
+    paused_by: null,
+    created_at: "2026-12-01T08:00:00Z",
+    last_run_at: "2026-12-22T08:00:00Z",
+    last_ok_at: "2026-12-22T08:00:00Z",
+    next_run_at: "2026-12-23T08:00:00Z",
+    last_job_id: "job1",
+    job_id: null,
+    failures: 0,
+    error_class: null,
+    last_error: null,
+    items: 3,
+    unseen_alerts: 0,
+  }
+
+  /** Serves what watching a place asks for, and notes what it changes. */
+  function serveSites(refuseRule = false) {
+    const calls: [string, unknown][] = []
+    let monitors: MonitorOut[] = []
+    const note = async (request: Request) => {
+      const path = new URL(request.url).pathname.replace("/api", "")
+      const body = request.method === "DELETE" ? null : await request.json()
+      calls.push([`${request.method} ${path}`, body])
+    }
+    server.use(
+      http.get(api("/monitors"), () => HttpResponse.json({ items: monitors })),
+      http.get(api("/alerts"), () =>
+        HttpResponse.json({ items: [], next_cursor: null, unseen_total: 0 })
+      ),
+      http.post(api("/monitors"), async ({ request }) => {
+        await note(request)
+        monitors = [site]
+        return HttpResponse.json(site, { status: 201 })
+      }),
+      http.delete(api("/monitors/:id"), async ({ request }) => {
+        await note(request)
+        monitors = []
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.post(api("/rules"), async ({ request }) => {
+        await note(request)
+        return refuseRule
+          ? HttpResponse.json(
+              { status: 409, detail: "a case holds at most 50 rules" },
+              { status: 409 }
+            )
+          : HttpResponse.json({ id: "rule1" }, { status: 201 })
+      }),
+      http.patch(api("/rules/:id"), async ({ request }) => {
+        await note(request)
+        return HttpResponse.json({ id: "rule1" })
+      })
+    )
+    return calls
+  }
+
+  it("watches a place: a monitor on its pictures and a rule that compares them (GEO-031)", async () => {
+    serve({ entities: [geolocation()] })
+    const calls = serveSites()
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    // Opened on the place that is selected.
+    await user.click(
+      await screen.findByRole("button", { name: /Harbour gate/ })
+    )
+    await user.click(screen.getByRole("button", { name: "Watch this place" }))
+    const form = screen.getByRole("form", { name: "Watch this place" })
+    expect(within(form).getByLabelText("Name")).toHaveValue("Harbour gate")
+    const middle = within(form).getByLabelText(/Middle/)
+    expect(middle).toHaveValue("48.85840, 2.29450")
+    await user.click(screen.getByText("click at 52"))
+    expect(middle).toHaveValue("52.00000, -5.20000")
+    await user.selectOptions(within(form).getByLabelText("Size"), "2")
+    await user.click(within(form).getByRole("button", { name: "Watch" }))
+    expect(
+      await screen.findByRole("button", { name: "The quay" })
+    ).toBeInTheDocument()
+    expect(form).not.toBeInTheDocument()
+
+    const bbox = [-5.21459, 51.99102, -5.18541, 52.00898]
+    expect(calls).toEqual([
+      [
+        "POST /monitors",
+        {
+          case_id: CASE,
+          name: "Harbour gate",
+          adapter: "geo_cdse",
+          input: { bbox, satellite: "sentinel-2", max_cloud: 60 },
+          every_s: 86_400,
+        },
+      ],
+      [
+        "POST /rules",
+        {
+          case_id: CASE,
+          name: "Harbour gate",
+          monitor_id: "mon1",
+          changes: ["new"],
+          action: "recipe",
+          recipe: "site_watch",
+          input: { bbox, style: "true_color" },
+          take: { taken_at: "values.acquired_at" },
+          run_usd: 0.5,
+          day_starts: 4,
+          day_usd: 2,
+        },
+      ],
+      ["PATCH /rules/rule1", { active: true }],
+    ])
+  })
+
+  it("leaves no monitor behind when its rule can't be made (GEO-031)", async () => {
+    serve({})
+    const calls = serveSites(true)
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(
+      await screen.findByRole("button", { name: "Watch this place" })
+    )
+    const form = screen.getByRole("form", { name: "Watch this place" })
+    await user.type(within(form).getByLabelText("Name"), "Quay")
+    await user.type(within(form).getByLabelText(/Middle/), "89, 10")
+    expect(within(form).getByRole("alert")).toHaveTextContent("close to a pole")
+    expect(within(form).getByRole("button", { name: "Watch" })).toBeDisabled()
+    await user.click(screen.getByText("click at 50"))
+    await user.click(within(form).getByRole("button", { name: "Watch" }))
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "at most 50 rules"
+    )
+    expect(calls.map(([call]) => call)).toEqual([
+      "POST /monitors",
+      "POST /rules",
+      "DELETE /monitors/mon1",
+    ])
+  })
+
+  it("says what is missing before a place can be watched (GEO-031)", async () => {
+    serve({})
+    server.use(
+      http.get(api("/adapters"), () =>
+        HttpResponse.json([
+          {
+            ...demoAdapter,
+            name: "geo_satellite_history",
+            title: "Satellite pictures over time",
+            enabled: false,
+            off_reason: "needs an account",
+          },
+        ])
+      ),
+      http.get(api("/cases/:id"), () =>
+        HttpResponse.json(makeCase({ llm_policy: "disabled" }))
+      )
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(
+      await screen.findByRole("button", { name: "Watch this place" })
+    )
+    const form = screen.getByRole("form", { name: "Watch this place" })
+    await user.type(within(form).getByLabelText("Name"), "Quay")
+    await user.click(screen.getByText("click at 50"))
+    expect(form).toHaveTextContent(
+      "Satellite pictures over time is off (needs an account)"
+    )
+    expect(form).toHaveTextContent("this case uses no AI")
+    expect(within(form).getByRole("button", { name: "Watch" })).toBeDisabled()
+  })
+
+  it("lists the watched places with what was last seen (GEO-031)", async () => {
+    serve({})
+    server.use(
+      http.get(api("/monitors"), () =>
+        HttpResponse.json({
+          items: [site, { ...site, id: "mon2", case_id: "another" }],
+        })
+      ),
+      http.get(api("/alerts"), ({ request }) => {
+        expect(new URL(request.url).searchParams.get("monitor_id")).toBe("mon1")
+        return HttpResponse.json({
+          items: [
+            {
+              id: "al1",
+              ts: "2026-12-20T08:00:00Z",
+              title: "The quay: no visible change since 2026-12-14",
+              payload: { look: { job_id: "JOB9" } },
+            },
+          ],
+          next_cursor: null,
+          unseen_total: 0,
+        })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    const row = await screen.findByRole("button", { name: "The quay" })
+    expect(
+      await screen.findByText(/^no visible change since 2026-12-14/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Before and after" })
+    ).toHaveAttribute("href", `/cases/${CASE}/jobs/JOB9`)
+    expect(screen.getByTestId("overlay")).toHaveTextContent('"key":"site:mon1"')
+    await user.click(row)
+    expect(row).toHaveAttribute("aria-pressed", "true")
   })
 
   it("switches an area off, and deletes one only after a question", async () => {

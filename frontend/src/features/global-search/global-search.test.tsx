@@ -105,7 +105,7 @@ describe("global search (CORE-007)", () => {
     ).toHaveAttribute("href", `/cases/${CASE}/jobs/01K6JOB0000000000000000001`)
     expect(
       within(results).getByRole("link", { name: "Grain Runner" })
-    ).toHaveAttribute("href", `/cases/${CASE}/graph`)
+    ).toHaveAttribute("href", "/entities/hd-0123")
   })
 
   it("sends the words, the case and the kind", async () => {

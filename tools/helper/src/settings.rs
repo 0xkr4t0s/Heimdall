@@ -48,6 +48,9 @@ pub struct CodeSettings {
     pub disk_gb: u32,
     /// How long a session may run at a time.
     pub hours: u32,
+    /// The `git` and `gh` programs a change is sent with, when they aren't in one of the usual places.
+    pub git: Option<PathBuf>,
+    pub gh: Option<PathBuf>,
 }
 
 impl Default for CodeSettings {
@@ -60,6 +63,8 @@ impl Default for CodeSettings {
             processes: 2048,
             disk_gb: 60,
             hours: 12,
+            git: None,
+            gh: None,
         }
     }
 }

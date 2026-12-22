@@ -323,6 +323,7 @@ impl GeoSatelliteHistory {
                         date_to: to,
                         max_cloud: *max_cloud,
                         max_results: LOOKED_AT,
+                        watch: false,
                     };
                     let mut body = search_body(&search, Collection::Sentinel2);
                     body["limit"] = json!(LOOKED_AT);

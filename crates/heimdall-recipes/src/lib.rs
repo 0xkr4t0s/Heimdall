@@ -9,7 +9,7 @@
 //!
 //! - [`recipe`]: what a recipe is ([`Recipe`]), what it reads ([`Seen`]) and what a step can do
 //!   ([`Plan`]).
-//! - [`domain_pivot`], [`username_sweep`], [`new_video`]: the recipes, pure functions of what the
+//! - [`domain_pivot`], [`username_sweep`], [`new_video`], [`site_watch`]: the recipes, pure functions of what the
 //!   job has found.
 //! - [`engine`]: [`Recipes`], which starts them, moves them along and takes the operator's answer.
 //! - [`routes`]: `/recipes`, `/cases/{case_id}/recipes`, `/entities/{entity_id}/recipes` and
@@ -23,6 +23,7 @@ pub mod engine;
 pub mod new_video;
 pub mod recipe;
 pub mod routes;
+pub mod site_watch;
 pub mod username_sweep;
 
 pub use engine::{Answer, Recipes, Start};
@@ -30,8 +31,12 @@ pub use recipe::{Found, Plan, Recipe, Seen, Want};
 pub use routes::{RecipesState, openapi, router};
 
 /// Every recipe, in the order they are listed.
-pub static RECIPES: [&dyn Recipe; 3] =
-    [&domain_pivot::DomainPivot, &new_video::NewVideo, &username_sweep::UsernameSweep];
+pub static RECIPES: [&dyn Recipe; 4] = [
+    &domain_pivot::DomainPivot,
+    &new_video::NewVideo,
+    &site_watch::SiteWatch,
+    &username_sweep::UsernameSweep,
+];
 
 /// The recipe of that name.
 pub fn recipe(name: &str) -> Option<&'static dyn Recipe> {
@@ -103,6 +108,8 @@ mod tests {
         assert_eq!(wrong("domain_pivot", json!({"max_subdomains": 5}), &["domain"]), [""; 0]);
         assert_eq!(wrong("username_sweep", json!({}), &["username"]), [""; 0]);
         assert_eq!(wrong("new_video", json!({"engines": ["revimg_yandex"]}), &["url"]), [""; 0]);
+        let place = json!({"bbox": [13.0, 52.0, 13.1, 52.1]});
+        assert_eq!(wrong("site_watch", place, &["taken_at"]), [""; 0]);
         assert_eq!(wrong("domain_pivot", json!({}), &[]).len(), 1);
         for (recipe, input, taken, says) in [
             ("domain_pivot", json!({}), "place", "no such field"),

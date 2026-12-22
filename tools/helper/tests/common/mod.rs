@@ -23,6 +23,10 @@ impl FakeDocker {
         Self { folder }
     }
 
+    pub fn folder(&self) -> &Path {
+        self.folder.path()
+    }
+
     pub fn program(&self) -> PathBuf {
         self.folder.path().join("docker")
     }

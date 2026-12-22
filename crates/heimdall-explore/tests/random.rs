@@ -10,9 +10,9 @@ mod kit;
 use std::collections::{BTreeMap, BTreeSet};
 
 use heimdall_explore::chains::{self, Hub};
-use heimdall_explore::connected;
 use heimdall_explore::query::{Chains, Connected, Count, Set, View};
 use heimdall_explore::run::{self, Asked};
+use heimdall_explore::{ExploreError, connected, same};
 use heimdall_ftm::{PropertyType, model, pivot_forms, value_norm};
 use heimdall_graph::crosscase::cross_case_matches;
 use heimdall_graph::service::{Source, retract_statement};
@@ -136,6 +136,9 @@ async fn grown(kit: &Kit, dice: &mut Dice) {
         for _ in 0..8 {
             let schema = *dice.pick(&["Person", "Company"]);
             let same: Vec<&String> = things.iter().filter(|(_, s)| *s == schema).map(|(id, _)| id).collect();
+            if same.is_empty() {
+                continue;
+            }
             let (a, b) = (*dice.pick(&same), *dice.pick(&same));
             let mut tx = kit.db.begin().await.unwrap();
             let roots = heimdall_graph::service::roots_of(&mut tx, [a, b]).await.unwrap();
@@ -160,6 +163,26 @@ async fn grown(kit: &Kit, dice: &mut Dice) {
             }
         }
     }
+    // What the operator says of two in different cases; what can't be said is refused.
+    let mut tx = kit.db.begin().await.unwrap();
+    let all: Vec<String> =
+        sqlx::query_scalar("SELECT id FROM graph.entity ORDER BY id").fetch_all(&mut *tx).await.unwrap();
+    let mut alike = Vec::new();
+    for case in CASES {
+        let found = cross_case_matches(&mut tx, case, None, usize::MAX).await.unwrap().items;
+        alike.extend(found.into_iter().map(|found| (found.entity.id, found.other.id)));
+    }
+    for _ in 0..60 {
+        let (a, b) = match dice.one_in(3) && !alike.is_empty() {
+            true => dice.pick(&alike).clone(),
+            false => (dice.pick(&all).clone(), dice.pick(&all).clone()),
+        };
+        match same::state(&mut tx, &a, &b, dice.one_in(2), "").await {
+            Ok(_) | Err(ExploreError::Refused { .. }) => {}
+            Err(error) => panic!("{error:?}"),
+        }
+    }
+    tx.commit().await.unwrap();
     // Half of the operator's words came in with a file.
     kit.sql("UPDATE graph.statement SET import_only = true WHERE origin = 'operator' AND id % 2 = 0", &[])
         .await;

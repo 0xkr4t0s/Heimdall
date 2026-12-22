@@ -33,13 +33,15 @@ use serde_json::{Map, Value, json};
 use sqlx::types::Json;
 use sqlx::{Connection, PgConnection};
 
-use crate::recipe::{Found, Plan, Recipe, Seen, Want, WantInput, matches};
+use crate::recipe::{Earlier, Found, Plan, Recipe, Seen, Want, WantInput, matches};
 use crate::{domain_pivot, new_video};
 
 const OPERATOR: &str = "operator";
 const SYSTEM: &str = "system";
 /// Notes a step keeps; what doesn't fit is counted.
 const MAX_NOTES: usize = 10;
+/// The most results of earlier jobs a recipe is given.
+const MAX_EARLIER: i64 = 50;
 
 /// What a recipe is started with.
 #[derive(Debug, Clone, Default)]
@@ -161,7 +163,7 @@ impl Recipes {
         input: &Map<String, Value>,
     ) -> bool {
         let steps = blank(recipe);
-        let seen = Seen { input, steps: &steps, results: &[], tools: &[], room: MAX_RUNS };
+        let seen = Seen { input, steps: &steps, results: &[], earlier: &[], tools: &[], room: MAX_RUNS };
         let Some(Plan::Run { wants, .. }) = steps.first().map(|s| recipe.plan(&s.key, &seen)) else {
             return true;
         };
@@ -356,6 +358,10 @@ impl Recipes {
         let tools = self.tools(&mut *conn, recipe).await?;
         let names = usable(&tools);
         let results = results_of(&mut *conn, &job.id, recipe.reads()).await?;
+        let earlier = match recipe.earlier() {
+            Some(what) => earlier_of(&mut *conn, recipe, job, &state.input, what).await?,
+            None => Vec::new(),
+        };
         // Inputs the job has run already: a step never repeats one.
         let mut asked: Vec<(String, String)> = models::runs_of(&mut *conn, &job.id)
             .await?
@@ -368,8 +374,14 @@ impl Recipes {
             }
             let room = MAX_RUNS.saturating_sub(asked.len());
             let key = state.steps[i].key.clone();
-            let seen =
-                Seen { input: &state.input, steps: &state.steps, results: &results, tools: &names, room };
+            let seen = Seen {
+                input: &state.input,
+                steps: &state.steps,
+                results: &results,
+                earlier: &earlier,
+                tools: &names,
+                room,
+            };
             let plan = recipe.plan(&key, &seen);
             let step = &mut state.steps[i];
             match plan {
@@ -670,4 +682,34 @@ async fn results_of(
     .fetch_all(conn)
     .await?;
     Ok(rows.into_iter().map(|r| Found { kind: r.kind, payload: r.payload }).collect())
+}
+
+/// The results of the recipe's earlier jobs in the case whose input was the same in those fields, the
+/// newest first.
+async fn earlier_of(
+    conn: &mut PgConnection,
+    recipe: &'static dyn Recipe,
+    job: &Job,
+    input: &Map<String, Value>,
+    what: Earlier,
+) -> Result<Vec<Value>, sqlx::Error> {
+    let same: Map<String, Value> =
+        what.same.iter().filter_map(|f| Some(((*f).to_owned(), input.get(*f)?.clone()))).collect();
+    // `=` per field: `@>` would take a list for equal to the same one in another order.
+    sqlx::query_scalar!(
+        "SELECT r.payload FROM jobs.job j JOIN jobs.adapter_run a ON a.job_id = j.id \
+         JOIN jobs.run_result r ON r.run_id = a.id \
+         WHERE j.case_id = $1 AND j.recipe = $2 AND j.id <> $3 AND r.kind = $4 \
+           AND NOT EXISTS (SELECT 1 FROM jsonb_each($5::jsonb) f \
+                           WHERE j.recipe_state->'input'->f.key IS DISTINCT FROM f.value) \
+         ORDER BY r.id DESC LIMIT $6",
+        job.case_id,
+        recipe.name(),
+        job.id,
+        what.kind,
+        Value::Object(same),
+        MAX_EARLIER,
+    )
+    .fetch_all(conn)
+    .await
 }

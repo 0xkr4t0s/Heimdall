@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.alert SET seen_at = NULL, push_after = clock_timestamp() WHERE id = $1 AND seen_at IS NOT NULL AND payload->'look' IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "281f5139f3688f7dc7cd757d4043ee79e7b7b87551204d3a0d6fe03bf5258187"
+}

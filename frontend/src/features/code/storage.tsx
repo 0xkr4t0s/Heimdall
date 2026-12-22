@@ -1,5 +1,6 @@
 import * as React from "react"
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 
 import { errorMessage } from "@/api/errors"
 import { cleanUpCodeMutation } from "@/api/gen/@tanstack/react-query.gen"
@@ -7,7 +8,7 @@ import { checkCodeStorage } from "@/api/gen/sdk.gen"
 import type { CodeCleanUpIn, KeptCodeSession } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Time } from "@/components/time"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -195,6 +196,13 @@ function SessionRow({
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
+        <Link
+          to="/code/$sessionId"
+          params={{ sessionId: session.id }}
+          className={buttonVariants({ size: "sm", variant: "outline" })}
+        >
+          Review changes
+        </Link>
         <Button size="sm" variant="outline" disabled={busy} onClick={onResume}>
           Go on
         </Button>

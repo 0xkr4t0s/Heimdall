@@ -6,12 +6,14 @@
 //! - [`socket`]: the WebSocket the helper opens, from the handshake to the end.
 //! - [`routes`]: the routes of the "Local helper" section in Settings.
 //! - [`desk`]: [`CodeDesk`], the coding session under way and its terminal (AI-016, card K2).
+//! - [`changes`]: the review of a session's change and its pull request (card K3).
 //! - [`code`]: the routes of the Code panel and the WebSocket of its terminal.
 //!
 //! The messages, the encryption and the list of actions are `heimdall-helper-protocol`, which the
 //! helper itself uses too. Heimdall only ever asks: what a container may use or reach is decided by
 //! the helper's own settings, on the other side of the connection.
 
+pub mod changes;
 pub mod code;
 pub mod desk;
 pub mod hub;

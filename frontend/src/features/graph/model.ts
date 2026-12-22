@@ -14,7 +14,12 @@ export type GraphView = {
   truncated: boolean
 }
 
-export function edgeKey(e: GraphEdge): string {
+export function edgeKey(
+  e: Pick<
+    GraphEdge,
+    "source_id" | "target_id" | "rel_entity_id" | "prop" | "schema"
+  >
+): string {
   return `${e.source_id}>${e.target_id}:${e.rel_entity_id ?? e.prop ?? e.schema}`
 }
 

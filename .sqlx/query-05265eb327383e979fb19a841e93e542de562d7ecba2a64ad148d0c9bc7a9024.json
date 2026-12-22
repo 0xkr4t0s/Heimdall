@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, name, title, publisher, version, published_on, file_url, records, links, loaded_at, checked_at, last_error FROM reference.dataset ORDER BY name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "publisher",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "publisher"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "version",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "published_on",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "published_on"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "file_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "file_url"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "records",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "records"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "links",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "links"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "loaded_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "loaded_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "last_error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "last_error"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "05265eb327383e979fb19a841e93e542de562d7ecba2a64ad148d0c9bc7a9024"
+}

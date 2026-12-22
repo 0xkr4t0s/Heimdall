@@ -5,6 +5,8 @@ import { ExternalLinkIcon } from "lucide-react"
 import type { AlertOut } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
+import { RuleDialog } from "@/features/rules/rule-dialog"
+import { AlertStarts } from "@/features/rules/started-by"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import {
@@ -12,7 +14,9 @@ import {
   changesOf,
   filesOf,
   jobOf,
+  lookOf,
   reasonOf,
+  ruleOf,
   unnamed,
   valueText,
   type Change,
@@ -37,6 +41,8 @@ export function AlertCard({
   onSeen: () => void
 }) {
   const job = jobOf(alert)
+  const rule = ruleOf(alert)
+  const [ruling, setRuling] = React.useState(false)
 
   return (
     <li
@@ -90,8 +96,25 @@ export function AlertCard({
                 </Link>
               </>
             ) : null}
+            {rule ? (
+              <>
+                {" · "}
+                <Link
+                  to="/monitors"
+                  search={{ rule }}
+                  className="text-accent-foreground hover:underline"
+                >
+                  Go to the rule
+                </Link>
+              </>
+            ) : null}
           </p>
         </div>
+        {canHaveRule(alert) ? (
+          <Button variant="outline" size="sm" onClick={() => setRuling(true)}>
+            When this happens again…
+          </Button>
+        ) : null}
         {alert.seen_at ? null : (
           <Button
             variant="outline"
@@ -104,6 +127,17 @@ export function AlertCard({
         )}
       </div>
       <AlertBody alert={alert} />
+      <AlertStarts alert={alert} />
+      {ruling && alert.case_id ? (
+        <RuleDialog
+          target={{
+            caseId: alert.case_id,
+            monitorId: alert.monitor_id,
+            alert,
+          }}
+          onClose={() => setRuling(false)}
+        />
+      ) : null}
       {alert.push_error && !alert.pushed_at ? (
         <p className="text-sm text-muted-foreground">
           Not sent to your webhook yet: {alert.push_error}
@@ -113,17 +147,37 @@ export function AlertCard({
   )
 }
 
+/** Rules listen to what a monitor found, but not to what came of a rule's own work (CORE-016). */
+export function canHaveRule(alert: AlertOut): boolean {
+  return (
+    alert.kind === "changes" &&
+    alert.case_id !== null &&
+    alert.rule_start_id === null
+  )
+}
+
 /** What an alert tells: why a monitor stopped, the damaged files, or what changed. */
 export function AlertBody({ alert }: { alert: AlertOut }) {
   const [all, setAll] = React.useState(false)
   const changes = changesOf(alert)
   const files = filesOf(alert)
   const reason = reasonOf(alert)
+  const look = lookOf(alert)
   const more = unnamed(alert)
   const shown = all ? changes : changes.slice(0, SHOWN)
   return (
     <>
       {reason ? <p className="break-words">{reason}</p> : null}
+      {look?.summary ? <p className="break-words">{look.summary}</p> : null}
+      {look && alert.case_id ? (
+        <Link
+          to="/cases/$caseId/jobs/$jobId"
+          params={{ caseId: alert.case_id, jobId: look.job_id }}
+          className="w-fit text-accent-foreground hover:underline"
+        >
+          {look.since ? "See before and after" : "Open the comparison"}
+        </Link>
+      ) : null}
       {files.length ? (
         <ul className="flex flex-col gap-1.5">
           {files.map((f) => (

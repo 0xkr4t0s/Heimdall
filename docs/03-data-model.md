@@ -73,7 +73,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 - `migrations/0012_baseline.sql` is the whole schema as Alembic left it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
 - Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
 - sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
-- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the eight schemas (`sanctions` came with `0014`, `monitors` with `0017`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the nine schemas (`sanctions` came with `0014`, `monitors` with `0017`, `reference` with `0031`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
 
 ### `core`
 ```
@@ -152,11 +152,13 @@ merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status ['open'|
                  created_at, updated_at)                                         -- M2.3, one row per pair
 merge_log(id, case_id, kept_id, merged_id, actor ['operator'|'system'], reason, suggestion_id null,
           ts, undone_at null)                                                   -- M2.3
-import(id, case_id, kind ['ftm'|…], evidence_sha256, source null, actor, created_at, report jsonb,
-       undone_at null, undone_by null, undo_report jsonb null)                  -- Q1a, one row per load
+import(id, case_id, kind ['ftm'|'table'|…], evidence_sha256, source null, actor, created_at, report jsonb,
+       undone_at null, undone_by null, undo_report jsonb null,
+       mapping jsonb null)                                                      -- Q1a, one row per load; mapping Q1b
 import_statement(statement_id, import_id, sheet null, line)                     -- Q1a, pk (statement_id, import_id)
 kept_apart(entity_a, entity_b, since, until null)                               -- Q4a, history of 'rejected' pairs
 same_as(id, entity_a, entity_b, same, note, decided_at, withdrawn_at null)      -- Q4a, across cases
+table_mapping(id, name, columns jsonb, mapping jsonb, created_at, updated_at)    -- Q1b, belongs to no case
 entity_set(id, case_id null, name, note, query jsonb null, view jsonb, created_at, updated_at)   -- Q2a
 entity_set_member(set_id, entity_id)                                            -- Q2a, a fixed list's entities
 ```
@@ -175,6 +177,7 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 - **The operator's word across cases** (GRAPH-013, migration `0029`). `same_as` says that two entities of different cases are the same, or aren't. It is a link, never a merge. A word is never changed: a new one or taking it back sets `withdrawn_at`. It is about the entities as they were named and follows their merges, and between two clusters the last word counts.
 - **What a past date is read from** (migration `0029`). Statements have `first_seen` and `retracted_at`, merges `ts` and `undone_at`, words `decided_at` and `withdrawn_at`. `statement.decided_at` is when the operator accepted or turned down a proposal, and `kept_apart` when a pair was kept apart; a trigger on `merge_suggestion` writes it. `graph.known_at` and `graph.stood_at` are the two rules in SQL.
 - `ai_meta` (migration `0009`, M2.7) holds what AI-002 asks for on `origin='ai'` statements: `{provider, model, prompt, quote, start, end}`, the model that answered, the prompt version, and the cited passage with its character offsets in the evidence item's `text_content`. A partial index on open proposals by case serves the proposals queue ([ADR-0024](adr/0024-ai-adapters-reach-the-llm-through-the-run-context.md)).
+- **Spreadsheets** (GRAPH-009, migration `0027`, [ADR-0068](adr/0068-spreadsheets-are-read-by-rules-and-doubt-is-left-out.md)). `import.mapping` is how the table of an import was read and what its columns were taken for, `{reading, mapping}` with nothing left open; null for an entity stream. `table_mapping` holds the saved mappings, which belong to no case, with the names of all columns of the table each was saved for. §5.2 has the rules.
 - **Saved sets** (GRAPH-011, migration `0028`, [ADR-0056](adr/0056-one-typed-query-over-the-graph.md)). `query` is the set as `heimdall-explore` writes it, asked again each time; null makes it a fixed list, whose entities are in `entity_set_member` as they were put in and are read as what they are merged into. A set with a `case_id` holds nothing from outside the case and is deleted with it. `view` is the columns and order it was saved with.
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
@@ -245,6 +248,13 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 
 Public reference data: no case data is in it, nothing in the other schemas points to it, and backups leave its rows out (10 §7).
 
+### `reference` (INV-011, migration 0031)
+- `dataset(id pk, name unique, title, publisher, version, published_on, file_url, checksum, layout, records, links, loaded_at, checked_at, last_error)`: the datasets on the shelf, columns as in `sanctions.dataset`. `published_on` is the day of the loaded edition.
+- `record(dataset_id, id, schema, caption, properties jsonb, name_keys[], identifiers[], content_hash)`, key `(dataset_id, id)`: people, companies, addresses, with everything the dataset says of them. GIN indexes on the two lists; only people and organisations have any.
+- `link(dataset_id, id, schema, ends[], properties jsonb, content_hash)`: what the dataset says between them (`Ownership`, `Directorship`, …). `ends` names every record in it, with a GIN index.
+
+Public data like that of `sanctions`: nothing points in or out, and backups leave the rows out.
+
 ### `monitors`
 Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)), `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)) and `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)).
 ```
@@ -262,11 +272,11 @@ rule_start(id, rule_id null, rule_name, case_id, alert_id null, outcome ['starte
            input jsonb, left_out, job_id null, investigation_id null, max_micros, ts)   UNIQUE (rule_id, alert_id)
 ```
 - A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
-- `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data. A check may run the adapter with a switch the operator's `input` doesn't have (`watch` for `ti_crtsh` and `ti_dns`), so the `input` of its run can hold more than `monitor.input`.
+- `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data. A check may run the adapter with a switch the operator's `input` doesn't have (`watch` for `geo_cdse`, `ti_crtsh` and `ti_dns`), so the `input` of its run can hold more than `monitor.input`.
 - `media` holds the photos and videos of new posts (CORE-015). `input` is what the `new_video` recipe starts from: `{evidence_sha256}`, or `{url}` for a page yt-dlp reads. A row waits while `started_at` and `error` are null; `error` says why it couldn't be started. What `monitor.media` is `keep` for is never queued, and changing it to `keep` deletes what waits.
 - `ix_jobs_run_result_key` (on `jobs.run_result`, `md5(payload->>'key')`) serves `ctx.earlier_results` ([04 §3](04-adapter-spec.md)).
 - An alert's `payload`, by `kind`:
-  - `changes`: `{monitor, adapter, job_id, counts {new, changed, gone}, changes [{change, title, url, evidence_sha256, fields [{field, before, after}], values {field: value}}]}`, at most 50 changes; `counts` has them all. `values` holds the fields that identify the result and those watched (of one that is gone only the latter).
+  - `changes`: `{monitor, adapter, job_id, counts {new, changed, gone}, changes [{change, title, url, evidence_sha256, fields [{field, before, after}], values {field: value}}]}`, at most 50 changes; `counts` has them all. `values` holds the fields that identify the result and those watched (of one that is gone only the latter). Once a rule's recipe has looked at a watched place (GEO-031) also `look {verdict ['changed'|'no_visible_change'|'cant_tell'|'first'|'failed'], summary, job_id, since}`: `job_id` is the comparison, `since` when the earlier picture was taken. Such an alert is raised with `seen_at` set, and only `changed` and `failed` clear it; `rule_start_id` is then the start of that rule.
   - `monitor` (it stopped, keeps failing, or a photo or video couldn't be searched): `{monitor, adapter, job_id, error_class, error}`.
   - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
   - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
@@ -339,6 +349,32 @@ Limits: 64 MB, 150,000 entities and 600,000 values a file. The case's graph is l
 - Entities nothing is stated about any more are no longer shown. If a value still names one and a single entity is left of what it was merged with, it leads there.
 
 An import is undone once and for good; importing the file again is a new import that gives the same ids. After an undo an entity with a `hd-i-` id can come back under another schema, for a table loaded again with other columns chosen.
+
+### 5.2 Spreadsheets in (GRAPH-009)
+
+A CSV or Excel file (`.xlsx`, `.xls`) that is evidence of the case becomes entities and links through a **mapping** and is then an import like any other (§5.1): listed, undone in one step, each value with its sheet and row. The code is `heimdall_tables`, the reasons are in [ADR-0068](adr/0068-spreadsheets-are-read-by-rules-and-doubt-is-left-out.md), and the mapping's fields are in the [crate's README](../crates/heimdall-tables/README.md).
+
+**Reading** works out the encoding, the separator, the sheet, the row with the column names, the order of day and month and what stands before the decimals. All of it can be corrected. Nothing is asked of a model.
+
+**A mapping** names the things each row speaks of (an entity of a type, or a link between two others), the column behind each property, and for each thing the columns that make it the same thing:
+
+- Two rows with the same values in those columns are one entity. Values are compared as §3 compares them, so `+44 20 7946 0001` and `+442079460001` are one number. Two things of one type that are told by the same value of the same property are one entity as well: whoever calls in one row and is called in another. Customer number 17 and employee number 17 stay two.
+- A thing without such columns, or with one of them empty in a row, is its own entity in each row.
+- A link may gather its rows: all rows about one pair become one link, with `summary` "12 times" and the first and last date as `startDate` and `endDate`. Direction counts where the type has one or the link has a `role`: "A called B" and "B called A" are two links.
+
+**What is in doubt is left out and reported**, never guessed:
+
+| Cell | What happens |
+|------|--------------|
+| `03/04/2021`, and no date in the column tells the order | left out until the operator gives the order |
+| `4.47E+11`, or a number of over 15 digits in an Excel cell, for a phone, account or register number | left out: the file no longer holds the digits |
+| A national phone number, no country given | left out until the operator gives the country |
+| `1.234` where a number can be thousands or a fraction | kept as written |
+| `-`, `n/a`, `NULL` and the like | nothing; the list can be changed |
+
+**The preview** runs the code of the load up to the first write. It gives the same counts and problems, except for merges and suggestions, which are found only once the values are in the case.
+
+Limits: 64 MB a file, 1 GiB unpacked, 1,000 columns, and what one import takes (150,000 entities, 600,000 values). A call list of 50,000 rows between 3,000 numbers (8,970 entities) is previewed in 2 s and loaded in 6 s on four cores.
 
 ## 6. Confidence
 
@@ -462,3 +498,23 @@ The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-
 - *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3; another LEI −0.3. What one side doesn't say changes nothing.
 
 Each match says which two names fit, what moved the score, the risk topics (`sanction`, `role.pep`, …), positions, designations and the source lists.
+
+## 12. Reference shelf
+
+The reference shelf (INV-011, [ADR-0066](adr/0066-a-public-dataset-is-a-shelf-beside-the-cases.md), `heimdall_sanctions::reference`) keeps large public datasets in Postgres (§4, `reference`), beside the cases: any that is published as FollowTheMoney lines, with an index like OpenSanctions'. The first is the ICIJ Offshore Leaks. The names of a case never leave the machine, and a search writes nothing.
+
+**Loading** is as in §11: once by hand (`heimdall datasets refresh reference`, 10 §2), then by the default worker, which asks each publisher once a week. Records and links of a schema Heimdall doesn't know are skipped, as are links that name no record. Lists are kept up to 100 values and texts up to 2,000 characters. Each load is in the audit log (`reference.load`).
+
+**Matching** has the candidates and the score of §11, for the same kinds of entity. Matches from 0.8 are shown, not 0.7: most of these records have a name and a country and nothing else, so what scores less is nearly always somebody else. A record of schema `LegalEntity` may be a person or an organisation and is compared with both.
+
+Each match comes with what the dataset says of it, its page at the publisher and up to 10 of its links, each with the other end, that one's page, the role and the dates. `in_case` is the entity it is in the case, if it was added.
+
+The case overview leaves out entities that hold a record added from the shelf, because they would all be found again.
+
+**Adding a record** copies it, up to 200 of its links and the records at their other ends, with their addresses. The copy is an entity stream (§5.1), kept as evidence of the case (`origin` `download`, `source_url` the publisher's file, `transform` with dataset, version, day and record), and loaded as an import of kind `reference` with the dataset as its source name. So:
+
+- every value cites the file, and one undo takes the record out again;
+- a record has one id in a case, whichever neighbour brought it, and adding it twice changes nothing;
+- it merges with an entity of the case only by the rules of §3 and §5, and otherwise may be suggested as the same.
+
+Links beyond the 200 and links whose other end the dataset doesn't have are left out and counted.

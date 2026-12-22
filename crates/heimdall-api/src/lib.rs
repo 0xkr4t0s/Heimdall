@@ -10,10 +10,10 @@
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
 //!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
-//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser
-//!   hand-off of `heimdall-browser` are nested under `/api` inside this crate's, beside its own case
-//!   summary and suggestion routes ([`case_ai`]), and so are the Settings and Code panel routes of
-//!   `heimdall-helper-link`. The WebSockets of the live view (`heimdall-browser`) and of the Code
+//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-tables`,
+//!   `heimdall-mcp` and the browser hand-off of `heimdall-browser` are nested under `/api` inside
+//!   this crate's, beside its own case summary and suggestion routes ([`case_ai`]), and so are the
+//!   Settings and Code panel routes of `heimdall-helper-link`. The WebSockets of the live view (`heimdall-browser`) and of the Code
 //!   panel's terminal (`heimdall-helper-link`) check the session themselves, the local helper's
 //!   (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint (`heimdall-mcp`) takes
 //!   its own tokens and no session; all four are mounted outside it.
@@ -124,6 +124,12 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
         .merge(heimdall_sanctions::router::<AppState>())
+        .merge(heimdall_sanctions::reference::router::<AppState>(
+            heimdall_sanctions::reference::ReferenceState {
+                db: state.db.clone(),
+                store: state.store.clone(),
+            },
+        ))
         .merge(heimdall_collector::router::<AppState>(CollectorState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -138,6 +144,7 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_inbox::router::<AppState>())
         .merge(heimdall_explore::router::<AppState>())
+        .merge(heimdall_tables::router::<AppState>())
         .merge(heimdall_helper_link::router::<AppState>(heimdall_helper_link::HelperState {
             hub: state.helper.clone(),
             redis: state.redis.clone(),

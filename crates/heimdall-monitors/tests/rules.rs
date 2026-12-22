@@ -12,6 +12,7 @@ use heimdall_core::config::AlertSeverity;
 use heimdall_jobs::models::now;
 use heimdall_jobs::service::{JobRequest, stage_job};
 use heimdall_monitors::alerts::{AlertKind, NewAlert, raise};
+use heimdall_monitors::looks::{self, Look, Verdict};
 use heimdall_monitors::rules::engine::Tick;
 use heimdall_monitors::rules::{Begun, Rules, Starter, Work};
 use heimdall_monitors::{Error, Result};
@@ -454,5 +455,46 @@ async fn core016_a_rule_that_could_never_work_is_refused() {
     assert_eq!((status, &made["recipe"]), (201, &Value::Null), "{made}");
     env.sql(r#"UPDATE core."case" SET status = 'archived'"#).await;
     assert_eq!(env.call("POST", "/api/rules", Some(body())).await.0, 409);
+    env.test.drop().await;
+}
+
+/// The recipe's own check is `echo`'s here, so the rule is written as it would be stored.
+#[tokio::test]
+async fn geo031_a_look_is_written_once_and_never_takes_a_change_back() {
+    let Some(env) = env().await else { return };
+    let monitor = env.watch("Quay", "web_search").await;
+    let uri = rule(&env, json!({"monitor_id": monitor})).await;
+    env.sql("UPDATE monitors.rule SET recipe = 'site_watch'").await;
+    env.found(&monitor, &["https://a.example/1"]).await;
+    env.tick(now()).await;
+    env.sql("UPDATE monitors.monitor SET next_run_at = now()").await;
+    env.tick(now()).await;
+    env.found(&monitor, &["https://a.example/1", "https://a.example/2"]).await;
+    env.tick(now()).await;
+    let alerts = env.alerts().await;
+    assert!(alerts.len() == 1 && !alerts[0]["seen_at"].is_null(), "held until it is looked at: {alerts:?}");
+    assert_eq!(tick(&env, now()).await, did(1, 0, 0), "a held alert is still heard");
+    let job_id = starts(&env).await[0]["job_id"].as_str().unwrap().to_owned();
+    let write = async |verdict, job_id: &str| {
+        let look = Look { verdict, summary: "s".into(), job_id: job_id.into(), since: None };
+        looks::write(&mut env.db.acquire().await.unwrap(), &look).await.unwrap()
+    };
+    assert_eq!(write(Verdict::Changed, "no such job").await, None);
+    assert!(write(Verdict::Changed, &job_id).await.is_some());
+    assert_eq!(write(Verdict::NoVisibleChange, &job_id).await, None);
+    let alert = &env.alerts().await[0];
+    assert_eq!((&alert["title"], &alert["seen_at"]), (&json!("Quay: something changed"), &Value::Null));
+    // The changes it had are still there, with what the look adds.
+    assert_eq!(alert["payload"]["changes"][0]["url"], "https://a.example/2");
+    assert_eq!(alert["payload"]["look"]["job_id"], json!(job_id));
+
+    // With the rule off, the next one goes to the operator at once.
+    env.call("PATCH", &uri, Some(json!({"active": false}))).await;
+    env.sql("UPDATE monitors.monitor SET next_run_at = now()").await;
+    env.tick(now()).await;
+    env.found(&monitor, &["https://a.example/3"]).await;
+    env.tick(now()).await;
+    let alerts = env.alerts().await;
+    assert_eq!((alerts.len(), &alerts[0]["seen_at"]), (2, &Value::Null));
     env.test.drop().await;
 }

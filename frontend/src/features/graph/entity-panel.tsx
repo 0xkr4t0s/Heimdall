@@ -1,6 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { ExpandIcon, PlayIcon, Share2Icon, XIcon } from "lucide-react"
+import {
+  ExpandIcon,
+  LayersIcon,
+  PlayIcon,
+  Share2Icon,
+  XIcon,
+} from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
 import {
@@ -10,14 +16,19 @@ import {
 import type { PivotOut, StatementOut } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
 import { Time } from "@/components/time"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { usePaletteSelection } from "@/features/command-palette/selection"
+import {
+  ConnectEntity,
+  SearchesFromHere,
+} from "@/features/connections/connect-entity"
 import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
+import { EntityReference } from "@/features/entities/reference-shelf"
 import { EntitySanctions } from "@/features/entities/sanctions"
 import { propLabel, schemaLabel } from "./model"
 import { EntityRecipes } from "@/features/recipes/entity-recipes"
@@ -34,6 +45,7 @@ export function EntityPanel({
   onOpen,
   onJobStarted,
   onExpand,
+  onConnect,
   onFocus,
   onClose,
 }: {
@@ -46,6 +58,8 @@ export function EntityPanel({
   onJobStarted: (jobId: string) => void
   /** Only where there is a graph to expand in. */
   onExpand?: () => void
+  /** Only where the other end of a connection can be picked on screen (GRAPH-012). */
+  onConnect?: () => void
   onFocus: () => void
   onClose: () => void
 }) {
@@ -109,6 +123,22 @@ export function EntityPanel({
             <Share2Icon />
             {onExpand ? "Show only its network" : "Show in the graph"}
           </Button>
+          <Link
+            to="/entities/$entityId"
+            params={{ entityId }}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <LayersIcon />
+            See across cases
+          </Link>
+          {entity.data ? (
+            <ConnectEntity
+              caseId={caseId}
+              entityId={entity.data.id}
+              schema={entity.data.schema}
+              onConnect={onConnect}
+            />
+          ) : null}
         </div>
       )}
       {entity.isError ? (
@@ -133,10 +163,20 @@ export function EntityPanel({
           />
           <EntityCrossCaseLinks entityId={entityId} />
           <EntitySanctions entityId={entityId} />
+          <EntityReference
+            caseId={caseId}
+            entityId={entityId}
+            onOpen={onOpen}
+          />
           <EntityRecipes
             caseId={caseId}
             entityId={entityId}
             onJobStarted={onJobStarted}
+          />
+          <SearchesFromHere
+            caseId={caseId}
+            entityId={entityId}
+            schema={entity.data.schema}
           />
           <Pivots
             caseId={caseId}
@@ -219,7 +259,7 @@ function EntityLink({
   )
 }
 
-function Pivots({
+export function Pivots({
   caseId,
   pivots,
   loading,

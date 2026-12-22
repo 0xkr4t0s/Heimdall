@@ -222,7 +222,11 @@ function HitLink({ hit }: { hit: SearchHit }) {
   const params = { caseId: hit.case_id }
   if (hit.kind === "entity")
     return (
-      <Link to="/cases/$caseId/graph" params={params} className={className}>
+      <Link
+        to="/entities/$entityId"
+        params={{ entityId: hit.id }}
+        className={className}
+      >
         {hit.title}
       </Link>
     )
