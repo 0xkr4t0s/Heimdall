@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.schema,\n                      count(*) FILTER (WHERE s.ai_status = 'proposed' AND s.retracted_at IS NULL) AS \"open!\",\n                      count(*) FILTER (WHERE s.ai_status = 'accepted' AND s.retracted_at IS NULL) AS \"accepted!\",\n                      count(*) FILTER (WHERE s.ai_status = 'rejected' OR s.retracted_at IS NOT NULL) AS \"rejected!\"\n               FROM graph.statement s JOIN graph.entity e ON e.id = s.entity_id\n                    JOIN jobs.adapter_run r ON r.id = s.run_id JOIN jobs.job j ON j.id = r.job_id\n               WHERE s.case_id = $1 AND s.origin = 'ai' AND j.investigation_id = $2\n               GROUP BY e.id, e.schema ORDER BY min(s.id) LIMIT 200",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "open!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "accepted!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "rejected!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "50ff2823e865d78d201b9468cb1cda3e5d28a8aaa61b006a02bf62bec9a9d642"
+}

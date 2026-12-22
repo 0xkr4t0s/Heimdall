@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geoint.session_call (session_id, call_id, tool, answer)\n         SELECT id, $2, $3, $4 FROM geoint.session WHERE investigation_id = $1 AND ended_at IS NULL\n         ON CONFLICT (session_id, call_id) DO UPDATE SET job_call = NULL, answer = EXCLUDED.answer",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4866c0a514f0553deefd745add6d9cfcdb7e11f6dbccf0acec0c67726e57aa43"
+}

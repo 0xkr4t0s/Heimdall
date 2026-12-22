@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT c.id, c.investigation_id, c.type AS kind, c.summary, c.status, c.constraints, c.run_id,\n                  coalesce(c.evidence_sha256, c.frame_sha256, i.subject_sha256) AS \"evidence!\",\n                  i.subject_sha256, a.adapter AS \"adapter?\", a.job_id AS \"job_id?\"\n           FROM geoint.clue c\n           JOIN geoint.investigation i ON i.id = c.investigation_id\n           LEFT JOIN jobs.adapter_run a ON a.id = c.run_id\n           WHERE i.case_id = $1 AND c.status <> 'rejected'\n           ORDER BY c.id",
+  "query": "SELECT c.id, c.investigation_id, c.type AS kind, c.summary, c.status, c.constraints, c.run_id,\n                  coalesce(c.evidence_sha256, c.frame_sha256, i.subject_sha256) AS \"evidence!\",\n                  i.subject_sha256 AS \"subject_sha256!\", a.adapter AS \"adapter?\", a.job_id AS \"job_id?\"\n           FROM geoint.clue c\n           JOIN geoint.investigation i ON i.id = c.investigation_id AND i.goal IS NULL\n           LEFT JOIN jobs.adapter_run a ON a.id = c.run_id\n           WHERE i.case_id = $1 AND c.status <> 'rejected'\n           ORDER BY c.id",
   "describe": {
     "columns": [
       {
@@ -88,7 +88,7 @@
       },
       {
         "ordinal": 8,
-        "name": "subject_sha256",
+        "name": "subject_sha256!",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -134,10 +134,10 @@
       false,
       true,
       null,
-      false,
+      true,
       false,
       false
     ]
   },
-  "hash": "af1e2185ad6e69ecfe5242b7dbfd85f9f5ff86d5d68101184abdbd32e79cb0b4"
+  "hash": "306a0aa49d630867f2c7bec6ac83a6ace170af3cbaa0821048ea8fa0eb262820"
 }

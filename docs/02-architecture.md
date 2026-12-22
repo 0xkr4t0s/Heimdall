@@ -168,7 +168,7 @@ heimdall/
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
 | 4 | `heimdall-adapters` | The adapter catalogue: the one list of compiled-in adapters (`registry()`), and each adapter crate re-exported under its adapter name (`heimdall_adapters::ai_extract`) | `Registry.discover()` |
 | 4 | `heimdall-timeline` | Time claims about each media item of a case, their trust and conflicts, the best estimate of when it was made (MV-018); the media of one event with their confirmed locations and times (MV-019); routes | new in Rust (W1.4, W1.12) |
-| 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
+| 5 | `heimdall-agent` | Runtime of the agents that investigate a picture, or a goal or text of the case (AI-009): rounds and sessions, tool calls as jobs, autopilot, the plan and the outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
 | 5 | `heimdall-report` | Case export (CORE-011): gathers what was chosen, renders the report, packs the ZIP; the `case_export` run and its routes | new in Rust (W1.1) |
 | 5 | `heimdall-inbox` | What waits for the operator across cases, what is running and what ended since a given time (UI-007), computed on read; its route | new in Rust (V3a) |
 | 5 | `heimdall-recipes` | Server-side recipes (CORE-013): the named chains, the engine that adds each step's runs to the job, their routes and the hook the runner calls when a job's last run ends (ADR-0039) | new in Rust (W2.4) |

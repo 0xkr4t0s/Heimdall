@@ -1220,6 +1220,72 @@ export type CaseInput = {
 };
 
 /**
+ * CaseInvestigationIn
+ *
+ * A case investigation to open: a goal, a text of the case, or both.
+ */
+export type CaseInvestigationIn = {
+    /**
+     * Goal
+     *
+     * What to find out. Empty with a subject: where and when what it tells of happened.
+     */
+    goal?: string;
+    /**
+     * Mode
+     *
+     * `step` waits after each round.
+     */
+    mode?: 'step' | 'autopilot';
+    /**
+     * Subject Sha256
+     *
+     * A post, page or other text of the case to start from.
+     */
+    subject_sha256?: string | null;
+    /**
+     * Title
+     *
+     * The first line of the goal unless given.
+     */
+    title?: string;
+};
+
+/**
+ * CaseInvestigationList
+ */
+export type CaseInvestigationList = {
+    /**
+     * Items
+     */
+    items: Array<CaseInvestigationView>;
+};
+
+/**
+ * CaseInvestigationView
+ *
+ * An investigation of a goal or a text. `subject_kind` is `goal` or `text`, and `subject_sha256` is empty for a goal.
+ */
+export type CaseInvestigationView = InvestigationView & {
+    agent: AgentState & {
+        /**
+         * The approved plan; absent before that.
+         */
+        plan?: InvestigationPlan;
+        /**
+         * The plan that waits for the operator (`wait.reason` is `plan`).
+         */
+        proposed_plan?: InvestigationPlan;
+    };
+    /**
+     * Goal
+     *
+     * What it should find out.
+     */
+    goal: string;
+};
+
+/**
  * CaseOut
  */
 export type CaseOut = {
@@ -5159,6 +5225,99 @@ export type InvestigationPatch = {
 };
 
 /**
+ * InvestigationPlan
+ *
+ * The plan of a case investigation (AI-009).
+ */
+export type InvestigationPlan = {
+    /**
+     * Id
+     *
+     * Names this plan when it is approved or sent back.
+     */
+    id: string;
+    /**
+     * Since
+     *
+     * When it was proposed, or approved once it is.
+     */
+    since: string;
+    /**
+     * Steps
+     */
+    steps: Array<InvestigationPlanStep>;
+    /**
+     * Summary
+     *
+     * The approach in a few sentences.
+     */
+    summary: string;
+};
+
+/**
+ * InvestigationPlanStep
+ *
+ * One step of a case investigation's plan.
+ */
+export type InvestigationPlanStep = {
+    /**
+     * Leaves
+     *
+     * Its input leaves the machine.
+     */
+    leaves: boolean;
+    /**
+     * Outside
+     *
+     * It leaves a trace outside; approving the plan allows it.
+     */
+    outside: boolean;
+    /**
+     * Private
+     *
+     * What of the case is in the targets; approving the plan lets the tool send it. Absent when there is nothing.
+     */
+    private?: Array<{
+        /**
+         * Field
+         */
+        field: string;
+        /**
+         * Kind
+         */
+        kind: 'name' | 'address' | 'contact' | 'number' | 'note' | 'evidence';
+        /**
+         * Value
+         */
+        value: string;
+    }>;
+    /**
+     * Purpose
+     *
+     * What the step should find out.
+     */
+    purpose: string;
+    /**
+     * Targets
+     *
+     * What it is about to be asked, as far as that is known.
+     */
+    targets: Array<string>;
+    /**
+     * Title
+     *
+     * The adapter's title.
+     */
+    title: string;
+    /**
+     * Tool
+     *
+     * The adapter.
+     */
+    tool: string;
+};
+
+/**
  * InvestigationView
  */
 export type InvestigationView = {
@@ -6271,6 +6430,52 @@ export type PivotOut = {
      * Value
      */
     value: string;
+};
+
+/**
+ * PlanApprovalIn
+ *
+ * Which plan the operator approves, and without which of its steps.
+ */
+export type PlanApprovalIn = {
+    /**
+     * Leave Out
+     *
+     * The numbers of steps to leave out; the first step is 1.
+     */
+    leave_out?: Array<number>;
+    /**
+     * Note
+     *
+     * What the agent should know.
+     */
+    note?: string;
+    /**
+     * Plan
+     *
+     * The plan's `id`.
+     */
+    plan: string;
+};
+
+/**
+ * PlanReturnIn
+ *
+ * Which plan the operator sends back, and why.
+ */
+export type PlanReturnIn = {
+    /**
+     * Note
+     *
+     * What to do differently.
+     */
+    note: string;
+    /**
+     * Plan
+     *
+     * The plan's `id`.
+     */
+    plan: string;
 };
 
 /**
@@ -9802,6 +10007,66 @@ export type RemoveIncidentMediaResponses = {
 
 export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
 
+export type ListCaseInvestigationsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/investigations';
+};
+
+export type ListCaseInvestigationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCaseInvestigationsError = ListCaseInvestigationsErrors[keyof ListCaseInvestigationsErrors];
+
+export type ListCaseInvestigationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseInvestigationList;
+};
+
+export type ListCaseInvestigationsResponse = ListCaseInvestigationsResponses[keyof ListCaseInvestigationsResponses];
+
+export type CreateCaseInvestigationData = {
+    body: CaseInvestigationIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/investigations';
+};
+
+export type CreateCaseInvestigationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCaseInvestigationError = CreateCaseInvestigationErrors[keyof CreateCaseInvestigationErrors];
+
+export type CreateCaseInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    201: CaseInvestigationView;
+};
+
+export type CreateCaseInvestigationResponse = CreateCaseInvestigationResponses[keyof CreateCaseInvestigationResponses];
+
 export type ListJobsData = {
     body?: never;
     path: {
@@ -11257,6 +11522,66 @@ export type PauseAgentResponses = {
 };
 
 export type PauseAgentResponse = PauseAgentResponses[keyof PauseAgentResponses];
+
+export type ApprovePlanData = {
+    body: PlanApprovalIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/plan/approve';
+};
+
+export type ApprovePlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApprovePlanError = ApprovePlanErrors[keyof ApprovePlanErrors];
+
+export type ApprovePlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseInvestigationView;
+};
+
+export type ApprovePlanResponse = ApprovePlanResponses[keyof ApprovePlanResponses];
+
+export type SendBackPlanData = {
+    body: PlanReturnIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/plan/send-back';
+};
+
+export type SendBackPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendBackPlanError = SendBackPlanErrors[keyof SendBackPlanErrors];
+
+export type SendBackPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseInvestigationView;
+};
+
+export type SendBackPlanResponse = SendBackPlanResponses[keyof SendBackPlanResponses];
 
 export type ResumeAgentData = {
     body?: never;

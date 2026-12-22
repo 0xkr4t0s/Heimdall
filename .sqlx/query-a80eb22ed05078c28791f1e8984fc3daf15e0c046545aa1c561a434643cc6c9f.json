@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT DISTINCT ON (i.subject_sha256, pano)\n                  r.id, r.payload, r.run_id, a.adapter, a.job_id, i.id AS investigation_id, i.subject_sha256,\n                  coalesce(r.payload ->> 'pano_id', r.id) AS pano\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           JOIN geoint.investigation i ON i.id = j.investigation_id\n           WHERE j.case_id = $1 AND r.kind = 'StreetView' AND r.payload ->> 'capture_date' IS NOT NULL\n           ORDER BY i.subject_sha256, pano, r.id",
+  "query": "SELECT DISTINCT ON (i.subject_sha256, pano)\n                  r.id, r.payload, r.run_id, a.adapter, a.job_id, i.id AS investigation_id,\n                  i.subject_sha256 AS \"subject_sha256!\", coalesce(r.payload ->> 'pano_id', r.id) AS pano\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           JOIN geoint.investigation i ON i.id = j.investigation_id AND i.goal IS NULL\n           WHERE j.case_id = $1 AND r.kind = 'StreetView' AND r.payload ->> 'capture_date' IS NOT NULL\n           ORDER BY i.subject_sha256, pano, r.id",
   "describe": {
     "columns": [
       {
@@ -71,7 +71,7 @@
       },
       {
         "ordinal": 6,
-        "name": "subject_sha256",
+        "name": "subject_sha256!",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -99,9 +99,9 @@
       false,
       false,
       false,
-      false,
+      true,
       null
     ]
   },
-  "hash": "c6804b83e5043b6b9c7dbf1dc8946c50da00d647188bf3bc31891807f86d8737"
+  "hash": "a80eb22ed05078c28791f1e8984fc3daf15e0c046545aa1c561a434643cc6c9f"
 }

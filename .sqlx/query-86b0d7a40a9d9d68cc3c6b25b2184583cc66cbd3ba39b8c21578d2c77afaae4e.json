@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title, i.subject_sha256, i.agent, i.updated_at,\n                  s.original_name AS subject_name, p.open AS \"open!\", l.id AS \"candidate_id?\",\n                  l.label AS \"label?\", l.score::float8 AS score, count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256\n           CROSS JOIN LATERAL (\n               SELECT count(*) AS open FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n           ) p\n           LEFT JOIN LATERAL (\n               SELECT id, label, score FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n               ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1\n           ) l ON true\n           WHERE i.status = 'waiting' AND c.status = 'open'\n           ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE \"C\", i.id\n           LIMIT $1",
+  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title,\n                  i.subject_sha256 AS \"subject_sha256!\", i.agent, i.updated_at,\n                  s.original_name AS subject_name, p.open AS \"open!\", l.id AS \"candidate_id?\",\n                  l.label AS \"label?\", l.score::float8 AS score, count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256\n           CROSS JOIN LATERAL (\n               SELECT count(*) AS open FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n           ) p\n           LEFT JOIN LATERAL (\n               SELECT id, label, score FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n               ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1\n           ) l ON true\n           WHERE i.status = 'waiting' AND i.goal IS NULL AND c.status = 'open'\n           ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE \"C\", i.id\n           LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -49,7 +49,7 @@
       },
       {
         "ordinal": 4,
-        "name": "subject_sha256",
+        "name": "subject_sha256!",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -142,7 +142,7 @@
       false,
       false,
       false,
-      false,
+      true,
       false,
       false,
       true,
@@ -153,5 +153,5 @@
       null
     ]
   },
-  "hash": "49dfa4c047714d455f50190ebb3fe56883e12d6ec367b2fbad8a5f270a3efada"
+  "hash": "86b0d7a40a9d9d68cc3c6b25b2184583cc66cbd3ba39b8c21578d2c77afaae4e"
 }

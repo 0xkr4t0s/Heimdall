@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, case_id, subject_sha256, subject_kind, title, status, mode, budget, used, skills, agent,\n                  created_at, updated_at\n           FROM geoint.investigation\n           WHERE case_id = $1 AND ($2::text IS NULL OR subject_sha256 = $2)\n           ORDER BY updated_at DESC, id DESC",
+  "query": "SELECT id, case_id, coalesce(subject_sha256, '') AS \"subject_sha256!\", subject_kind, goal, title,\n                      status, mode, budget, used, skills, agent, created_at, updated_at\n               FROM geoint.investigation WHERE id = $1 FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -27,14 +27,9 @@
       },
       {
         "ordinal": 2,
-        "name": "subject_sha256",
+        "name": "subject_sha256!",
         "type_info": "Varchar",
-        "origin": {
-          "Table": {
-            "table": "geoint.investigation",
-            "name": "subject_sha256"
-          }
-        }
+        "origin": "Expression"
       },
       {
         "ordinal": 3,
@@ -49,6 +44,17 @@
       },
       {
         "ordinal": 4,
+        "name": "goal",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "goal"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "title",
         "type_info": "Varchar",
         "origin": {
@@ -59,7 +65,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "status",
         "type_info": "Varchar",
         "origin": {
@@ -70,7 +76,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "mode",
         "type_info": "Varchar",
         "origin": {
@@ -81,7 +87,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "budget",
         "type_info": "Jsonb",
         "origin": {
@@ -92,7 +98,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "used",
         "type_info": "Jsonb",
         "origin": {
@@ -103,7 +109,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "skills",
         "type_info": "TextArray",
         "origin": {
@@ -114,7 +120,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "agent",
         "type_info": "Jsonb",
         "origin": {
@@ -125,7 +131,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -136,7 +142,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -149,15 +155,15 @@
     ],
     "parameters": {
       "Left": [
-        "Text",
         "Text"
       ]
     },
     "nullable": [
       false,
       false,
+      null,
       false,
-      false,
+      true,
       false,
       false,
       false,
@@ -169,5 +175,5 @@
       false
     ]
   },
-  "hash": "bb69aab63f8affcf17c53c9af746218573439bb90146bad987d87b699788eb52"
+  "hash": "d7087f9ee496cee3404ecf922d6f3625a9e18029dc32f1e64f29c7a6d82f330d"
 }

@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT subject_sha256 FROM geoint.investigation WHERE case_id = $1",
+  "query": "SELECT subject_sha256 AS \"subject!\" FROM geoint.investigation WHERE case_id = $1 AND goal IS NULL",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "subject_sha256",
+        "name": "subject!",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -21,8 +21,8 @@
       ]
     },
     "nullable": [
-      false
+      true
     ]
   },
-  "hash": "7ddb709346f0a37ca944f56b87811abd9be5ceacd442d3a8fe412dbe83831cb6"
+  "hash": "5ed63af7b25f2072cb1ae5d2a91792da9af2db49ec62c85ff4589280189ff3cb"
 }
