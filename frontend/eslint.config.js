@@ -20,6 +20,15 @@ export default defineConfig([
     },
     rules: {
       "react-refresh/only-export-components": "off",
+      // Five text sizes, as tokens: docs/12-ui-design.md §4.
+      "no-restricted-syntax": [
+        "error",
+        ...["Literal[value=", "TemplateElement[value.raw="].map((node) => ({
+          selector: `${node}/(^|[\\s:])text-(\\[[\\d.]+(px|r?em)\\]|[2-9]xl)/]`,
+          message:
+            "Use a text size token: text-xs, text-sm, text-base, text-lg or text-xl.",
+        })),
+      ],
     },
   },
 ])

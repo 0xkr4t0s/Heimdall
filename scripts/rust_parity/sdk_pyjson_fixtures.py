@@ -4,7 +4,7 @@ values, and `repr()`, `str()` and `bool()` of what it read.
 
 The Rust tests in `crates/heimdall-adapter-sdk/tests/pyjson.rs` read what this writes and must
 agree with it. It needs only the standard library; run it from the repository root on Python 3.12,
-as the backend image runs:
+as the image runs its tools:
 
     uv run --no-project --python 3.12 python scripts/rust_parity/sdk_pyjson_fixtures.py
 
@@ -373,7 +373,7 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="compare with the committed file")
     args = ap.parse_args()
     if sys.version_info[:2] != (3, 12):
-        sys.exit("run on Python 3.12, as the backend image does")
+        sys.exit("run on Python 3.12, as the image does")
     text = dump(build(random.Random(args.seed), args.fuzz))
     path = args.out / "pyjson.json"
     if args.check:

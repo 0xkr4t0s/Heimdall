@@ -44,21 +44,13 @@ fn db_environ(tdb: &TestDatabase) -> Vec<(String, String)> {
     ]
 }
 
-#[test]
-fn the_printer_writes_the_frozen_document_byte_for_byte() {
-    // `frontend/src/api/openapi.json` is `heimdall openapi`'s output (package.json `gen:api`).
-    let frozen = include_str!("../../../frontend/src/api/openapi.json");
-    let value: Value = serde_json::from_str(frozen).unwrap();
-    assert_eq!(format!("{}\n", heimdall_cli::pyout::dumps_indented_sorted(&value)), frozen);
-}
-
+/// `npm run gen:api` writes this output to `frontend/src/api/openapi.json`; the committed file must
+/// be what it writes, byte for byte.
 #[tokio::test]
-async fn openapi_prints_the_apis_document() {
+async fn openapi_prints_the_committed_document() {
     let (code, stdout, _) = run(&["openapi"], &[], "").await;
     assert_eq!(code, 0);
-    let document = heimdall_api::openapi::DOCUMENT.as_ref().unwrap();
-    assert_eq!(stdout, format!("{}\n", heimdall_cli::pyout::dumps_indented_sorted(document)));
-    assert_eq!(&serde_json::from_str::<Value>(&stdout).unwrap(), document);
+    assert_eq!(stdout, include_str!("../../../frontend/src/api/openapi.json"));
 }
 
 #[tokio::test]

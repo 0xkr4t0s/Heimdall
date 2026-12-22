@@ -1,7 +1,7 @@
 //! The AI evaluation (08 §6, AI-007; card R23): how well extraction does on a fixed corpus. Port of
 //! `backend/heimdall/ai_eval/`.
 //!
-//! [`corpus`] loads the documents in `backend/tests/ai_eval/corpus/` and what a correct extraction
+//! [`corpus`] loads the documents in `corpus/` and what a correct extraction
 //! finds in each, [`score`] compares the model's answers with them (entity and relation precision
 //! and recall, citation validity) and checks the merge gate, and [`run`] asks a provider about every
 //! document the way `ai_extract` does, through the adapter catalogue

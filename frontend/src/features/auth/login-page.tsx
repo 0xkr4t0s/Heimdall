@@ -54,9 +54,9 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
       >
         <div className="flex items-center gap-2.5">
           <Logo />
-          <span className="text-[17px] font-semibold">Heimdall</span>
+          <span className="text-lg font-semibold">Heimdall</span>
         </div>
-        <h1 className="text-[1.375rem] font-semibold">Sign in</h1>
+        <h1 className="text-xl font-semibold">Sign in</h1>
         {login.isError ? (
           <Alert variant="destructive">
             <AlertDescription>{errorMessage(login.error)}</AlertDescription>
@@ -98,7 +98,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
                   <InputOTPSlot
                     key={index}
                     index={index}
-                    className="size-11 text-base"
+                    className="size-11 text-lg"
                   />
                 ))}
               </InputOTPGroup>

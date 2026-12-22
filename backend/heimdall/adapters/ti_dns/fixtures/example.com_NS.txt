@@ -1,9 +1,0 @@
-id 0
-opcode QUERY
-rcode NOERROR
-flags QR RD RA
-;QUESTION
-example.com. IN NS
-;ANSWER
-example.com. 86400 IN NS a.iana-servers.net.
-example.com. 86400 IN NS b.iana-servers.net.

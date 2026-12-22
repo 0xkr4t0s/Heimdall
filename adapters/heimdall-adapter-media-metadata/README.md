@@ -23,8 +23,7 @@ the tool output is read into the crate's own ordered value, not into `Value`.
 
 ## Parity
 
-`scripts/rust_parity/media_metadata_fixtures.py` (command in its docstring; `backend.yml` reruns
-it with `--check`) writes `tests/fixtures/`:
+`scripts/rust_parity/media_metadata_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`:
 
 - `inputs.json`: pydantic's verdict on 82 raw inputs and the JSON schema.
 - `pure.json`: `parse_datetime` on 600 dates with offsets and `parse_iso6709` on 400 strings

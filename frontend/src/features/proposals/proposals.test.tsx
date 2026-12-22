@@ -91,7 +91,7 @@ function ownership(): ProposalOut {
 const accepted = { caption: "Jana Kovács" } as EntityDetail
 
 describe("AI proposals (AI-001, AI-002)", () => {
-  it("shows each value with its quote and the AI draft mark", async () => {
+  it("shows each value with its quote and the not checked mark", async () => {
     server.use(
       http.get(api(`/cases/${CASE}/ai/proposals`), () =>
         HttpResponse.json({ items: [person(), ownership()] })
@@ -99,7 +99,8 @@ describe("AI proposals (AI-001, AI-002)", () => {
     )
     await renderApp(`/cases/${CASE}/proposals`)
     const card = await screen.findByRole("article", { name: /Jana Kovacs/ })
-    expect(within(card).getByText("AI draft")).toBeInTheDocument()
+    expect(within(card).getByText("Not checked")).toBeInTheDocument()
+    expect(within(card).getByText("Written by AI")).toBeInTheDocument()
     expect(
       within(card).getByText("claude-test · extract_entities.v1")
     ).toBeInTheDocument()

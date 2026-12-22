@@ -10,6 +10,7 @@ import type {
   StepView,
   Wait,
 } from "@/api/gen/types.gen"
+import { MARK_LABEL, type MarkState } from "@/components/state-mark"
 
 /** The closed list of clue types (13 §5.3), in the doc's order. */
 export const CLUE_TYPES = [
@@ -261,13 +262,9 @@ export function formatPoints(points: LngLat[]): string {
 
 /** Colours the workspace draws with, already resolved to rgb() from the theme tokens. */
 export type OverlayColors = {
-  proposed: string
-  ai: string
-  confirmed: string
-  rejected: string
-  eliminated: string
-  within: string
-  notWithin: string
+  notChecked: string
+  checked: string
+  ruledOut: string
   draft: string
   ring: string
   space: string
@@ -279,25 +276,26 @@ export type OverlayColors = {
 export type CandidateStatus =
   "proposed" | "confirmed" | "rejected" | "eliminated"
 
-export const CANDIDATE_STATUS: Record<string, string> = {
-  proposed: "Proposed",
-  confirmed: "Confirmed",
-  rejected: "Rejected",
-  eliminated: "Ruled out",
+/** The mark of a clue's or a candidate's status (12 §6), whoever proposed it. */
+export function markOf(status: string): Exclude<MarkState, "needs_you"> {
+  if (status === "accepted" || status === "confirmed") return "checked"
+  if (status === "rejected" || status === "eliminated") return "ruled_out"
+  return "not_checked"
 }
 
-export function candidateColor(
-  c: CandidateView,
+const markColor = (
+  mark: Exclude<MarkState, "needs_you">,
   colors: OverlayColors
-): string {
-  if (c.status === "confirmed") return colors.confirmed
-  if (c.status === "rejected") return colors.rejected
-  if (c.status === "eliminated") return colors.eliminated
-  return c.origin === "ai" ? colors.ai : colors.proposed
-}
+): string =>
+  ({
+    checked: colors.checked,
+    not_checked: colors.notChecked,
+    ruled_out: colors.ruledOut,
+  })[mark]
 
 export type AreaConstraint = {
   clueId: string
+  status: string
   kind: "within" | "not_within"
   geometry: Polygon | GeoJSON.MultiPolygon
   summary: string
@@ -315,6 +313,7 @@ export function areaConstraints(clues: ClueView[]): AreaConstraint[] {
         continue
       out.push({
         clueId: clue.id,
+        status: clue.status,
         kind: c.kind,
         geometry,
         summary: clue.summary,
@@ -330,9 +329,10 @@ export type Draft =
   | null
 
 /**
- * Everything the workspace puts on the map: the tool layers, constraint areas, candidates coloured
- * by status (a point with its uncertainty circle, or an area), the selected one ringed, and what is
- * being drawn.
+ * Everything the workspace puts on the map: the tool layers, constraint areas, candidates with the
+ * mark of their state (a point with its uncertainty circle, or an area), the selected one larger, and
+ * what is being drawn. An outline is dashed until the operator has checked what it stands for; an
+ * area the picture can't be in is hatched.
  */
 export function buildOverlay(
   candidates: CandidateView[],
@@ -344,14 +344,17 @@ export function buildOverlay(
 ): FeatureCollection {
   const features: Feature[] = [...under]
   for (const a of areaConstraints(clues)) {
+    const mark = markOf(a.status)
     features.push({
       type: "Feature",
       geometry: a.geometry,
       properties: {
         kind: "constraint",
         clueId: a.clueId,
-        color: a.kind === "within" ? colors.within : colors.notWithin,
-        fillOpacity: a.kind === "within" ? 0.08 : 0.22,
+        color: markColor(mark, colors),
+        fillOpacity: a.kind === "within" ? 0.08 : 0.04,
+        ...(a.kind === "not_within" ? { hatch: true } : {}),
+        dashed: mark === "not_checked",
         lineWidth: 1.5,
       },
     })
@@ -360,10 +363,15 @@ export function buildOverlay(
   const order = (c: CandidateView) =>
     c.status === "confirmed" ? 2 : c.status === "proposed" ? 1 : 0
   for (const c of [...candidates].sort((a, b) => order(a) - order(b))) {
-    const color = candidateColor(c, colors)
+    const mark = markOf(c.status)
     const selected = c.id === selectedId
-    const quiet = c.status === "rejected" || c.status === "eliminated"
-    const props = { kind: "candidate", candidateId: c.id, color }
+    const quiet = mark === "ruled_out"
+    const props = {
+      kind: "candidate",
+      candidateId: c.id,
+      color: markColor(mark, colors),
+    }
+    const dashed = mark === "not_checked"
     const geomType = (c.geom as { type?: string }).type
     if (geomType === "Point") {
       const point = centreOf(c.geom)
@@ -375,7 +383,8 @@ export function buildOverlay(
           properties: {
             ...props,
             fillOpacity: quiet ? 0.04 : 0.14,
-            lineWidth: 1,
+            lineWidth: 1.5,
+            dashed,
           },
         })
       features.push({
@@ -383,8 +392,8 @@ export function buildOverlay(
         geometry: { type: "Point", coordinates: point },
         properties: {
           ...props,
-          radius: selected ? 8 : quiet ? 5 : 6.5,
-          ...(selected ? { strokeColor: colors.ring, strokeWidth: 3 } : {}),
+          mark,
+          selected,
         },
       })
     } else if (geomType === "Polygon" || geomType === "MultiPolygon") {
@@ -395,6 +404,7 @@ export function buildOverlay(
           ...props,
           fillOpacity: quiet ? 0.05 : 0.2,
           lineWidth: selected ? 3 : 1.5,
+          dashed,
         },
       })
     }
@@ -997,7 +1007,7 @@ const INVESTIGATION_STATUS: Record<string, string> = {
   open: "Open",
   running: "Agent running",
   waiting: "Waiting for you",
-  confirmed: "Confirmed",
+  confirmed: MARK_LABEL.checked,
   closed: "Closed",
 }
 
@@ -1016,6 +1026,13 @@ const WAITING_FOR: Record<WaitReason, string> = {
   "budget.minutes": "Out of budget",
   paused: "Paused",
   round_failed: "Round failed",
+}
+
+/** Nothing moves until the operator acts. An agent the operator paused isn't asking for anything. */
+export function needsYou(
+  inv: Pick<InvestigationView, "status" | "agent">
+): boolean {
+  return inv.status === "waiting" && inv.agent?.wait?.reason !== "paused"
 }
 
 /** An investigation's status in words. */

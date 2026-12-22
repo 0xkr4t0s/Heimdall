@@ -20,8 +20,7 @@ pub fn secrets_key(console: &mut Console<'_>) -> Result<u8, CliError> {
 }
 
 /// `heimdall openapi`: the API's document as `json.dumps(spec, indent=2, sort_keys=True)` wrote
-/// it, which is how `frontend/src/api/openapi.json` is made. Until gate G3 the routes no crate on
-/// `main` serves yet are missing from it (`heimdall-api`'s `NOT_MOUNTED`).
+/// it, which is how `frontend/src/api/openapi.json` is made (`npm run gen:api`).
 pub fn openapi(console: &mut Console<'_>) -> Result<u8, CliError> {
     let document = heimdall_api::openapi::DOCUMENT.as_ref().map_err(CliError::failed)?;
     console.echo(&dumps_indented_sorted(document))?;

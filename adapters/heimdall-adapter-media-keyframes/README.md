@@ -18,7 +18,7 @@ results for the frame picker. ffmpeg and ffprobe run through the SDK's tool kit 
 
 ## Parity
 
-The generator (command in its docstring; `backend.yml` reruns it with `--check`) runs the Python
+The generator (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) runs the Python
 adapter against `fake_tool.sh`, a fake ffmpeg and ffprobe that replay a case directory (version
 line, ffprobe answer, progress lines, frame log, frames, stderr, exit code), so neither side depends
 on the installed ffmpeg's version. The frames are JPEGs cut once from the reference's video

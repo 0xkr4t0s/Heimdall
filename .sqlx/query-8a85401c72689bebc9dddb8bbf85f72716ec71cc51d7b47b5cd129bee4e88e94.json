@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.id FROM jobs.job j\n         JOIN jobs.adapter_run a ON a.job_id = j.id\n         WHERE j.case_id = $1 AND a.adapter = $2 AND a.status IN ('queued', 'running')\n         ORDER BY j.created_at DESC\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8a85401c72689bebc9dddb8bbf85f72716ec71cc51d7b47b5cd129bee4e88e94"
+}

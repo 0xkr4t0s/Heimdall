@@ -10,7 +10,7 @@ Layer 3 of the Rust backend (card R15, [ADR-0043](../../docs/adr/0043-rust-backe
 
 ## How parity is proven
 
-`scripts/rust_parity/cases_fixtures.py` (run from `backend/`; `--check` in `backend.yml`) writes:
+`scripts/rust_parity/cases_fixtures.py` (run from `backend/`; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes:
 
 - `tests/fixtures/scenario.json`: 121 requests to the Python routes over a scratch database holding made-up seed rows, recorded twice on two fresh databases and masked as `heimdall-contract` masks the API recording, then the audit rows. `tests/scenario.rs` inserts the same seed and replays it with `heimdall-contract`'s comparison.
 - `tests/fixtures/pure.json`: the pure helpers on hand-picked and seeded inputs. `--fuzz N --out FILE` writes a bigger set; `CASES_PURE_FIXTURE=FILE cargo test -p heimdall-cases --test parity` runs on it.

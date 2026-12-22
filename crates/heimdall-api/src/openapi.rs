@@ -2,16 +2,13 @@
 //! `/docs/oauth2-redirect`).
 //!
 //! The document is merged from each mounted crate's part (`openapi()` of `heimdall-auth`,
-//! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence`, `heimdall-geoint`, `heimdall-agent` and
-//! `heimdall-browser`) and the part this crate
+//! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence`, `heimdall-geoint`, `heimdall-agent`,
+//! `heimdall-browser` and `heimdall-timeline`) and the part this crate
 //! holds (`data/openapi.json`: the health route, and the routes of `heimdall-graph`, `heimdall-jobs`,
-//! `heimdall-fusion` and `heimdall-maps`, which export none of their own yet), cut from the frozen
-//! `frontend/src/api/openapi.json` by `scripts/rust_parity/api_fixtures.py`. The routes no crate on
-//! `main` serves yet ([`NOT_MOUNTED`]) are left out; the test `tests/openapi.rs` holds the merged
-//! document to the frozen one minus those.
-//!
-//! Routes the Python API never had come from [`added`]: features added after the port. They
-//! are not in the frozen document, and the frontend's client is generated from both.
+//! `heimdall-fusion`, `heimdall-maps` and [`crate::case_ai`], which export none of their own yet). A
+//! new or changed route is described in its crate's part (or in `data/openapi.json`); then
+//! `npm run gen:api` in `frontend/` writes the merged document to `frontend/src/api/openapi.json`,
+//! which `tests/openapi.rs` holds it to.
 
 use std::sync::LazyLock;
 
@@ -27,15 +24,6 @@ use crate::paths::{DOCS_PATH, OAUTH2_REDIRECT_PATH, OPENAPI_PATH};
 /// The document's title (`FastAPI(title=...)`).
 pub const TITLE: &str = "Heimdall API";
 
-/// The frozen document's paths that no crate on `main` serves yet, with the card that brings each.
-pub static NOT_MOUNTED: LazyLock<Vec<(String, String)>> = LazyLock::new(|| {
-    let value: Value = serde_json::from_str(include_str!("../data/not_mounted.json")).unwrap_or(Value::Null);
-    value
-        .as_object()
-        .map(|m| m.iter().map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_owned())).collect())
-        .unwrap_or_default()
-});
-
 /// The parts the document is merged from, by who holds them.
 pub fn parts() -> Vec<(&'static str, Value)> {
     vec![
@@ -46,21 +34,15 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-geoint", heimdall_geoint::routes::openapi()),
         ("heimdall-agent", heimdall_agent::routes::openapi()),
         ("heimdall-browser", heimdall_browser::routes::openapi()),
-        ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
-    ]
-}
-
-/// The parts whose routes are new in Rust. `heimdall-geoint`'s is confirming with a verification
-/// bundle (GEO-012), `heimdall-agent`'s an investigation's session (AI-012) and `heimdall-graph`'s its
-/// entity streams (GRAPH-008); the rest of their routes are the frozen document's. A document added here
-/// is listed in `frontend/openapi-ts.config.ts` too.
-pub fn added() -> Vec<(&'static str, Value)> {
-    vec![
+        // Confirming with a verification bundle (GEO-012), beside the crate's older routes.
         ("heimdall-geoint", heimdall_geoint::routes::openapi_added()),
+        // An investigation's session (AI-012), beside the runtime's older routes.
         ("heimdall-agent", heimdall_agent::routes::openapi_added()),
+        // The entity streams (GRAPH-008); the rest of the crate's routes are in this crate's part.
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
+        ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]
 }
 
@@ -131,8 +113,7 @@ pub fn merge(parts: &[(&'static str, Value)]) -> Result<Value, Conflict> {
 }
 
 /// The document the API serves, merged once.
-pub static DOCUMENT: LazyLock<Result<Value, Conflict>> =
-    LazyLock::new(|| merge(&[parts(), added()].concat()));
+pub static DOCUMENT: LazyLock<Result<Value, Conflict>> = LazyLock::new(|| merge(&parts()));
 
 /// The document as the bytes FastAPI's `JSONResponse` writes: compact, non-ASCII as is.
 static DOCUMENT_BYTES: LazyLock<Vec<u8>> = LazyLock::new(|| match &*DOCUMENT {

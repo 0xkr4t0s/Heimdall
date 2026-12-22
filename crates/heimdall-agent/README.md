@@ -25,7 +25,7 @@ The worker's line is in (`heimdall_worker::wiring::agent`, added when R19 and R2
 
 ## How parity is proven
 
-`scripts/rust_parity/agent_fixtures.py` (run from `backend/` on Python 3.12 with the test Postgres and Redis; `--check` in `backend.yml`) writes:
+`scripts/rust_parity/agent_fixtures.py` (run from `backend/` on Python 3.12 with the test Postgres and Redis; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes:
 
 - `tests/fixtures/adapters.json`: 8 test adapters, built again in `tests/common/mod.rs`. `ai_georound` (kind `ai`) runs the plan the scenario step gives it: `tools`, `finish` (with calls or `done`, its refusal logged), `fail`. The tools (`geo_suncalc`, `geo_overpass`, `web_search`, `revimg_test`, `media_crop`, `geo_tiles` that is off) are named as the tool list names them; `t_echo` is not a tool.
 - `tests/fixtures/rules.json`: the rules on about 800 hand-picked and seeded cases. A `cut_result` case gives the payload as Postgres prints the `jsonb` it is stored in. `--rules-fuzz N --seed S --out FILE` writes more; `AGENT_RULES_FIXTURE=FILE cargo test -p heimdall-agent --test rules` runs on them (9,000 more matched).

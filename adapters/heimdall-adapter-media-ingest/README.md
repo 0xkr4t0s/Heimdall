@@ -22,8 +22,7 @@ The tests start Python scripts as yt-dlp, so `python3` must be on `PATH`.
 
 ## Parity
 
-`scripts/rust_parity/media_ingest_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/`:
+`scripts/rust_parity/media_ingest_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`:
 
 - `inputs.json`: pydantic's verdict on 113 raw inputs and the JSON schema.
 - `parse.json`: `item_from_info` on 260 info dicts (the three recorded ones under each kind of

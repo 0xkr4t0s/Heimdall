@@ -26,9 +26,9 @@ run's egress route and cookies, `max_redirects=0`, the destination never contact
   as its docstring says; `--fuzz N --seed S --out DIR` and `REVIMG_GOOGLE_LENS_PARITY_DIR=DIR cargo
   test -p heimdall-adapter-revimg-google-lens --test parity` for a review. Seeds 7 and 99 at
   `--fuzz 10` matched (about 6,000 dates, 1,200 pages, 120 runs each).
-- The reference's live canary (at least 3 pages for a famous photo, with an operator ticking the
-  reCAPTCHA) isn't ported: an adapter crate can't depend on `heimdall-browser`, which holds the real
-  browser. It belongs with the browser canaries.
+- The contract tests on headless Chromium and the live canary (at least 3 pages for a famous photo)
+  are `crates/heimdall-adapters/tests/revimg_google_lens.rs`: an adapter crate can't depend on
+  `heimdall-browser`, which holds the real browser.
 
 ## Differences from the reference
 

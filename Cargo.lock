@@ -2047,12 +2047,15 @@ dependencies = [
  "heimdall-adapter-web-search",
  "heimdall-browser",
  "hex",
+ "image",
  "playwright-rs",
  "pretty_assertions",
+ "regex",
  "serde_json",
  "sha2",
  "tempfile",
  "tokio",
+ "url",
 ]
 
 [[package]]
@@ -2158,6 +2161,7 @@ dependencies = [
 name = "heimdall-api"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "axum",
  "futures",
  "heimdall-adapter-sdk",

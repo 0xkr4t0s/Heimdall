@@ -57,10 +57,10 @@ generator and the tests must run on the same platform (CI: Ubuntu 24.04 for both
 ## Where it differs from the reference
 
 - The reference's contract tests drive a real Chromium on a fixture page; an adapter crate can't
-  depend on `heimdall-browser`, so the tests here use the stand-in page, and the reference's check
-  that no interface pixel shows becomes a check that the same hiding script (character for
-  character) runs before every screenshot. The live canary stays with the browser runtime's
-  canaries on the owner's machine.
+  depend on `heimdall-browser`, so the tests here use the stand-in page and check that the same
+  hiding script (character for character) runs before every screenshot. The tests on real Chromium,
+  the check that no interface pixel shows among them, and the live canary are
+  `crates/heimdall-adapters/tests/geo_streetview.rs`.
 - A cancelled run returns the SDK's `cancelled()` error, where the reference raises
   `asyncio.CancelledError`; the runner treats both as a cancel.
 - Playwright errors are `Timeout`/`SourceUnavailable` (R25's `page_error`) where the reference lets
