@@ -8,7 +8,7 @@ use crate::lax;
 use crate::vocab::str_enum;
 use serde::{Deserialize, Serialize};
 
-/// What a feature search (`geo_overpass`) found for one `near_feature` constraint. The solver keeps
+/// What a feature search (`geo_overpass`, `geo_overture`) found for one `near_feature` constraint. The solver keeps
 /// a candidate that is within the constraint's distance of a hit, or outside `searched`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(remote = "Self")]

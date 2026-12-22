@@ -638,6 +638,43 @@ async fn geo011_results_the_model_has_seen_come_back_as_one_line() {
 }
 
 #[tokio::test]
+async fn geo029_a_country_wide_search_reaches_the_solver_with_what_it_searched() {
+    let value = json!({"tags": {"railway": "rail", "bridge": "yes"}, "distance_m": 300,
+        "co_occurs": [{"tags": {"waterway": "river"}, "distance_m": 30}]});
+    let ring = json!([[14.0, 49.0], [24.0, 49.0], [24.0, 55.0], [14.0, 55.0], [14.0, 49.0]]);
+    // As geo_overture writes it: its best hits with their details, then places with nothing but a point.
+    let place = |n: i32| {
+        let at = json!({"type": "Point", "coordinates": [17.0 + f64::from(n) / 100.0, 50.0]});
+        json!({"type": "Feature", "geometry": at, "properties": if n == 0 { json!({"rank": 1}) } else { json!({}) }})
+    };
+    for complete in [true, false] {
+        let mut case = Case::new().triaged();
+        let file = json!({
+            "type": "FeatureCollection",
+            "features": (0..40).map(place).collect::<Vec<_>>(),
+            "search": {
+                "constraint": {"kind": "near_feature", "value": value},
+                "country": "PL",
+                "searched": {"type": "MultiPolygon", "coordinates": [[ring]]},
+                "complete": complete,
+            },
+        });
+        let sha = case.file("hits.geojson", file.to_string().as_bytes(), "application/geo+json");
+        let input = json!({"constraint": {"kind": "near_feature", "value": value}, "country": "PL"});
+        case.result("1.1", "geo_overture", input, json!([]), &[(sha.as_str(), "application/geo+json")]);
+        let ctx = case.context(&[round_reply(json!({}))]);
+        run(&ctx, 2).await.unwrap();
+        let steps = calls(&ctx, "add_step");
+        assert_eq!(steps[0]["kind"], "tool_result", "before the model is asked");
+        let facts: SolverFacts = serde_json::from_value(steps[0]["payload"]["solver"].clone()).unwrap();
+        let hits = &facts.near_feature[0];
+        assert_eq!((hits.points.len(), hits.truncated), (40, !complete));
+        assert_eq!(hits.value.co_occurs[0].distance_m, 30.0);
+        assert_eq!(serde_json::to_value(&hits.searched).unwrap()["coordinates"][0][0], ring);
+    }
+}
+
+#[tokio::test]
 async fn geo012_geo015_a_feature_search_reaches_the_solver_once_and_whole() {
     let mut case = Case::new().triaged();
     let node = |id: i64| json!({"type": "node", "id": id, "lat": 50.0 + id as f64 / 1000.0, "lon": 17.0});

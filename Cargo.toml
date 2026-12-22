@@ -54,6 +54,7 @@ heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
+heimdall-adapter-geo-overture = { path = "adapters/heimdall-adapter-geo-overture" }
 heimdall-adapter-geo-streetlevel = { path = "adapters/heimdall-adapter-geo-streetlevel" }
 heimdall-adapter-geo-streetview = { path = "adapters/heimdall-adapter-geo-streetview" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
@@ -186,6 +187,9 @@ flate2 = "1.1.11"
 # heimdall-adapter-geo-tiles: zlib-ng's deflate in safe Rust, with the settings Pillow's PNG writer
 # passes (level 6, memory level 9, filtered strategy), which flate2 doesn't expose.
 zlib-rs = "0.6.10"
+# The index of the satellite embedding files is a Parquet table, read a few columns at a time, and the
+# files' tiles are zstd (geo_embed). Without the arrow layer.
+parquet = { version = "60.2", default-features = false, features = ["snap", "zstd"] }
 
 # Logging
 tracing = "0.1.45"

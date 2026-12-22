@@ -58,6 +58,7 @@ catalogue! {
     demo_geolocate => heimdall_adapter_demo_geolocate,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_overture => heimdall_adapter_geo_overture,
     geo_streetlevel => heimdall_adapter_geo_streetlevel,
     geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
@@ -83,6 +84,7 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",    // MG.7b
+    "geo_overture",    // U3
     "geo_streetlevel", // MG.5c
 ];
 

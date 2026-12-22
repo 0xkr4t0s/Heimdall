@@ -19,7 +19,7 @@ There is no Python adapter of this name, so there is nothing to compare it with:
 | `src/check.rs` | What of a reply is kept: closed lists, constraints, boxes, clue references, repeats, tools. What isn't is a `Dropped { what, item, why }` |
 | `src/briefing.rs` | The text of a prompt: the investigation, tool results, skills on offer, tools |
 | `src/pictures.rs` | The pictures of a round, their labels, and pixels as shown to pixels as stored |
-| `src/facts.rs` | A finished `geo_overpass` search as facts for the solver |
+| `src/facts.rs` | A finished `geo_overpass` or `geo_overture` search as facts for the solver |
 | `src/text.rs` | Clipping, and keeping block tags in data from closing a prompt's block |
 | `tests/adapter.rs` | Rounds on the SDK's test kit with a scripted model |
 

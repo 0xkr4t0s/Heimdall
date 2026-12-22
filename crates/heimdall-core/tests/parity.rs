@@ -43,6 +43,8 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     let mut values = serde_json::to_value(settings).unwrap();
     // Newer than the reference (EVD-006), so Python's dump has no such section.
     values.as_object_mut().unwrap().remove("timestamp");
+    // So is this tool (GEO-029).
+    values["geoint"]["auto_tools"].as_array_mut().unwrap().retain(|tool| tool != "geo_overture");
     (values, secrets, map_dir)
 }
 
