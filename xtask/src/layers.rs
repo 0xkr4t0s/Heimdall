@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 /// The platform crates under `crates/` and their layers. A new crate is added here and to the
 /// table in docs/02 §5 in the same change.
-pub const PLATFORM: [(&str, u8); 26] = [
+pub const PLATFORM: [(&str, u8); 27] = [
     ("heimdall-core", 0),
     ("heimdall-store", 1),
     ("heimdall-egress", 1),
@@ -29,6 +29,7 @@ pub const PLATFORM: [(&str, u8); 26] = [
     ("heimdall-browser", 3),
     ("heimdall-jobs", 4),
     ("heimdall-adapters", 4),
+    ("heimdall-timeline", 4),
     ("heimdall-agent", 5),
     ("heimdall-worker", 6),
     ("heimdall-api", 6),
