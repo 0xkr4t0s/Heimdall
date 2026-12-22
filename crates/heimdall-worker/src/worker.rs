@@ -9,10 +9,10 @@
 //!   queue and polls every half second (arq's `poll_delay`), so a lost notification only delays a
 //!   run. At most `max_jobs` runs, tile requests and cron jobs run at once.
 //! - The default worker answers the API's imagery tile requests
-//!   ([`heimdall_jobs::tile_queue`]), runs the integrity check on Sundays at 03:00 and, when an
-//!   authority is configured, gets trusted timestamps for new captures every minute (EVD-006); the ai
-//!   worker runs the agent sweep every minute at :20. A cron tick runs once across the workers of a
-//!   queue (arq's `unique`).
+//!   ([`heimdall_jobs::tile_queue`]), runs the integrity check on Sundays at 03:00, brings the loaded
+//!   sanctions lists up to date at 04:23 (INV-006) and, when an authority is configured, gets trusted
+//!   timestamps for new captures every minute (EVD-006); the ai worker runs the agent sweep every
+//!   minute at :20. A cron tick runs once across the workers of a queue (arq's `unique`).
 //! - Writes a health line (arq's format) to its health key at start and hourly.
 //! - On a signal it stops taking work, waits up to [`WorkerOptions::shutdown_grace`] for what is
 //!   running, and returns. A run still going then stays `running` until a worker recovers it, as a
@@ -521,6 +521,18 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
         }
         CronTask::StampEvidence => {
             timestamp::sweep(&deps.db, &deps.store, &deps.settings).await?;
+        }
+        CronTask::RefreshSanctions => {
+            // Each collection's error is stored with it and logged; the others go on.
+            for refreshed in
+                heimdall_sanctions::refresh(&deps.db, &deps.settings, heimdall_sanctions::Which::Due, &|_| {})
+                    .await
+                    .map_err(|e| WorkerError::Setup(e.to_string()))?
+            {
+                if let Err(e) = refreshed.outcome {
+                    tracing::error!(module = "sanctions", dataset = refreshed.dataset, error = %e, "sanctions.refresh_failed");
+                }
+            }
         }
         CronTask::RunMonitors => {
             let engine = Engine {

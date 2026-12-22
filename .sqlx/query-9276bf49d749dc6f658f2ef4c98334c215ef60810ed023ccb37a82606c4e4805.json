@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name, title, version, entities, loaded_at, checked_at, last_error FROM sanctions.dataset ORDER BY name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "version",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "entities",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "entities"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "loaded_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "loaded_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.dataset",
+            "name": "last_error"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9276bf49d749dc6f658f2ef4c98334c215ef60810ed023ccb37a82606c4e4805"
+}

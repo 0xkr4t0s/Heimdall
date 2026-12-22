@@ -34,6 +34,7 @@ heimdall-monitors.workspace = true
 heimdall-recipes.workspace = true
 heimdall-report.workspace = true
 heimdall-store.workspace = true
+heimdall-sanctions.workspace = true
 heimdall-timeline.workspace = true
 heimdall-inbox.workspace = true
 redis.workspace = true

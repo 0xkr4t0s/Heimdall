@@ -21,7 +21,7 @@ use std::ffi::OsString;
 use std::io::{self, IsTerminal};
 use std::path::PathBuf;
 
-use clap::{ArgAction, Args, Parser, Subcommand};
+use clap::{ArgAction, Args, Parser, Subcommand, ValueEnum};
 
 pub use console::{CliError, Console};
 
@@ -111,6 +111,10 @@ pub enum Command {
     /// Live canary results (08 §5). scripts/run_canaries.py runs the canaries.
     #[command(subcommand)]
     Canaries(CanariesCommand),
+    /// Datasets kept in the database: the OpenSanctions lists that people and companies are screened
+    /// against (INV-006).
+    #[command(subcommand)]
+    Datasets(DatasetsCommand),
     /// Global search (CORE-007).
     #[command(subcommand)]
     Search(SearchCommand),
@@ -257,6 +261,24 @@ pub enum CanariesCommand {
     /// Record canary outcomes read from stdin (a JSON list, as scripts/run_canaries.py writes it).
     /// Prints each adapter's state as a JSON line; `alert` is true after two failures in a row.
     Record,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum DatasetsCommand {
+    /// Load a dataset, or bring it up to date. The default worker does this every night for what was
+    /// loaded once.
+    Refresh {
+        #[arg(value_enum)]
+        source: DatasetSource,
+    },
+    /// What is loaded, and how the last refresh went.
+    Status,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum DatasetSource {
+    /// The collections named in HEIMDALL_SANCTIONS__DATASETS (sanctions and peps).
+    Opensanctions,
 }
 
 #[derive(Debug, Subcommand)]

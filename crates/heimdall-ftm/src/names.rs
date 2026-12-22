@@ -56,9 +56,10 @@ fn latin_share(text: &str) -> f64 {
 
 /// rigour's `maybe_ascii` for a text in latinizable scripts, one character at a time. That is
 /// what ICU does for Latin, Cyrillic and Georgian; Greek, Armenian and Hangul rules also look at
-/// the neighbours, so their result here can differ by a letter. It is only used to let spellings
-/// in different scripts vote for each other.
-fn ascii_form(text: &str) -> String {
+/// the neighbours, so their result here can differ by a letter. [`pick_name`] uses it to let
+/// spellings in different scripts vote for each other, `heimdall-sanctions` to compare names.
+/// Characters of other scripts stay as they are.
+pub fn ascii_form(text: &str) -> String {
     if text.is_ascii() {
         return text.to_owned();
     }
