@@ -107,7 +107,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | INV-007 | S | W2 | Social profile capture: given a profile URL, the system shall capture it through the browser worker (EVD-003) and extract visible profile fields into the graph, using the per-platform extractors that are available. | planned |
 | INV-008 | C | M6+ | Face comparison (1:1): given two or more operator-supplied face images, the system shall compute face embeddings locally (e.g. InsightFace) and report similarity. There is no index of scraped faces and no 1:N search against the web. | planned |
 | INV-009 | S | W2 | Phone pivot: parse and normalise phone numbers (libphonenumber), and show country, carrier type and format variants for searching. | planned |
-| INV-010 | S | W2 | **First-uploader finder.** From fused reverse-search results and platform metadata, the system shall rank copies of a picture or video by earliest verified date and link the earliest posting account (`UserAccount`) to the media, with its evidence. | planned |
+| INV-010 | S | W2 | **First-uploader finder.** From fused reverse-search results and platform metadata, the system shall rank copies of a picture or video by earliest verified date and link the earliest posting account (`UserAccount`) to the media, with its evidence. | done (W2.13, 2026-12-22: `heimdall_fusion::copies`, rules in 03 §9, and the Timeline tab; the operator adds the account) |
 
 ## GEO — Geospatial
 

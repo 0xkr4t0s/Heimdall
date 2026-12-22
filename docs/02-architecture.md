@@ -155,7 +155,7 @@ heimdall/
 | 2 | `heimdall-adapter-sdk` | The `Adapter` trait, the run context traits, manifest, events, the tool kit for external programs, browser, case and reverse-image kits, the test kit | `adapters/base.py`, `testing.py`, `*_kit.py`, `registry.py` |
 | 3 | `heimdall-geoint` | Investigations, clues, candidates, steps, skills registry and lint, routes | `geoint/` (rest) |
 | 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
-| 3 | `heimdall-fusion` | Cross-engine result fusion, routes | `fusion/` |
+| 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |

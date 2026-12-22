@@ -25,6 +25,36 @@ export type AcceptIn = {
 };
 
 /**
+ * AccountLinkOut
+ *
+ * The account that posted a copy, in the graph.
+ */
+export type AccountLinkOut = {
+    /**
+     * Account Id
+     */
+    account_id: string;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Created
+     *
+     * The link is new; otherwise statements were added or seen again.
+     */
+    created: boolean;
+    /**
+     * Link Id
+     */
+    link_id: string;
+    /**
+     * Media Id
+     */
+    media_id: string;
+};
+
+/**
  * AdapterMetrics
  *
  * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
@@ -1182,6 +1212,188 @@ export type ConfirmedLocation = {
      * The picture that was located: the media item, or a frame or crop of it.
      */
     subject_sha256: string;
+};
+
+/**
+ * CopiesOut
+ *
+ * The known copies of an image or video, earliest verified date first.
+ */
+export type CopiesOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Copies
+     */
+    copies: Array<MediaCopy>;
+    /**
+     * First
+     *
+     * The key of the copy with the earliest verified date.
+     */
+    first: string | null;
+    /**
+     * First Account
+     *
+     * The key of the copy whose account posted first.
+     */
+    first_account: string | null;
+    /**
+     * Sha256
+     *
+     * The original asked for, or that the frame or crop was taken from.
+     */
+    sha256: string;
+};
+
+/**
+ * CopyAccount
+ *
+ * Who posted a copy.
+ */
+export type CopyAccount = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Confirmed
+     *
+     * The platform names it as the poster; otherwise only the post's address does.
+     */
+    confirmed: boolean;
+    /**
+     * Entity Id
+     *
+     * Its `UserAccount` in the graph.
+     */
+    entity_id: string | null;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Linked
+     *
+     * That entity is linked to the media.
+     */
+    linked: boolean;
+    /**
+     * Name
+     *
+     * The name it shows.
+     */
+    name: string | null;
+    /**
+     * Result Id
+     *
+     * The run result it was read from.
+     */
+    result_id: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Service
+     *
+     * The platform.
+     */
+    service: string;
+    /**
+     * Url
+     */
+    url: string | null;
+    /**
+     * Username
+     */
+    username: string;
+};
+
+/**
+ * CopyDate
+ *
+ * A date of a copy (03 §9).
+ */
+export type CopyDate = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * From
+     *
+     * The first moment it can mean; null when the copy can be older than the date.
+     */
+    from: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     *
+     * `platform`: the platform's time of the post. `post_id`: the time in the post's number. `crawl`: when a search engine found the picture there. `page`: the page's own word.
+     */
+    kind: 'platform' | 'post_id' | 'crawl' | 'page';
+    /**
+     * Result Id
+     *
+     * The run result it was read from.
+     */
+    result_id: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Stated
+     *
+     * As the source gives it.
+     */
+    stated: string;
+    /**
+     * Until
+     *
+     * The last moment it can mean.
+     */
+    until: string;
+    /**
+     * Verified
+     *
+     * Somebody other than the poster or the page vouches for it.
+     */
+    verified: boolean;
 };
 
 /**
@@ -2858,6 +3070,72 @@ export type Me = {
      * Username
      */
     username: string;
+};
+
+/**
+ * MediaCopy
+ *
+ * One place where an image or video was posted.
+ */
+export type MediaCopy = {
+    /**
+     * Account
+     */
+    account: CopyAccount | null;
+    /**
+     * Dates
+     *
+     * The one it is ranked by first.
+     */
+    dates: Array<CopyDate>;
+    /**
+     * Domain
+     */
+    domain: string | null;
+    /**
+     * Engines
+     *
+     * The search engines that found it.
+     */
+    engines: Array<string>;
+    /**
+     * Key
+     *
+     * Stable while the copy is known.
+     */
+    key: string;
+    /**
+     * Match
+     *
+     * `same_file`: the case's file was downloaded there. `exact`: a search engine calls it an exact match. `looks_same`: nearly the same pHash.
+     */
+    match: 'same_file' | 'exact' | 'looks_same';
+    /**
+     * May Be Earlier
+     *
+     * It ranks after the first copy, but one of its dates leaves room for it to be older.
+     */
+    may_be_earlier: boolean;
+    /**
+     * Media Sha256
+     *
+     * The case's download of it.
+     */
+    media_sha256: string | null;
+    /**
+     * Thumb Url
+     *
+     * As the engine lists it; served by `GET /api/thumbs`.
+     */
+    thumb_url: string | null;
+    /**
+     * Title
+     */
+    title: string | null;
+    /**
+     * Url
+     */
+    url: string;
 };
 
 /**
@@ -5374,6 +5652,65 @@ export type CreateCaptureResponses = {
 };
 
 export type CreateCaptureResponse = CreateCaptureResponses[keyof CreateCaptureResponses];
+
+export type GetCopiesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/copies/{sha256}';
+};
+
+export type GetCopiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CopiesOut;
+};
+
+export type GetCopiesResponse = GetCopiesResponses[keyof GetCopiesResponses];
+
+export type AddCopyAccountData = {
+    body: AddToGraphIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/copies/{sha256}/account';
+};
+
+export type AddCopyAccountErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddCopyAccountError = AddCopyAccountErrors[keyof AddCopyAccountErrors];
+
+export type AddCopyAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccountLinkOut;
+};
+
+export type AddCopyAccountResponse = AddCopyAccountResponses[keyof AddCopyAccountResponses];
 
 export type ListCrossCaseMatchesData = {
     body?: never;
