@@ -96,7 +96,8 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 
 | Source | Adapter | Access / limits | Conf. |
 |--------|---------|-----------------|-------|
-| aisstream.io | `geo_aisstream` (primary) | Free WebSocket `wss://stream.aisstream.io/v0/stream`; API key; server-side only (no browser connections); **3 connections** per account/IP; subscription must be sent within 3 s; bounding boxes required; ≤200 MMSI filter; ≤1 subscription update/s; no SLA, no replay | ✅ |
+| Open Waters AIS | in the collector (`ships.rs`, W3.4) | WebSocket `wss://ais.openwaters.io/v1/stream`, a beta without a promise of uptime ([status](https://status.openwaters.io)). Norway (Kystverket, BarentsWatch), Finland (Digitraffic), elsewhere AISHub (about a minute behind) and volunteers' receivers. **Without a token:** 2 connections per address, 10 new ones a minute, 20 messages/s, boxes of 100 square degrees together, 10 MMSIs. **With a free personal token:** 50 messages/s, 400 square degrees, 50 MMSIs. Faster traffic is thinned, not cut off. Up to 30 minutes are repeated on subscribing. Each message names its source and credit; Heimdall keeps both and `GET /api/geo/collector` lists the credits. Heimdall: at most 6 connections a minute (burst 3). ([API](https://openwaters.io/api/ais/), checked 2026-12-22) | ◐ |
+| aisstream.io | — | Closes on 31 December 2026 and gives out no new keys ([notice](https://aisstream.io), checked 2026-12-22) | ✅ |
 | AISHub | — | Only for contributors: you must feed your own AIS receiver (≥10 vessels, ≥90% uptime). Possible later if the owner runs a receiver. | ✅ |
 | Global Fishing Watch | `geo_gfw` (optional) | Free token; 50,000 requests/day, 1.5M/month; HTTP 429 when exceeded, with 24 h / 30-day blocks; fishing-vessel focus | ✅ |
 | MarineTraffic (Kpler), VesselFinder, Spire (now Kpler) | — | Sales-only / paid. Not planned. | ◐ |

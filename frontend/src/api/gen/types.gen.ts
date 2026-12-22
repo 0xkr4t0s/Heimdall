@@ -1593,7 +1593,7 @@ export type ClueView = {
 /**
  * CollectorOut
  *
- * How the collector is doing (GEO-001, NFR-010).
+ * How the collector is doing (GEO-001, GEO-002, NFR-010).
  */
 export type CollectorOut = {
     /**
@@ -1602,6 +1602,8 @@ export type CollectorOut = {
     active_areas: number;
     /**
      * Active Watches
+     *
+     * Aircraft; vessels are counted in `ships`.
      */
     active_watches: number;
     /**
@@ -1619,6 +1621,7 @@ export type CollectorOut = {
      */
     running: boolean;
     settings: CollectorSettingsOut;
+    ships: ShipsOut;
     /**
      * Sources
      *
@@ -1628,7 +1631,7 @@ export type CollectorOut = {
     /**
      * Stale
      *
-     * Something is watched and no source has answered for five minutes.
+     * Something is watched and no ADS-B service has answered for five minutes.
      */
     stale: boolean;
     storage: CollectorStorage;
@@ -1678,6 +1681,14 @@ export type CollectorStorage = {
      * Samples Bytes
      */
     samples_bytes: number;
+    /**
+     * Vessel Positions Bytes
+     */
+    vessel_positions_bytes: number;
+    /**
+     * Vessel Samples Bytes
+     */
+    vessel_samples_bytes: number;
 };
 
 /**
@@ -5961,6 +5972,106 @@ export type SessionView = {
 };
 
 /**
+ * ShipSource
+ *
+ * How the connection to the AIS network is doing.
+ */
+export type ShipSource = {
+    /**
+     * Areas Left Out
+     *
+     * Ids of the active areas that are more than the network allows this connection.
+     */
+    areas_left_out: Array<string>;
+    /**
+     * Connected
+     */
+    connected: boolean;
+    /**
+     * Error
+     *
+     * The last failure, until a connection stands.
+     */
+    error: string | null;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Last Message
+     *
+     * When the last ship was heard.
+     */
+    last_message: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Resting Until
+     *
+     * It is not tried before this.
+     */
+    resting_until: string | null;
+    /**
+     * Url
+     *
+     * Its home page, to credit it with.
+     */
+    url: string;
+    /**
+     * Vessels Left Out
+     *
+     * MMSIs of the watched vessels that are.
+     */
+    vessels_left_out: Array<string>;
+};
+
+/**
+ * ShipsOut
+ *
+ * How ship tracking is doing (GEO-002).
+ */
+export type ShipsOut = {
+    /**
+     * Active Watches
+     *
+     * Watched vessels.
+     */
+    active_watches: number;
+    /**
+     * Connected
+     *
+     * The collector runs and its connection stands.
+     */
+    connected: boolean;
+    /**
+     * Credits
+     *
+     * The credits to show with the vessels' positions.
+     */
+    credits: Array<string>;
+    /**
+     * Enabled
+     *
+     * A server is set.
+     */
+    enabled: boolean;
+    /**
+     * Source
+     *
+     * `null` before the first try.
+     */
+    source: ShipSource | null;
+    /**
+     * Stale
+     *
+     * Something is watched and the connection does not stand.
+     */
+    stale: boolean;
+};
+
+/**
  * SnippetPart
  */
 export type SnippetPart = {
@@ -7004,6 +7115,272 @@ export type VerifyOut = {
 };
 
 /**
+ * Vessel
+ *
+ * What a vessel last said it is. The crew types it in, so any of it can be missing or wrong.
+ */
+export type Vessel = {
+    /**
+     * Beam M
+     */
+    beam_m: number | null;
+    /**
+     * Callsign
+     */
+    callsign: string | null;
+    /**
+     * Destination
+     */
+    destination: string | null;
+    /**
+     * Draught M
+     */
+    draught_m: number | null;
+    /**
+     * Eta
+     *
+     * When it expects to arrive, `MM-DD HH:MM` in UTC.
+     */
+    eta: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Imo
+     */
+    imo: number | null;
+    /**
+     * Last Seen
+     */
+    last_seen: string;
+    /**
+     * Length M
+     */
+    length_m: number | null;
+    /**
+     * Mmsi
+     *
+     * Nine digits, the first 2 to 9.
+     */
+    mmsi: number;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Ship Type
+     *
+     * The AIS code: 30 fishing, 60 to 69 passengers, 70 to 79 cargo, 80 to 89 tanker, ...
+     */
+    ship_type: number | null;
+};
+
+/**
+ * VesselPoint
+ *
+ * Where a vessel was at one moment.
+ */
+export type VesselPoint = {
+    /**
+     * Cog Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    cog_deg: number | null;
+    /**
+     * Heading Deg
+     *
+     * Where the bow points, degrees from true north.
+     */
+    heading_deg: number | null;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * The kind of report.
+     */
+    method: 'class_a' | 'class_b' | 'long_range';
+    /**
+     * Nav Status
+     *
+     * The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...
+     */
+    nav_status: number | null;
+    /**
+     * Sog Kt
+     *
+     * Speed over the ground in knots.
+     */
+    sog_kt: number | null;
+    /**
+     * Source
+     *
+     * The receiver or feed that heard it.
+     */
+    source: string;
+    /**
+     * Ts
+     *
+     * When the position was heard.
+     */
+    ts: string;
+};
+
+/**
+ * VesselPosition
+ *
+ * The last position of a vessel before a moment.
+ */
+export type VesselPosition = {
+    /**
+     * Cog Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    cog_deg: number | null;
+    /**
+     * Heading Deg
+     *
+     * Where the bow points, degrees from true north.
+     */
+    heading_deg: number | null;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Length M
+     */
+    length_m: number | null;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * The kind of report.
+     */
+    method: 'class_a' | 'class_b' | 'long_range';
+    /**
+     * Mmsi
+     *
+     * Nine digits, the first 2 to 9.
+     */
+    mmsi: number;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Nav Status
+     *
+     * The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...
+     */
+    nav_status: number | null;
+    /**
+     * Ship Type
+     */
+    ship_type: number | null;
+    /**
+     * Sog Kt
+     *
+     * Speed over the ground in knots.
+     */
+    sog_kt: number | null;
+    /**
+     * Source
+     *
+     * The receiver or feed that heard it.
+     */
+    source: string;
+    /**
+     * Ts
+     *
+     * When the position was heard.
+     */
+    ts: string;
+};
+
+/**
+ * VesselPositionsOut
+ *
+ * The vessels in a box at one moment (GEO-002).
+ */
+export type VesselPositionsOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Items
+     */
+    items: Array<VesselPosition>;
+    /**
+     * Sampled
+     *
+     * Taken from the samples, because the positions of that time are gone.
+     */
+    sampled: boolean;
+    /**
+     * Truncated
+     */
+    truncated: boolean;
+};
+
+/**
+ * VesselTrackOut
+ *
+ * A vessel's track, oldest point first (GEO-002).
+ */
+export type VesselTrackOut = {
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Mmsi
+     *
+     * Nine digits, the first 2 to 9.
+     */
+    mmsi: number;
+    /**
+     * Points
+     */
+    points: Array<VesselPoint>;
+    /**
+     * Sampled
+     *
+     * The window holds more positions than one answer, so there is one per sampling interval.
+     */
+    sampled: boolean;
+    /**
+     * To
+     */
+    to: string;
+    /**
+     * Truncated
+     *
+     * It holds more than that, too; the newest are here.
+     */
+    truncated: boolean;
+    /**
+     * Vessel
+     *
+     * `null` when it was never heard.
+     */
+    vessel: Vessel | null;
+};
+
+/**
  * Viewpoint
  */
 export type Viewpoint = {
@@ -7061,7 +7438,7 @@ export type Wait = {
 /**
  * WatchIn
  *
- * An aircraft to watch, by ICAO address, registration or callsign.
+ * An aircraft to watch, by ICAO address, registration or callsign, or a vessel, by MMSI.
  */
 export type WatchIn = {
     /**
@@ -7075,7 +7452,7 @@ export type WatchIn = {
     /**
      * Id Type
      */
-    id_type: 'icao24' | 'registration' | 'callsign';
+    id_type: 'icao24' | 'registration' | 'callsign' | 'mmsi';
     /**
      * Identifier
      */
@@ -7089,7 +7466,7 @@ export type WatchIn = {
 /**
  * WatchOut
  *
- * A watched aircraft (GEO-001).
+ * A watched aircraft or vessel (GEO-001, GEO-002).
  */
 export type WatchOut = {
     /**
@@ -7117,7 +7494,7 @@ export type WatchOut = {
     /**
      * Id Type
      */
-    id_type: 'icao24' | 'registration' | 'callsign';
+    id_type: 'icao24' | 'registration' | 'callsign' | 'mmsi';
     /**
      * Identifier
      */
@@ -7125,7 +7502,7 @@ export type WatchOut = {
     /**
      * Kind
      */
-    kind: 'aircraft';
+    kind: 'aircraft' | 'vessel';
     /**
      * Label
      */
@@ -7134,6 +7511,12 @@ export type WatchOut = {
      * Updated At
      */
     updated_at: string;
+    /**
+     * Vessel
+     *
+     * The vessel with this MMSI, once it was heard.
+     */
+    vessel: Vessel | null;
 };
 
 /**
@@ -7155,7 +7538,7 @@ export type WatchPatch = {
 /**
  * WatchesOut
  *
- * Watched aircraft, oldest first.
+ * Watched aircraft and vessels, oldest first.
  */
 export type WatchesOut = {
     /**
@@ -9490,6 +9873,64 @@ export type GetTrackResponses = {
 };
 
 export type GetTrackResponse = GetTrackResponses[keyof GetTrackResponses];
+
+export type GetVesselPositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Bbox
+         *
+         * `west,south,east,north` in degrees.
+         */
+        bbox: string;
+        /**
+         * At
+         */
+        at?: string | null;
+    };
+    url: '/api/geo/vessel-positions';
+};
+
+export type GetVesselPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: VesselPositionsOut;
+};
+
+export type GetVesselPositionsResponse = GetVesselPositionsResponses[keyof GetVesselPositionsResponses];
+
+export type GetVesselTrackData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Mmsi
+         *
+         * Nine digits, the first 2 to 9.
+         */
+        mmsi: string;
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+    };
+    url: '/api/geo/vessel-tracks';
+};
+
+export type GetVesselTrackResponses = {
+    /**
+     * Successful Response
+     */
+    200: VesselTrackOut;
+};
+
+export type GetVesselTrackResponse = GetVesselTrackResponses[keyof GetVesselTrackResponses];
 
 export type ConfirmCandidateData = {
     body: CandidateConfirm;

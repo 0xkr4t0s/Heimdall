@@ -305,7 +305,7 @@ Reqs: TI-001…005, TI-007. **Exit:** the `domain_pivot` recipe produces a domai
 
 ## M5 — Geospatial
 
-Collector process · adsb.lol / airplanes.live / adsb.fi with fallback · aisstream · OpenSky history (`geo_opensky`) · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.
+Collector process · adsb.lol / airplanes.live / adsb.fi with fallback · ships from Open Waters AIS · OpenSky history (`geo_opensky`) · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.
 Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vessels appear within 2 min → tracks replay on the time slider → a Sentinel-2 scene for the AOI renders, and a before/after comparison is saved as evidence.
 
 ## M6 — Monitoring, forensics, reporting
@@ -489,7 +489,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W3.1 | Monitors and alerts engine: scheduled re-runs, result diffing on stable keys, alerts table and inbox, optional webhook, shared rate limits, pause and backoff; the weekly integrity alert moves onto it. **Built** (2026-12-22): `heimdall-monitors`, the Monitors screen, alerts in the "waiting for you" list; W3.2 adds a row to `WATCHES`. Left: one push to the owner's real webhook | CORE-008, CORE-009 | — | W3-A | Fable 5.2 high | migration 0017, ADR-0041 |
 | W3.2 | Certificate and DNS monitors on `ti_crtsh` and `ti_dns`; whether Censys's free monitoring fits, recorded in 11 | TI-006 | W3.1 | W3-B | Opus 5.5 medium | — |
 | W3.3 | Collector process and flight tracking: the three ADS-B sources with fallback, positions as a time series with retention and downsampling, OpenSky history; storage per day stated. **Built** (2026-12-22: `heimdall-collector`, `geo_opensky`, ADR-0053; to be checked against the real services, and OpenSky with the operator's account) | GEO-001, GEO-008, NFR-010 | — | W3-A | Fable 5.2 medium | migration 0018 |
-| W3.4 | Ship tracking: a persistent aisstream connection with reconnect and backoff, positions and static data | GEO-002 | W3.3 | W3-B | Fable 5.2 medium | migration 0020 (if needed) |
+| W3.4 | Ship tracking: a persistent connection to an AIS network with reconnect and backoff, positions and static data. **Built** (2026-12-22: `heimdall-collector`, ADR-0063; Open Waters instead of aisstream, which closes; to be checked against the real network) | GEO-002 | W3.3 | W3-B | Fable 5.2 medium | migration 0020 |
 | W3.5 | Tracks and time slider on the shared map | GEO-003 (rest) | W3.3 | W3-B | Fable 5.2 medium | — |
 | W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
 | W3.7 | Area alerts (enter, leave, dark, loiter) over the position series; whether Skylight's free vessel detections fit, recorded in 11 | GEO-007 | W3.1, W3.4 | W3-C | Fable 5.2 medium | — |

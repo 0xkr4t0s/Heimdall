@@ -22,17 +22,23 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::adsb::is_icao24;
+use crate::ais::is_vessel;
 use crate::area::Area;
+use crate::fleet::{self, PlacedVessel, Vessel, VesselPoint};
 use crate::flights::STATUS_KEY;
 use crate::process::{CollectorError, HEARTBEAT_KEY};
-use crate::store::{self, Aircraft, Aoi, Bbox, IdType, Placed, Point, Watch};
+use crate::ships::SHIPS_STATUS_KEY;
+use crate::store::{self, Aircraft, Aoi, Bbox, IdType, Placed, Point, SeriesBytes, Subject, Watch};
+use crate::thin::PARKED_EVERY;
 
 /// Points of one track. A flight of ten hours, asked every 30 seconds, has 1,200.
 const MAX_POINTS: i64 = 20_000;
-/// Aircraft on the map at one moment.
-const MAX_AIRCRAFT: i64 = 5_000;
+/// Aircraft, or vessels, on the map at one moment.
+const MAX_PLACED: i64 = 5_000;
 /// An aircraft is shown for this long after its last position.
 const SHOWN_FOR: Duration = Duration::minutes(5);
+/// A vessel at rest reports every three minutes and is stored every ten.
+const VESSEL_SHOWN_FOR: Duration = PARKED_EVERY.saturating_add(Duration::minutes(5));
 /// The longest track asked for at once.
 const MAX_WINDOW: Duration = Duration::days(366);
 /// A source hasn't answered for this long while something is watched: the data is stale.
@@ -59,6 +65,8 @@ where
         .route("/watches/{watch_id}", patch(update_watch).delete(delete_watch))
         .route("/geo/tracks", get(get_track))
         .route("/geo/positions", get(get_positions))
+        .route("/geo/vessel-tracks", get(get_vessel_track))
+        .route("/geo/vessel-positions", get(get_vessel_positions))
         .route("/geo/collector", get(get_collector))
         .with_state(state)
 }
@@ -262,6 +270,20 @@ fn identifier(id_type: IdType, text: &str) -> Result<String, String> {
     }
 }
 
+fn mmsi(text: &str) -> Result<i32, String> {
+    let digits = text.trim();
+    let number = digits.parse().ok().filter(|n| digits.len() == 9 && is_vessel(i64::from(*n)));
+    number.ok_or_else(|| "a ship's MMSI has nine digits and starts with 2 to 9, like 244123456".to_owned())
+}
+
+/// The identifier of a watch, as the sources spell it.
+fn watched(subject: Subject, text: &str) -> Result<String, String> {
+    match subject {
+        Subject::Aircraft(id_type) => identifier(id_type, text),
+        Subject::Vessel => mmsi(text).map(|mmsi| mmsi.to_string()),
+    }
+}
+
 async fn list_watches(State(state): State<CollectorState>, query: QueryParams) -> Answer {
     let items = store::watches(&mut *state.db.acquire().await?, query.get("case_id"), None).await?;
     Ok(output::json(StatusCode::OK, &ItemsOut { items }))
@@ -305,19 +327,20 @@ async fn create_watch(State(state): State<CollectorState>, raw: RawBody) -> Answ
     let input = v.body::<WatchIn>(&raw);
     let named = input.as_ref().and_then(|input| {
         check_label(&mut v, &input.label);
-        let id_type = IdType::from_name(&input.id_type).ok_or_else(|| literal_message(&IdType::NAMES));
-        let id_type = v.check(&["body", "id_type"], id_type)?;
-        Some((id_type, v.check(&["body", "identifier"], identifier(id_type, &input.identifier))?))
+        let subject = Subject::from_name(&input.id_type).ok_or_else(|| literal_message(&Subject::NAMES));
+        let subject = v.check(&["body", "id_type"], subject)?;
+        Some((subject, v.check(&["body", "identifier"], watched(subject, &input.identifier))?))
     });
     v.finish()?;
-    let (Some(input), Some((id_type, identifier))) = (input, named) else { return Err(unread()) };
+    let (Some(input), Some((subject, identifier))) = (input, named) else { return Err(unread()) };
     check_case(&state.db, input.case_id.as_deref()).await?;
     let mut tx = state.db.begin().await?;
     let case_id = input.case_id.as_deref();
     let created =
-        store::create_watch(&mut tx, case_id, id_type, &identifier, input.label.trim(), input.active).await?;
+        store::create_watch(&mut tx, case_id, subject, &identifier, input.label.trim(), input.active).await?;
     tx.commit().await?;
-    let id = created.ok_or_else(|| Problem::new(409, "this aircraft is already watched here"))?;
+    let id = created
+        .ok_or_else(|| Problem::new(409, format!("this {} is already watched here", subject.kind())))?;
     show_watch(&state, &id, StatusCode::CREATED).await
 }
 
@@ -354,6 +377,19 @@ fn time_param(v: &mut Validator, p: Param<'_>) -> Option<OffsetDateTime> {
     v.check(&loc, datetime(raw))
 }
 
+/// The window of a track: the last 24 hours unless told otherwise.
+fn window(v: &mut Validator, query: &QueryParams) -> (OffsetDateTime, OffsetDateTime) {
+    let to = time_param(v, query.param("to")).unwrap_or_else(utcnow);
+    let from = time_param(v, query.param("from")).unwrap_or(to - Duration::DAY);
+    if from > to || to - from > MAX_WINDOW {
+        v.check::<()>(
+            &["query", "from"],
+            Err("the window has to be up to 366 days, from first to last".to_owned()),
+        );
+    }
+    (from, to)
+}
+
 #[derive(Serialize)]
 struct TrackOut {
     kind: &'static str,
@@ -375,14 +411,7 @@ async fn get_track(State(state): State<CollectorState>, query: QueryParams) -> A
     v.choice(query.param("kind"), &["aircraft"], Some("aircraft"));
     let id = v.string(query.param("id"), StrRule::required());
     let id = if v.is_ok() { v.check(&["query", "id"], identifier(IdType::Icao24, &id)) } else { None };
-    let to = time_param(&mut v, query.param("to")).unwrap_or_else(utcnow);
-    let from = time_param(&mut v, query.param("from")).unwrap_or(to - Duration::DAY);
-    if from > to || to - from > MAX_WINDOW {
-        v.check::<()>(
-            &["query", "from"],
-            Err("the window has to be up to 366 days, from first to last".to_owned()),
-        );
-    }
+    let (from, to) = window(&mut v, &query);
     v.finish()?;
     let Some(id) = id else { return Err(unread()) };
     let mut conn = state.db.acquire().await?;
@@ -390,6 +419,36 @@ async fn get_track(State(state): State<CollectorState>, query: QueryParams) -> A
     let store::Track { points, sampled, truncated } =
         store::track(&mut conn, &id, from, to, MAX_POINTS).await?;
     let track = TrackOut { kind: "aircraft", id, from, to, aircraft, points, sampled, truncated };
+    Ok(output::json(StatusCode::OK, &track))
+}
+
+#[derive(Serialize)]
+struct VesselTrackOut {
+    mmsi: i32,
+    #[serde(serialize_with = "time")]
+    from: OffsetDateTime,
+    #[serde(serialize_with = "time")]
+    to: OffsetDateTime,
+    /// What it last said it is; none when it was never heard.
+    vessel: Option<Vessel>,
+    points: Vec<VesselPoint>,
+    sampled: bool,
+    truncated: bool,
+}
+
+/// Where a vessel was, the last 24 hours unless told otherwise (GEO-002).
+async fn get_vessel_track(State(state): State<CollectorState>, query: QueryParams) -> Answer {
+    let mut v = Validator::new();
+    let id = v.string(query.param("mmsi"), StrRule::required());
+    let id = if v.is_ok() { v.check(&["query", "mmsi"], mmsi(&id)) } else { None };
+    let (from, to) = window(&mut v, &query);
+    v.finish()?;
+    let Some(mmsi) = id else { return Err(unread()) };
+    let mut conn = state.db.acquire().await?;
+    let vessel = fleet::vessels(&mut conn, &[mmsi]).await?.pop();
+    let store::Track { points, sampled, truncated } =
+        fleet::track(&mut conn, mmsi, from, to, MAX_POINTS).await?;
+    let track = VesselTrackOut { mmsi, from, to, vessel, points, sampled, truncated };
     Ok(output::json(StatusCode::OK, &track))
 }
 
@@ -407,34 +466,71 @@ fn bbox(text: &str) -> Result<Bbox, String> {
 }
 
 #[derive(Serialize)]
-struct PositionsOut {
+struct PositionsOut<T> {
     #[serde(serialize_with = "time")]
     at: OffsetDateTime,
-    items: Vec<Placed>,
+    items: Vec<T>,
     /// Taken from the samples, because the positions of that time are gone.
     sampled: bool,
     truncated: bool,
 }
 
+/// A box at one moment, as asked for.
+struct Moment {
+    area: Bbox,
+    at: OffsetDateTime,
+    /// The positions of that time are gone, so the samples are asked.
+    sampled: bool,
+    /// How long before `at` a position may be.
+    within: Duration,
+}
+
+impl Moment {
+    /// `shown_for` is how long something is shown after its last position.
+    fn read(state: &CollectorState, query: &QueryParams, shown_for: Duration) -> Result<Self, Fail> {
+        let mut v = Validator::new();
+        let area = v.string(query.param("bbox"), StrRule::required());
+        let area = if v.is_ok() { v.check(&["query", "bbox"], bbox(&area)) } else { None };
+        let now = utcnow();
+        let at = time_param(&mut v, query.param("at")).unwrap_or(now);
+        v.finish()?;
+        let Some(area) = area else { return Err(unread()) };
+        let collector = &state.settings.collector;
+        let sampled = now - at > Duration::days(i64::from(collector.retention_days));
+        let two_samples = Duration::seconds(2 * i64::from(collector.sample_s));
+        Ok(Self { area, at, sampled, within: if sampled { two_samples } else { shown_for } })
+    }
+
+    /// `items` are up to one more than fit.
+    fn answer<T: Serialize>(&self, mut items: Vec<T>) -> Response {
+        let truncated = i64::try_from(items.len()).is_ok_and(|n| n > MAX_PLACED);
+        if truncated {
+            items.pop();
+        }
+        let Self { at, sampled, .. } = *self;
+        output::json(StatusCode::OK, &PositionsOut { at, items, sampled, truncated })
+    }
+}
+
 /// The aircraft in a box at one moment, now unless told otherwise (GEO-001).
 async fn get_positions(State(state): State<CollectorState>, query: QueryParams) -> Answer {
-    let mut v = Validator::new();
-    let area = v.string(query.param("bbox"), StrRule::required());
-    let area = if v.is_ok() { v.check(&["query", "bbox"], bbox(&area)) } else { None };
-    let now = utcnow();
-    let at = time_param(&mut v, query.param("at")).unwrap_or(now);
-    v.finish()?;
-    let Some(area) = area else { return Err(unread()) };
-    let collector = &state.settings.collector;
-    let sampled = now - at > Duration::days(i64::from(collector.retention_days));
-    let within = if sampled { Duration::seconds(2 * i64::from(collector.sample_s)) } else { SHOWN_FOR };
+    let moment = Moment::read(&state, &query, SHOWN_FOR)?;
+    let Moment { area, at, sampled, within } = moment;
     let mut conn = state.db.acquire().await?;
-    let mut items = store::placed_at(&mut conn, area, at, within, sampled, MAX_AIRCRAFT + 1).await?;
-    let truncated = i64::try_from(items.len()).is_ok_and(|n| n > MAX_AIRCRAFT);
-    if truncated {
-        items.pop();
-    }
-    Ok(output::json(StatusCode::OK, &PositionsOut { at, items, sampled, truncated }))
+    let items: Vec<Placed> = store::placed_at(&mut conn, area, at, within, sampled, MAX_PLACED + 1).await?;
+    Ok(moment.answer(items))
+}
+
+/// The vessels in a box at one moment, now unless told otherwise (GEO-002).
+async fn get_vessel_positions(State(state): State<CollectorState>, query: QueryParams) -> Answer {
+    let moment = Moment::read(&state, &query, VESSEL_SHOWN_FOR)?;
+    let Moment { area, at, sampled, within } = moment;
+    let mut conn = state.db.acquire().await?;
+    // A vessel at rest has no sample in every interval.
+    let within = within.max(VESSEL_SHOWN_FOR);
+    let items: Vec<PlacedVessel> =
+        fleet::placed_at(&mut conn, area, at, within, sampled, MAX_PLACED + 1).await?;
+    Ok(moment.answer(items))
 }
 
 #[derive(Serialize)]
@@ -446,9 +542,18 @@ struct SettingsOut {
 }
 
 #[derive(Serialize)]
-struct StorageOut {
-    positions_bytes: i64,
-    samples_bytes: i64,
+struct ShipsOut {
+    /// A server is set.
+    enabled: bool,
+    /// The collector runs and its connection stands.
+    connected: bool,
+    /// Something is watched and the connection doesn't stand.
+    stale: bool,
+    active_watches: usize,
+    /// How the connection is doing, as the collector last wrote it; none before its first try.
+    source: Option<Value>,
+    /// The credits to show with the vessels' positions.
+    credits: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -465,15 +570,16 @@ struct CollectorOut {
     last_answer: Option<OffsetDateTime>,
     /// How each source is doing, as the collector last wrote it; empty before its first round.
     sources: Vec<Value>,
+    ships: ShipsOut,
     settings: SettingsOut,
-    storage: StorageOut,
+    storage: SeriesBytes,
 }
 
 /// How the collector is doing: running, which sources answer, how much is stored.
 async fn get_collector(State(state): State<CollectorState>) -> Answer {
     let mut redis = state.redis.clone();
-    let (heartbeat, status): (Option<String>, Option<String>) =
-        redis.mget(&[HEARTBEAT_KEY, STATUS_KEY]).await?;
+    let (heartbeat, status, ships): (Option<String>, Option<String>, Option<String>) =
+        redis.mget(&[HEARTBEAT_KEY, STATUS_KEY, SHIPS_STATUS_KEY]).await?;
     let heartbeat = heartbeat.and_then(|h| h.parse::<f64>().ok());
     #[allow(clippy::cast_possible_truncation)] // whole seconds of our own clock
     let heartbeat = heartbeat.and_then(|h| OffsetDateTime::from_unix_timestamp(h as i64).ok());
@@ -481,8 +587,20 @@ async fn get_collector(State(state): State<CollectorState>) -> Answer {
     let last_answer = sources.iter().filter_map(|s| datetime(s["last_ok"].as_str()?).ok()).max();
     let mut conn = state.db.acquire().await?;
     let targets = store::targets(&mut conn).await?;
-    let (positions_bytes, samples_bytes) = store::series_bytes(&mut conn).await?;
+    let storage = store::series_bytes(&mut conn).await?;
     let collector = &state.settings.collector;
+    let source: Option<Value> = ships.and_then(|s| serde_json::from_str(&s).ok());
+    let vessels = fleet::watched(&mut conn).await?;
+    let enabled = !collector.ais_url.is_empty();
+    let connected = enabled && heartbeat.is_some() && source.as_ref().is_some_and(|s| s["connected"] == true);
+    let ships = ShipsOut {
+        enabled,
+        connected,
+        stale: enabled && !connected && !vessels.is_empty(),
+        active_watches: vessels.mmsis.len(),
+        source,
+        credits: fleet::credits(&mut conn).await?,
+    };
     let stale = !targets.is_empty() && last_answer.is_none_or(|at| utcnow() - at > STALE_AFTER);
     let out = CollectorOut {
         running: heartbeat.is_some(),
@@ -492,13 +610,14 @@ async fn get_collector(State(state): State<CollectorState>) -> Answer {
         stale,
         last_answer,
         sources,
+        ships,
         settings: SettingsOut {
             poll_s: collector.poll_s,
             sources: collector.flight_sources.iter().map(|s| s.as_str()).collect(),
             retention_days: collector.retention_days,
             sample_s: collector.sample_s,
         },
-        storage: StorageOut { positions_bytes, samples_bytes },
+        storage,
     };
     Ok(output::json(StatusCode::OK, &out))
 }
@@ -521,6 +640,14 @@ mod tests {
             (IdType::Callsign, "ABCDEFGHI"),
         ] {
             assert!(identifier(id_type, bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn geo002_an_mmsi_is_a_ships() {
+        assert_eq!(mmsi(" 244123456 "), Ok(244_123_456));
+        for bad in ["", "24412345", "2441234567", "002442000", "111244001", "+24412345", "24412345a"] {
+            assert!(mmsi(bad).is_err(), "{bad}");
         }
     }
 

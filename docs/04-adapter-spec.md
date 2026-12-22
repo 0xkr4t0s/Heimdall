@@ -9,7 +9,7 @@ Version 0.2 · 2026-12-18 (Rust contract, card R13). Version 0.1 · 2026-10-03. 
 | `api` | `default` | crt.sh, RDAP, Companies House, GLEIF, OpenSky (flight history), GDELT, urlscan |
 | `tool` | `default` / `media` | Maigret, Sherlock, ExifTool, yt-dlp, holehe, ffmpeg-based keyframes, Pillow crops, Whisper transcription (`media_transcribe`, ADR-0018) |
 | `browser` | `browser` | Google Lens, Yandex, TinEye, page capture, social profile capture |
-| `collector` | (collector process) | aisstream.io WebSocket, ADS-B AOI polling |
+| `collector` | (collector process) | Open Waters AIS WebSocket, ADS-B AOI polling |
 | `ai` | `ai` | entity extraction, summarisation |
 
 ## 2. Directory layout (one per adapter)
@@ -257,11 +257,11 @@ Changing a default weight changes the golden set (`tests/unit/fusion_golden.json
 - Maigret and Sherlock both run under `inv_username` ([ADR-0027](adr/0027-username-tools-in-their-own-venvs-recursion-in-the-adapter.md)); a thin orchestrator adapter merges their output by platform. Maigret's parsed profile fields take precedence. Each runs offline-first (`maigret --no-autoupdate`, `sherlock --local`: the site lists bundled with the pinned versions), once per identifier, with one rate token each. Recursion (INV-002) is the adapter's, not Maigret's (`--no-recursion`): each hop searches the usernames and IDs the previous hop's profiles named. A search with no hits whose site checks mostly failed (`max_error_ratio`) is `SourceUnavailable` for the operator's username, so a dead route fails closed instead of reporting "no accounts". Sherlock's site names are mapped to Maigret's by `platforms.json` (regenerate with `scripts/username_platforms.py` after a bump).
 
 ## 7. Collector sources
-- What the collector asks around the clock is not an adapter: no job runs it. The ADS-B services are entries in `heimdall-collector`'s `source.rs` ([ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)). A lookup that a job makes once, such as OpenSky's history, is an adapter like any other.
-- The rules for outside sources hold: requests through `heimdall-egress` on `HEIMDALL_COLLECTOR__ROUTE`, failing closed; a token from the source's bucket before each request; the adapters' error types; no key or query in an error or a log.
-- The process owns persistence. A failed source rests (30 s, doubled up to 5 minutes, with jitter; as long as its `Retry-After` says; an hour after a 401 or 403) and the next one is asked.
+- What the collector asks around the clock is not an adapter: no job runs it. The ADS-B services are entries in `heimdall-collector`'s `source.rs` ([ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)); the AIS network is one lasting connection (`ships.rs`, [ADR-0063](adr/0063-ships-come-from-open-waters-over-one-connection.md)). A lookup that a job makes once, such as OpenSky's history, is an adapter like any other.
+- The rules for outside sources hold: requests and WebSockets (`connect_websocket`) through `heimdall-egress` on `HEIMDALL_COLLECTOR__ROUTE`, failing closed; a token from the source's bucket before each request; the adapters' error types; no key or query in an error or a log.
+- The process owns persistence. A failed source rests (30 s, doubled up to 5 minutes, with jitter; as long as its `Retry-After` says; an hour after a 401 or 403) and the next one is asked. The AIS connection rests 5 s first, as there is no next one.
 - Sources must handle subscription changes without restarting the process.
-- Sources report their last answer to Redis, and `GET /api/geo/collector` calls the data stale after 5 minutes without one while something is watched.
+- Sources report their last answer to Redis, and `GET /api/geo/collector` calls the data stale after 5 minutes without one while something is watched. For ships it is stale while the connection doesn't stand.
 
 ## 8. Testing requirements (summary; full detail in [08-test-plan.md](08-test-plan.md))
 - `parse.rs` unit tests on at least 2 fixtures (one normal, one edge or empty result).

@@ -15,7 +15,7 @@ flowchart LR
   OP([Operator]) -- browser over localhost / Tailscale --> H[Heimdall]
   H -- browser automation --> SE[Search engines<br/>Google Lens, Yandex, TinEye]
   H -- HTTP APIs --> API[Public / keyed APIs<br/>crt.sh, RDAP, Companies House, GLEIF,<br/>adsb.lol, OpenSky, Copernicus, GDELT, ...]
-  H -- WebSocket --> AIS[aisstream.io]
+  H -- WebSocket --> AIS[Open Waters AIS]
   H -- Tor --> ONION[Onion services / Ahmia]
   H -- HTTPS --> LLM[Claude API<br/>or local Ollama]
   H -- Save Page Now --> ARC[Internet Archive / archive.today]
@@ -54,7 +54,7 @@ flowchart TB
 | `api` | HTTP API, auth, serves the built SPA, streams job events over SSE, enqueues jobs. **Never calls external sources itself.** | 1 |
 | `worker` | Runs non-browser adapters (HTTP APIs, CLI tools like Maigret/ExifTool/ffmpeg/yt-dlp), media processing, AI tasks, cron (monitors, integrity checks, dataset refresh). One process per queue: `worker` (`default`), `media-worker` (`media`: downloads, keyframes, OCR, transcription), `ai-worker` (`ai`: entity extraction, M2.7; case summaries and next-step suggestions, M2.10). | 1–N processes |
 | `browser-worker` | Runs browser adapters (reverse image engines, page capture, social capture) using persistent Playwright profiles. Serves its display over VNC on the internal network; the API relays it for CAPTCHA handoff. | 1 (concurrency = number of profiles) |
-| `collector` | Long-running ingest loops: aisstream.io WebSocket and ADS-B polling for AOIs and watches. Writes to TimescaleDB hypertables. | 1 |
+| `collector` | Long-running ingest loops: a WebSocket to an AIS network and ADS-B polling for AOIs and watches. Writes to TimescaleDB hypertables. | 1 |
 | `postgres` | System of record: cases, jobs (the run queues too, ADR-0044), entities, statements, evidence metadata, audit log, time series, geo. | 1 |
 | `redis` | Central rate-limit token buckets, pub/sub for job progress events, short-lived caches. | 1 |
 | `evidence` volume | Content-addressed blob storage (`/evidence/sha256/ab/cd/<hash>`). See [05-evidence-spec.md](05-evidence-spec.md). | — |
@@ -157,7 +157,7 @@ heimdall/
 | 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
 | 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
-| 3 | `heimdall-collector` | The collector process: areas and watched aircraft, polling the ADS-B services with fallback, the position series and its retention (GEO-001, NFR-010); routes | new in Rust (W3.3) |
+| 3 | `heimdall-collector` | The collector process: areas, watched aircraft and vessels, polling the ADS-B services with fallback, the connection to the AIS network, the position series and their retention (GEO-001, GEO-002, NFR-010); routes | new in Rust (W3.3, W3.4) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
 | 4 | `heimdall-adapters` | The adapter catalogue: the one list of compiled-in adapters (`registry()`), and each adapter crate re-exported under its adapter name (`heimdall_adapters::ai_extract`) | `Registry.discover()` |
@@ -226,7 +226,7 @@ When an adapter detects a CAPTCHA or interstitial (via per-engine `challenge` se
 
 ### 6.4 Continuous collection (GEO-001/002)
 
-The collector (`heimdall-collector`) reads the active AOIs and watches from Postgres at the start of every round, so a change needs no restart; those of an archived case don't count. The AIS loop (W3.4) keeps one aisstream subscription whose bounding boxes and MMSI filter are rebuilt when AOIs change. The ADS-B loop asks, every `HEIMDALL_COLLECTOR__POLL_S` seconds (30), one question per AOI (the circle around it; what lies outside the AOI is left out) and one per hundred watched aircraft of a kind of identifier. Each goes to the first source that isn't resting after a failure and has a token left ([ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)). Points go into `geo.aircraft_position` / `geo.vessel_position` hypertables, and one per aircraft and interval into `geo.aircraft_sample`. A repeated position isn't stored, and a parked aircraft only every ten minutes. Once an hour the collector drops positions past the retention period and compresses settled chunks. Monitors (GEO-007) evaluate on new points.
+The collector (`heimdall-collector`) reads the active AOIs and watches from Postgres at the start of every round, so a change needs no restart; those of an archived case don't count. The AIS loop keeps one connection to Open Waters, or to the server in `HEIMDALL_COLLECTOR__AIS_URL`, with one subscription: the bounding boxes of the AOIs (what lies outside an AOI is left out) and the MMSIs of the watched vessels, as many as the server allows. It looks for changes every 10 seconds, stores what it heard every 5, gives the connection up after 90 seconds of silence, and opens it again after 5 seconds, doubled up to 5 minutes ([ADR-0063](adr/0063-ships-come-from-open-waters-over-one-connection.md)). With nothing to watch it hangs up. The ADS-B loop asks, every `HEIMDALL_COLLECTOR__POLL_S` seconds (30), one question per AOI (the circle around it; what lies outside the AOI is left out) and one per hundred watched aircraft of a kind of identifier. Each goes to the first source that isn't resting after a failure and has a token left ([ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)). Points go into `geo.aircraft_position` / `geo.vessel_position` hypertables, and one per aircraft or vessel and interval into `geo.aircraft_sample` / `geo.vessel_sample`. A repeated position isn't stored, a ship under way every 30 seconds at most, and a parked aircraft or a ship in port only every ten minutes. Once an hour the collector drops positions past the retention period and compresses settled chunks. Monitors (GEO-007) evaluate on new points.
 
 ## 7. Cross-cutting concerns
 

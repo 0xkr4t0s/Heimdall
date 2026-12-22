@@ -1,0 +1,160 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mmsi, name, callsign, imo, ship_type, length_m, beam_m, draught_m, destination, eta, first_seen,\n                last_seen\n         FROM geo.vessel WHERE mmsi = ANY($1) ORDER BY mmsi",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "mmsi"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "callsign",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "callsign"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "imo",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "imo"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "ship_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "ship_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "length_m",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "length_m"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "beam_m",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "beam_m"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "draught_m",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "draught_m"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "destination",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "destination"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "eta",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "eta"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "first_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "first_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "last_seen"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "21d803c9ff3c6512472d1696b2466954b3dd42c87bf536aca4c459d04b1f877c"
+}

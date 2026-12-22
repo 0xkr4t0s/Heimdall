@@ -2372,6 +2372,7 @@ name = "heimdall-collector"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "futures",
  "heimdall-adapter-sdk",
  "heimdall-core",
  "heimdall-egress",
@@ -2435,6 +2436,7 @@ dependencies = [
 name = "heimdall-egress"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "heimdall-core",
  "pretty_assertions",
  "redis",
@@ -2443,6 +2445,7 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tokio",
+ "tokio-tungstenite 0.29.0",
 ]
 
 [[package]]
