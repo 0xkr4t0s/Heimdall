@@ -5,8 +5,8 @@
 //! never expanded again. A prompt changes by adding a new version file, never by editing an old one:
 //! stored AI outputs name the version that produced them (AI-002).
 //!
-//! The shipped prompts are compiled in ([`Prompts::shipped`]); they are copies of the Python
-//! backend's files, checked equal while the backend exists. [`Prompts::dir`] reads another
+//! The shipped prompts are compiled in ([`Prompts::shipped`]). Those the Python backend also has are
+//! copies of its files, checked equal while it exists; later ones (`geolocate_*`) exist only here. [`Prompts::dir`] reads another
 //! directory, as the Python functions' `directory` argument does.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,9 +19,11 @@ use regex::Regex;
 use crate::pystr::{py_repr, py_strip};
 
 /// The prompt files that ship with Heimdall, by file name.
-pub const SHIPPED: [(&str, &str); 4] = [
+pub const SHIPPED: [(&str, &str); 6] = [
     ("case_summary.v1.md", include_str!("../prompts/case_summary.v1.md")),
     ("extract_entities.v1.md", include_str!("../prompts/extract_entities.v1.md")),
+    ("geolocate_round.v1.md", include_str!("../prompts/geolocate_round.v1.md")),
+    ("geolocate_triage.v1.md", include_str!("../prompts/geolocate_triage.v1.md")),
     ("ping.v1.md", include_str!("../prompts/ping.v1.md")),
     ("suggest_pivots.v1.md", include_str!("../prompts/suggest_pivots.v1.md")),
 ];

@@ -629,6 +629,17 @@ Fixtures from `scripts/rust_parity/web_search_fixtures.py`, which calls the Pyth
 - Contract tests on Chromium (`heimdall-adapters/tests/web_search.rs`): every run is noisy and the adapter is a browser adapter; GEO-023 search, capture and results; a page that says no results is zero results; UI-003 a challenge is handed to the operator; an outright refusal is blocked, not zero results; read mode keeps the visible text of result pages as text evidence; internal addresses are never opened; pages that can't be read are reported and skipped. The canary is `#[ignore = "live: …"]`.
 - GEO-023 parity (`tests/parity.rs`): the input schema and raw inputs as pydantic judges them; results pages parse into the hits Python finds; result links (DuckDuckGo redirects, Python's `urlsplit` and `parse_qsl`) lead where Python says; search URLs; the text kept from read pages; internal addresses refused as Python refuses them.
 
+### Critical test cases, `heimdall-adapter-ai-geolocate` (card MG.7b)
+
+No reference adapter, so no parity fixtures. The skills in the tests are made up. `tests/adapter.rs` runs rounds on the SDK's test kit with a scripted model; `heimdall-worker`'s `tests/geolocate.rs` runs them through the real runtime.
+
+- GEO-011: the reply schemas fit structured outputs (every key required, no unions); the prompts name exactly the closed lists and reply keys the code checks; triage adds guesses capped at 0.3 and no clues; a later round tells the model the clues, candidates, solver state and operator notes under short names and maps the answer back; answers outside the closed lists, repeats, rejected clues and places, and references to nothing are dropped with a reason while the rest is written; a clue read in a crop lands on the subject; tool results are given in full once, then as one line; an invalid answer, a cancel, a model without vision and a video write nothing; a round lost after its step ends as recorded without a second call; a small context gets less text and one picture.
+- GEO-013: skills asked for come first, then by scene; region-bound ones that no longer fit stay out; a clue records `skill@version` only of a loaded skill; an empty pack works; reference files load in the round after.
+- GEO-014: only offered tools are described and asked for, none when no call could be used; labels become hashes and crops the picture's own pixels; a call that already succeeded isn't repeated.
+- GEO-012, GEO-015: a finished feature search reaches the solver once, with every hit of the stored answer, marked truncated when hits are missing.
+- Text in tool results and clues can't close a block of the prompt or pose as an operator note.
+- End to end (`heimdall-worker`): from `start` to waiting with a shortlist through triage, a crop job and a second round, with the budget counted from the spend ledger, the skill recorded, and no outside tool described while the case has noisy actions off. The live run on the operator's photos is ignored in CI.
+
 ### Critical test cases, `heimdall-adapter-geo-streetlevel` (card MG.5c)
 
 There is no Python adapter to match; a scripted server plays the API and its picture store. The search answer is hand-written after Mapillary's documentation.

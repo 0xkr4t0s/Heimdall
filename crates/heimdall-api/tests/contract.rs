@@ -130,6 +130,7 @@ async fn replays_the_python_api_recording() {
 
     let client = redis::Client::open(redis_url()).unwrap();
     let store = FilesystemBlobStore::new(&settings.evidence_dir).unwrap();
+    // What Python recorded: its `GET /api/adapters` has none of the adapters built in Rust alone.
     let registry = heimdall_adapters::reference_registry(&[]).unwrap();
     let enqueuer: Arc<dyn Enqueuer> = Arc::new(PgEnqueuer::new(db.clone()));
     let tile_service = Arc::new(TileService::new(settings.clone(), redis.clone()));
