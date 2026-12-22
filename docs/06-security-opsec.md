@@ -107,7 +107,7 @@ Anybody can write text that the geolocation agent reads: a page, a search result
 
 ## 11. Coding agent and local helper (AI-016, NFR-013)
 
-Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helper is built (card K1); the coding container and the review of its changes are cards K2 and K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
+Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helper and the coding container are built (cards K1 and K2); the review of its changes is card K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
 
 **The helper**
 
@@ -117,16 +117,23 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
 - **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
 - Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
-- What someone who controls the API can do through the helper is what the list offers: at present, ask how Docker is and start the test container.
+- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, and delete its sessions and sign-in. That reaches the operator's Claude account, and neither the computer nor a file on it.
 
 **Its containers**
 
 - Images are built on the operator's computer from files inside the helper, on base images named by digest. No ready-made image is pulled and run.
-- Each runs as an ordinary user without capabilities, can't gain rights, has a read-only system and no host folder, writes only to a scratch folder in memory, and is limited in memory, processors, processes and time. It is removed when it ends, is cancelled or loses its connection, and the next helper removes what a killed one left.
+- Each runs as an ordinary user without capabilities, can't gain rights, has a read-only system and no host folder, writes only to a scratch folder in memory (the coding container also to volumes of the helper's, below), and is limited in memory, processors, processes and time. It is removed when it ends, is cancelled or loses its connection, and the next helper removes what a killed one left.
 - Its network is internal and its own. The computer has no address on it, and the only other machine is a proxy that passes TLS connections to the `host:port` pairs the action lists, refuses the rest, and refuses a listed name that leads to a private address.
 - `heimdall-helper test`, or *Test a sealed container* in Settings, starts a container that tries all of this and lists what held.
 
-**The coding agent (planned)**
+**The coding container (AI-016)**
 
-- The coding container has no evidence, database, keys, host files or GitHub credentials, and no path to Heimdall's network. No captured page enters it on its own.
-- A sign-in belongs to the program it was made for. Heimdall and the helper never read it, and a container that builds code never shares it with one that sees case text.
+- It has no evidence, database, keys, host files or GitHub credentials, and no path to Heimdall's network. No captured page enters it on its own. It is sealed like the others and isn't tied to a case.
+- **Two containers make a session.** The first copies the source into a volume of the session, on a new branch; it reaches only the repository's host and doesn't get Claude's sign-in. The second runs Claude Code on that copy. It reaches Claude (`api.anthropic.com`, `claude.ai`, `platform.claude.com`) and where builds get their packages (crates.io, npm, `nodejs.org`), and not GitHub, so nothing can be pushed from it.
+- **Claude Code is unmodified**, at a version pinned with its hash. The operator signs in through its own flow in its own terminal, and it keeps the sign-in in a volume that only this container gets. Heimdall and the helper never look into that volume; they can only delete it. What the terminal shows passes through both, a sign-in link included, and neither writes it down.
+- A sign-in belongs to the program it was made for: a container that builds code never shares it with one that sees case text. A malicious package in a build could still take Claude's sign-in or plant something beside it. The proxy limits where it could go. *Remove Claude's sign-in* deletes that volume.
+- Settings that a session can't change turn off Claude's web search and page fetching, its connectors, remote control and self-update.
+- **The terminal** (`/api/code/terminal`) makes the live view's checks ([ADR-0013](adr/0013-live-view-through-the-api.md)): the session cookie, an `Origin` of this host, and a token that works once within 60 seconds. While something is typed the sign-in is checked again each minute, because a terminal stays open for hours. The last 1 MiB it showed is in the API's memory, for a tab that opens later.
+- **A drafted prompt** ("Fix this tool") holds the tool's name, version and error. The operator reads and can change it, the secret guard (§7) refuses it when one of Heimdall's secrets is in it, and it is put in the terminal without being sent. What the operator types or pastes there themselves isn't checked, and the panel says that it leaves the computer.
+- The audit log says when a session started and ended, when a terminal was opened, and that a prompt was put in and how long it was. It never holds what was typed or shown.
+- A session is stopped when it passes its limit on disk or time. Its volume stays until the operator deletes it.

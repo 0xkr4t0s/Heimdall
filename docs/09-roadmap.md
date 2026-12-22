@@ -432,6 +432,8 @@ Chosen by the owner on 2026-12-22 ([ADR-0062](adr/0062-coding-agent-behind-a-loc
 
 **Status (2026-12-22), K1:** built. The connection uses the Noise protocol in place of signed challenges: it proves both sides the same way and also encrypts and numbers everything after ([ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). The shared types are a crate of their own, `heimdall-helper-protocol`. NFR-013 stays `in-progress` until the helper has run once on a Mac; CI builds and tests it there, without Docker. How to add an action, for K2 and S2, is in `tools/helper/README.md`.
 
+**Status (2026-12-22), K2:** built. The first step held: Claude Code's sign-in screen works in the sealed container, and a full build, lint and test run of the workspace fits in 8 GB of memory and takes about 40 GB of disk and 22 minutes on four processors. AI-016 stays `in-progress` until K3 is in and the operator has signed in once on their own computer. The image has no Chromium, so the tests that drive a real browser run in CI only.
+
 **Order.** K1, K2, K3. K1 also opens the way for the coding subscriptions that need a local program: they add an action to its list (a provider, a model, system text, a prompt, pictures and a schema in; text, token counts and the model that answered out) and containers of their own.
 
 **Proposed, not chosen.** Installing a merged change from Heimdall with a backup and a way back, confirmed in the helper; scripts Claude wrote for a case, run on chosen evidence in a container without a network (upgrade 4 of [that proposal](https://claude.ai/artifact/USRaZsRXf5anL5Y4ankWYk), private to the owner). Until the first is built, a merged change is installed as in [10](10-runbook.md).

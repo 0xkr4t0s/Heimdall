@@ -7,6 +7,7 @@ import type {
   AiUsageOut,
   HelperOut,
   CaseOut,
+  CodeOut,
   EvidenceOut,
   InboxOut,
   JobOut,
@@ -193,6 +194,12 @@ export const noHelper: HelperOut = {
   problem: null,
 }
 
+export const noCode: CodeOut = {
+  helper: "not_paired",
+  session: null,
+  last_end: null,
+}
+
 export function makeInbox(overrides: Partial<InboxOut> = {}): InboxOut {
   const waiting = overrides.waiting ?? []
   const running = overrides.running ?? []
@@ -251,6 +258,7 @@ export const handlers = [
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
   http.get(api("/helper"), () => HttpResponse.json(noHelper)),
+  http.get(api("/code"), () => HttpResponse.json(noCode)),
   http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
   http.get(api("/cases/:id/ai/usage"), () =>
     HttpResponse.json({ ...aiUsage, case: aiUsage.day })
