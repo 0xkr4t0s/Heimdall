@@ -1,0 +1,162 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.case_id, c.title, s.reason, s.score::float8 AS \"score!\", s.created_at,\n                  a.id AS a_id, a.schema AS a_schema, a.caption AS a_caption,\n                  b.id AS b_id, b.schema AS b_schema, b.caption AS b_caption, count(*) OVER () AS \"total!\"\n           FROM graph.merge_suggestion s\n           JOIN core.\"case\" c ON c.id = s.case_id\n           JOIN graph.entity a ON a.id = s.entity_a AND a.merged_into IS NULL\n           JOIN graph.entity b ON b.id = s.entity_b AND b.merged_into IS NULL\n           WHERE s.status = 'open' AND c.status = 'open'\n           ORDER BY s.created_at, s.id LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.merge_suggestion",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.merge_suggestion",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.merge_suggestion",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "score!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.merge_suggestion",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "a_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "a_schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "a_caption",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "b_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "b_schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "b_caption",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "0802d0379feff118721a32ba67d7f71808ceb23cd06a0cf6513de8dad6258e35"
+}
