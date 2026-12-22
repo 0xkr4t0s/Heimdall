@@ -397,6 +397,7 @@ describe("shortlist", () => {
     expect(waits("outside_tools")).toBe("Needs an answer")
     expect(waits("budget.rounds")).toBe("Out of budget")
     expect(waits("budget.input_tokens")).toBe("Out of budget")
+    expect(waits("budget.usd" as Wait["reason"])).toBe("Out of budget")
     expect(waits("round_failed")).toBe("Round failed")
     expect(statusText({ status: "waiting" })).toBe("Waiting for you")
     // A wait left over from before the operator confirmed says nothing now.

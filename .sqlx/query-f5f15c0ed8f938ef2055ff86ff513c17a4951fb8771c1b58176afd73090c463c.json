@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT message FROM geoint.session_message WHERE session_id = $1 ORDER BY seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "message",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.session_message",
+            "name": "message"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f5f15c0ed8f938ef2055ff86ff513c17a4951fb8771c1b58176afd73090c463c"
+}

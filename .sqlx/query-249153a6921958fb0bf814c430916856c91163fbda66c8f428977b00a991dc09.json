@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.call_id, c.answer, r.payload AS \"result?\"\n           FROM geoint.session_call c\n           LEFT JOIN LATERAL (\n               SELECT s.payload FROM geoint.step s\n               WHERE s.investigation_id = $1 AND s.kind = 'tool_result'\n                 AND s.payload->>'call_id' = c.job_call AND s.payload ? 'status'\n               ORDER BY s.seq LIMIT 1\n           ) r ON c.job_call IS NOT NULL\n           WHERE c.session_id = $2 AND c.call_id = ANY($3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "call_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.session_call",
+            "name": "call_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "answer",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.session_call",
+            "name": "answer"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "result?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.step",
+            "name": "payload"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "249153a6921958fb0bf814c430916856c91163fbda66c8f428977b00a991dc09"
+}

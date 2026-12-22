@@ -71,7 +71,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 ## 5. Deletion (EVD-007)
 
-Only the operator can delete evidence, from the UI, with a reason. The blob is removed only if no other case references it. The `evidence.item` row is kept with `deleted_at` and `tombstone_reason`, so the hash stays on record, and the action is audited.
+Only the operator can delete evidence, from the UI, with a reason. The blob is removed only if no other case references it. The `evidence.item` row is kept with `deleted_at` and `tombstone_reason`, so the hash stays on record, and the action is audited. An agent session of the case that was shown the picture is emptied and ended in the same transaction ([ADR-0049](adr/0049-a-session-is-stored-message-by-message-and-sleeps-between-jobs.md)).
 
 ## 6. Trusted timestamps (EVD-006, could-have)
 

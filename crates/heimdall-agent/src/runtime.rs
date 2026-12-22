@@ -42,6 +42,8 @@ use serde_json::{Map, Value, json};
 use sqlx::{Acquire, PgConnection};
 
 use crate::rules::{self, DETAIL_CHARS, EVIDENCE_MAX, RESULTS_MAX, cut};
+use crate::session::budget::{self, Spend};
+use crate::session::recover;
 
 /// A round's job recipe.
 pub const ROUND_RECIPE: &str = "geolocate_round";
@@ -53,16 +55,16 @@ const SYSTEM: &str = "system";
 
 pub type Result<T, E = GeointError> = std::result::Result<T, E>;
 
-fn refused(status: u16, detail: impl Into<String>) -> GeointError {
+pub(crate) fn refused(status: u16, detail: impl Into<String>) -> GeointError {
     GeointError::new(status, detail)
 }
 
-fn internal(e: impl std::fmt::Display) -> GeointError {
+pub(crate) fn internal(e: impl std::fmt::Display) -> GeointError {
     GeointError::Internal(e.to_string())
 }
 
 /// The agent no longer runs on these (13 §7).
-fn is_final(status: &str) -> bool {
+pub(crate) fn is_final(status: &str) -> bool {
     status == "confirmed" || status == "closed"
 }
 
@@ -123,6 +125,9 @@ struct Tx<'c> {
     st: AgentState,
     used: Usage,
     budget: Budget,
+    /// What an investigation that has had a session may still spend (AI-012): it takes the place of
+    /// the limits in `budget`.
+    session: Option<Spend>,
     post: Post,
 }
 
@@ -196,11 +201,11 @@ enum Op {
 /// The runtime, on a process's resources.
 #[derive(Clone)]
 pub struct AgentRuntime {
-    db: Database,
-    redis: ConnectionManager,
-    enqueuer: Arc<dyn Enqueuer>,
-    registry: Arc<Registry>,
-    settings: Arc<Settings>,
+    pub(crate) db: Database,
+    pub(crate) redis: ConnectionManager,
+    pub(crate) enqueuer: Arc<dyn Enqueuer>,
+    pub(crate) registry: Arc<Registry>,
+    pub(crate) settings: Arc<Settings>,
 }
 
 impl AgentRuntime {
@@ -319,6 +324,9 @@ impl AgentRuntime {
                 tracing::error!(investigation_id = %id, error = %e, "agent.sweep_failed");
             }
         }
+        if let Err(e) = recover::requeue(self).await {
+            tracing::error!(error = %e, "session.recover_failed");
+        }
         Ok(ids.len())
     }
 
@@ -333,7 +341,8 @@ impl AgentRuntime {
             let st = parse_agent(&inv.agent)?;
             let used = parse_used(&inv.used)?;
             let budget = parse_budget(&inv.budget)?;
-            let mut tx = Tx { conn, inv, case, st, used, budget, post: Post::default() };
+            let session = budget::of_investigation(conn, &self.settings, &inv.id).await?;
+            let mut tx = Tx { conn, inv, case, st, used, budget, session, post: Post::default() };
             let before = tx.snapshot()?;
             tx.used = count_ledger(tx.conn, &tx.inv.id.clone(), &mut tx.st, tx.used).await?;
             self.apply(&mut tx, op).await?;
@@ -495,51 +504,7 @@ impl AgentRuntime {
                 }
                 Ok(())
             }
-            Op::Finish(end) => {
-                if tx.inv.case_id != end.case_id {
-                    return Err(refused(404, "investigation not found"));
-                }
-                if is_final(&tx.inv.status) {
-                    return Err(refused(
-                        409,
-                        format!("the investigation is {}; the agent can't change it", tx.inv.status),
-                    ));
-                }
-                if tx.st.phase != Phase::Round || tx.st.round_job_id.as_deref() != Some(end.job_id.as_str()) {
-                    return Err(refused(409, "only the investigation's current round can end a round"));
-                }
-                if end.done.is_some() && !end.tool_calls.is_empty() {
-                    return Err(refused(422, "a round that is done asks for no more tools"));
-                }
-                let requests = rules::unique_requests(&end.tool_calls);
-                if requests.len() > MAX_CALLS_PER_ROUND {
-                    return Err(refused(
-                        422,
-                        format!("a round asks for at most {MAX_CALLS_PER_ROUND} tool calls"),
-                    ));
-                }
-                let round = tx.st.round;
-                tx.st.calls = requests
-                    .into_iter()
-                    .enumerate()
-                    .map(|(n, r)| ToolCall {
-                        id: format!("{round}.{}", n + 1),
-                        round,
-                        tool: r.tool,
-                        input: r.input,
-                        reason: r.reason,
-                        outside: false,
-                        state: CallState::Requested,
-                        job_id: None,
-                        requested_by: Some(end.run_id.clone()),
-                    })
-                    .collect();
-                tx.st.done = end.done.map(|d| {
-                    let d = cut(Some(&d), 1000);
-                    if d.is_empty() { "done".to_owned() } else { d }
-                });
-                Ok(())
-            }
+            Op::Finish(end) => end_round(&tx.inv, &mut tx.st, end),
             Op::Advance => {
                 if tx.st.phase == Phase::Idle {
                     return Ok(());
@@ -724,11 +689,14 @@ impl AgentRuntime {
     /// exactly this): a refusal is an error and nothing changes. Otherwise the investigation waits.
     async fn start_round(&self, tx: &mut Tx<'_>, actor: &str, strict: bool) -> Result<()> {
         let mut refusal: Option<(WaitReason, String)> = None;
-        if tx.used.rounds >= tx.budget.max_rounds {
+        if let Some(spend) = &tx.session {
+            refusal = spend.exhausted();
+        } else if tx.used.rounds >= tx.budget.max_rounds {
             refusal = Some((WaitReason::BudgetRounds, tx.spent("rounds")));
         } else if tx.used.input_tokens >= tx.budget.max_input_tokens {
             refusal = Some((WaitReason::BudgetInputTokens, tx.spent("input_tokens")));
-        } else if tx.case.llm_policy == "disabled" {
+        }
+        if refusal.is_none() && tx.case.llm_policy == "disabled" {
             refusal = Some((
                 WaitReason::RoundFailed,
                 "AI is off for this case (llm_policy is disabled)".to_owned(),
@@ -762,7 +730,8 @@ impl AgentRuntime {
         let Some(staged) = staged else {
             let (reason, detail) = refusal.unwrap_or((WaitReason::RoundFailed, String::new()));
             if strict {
-                let why = if reason.as_str().contains("budget") {
+                let unpriced = tx.session.as_ref().is_some_and(|s| s.unpriced.is_some());
+                let why = if reason.as_str().contains("budget") && !unpriced {
                     format!("{detail}; raise the budget to go on")
                 } else {
                     detail
@@ -850,7 +819,7 @@ impl AgentRuntime {
                 return Ok(true);
             }
         }
-        if tx.used.tool_calls >= tx.budget.max_tool_calls {
+        if tx.session.is_none() && tx.used.tool_calls >= tx.budget.max_tool_calls {
             tx.st.budget_stop = true;
             let detail = format!("the tool-call budget is used up ({})", tx.spent("tool_calls"));
             return refuse(tx, c, detail).await;
@@ -961,6 +930,51 @@ impl AgentRuntime {
         }
         Ok(offers)
     }
+}
+
+/// What the current round asks for, or that it is done: checked, and put into the state.
+pub(crate) fn end_round(
+    inv: &Investigation,
+    st: &mut AgentState,
+    end: heimdall_jobs::agent::RoundEnd,
+) -> Result<()> {
+    if inv.case_id != end.case_id {
+        return Err(refused(404, "investigation not found"));
+    }
+    if is_final(&inv.status) {
+        return Err(refused(409, format!("the investigation is {}; the agent can't change it", inv.status)));
+    }
+    if st.phase != Phase::Round || st.round_job_id.as_deref() != Some(end.job_id.as_str()) {
+        return Err(refused(409, "only the investigation's current round can end a round"));
+    }
+    if end.done.is_some() && !end.tool_calls.is_empty() {
+        return Err(refused(422, "a round that is done asks for no more tools"));
+    }
+    let requests = rules::unique_requests(&end.tool_calls);
+    if requests.len() > MAX_CALLS_PER_ROUND {
+        return Err(refused(422, format!("a round asks for at most {MAX_CALLS_PER_ROUND} tool calls")));
+    }
+    let round = st.round;
+    st.calls = requests
+        .into_iter()
+        .enumerate()
+        .map(|(n, r)| ToolCall {
+            id: rules::call_id(round, n),
+            round,
+            tool: r.tool,
+            input: r.input,
+            reason: r.reason,
+            outside: false,
+            state: CallState::Requested,
+            job_id: None,
+            requested_by: Some(end.run_id.clone()),
+        })
+        .collect();
+    st.done = end.done.map(|d| {
+        let d = cut(Some(&d), 1000);
+        if d.is_empty() { "done".to_owned() } else { d }
+    });
+    Ok(())
 }
 
 fn operable(tx: &Tx<'_>) -> Result<()> {
@@ -1172,7 +1186,7 @@ async fn read_case(conn: &mut PgConnection, case_id: &str) -> Result<CaseRow> {
         .ok_or_else(|| internal("the investigation's case is gone"))
 }
 
-fn parse_agent(agent: &Value) -> Result<AgentState> {
+pub(crate) fn parse_agent(agent: &Value) -> Result<AgentState> {
     match agent {
         Value::Object(map) if !map.is_empty() => {
             serde_json::from_value(agent.clone()).map_err(|e| internal(format!("investigation.agent: {e}")))

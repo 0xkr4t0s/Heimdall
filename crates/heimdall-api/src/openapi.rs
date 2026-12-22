@@ -51,11 +51,13 @@ pub fn parts() -> Vec<(&'static str, Value)> {
 }
 
 /// The parts whose routes are new in Rust. `heimdall-geoint`'s is confirming with a verification
-/// bundle (GEO-012) and `heimdall-graph`'s its entity streams (GRAPH-008); the rest of their routes
-/// are the frozen document's. A document added here is listed in `frontend/openapi-ts.config.ts` too.
+/// bundle (GEO-012), `heimdall-agent`'s an investigation's session (AI-012) and `heimdall-graph`'s its
+/// entity streams (GRAPH-008); the rest of their routes are the frozen document's. A document added here
+/// is listed in `frontend/openapi-ts.config.ts` too.
 pub fn added() -> Vec<(&'static str, Value)> {
     vec![
         ("heimdall-geoint", heimdall_geoint::routes::openapi_added()),
+        ("heimdall-agent", heimdall_agent::routes::openapi_added()),
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),

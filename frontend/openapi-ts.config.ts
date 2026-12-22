@@ -11,6 +11,7 @@ type Document = {
 // `openapi::added`). `src/api/openapi.json` stays the Python API's document until the switch.
 const ADDED = [
   "../crates/heimdall-geoint/data/openapi_added.json",
+  "../crates/heimdall-agent/data/openapi_added.json",
   "../crates/heimdall-graph/data/openapi.json",
   "../crates/heimdall-timeline/data/openapi.json",
   "../crates/heimdall-api/data/chronolocation.json",
