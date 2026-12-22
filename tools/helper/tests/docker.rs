@@ -1,5 +1,5 @@
-//! AI-016: whole sessions with the real Docker, the real image and Claude Code itself, as far as it goes
-//! without anyone signing in. CI runs it on Linux; it needs the network and some 5 GB of disk.
+//! AI-016 and AI-014: whole sessions, and the subscriptions' programs, with the real Docker, the real
+//! images and the programs themselves, as far as they go without anyone signing in. CI runs it on Linux; it needs the network and some 5 GB of disk.
 //!
 //!     cargo test --test docker -- --ignored
 #![allow(clippy::unwrap_used)]
@@ -12,7 +12,7 @@ use heimdall_helper::images;
 use heimdall_helper::settings::Settings;
 use heimdall_helper_protocol::change::ChangeReport;
 use heimdall_helper_protocol::coding::{CodeEvent, StorageReport};
-use heimdall_helper_protocol::{Failure, coding::Bytes};
+use heimdall_helper_protocol::{Failure, FailureCode, coding::Bytes};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
@@ -164,4 +164,25 @@ async fn claude_code_starts_on_a_copy_of_the_source_and_leaves_nothing_behind() 
     }
     let kept = storage(&actions).await;
     assert_eq!((kept.sessions, kept.sign_in_bytes), (vec![], None));
+}
+
+/// AI-014: the subscriptions' programs start in their containers and say that nobody has signed in.
+#[tokio::test]
+#[ignore = "docker"]
+async fn the_programs_of_the_subscriptions_start_and_ask_for_a_sign_in() {
+    let folder = tempfile::tempdir().unwrap();
+    let actions = Actions::new(&Settings::default(), folder.path(), "docker-ask");
+    for provider in ["claude", "copilot", "grok"] {
+        let question = json!({
+            "provider": provider, "model": "any", "system": "Be brief.", "prompt": "Hello",
+            "pictures": [], "effort": null,
+        });
+        let ((events, mut heard), (_say, messages)) = (mpsc::channel(16), mpsc::channel(1));
+        tokio::spawn(async move { while heard.recv().await.is_some() {} });
+        let cancel = CancellationToken::new();
+        let work = actions.run("ask", question, messages, &cancel, &events);
+        let failure = timeout(PATIENCE, work).await.unwrap().unwrap_err();
+        assert_eq!(failure.code, FailureCode::NotSignedIn, "{provider}: {failure}");
+        ask(&actions, "ask_sign_out", json!({"provider": provider})).await;
+    }
 }

@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT icao24, ts, lat, lon, on_ground FROM geo.aircraft_position\n                 WHERE icao24 = ANY($1) AND ts > $2 AND ts <= $3 ORDER BY ts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "icao24",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "icao24"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "on_ground",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "on_ground"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4d7425e3082336e5336f2e2913d1cb32f8d3894c003e3b3441e58d9bb0daf309"
+}

@@ -1,6 +1,6 @@
 //! The AI spend ledger and its caps (AI-011), ported from `heimdall/ai/ledger.py`.
 //!
-//! Every call a run makes to a provider is a row of `core.ai_usage`: who asked (case, job, run,
+//! Every call a run makes to a provider is a row of `core.ai_usage`: who asked (case, job, run or question,
 //! adapter), which model answered, and the tokens it counted. The row is written *before* the
 //! provider is called, holding an estimate of the prompt ([`reserve`]), and settled with the
 //! provider's own numbers after ([`settle`]). So a call that was in flight when a worker died still
@@ -235,9 +235,12 @@ pub async fn clear_limits(conn: &mut PgConnection) -> Result<bool, sqlx::Error> 
 /// Who is asking, for the ledger row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
-    pub case_id: String,
+    /// None for a question across cases: only the caps of the day hold it back.
+    pub case_id: Option<String>,
     pub job_id: Option<String>,
     pub run_id: Option<String>,
+    /// The question it is made for (AI-015).
+    pub question_id: Option<String>,
     pub adapter: String,
     pub provider: String,
     pub model: String,
@@ -294,7 +297,10 @@ pub async fn reserve_estimate(
     };
     if call.hosted && limits.capped() {
         sqlx::query!("SELECT pg_advisory_xact_lock($1)", LOCK_KEY).execute(&mut *conn).await?;
-        let case = totals(conn, Some(&call.case_id), None, None).await?;
+        let case = match &call.case_id {
+            Some(id) => totals(conn, Some(id), None, None).await?,
+            None => Totals::default(),
+        };
         let day = totals(conn, None, Some(today_start()), None).await?;
         if let Some(why) = refusal(&limits, &case, &day, &call.model, input_tokens) {
             return Err(LedgerError::SpendCapReached(why));
@@ -313,8 +319,8 @@ pub async fn reserve_estimate(
     let images = i32::try_from(images).unwrap_or(i32::MAX);
     let id = sqlx::query_scalar!(
         "INSERT INTO core.ai_usage (case_id, job_id, run_id, adapter, provider, model, prompt, hosted, images,
-                                    image_tokens, input_tokens, output_tokens, cost_micros, pending)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, true)
+                                    image_tokens, input_tokens, output_tokens, cost_micros, pending, question_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, true, $13)
          RETURNING id",
         call.case_id,
         call.job_id,
@@ -328,6 +334,7 @@ pub async fn reserve_estimate(
         image_tokens,
         input_tokens,
         price.map(|p| p.micros(input_tokens, 0)),
+        call.question_id,
     )
     .fetch_one(conn)
     .await?;

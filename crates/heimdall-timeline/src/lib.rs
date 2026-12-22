@@ -25,7 +25,9 @@ pub mod store;
 
 pub use claim::{Claim, Kind, Provenance, Relation, Trust, Zone};
 pub use estimate::{Estimate, resolve};
-pub use incident::{Incident, IncidentList, case_incidents, incident};
+pub use incident::{
+    ConfirmedLocation, Incident, IncidentList, LocatedMedia, case_incidents, incident, located_media,
+};
 pub use routes::router;
 pub use span::Span;
 pub use store::{MediaKind, MediaTimeline, case_timeline, media_timeline};

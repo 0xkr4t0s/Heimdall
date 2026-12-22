@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddCandidateData, AddCandidateErrors, AddCandidateResponses, AddClueData, AddClueErrors, AddClueResponses, AddCopyAccountData, AddCopyAccountErrors, AddCopyAccountResponses, AddFeedbackData, AddFeedbackErrors, AddFeedbackResponses, AddIncidentMediaData, AddIncidentMediaResponses, AddReferenceRecordData, AddReferenceRecordResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, AgentToolsData, AgentToolsErrors, AgentToolsResponses, AllowOutsideToolsData, AllowOutsideToolsErrors, AllowOutsideToolsResponses, AnswerRecipeData, AnswerRecipeErrors, AnswerRecipeResponses, ApprovePlanData, ApprovePlanErrors, ApprovePlanResponses, CancelAgentData, CancelAgentErrors, CancelAgentResponses, CancelJobData, CancelJobErrors, CancelJobResponses, ChatgptCallbackData, ChatgptCallbackResponses, CheckCodeStorageData, CheckCodeStorageResponses, CheckHelperData, CheckHelperResponses, CheckMonitorData, CheckMonitorResponses, ChooseAiPlanData, ChooseAiPlanErrors, ChooseAiPlanResponses, ChronolocateInvestigationData, ChronolocateInvestigationResponses, CleanUpCodeData, CleanUpCodeErrors, CleanUpCodeResponses, ClearAiPlanChoiceData, ClearAiPlanChoiceResponses, ClearAiPlanKeyData, ClearAiPlanKeyErrors, ClearAiPlanKeyResponses, ClearAnthropicKeyData, ClearAnthropicKeyResponses, ClearSpendLimitsData, ClearSpendLimitsResponses, ConfirmCandidateData, ConfirmCandidateErrors, ConfirmCandidateResponses, ConfirmWithBundleData, ConfirmWithBundleErrors, ConfirmWithBundleResponses, CreateAoiData, CreateAoiResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseInvestigationData, CreateCaseInvestigationErrors, CreateCaseInvestigationResponses, CreateCaseResponses, CreateDossierData, CreateDossierErrors, CreateDossierResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateIncidentData, CreateIncidentResponses, CreateInvestigationData, CreateInvestigationErrors, CreateInvestigationResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateMcpTokenData, CreateMcpTokenErrors, CreateMcpTokenResponses, CreateMonitorData, CreateMonitorErrors, CreateMonitorResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreateRuleData, CreateRuleErrors, CreateRuleResponses, CreateSetData, CreateSetErrors, CreateSetResponses, CreateTableMappingData, CreateTableMappingErrors, CreateTableMappingResponses, CreateWatchData, CreateWatchResponses, DecideClueData, DecideClueErrors, DecideClueResponses, DeleteAoiData, DeleteAoiResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteDossierData, DeleteDossierErrors, DeleteDossierResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteMonitorData, DeleteMonitorResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, DeleteRuleData, DeleteRuleResponses, DeleteSetData, DeleteSetErrors, DeleteSetResponses, DeleteTableMappingData, DeleteTableMappingErrors, DeleteTableMappingResponses, DeleteWatchData, DeleteWatchResponses, DisconnectHelperData, DisconnectHelperResponses, DraftNarrativeData, DraftNarrativeResponses, EndSessionData, EndSessionErrors, EndSessionResponses, EntityAcrossData, EntityAcrossErrors, EntityAcrossResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExploreChainsData, ExploreChainsErrors, ExploreChainsResponses, ExploreConnectedData, ExploreConnectedErrors, ExploreConnectedResponses, ExploreCountsData, ExploreCountsErrors, ExploreCountsResponses, ExploreData, ExploreErrors, ExploreResponses, ExploreVocabularyData, ExploreVocabularyResponses, ExportDossierData, ExportDossierErrors, ExportDossierResponses, ExportGraphData, ExportGraphErrors, ExportGraphResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, FinishChatgptSignInData, FinishChatgptSignInErrors, FinishChatgptSignInResponses, GetAiPlanModelsData, GetAiPlanModelsErrors, GetAiPlanModelsResponses, GetAiPlansData, GetAiPlansResponses, GetAiStatusData, GetAiStatusResponses, GetAiUsageData, GetAiUsageResponses, GetBasemapData, GetBasemapResponses, GetCaseAiUsageData, GetCaseAiUsageErrors, GetCaseAiUsageResponses, GetCaseData, GetCaseErrors, GetCaseReferenceData, GetCaseReferenceResponses, GetCaseResponses, GetCaseSanctionsData, GetCaseSanctionsResponses, GetCodeChecksData, GetCodeChecksResponses, GetCodeData, GetCodeResponses, GetCollectorData, GetCollectorResponses, GetCopiesData, GetCopiesResponses, GetDossierData, GetDossierErrors, GetDossierResponses, GetEntityData, GetEntityErrors, GetEntityReferenceData, GetEntityReferenceResponses, GetEntityResponses, GetEntitySanctionsData, GetEntitySanctionsResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGlyphsData, GetGlyphsErrors, GetGlyphsResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetHelperData, GetHelperResponses, GetImportData, GetImportErrors, GetImportResponses, GetInboxData, GetInboxErrors, GetInboxResponses, GetIncidentData, GetIncidentResponses, GetInvestigationData, GetInvestigationErrors, GetInvestigationResponses, GetJobData, GetJobErrors, GetJobResponses, GetMapConfigData, GetMapConfigResponses, GetMcpAccessData, GetMcpAccessResponses, GetPositionsData, GetPositionsResponses, GetRecipeRunData, GetRecipeRunErrors, GetRecipeRunResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSetData, GetSetErrors, GetSetResponses, GetSpaceData, GetSpaceErrors, GetSpaceResponses, GetSpriteData, GetSpriteErrors, GetSpriteResponses, GetTableMappingData, GetTableMappingErrors, GetTableMappingResponses, GetThumbData, GetThumbErrors, GetThumbResponses, GetTileData, GetTileErrors, GetTileResponses, GetTimelineData, GetTimelineResponses, GetTrackData, GetTrackResponses, GetVesselPositionsData, GetVesselPositionsResponses, GetVesselTrackData, GetVesselTrackResponses, HealthData, HealthResponses, ImportGraphData, ImportGraphErrors, ImportGraphResponses, ImportTableData, ImportTableErrors, ImportTableResponses, InsertCodePromptData, InsertCodePromptErrors, InsertCodePromptResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestNarrativeData, LatestNarrativeResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListAlertsData, ListAlertsErrors, ListAlertsResponses, ListAoisData, ListAoisResponses, ListCaseInvestigationsData, ListCaseInvestigationsErrors, ListCaseInvestigationsResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListDossiersData, ListDossiersErrors, ListDossiersResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEntityRecipesData, ListEntityRecipesErrors, ListEntityRecipesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListExportsData, ListExportsResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListIncidentsData, ListIncidentsResponses, ListInvestigationsData, ListInvestigationsErrors, ListInvestigationsResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMarksData, ListMarksErrors, ListMarksResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListMonitorKindsData, ListMonitorKindsResponses, ListMonitorsData, ListMonitorsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, ListRecipesData, ListRecipesResponses, ListRuleKindsData, ListRuleKindsResponses, ListRulesData, ListRulesResponses, ListRuleStartsData, ListRuleStartsErrors, ListRuleStartsResponses, ListSetsData, ListSetsErrors, ListSetsResponses, ListStepsData, ListStepsErrors, ListStepsResponses, ListTableMappingsData, ListTableMappingsResponses, ListWatchesData, ListWatchesResponses, LiveDossierData, LiveDossierErrors, LiveDossierResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MarkAlertsSeenData, MarkAlertsSeenErrors, MarkAlertsSeenResponses, McpData, McpResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, NextRoundData, NextRoundErrors, NextRoundResponses, OpenCodePullRequestData, OpenCodePullRequestErrors, OpenCodePullRequestResponses, OpenCodeTerminalData, OpenCodeTerminalResponses, PauseAgentData, PauseAgentErrors, PauseAgentResponses, PreviewTableData, PreviewTableErrors, PreviewTableResponses, ReadTableData, ReadTableErrors, ReadTableResponses, RejectCandidateData, RejectCandidateErrors, RejectCandidateResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, ReleaseHeldCallsData, ReleaseHeldCallsErrors, ReleaseHeldCallsResponses, RemoveIncidentMediaData, RemoveIncidentMediaResponses, ResumeAgentData, ResumeAgentErrors, ResumeAgentResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, ReviewCodeChangeData, ReviewCodeChangeErrors, ReviewCodeChangeResponses, RevokeMcpTokenData, RevokeMcpTokenErrors, RevokeMcpTokenResponses, RunAgentData, RunAgentErrors, RunAgentResponses, SaveDossierData, SaveDossierErrors, SaveDossierResponses, SaveMarkData, SaveMarkErrors, SaveMarkResponses, SearchData, SearchErrors, SearchResponses, SeeDossierBlockData, SeeDossierBlockErrors, SeeDossierBlockResponses, SendBackPlanData, SendBackPlanErrors, SendBackPlanResponses, SetAiPlanKeyData, SetAiPlanKeyErrors, SetAiPlanKeyResponses, SetAnthropicKeyData, SetAnthropicKeyErrors, SetAnthropicKeyResponses, SetMcpAccessData, SetMcpAccessErrors, SetMcpAccessResponses, SetSpendLimitsData, SetSpendLimitsErrors, SetSpendLimitsResponses, SignOutOfChatgptData, SignOutOfChatgptErrors, SignOutOfChatgptResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartChatgptSignInData, StartChatgptSignInResponses, StartCodeChecksData, StartCodeChecksErrors, StartCodeChecksResponses, StartCodeSessionData, StartCodeSessionErrors, StartCodeSessionResponses, StartExportData, StartExportResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, StartHelperPairingData, StartHelperPairingErrors, StartHelperPairingResponses, StartRecipeData, StartRecipeErrors, StartRecipeResponses, StateSameAsData, StateSameAsErrors, StateSameAsResponses, StopCodeChecksData, StopCodeChecksResponses, StopCodeSessionData, StopCodeSessionResponses, StopHelperPairingData, StopHelperPairingResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, TestHelperData, TestHelperResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateAoiData, UpdateAoiResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateInvestigationData, UpdateInvestigationErrors, UpdateInvestigationResponses, UpdateMonitorData, UpdateMonitorErrors, UpdateMonitorResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UpdateRuleData, UpdateRuleErrors, UpdateRuleResponses, UpdateSessionBudgetData, UpdateSessionBudgetErrors, UpdateSessionBudgetResponses, UpdateSetData, UpdateSetErrors, UpdateSetResponses, UpdateTableMappingData, UpdateTableMappingErrors, UpdateTableMappingResponses, UpdateWatchData, UpdateWatchResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses, WithdrawOutsideToolsData, WithdrawOutsideToolsErrors, WithdrawOutsideToolsResponses, WithdrawSameAsData, WithdrawSameAsErrors, WithdrawSameAsResponses } from './types.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddCandidateData, AddCandidateErrors, AddCandidateResponses, AddClueData, AddClueErrors, AddClueResponses, AddCopyAccountData, AddCopyAccountErrors, AddCopyAccountResponses, AddFeedbackData, AddFeedbackErrors, AddFeedbackResponses, AddIncidentMediaData, AddIncidentMediaResponses, AddReferenceRecordData, AddReferenceRecordResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, AgentToolsData, AgentToolsErrors, AgentToolsResponses, AllowOutsideToolsData, AllowOutsideToolsErrors, AllowOutsideToolsResponses, AnswerRecipeData, AnswerRecipeErrors, AnswerRecipeResponses, ApprovePlanData, ApprovePlanErrors, ApprovePlanResponses, AskQuestionData, AskQuestionErrors, AskQuestionResponses, CancelAgentData, CancelAgentErrors, CancelAgentResponses, CancelJobData, CancelJobErrors, CancelJobResponses, ChangeStepData, ChangeStepErrors, ChangeStepResponses, ChatgptCallbackData, ChatgptCallbackResponses, CheckCodeStorageData, CheckCodeStorageResponses, CheckHelperData, CheckHelperResponses, CheckMonitorData, CheckMonitorResponses, ChooseAiPlanData, ChooseAiPlanErrors, ChooseAiPlanResponses, ChronolocateInvestigationData, ChronolocateInvestigationResponses, CleanUpCodeData, CleanUpCodeErrors, CleanUpCodeResponses, ClearAiPlanChoiceData, ClearAiPlanChoiceResponses, ClearAiPlanKeyData, ClearAiPlanKeyErrors, ClearAiPlanKeyResponses, ClearAnthropicKeyData, ClearAnthropicKeyResponses, ClearSpendLimitsData, ClearSpendLimitsResponses, ConfirmCandidateData, ConfirmCandidateErrors, ConfirmCandidateResponses, ConfirmWithBundleData, ConfirmWithBundleErrors, ConfirmWithBundleResponses, CreateAoiData, CreateAoiResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseInvestigationData, CreateCaseInvestigationErrors, CreateCaseInvestigationResponses, CreateCaseResponses, CreateDossierData, CreateDossierErrors, CreateDossierResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateIncidentData, CreateIncidentResponses, CreateInvestigationData, CreateInvestigationErrors, CreateInvestigationResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateMcpTokenData, CreateMcpTokenErrors, CreateMcpTokenResponses, CreateMonitorData, CreateMonitorErrors, CreateMonitorResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreateRuleData, CreateRuleErrors, CreateRuleResponses, CreateSetData, CreateSetErrors, CreateSetResponses, CreateTableMappingData, CreateTableMappingErrors, CreateTableMappingResponses, CreateWatchData, CreateWatchResponses, DecideClueData, DecideClueErrors, DecideClueResponses, DeleteAoiData, DeleteAoiResponses, DeleteAreaAlertData, DeleteAreaAlertResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteDossierData, DeleteDossierErrors, DeleteDossierResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteMonitorData, DeleteMonitorResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DeleteRuleData, DeleteRuleResponses, DeleteSetData, DeleteSetErrors, DeleteSetResponses, DeleteTableMappingData, DeleteTableMappingErrors, DeleteTableMappingResponses, DeleteWatchData, DeleteWatchResponses, DisconnectHelperData, DisconnectHelperResponses, DraftNarrativeData, DraftNarrativeResponses, EndSessionData, EndSessionErrors, EndSessionResponses, EntityAcrossData, EntityAcrossErrors, EntityAcrossResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExploreChainsData, ExploreChainsErrors, ExploreChainsResponses, ExploreConnectedData, ExploreConnectedErrors, ExploreConnectedResponses, ExploreCountsData, ExploreCountsErrors, ExploreCountsResponses, ExploreData, ExploreErrors, ExploreResponses, ExploreVocabularyData, ExploreVocabularyResponses, ExportDossierData, ExportDossierErrors, ExportDossierResponses, ExportGraphData, ExportGraphErrors, ExportGraphResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, FinishChatgptSignInData, FinishChatgptSignInErrors, FinishChatgptSignInResponses, FollowUpQuestionData, FollowUpQuestionErrors, FollowUpQuestionResponses, GetAiPlanModelsData, GetAiPlanModelsErrors, GetAiPlanModelsResponses, GetAiPlansData, GetAiPlansResponses, GetAiStatusData, GetAiStatusResponses, GetAiUsageData, GetAiUsageResponses, GetBasemapData, GetBasemapResponses, GetCaseAiUsageData, GetCaseAiUsageErrors, GetCaseAiUsageResponses, GetCaseData, GetCaseErrors, GetCaseReferenceData, GetCaseReferenceResponses, GetCaseResponses, GetCaseSanctionsData, GetCaseSanctionsResponses, GetCodeChecksData, GetCodeChecksResponses, GetCodeData, GetCodeResponses, GetCollectorData, GetCollectorResponses, GetCopiesData, GetCopiesResponses, GetDossierData, GetDossierErrors, GetDossierResponses, GetEntityData, GetEntityErrors, GetEntityReferenceData, GetEntityReferenceResponses, GetEntityResponses, GetEntitySanctionsData, GetEntitySanctionsResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGlyphsData, GetGlyphsErrors, GetGlyphsResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetHelperData, GetHelperResponses, GetImportData, GetImportErrors, GetImportResponses, GetInboxData, GetInboxErrors, GetInboxResponses, GetIncidentData, GetIncidentResponses, GetInvestigationData, GetInvestigationErrors, GetInvestigationResponses, GetJobData, GetJobErrors, GetJobResponses, GetMapConfigData, GetMapConfigResponses, GetMcpAccessData, GetMcpAccessResponses, GetNearbyJobData, GetNearbyJobErrors, GetNearbyJobResponses, GetPlanSignInData, GetPlanSignInResponses, GetPositionsData, GetPositionsResponses, GetQuestionData, GetQuestionErrors, GetQuestionResponses, GetRecipeRunData, GetRecipeRunErrors, GetRecipeRunResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSetData, GetSetErrors, GetSetResponses, GetSpaceData, GetSpaceErrors, GetSpaceResponses, GetSpriteData, GetSpriteErrors, GetSpriteResponses, GetTableMappingData, GetTableMappingErrors, GetTableMappingResponses, GetThumbData, GetThumbErrors, GetThumbResponses, GetTileData, GetTileErrors, GetTileResponses, GetTimelineData, GetTimelineResponses, GetTrackData, GetTrackResponses, GetVesselPositionsData, GetVesselPositionsResponses, GetVesselTrackData, GetVesselTrackResponses, HealthData, HealthResponses, ImportGraphData, ImportGraphErrors, ImportGraphResponses, ImportTableData, ImportTableErrors, ImportTableResponses, InsertCodePromptData, InsertCodePromptErrors, InsertCodePromptResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestNarrativeData, LatestNarrativeResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListAlertsData, ListAlertsErrors, ListAlertsResponses, ListAoisData, ListAoisResponses, ListAreaAlertsData, ListAreaAlertsResponses, ListCaseInvestigationsData, ListCaseInvestigationsErrors, ListCaseInvestigationsResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListDossiersData, ListDossiersErrors, ListDossiersResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEntityRecipesData, ListEntityRecipesErrors, ListEntityRecipesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListExportsData, ListExportsResponses, ListImportsData, ListImportsErrors, ListImportsResponses, ListIncidentsData, ListIncidentsResponses, ListInvestigationsData, ListInvestigationsErrors, ListInvestigationsResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMarksData, ListMarksErrors, ListMarksResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListMonitorKindsData, ListMonitorKindsResponses, ListMonitorsData, ListMonitorsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, ListRecipesData, ListRecipesResponses, ListRuleKindsData, ListRuleKindsResponses, ListRulesData, ListRulesResponses, ListRuleStartsData, ListRuleStartsErrors, ListRuleStartsResponses, ListSetsData, ListSetsErrors, ListSetsResponses, ListStepsData, ListStepsErrors, ListStepsResponses, ListTableMappingsData, ListTableMappingsResponses, ListWatchesData, ListWatchesResponses, LiveDossierData, LiveDossierErrors, LiveDossierResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MarkAlertsSeenData, MarkAlertsSeenErrors, MarkAlertsSeenResponses, McpData, McpResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, NextRoundData, NextRoundErrors, NextRoundResponses, OpenCodePullRequestData, OpenCodePullRequestErrors, OpenCodePullRequestResponses, OpenCodeTerminalData, OpenCodeTerminalResponses, PauseAgentData, PauseAgentErrors, PauseAgentResponses, PreviewTableData, PreviewTableErrors, PreviewTableResponses, ReadTableData, ReadTableErrors, ReadTableResponses, RejectCandidateData, RejectCandidateErrors, RejectCandidateResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, ReleaseHeldCallsData, ReleaseHeldCallsErrors, ReleaseHeldCallsResponses, RemoveIncidentMediaData, RemoveIncidentMediaResponses, ResumeAgentData, ResumeAgentErrors, ResumeAgentResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, ReviewCodeChangeData, ReviewCodeChangeErrors, ReviewCodeChangeResponses, RevokeMcpTokenData, RevokeMcpTokenErrors, RevokeMcpTokenResponses, RunAgentData, RunAgentErrors, RunAgentResponses, SaveDossierData, SaveDossierErrors, SaveDossierResponses, SaveMarkData, SaveMarkErrors, SaveMarkResponses, SearchData, SearchErrors, SearchNearbyData, SearchNearbyErrors, SearchNearbyResponses, SearchResponses, SeeDossierBlockData, SeeDossierBlockErrors, SeeDossierBlockResponses, SendBackPlanData, SendBackPlanErrors, SendBackPlanResponses, SendPlanSignInCodeData, SendPlanSignInCodeErrors, SendPlanSignInCodeResponses, SetAiPlanKeyData, SetAiPlanKeyErrors, SetAiPlanKeyResponses, SetAnthropicKeyData, SetAnthropicKeyErrors, SetAnthropicKeyResponses, SetAreaAlertData, SetAreaAlertErrors, SetAreaAlertResponses, SetMcpAccessData, SetMcpAccessErrors, SetMcpAccessResponses, SetSpendLimitsData, SetSpendLimitsErrors, SetSpendLimitsResponses, SignOutOfChatgptData, SignOutOfChatgptErrors, SignOutOfChatgptResponses, SignOutOfPlanData, SignOutOfPlanErrors, SignOutOfPlanResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartChatgptSignInData, StartChatgptSignInResponses, StartCodeChecksData, StartCodeChecksErrors, StartCodeChecksResponses, StartCodeSessionData, StartCodeSessionErrors, StartCodeSessionResponses, StartExportData, StartExportResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, StartHelperPairingData, StartHelperPairingErrors, StartHelperPairingResponses, StartNearbyJobData, StartNearbyJobErrors, StartNearbyJobResponses, StartPlanSignInData, StartPlanSignInErrors, StartPlanSignInResponses, StartRecipeData, StartRecipeErrors, StartRecipeResponses, StateSameAsData, StateSameAsErrors, StateSameAsResponses, StopCodeChecksData, StopCodeChecksResponses, StopCodeSessionData, StopCodeSessionResponses, StopHelperPairingData, StopHelperPairingResponses, StopPlanSignInData, StopPlanSignInResponses, StopQuestionData, StopQuestionErrors, StopQuestionResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, TestHelperData, TestHelperResponses, UndoImportData, UndoImportErrors, UndoImportResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateAoiData, UpdateAoiResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateInvestigationData, UpdateInvestigationErrors, UpdateInvestigationResponses, UpdateMonitorData, UpdateMonitorErrors, UpdateMonitorResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UpdateRuleData, UpdateRuleErrors, UpdateRuleResponses, UpdateSessionBudgetData, UpdateSessionBudgetErrors, UpdateSessionBudgetResponses, UpdateSetData, UpdateSetErrors, UpdateSetResponses, UpdateTableMappingData, UpdateTableMappingErrors, UpdateTableMappingResponses, UpdateWatchData, UpdateWatchResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses, WithdrawOutsideToolsData, WithdrawOutsideToolsErrors, WithdrawOutsideToolsResponses, WithdrawSameAsData, WithdrawSameAsErrors, WithdrawSameAsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -285,6 +285,34 @@ export const updateAoi = <ThrowOnError extends boolean = false>(options: Options
         ...options.headers
     }
 });
+
+/**
+ * Delete Area Alert
+ *
+ * Ends the alerts on an area. The area and the alerts raised stay.
+ */
+export const deleteAreaAlert = <ThrowOnError extends boolean = false>(options: Options<DeleteAreaAlertData, ThrowOnError>): RequestResult<DeleteAreaAlertResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteAreaAlertResponses, unknown, ThrowOnError>({ url: '/api/aois/{aoi_id}/alerts', ...options });
+
+/**
+ * Set Area Alert
+ *
+ * Sets the alerts on an area, in place of those it had. What happened before isn't told.
+ */
+export const setAreaAlert = <ThrowOnError extends boolean = false>(options: Options<SetAreaAlertData, ThrowOnError>): RequestResult<SetAreaAlertResponses, SetAreaAlertErrors, ThrowOnError> => (options.client ?? client).put<SetAreaAlertResponses, SetAreaAlertErrors, ThrowOnError>({
+    url: '/api/aois/{aoi_id}/alerts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Area Alerts
+ *
+ * What the operator wants to be told about each area: of every area, or of those of a case (GEO-007).
+ */
+export const listAreaAlerts = <ThrowOnError extends boolean = false>(options?: Options<ListAreaAlertsData, ThrowOnError>): RequestResult<ListAreaAlertsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListAreaAlertsResponses, unknown, ThrowOnError>({ url: '/api/area-alerts', ...options });
 
 /**
  * Login
@@ -755,6 +783,20 @@ export const rejectMergeSuggestion = <ThrowOnError extends boolean = false>(opti
  * Images and frames in the case that are near-duplicates of other evidence in any case (MV-014).
  */
 export const listNearDuplicates = <ThrowOnError extends boolean = false>(options: Options<ListNearDuplicatesData, ThrowOnError>): RequestResult<ListNearDuplicatesResponses, ListNearDuplicatesErrors, ThrowOnError> => (options.client ?? client).get<ListNearDuplicatesResponses, ListNearDuplicatesErrors, ThrowOnError>({ url: '/api/cases/{case_id}/near-duplicates', ...options });
+
+/**
+ * Start Nearby Job
+ *
+ * Asks the outside sources what else was there then, as one job of the case with a run for each. A source that is off or doesn't reach that time is named as not asked (GEO-030).
+ */
+export const startNearbyJob = <ThrowOnError extends boolean = false>(options: Options<StartNearbyJobData, ThrowOnError>): RequestResult<StartNearbyJobResponses, StartNearbyJobErrors, ThrowOnError> => (options.client ?? client).post<StartNearbyJobResponses, StartNearbyJobErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/nearby',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * List Notes
@@ -1641,6 +1683,55 @@ export const startHelperPairing = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Start Plan Sign In
+ *
+ * Starts signing in to a subscription the local helper runs. The first time builds its image, which takes minutes. Where the provider doesn't clearly allow this use, `accept_risk` is required.
+ */
+export const startPlanSignIn = <ThrowOnError extends boolean = false>(options: Options<StartPlanSignInData, ThrowOnError>): RequestResult<StartPlanSignInResponses, StartPlanSignInErrors, ThrowOnError> => (options.client ?? client).post<StartPlanSignInResponses, StartPlanSignInErrors, ThrowOnError>({
+    url: '/api/helper/plans/{plan}/sign-in',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Sign Out Of Plan
+ *
+ * Deletes the sign-in from the operator's computer, or only forgets it here when the helper isn't connected.
+ */
+export const signOutOfPlan = <ThrowOnError extends boolean = false>(options: Options<SignOutOfPlanData, ThrowOnError>): RequestResult<SignOutOfPlanResponses, SignOutOfPlanErrors, ThrowOnError> => (options.client ?? client).post<SignOutOfPlanResponses, SignOutOfPlanErrors, ThrowOnError>({ url: '/api/helper/plans/{plan}/sign-out', ...options });
+
+/**
+ * Stop Plan Sign In
+ *
+ * Gives up the sign-in under way.
+ */
+export const stopPlanSignIn = <ThrowOnError extends boolean = false>(options?: Options<StopPlanSignInData, ThrowOnError>): RequestResult<StopPlanSignInResponses, unknown, ThrowOnError> => (options?.client ?? client).delete<StopPlanSignInResponses, unknown, ThrowOnError>({ url: '/api/helper/sign-in', ...options });
+
+/**
+ * Get Plan Sign In
+ *
+ * The sign-in to a subscription on the operator's computer that is under way, and how the last one ended (AI-014). The helper isn't asked.
+ */
+export const getPlanSignIn = <ThrowOnError extends boolean = false>(options?: Options<GetPlanSignInData, ThrowOnError>): RequestResult<GetPlanSignInResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetPlanSignInResponses, unknown, ThrowOnError>({ url: '/api/helper/sign-in', ...options });
+
+/**
+ * Send Plan Sign In Code
+ *
+ * Passes on the code the provider's page gave the operator.
+ */
+export const sendPlanSignInCode = <ThrowOnError extends boolean = false>(options: Options<SendPlanSignInCodeData, ThrowOnError>): RequestResult<SendPlanSignInCodeResponses, SendPlanSignInCodeErrors, ThrowOnError> => (options.client ?? client).post<SendPlanSignInCodeResponses, SendPlanSignInCodeErrors, ThrowOnError>({
+    url: '/api/helper/sign-in/code',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Check Helper
  *
  * Asks the helper how it and its Docker are.
@@ -1861,6 +1952,27 @@ export const updateMonitor = <ThrowOnError extends boolean = false>(options: Opt
 export const checkMonitor = <ThrowOnError extends boolean = false>(options: Options<CheckMonitorData, ThrowOnError>): RequestResult<CheckMonitorResponses, unknown, ThrowOnError> => (options.client ?? client).post<CheckMonitorResponses, unknown, ThrowOnError>({ url: '/api/monitors/{monitor_id}/check', ...options });
 
 /**
+ * Search Nearby
+ *
+ * What Heimdall already holds about a place and a window of time, of every case (GEO-030). Asks nobody.
+ */
+export const searchNearby = <ThrowOnError extends boolean = false>(options: Options<SearchNearbyData, ThrowOnError>): RequestResult<SearchNearbyResponses, SearchNearbyErrors, ThrowOnError> => (options.client ?? client).post<SearchNearbyResponses, SearchNearbyErrors, ThrowOnError>({
+    url: '/api/nearby',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Nearby Job
+ *
+ * What the runs of such a job found so far, and how each source did (GEO-030).
+ */
+export const getNearbyJob = <ThrowOnError extends boolean = false>(options: Options<GetNearbyJobData, ThrowOnError>): RequestResult<GetNearbyJobResponses, GetNearbyJobErrors, ThrowOnError> => (options.client ?? client).get<GetNearbyJobResponses, GetNearbyJobErrors, ThrowOnError>({ url: '/api/nearby/{job_id}', ...options });
+
+/**
  * Delete Note
  */
 export const deleteNote = <ThrowOnError extends boolean = false>(options: Options<DeleteNoteData, ThrowOnError>): RequestResult<DeleteNoteResponses, DeleteNoteErrors, ThrowOnError> => (options.client ?? client).delete<DeleteNoteResponses, DeleteNoteErrors, ThrowOnError>({ url: '/api/notes/{note_id}', ...options });
@@ -1876,6 +1988,76 @@ export const updateNote = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * List Questions
+ *
+ * The questions asked, newest first, at most 100 (AI-015); with a case, those that were asked of it or hold something of it.
+ */
+export const listQuestions = <ThrowOnError extends boolean = false>(options?: Options<ListQuestionsData, ThrowOnError>): RequestResult<ListQuestionsResponses, ListQuestionsErrors, ThrowOnError> => (options?.client ?? client).get<ListQuestionsResponses, ListQuestionsErrors, ThrowOnError>({ url: '/api/questions', ...options });
+
+/**
+ * Ask Question
+ *
+ * Asks in plain words. The ai worker has the model search with tools that only read; follow it with `GET`. Cases whose AI policy isn't `hosted` are left out.
+ */
+export const askQuestion = <ThrowOnError extends boolean = false>(options: Options<AskQuestionData, ThrowOnError>): RequestResult<AskQuestionResponses, AskQuestionErrors, ThrowOnError> => (options.client ?? client).post<AskQuestionResponses, AskQuestionErrors, ThrowOnError>({
+    url: '/api/questions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Question
+ *
+ * Deletes it with its steps and its conversation. Questions made from it stay.
+ */
+export const deleteQuestion = <ThrowOnError extends boolean = false>(options: Options<DeleteQuestionData, ThrowOnError>): RequestResult<DeleteQuestionResponses, DeleteQuestionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteQuestionResponses, DeleteQuestionErrors, ThrowOnError>({ url: '/api/questions/{question_id}', ...options });
+
+/**
+ * Get Question
+ *
+ * A question with its steps, its answer, what was left out and what it cost.
+ */
+export const getQuestion = <ThrowOnError extends boolean = false>(options: Options<GetQuestionData, ThrowOnError>): RequestResult<GetQuestionResponses, GetQuestionErrors, ThrowOnError> => (options.client ?? client).get<GetQuestionResponses, GetQuestionErrors, ThrowOnError>({ url: '/api/questions/{question_id}', ...options });
+
+/**
+ * Follow Up Question
+ *
+ * Asks something more in the same conversation, as a new question.
+ */
+export const followUpQuestion = <ThrowOnError extends boolean = false>(options: Options<FollowUpQuestionData, ThrowOnError>): RequestResult<FollowUpQuestionResponses, FollowUpQuestionErrors, ThrowOnError> => (options.client ?? client).post<FollowUpQuestionResponses, FollowUpQuestionErrors, ThrowOnError>({
+    url: '/api/questions/{question_id}/follow-up',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Change Step
+ *
+ * Runs a step again, changed when there is an `input`, and has the model go on from there. The answer is a new question; this one stays as it is.
+ */
+export const changeStep = <ThrowOnError extends boolean = false>(options: Options<ChangeStepData, ThrowOnError>): RequestResult<ChangeStepResponses, ChangeStepErrors, ThrowOnError> => (options.client ?? client).post<ChangeStepResponses, ChangeStepErrors, ThrowOnError>({
+    url: '/api/questions/{question_id}/steps/{seq}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Stop Question
+ *
+ * Stops it. One that has ended stays as it is.
+ */
+export const stopQuestion = <ThrowOnError extends boolean = false>(options: Options<StopQuestionData, ThrowOnError>): RequestResult<StopQuestionResponses, StopQuestionErrors, ThrowOnError> => (options.client ?? client).post<StopQuestionResponses, StopQuestionErrors, ThrowOnError>({ url: '/api/questions/{question_id}/stop', ...options });
 
 /**
  * List Recipes

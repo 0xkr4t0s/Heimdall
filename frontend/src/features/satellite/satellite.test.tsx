@@ -77,6 +77,7 @@ describe("satellite helpers (GEO-005)", () => {
     expect(satelliteJob(job("geo_cdse"))).toBe("scenes")
     expect(satelliteJob(job("geo_cdse", { mode: "render" }))).toBeNull()
     expect(satelliteJob(makeJob())).toBeNull()
+    expect(satelliteJob({ ...job("geo_cdse"), recipe: "nearby" })).toBeNull()
   })
 
   it("lists pictures oldest first, each once, and leaves out undated ones", () => {

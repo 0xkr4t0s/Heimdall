@@ -762,7 +762,7 @@ export type AiPlan = {
     /**
      * Connects With
      */
-    connects_with: 'sign_in' | 'key';
+    connects_with: 'sign_in' | 'key' | 'helper';
     /**
      * Id
      */
@@ -841,6 +841,12 @@ export type AiPlanModel = {
      * Name
      */
     name: string;
+    /**
+     * Vision
+     *
+     * It takes pictures. Null when the provider's list doesn't say.
+     */
+    vision: boolean | null;
 };
 
 /**
@@ -1077,7 +1083,7 @@ export type AlertOut = {
     /**
      * Kind
      */
-    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule' | 'area';
     /**
      * Monitor Id
      */
@@ -1292,6 +1298,118 @@ export type AoisOut = {
      * Items
      */
     items: Array<AoiOut>;
+};
+
+/**
+ * AreaAlertIn
+ */
+export type AreaAlertIn = {
+    /**
+     * Aircraft
+     */
+    aircraft?: boolean;
+    /**
+     * Dark Min
+     *
+     * Minutes of silence that count as going dark; null tells nothing. Being heard again is told too.
+     */
+    dark_min?: number | null;
+    /**
+     * Enter
+     */
+    enter?: boolean;
+    /**
+     * Leave
+     */
+    leave?: boolean;
+    /**
+     * Loiter Min
+     *
+     * Minutes about one place that count as loitering; null tells nothing.
+     */
+    loiter_min?: number | null;
+    /**
+     * Severity
+     */
+    severity?: 'info' | 'warning' | 'critical';
+    /**
+     * Vessels
+     */
+    vessels?: boolean;
+    /**
+     * Who
+     *
+     * Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.
+     */
+    who?: 'watched' | 'any';
+};
+
+/**
+ * AreaAlertOut
+ */
+export type AreaAlertOut = {
+    /**
+     * Aircraft
+     */
+    aircraft: boolean;
+    /**
+     * Aoi Id
+     */
+    aoi_id: string;
+    /**
+     * Checked At
+     *
+     * When its positions were last looked at.
+     */
+    checked_at: string | null;
+    /**
+     * Dark Min
+     *
+     * Minutes of silence that count as going dark; null tells nothing. Being heard again is told too.
+     */
+    dark_min: number | null;
+    /**
+     * Enter
+     */
+    enter: boolean;
+    /**
+     * Leave
+     */
+    leave: boolean;
+    /**
+     * Loiter Min
+     *
+     * Minutes about one place that count as loitering; null tells nothing.
+     */
+    loiter_min: number | null;
+    /**
+     * Severity
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Vessels
+     */
+    vessels: boolean;
+    /**
+     * Who
+     *
+     * Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.
+     */
+    who: 'watched' | 'any';
+};
+
+/**
+ * AreaAlertsOut
+ */
+export type AreaAlertsOut = {
+    /**
+     * Items
+     */
+    items: Array<AreaAlertOut>;
 };
 
 /**
@@ -3425,6 +3543,8 @@ export type DossierBlock = ({
 } & DossierEntity) | ({
     kind: 'set';
 } & DossierSet) | ({
+    kind: 'chain';
+} & DossierChain) | ({
     kind: 'map';
 } & DossierMap) | ({
     kind: 'evidence';
@@ -3482,6 +3602,139 @@ export type DossierBundle = {
      * Subject Sha256
      */
     subject_sha256: string | null;
+};
+
+/**
+ * DossierChain
+ *
+ * How two sets are connected (GRAPH-012), within the case: `across` changes nothing here
+ */
+export type DossierChain = {
+    chains: ExploreChainsIn;
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'chain';
+};
+
+/**
+ * DossierChainLink
+ *
+ * One of the things that link an entity of a chain to the next
+ */
+export type DossierChainLink = {
+    /**
+     * Forward
+     *
+     * From the earlier entity to the later; null when it has no direction
+     */
+    forward: boolean | null;
+    /**
+     * Kind
+     *
+     * `value`: both hold the same one
+     */
+    kind: 'relation' | 'property' | 'value';
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Props
+     *
+     * What the relationship says of itself
+     */
+    props: Array<DossierProp>;
+    /**
+     * Relation
+     *
+     * The relationship's own entity
+     */
+    relation: string | null;
+    /**
+     * Sources
+     */
+    sources: Array<DossierSource>;
+    /**
+     * Values
+     *
+     * The value both hold, as each of them writes it
+     */
+    values: Array<string>;
+};
+
+/**
+ * DossierChainNow
+ */
+export type DossierChainNow = {
+    /**
+     * Both
+     *
+     * Entities at both ends
+     */
+    both: number;
+    /**
+     * Chains
+     *
+     * The shortest first
+     */
+    chains: Array<DossierOneChain>;
+    /**
+     * Cut Short
+     *
+     * It wasn't all that was asked for: too much lies between the two, or it took too long
+     */
+    cut_short: boolean;
+    /**
+     * From
+     *
+     * Entities at that end
+     */
+    from: number;
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * In Both
+     *
+     * The first of them
+     */
+    in_both: Array<DossierStation>;
+    /**
+     * More
+     *
+     * There can be more than were counted
+     */
+    more: boolean;
+    /**
+     * Searched
+     *
+     * Every chain of up to this many links was looked at
+     */
+    searched: number;
+    /**
+     * To
+     *
+     * Entities at the other end
+     */
+    to: number;
+    /**
+     * Total
+     *
+     * Chains found, listed or not
+     */
+    total: number;
 };
 
 /**
@@ -3740,12 +3993,54 @@ export type DossierLiveBlock = ({
 } & DossierLiveEntity) | ({
     kind: 'set';
 } & DossierLiveSet) | ({
+    kind: 'chain';
+} & DossierLiveChain) | ({
     kind: 'map';
 } & DossierLiveMap) | ({
     kind: 'evidence';
 } & DossierLiveEvidence) | ({
     kind: 'timeline';
 } & DossierLiveTimeline);
+
+/**
+ * DossierLiveChain
+ */
+export type DossierLiveChain = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'chain';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierChainNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
 
 /**
  * DossierLiveEntity
@@ -4125,6 +4420,24 @@ export type DossierNew = {
 };
 
 /**
+ * DossierOneChain
+ */
+export type DossierOneChain = {
+    /**
+     * Links
+     *
+     * What links each to the next; one shorter than `things`
+     */
+    links: Array<Array<DossierChainLink>>;
+    /**
+     * Things
+     *
+     * From one end to the other
+     */
+    things: Array<DossierStation>;
+};
+
+/**
  * DossierOut
  */
 export type DossierOut = {
@@ -4331,6 +4644,32 @@ export type DossierSource = {
      * Origin
      */
     origin: string;
+};
+
+/**
+ * DossierStation
+ *
+ * An entity a chain ends at or goes through
+ */
+export type DossierStation = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * The type as people read it
+     */
+    kind: string;
+    /**
+     * Schema
+     */
+    schema: string;
 };
 
 /**
@@ -6074,6 +6413,12 @@ export type ExportOut = {
      */
     created_at: string;
     /**
+     * Dossier Id
+     *
+     * The dossier it is of, also before it is done
+     */
+    dossier_id: string | null;
+    /**
      * Error
      *
      * Why it failed
@@ -7373,7 +7718,7 @@ export type InboxAlerts = {
      *
      * The newest alert's.
      */
-    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule' | 'area';
     /**
      * Alerts
      *
@@ -9403,6 +9748,509 @@ export type NearFeatureValue = {
 };
 
 /**
+ * NearbyCase
+ */
+export type NearbyCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * NearbyHit
+ */
+export type NearbyHit = {
+    /**
+     * Case
+     */
+    case: NearbyCase | null;
+    /**
+     * Details
+     *
+     * What the source says about it, in its own fields.
+     */
+    details: {
+        [key: string]: unknown;
+    };
+    /**
+     * Distance M
+     *
+     * From the point asked about; from the edge of an area, 0 inside.
+     */
+    distance_m: number;
+    /**
+     * Entity Id
+     *
+     * The confirmed location.
+     */
+    entity_id: string | null;
+    /**
+     * Evidence Sha256
+     *
+     * In that case, while it is there.
+     */
+    evidence_sha256: string | null;
+    /**
+     * From
+     */
+    from: string | null;
+    /**
+     * Id
+     *
+     * The same for the same thing in the next answer.
+     */
+    id: string;
+    /**
+     * In Place
+     *
+     * `maybe`: with that error it can also have been outside.
+     */
+    in_place: 'inside' | 'maybe';
+    /**
+     * In Window
+     */
+    in_window: 'inside' | 'maybe';
+    /**
+     * Job Id
+     */
+    job_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'aircraft' | 'ship' | 'fire' | 'conflict_event' | 'satellite_scene' | 'media';
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Nearest At
+     *
+     * When what moved was at `lat`, `lon`.
+     */
+    nearest_at: string | null;
+    /**
+     * Position Basis
+     *
+     * How the position is known: `sent` by the aircraft or ship, `worked_out` by receivers or radar, on the line `between` two received positions, the middle of a satellite's `pixel`, the middle of the town or place a report names (`named_place`), somewhere in the `searched_area`, the `mean` of a ship's positions, its `port`, a picture that `covers` the place, `confirmed` by you, or as the `file` says.
+     */
+    position_basis: 'sent' | 'worked_out' | 'between' | 'pixel' | 'named_place' | 'searched_area' | 'mean' | 'port' | 'covers' | 'confirmed' | 'file';
+    /**
+     * Position Error M
+     *
+     * How far off the position can be. Null: the source doesn't say.
+     */
+    position_error_m: number | null;
+    /**
+     * Result Id
+     */
+    result_id: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * As in `sources`.
+     */
+    source: string;
+    /**
+     * Time Basis
+     *
+     * What `from` and `to` are: the first and last time it was `seen` in the place, how long it `lasted`, the span in which its one `moment` lies, the `news_day` with the day before, or `undated`: it existed by `to`.
+     */
+    time_basis: 'seen' | 'lasted' | 'moment' | 'news_day' | 'undated';
+    /**
+     * Time Error S
+     *
+     * How far off `from` and `to` can be. Null: the source doesn't say.
+     */
+    time_error_s: number | null;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * To
+     *
+     * Null: it hadn't ended when the source last looked.
+     */
+    to: string | null;
+    /**
+     * Visits
+     *
+     * When what moved was in the place; at most 50.
+     */
+    visits: Array<NearbyVisit>;
+};
+
+/**
+ * NearbyIn
+ *
+ * A place and a window of time.
+ */
+export type NearbyIn = {
+    /**
+     * Area
+     *
+     * A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.
+     */
+    area?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * From
+     *
+     * With its zone.
+     */
+    from: string;
+    /**
+     * Point
+     *
+     * Give either point or area.
+     */
+    point?: NearbyPoint | null;
+    /**
+     * Radius M
+     *
+     * Around the point; 5000 when it isn't given.
+     */
+    radius_m?: number | null;
+    /**
+     * To
+     *
+     * At most 28 days after `from`. A window that reaches into the future ends now.
+     */
+    to: string;
+    together?: NearbyTogether;
+};
+
+/**
+ * NearbyJob
+ */
+export type NearbyJob = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'succeeded' | 'partial' | 'failed' | 'cancelled';
+};
+
+/**
+ * NearbyJobIn
+ *
+ * A place, a window of time, and whom to ask.
+ */
+export type NearbyJobIn = {
+    /**
+     * Area
+     *
+     * A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.
+     */
+    area?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * From
+     *
+     * With its zone.
+     */
+    from: string;
+    /**
+     * Point
+     *
+     * Give either point or area.
+     */
+    point?: NearbyPoint | null;
+    /**
+     * Radius M
+     *
+     * Around the point; 5000 when it isn't given.
+     */
+    radius_m?: number | null;
+    /**
+     * Sources
+     *
+     * The outside sources to ask, by adapter; all of them when it isn't given.
+     */
+    sources?: Array<string> | null;
+    /**
+     * To
+     *
+     * At most 28 days after `from`. A window that reaches into the future ends now.
+     */
+    to: string;
+    together?: NearbyTogether;
+};
+
+/**
+ * NearbyMeeting
+ *
+ * Two that stayed near each other. Positions say that, not that anything passed between them.
+ */
+export type NearbyMeeting = {
+    /**
+     * Distance M
+     *
+     * Of that middle, as a hit's.
+     */
+    distance_m: number;
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Lat
+     *
+     * The middle between them then.
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Nearest At
+     */
+    nearest_at: string;
+    /**
+     * Nearest M
+     *
+     * The least distance between them, to the minute.
+     */
+    nearest_m: number;
+    /**
+     * Pair
+     */
+    pair: [
+        NearbyParty,
+        NearbyParty
+    ];
+    /**
+     * Still
+     *
+     * Both lay still for most of it, as in a port or on an apron.
+     */
+    still: boolean;
+    /**
+     * To
+     */
+    to: string;
+};
+
+/**
+ * NearbyOut
+ */
+export type NearbyOut = {
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Hits
+     *
+     * By time, the undated last.
+     */
+    hits: Array<NearbyHit>;
+    /**
+     * Job
+     */
+    job: NearbyJob | null;
+    /**
+     * Meetings
+     *
+     * Those that moved first.
+     */
+    meetings: Array<NearbyMeeting>;
+    /**
+     * Meetings Note
+     *
+     * What the list of pairs lacks.
+     */
+    meetings_note: string | null;
+    question: NearbyQuestion;
+    /**
+     * Sources
+     */
+    sources: Array<NearbySource>;
+};
+
+/**
+ * NearbyParty
+ */
+export type NearbyParty = {
+    /**
+     * Identifier
+     *
+     * The ICAO address or the MMSI.
+     */
+    identifier: string;
+    /**
+     * Kind
+     */
+    kind: 'aircraft' | 'ship';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * NearbyPoint
+ */
+export type NearbyPoint = {
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+};
+
+/**
+ * NearbyQuestion
+ *
+ * The question as it was read.
+ */
+export type NearbyQuestion = {
+    /**
+     * Area
+     *
+     * A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.
+     */
+    area: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * From
+     *
+     * With its zone.
+     */
+    from: string;
+    /**
+     * Point
+     *
+     * Give either point or area.
+     */
+    point: NearbyPoint | null;
+    /**
+     * Radius M
+     *
+     * Around the point; 5000 when it isn't given.
+     */
+    radius_m: number | null;
+    /**
+     * To
+     *
+     * At most 28 days after `from`. A window that reaches into the future ends now.
+     */
+    to: string;
+    together: NearbyTogether;
+};
+
+/**
+ * NearbySource
+ */
+export type NearbySource = {
+    /**
+     * Hits
+     *
+     * Hits in this answer.
+     */
+    hits: number;
+    /**
+     * Message
+     */
+    message: string | null;
+    /**
+     * More
+     *
+     * Hits farther away that the list leaves out.
+     */
+    more: number;
+    /**
+     * Run Id
+     *
+     * The run that asked it.
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * `aircraft`, `ships` or `media` for what Heimdall holds itself, else the adapter.
+     */
+    source: string;
+    /**
+     * State
+     *
+     * `empty`: it was asked and has nothing for this place and time. `incomplete`: there is more than was read. `not_covered`: it doesn't reach this place or time. `not_asked`: `message` says why.
+     */
+    state: 'found' | 'empty' | 'incomplete' | 'not_covered' | 'failed' | 'running' | 'not_asked';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Too Vague
+     *
+     * What it has that is too inexact to say anything about this place.
+     */
+    too_vague: number;
+};
+
+/**
+ * NearbyTogether
+ *
+ * What counts as two aircraft or ships staying near each other.
+ */
+export type NearbyTogether = {
+    /**
+     * Minutes
+     *
+     * For how long at least.
+     */
+    minutes?: number;
+    /**
+     * Within M
+     *
+     * How near, in metres.
+     */
+    within_m?: number;
+};
+
+/**
+ * NearbyVisit
+ */
+export type NearbyVisit = {
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * To
+     */
+    to: string;
+};
+
+/**
  * NextStepOut
  */
 export type NextStepOut = {
@@ -9671,6 +10519,116 @@ export type PlanReturnIn = {
 };
 
 /**
+ * PlanSignInCodeIn
+ */
+export type PlanSignInCodeIn = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * PlanSignInEnd
+ */
+export type PlanSignInEnd = {
+    /**
+     * Message
+     */
+    message: string | null;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Signed In
+     */
+    signed_in: boolean;
+};
+
+/**
+ * PlanSignInIn
+ */
+export type PlanSignInIn = {
+    /**
+     * Accept Risk
+     */
+    accept_risk?: boolean;
+};
+
+/**
+ * PlanSignInOpen
+ */
+export type PlanSignInOpen = {
+    /**
+     * Code
+     *
+     * What the operator types in there.
+     */
+    code: string | null;
+    /**
+     * Url
+     *
+     * To open in the operator's own browser.
+     */
+    url: string;
+    /**
+     * Wants Code
+     *
+     * The page gives the operator a code to bring back.
+     */
+    wants_code: boolean;
+};
+
+/**
+ * PlanSignInOut
+ */
+export type PlanSignInOut = {
+    /**
+     * Helper
+     *
+     * Whether a session can be started; outdated: the helper is from before the coding container.
+     */
+    helper: 'not_paired' | 'not_connected' | 'outdated' | 'ready';
+    /**
+     * Last End
+     */
+    last_end: PlanSignInEnd | null;
+    /**
+     * Running
+     */
+    running: PlanSignInRunning | null;
+};
+
+/**
+ * PlanSignInRunning
+ */
+export type PlanSignInRunning = {
+    /**
+     * Open
+     */
+    open: PlanSignInOpen | null;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Progress
+     */
+    progress: string | null;
+};
+
+/**
+ * PlanSignOutOut
+ */
+export type PlanSignOutOut = {
+    /**
+     * Deleted
+     */
+    deleted: boolean;
+};
+
+/**
  * Point
  */
 export type Point = {
@@ -9834,6 +10792,441 @@ export type ProposedStatement = {
      * Value
      */
     value: string;
+};
+
+/**
+ * QuestionAnswer
+ */
+export type QuestionAnswer = {
+    /**
+     * Dropped
+     *
+     * Sentences taken out because nothing the model was shown stood behind them.
+     */
+    dropped: number;
+    /**
+     * Missing
+     *
+     * What the cases don't hold; empty when nothing is missing.
+     */
+    missing: string;
+    /**
+     * Sentences
+     */
+    sentences: Array<QuestionSentence>;
+    /**
+     * Status
+     */
+    status: 'answered' | 'partly' | 'not_held';
+};
+
+/**
+ * QuestionCase
+ */
+export type QuestionCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * QuestionCiteEntity
+ */
+export type QuestionCiteEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'entity';
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * QuestionCiteEvidence
+ */
+export type QuestionCiteEvidence = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Kind
+     */
+    kind: 'evidence';
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * QuestionCiteNote
+ */
+export type QuestionCiteNote = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'note';
+};
+
+/**
+ * QuestionCiteStep
+ */
+export type QuestionCiteStep = {
+    /**
+     * Kind
+     */
+    kind: 'step';
+    /**
+     * Seq
+     */
+    seq: number;
+};
+
+/**
+ * QuestionCost
+ */
+export type QuestionCost = {
+    /**
+     * Calls
+     */
+    calls: number;
+    /**
+     * Cost Micros
+     *
+     * Millionths of a US dollar, of this question's own calls.
+     */
+    cost_micros: number;
+    /**
+     * Input Tokens
+     */
+    input_tokens: number;
+    /**
+     * Output Tokens
+     */
+    output_tokens: number;
+    /**
+     * Unpriced Calls
+     */
+    unpriced_calls: number;
+};
+
+/**
+ * QuestionFurtherIn
+ */
+export type QuestionFurtherIn = {
+    /**
+     * Question
+     */
+    question: string;
+};
+
+/**
+ * QuestionIn
+ */
+export type QuestionIn = {
+    /**
+     * Case Ids
+     *
+     * The cases it is asked of; every case without it.
+     */
+    case_ids?: Array<string> | null;
+    /**
+     * Question
+     */
+    question: string;
+};
+
+/**
+ * QuestionLeftOut
+ */
+export type QuestionLeftOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Policy
+     */
+    policy: 'local_only' | 'disabled';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * QuestionList
+ */
+export type QuestionList = {
+    /**
+     * Items
+     */
+    items: Array<QuestionListed>;
+};
+
+/**
+ * QuestionListed
+ */
+export type QuestionListed = {
+    /**
+     * Answer Status
+     */
+    answer_status: 'answered' | 'partly' | 'not_held' | null;
+    /**
+     * Changed Step
+     *
+     * The step that was changed or run again; null for a question of its own or a further one.
+     */
+    changed_step: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Everywhere
+     *
+     * Asked of every case.
+     */
+    everywhere: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Root Id
+     *
+     * The first question of its line, which can be deleted.
+     */
+    root_id: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'done' | 'failed' | 'stopped';
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * QuestionMade
+ */
+export type QuestionMade = {
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * QuestionOut
+ */
+export type QuestionOut = {
+    /**
+     * Answer
+     */
+    answer: QuestionAnswer | null;
+    /**
+     * Answer Status
+     */
+    answer_status: 'answered' | 'partly' | 'not_held' | null;
+    /**
+     * Cases
+     *
+     * The cases it was asked of; empty when it was asked of all.
+     */
+    cases: Array<QuestionCase>;
+    /**
+     * Changed Step
+     *
+     * The step that was changed or run again; null for a question of its own or a further one.
+     */
+    changed_step: number | null;
+    cost: QuestionCost;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Everywhere
+     *
+     * Asked of every case.
+     */
+    everywhere: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Left Out
+     *
+     * Cases it was asked of and didn't use, because of their AI policy.
+     */
+    left_out: Array<QuestionLeftOut>;
+    /**
+     * Line
+     *
+     * Every question of its line, this one included, the first one first.
+     */
+    line: Array<QuestionListed>;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Root Id
+     *
+     * The first question of its line, which can be deleted.
+     */
+    root_id: string;
+    /**
+     * Started At
+     */
+    started_at: string | null;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'done' | 'failed' | 'stopped';
+    /**
+     * Steps
+     */
+    steps: Array<QuestionStep>;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * QuestionSentence
+ */
+export type QuestionSentence = {
+    /**
+     * Cites
+     */
+    cites: Array<QuestionCiteEntity | QuestionCiteEvidence | QuestionCiteNote | QuestionCiteStep>;
+    /**
+     * Text
+     *
+     * Plain text, never markup.
+     */
+    text: string;
+};
+
+/**
+ * QuestionStep
+ */
+export type QuestionStep = {
+    /**
+     * By
+     */
+    by: 'model' | 'operator';
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Ran At
+     *
+     * Null while it waits or runs.
+     */
+    ran_at: string | null;
+    /**
+     * Result
+     *
+     * What the model was given, cut where it was long.
+     */
+    result: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Seq
+     *
+     * Cited as this number; the model calls it S and the number.
+     */
+    seq: number;
+    /**
+     * Tool
+     *
+     * `find`, `count`, `find_chains` and `most_connected` take the bodies of `POST /api/explore`, `/counts`, `/chains` and `/connected`; `look_at` what `GET /api/entities/{id}/across` takes. The others are `list_cases`, `list_types`, `search_text`, `timeline` and `read_evidence`.
+     */
+    tool: string;
+};
+
+/**
+ * QuestionStepIn
+ */
+export type QuestionStepIn = {
+    /**
+     * Input
+     *
+     * What to run instead, in the form of the step's own input; without it the same runs again.
+     */
+    input?: {
+        [key: string]: unknown;
+    } | null;
 };
 
 /**
@@ -14333,6 +15726,80 @@ export type UpdateAoiResponses = {
 
 export type UpdateAoiResponse = UpdateAoiResponses[keyof UpdateAoiResponses];
 
+export type DeleteAreaAlertData = {
+    body?: never;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}/alerts';
+};
+
+export type DeleteAreaAlertResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteAreaAlertResponse = DeleteAreaAlertResponses[keyof DeleteAreaAlertResponses];
+
+export type SetAreaAlertData = {
+    body: AreaAlertIn;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}/alerts';
+};
+
+export type SetAreaAlertErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetAreaAlertError = SetAreaAlertErrors[keyof SetAreaAlertErrors];
+
+export type SetAreaAlertResponses = {
+    /**
+     * Successful Response
+     */
+    200: AreaAlertOut;
+};
+
+export type SetAreaAlertResponse = SetAreaAlertResponses[keyof SetAreaAlertResponses];
+
+export type ListAreaAlertsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/area-alerts';
+};
+
+export type ListAreaAlertsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AreaAlertsOut;
+};
+
+export type ListAreaAlertsResponse = ListAreaAlertsResponses[keyof ListAreaAlertsResponses];
+
 export type LoginData = {
     body: LoginIn;
     path?: never;
@@ -15815,6 +17282,44 @@ export type ListNearDuplicatesResponses = {
 };
 
 export type ListNearDuplicatesResponse = ListNearDuplicatesResponses[keyof ListNearDuplicatesResponses];
+
+export type StartNearbyJobData = {
+    body: NearbyJobIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/nearby';
+};
+
+export type StartNearbyJobErrors = {
+    /**
+     * No such case
+     */
+    404: unknown;
+    /**
+     * The case is archived, or no source can be asked
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartNearbyJobError = StartNearbyJobErrors[keyof StartNearbyJobErrors];
+
+export type StartNearbyJobResponses = {
+    /**
+     * Successful Response
+     */
+    202: NearbyOut;
+};
+
+export type StartNearbyJobResponse = StartNearbyJobResponses[keyof StartNearbyJobResponses];
 
 export type ListNotesData = {
     body?: never;
@@ -18342,6 +19847,123 @@ export type StartHelperPairingResponses = {
 
 export type StartHelperPairingResponse = StartHelperPairingResponses[keyof StartHelperPairingResponses];
 
+export type StartPlanSignInData = {
+    body: PlanSignInIn;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/helper/plans/{plan}/sign-in';
+};
+
+export type StartPlanSignInErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartPlanSignInError = StartPlanSignInErrors[keyof StartPlanSignInErrors];
+
+export type StartPlanSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanSignInOut;
+};
+
+export type StartPlanSignInResponse = StartPlanSignInResponses[keyof StartPlanSignInResponses];
+
+export type SignOutOfPlanData = {
+    body?: never;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/helper/plans/{plan}/sign-out';
+};
+
+export type SignOutOfPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignOutOfPlanError = SignOutOfPlanErrors[keyof SignOutOfPlanErrors];
+
+export type SignOutOfPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanSignOutOut;
+};
+
+export type SignOutOfPlanResponse = SignOutOfPlanResponses[keyof SignOutOfPlanResponses];
+
+export type StopPlanSignInData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/sign-in';
+};
+
+export type StopPlanSignInResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopPlanSignInResponse = StopPlanSignInResponses[keyof StopPlanSignInResponses];
+
+export type GetPlanSignInData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/sign-in';
+};
+
+export type GetPlanSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanSignInOut;
+};
+
+export type GetPlanSignInResponse = GetPlanSignInResponses[keyof GetPlanSignInResponses];
+
+export type SendPlanSignInCodeData = {
+    body: PlanSignInCodeIn;
+    path?: never;
+    query?: never;
+    url: '/api/helper/sign-in/code';
+};
+
+export type SendPlanSignInCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendPlanSignInCodeError = SendPlanSignInCodeErrors[keyof SendPlanSignInCodeErrors];
+
+export type SendPlanSignInCodeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type SendPlanSignInCodeResponse = SendPlanSignInCodeResponses[keyof SendPlanSignInCodeResponses];
+
 export type CheckHelperData = {
     body?: never;
     path?: never;
@@ -19045,6 +20667,59 @@ export type CheckMonitorResponses = {
 
 export type CheckMonitorResponse = CheckMonitorResponses[keyof CheckMonitorResponses];
 
+export type SearchNearbyData = {
+    body: NearbyIn;
+    path?: never;
+    query?: never;
+    url: '/api/nearby';
+};
+
+export type SearchNearbyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchNearbyError = SearchNearbyErrors[keyof SearchNearbyErrors];
+
+export type SearchNearbyResponses = {
+    /**
+     * Successful Response
+     */
+    200: NearbyOut;
+};
+
+export type SearchNearbyResponse = SearchNearbyResponses[keyof SearchNearbyResponses];
+
+export type GetNearbyJobData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/nearby/{job_id}';
+};
+
+export type GetNearbyJobErrors = {
+    /**
+     * No such search
+     */
+    404: unknown;
+};
+
+export type GetNearbyJobResponses = {
+    /**
+     * Successful Response
+     */
+    200: NearbyOut;
+};
+
+export type GetNearbyJobResponse = GetNearbyJobResponses[keyof GetNearbyJobResponses];
+
 export type DeleteNoteData = {
     body?: never;
     path: {
@@ -19104,6 +20779,247 @@ export type UpdateNoteResponses = {
 };
 
 export type UpdateNoteResponse = UpdateNoteResponses[keyof UpdateNoteResponses];
+
+export type ListQuestionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/questions';
+};
+
+export type ListQuestionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListQuestionsError = ListQuestionsErrors[keyof ListQuestionsErrors];
+
+export type ListQuestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuestionList;
+};
+
+export type ListQuestionsResponse = ListQuestionsResponses[keyof ListQuestionsResponses];
+
+export type AskQuestionData = {
+    body: QuestionIn;
+    path?: never;
+    query?: never;
+    url: '/api/questions';
+};
+
+export type AskQuestionErrors = {
+    /**
+     * The AI policy of every case asked keeps it from hosted models.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AskQuestionError = AskQuestionErrors[keyof AskQuestionErrors];
+
+export type AskQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    201: QuestionMade;
+};
+
+export type AskQuestionResponse = AskQuestionResponses[keyof AskQuestionResponses];
+
+export type DeleteQuestionData = {
+    body?: never;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}';
+};
+
+export type DeleteQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteQuestionError = DeleteQuestionErrors[keyof DeleteQuestionErrors];
+
+export type DeleteQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteQuestionResponse = DeleteQuestionResponses[keyof DeleteQuestionResponses];
+
+export type GetQuestionData = {
+    body?: never;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}';
+};
+
+export type GetQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetQuestionError = GetQuestionErrors[keyof GetQuestionErrors];
+
+export type GetQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    200: QuestionOut;
+};
+
+export type GetQuestionResponse = GetQuestionResponses[keyof GetQuestionResponses];
+
+export type FollowUpQuestionData = {
+    body: QuestionFurtherIn;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}/follow-up';
+};
+
+export type FollowUpQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * It has no answer to go on from, or what it read can't be sent again.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type FollowUpQuestionError = FollowUpQuestionErrors[keyof FollowUpQuestionErrors];
+
+export type FollowUpQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    201: QuestionMade;
+};
+
+export type FollowUpQuestionResponse = FollowUpQuestionResponses[keyof FollowUpQuestionResponses];
+
+export type ChangeStepData = {
+    body: QuestionStepIn;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+        /**
+         * Seq
+         */
+        seq: number;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}/steps/{seq}';
+};
+
+export type ChangeStepErrors = {
+    /**
+     * No such question or step.
+     */
+    404: unknown;
+    /**
+     * It hasn't ended, or what it read can't be sent again.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeStepError = ChangeStepErrors[keyof ChangeStepErrors];
+
+export type ChangeStepResponses = {
+    /**
+     * Successful Response
+     */
+    201: QuestionMade;
+};
+
+export type ChangeStepResponse = ChangeStepResponses[keyof ChangeStepResponses];
+
+export type StopQuestionData = {
+    body?: never;
+    path: {
+        /**
+         * Question Id
+         */
+        question_id: string;
+    };
+    query?: never;
+    url: '/api/questions/{question_id}/stop';
+};
+
+export type StopQuestionErrors = {
+    /**
+     * No such question.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StopQuestionError = StopQuestionErrors[keyof StopQuestionErrors];
+
+export type StopQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopQuestionResponse = StopQuestionResponses[keyof StopQuestionResponses];
 
 export type ListRecipesData = {
     body?: never;

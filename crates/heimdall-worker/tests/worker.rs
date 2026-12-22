@@ -397,6 +397,46 @@ async fn ai014_the_ai_worker_answers_for_the_subscriptions() {
     env.db.drop().await;
 }
 
+// ---------- questions ----------
+
+/// AI-015: a question that waits is answered by the `ai` worker, with the providers its runs get too.
+#[tokio::test]
+async fn ai015_the_ai_worker_answers_a_question() {
+    use heimdall_ai::testing::{FakeProvider, ScriptedTurn, fixed_providers};
+    use serde_json::json;
+    let Some(mut env) = env(&[]).await else { return };
+    let answer = json!({"status": "not_held", "sentences": [], "missing": "everything"});
+    let model = Arc::new(FakeProvider::conversing([
+        ScriptedTurn::calls([("list_cases", json!({}))]),
+        ScriptedTurn::calls([("answer", answer)]),
+    ]));
+    env.deps.providers = Some(Arc::new(move || {
+        let providers = fixed_providers(Some(model.clone()), None);
+        Box::pin(async move { Ok(providers) })
+    }));
+    let mut tx = env.deps.db.begin().await.unwrap();
+    sqlx::query(r#"INSERT INTO core."case" (id, title, llm_policy) VALUES ('q1', 'Port', 'hosted')"#)
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    let id = heimdall_ask::store::ask(&mut tx, "Who?", None).await.unwrap();
+    tx.commit().await.unwrap();
+    let mut conn = env.deps.db.acquire().await.unwrap();
+    let running = start(worker(&env, spec("ai").unwrap(), fast()));
+    let mut status = String::new();
+    for _ in 0..200 {
+        status = heimdall_ask::store::show(&mut conn, &id).await.unwrap().head.status;
+        if status == "done" {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert_eq!(status, "done");
+    running.stop().await;
+    drop(conn);
+    env.db.drop().await;
+}
+
 // ---------- tiles ----------
 
 const JPEG: &[u8] =

@@ -1,7 +1,8 @@
-//! `/monitors`, `/monitor-kinds` and `/alerts` (docs/07 §2); [`rules`] has the rules' own. [`router`] is mounted by `heimdall-api`
+//! `/monitors`, `/monitor-kinds` and `/alerts` (docs/07 §2); [`rules`] has the rules' own, [`areas`] those of the area alerts. [`router`] is mounted by `heimdall-api`
 //! under `/api`, behind its operator sign-in layer. The routes never start a check themselves beyond
 //! staging it as a job; the workers do the rest.
 
+mod areas;
 mod rules;
 
 use std::sync::Arc;
@@ -64,6 +65,7 @@ where
         .route("/monitor-kinds", get(list_monitor_kinds))
         .route("/alerts", get(list_alerts))
         .route("/alerts/seen", post(mark_alerts_seen))
+        .merge(areas::router())
         .merge(rules::router())
         .with_state(state)
 }

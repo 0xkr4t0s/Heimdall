@@ -146,7 +146,8 @@
               "monitor",
               "integrity",
               "audit",
-              "rule"
+              "rule",
+              "area"
             ],
             "type": "string",
             "title": "Alert Kind",
@@ -605,8 +606,8 @@
                 },
                 {
                   "$ref": "#/components/schemas/InboxAlerts"
-                  },
-                  {
+                },
+                {
                   "$ref": "#/components/schemas/InboxRecipe"
                 },
                 {

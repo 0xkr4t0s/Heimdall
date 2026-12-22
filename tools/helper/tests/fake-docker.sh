@@ -10,6 +10,8 @@
 #   exit     the container's exit code
 #   change   what a container with an open input prints, in place of its input
 #   left     what an earlier helper left behind
+#   answer   what a subscription's container answers to its first line, which goes to `asked`
+#   after    what it answers to its second one
 #   volumes, inspect, df-volumes, df-images, images   what it answers about its volumes and images
 here=$(dirname "$0")
 echo "$*" >>"$here/log"
@@ -34,6 +36,14 @@ case "$1 $2" in
     # Its input is open: what comes in goes out, until it is closed.
     *--interactive*)
         [ -e "$here/change" ] && exec cat "$here/change"
+        if [ -e "$here/answer" ]; then
+            head -n 1 >>"$here/asked"
+            cat "$here/answer"
+            [ -e "$here/after" ] || exit 0
+            head -n 1 >>"$here/asked"
+            cat "$here/after"
+            exit 0
+        fi
         [ -e "$here/hang" ] || exec cat
         ;;
     esac

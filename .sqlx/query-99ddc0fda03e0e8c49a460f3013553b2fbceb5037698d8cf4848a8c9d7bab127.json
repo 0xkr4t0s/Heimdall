@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n.id AS \"id!\", p.lat, p.lon FROM unnest($1::text[], $2::timestamptz[]) AS n (id, ts)\n                 CROSS JOIN LATERAL (SELECT lat, lon FROM geo.vessel_position p\n                                     WHERE p.mmsi = n.id::int4 AND p.ts < n.ts AND p.ts > $3\n                                     ORDER BY p.ts DESC LIMIT 1) p",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lon"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TimestamptzArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "99ddc0fda03e0e8c49a460f3013553b2fbceb5037698d8cf4848a8c9d7bab127"
+}

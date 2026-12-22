@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.question_evidence (question_id, case_id, sha256)\n         SELECT $1, case_id, sha256 FROM core.question_evidence WHERE question_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c562f50094be93d5b54f7e61451f0146891a06fdcc410be0f31356801f56b90b"
+}

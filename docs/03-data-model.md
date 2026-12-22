@@ -90,9 +90,17 @@ setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabl
                                                --        in Settings, AES-GCM under HEIMDALL_SECRETS_KEY (ADR-0028)
                                                --      ai.spend → {case_tokens, day_tokens, case_usd, day_usd, prices}:
                                                --        the AI spend caps and price table saved in Settings (AI-011)
-ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, adapter, provider, model, prompt,
+ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, question_id fk null, adapter, provider, model, prompt,
          hosted bool, images, image_tokens, input_tokens, output_tokens, cost_micros null, pending bool)
                                                -- the AI spend ledger (AI-011): one row per ctx.llm call
+question(id ulid pk, root_id, parent_id fk null, changed_step null, text, everywhere bool, status, error_class null,
+         error null, model null, opening jsonb null, answer jsonb null, copied, stop_asked, claimed_by null,
+         seen_at null, attempts, created_at, started_at null, ended_at null)                -- Q8a
+question_case(question_id fk, case_id fk, asked bool, shown bool, left_out null)             -- Q8a
+question_step(question_id fk, seq, message, call_id, tool, input jsonb, by ['model'|'operator'],
+              result jsonb null, error null, ran_at null)                                    -- Q8a
+question_message(question_id fk, seq, message jsonb)                                         -- Q8a, never updated
+question_evidence(question_id fk, case_id, sha256)                                           -- Q8a
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_at, last_connected_at null)
@@ -106,6 +114,7 @@ helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_
 A case can be hard-deleted only while it has no jobs or evidence (the foreign keys `RESTRICT`); after that it's archived instead, because evidence stays on record (EVD-007).
 
 - **Dossiers** (CORE-017, migration `0034`, [ADR-0061](adr/0061-a-dossier-holds-questions-and-its-export-the-answers.md)). `block` is a block as `heimdall-report` writes it: what it shows (an entity, a set, a file), never what that was. `placed` holds the facts it showed at `placed_at`, to tell what changed since; nothing else reads it. `revision` goes up with each save, and a save names the one it was made from. A case's dossiers go with it.
+- **Questions** (AI-015, migration `0033`, [ADR-0059](adr/0059-a-question-is-a-line-of-stored-searches.md)). A question that ended never changes: a changed step or a further question makes a new one with a copy of the conversation before it. `question_case` says which cases it was `asked` of, of which something was `shown` to the model, and which policy kept one out (`left_out`). `question_step.input` is a request of the API. A tombstone delete of a file empties the questions that read it (`question_evidence`), and deleting a case deletes those that were shown something of it. `ai_usage.question_id` ties the cost to the question; `case_id` is empty for a question across cases.
 
 ### `jobs`
 ```
@@ -256,7 +265,7 @@ Public reference data: no case data is in it, nothing in the other schemas point
 Public data like that of `sanctions`: nothing points in or out, and backups leave the rows out.
 
 ### `monitors`
-Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)), `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)) and `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)).
+Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)), `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)), `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)) and `0037_area_alerts.sql` ([ADR-0069](adr/0069-area-alerts-are-read-from-the-stored-positions.md)).
 ```
 monitor(id, case_id, name, adapter, input jsonb, every_s, severity, media ['keep'|'search'|'geolocate'], active, paused_by ['operator'|'system'] null,
         next_run_at, job_id null, last_job_id null, last_run_at, last_ok_at, failures, error_class, last_error,
@@ -270,6 +279,10 @@ rule(id, case_id, name, active, active_since null, alert_kind, monitor_id null, 
      recipe null, input jsonb, take jsonb, run_micros, day_starts, day_micros, created_at, updated_at)
 rule_start(id, rule_id null, rule_name, case_id, alert_id null, outcome ['started'|'skipped'|'limit'|'failed'], reason null,
            input jsonb, left_out, job_id null, investigation_id null, max_micros, ts)   UNIQUE (rule_id, alert_id)
+area_alert(aoi_id, aircraft, vessels, who ['watched'|'any'], enter, leave, dark_min null, loiter_min null, severity, created_at,
+           updated_at, shape null, since null, checked_at null, loiter_checked_at null, aircraft_since null, vessels_since null)   PK aoi_id
+area_mover(aoi_id, kind ['aircraft'|'vessel'], mover_id, inside, entered_at null, ts, lat, lon, speed_kt null, course_deg null,
+           landed, dark, loitering)   PK (aoi_id, kind, mover_id)
 ```
 - A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
 - `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data. A check may run the adapter with a switch the operator's `input` doesn't have (`watch` for `geo_cdse`, `ti_crtsh` and `ti_dns`), so the `input` of its run can hold more than `monitor.input`.
@@ -281,10 +294,12 @@ rule_start(id, rule_id null, rule_name, case_id, alert_id null, outcome ['starte
   - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
   - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
   - `rule` (over a limit for the day, or refused): `{rule, rule_id, error}`.
+  - `area` (GEO-007): `{area, area_id, counts {enter, leave, dark, back, loiter}, events [{what, how, kind, id, name, ts, lat, lon, speed_kt, silent_s}]}`, at most 50 events, oldest first; `counts` has them all and leaves out what didn't happen. `how` is `crossed` (heard on both sides of the border), `edge` (first or last heard on its way across) or `appeared` (first heard well inside). `ts` and the place are those of the position that shows it: the last one of a ship that went dark, `silent_s` before.
   - An alert that a job raised names it as `job_id`. `rule_start_id` is the start of a rule whose work that job was, and such an alert starts nothing.
 - One unseen alert per `dedupe_key` (a unique partial index): a condition that lasts is raised again on the same row, which counts `times` and takes the new `ts`.
+- `area_alert` is what the operator is told about an area of `geo.aoi`. `dark_min` is 30 to 10,080 minutes and `loiter_min` 20 to 1,440; null tells nothing. From `shape` on it is the tick's: what the area looked like (MD5), since when it has been looked at with that shape, and since when the collector has been hearing aircraft and ships there without a break. `area_mover` has who is in the area, with their last position and what was told of them. One that left stays a few minutes, `inside` false. Both can be rebuilt from the positions, and a changed shape empties `area_mover`.
 - A rule (CORE-016) listens to alerts of its case with `alert_kind`, raised since `active_since`. `input` holds a recipe's fixed fields and `take` `{field: source}`, where a source is `title`, `url`, `host`, `evidence_sha256`, `photo_sha256` (the first of the result's saved photos that no rule of the case has started the agent on), `values.<field>` or `input.<field>`; the agent's one field is `subject_sha256`. `*_micros` are millionths of a US dollar. `rule_start` has one row per alert a rule looked at, whatever came of it; `job_id` is the recipe's job or the agent's first round.
-- Deleting a case deletes its monitors, rules and alerts. Deleting a monitor deletes its items, the rules on it and what waits in `media`; its alerts and its checks' jobs stay. Deleting a rule leaves its starts, with `rule_name`.
+- Deleting a case deletes its monitors, rules and alerts. Deleting a monitor deletes its items, the rules on it and what waits in `media`; its alerts and its checks' jobs stay. Deleting a rule leaves its starts, with `rule_name`. Deleting an area deletes its settings; its alerts stay.
 
 ## 5. Adapter output → graph
 
@@ -518,3 +533,26 @@ The case overview leaves out entities that hold a record added from the shelf, b
 - it merges with an entity of the case only by the rules of §3 and §5, and otherwise may be suggested as the same.
 
 Links beyond the 200 and links whose other end the dataset doesn't have are left out and counted.
+
+## 13. What else was here
+
+`heimdall-nearby` (GEO-030, [ADR-0057](adr/0057-what-else-was-here-says-how-sure-each-hit-is.md)) answers for a point with a radius (1 m to 100 km) or an area (at most 400 km wide and high), and a window of at most 28 days. It is computed on each call and stores nothing but the job that asks the outside sources.
+
+**Each hit says two things apart:** whether it was in the place (`in_place`) and in the window (`in_window`). `inside`: also with all of its error. `maybe`: with its error it can have been there, or the source doesn't say how exact it is and what it says lies inside. What can't have been there isn't a hit.
+
+| What | Its place, and how far off | Its time |
+|------|---------------------------|----------|
+| Aircraft and ships of the collector, aircraft of the archive | Sent by itself: 100 m. Worked out by receivers or radar: 1 km. On the straight line between two positions: that, and half the way to the nearer one | First and last time in the place, to the second; the archive to 10 seconds |
+| Ship activity (`geo_gfw`) | As the source says. "Somewhere in the searched area" counts only for the search that asked for this area | From and to, with the source's error |
+| Conflict event (`geo_gdelt`) | The middle of the town it names: 10 km. One known only to a region or a country is left out and counted (`too_vague`) | The day of the news and the day before |
+| Fire (`geo_firms`) | The pixel | The pass, and the minutes its strip took |
+| Satellite scene (`geo_cdse`) | It covers the point, or part of the area | Sentinel-1 a minute; Sentinel-2 up to 40 minutes after its strip began |
+| Image or video of a case | Its nearest confirmed location with that accuracy (100 m without one), else the coordinates in its file: 100 m | The windows of its best estimate (§7). Without a start it is `undated`: a `maybe`, unless it was known before the window began |
+
+The 100 m, 1 km, 10 km and 40 minutes are Heimdall's assumptions, not the sources' words. Results of earlier runs count whatever they were asked, each thing once (the newest); one that is more than 50 km off is left out and counted.
+
+**Between two positions** something was on a straight line while they are close in time: 2 minutes for an aircraft, 10 for a ship, and longer while it lay still. After a longer gap nobody knows where it was, and it isn't guessed. In the place again within 15 minutes is one visit.
+
+**Who stayed near whom** (`heimdall_collector::near::meetings`). Every minute each track is put where it was. A pair counts while it is within `within_m`, no more than 600 m apart in height, and its middle is in the place; three minutes apart or unheard don't end it. It has to last `minutes`, and to begin while at least one of the two moves: ships side by side all along didn't meet. Pairs that lay still for most of it (`still`) come last. Positions say that they were near, not that anything passed between them.
+
+**A source is never silent.** `empty` is said only by one that was asked and reaches the place and the time. The collector is `not_covered` where none of the operator's areas reaches the place. An outside source that is off, has no key or starts later is `not_asked`, with the reason; a list that is full, or cut, is `incomplete`.

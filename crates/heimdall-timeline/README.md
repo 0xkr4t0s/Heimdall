@@ -15,6 +15,7 @@ Both are new in Rust; the Python backend never had them.
 | `estimate` | `resolve`: which claims fit together, which conflict, and the `best` and `firm` estimates. Pure |
 | `store` | `case_timeline(conn, case_id)`: reads evidence, run results and geolocation investigations, and gives the case's `MediaTimeline`s sorted by best estimate; `media_timeline(conn, case_id, sha256)` gives the one of an image, video or frame |
 | `incident` | `case_incidents` and `incident` read the case's events and one of them; `create_incident`, `add_media` and `remove_media` write the event and its `proof` statements through `heimdall-graph`, in the caller's transaction |
+| `incident::located_media` | The images and videos of a case that have a confirmed location, with their timelines, for `heimdall-nearby` (GEO-030) |
 | `routes` | `router()`: `/cases/{case_id}/timeline` and `/cases/{case_id}/incidents…`, mounted by `heimdall-api`; `openapi()`, their part of the document (`data/openapi.json`) |
 
 Both are computed on each call in one read-only snapshot, so a new run, an accepted clue, a confirmed location or a deleted item shows at once. Only the event itself is stored, in the graph.

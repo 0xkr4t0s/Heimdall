@@ -462,6 +462,7 @@ const count = (n: number, one: string, many: string) =>
   `${n.toLocaleString("en")} ${n === 1 ? one : many}`
 export const entities = (n: number) => count(n, "entity", "entities")
 
+/** A set in words, for a sentence. */
 export function setText(set: ExploreSet | undefined, words: Words): string {
   if (!set) return "anything"
   if ("saved" in set) return `the set ${words.set(set.saved) ?? "that is gone"}`

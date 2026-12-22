@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT icao24, registration, type_code, military FROM geo.aircraft WHERE icao24 = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "icao24",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "icao24"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "registration",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "registration"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "type_code",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "type_code"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "military",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft",
+            "name": "military"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "b80500c57dbdd46fe607cc52a6e9a70e823cdbb9b30fa1e3407bdcb418e1f0b0"
+}

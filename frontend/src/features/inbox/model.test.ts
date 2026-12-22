@@ -116,6 +116,9 @@ group("what an item asks (UI-007)", () => {
       describe(waitingAlerts({ alert_kind: "integrity", alerts: 1 }), tool)
         .detail
     ).toBe("Stored evidence is damaged or missing")
+    expect(
+      describe(waitingAlerts({ alert_kind: "area", alerts: 1 }), tool).detail
+    ).toBe("Seen in an area you watch")
   })
 
   it("shows a file without a name by its hash", () => {

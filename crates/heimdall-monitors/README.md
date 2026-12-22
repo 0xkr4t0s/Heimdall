@@ -15,6 +15,7 @@ Monitors, alerts and rules. Monitors and alerts (card W3.1, CORE-008, CORE-009, 
 | `integrity` | The alerts of the integrity check (EVD-005) and the audit chain (CORE-006) |
 | `push` | `push_alerts`: the optional webhook, every minute |
 | `rules` | `store` (the rules and their starts), `values` (what is taken from an alert, pure), `engine` (`Rules::tick(now)`, every minute), and `Starter`, which `heimdall-worker` fills |
+| `areas` | What aircraft and ships do in an area (card W3.7, GEO-007, [ADR-0069](../../docs/adr/0069-area-alerts-are-read-from-the-stored-positions.md), migration `0037`): `store` (what is told about each area), `presence` (what a position or a silence means, pure), `engine` (`Areas::tick(now)`, every minute) |
 | `routes` | `router()`, mounted by `heimdall-api`; `openapi()`, its part of the document (`data/openapi.json`) |
 
 ## Watching one more adapter
@@ -28,7 +29,7 @@ Nothing else changes: the API, the form and the worker read the table. Choose th
 
 ## Raising an alert from another crate
 
-`alerts::raise(conn, NewAlert { … })` in the caller's transaction. Give a lasting condition a `dedupe_key`: it then has one unseen alert, which counts `times`. `alerts::clear` marks it as seen when the condition is over, if that needs no look. The inbox groups by monitor, then by `dedupe_key`.
+`alerts::raise(conn, NewAlert { … })` in the caller's transaction. Give a lasting condition a `dedupe_key`: it then has one unseen alert, which counts `times`. `alerts::clear` marks it as seen when the condition is over, if that needs no look. The inbox groups by monitor, then by `dedupe_key`, then by `area_id` in the payload.
 
 **An alert raised from a job names it in its payload, as `job_id`.** Without it a rule can't tell that the alert comes from work a rule started.
 
@@ -50,6 +51,13 @@ A new satellite picture is no news until someone has looked at it. While an acti
 - **Starts one `new_video` recipe at a time** on what waits in `monitors.media`, over all monitors, the longest waiting first. One that can't be started keeps its reason, raises one alert and makes room for the next.
 - An archived case's monitors rest. A cancelled check is no failure.
 
+## What the area alerts keep to
+
+- One alert per area and minute for everything that happened there. `area_mover` holds who is inside, so nothing is told twice, also with two workers.
+- The last ten minutes are read again each time, because a position is stored a little after it was sent.
+- Silence counts from when the collector last began to listen, not from the last position alone. A test of silence has to set the collector's three Redis keys.
+- Rules don't listen to them: the payload has `events`, not `changes`.
+
 ## What a rule keeps to
 
 - Off until turned on; hears what is raised from then on, for a day; once per alert (`rule_start`, unique).
@@ -60,4 +68,4 @@ A new satellite picture is no news until someone has looked at it. While an acti
 
 ## Tests
 
-`tests/monitors.rs`, `tests/alerts.rs`, `tests/media.rs` and `tests/rules.rs` need the test Postgres and Redis; the webhook is a loopback server behind the route's proxy. Every answer is held to `data/openapi.json`.
+`tests/monitors.rs`, `tests/alerts.rs`, `tests/media.rs`, `tests/rules.rs` and `tests/areas.rs` need the test Postgres and Redis; the webhook is a loopback server behind the route's proxy. Every answer is held to `data/openapi.json`.

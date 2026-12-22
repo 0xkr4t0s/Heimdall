@@ -18,9 +18,10 @@ fn prompt() -> RenderedPrompt {
 
 fn call(case_id: &str, hosted: bool, model: &str) -> Call {
     Call {
-        case_id: case_id.to_owned(),
+        case_id: Some(case_id.to_owned()),
         job_id: None,
         run_id: None,
+        question_id: None,
         adapter: "ai_summary".to_owned(),
         provider: if hosted { "anthropic" } else { "ollama" }.to_owned(),
         model: model.to_owned(),

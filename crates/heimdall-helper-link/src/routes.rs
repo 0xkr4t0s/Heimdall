@@ -105,6 +105,31 @@ pub(crate) fn problem(failure: Failure) -> Problem {
     Problem::new(status, failure.message)
 }
 
+/// Whether the helper can be asked for something.
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum HelperReady {
+    NotPaired,
+    NotConnected,
+    /// The connected helper is from before it could do this, or its settings rule it out.
+    Outdated,
+    Ready,
+}
+
+pub(crate) async fn ready_for(hub: &Hub, action: &str) -> Result<HelperReady, Problem> {
+    Ok(match hub.connected() {
+        Some(info) if info.actions.iter().any(|a| a == action) => HelperReady::Ready,
+        Some(_) => HelperReady::Outdated,
+        None => {
+            let paired = async { store::current(&mut *hub.db().acquire().await?).await };
+            match paired.await.map_err(|e| internal(&e))? {
+                Some(_) => HelperReady::NotConnected,
+                None => HelperReady::NotPaired,
+            }
+        }
+    })
+}
+
 /// The paired helper, whether it is connected, and whether a pairing code waits.
 async fn get_helper(State(state): State<HelperState>) -> Result<Json<HelperOut>, Problem> {
     let paired = async { store::current(&mut *state.hub.db().acquire().await?).await };

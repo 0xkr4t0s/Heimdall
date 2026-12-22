@@ -1,0 +1,172 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT * FROM monitors.area_mover WHERE aoi_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "aoi_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "aoi_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "mover_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "mover_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "inside",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "inside"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "entered_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "entered_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "speed_kt",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "speed_kt"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "course_deg",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "course_deg"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "landed",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "landed"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "dark",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "dark"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "loitering",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_mover",
+            "name": "loitering"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4f1fb84963dab53fc53b2c9262886ddb1bcf94966da21c76ce216aec6ab4a25e"
+}

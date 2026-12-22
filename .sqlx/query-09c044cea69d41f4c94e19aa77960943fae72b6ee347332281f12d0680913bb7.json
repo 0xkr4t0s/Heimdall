@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.question SET seen_at = now() WHERE id = $1 AND claimed_by = $2 AND status = 'running'\n         RETURNING stop_asked",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stop_asked",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "stop_asked"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "09c044cea69d41f4c94e19aa77960943fae72b6ee347332281f12d0680913bb7"
+}

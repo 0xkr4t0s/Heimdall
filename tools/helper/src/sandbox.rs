@@ -153,6 +153,17 @@ impl Sandbox {
         })
     }
 
+    /// The right to run one more container, as soon as there is one.
+    pub async fn next_slot(&self, cancel: &CancellationToken) -> Result<SemaphorePermit<'_>, Failure> {
+        tokio::select! {
+            biased;
+            () = cancel.cancelled() => Err(Failure::new(FailureCode::Cancelled, "cancelled")),
+            slot = self.slots.acquire() => {
+                slot.map_err(|e| Failure::new(FailureCode::Internal, e.to_string()))
+            }
+        }
+    }
+
     /// The right to run the coding container, or `Busy`.
     pub fn code_slot(&self) -> Result<SemaphorePermit<'_>, Failure> {
         self.code_slot.try_acquire().map_err(|_| {

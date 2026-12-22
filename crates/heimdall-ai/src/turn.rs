@@ -16,9 +16,12 @@ use crate::types::{AiError, AiErrorClass};
 /// Who a turn is for, for its ledger row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Caller {
-    pub case_id: String,
+    /// None for a question across cases.
+    pub case_id: Option<String>,
     pub job_id: Option<String>,
     pub run_id: Option<String>,
+    /// The question it is a turn of (AI-015).
+    pub question_id: Option<String>,
     pub adapter: String,
 }
 
@@ -67,6 +70,7 @@ pub async fn take_turn(
         case_id: caller.case_id.clone(),
         job_id: caller.job_id.clone(),
         run_id: caller.run_id.clone(),
+        question_id: caller.question_id.clone(),
         adapter: caller.adapter.clone(),
         provider: provider.name().as_str().to_owned(),
         model: provider.model().to_owned(),

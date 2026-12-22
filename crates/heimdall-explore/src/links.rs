@@ -58,6 +58,8 @@ pub struct Link {
     pub evidence: Vec<String>,
     /// When Heimdall first and last saw it stated; `None` for a match, which nobody states.
     pub seen: Option<(OffsetDateTime, OffsetDateTime)>,
+    /// The statements that say so, by id; none for a match.
+    pub statements: Vec<i64>,
 }
 
 impl Link {
@@ -73,10 +75,12 @@ impl Link {
             sources: Vec::new(),
             evidence: Vec::new(),
             seen: None,
+            statements: Vec::new(),
         }
     }
 
     fn said(&mut self, by: &Said) {
+        self.statements.push(by.id);
         if !self.sources.contains(&by.source) {
             self.sources.push(by.source.clone());
         }
@@ -92,6 +96,7 @@ impl Link {
 
 /// A live statement.
 struct Said {
+    id: i64,
     entity_id: String,
     prop: String,
     prop_type: String,
@@ -195,7 +200,7 @@ async fn stated<'a>(
         edges.iter().filter_map(|ed| ed.prop.clone()).collect::<BTreeSet<_>>().into_iter().collect();
     let said = sqlx::query_as!(
         Said,
-        r#"SELECT entity_id, prop, prop_type, left(value, 1000) AS "value!",
+        r#"SELECT id, entity_id, prop, prop_type, left(value, 1000) AS "value!",
                   coalesce(adapter, origin) AS "source!", evidence_sha256, first_seen, last_seen
            FROM graph.statement
            WHERE (entity_id = ANY($1::varchar[])
@@ -270,7 +275,7 @@ async fn shared<'a>(
     let both: BTreeSet<&str> = pairs.iter().flat_map(|(a, b)| [*a, *b]).collect();
     let clusters = Clusters::of(conn, both.into_iter().map(str::to_owned)).await?;
     let rows = sqlx::query!(
-        r#"SELECT case_id, entity_id, prop, prop_type, left(value, 1000) AS "value!", value_norm AS "norm!",
+        r#"SELECT id, case_id, entity_id, prop, prop_type, left(value, 1000) AS "value!", value_norm AS "norm!",
                   coalesce(adapter, origin) AS "source!", evidence_sha256, first_seen, last_seen
            FROM graph.statement
            WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm <> ''
@@ -289,6 +294,7 @@ async fn shared<'a>(
             continue;
         }
         held.entry(root).or_default().entry(value).or_default().push(Said {
+            id: row.id,
             entity_id: row.entity_id,
             prop: row.prop,
             prop_type: row.prop_type,

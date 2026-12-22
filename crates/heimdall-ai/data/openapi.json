@@ -565,7 +565,8 @@
           "connects_with": {
             "enum": [
               "sign_in",
-              "key"
+              "key",
+              "helper"
             ],
             "type": "string",
             "title": "Connects With"
@@ -696,11 +697,24 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "vision": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vision",
+            "description": "It takes pictures. Null when the provider's list doesn't say."
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "vision"
         ],
         "title": "AiPlanModel",
         "type": "object"

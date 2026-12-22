@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mmsi, ts, lat, lon, sog_kt, cog_deg FROM geo.vessel_position\n                 WHERE ts > $1 AND ((lat BETWEEN $3 AND $5 AND lon BETWEEN $2 AND $4) OR mmsi = ANY($6))\n                 ORDER BY ts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "mmsi"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sog_kt",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "sog_kt"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "cog_deg",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "cog_deg"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "8d225c334982683ab9a53a91b792e97fed2dc35b06a72210884605917472c1ae"
+}

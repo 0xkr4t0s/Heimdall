@@ -1,22 +1,25 @@
 //! Coding subscriptions as the hosted model (AI-014, ADR-0060): the operator's own ChatGPT, OpenCode,
-//! MiniMax, Kimi, GLM or Qwen plan in place of the Claude API.
+//! MiniMax, Kimi, GLM, Qwen, Claude, Copilot or Grok plan in place of the Claude API.
 //!
 //! - [`PLANS`] is the catalogue. A plan is reached with the provider's documented sign-in ([`chatgpt`])
-//!   or with the key the provider gives subscribers, and Heimdall always names itself.
+//!   or with the key the provider gives subscribers, and Heimdall always names itself. The last three
+//!   are asked through the provider's own program, which the local helper runs ([`helper`]).
 //! - One plan at a time can be chosen ([`Choice`]). It takes the place of the Claude API for every
 //!   `hosted` case. When it can't be used, AI runs fail: nothing falls back to another provider, because
 //!   that would send a case's material to a company the operator didn't pick.
 //! - A plan whose provider doesn't clearly allow this use ([`Standing`]) shows the provider's own words,
 //!   and its key is only taken together with the operator's acceptance of them.
-//! - The routes never contact a provider. They hand a [`PlanTask`] to the worker
+//! - The routes never contact a provider. They ask the local helper, or hand a [`PlanTask`] to the worker
 //!   ([`desk`]), which does the talking through the AI egress route.
 
 pub mod chatgpt;
 pub mod desk;
+pub mod helper;
 mod provider;
 pub mod routes;
 
 use heimdall_core::secret::Secret;
+use heimdall_helper_protocol::ask::Provider;
 use heimdall_store::sqlx::{self, PgConnection};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -24,7 +27,8 @@ use serde_json::json;
 use crate::keys::{self, KeyError};
 
 pub use desk::{NoDesk, PlanAnswer, PlanDesk, PlanTask};
-pub use provider::{PlanAuth, PlanConfig, PlanProvider};
+pub use helper::{HelperAccess, HelperCaller, HelperDesk, HelperProvider, NoHelper};
+pub use provider::{PlanAuth, PlanConfig, PlanModel, PlanProvider};
 
 /// The row of `core.setting` that holds the [`Choice`].
 pub const SETTING_KEY: &str = "ai.plan";
@@ -38,6 +42,9 @@ pub enum PlanId {
     Kimi,
     Glm,
     Qwen,
+    ClaudeCode,
+    Copilot,
+    Grok,
 }
 
 impl PlanId {
@@ -49,6 +56,9 @@ impl PlanId {
             Self::Kimi => "kimi",
             Self::Glm => "glm",
             Self::Qwen => "qwen",
+            Self::ClaudeCode => "claudecode",
+            Self::Copilot => "copilot",
+            Self::Grok => "grok",
         }
     }
 
@@ -90,12 +100,26 @@ pub struct Plan {
     pub says_url: &'static str,
     /// Where the operator sees what is left of the plan.
     pub manage_url: &'static str,
-    /// The base of the API: Responses for ChatGPT, Chat Completions for the others.
-    pub base_url: &'static str,
-    pub models_url: &'static str,
+    pub reach: Reach,
 }
 
-pub const PLANS: [Plan; 6] = [
+impl Plan {
+    /// It is connected with a key; the others with a sign-in.
+    pub fn takes_key(&self) -> bool {
+        self.id != PlanId::ChatGpt && matches!(self.reach, Reach::Api { .. })
+    }
+}
+
+/// How Heimdall gets to the plan's models.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reach {
+    /// The provider's API: Responses for ChatGPT, Chat Completions for the others.
+    Api { base_url: &'static str, models_url: &'static str },
+    /// The provider's own program, run by the local helper on the operator's computer ([`helper`]).
+    Helper(Provider),
+}
+
+pub const PLANS: [Plan; 9] = [
     Plan {
         id: PlanId::ChatGpt,
         name: "ChatGPT",
@@ -105,8 +129,10 @@ pub const PLANS: [Plan; 6] = [
                against your ChatGPT plan, Codex included.",
         says_url: "https://developers.openai.com/siwc/token-sharing-open-source",
         manage_url: "https://chatgpt.com/settings/usage",
-        base_url: "https://api.openai.com/v1",
-        models_url: "https://api.openai.com/v1/models",
+        reach: Reach::Api {
+            base_url: "https://api.openai.com/v1",
+            models_url: "https://api.openai.com/v1/models",
+        },
     },
     Plan {
         id: PlanId::OpenCode,
@@ -117,8 +143,10 @@ pub const PLANS: [Plan; 6] = [
                types of requests\". It doesn't rule out other apps, and it watches for abuse.",
         says_url: "https://opencode.ai/docs/go",
         manage_url: "https://opencode.ai/console",
-        base_url: "https://opencode.ai/inference/go/openai/v1",
-        models_url: "https://opencode.ai/inference/go/v1/models",
+        reach: Reach::Api {
+            base_url: "https://opencode.ai/inference/go/openai/v1",
+            models_url: "https://opencode.ai/inference/go/v1/models",
+        },
     },
     Plan {
         id: PlanId::MiniMax,
@@ -129,8 +157,10 @@ pub const PLANS: [Plan; 6] = [
                recommends pay-as-you-go for production. Automated batches may be slowed down.",
         says_url: "https://platform.minimax.io/docs/token-plan/faq",
         manage_url: "https://platform.minimax.io",
-        base_url: "https://api.minimax.io/v1",
-        models_url: "https://api.minimax.io/v1/models",
+        reach: Reach::Api {
+            base_url: "https://api.minimax.io/v1",
+            models_url: "https://api.minimax.io/v1/models",
+        },
     },
     Plan {
         id: PlanId::Kimi,
@@ -141,8 +171,10 @@ pub const PLANS: [Plan; 6] = [
                its pay-as-you-go platform for your own product.",
         says_url: "https://www.kimi.com/en-cn/help/kimi-code/membership-guide",
         manage_url: "https://www.kimi.com/code",
-        base_url: "https://api.kimi.ai/coding/v1",
-        models_url: "https://api.kimi.ai/coding/v1/models",
+        reach: Reach::Api {
+            base_url: "https://api.kimi.ai/coding/v1",
+            models_url: "https://api.kimi.ai/coding/v1/models",
+        },
     },
     Plan {
         id: PlanId::Glm,
@@ -153,8 +185,10 @@ pub const PLANS: [Plan; 6] = [
                isn't one. It may limit or freeze the account, and ban it after more than three violations.",
         says_url: "https://docs.z.ai/devpack/usage-policy",
         manage_url: "https://z.ai/manage-apikey/subscription",
-        base_url: "https://api.z.ai/api/coding/paas/v4",
-        models_url: "https://api.z.ai/api/coding/paas/v4/models",
+        reach: Reach::Api {
+            base_url: "https://api.z.ai/api/coding/paas/v4",
+            models_url: "https://api.z.ai/api/coding/paas/v4/models",
+        },
     },
     Plan {
         id: PlanId::Qwen,
@@ -165,8 +199,45 @@ pub const PLANS: [Plan; 6] = [
                application backends\" as abuse. It may suspend the plan or revoke the key.",
         says_url: "https://www.alibabacloud.com/help/en/model-studio/coding-plan",
         manage_url: "https://modelstudio.console.alibabacloud.com",
-        base_url: "https://coding-intl.dashscope.aliyuncs.com/v1",
-        models_url: "https://coding-intl.dashscope.aliyuncs.com/v1/models",
+        reach: Reach::Api {
+            base_url: "https://coding-intl.dashscope.aliyuncs.com/v1",
+            models_url: "https://coding-intl.dashscope.aliyuncs.com/v1/models",
+        },
+    },
+    Plan {
+        id: PlanId::ClaudeCode,
+        name: "Claude Code",
+        company: "Anthropic",
+        standing: Standing::Unclear,
+        says: "Anthropic lets you sign in to the unmodified Claude Code with your own plan, also where another \
+               product runs it, and Heimdall does no more than run it for you. But it also says the sign-in is \
+               for \"ordinary use\" of its own apps and that other apps should use an API key. It may limit the \
+               account without notice.",
+        says_url: "https://code.claude.com/docs/en/legal-and-compliance",
+        manage_url: "https://claude.ai/settings/usage",
+        reach: Reach::Helper(Provider::Claude),
+    },
+    Plan {
+        id: PlanId::Copilot,
+        name: "GitHub Copilot",
+        company: "GitHub",
+        standing: Standing::Allowed,
+        says: "GitHub offers the Copilot SDK for building Copilot into other apps. Requests count against \
+               your Copilot plan.",
+        says_url: "https://github.com/github/copilot-sdk",
+        manage_url: "https://github.com/settings/copilot",
+        reach: Reach::Helper(Provider::Copilot),
+    },
+    Plan {
+        id: PlanId::Grok,
+        name: "Grok",
+        company: "xAI",
+        standing: Standing::Allowed,
+        says: "xAI offers Grok Build's headless mode for scripts and other programs. Requests count against \
+               your Grok plan.",
+        says_url: "https://docs.grok.com/build/cli/headless-scripting",
+        manage_url: "https://grok.com",
+        reach: Reach::Helper(Provider::Grok),
     },
 ];
 
@@ -221,7 +292,7 @@ pub async fn stored_secrets(
     master: Option<&Secret>,
 ) -> Result<Vec<String>, sqlx::Error> {
     let mut found = Vec::new();
-    for plan in PLANS.iter().filter(|p| p.id != PlanId::ChatGpt) {
+    for plan in PLANS.iter().filter(|p| p.takes_key()) {
         match keys::get(conn, master, &plan.id.secret_name()).await {
             Ok(Some(key)) => found.push(key.expose().to_owned()),
             Ok(None) | Err(KeyError::Vault(_)) => {}
@@ -242,9 +313,17 @@ mod tests {
 
     #[test]
     fn ai014_every_plan_is_in_the_catalogue_once() {
-        for id in
-            [PlanId::ChatGpt, PlanId::OpenCode, PlanId::MiniMax, PlanId::Kimi, PlanId::Glm, PlanId::Qwen]
-        {
+        for id in [
+            PlanId::ChatGpt,
+            PlanId::OpenCode,
+            PlanId::MiniMax,
+            PlanId::Kimi,
+            PlanId::Glm,
+            PlanId::Qwen,
+            PlanId::ClaudeCode,
+            PlanId::Copilot,
+            PlanId::Grok,
+        ] {
             assert_eq!(PLANS.iter().filter(|p| p.id == id).count(), 1);
             assert_eq!(id.plan().id, id);
             assert_eq!(PlanId::parse(id.as_str()), Some(id));
@@ -252,9 +331,11 @@ mod tests {
         }
         assert_eq!(PlanId::parse("claude"), None);
         for plan in &PLANS {
-            for url in [plan.says_url, plan.manage_url, plan.base_url, plan.models_url] {
-                assert!(url.starts_with("https://"), "{url}");
+            let mut urls = vec![plan.says_url, plan.manage_url];
+            if let Reach::Api { base_url, models_url } = plan.reach {
+                urls.extend([base_url, models_url]);
             }
+            assert!(urls.iter().all(|url| url.starts_with("https://")), "{urls:?}");
             assert!(!plan.says.contains("  "), "{}", plan.says);
         }
     }

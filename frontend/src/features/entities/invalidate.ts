@@ -20,6 +20,7 @@ const GRAPH_QUERIES = new Set([
   "exploreCounts",
   "entityAcross",
   "exploreChains",
+  "liveDossier",
 ])
 
 export function invalidateGraph(queryClient: QueryClient) {

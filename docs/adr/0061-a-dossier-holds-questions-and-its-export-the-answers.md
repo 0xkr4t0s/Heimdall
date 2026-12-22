@@ -31,7 +31,7 @@ The case export (W1.1) is a report in a fixed order: locations, graph, entities,
 
 ## Consequences
 - `Show` is a contract stored in `core.dossier_block.block`: kinds and optional fields can be added; one that is renamed or removed needs a migration.
-- The chain of links has no block yet. Q3a's result becomes a new kind; the crate's README says what it touches.
+- The chain of links came with Q9b as a kind of its own (`chain`), as a new kind can: the crate's README says what one touches. It never goes on in another case, whatever its question says.
 - W1.2's drafted text can't be put into a dossier as such yet. It needs a text block that says it was drafted, and its checks against what the dossier shows.
 - A close map in a report has no streets. A picture of the map as the operator saw it could be added as an evidence item, which a block can show today.
 - Opening a dossier asks one query for each block. A set over a large case takes up to a second, so the editor (Q9b) asks for one block when only one changed.

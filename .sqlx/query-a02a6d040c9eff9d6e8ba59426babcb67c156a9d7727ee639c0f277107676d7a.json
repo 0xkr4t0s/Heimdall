@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.llm_policy, coalesce(q.shown, false) AS \"shown!\", q.left_out AS \"left_out?\"\n           FROM core.\"case\" c LEFT JOIN core.question_case q ON q.case_id = c.id AND q.question_id = $1\n           WHERE $2 OR q.asked ORDER BY c.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "llm_policy",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "llm_policy"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "shown!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "left_out?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question_case",
+            "name": "left_out"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      true
+    ]
+  },
+  "hash": "a02a6d040c9eff9d6e8ba59426babcb67c156a9d7727ee639c0f277107676d7a"
+}

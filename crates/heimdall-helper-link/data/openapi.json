@@ -483,6 +483,172 @@
           "required": true
         }
       }
+    },
+    "/api/helper/sign-in": {
+      "get": {
+        "description": "The sign-in to a subscription on the operator's computer that is under way, and how the last one ended (AI-014). The helper isn't asked.",
+        "operationId": "get_plan_sign_in",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Plan Sign In",
+        "tags": [
+          "helper"
+        ]
+      },
+      "delete": {
+        "description": "Gives up the sign-in under way.",
+        "operationId": "stop_plan_sign_in",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stop Plan Sign In",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/sign-in/code": {
+      "post": {
+        "description": "Passes on the code the provider's page gave the operator.",
+        "operationId": "send_plan_sign_in_code",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Plan Sign In Code",
+        "tags": [
+          "helper"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSignInCodeIn"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/helper/plans/{plan}/sign-in": {
+      "post": {
+        "description": "Starts signing in to a subscription the local helper runs. The first time builds its image, which takes minutes. Where the provider doesn't clearly allow this use, `accept_risk` is required.",
+        "operationId": "start_plan_sign_in",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Plan Sign In",
+        "tags": [
+          "helper"
+        ],
+        "parameters": [
+          {
+            "name": "plan",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSignInIn"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/helper/plans/{plan}/sign-out": {
+      "post": {
+        "description": "Deletes the sign-in from the operator's computer, or only forgets it here when the helper isn't connected.",
+        "operationId": "sign_out_of_plan",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSignOutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign Out Of Plan",
+        "tags": [
+          "helper"
+        ],
+        "parameters": [
+          {
+            "name": "plan",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1645,6 +1811,189 @@
           "open_at"
         ],
         "title": "CodePullRequestOut",
+        "type": "object"
+      },
+      "PlanSignInOut": {
+        "properties": {
+          "helper": {
+            "description": "Whether a session can be started; outdated: the helper is from before the coding container.",
+            "enum": [
+              "not_paired",
+              "not_connected",
+              "outdated",
+              "ready"
+            ],
+            "title": "Helper",
+            "type": "string"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignInRunning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Running"
+          },
+          "last_end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignInEnd"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last End"
+          }
+        },
+        "required": [
+          "helper",
+          "running",
+          "last_end"
+        ],
+        "title": "PlanSignInOut",
+        "type": "object"
+      },
+      "PlanSignInRunning": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignInOpen"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          }
+        },
+        "required": [
+          "plan",
+          "progress",
+          "open"
+        ],
+        "title": "PlanSignInRunning",
+        "type": "object"
+      },
+      "PlanSignInOpen": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "To open in the operator's own browser."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "What the operator types in there."
+          },
+          "wants_code": {
+            "type": "boolean",
+            "title": "Wants Code",
+            "description": "The page gives the operator a code to bring back."
+          }
+        },
+        "required": [
+          "url",
+          "code",
+          "wants_code"
+        ],
+        "title": "PlanSignInOpen",
+        "type": "object"
+      },
+      "PlanSignInEnd": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "signed_in": {
+            "type": "boolean",
+            "title": "Signed In"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "required": [
+          "plan",
+          "signed_in",
+          "message"
+        ],
+        "title": "PlanSignInEnd",
+        "type": "object"
+      },
+      "PlanSignInIn": {
+        "properties": {
+          "accept_risk": {
+            "type": "boolean",
+            "title": "Accept Risk",
+            "default": false
+          }
+        },
+        "title": "PlanSignInIn",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PlanSignInCodeIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "PlanSignInCodeIn",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PlanSignOutOut": {
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "PlanSignOutOut",
         "type": "object"
       }
     }
