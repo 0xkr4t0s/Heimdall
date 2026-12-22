@@ -100,22 +100,22 @@ fn ti004_ahmias_recorded_pages_are_read() {
     assert_eq!(
         titles,
         [
-            "Debian mirror hierarchy",
-            "Index of /sf-download-mirror/Debian/",
-            "Index of /sf-download-mirror/Debian/",
-            "Unnecessarily complicating your Debian mirror setup for fun and frustration - DebConf 23",
-            "Index of /debian Debian Archive",
-            "Running Debian on a Smartphone - Debian Reunion Hamburg 2023",
+            "Harbour ledger",
+            "Index of /ledger/",
+            "Index of /ledger/",
+            "Keeping a harbour ledger - a talk",
+            "Index of /books",
+            "About the harbour",
         ]
     );
-    let service = "2s4yqjx5ul6okpp3f2gaunr2syex5jgbfpfvhxxbbjwnrsvbk5v3qbid.onion";
+    let service = "librarylibrarylibrarylibrarylibrarylibrarylibrarylibrard.onion";
     assert_eq!(hits[4].onion_address, service);
     // Ahmia doesn't encode the address it links to, whose second parameter is its own.
-    assert_eq!(hits[4].url, format!("http://{service}/debian/?C=N&O=D"));
+    assert_eq!(hits[4].url, format!("http://{service}/books/?C=N&O=D"));
     assert_eq!(hits[4].last_seen.as_deref(), Some("Dec. 1, 2026, 11 a.m."));
     // "No description provided" and "None" are no descriptions.
     let described: Vec<_> = hits.iter().filter_map(|h| h.description.as_deref()).collect();
-    assert_eq!(described, ["Debian Reunion Hamburg 2023"]);
+    assert_eq!(described, ["Opening times of the harbour"]);
     assert!(parse_results(&fixture("recorded_no_results.html"), "ahmia", Some(AHMIA), 50).is_empty());
 }
 

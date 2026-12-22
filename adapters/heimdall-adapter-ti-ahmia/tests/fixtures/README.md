@@ -1,9 +1,10 @@
 # Fixtures
 
 `recorded_*.html` are Ahmia's own pages, fetched from `https://ahmia.fi` on 2026-12-22 (its onion
-service serves the same site): the start page, a search for `debian mirror` and one that finds
-nothing. They are as served but for the scripts and style sheets, and `recorded_results.html` keeps 6
-of its 100 results.
+service serves the same site): the start page, a result page and one that finds nothing, as served but
+for the scripts and style sheets. In `recorded_results.html` only the structure is recorded: it keeps
+6 entries, and their addresses, titles and descriptions, and the search terms, are invented. Do the
+same when you record another one: no real result belongs in this public repository.
 
 The others are written by hand for cases those don't show. `start.html` has forms beside the search
 form and a hidden value with an `&`; `results.html` has a title with markup, a percent-encoded

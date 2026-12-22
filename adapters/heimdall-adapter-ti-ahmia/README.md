@@ -35,7 +35,8 @@ it is on, all citing that answer. No listed page is opened: `capture_onion`
 ## Not checked over Tor
 
 On 2026-12-22 the adapter ran once against `https://ahmia.fi`, which serves the same pages as the
-onion service: all 100 results of a search were read, and those pages are now the recorded fixtures.
+onion service: all 100 results of a search were read. The recorded fixtures keep those
+pages' structure, with invented results.
 Tor itself couldn't be reached. With a Tor client on the host, run the canary
 (`HEIMDALL_ADAPTER__TI_AHMIA__TOR_PROXY=socks5h://127.0.0.1:9050 cargo test -p
 heimdall-adapter-ti-ahmia -- --ignored`).
