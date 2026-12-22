@@ -17,14 +17,13 @@
 //!   produces for it, written by hand (with a blank segment, which Whisper sometimes emits).
 #![allow(clippy::unwrap_used)]
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use heimdall_adapter_media_transcribe::{
     EngineError, EngineOptions, Info, Line, LineError, Segment, Task, TranscribeInput, adapter, decode_argv,
     engine_argv, parse_line, parse_probe, text_of, timestamp, to_vtt,
 };
-use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::{FakeContext, fake_tool};
 use heimdall_adapter_sdk::{Adapter, ErrorClass};
 use serde_json::{Map, Value, json};
 
@@ -167,11 +166,10 @@ impl StandIn {
         std::fs::write(tmp.join("engine_out.jsonl"), engine_out()).unwrap();
         let script = tmp.join("engine.sh");
         let d = tmp.display();
-        std::fs::write(
+        fake_tool(
             &script,
-            format!(
-                "#!/bin/sh\n\
-                 if [ \"$1\" = --version ]; then echo 'faster-whisper 1.2.1 (ctranslate2 4.8.2)'; exit 0; fi\n\
+            &format!(
+                "if [ \"$1\" = --version ]; then echo 'faster-whisper 1.2.1 (ctranslate2 4.8.2)'; exit 0; fi\n\
                  printf '%s\\n' \"$@\" > '{d}/argv.txt'\n\
                  for a in \"$@\"; do last=$a; done\n\
                  cp \"$last\" '{d}/audio.wav'\n\
@@ -179,7 +177,6 @@ impl StandIn {
             ),
         )
         .unwrap();
-        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
         let mut config = adapter().meta().config.clone();
         config.insert("models_dir".into(), json!(models.to_string_lossy()));
         Self { dir: tmp.to_path_buf(), config, engine: script.to_string_lossy().into_owned() }
