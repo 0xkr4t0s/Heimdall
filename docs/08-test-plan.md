@@ -800,6 +800,19 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
+### Critical test cases, `heimdall-explore` (card Q2a)
+
+New in Rust, so there are no Python fixtures; the rules are in 03 §9 and the crate's README. `tests/explore.rs` (Postgres) goes through the routes, on a graph written through the graph's own services; every request that is taken and every answer is held to the crate's OpenAPI part.
+
+- GRAPH-011, tests: a type covers its kinds; a value is compared as entities are matched, and `%` and `_` are only text; a date known by its year is in a month only with `maybe`; one value test is about one statement; links by relationship, property, direction, what the link says and how many; the four marks; unknown names are errors that suggest the right one.
+- AI-001: an entity known only from a proposal, a rejected value or retracted statements is not found, and a proposed value finds nothing.
+- GRAPH-004: a merged entity is one row under any of its ids, and two again after undo, in a search, a link, a count and a fixed list.
+- Pages: with ties and missing keys, seven orders give every entity once and in the same order as one long page; a cursor of another order is refused.
+- Counts: the test that comes with each bucket finds exactly as many as the bucket says.
+- Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
+- A scope keeps a search out of the other cases whatever it says.
+- `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
+
 ### Critical test cases, `heimdall-inbox` (card V3a)
 
 New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.
