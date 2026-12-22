@@ -357,6 +357,8 @@ Turn a confirmed location into something a reader can check.
 | W1.11 | Overhead similarity `geo_embed`: windows of the public AlphaEarth satellite embedding files read by range request through `ctx.http`, a capped per-area cache, similarity to a picked patch and year-to-year change as a heat layer with top matches; no account, no training | GEO-027 | — | W1-A | Fable 5.2 medium | ADR-0037 |
 | W1.12 | Incident view: several media items of one event (an FtM `Event`) with each confirmed geolocation and verified time on one map and timeline; no video time alignment | MV-019 | W1.4, MG.8a | W1-B | Fable 5.2 medium | — |
 
+**Status (2026-12-22), W1.5:** done (MV-017). `media_c2pa` reads the Content Credentials of an image or video with `heimdall-c2pa` (`tools/c2pa/`), offline: signer, claimed actions, failed checks, the manifests of the files it was made from, and a status with what it does and doesn't prove. The whole report is derived evidence; the job view shows the result beside the metadata. A signer counts as trusted on the C2PA trust list built into the program, or on the operator's own list (`trust_file`). Left out: fetching a manifest kept elsewhere, revocation lookups, and offering the tool to the geolocation agent.
+
 ### W2 — Who is behind it
 
 The investigation agent, and the people and infrastructure lookups.
@@ -398,7 +400,7 @@ The investigation agent, and the people and infrastructure lookups.
 | WP | Work | Reqs | Depends | Model | Reserved |
 |----|------|------|---------|-------|----------|
 | X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case. **Done** (2026-12-22): `features/command-palette/`, on the existing API ([12 §2](12-ui-design.md#2-shell-and-navigation)). The selection is the entity open in the graph | UI-004 | — | Opus 5.5 medium | — |
-| X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
+| X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence. **Done** (2026-12-22): `heimdall_graph::stream` and its two routes ([03 §5.1](03-data-model.md)); every one of FollowTheMoney's 66 concrete schemata comes in and goes out unchanged, checked against the library. API only: the UI has no button for it yet | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
 | X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script. **Built** (2026-12-22, 05 §6): capture manifests are stamped by the default worker once an authority is configured; left for W1.1: the check in `scripts/verify_export.py`, and stamping the export itself with `timestamp::stamp_item`; live run still to do | EVD-006 | — | Opus 5.5 medium | — |
 
 ### Deferred

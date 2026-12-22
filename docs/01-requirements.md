@@ -56,7 +56,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | GRAPH-005 | M | M2 | Graph view: the UI shall show an interactive graph for a case, with expand-neighbours, filter by schema, filter by source, and a time filter. | done (M2.4: Graph tab on Cytoscape, `GET /api/cases/{id}/graph` with `source`/`since`, `.../graph/facets`) |
 | GRAPH-006 | S | M2 | The system shall flag when an entity in one case matches an entity in another case, and show the link. | done (M2.5: strong-match rules across cases, computed on read) |
 | GRAPH-007 | M | M2 | From any entity, the UI shall list the adapters that accept that entity type as input ("pivots") and run them in one click. | done (M2.4: `[pivot]` in adapter.toml, `GET /api/entities/{id}/pivots`, Run in the entity panel. R18, 2026-12-18: the pivots route ported as `heimdall-jobs`) |
-| GRAPH-008 | S | any | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | planned |
+| GRAPH-008 | S | any | The system shall export and import FtM entity streams (JSON lines) for interop with OpenAleph / OpenSanctions tooling. | done (X.2, 2026-12-22: `heimdall_graph::stream`, `GET /api/cases/{id}/graph/export`, `POST /api/cases/{id}/graph/import`; no button in the UI yet) |
 
 ## MV — Media verification
 
@@ -78,7 +78,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-014 | S | M2 | Near-duplicate finder: the system shall flag images and frames in a case that are near-duplicates (perceptual hash) of other evidence across all cases. | done |
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
 | MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | done (extraction in M1.3; searchable since M2.9) |
-| MV-017 | S | W1 | **Content Credentials.** For images and video, the system shall read C2PA Content Credentials (manifest, signer, claimed actions, validation status), save them as derived evidence and show them beside the metadata. A missing manifest is shown as proving nothing. | planned |
+| MV-017 | S | W1 | **Content Credentials.** For images and video, the system shall read C2PA Content Credentials (manifest, signer, claimed actions, validation status), save them as derived evidence and show them beside the metadata. A missing manifest is shown as proving nothing. | done (W1.5: `media_c2pa`; read offline, so a manifest kept elsewhere is named and not fetched, and revocation is not looked up) |
 | MV-018 | S | W1 | **Verified-time timeline.** For each media item in a case, the system shall gather every time claim (EXIF times, platform upload date, first seen from fusion, capture time, sun window, imagery dates), each with its evidence and a trust level, and show them on one timeline sorted by best estimate. | done (W1.4, 2026-12-22: `heimdall-timeline`, rules in 03 §7, and the Timeline tab; the tab shows data once the Rust API serves the deployment) |
 | MV-019 | C | W1 | **Incident view.** Several images and videos of one event may be grouped (an FtM `Event`) and shown with each confirmed geolocation and verified time on one map and one timeline. Video time alignment is out of scope. | planned |
 

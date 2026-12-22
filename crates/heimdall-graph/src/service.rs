@@ -481,6 +481,54 @@ pub async fn write_entity(
     source: &Source,
     opts: WriteOptions<'_>,
 ) -> Result<WriteResult> {
+    let audit = &mut Audit::Now;
+    Ok(write_entity_as(conn, case_id, schema, props, source, opts, None, audit).await?.0)
+}
+
+/// When a change's audit row is written. An append holds the one lock of the audit chain until the
+/// transaction ends, so a long import keeps its rows for the end; they are still in its transaction.
+pub(crate) enum Audit {
+    Now,
+    Later(Vec<Entry>),
+}
+
+impl Audit {
+    pub async fn record(&mut self, conn: &mut PgConnection, entry: Entry) -> Result<()> {
+        match self {
+            Self::Now => {
+                audit::append(conn, entry).await?;
+            }
+            Self::Later(entries) => entries.push(entry),
+        }
+        Ok(())
+    }
+
+    /// Append what was kept, in order.
+    pub async fn finish(self, conn: &mut PgConnection) -> Result<()> {
+        if let Self::Later(entries) = self {
+            for entry in entries {
+                audit::append(conn, entry).await?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// [`write_entity`], with the id a new entity gets when it has no usable strong identifier, instead
+/// of a fresh `hd-u-` one. With `unkeyed_id`, a malformed strong identifier is reported through
+/// `on_invalid` and doesn't fail the write: the value is stated, it just isn't the entity's key.
+/// Also returns the id of the entity that holds the statements, which a merge can keep from showing.
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn write_entity_as(
+    conn: &mut PgConnection,
+    case_id: &str,
+    schema: &str,
+    props: &Props,
+    source: &Source,
+    opts: WriteOptions<'_>,
+    unkeyed_id: Option<&str>,
+    audit: &mut Audit,
+) -> Result<(WriteResult, String)> {
     let WriteOptions { entity_id: given_id, citations, mut on_invalid, resolve } = opts;
     let reporting = on_invalid.is_some();
     let mut sink = |message: String| {
@@ -505,9 +553,20 @@ pub async fn write_entity(
     };
     let (entity_id, existing) = match given_id {
         None => {
-            let entity_id = heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?;
+            let keyed = match unkeyed_id.map(|_| heimdall_ftm::strong_key(schema, props)) {
+                None | Some(Ok(Some(_))) => true,
+                Some(Ok(None)) => false,
+                Some(Err(err)) => {
+                    sink(format!("{err}; kept, but not used to identify the entity"));
+                    false
+                }
+            };
+            let entity_id = match unkeyed_id {
+                Some(id) if !keyed => id.to_owned(),
+                _ => heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?,
+            };
             // An identifier that is only an AI proposal gets its fingerprint once accepted (AI-001).
-            if !source.is_proposal() {
+            if keyed && !source.is_proposal() {
                 fingerprint = heimdall_ftm::fingerprint(schema, props).map_err(identity_error)?;
             }
             let existing = get_entity_row(conn, &entity_id).await?;
@@ -596,26 +655,27 @@ pub async fn write_entity(
     let mut entity = refresh_entity(conn, &entity_id).await?;
     if created || new > 0 {
         let props: BTreeSet<&str> = values.iter().map(|v| v.prop.as_str()).collect();
-        audit::append(
-            conn,
-            Entry::new(&source.actor, "statement.create")
-                .case(case_id)
-                .subject("entity", &entity_id)
-                .details(obj(json!({
-                    "schema": schema,
-                    "created": created,
-                    "statements": new,
-                    "props": props.into_iter().collect::<Vec<_>>(),
-                    "run_id": source.run_id,
-                    "evidence_sha256": source.evidence_sha256,
-                }))),
-        )
-        .await?;
+        audit
+            .record(
+                conn,
+                Entry::new(&source.actor, "statement.create")
+                    .case(case_id)
+                    .subject("entity", &entity_id)
+                    .details(obj(json!({
+                        "schema": schema,
+                        "created": created,
+                        "statements": new,
+                        "props": props.into_iter().collect::<Vec<_>>(),
+                        "run_id": source.run_id,
+                        "evidence_sha256": source.evidence_sha256,
+                    }))),
+            )
+            .await?;
     }
     if resolve && !source.is_proposal() {
         entity = crate::resolution::resolve_entity(conn, &entity_id).await?;
     }
-    Ok(WriteResult { entity, created, new_statements: new })
+    Ok((WriteResult { entity, created, new_statements: new }, entity_id))
 }
 
 fn identity_error(err: IdentityError) -> GraphError {
