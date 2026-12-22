@@ -24,6 +24,7 @@ const PLACES: &[(Area, &[&str])] = &[
             "crates/heimdall-core/src/vault.rs",
             "crates/heimdall-ai/src/guard.rs",
             "crates/heimdall-ai/src/keys.rs",
+            "crates/heimdall-ai/src/plans/",
             "frontend/src/features/auth/",
         ],
     ),

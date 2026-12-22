@@ -82,7 +82,7 @@ function Lines({ file }: { file: CodeChangedFile }) {
       </p>
     )
   return (
-    <div className="overflow-x-auto border-t">
+    <div className="border-t">
       {/* Without ligatures: a review shows the characters that are there. */}
       <table className="w-full border-collapse font-mono text-xs leading-5 [font-variant-ligatures:none]">
         <tbody>
@@ -110,7 +110,8 @@ function Line({ row }: { row: Row }) {
       <td className={number}>{"was" in row ? row.was : null}</td>
       <td className={number}>{"now" in row ? row.now : null}</td>
       <td className="w-px px-1 select-none">{LOOKS[row.kind].sign}</td>
-      <td className="pr-4 whitespace-pre">{row.text}</td>
+      {/* Wrapped: code far to the right of a long line has to be seen too. */}
+      <td className="pr-4 wrap-anywhere whitespace-pre-wrap">{row.text}</td>
     </tr>
   )
 }
