@@ -1,0 +1,417 @@
+{
+  "paths": {
+    "/api/helper": {
+      "get": {
+        "description": "The paired helper, whether it is connected, and whether a pairing code waits (NFR-013).",
+        "operationId": "get_helper",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Helper",
+        "tags": [
+          "helper"
+        ]
+      },
+      "delete": {
+        "description": "Forgets the paired helper and, when it is connected, tells it to forget Heimdall.",
+        "operationId": "disconnect_helper",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Disconnect Helper",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/pairing": {
+      "post": {
+        "description": "A new pairing code, for a fresh authenticator code. It works once, within five minutes, and replaces one that was waiting.",
+        "operationId": "start_helper_pairing",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperPairingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Helper Pairing",
+        "tags": [
+          "helper"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelperPairingIn"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "description": "Takes back a pairing code that waits.",
+        "operationId": "stop_helper_pairing",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stop Helper Pairing",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/status": {
+      "post": {
+        "description": "Asks the helper how it and its Docker are.",
+        "operationId": "check_helper",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Check Helper",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/test": {
+      "post": {
+        "description": "Starts a harmless container on the operator's computer and lists what it could and couldn't do. The first time builds its images, which takes minutes; giving the request up stops the container.",
+        "operationId": "test_helper",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperTest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Test Helper",
+        "tags": [
+          "helper"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HelperOut": {
+        "description": "The local helper, as Settings shows it (NFR-013).",
+        "properties": {
+          "paired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelperPaired"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paired helper; there is one at most."
+          },
+          "connected": {
+            "description": "The paired helper is connected now.",
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "actions": {
+            "description": "What the connected helper does.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "pairing_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the pairing code that waits stops working.",
+            "title": "Pairing Expires At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no helper can be paired or connect, for the operator.",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "paired",
+          "connected",
+          "actions",
+          "pairing_expires_at",
+          "problem"
+        ],
+        "title": "HelperOut",
+        "type": "object"
+      },
+      "HelperPaired": {
+        "description": "The paired helper, in its own words.",
+        "properties": {
+          "name": {
+            "description": "The computer's name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "paired_at": {
+            "format": "date-time",
+            "title": "Paired At",
+            "type": "string"
+          },
+          "last_connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Connected At"
+          }
+        },
+        "required": [
+          "name",
+          "platform",
+          "version",
+          "paired_at",
+          "last_connected_at"
+        ],
+        "title": "HelperPaired",
+        "type": "object"
+      },
+      "HelperPairingIn": {
+        "description": "A fresh code from the authenticator app.",
+        "properties": {
+          "totp": {
+            "title": "Totp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "totp"
+        ],
+        "title": "HelperPairingIn",
+        "type": "object"
+      },
+      "HelperPairingOut": {
+        "description": "A pairing code; it is given once and works once.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "expires_at"
+        ],
+        "title": "HelperPairingOut",
+        "type": "object"
+      },
+      "HelperStatus": {
+        "description": "How the helper and its Docker are.",
+        "properties": {
+          "version": {
+            "description": "The helper's own version.",
+            "title": "Version",
+            "type": "string"
+          },
+          "docker_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Docker server's version, when it answers.",
+            "title": "Docker Version"
+          },
+          "docker_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why containers can't be started, for the operator.",
+            "title": "Docker Problem"
+          },
+          "containers": {
+            "description": "Containers the helper has running now.",
+            "title": "Containers",
+            "type": "integer"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/HelperLimits"
+          }
+        },
+        "required": [
+          "version",
+          "docker_version",
+          "docker_problem",
+          "containers",
+          "limits"
+        ],
+        "title": "HelperStatus",
+        "type": "object"
+      },
+      "HelperLimits": {
+        "description": "What a container gets at most, from the helper's own settings, which Heimdall can't change.",
+        "properties": {
+          "memory_mb": {
+            "title": "Memory Mb",
+            "type": "integer"
+          },
+          "cpus": {
+            "title": "Cpus",
+            "type": "number"
+          },
+          "processes": {
+            "title": "Processes",
+            "type": "integer"
+          },
+          "scratch_mb": {
+            "description": "Everything a container can write; held in memory and gone with it.",
+            "title": "Scratch Mb",
+            "type": "integer"
+          },
+          "timeout_s": {
+            "title": "Timeout S",
+            "type": "integer"
+          },
+          "at_once": {
+            "description": "How many actions that start a container run at once.",
+            "title": "At Once",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "memory_mb",
+          "cpus",
+          "processes",
+          "scratch_mb",
+          "timeout_s",
+          "at_once"
+        ],
+        "title": "HelperLimits",
+        "type": "object"
+      },
+      "HelperTest": {
+        "description": "What a harmless container could and couldn't do.",
+        "properties": {
+          "sealed": {
+            "description": "Every check held.",
+            "title": "Sealed",
+            "type": "boolean"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/HelperCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sealed",
+          "checks"
+        ],
+        "title": "HelperTest",
+        "type": "object"
+      },
+      "HelperCheck": {
+        "description": "One thing that should hold for every container.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "held"
+        ],
+        "title": "HelperCheck",
+        "type": "object"
+      }
+    }
+  }
+}
