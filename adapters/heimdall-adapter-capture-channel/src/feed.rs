@@ -96,7 +96,8 @@ pub fn decode(body: &[u8], content_type: Option<&str>) -> String {
         .and_then(|t| label(&t.to_ascii_lowercase(), "charset"))
         .or(declared)
         .unwrap_or(encoding_rs::UTF_8);
-    encoding.decode(body).0.into_owned()
+    // The database takes no null character.
+    encoding.decode(body).0.replace('\0', "")
 }
 
 /// The root element, or None when the text isn't XML at all (a web page).
@@ -129,7 +130,9 @@ fn tree(text: &str) -> Result<Option<Element>, String> {
             Event::End(_) => {
                 done = open.pop().map(|(mut element, from)| {
                     if element.attr("type") == Some("xhtml") {
-                        element.markup = text.get(from..position(before)).map(str::to_owned);
+                        element.markup = text
+                            .get(from..position(before))
+                            .map(|markup| prefix(markup, MAX_HTML).to_owned());
                     }
                     element
                 });
@@ -251,6 +254,10 @@ fn media(entry: &Element, html: Option<&str>, base: &str) -> Vec<PostMedia> {
     });
     let mut found: Vec<(&'static str, String)> = Vec::new();
     let mut add = |declared: Option<&str>, url: &str| {
+        // Each is compared with those before it, so a list without an end would never be done.
+        if found.len() >= MAX_MEDIA {
+            return;
+        }
         let url = urljoin(base, url).unwrap_or_else(|_| url.to_owned());
         if is_web(&url) && !found.iter().any(|(_, u)| *u == url) {
             found.push((kind_of(declared, &url), url));
@@ -296,7 +303,6 @@ fn media(entry: &Element, html: Option<&str>, base: &str) -> Vec<PostMedia> {
             }
         }
     }
-    found.truncate(MAX_MEDIA);
     found.into_iter().map(|(kind, url)| PostMedia::at(kind, url)).collect()
 }
 
@@ -513,6 +519,18 @@ mod tests {
         assert_eq!(feed(&deep).title.as_deref(), Some("T"));
         let bomb = r#"<!DOCTYPE rss [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;">]><rss><channel><title>&b;</title></channel></rss>"#;
         assert_eq!(feed(bomb).title.as_deref(), Some("&b;"));
+        // A hundred thousand files on one post, and content kept once per level it is nested in.
+        let files: String =
+            (0..100_000).map(|n| format!(r#"<enclosure url="https://a.example/{n}.jpg"/>"#)).collect();
+        assert_eq!(item(&format!("<guid>1</guid>{files}")).media.len(), MAX_MEDIA);
+        let nested = format!(
+            r#"<feed><entry><id>1</id>{}{}{}</entry></feed>"#,
+            r#"<content type="xhtml">"#.repeat(50),
+            "x".repeat(MAX_HTML * 2),
+            "</content>".repeat(50)
+        );
+        assert!(feed(&nested).posts[0].text.as_ref().is_some_and(|t| t.len() <= MAX_TEXT));
+        assert_eq!(decode(b"<rss>a\0b</rss>", None), "<rss>ab</rss>");
     }
 
     #[test]
