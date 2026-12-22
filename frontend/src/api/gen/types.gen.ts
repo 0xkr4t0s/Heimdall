@@ -1310,6 +1310,40 @@ export type CasePatch = {
 };
 
 /**
+ * CaseSanctionsOut
+ *
+ * The people and organisations of a case that may be on a loaded list.
+ */
+export type CaseSanctionsOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Datasets
+     */
+    datasets: Array<SanctionsDataset>;
+    /**
+     * Items
+     *
+     * The best match first.
+     */
+    items: Array<ScreenedEntity>;
+    /**
+     * Screened
+     *
+     * People and organisations looked at, the last changed first, at most 300.
+     */
+    screened: number;
+    /**
+     * Total
+     *
+     * People and organisations in the case.
+     */
+    total: number;
+};
+
+/**
  * CheckMarkIn
  */
 export type CheckMarkIn = {
@@ -2190,6 +2224,48 @@ export type EntityRef = {
      * Schema
      */
     schema: string;
+};
+
+/**
+ * EntitySanctionsOut
+ *
+ * One person or organisation against the loaded collections.
+ */
+export type EntitySanctionsOut = {
+    /**
+     * Cut Short
+     *
+     * More listed names were similar than are compared.
+     */
+    cut_short: boolean;
+    /**
+     * Datasets
+     */
+    datasets: Array<SanctionsDataset>;
+    /**
+     * Entity Id
+     *
+     * The entity screened: the one it was merged into, if it was.
+     */
+    entity_id: string;
+    /**
+     * Matches
+     *
+     * Best first, at most 25.
+     */
+    matches: Array<SanctionsMatch>;
+    /**
+     * Screened
+     *
+     * False for something that is neither a person nor an organisation.
+     */
+    screened: boolean;
+    /**
+     * Total
+     *
+     * All that reach the score.
+     */
+    total: number;
 };
 
 /**
@@ -6870,6 +6946,220 @@ export type RunOut = {
 };
 
 /**
+ * SanctionsAdjustment
+ *
+ * Something beside the name that moved the score.
+ */
+export type SanctionsAdjustment = {
+    /**
+     * Agrees
+     */
+    agrees: boolean;
+    /**
+     * Aspect
+     */
+    aspect: 'birth_date' | 'country' | 'gender' | 'number' | 'lei';
+    /**
+     * Points
+     */
+    points: number;
+};
+
+/**
+ * SanctionsDataset
+ *
+ * An OpenSanctions collection as it is loaded.
+ */
+export type SanctionsDataset = {
+    /**
+     * Checked At
+     *
+     * When OpenSanctions was last asked for a newer version.
+     */
+    checked_at: string;
+    /**
+     * Entities
+     */
+    entities: number;
+    /**
+     * Last Error
+     *
+     * Why the last refresh failed; the older data stays in use.
+     */
+    last_error: string | null;
+    /**
+     * Loaded At
+     */
+    loaded_at: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
+ * SanctionsListing
+ *
+ * One designation of a listed entity.
+ */
+export type SanctionsListing = {
+    /**
+     * Authority
+     */
+    authority: string | null;
+    /**
+     * End Date
+     */
+    end_date: string | null;
+    /**
+     * Program
+     */
+    program: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+    /**
+     * Start Date
+     */
+    start_date: string | null;
+    /**
+     * Status
+     */
+    status: string | null;
+};
+
+/**
+ * SanctionsMatch
+ *
+ * A listed person or organisation that may be the one in the case.
+ */
+export type SanctionsMatch = {
+    /**
+     * Adjustments
+     */
+    adjustments: Array<SanctionsAdjustment>;
+    /**
+     * Birth Dates
+     */
+    birth_dates: Array<string>;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Countries
+     */
+    countries: Array<string>;
+    /**
+     * Datasets
+     *
+     * The loaded collections it is in.
+     */
+    datasets: Array<string>;
+    /**
+     * Id
+     *
+     * OpenSanctions' id.
+     */
+    id: string;
+    /**
+     * Identifiers
+     *
+     * Identifiers both have.
+     */
+    identifiers: Array<string>;
+    /**
+     * Listings
+     */
+    listings: Array<SanctionsListing>;
+    /**
+     * Name
+     */
+    name: SanctionsNameFit | null;
+    /**
+     * Positions
+     */
+    positions: Array<string>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Score
+     *
+     * 0 to 1.
+     */
+    score: number;
+    /**
+     * Sources
+     *
+     * The source lists behind them.
+     */
+    sources: Array<string>;
+    /**
+     * Topics
+     *
+     * Why it is listed: FollowTheMoney risk topics such as `sanction` and `role.pep`.
+     */
+    topics: Array<string>;
+};
+
+/**
+ * SanctionsNameFit
+ *
+ * The two names that fit best.
+ */
+export type SanctionsNameFit = {
+    /**
+     * Listed
+     */
+    listed: string;
+    /**
+     * Name
+     *
+     * The name in the case.
+     */
+    name: string;
+    /**
+     * Score
+     */
+    score: number;
+};
+
+/**
+ * SanctionsSubject
+ *
+ * A person or organisation of the case.
+ */
+export type SanctionsSubject = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
  * ScoreBreakdown
  */
 export type ScoreBreakdown = {
@@ -6899,6 +7189,33 @@ export type ScoreBreakdown = {
     frames: number;
     /**
      * Total
+     */
+    total: number;
+};
+
+/**
+ * ScreenedEntity
+ *
+ * An entity of the case with matches.
+ */
+export type ScreenedEntity = {
+    /**
+     * Cut Short
+     *
+     * More listed names were similar than are compared.
+     */
+    cut_short: boolean;
+    entity: SanctionsSubject;
+    /**
+     * Matches
+     *
+     * Best first, at most 3.
+     */
+    matches: Array<SanctionsMatch>;
+    /**
+     * Total
+     *
+     * All that reach the score.
      */
     total: number;
 };
@@ -10106,6 +10423,32 @@ export type StartRecipeResponses = {
 
 export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
 
+export type GetCaseSanctionsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/cases/{case_id}/sanctions';
+};
+
+export type GetCaseSanctionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseSanctionsOut;
+};
+
+export type GetCaseSanctionsResponse = GetCaseSanctionsResponses[keyof GetCaseSanctionsResponses];
+
 export type GetTimelineData = {
     body?: never;
     path: {
@@ -10335,6 +10678,32 @@ export type ListEntityRecipesResponses = {
 };
 
 export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
+
+export type GetEntitySanctionsData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/entities/{entity_id}/sanctions';
+};
+
+export type GetEntitySanctionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntitySanctionsOut;
+};
+
+export type GetEntitySanctionsResponse = GetEntitySanctionsResponses[keyof GetEntitySanctionsResponses];
 
 export type SplitEntityData = {
     body: SplitIn;

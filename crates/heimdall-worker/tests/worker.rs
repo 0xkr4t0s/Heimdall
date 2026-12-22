@@ -669,6 +669,40 @@ async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what
     env.db.drop().await;
 }
 
+/// Nothing is loaded, so nothing is due: no request goes out (the route points nowhere).
+#[tokio::test]
+async fn inv006_the_sanctions_task_waits_for_the_first_load() {
+    let Some(mut env) = env(&[]).await else { return };
+    let run = async |deps: &Deps| {
+        heimdall_worker::worker::run_cron_task(deps, None, CronTask::RefreshSanctions).await
+    };
+    let mut settings = (*env.deps.settings).clone();
+    settings.egress_routes.get_mut("direct").unwrap().proxy = Some("http://127.0.0.1:9".to_owned());
+    env.deps.settings = Arc::new(settings);
+    run(&env.deps).await.unwrap();
+    let row = async || -> Option<(String, Option<String>)> {
+        sqlx::query_as("SELECT version, last_error FROM sanctions.dataset")
+            .fetch_optional(env.deps.db.pool())
+            .await
+            .unwrap()
+    };
+    assert_eq!(row().await, None);
+
+    // A due one is tried; it fails with the route and keeps what it had.
+    sqlx::query(
+        "INSERT INTO sanctions.dataset (name, title, version, checksum, layout, entities, listings, loaded_at, checked_at) \
+         VALUES ('sanctions', 'Sanctions', 'v1', '', 1, 0, 0, now(), now() - interval '2 days')",
+    )
+    .execute(env.deps.db.pool())
+    .await
+    .unwrap();
+    run(&env.deps).await.unwrap();
+    let (version, error) = row().await.unwrap();
+    assert_eq!(version, "v1");
+    assert!(error.is_some());
+    env.db.drop().await;
+}
+
 #[tokio::test]
 async fn an_unknown_queue_is_refused_before_anything_starts() {
     let err = match Worker::from_settings("nope", settings(&[])).await {
