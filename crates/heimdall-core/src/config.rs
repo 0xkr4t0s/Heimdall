@@ -509,6 +509,49 @@ impl Default for SanctionsSettings {
     }
 }
 
+/// The reference shelf (INV-011): public datasets of FollowTheMoney lines kept in the database. Nothing is
+/// fetched until `heimdall datasets refresh reference` loads them once; the default worker then looks for
+/// a new edition every week.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReferenceSettings {
+    pub datasets: Vec<ReferenceDataset>,
+    /// Egress route of the download, which says nothing about any case (06 §2).
+    pub route: String,
+}
+
+impl Default for ReferenceSettings {
+    fn default() -> Self {
+        let offshore_leaks = ReferenceDataset { name: "icij_offshoreleaks".to_owned(), url: None };
+        Self { datasets: vec![offshore_leaks], route: "direct".to_owned() }
+    }
+}
+
+/// A dataset of the shelf: `"name"` for one OpenSanctions publishes, or `{"name": …, "url": …}` with the
+/// address of its index for one from elsewhere.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "GivenDataset")]
+pub struct ReferenceDataset {
+    pub name: String,
+    pub url: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum GivenDataset {
+    Name(String),
+    Index { name: String, url: String },
+}
+
+impl From<GivenDataset> for ReferenceDataset {
+    fn from(given: GivenDataset) -> Self {
+        match given {
+            GivenDataset::Name(name) => Self { name, url: None },
+            GivenDataset::Index { name, url } => Self { name, url: Some(url) },
+        }
+    }
+}
+
 /// How serious an alert is, least first (CORE-009).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -673,6 +716,7 @@ pub struct Settings {
     pub map: MapSettings,
     pub timestamp: TimestampSettings,
     pub sanctions: SanctionsSettings,
+    pub reference: ReferenceSettings,
     pub alerts: AlertSettings,
     pub collector: CollectorSettings,
 
@@ -702,6 +746,7 @@ impl Default for Settings {
             map: MapSettings::default(),
             timestamp: TimestampSettings::default(),
             sanctions: SanctionsSettings::default(),
+            reference: ReferenceSettings::default(),
             alerts: AlertSettings::default(),
             collector: CollectorSettings::default(),
             egress_routes: BTreeMap::from([("direct".to_owned(), EgressRoute::default())]),
@@ -926,6 +971,19 @@ mod tests {
         assert_eq!(settings.sanctions.datasets, ["sanctions"]);
         assert_eq!(settings.sanctions.route, "vpn");
         assert_eq!(settings.sanctions_dir(), PathBuf::from("/scratch"));
+    }
+
+    #[test]
+    fn inv011_a_reference_dataset_is_a_name_or_an_index() {
+        assert_eq!(load(&[]).unwrap().reference.datasets[0].name, "icij_offshoreleaks");
+        let given =
+            r#"["gb_coh_psc", {"name": "local", "url": "https://data.example.org/local/index.json"}]"#;
+        let settings = load(&[("HEIMDALL_REFERENCE__DATASETS", given)]).unwrap();
+        let datasets: Vec<_> =
+            settings.reference.datasets.iter().map(|d| (d.name.as_str(), d.url.as_deref())).collect();
+        let index = "https://data.example.org/local/index.json";
+        assert_eq!(datasets, [("gb_coh_psc", None), ("local", Some(index))]);
+        assert!(load(&[("HEIMDALL_REFERENCE__DATASETS", r#"[{"name": "local"}]"#)]).is_err());
     }
 
     #[test]

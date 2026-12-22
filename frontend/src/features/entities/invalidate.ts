@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-// Queries a merge, undo or split can change (GRAPH-003/004, GRAPH-006, INV-006).
+// Queries a merge, undo or split can change (GRAPH-003/004, GRAPH-006, INV-006,
+// INV-011).
 const GRAPH_QUERIES = new Set([
   "getEntity",
   "listEntities",
@@ -13,6 +14,8 @@ const GRAPH_QUERIES = new Set([
   "listEntityCrossCaseMatches",
   "getCaseSanctions",
   "getEntitySanctions",
+  "getCaseReference",
+  "getEntityReference",
 ])
 
 export function invalidateGraph(queryClient: QueryClient) {

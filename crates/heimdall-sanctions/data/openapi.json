@@ -89,6 +89,139 @@
           "sanctions"
         ]
       }
+    },
+    "/api/entities/{entity_id}/reference": {
+      "get": {
+        "description": "One person or organisation held against the reference shelf (INV-011), with what each matching record is linked to. Computed on each call; nothing leaves the machine and nothing is written to the graph.",
+        "operationId": "get_entity_reference",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_score",
+            "required": false,
+            "schema": {
+              "default": 0.8,
+              "maximum": 1.0,
+              "minimum": 0.5,
+              "title": "Min Score",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityReferenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Entity Reference",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/reference": {
+      "get": {
+        "description": "The people and organisations of the case that the reference shelf may hold (INV-011). Computed on each call.",
+        "operationId": "get_case_reference",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_score",
+            "required": false,
+            "schema": {
+              "default": 0.8,
+              "maximum": 1.0,
+              "minimum": 0.5,
+              "title": "Min Score",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseReferenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Case Reference",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/reference/records": {
+      "post": {
+        "description": "Copy a record of the reference shelf and its links into the case, as an import that cites the dataset and its date and can be undone (INV-011).",
+        "operationId": "add_reference_record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceRecordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceAddedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Add Reference Record",
+        "tags": [
+          "reference"
+        ]
+      }
     }
   },
   "components": {
@@ -565,6 +698,507 @@
           "items",
           "screened",
           "total"
+        ]
+      },
+      "ReferenceDataset": {
+        "title": "ReferenceDataset",
+        "type": "object",
+        "description": "A dataset of the reference shelf.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "published_on": {
+            "title": "Published On",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day this edition was published."
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "links": {
+            "title": "Links",
+            "type": "integer"
+          },
+          "loaded_at": {
+            "title": "Loaded At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "checked_at": {
+            "title": "Checked At",
+            "type": "string",
+            "description": "When the publisher was last found to have nothing newer.",
+            "format": "date-time"
+          },
+          "last_error": {
+            "title": "Last Error",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last refresh failed; the older edition stays in use."
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "publisher",
+          "version",
+          "published_on",
+          "records",
+          "links",
+          "loaded_at",
+          "checked_at",
+          "last_error"
+        ]
+      },
+      "ReferenceOther": {
+        "title": "ReferenceOther",
+        "type": "object",
+        "description": "The record at the other end of a link.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its page at the publisher."
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "source_url"
+        ]
+      },
+      "ReferenceLink": {
+        "title": "ReferenceLink",
+        "type": "object",
+        "description": "What the dataset says between a match and other records.",
+        "properties": {
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "description": "The dataset's words for it, such as `director of`."
+          },
+          "outgoing": {
+            "title": "Outgoing",
+            "type": "boolean",
+            "description": "The match is what the relationship starts from: the owner, the director."
+          },
+          "start_date": {
+            "title": "Start Date",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_date": {
+            "title": "End Date",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "others": {
+            "title": "Others",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceOther"
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "label",
+          "outgoing",
+          "start_date",
+          "end_date",
+          "others"
+        ]
+      },
+      "ReferenceMatch": {
+        "title": "ReferenceMatch",
+        "type": "object",
+        "description": "A record that may be the person or organisation of the case.",
+        "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "The dataset's id."
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number",
+            "description": "0 to 1."
+          },
+          "name": {
+            "title": "Name",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SanctionsNameFit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identifiers": {
+            "title": "Identifiers",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Identifiers both have."
+          },
+          "adjustments": {
+            "title": "Adjustments",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsAdjustment"
+            }
+          },
+          "properties": {
+            "title": "Properties",
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The record's values by FollowTheMoney property."
+          },
+          "source_url": {
+            "title": "Source Url",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its page at the publisher."
+          },
+          "links": {
+            "title": "Links",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceLink"
+            },
+            "description": "The first ten; none in the answer for a case."
+          },
+          "links_total": {
+            "title": "Links Total",
+            "type": "integer"
+          },
+          "in_case": {
+            "title": "In Case",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity it is in the case, when it was added."
+          }
+        },
+        "required": [
+          "dataset",
+          "id",
+          "schema",
+          "caption",
+          "score",
+          "name",
+          "identifiers",
+          "adjustments",
+          "properties",
+          "source_url",
+          "links",
+          "links_total",
+          "in_case"
+        ]
+      },
+      "EntityReferenceOut": {
+        "title": "EntityReferenceOut",
+        "type": "object",
+        "description": "One entity against the reference shelf.",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "searched": {
+            "title": "Searched",
+            "type": "boolean",
+            "description": "False for something that is neither a person nor an organisation."
+          },
+          "datasets": {
+            "title": "Datasets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataset"
+            }
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceMatch"
+            }
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "cut_short": {
+            "title": "Cut Short",
+            "type": "boolean",
+            "description": "More names were similar than are compared."
+          }
+        },
+        "required": [
+          "entity_id",
+          "searched",
+          "datasets",
+          "matches",
+          "total",
+          "cut_short"
+        ]
+      },
+      "ReferencedEntity": {
+        "title": "ReferencedEntity",
+        "type": "object",
+        "description": "An entity of the case with its best matches.",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/SanctionsSubject"
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceMatch"
+            }
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "cut_short": {
+            "title": "Cut Short",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entity",
+          "matches",
+          "total",
+          "cut_short"
+        ]
+      },
+      "CaseReferenceOut": {
+        "title": "CaseReferenceOut",
+        "type": "object",
+        "description": "The people and organisations of a case against the reference shelf.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "datasets": {
+            "title": "Datasets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataset"
+            }
+          },
+          "items": {
+            "title": "Items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferencedEntity"
+            }
+          },
+          "searched": {
+            "title": "Searched",
+            "type": "integer",
+            "description": "People and organisations looked at, the last changed first."
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "All of them in the case."
+          }
+        },
+        "required": [
+          "case_id",
+          "datasets",
+          "items",
+          "searched",
+          "total"
+        ]
+      },
+      "ReferenceRecordIn": {
+        "title": "ReferenceRecordIn",
+        "type": "object",
+        "description": "The record to add.",
+        "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "record": {
+            "title": "Record",
+            "type": "string",
+            "description": "The dataset's id.",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "dataset",
+          "record"
+        ]
+      },
+      "ReferenceAddedOut": {
+        "title": "ReferenceAddedOut",
+        "type": "object",
+        "description": "What adding a record did.",
+        "properties": {
+          "import_id": {
+            "title": "Import Id",
+            "type": "string",
+            "description": "The import, which can be undone."
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string",
+            "description": "The entity the record is in the case now."
+          },
+          "evidence_sha256": {
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "links": {
+            "title": "Links",
+            "type": "integer",
+            "description": "Links copied."
+          },
+          "links_left_out": {
+            "title": "Links Left Out",
+            "type": "integer",
+            "description": "Links not copied: beyond 200, or without their other end."
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer",
+            "description": "Entities new to the case."
+          },
+          "statements": {
+            "title": "Statements",
+            "type": "integer"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "integer"
+          },
+          "suggested": {
+            "title": "Suggested",
+            "type": "integer",
+            "description": "Pairs left for the operator to decide."
+          }
+        },
+        "required": [
+          "import_id",
+          "entity_id",
+          "evidence_sha256",
+          "links",
+          "links_left_out",
+          "created",
+          "statements",
+          "merged",
+          "suggested"
         ]
       }
     }

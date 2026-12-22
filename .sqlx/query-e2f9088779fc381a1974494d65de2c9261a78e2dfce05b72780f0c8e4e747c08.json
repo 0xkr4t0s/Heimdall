@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM reference.record WHERE dataset_id = $1 AND id = ANY($2::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e2f9088779fc381a1974494d65de2c9261a78e2dfce05b72780f0c8e4e747c08"
+}

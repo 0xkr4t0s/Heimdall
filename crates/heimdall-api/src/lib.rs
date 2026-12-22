@@ -116,6 +116,12 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
         .merge(heimdall_sanctions::router::<AppState>())
+        .merge(heimdall_sanctions::reference::router::<AppState>(
+            heimdall_sanctions::reference::ReferenceState {
+                db: state.db.clone(),
+                store: state.store.clone(),
+            },
+        ))
         .merge(heimdall_collector::router::<AppState>(CollectorState {
             db: state.db.clone(),
             redis: state.redis.clone(),

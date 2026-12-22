@@ -73,7 +73,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 - `migrations/0012_baseline.sql` is the whole schema as Alembic left it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
 - Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
 - sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
-- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the eight schemas (`sanctions` came with `0014`, `monitors` with `0017`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the nine schemas (`sanctions` came with `0014`, `monitors` with `0017`, `reference` with `0031`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
 
 ### `core`
 ```
@@ -230,6 +230,13 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 - `listing(dataset, id, entity_id, authority, program, reason, status, start_date, end_date, source_url, content_hash)`: their designations.
 
 Public reference data: no case data is in it, nothing in the other schemas points to it, and backups leave its rows out (10 §7).
+
+### `reference` (INV-011, migration 0031)
+- `dataset(id pk, name unique, title, publisher, version, published_on, file_url, checksum, layout, records, links, loaded_at, checked_at, last_error)`: the datasets on the shelf, columns as in `sanctions.dataset`. `published_on` is the day of the loaded edition.
+- `record(dataset_id, id, schema, caption, properties jsonb, name_keys[], identifiers[], content_hash)`, key `(dataset_id, id)`: people, companies, addresses, with everything the dataset says of them. GIN indexes on the two lists; only people and organisations have any.
+- `link(dataset_id, id, schema, ends[], properties jsonb, content_hash)`: what the dataset says between them (`Ownership`, `Directorship`, …). `ends` names every record in it, with a GIN index.
+
+Public data like that of `sanctions`: nothing points in or out, and backups leave the rows out.
 
 ### `monitors`
 Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)) and `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)).
@@ -431,3 +438,23 @@ The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-
 - *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3; another LEI −0.3. What one side doesn't say changes nothing.
 
 Each match says which two names fit, what moved the score, the risk topics (`sanction`, `role.pep`, …), positions, designations and the source lists.
+
+## 12. Reference shelf
+
+The reference shelf (INV-011, [ADR-0066](adr/0066-a-public-dataset-is-a-shelf-beside-the-cases.md), `heimdall_sanctions::reference`) keeps large public datasets in Postgres (§4, `reference`), beside the cases: any that is published as FollowTheMoney lines, with an index like OpenSanctions'. The first is the ICIJ Offshore Leaks. The names of a case never leave the machine, and a search writes nothing.
+
+**Loading** is as in §11: once by hand (`heimdall datasets refresh reference`, 10 §2), then by the default worker, which asks each publisher once a week. Records and links of a schema Heimdall doesn't know are skipped, as are links that name no record. Lists are kept up to 100 values and texts up to 2,000 characters. Each load is in the audit log (`reference.load`).
+
+**Matching** has the candidates and the score of §11, for the same kinds of entity. Matches from 0.8 are shown, not 0.7: most of these records have a name and a country and nothing else, so what scores less is nearly always somebody else. A record of schema `LegalEntity` may be a person or an organisation and is compared with both.
+
+Each match comes with what the dataset says of it, its page at the publisher and up to 10 of its links, each with the other end, that one's page, the role and the dates. `in_case` is the entity it is in the case, if it was added.
+
+The case overview leaves out entities that hold a record added from the shelf, because they would all be found again.
+
+**Adding a record** copies it, up to 200 of its links and the records at their other ends, with their addresses. The copy is an entity stream (§5.1), kept as evidence of the case (`origin` `download`, `source_url` the publisher's file, `transform` with dataset, version, day and record), and loaded as an import of kind `reference` with the dataset as its source name. So:
+
+- every value cites the file, and one undo takes the record out again;
+- a record has one id in a case, whichever neighbour brought it, and adding it twice changes nothing;
+- it merges with an entity of the case only by the rules of §3 and §5, and otherwise may be suggested as the same.
+
+Links beyond the 200 and links whose other end the dataset doesn't have are left out and counted.

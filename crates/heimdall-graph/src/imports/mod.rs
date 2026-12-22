@@ -21,6 +21,7 @@ use crate::error::{GraphError, Result};
 use crate::pytext::prefix;
 
 pub use load::{Load, load};
+pub use prepare::id_under_source;
 pub use undo::{UndoReport, undo};
 
 /// The most entities one load takes: it is one transaction, and the case waits for it.

@@ -22,7 +22,8 @@ pub enum CronTask {
     VerifyIntegrity,
     /// Trusted timestamps for new capture manifests (EVD-006). Not in the reference.
     StampEvidence,
-    /// The loaded sanctions and PEP collections brought up to date (INV-006). Not in the reference.
+    /// The loaded sanctions and PEP collections and the reference shelf brought up to date (INV-006,
+    /// INV-011). Not in the reference.
     RefreshSanctions,
     /// Settles the monitors' checks that ended and starts the ones that are due (CORE-008).
     RunMonitors,

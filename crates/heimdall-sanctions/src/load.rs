@@ -31,7 +31,7 @@ pub const LAYOUT: i32 = 1;
 /// The advisory lock a refresh holds, so that two never run at once ("HESA").
 const LOCK_KEY: i64 = 0x4845_5341;
 /// Rows written by one statement.
-const BATCH: usize = 1000;
+pub(crate) const BATCH: usize = 1000;
 /// What one row keeps of a long list or text.
 const MAX_NAMES: usize = 100;
 const MAX_VALUES: usize = 50;
@@ -180,7 +180,7 @@ async fn refresh_one(
 }
 
 /// The downloaded file, deleted when it was read or the refresh failed.
-struct PartFile(PathBuf);
+pub(crate) struct PartFile(pub PathBuf);
 
 impl Drop for PartFile {
     fn drop(&mut self) {
@@ -190,13 +190,13 @@ impl Drop for PartFile {
 
 /// One line of the file: a FollowTheMoney entity.
 #[derive(Deserialize)]
-struct Line {
-    id: String,
-    schema: String,
+pub(crate) struct Line {
+    pub id: String,
+    pub schema: String,
     #[serde(default)]
-    caption: String,
+    pub caption: String,
     #[serde(default)]
-    properties: HashMap<String, Vec<String>>,
+    pub properties: HashMap<String, Vec<String>>,
     #[serde(default)]
     datasets: Vec<String>,
     target: Option<bool>,
@@ -236,14 +236,14 @@ struct ListingRow {
 
 /// A row as it is written, with the hash that tells whether it changed.
 #[derive(Serialize)]
-struct Hashed<T> {
+pub(crate) struct Hashed<T> {
     #[serde(flatten)]
-    row: T,
-    content_hash: i64,
+    pub row: T,
+    pub content_hash: i64,
 }
 
 impl<T: Serialize> Hashed<T> {
-    fn new(row: T) -> Result<Self> {
+    pub fn new(row: T) -> Result<Self> {
         let text = serde_json::to_vec(&row).map_err(|e| SanctionsError::Data(e.to_string()))?;
         let digest = Sha256::digest(&text);
         let mut head = [0_u8; 8];
@@ -267,11 +267,11 @@ pub(crate) const NAME_PROPS: [&str; 3] = ["name", "alias", "previousName"];
 pub(crate) const WEAK_NAME_PROPS: [&str; 2] = ["weakAlias", "abbreviation"];
 
 /// Text Postgres can hold, cut to `max` characters.
-fn text(value: &str, max: usize) -> String {
+pub(crate) fn text(value: &str, max: usize) -> String {
     value.chars().filter(|c| *c != '\0').take(max).collect()
 }
 
-fn values(line: &Line, props: &[&str], max: usize) -> Vec<String> {
+pub(crate) fn values(line: &Line, props: &[&str], max: usize) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for value in props.iter().filter_map(|p| line.properties.get(*p)).flatten() {
         let value = text(value, 500);
@@ -283,7 +283,7 @@ fn values(line: &Line, props: &[&str], max: usize) -> Vec<String> {
 }
 
 /// The values of every property of one type, in the form `form` gives, sorted.
-fn typed(
+pub(crate) fn typed(
     line: &Line,
     schema: &Schema,
     kind: PropertyType,
@@ -414,7 +414,7 @@ fn read(path: &Path, send: &mpsc::Sender<Part>) -> Result<()> {
     send.blocking_send(Part::Listings(batch)).map_err(|_| gone())
 }
 
-fn each_line(path: &Path, mut f: impl FnMut(Line) -> Result<()>) -> Result<()> {
+pub(crate) fn each_line(path: &Path, mut f: impl FnMut(Line) -> Result<()>) -> Result<()> {
     let mut reader = BufReader::with_capacity(1 << 20, std::fs::File::open(path)?);
     let (mut buffer, mut number) = (Vec::new(), 0_u64);
     loop {

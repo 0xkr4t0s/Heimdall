@@ -7,7 +7,6 @@ import {
   getEntitySanctionsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type {
-  SanctionsAdjustment,
   SanctionsDataset,
   SanctionsListing,
   SanctionsMatch,
@@ -15,6 +14,8 @@ import type {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Time } from "@/components/time"
+
+import { reasons } from "./match-reasons"
 
 // INV-006: people and organisations of the case that may be on a sanctions list or politically
 // exposed. The lists are in this deployment's database; a match is a hint with a score, never a fact
@@ -216,31 +217,6 @@ function Datasets({ datasets }: { datasets: SanctionsDataset[] }) {
       ))}
     </ul>
   )
-}
-
-/** Why the score is what it is, in one line. */
-function reasons(match: SanctionsMatch): string {
-  return [
-    match.identifiers.length
-      ? `same identifier ${match.identifiers.join(", ")}`
-      : null,
-    match.name ? `${match.name.name} ~ ${match.name.listed}` : null,
-    ...match.adjustments.map(adjustmentLabel),
-  ]
-    .filter(Boolean)
-    .join(" · ")
-}
-
-const ASPECTS: Record<SanctionsAdjustment["aspect"], string> = {
-  birth_date: "birth date",
-  country: "country",
-  gender: "gender",
-  number: "number in the name",
-  lei: "LEI",
-}
-
-function adjustmentLabel({ aspect, agrees }: SanctionsAdjustment): string {
-  return `${ASPECTS[aspect]} ${agrees ? "fits" : "differs"}`
 }
 
 // FollowTheMoney's risk topics; one that isn't here is shown as it is.

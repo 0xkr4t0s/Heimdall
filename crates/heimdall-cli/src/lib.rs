@@ -120,7 +120,7 @@ pub enum Command {
     #[command(subcommand)]
     Canaries(CanariesCommand),
     /// Datasets kept in the database: the OpenSanctions lists that people and companies are screened
-    /// against (INV-006).
+    /// against (INV-006), and the reference shelf (INV-011).
     #[command(subcommand)]
     Datasets(DatasetsCommand),
     /// Global search (CORE-007).
@@ -307,8 +307,7 @@ pub enum CanariesCommand {
 
 #[derive(Debug, Subcommand)]
 pub enum DatasetsCommand {
-    /// Load a dataset, or bring it up to date. The default worker does this every night for what was
-    /// loaded once.
+    /// Load a dataset, or bring it up to date. After the first load the default worker does this.
     Refresh {
         #[arg(value_enum)]
         source: DatasetSource,
@@ -321,6 +320,8 @@ pub enum DatasetsCommand {
 pub enum DatasetSource {
     /// The collections named in HEIMDALL_SANCTIONS__DATASETS (sanctions and peps).
     Opensanctions,
+    /// The datasets named in HEIMDALL_REFERENCE__DATASETS (the ICIJ Offshore Leaks).
+    Reference,
 }
 
 #[derive(Debug, Subcommand)]
