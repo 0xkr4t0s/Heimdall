@@ -1638,6 +1638,62 @@ export type ChronolocationStarted = {
 };
 
 /**
+ * CleanBuildFiles
+ *
+ * What building made in a session. Its source and its changes stay.
+ */
+export type CleanBuildFiles = {
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * What
+     */
+    what: 'build_files';
+};
+
+/**
+ * CleanOldImages
+ *
+ * Images of earlier versions of the helper.
+ */
+export type CleanOldImages = {
+    /**
+     * What
+     */
+    what: 'old_images';
+};
+
+/**
+ * CleanSession
+ *
+ * A session with its changes.
+ */
+export type CleanSession = {
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * What
+     */
+    what: 'session';
+};
+
+/**
+ * CleanSignIn
+ *
+ * Claude Code's own folder: the sign-in, its settings and the conversations of every session.
+ */
+export type CleanSignIn = {
+    /**
+     * What
+     */
+    what: 'sign_in';
+};
+
+/**
  * ClueDecision
  *
  * Accept or reject a clue; the optional fields correct it first.
@@ -1809,6 +1865,195 @@ export type ClueView = {
     value: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * CodeCleanUpIn
+ *
+ * What to delete.
+ */
+export type CodeCleanUpIn = ({
+    what: 'build_files';
+} & CleanBuildFiles) | ({
+    what: 'session';
+} & CleanSession) | ({
+    what: 'sign_in';
+} & CleanSignIn) | ({
+    what: 'old_images';
+} & CleanOldImages);
+
+/**
+ * CodeEndOut
+ *
+ * How a coding session ended.
+ */
+export type CodeEndOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Id
+     */
+    id: string | null;
+    /**
+     * Message
+     *
+     * Why it failed.
+     */
+    message: string | null;
+    /**
+     * Reason
+     *
+     * exited: closed from inside; disk_full and time_up: a limit of the helper's settings.
+     */
+    reason: 'exited' | 'stopped' | 'disk_full' | 'time_up' | 'failed';
+};
+
+/**
+ * CodeOut
+ *
+ * The Code panel's state (AI-016).
+ */
+export type CodeOut = {
+    /**
+     * Helper
+     *
+     * Whether a session can be started; outdated: the helper is from before the coding container.
+     */
+    helper: 'not_paired' | 'not_connected' | 'outdated' | 'ready';
+    /**
+     * How the last session ended, until the next one starts.
+     */
+    last_end: CodeEndOut | null;
+    /**
+     * The session under way.
+     */
+    session: CodeSessionOut | null;
+};
+
+/**
+ * CodePromptIn
+ *
+ * A prompt the operator has read.
+ */
+export type CodePromptIn = {
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * CodeSessionIn
+ *
+ * What to start.
+ */
+export type CodeSessionIn = {
+    /**
+     * Cols
+     *
+     * The terminal's width in characters.
+     */
+    cols: number;
+    /**
+     * Rows
+     */
+    rows: number;
+    /**
+     * Session
+     *
+     * A kept session to go on with; without one, a new session.
+     */
+    session?: string | null;
+};
+
+/**
+ * CodeSessionOut
+ *
+ * The coding session under way.
+ */
+export type CodeSessionOut = {
+    /**
+     * Id
+     *
+     * Not known while the source of a new session is being copied.
+     */
+    id: string | null;
+    /**
+     * Phase
+     */
+    phase: 'starting' | 'running' | 'stopping';
+    /**
+     * Progress
+     *
+     * What happens while it starts.
+     */
+    progress: string | null;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * CodeStorageOut
+ *
+ * What the coding sessions have on disk.
+ */
+export type CodeStorageOut = {
+    /**
+     * Image Bytes
+     */
+    image_bytes: number;
+    /**
+     * Old Image Bytes
+     *
+     * What updates of the helper left behind.
+     */
+    old_image_bytes: number;
+    /**
+     * Repository
+     *
+     * The address the source is copied from.
+     */
+    repository: string;
+    /**
+     * Session Limit Bytes
+     *
+     * What a session may use before it is stopped.
+     */
+    session_limit_bytes: number;
+    /**
+     * Sessions
+     *
+     * The newest first.
+     */
+    sessions: Array<KeptCodeSession>;
+    /**
+     * Sign In Bytes
+     *
+     * Claude Code's own folder, when there is one. Heimdall and the helper don't look inside.
+     */
+    sign_in_bytes: number | null;
+};
+
+/**
+ * CodeTerminalOut
+ *
+ * A one-time link to the terminal.
+ */
+export type CodeTerminalOut = {
+    /**
+     * Expires In S
+     */
+    expires_in_s: number;
+    /**
+     * Ws Path
+     *
+     * Relative WebSocket URL, valid once.
+     */
+    ws_path: string;
 };
 
 /**
@@ -5695,6 +5940,30 @@ export type JobPage = {
      * Next Cursor
      */
     next_cursor: string | null;
+};
+
+/**
+ * KeptCodeSession
+ *
+ * A coding session on disk.
+ */
+export type KeptCodeSession = {
+    /**
+     * Bytes
+     */
+    bytes: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Running
+     */
+    running: boolean;
 };
 
 /**
@@ -12179,6 +12448,145 @@ export type GetTimelineResponses = {
 };
 
 export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
+
+export type GetCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code';
+};
+
+export type GetCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeOut;
+};
+
+export type GetCodeResponse = GetCodeResponses[keyof GetCodeResponses];
+
+export type CleanUpCodeData = {
+    body: CodeCleanUpIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/clean-up';
+};
+
+export type CleanUpCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CleanUpCodeError = CleanUpCodeErrors[keyof CleanUpCodeErrors];
+
+export type CleanUpCodeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CleanUpCodeResponse = CleanUpCodeResponses[keyof CleanUpCodeResponses];
+
+export type InsertCodePromptData = {
+    body: CodePromptIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/prompt';
+};
+
+export type InsertCodePromptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InsertCodePromptError = InsertCodePromptErrors[keyof InsertCodePromptErrors];
+
+export type InsertCodePromptResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type InsertCodePromptResponse = InsertCodePromptResponses[keyof InsertCodePromptResponses];
+
+export type StopCodeSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/session';
+};
+
+export type StopCodeSessionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopCodeSessionResponse = StopCodeSessionResponses[keyof StopCodeSessionResponses];
+
+export type StartCodeSessionData = {
+    body: CodeSessionIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/session';
+};
+
+export type StartCodeSessionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartCodeSessionError = StartCodeSessionErrors[keyof StartCodeSessionErrors];
+
+export type StartCodeSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeOut;
+};
+
+export type StartCodeSessionResponse = StartCodeSessionResponses[keyof StartCodeSessionResponses];
+
+export type CheckCodeStorageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/storage';
+};
+
+export type CheckCodeStorageResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeStorageOut;
+};
+
+export type CheckCodeStorageResponse = CheckCodeStorageResponses[keyof CheckCodeStorageResponses];
+
+export type OpenCodeTerminalData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/terminal';
+};
+
+export type OpenCodeTerminalResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeTerminalOut;
+};
+
+export type OpenCodeTerminalResponse = OpenCodeTerminalResponses[keyof OpenCodeTerminalResponses];
 
 export type MergeEntitiesData = {
     body: MergeIn;

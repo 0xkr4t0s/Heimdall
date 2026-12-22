@@ -2830,6 +2830,76 @@
         "title": "ChronolocationStarted",
         "type": "object"
       },
+      "CleanBuildFiles": {
+        "description": "What building made in a session. Its source and its changes stay.",
+        "properties": {
+          "session": {
+            "title": "Session",
+            "type": "string"
+          },
+          "what": {
+            "const": "build_files",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "session"
+        ],
+        "title": "CleanBuildFiles",
+        "type": "object"
+      },
+      "CleanOldImages": {
+        "description": "Images of earlier versions of the helper.",
+        "properties": {
+          "what": {
+            "const": "old_images",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what"
+        ],
+        "title": "CleanOldImages",
+        "type": "object"
+      },
+      "CleanSession": {
+        "description": "A session with its changes.",
+        "properties": {
+          "session": {
+            "title": "Session",
+            "type": "string"
+          },
+          "what": {
+            "const": "session",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "session"
+        ],
+        "title": "CleanSession",
+        "type": "object"
+      },
+      "CleanSignIn": {
+        "description": "Claude Code's own folder: the sign-in, its settings and the conversations of every session.",
+        "properties": {
+          "what": {
+            "const": "sign_in",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what"
+        ],
+        "title": "CleanSignIn",
+        "type": "object"
+      },
       "ClueDecision": {
         "additionalProperties": false,
         "description": "Accept or reject a clue; the optional fields correct it first.",
@@ -3343,6 +3413,308 @@
           "decided_at"
         ],
         "title": "ClueView",
+        "type": "object"
+      },
+      "CodeCleanUpIn": {
+        "description": "What to delete.",
+        "discriminator": {
+          "mapping": {
+            "build_files": "#/components/schemas/CleanBuildFiles",
+            "old_images": "#/components/schemas/CleanOldImages",
+            "session": "#/components/schemas/CleanSession",
+            "sign_in": "#/components/schemas/CleanSignIn"
+          },
+          "propertyName": "what"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CleanBuildFiles"
+          },
+          {
+            "$ref": "#/components/schemas/CleanSession"
+          },
+          {
+            "$ref": "#/components/schemas/CleanSignIn"
+          },
+          {
+            "$ref": "#/components/schemas/CleanOldImages"
+          }
+        ],
+        "title": "CodeCleanUpIn"
+      },
+      "CodeEndOut": {
+        "description": "How a coding session ended.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed.",
+            "title": "Message"
+          },
+          "reason": {
+            "description": "exited: closed from inside; disk_full and time_up: a limit of the helper's settings.",
+            "enum": [
+              "exited",
+              "stopped",
+              "disk_full",
+              "time_up",
+              "failed"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "message",
+          "at"
+        ],
+        "title": "CodeEndOut",
+        "type": "object"
+      },
+      "CodeOut": {
+        "description": "The Code panel's state (AI-016).",
+        "properties": {
+          "helper": {
+            "description": "Whether a session can be started; outdated: the helper is from before the coding container.",
+            "enum": [
+              "not_paired",
+              "not_connected",
+              "outdated",
+              "ready"
+            ],
+            "title": "Helper",
+            "type": "string"
+          },
+          "last_end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeEndOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the last session ended, until the next one starts."
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeSessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The session under way."
+          }
+        },
+        "required": [
+          "helper",
+          "session",
+          "last_end"
+        ],
+        "title": "CodeOut",
+        "type": "object"
+      },
+      "CodePromptIn": {
+        "description": "A prompt the operator has read.",
+        "properties": {
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CodePromptIn",
+        "type": "object"
+      },
+      "CodeSessionIn": {
+        "description": "What to start.",
+        "properties": {
+          "cols": {
+            "description": "The terminal's width in characters.",
+            "maximum": 65535,
+            "minimum": 0,
+            "title": "Cols",
+            "type": "integer"
+          },
+          "rows": {
+            "maximum": 65535,
+            "minimum": 0,
+            "title": "Rows",
+            "type": "integer"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A kept session to go on with; without one, a new session.",
+            "title": "Session"
+          }
+        },
+        "required": [
+          "cols",
+          "rows"
+        ],
+        "title": "CodeSessionIn",
+        "type": "object"
+      },
+      "CodeSessionOut": {
+        "description": "The coding session under way.",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Not known while the source of a new session is being copied.",
+            "title": "Id"
+          },
+          "phase": {
+            "enum": [
+              "starting",
+              "running",
+              "stopping"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What happens while it starts.",
+            "title": "Progress"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "phase",
+          "progress",
+          "since"
+        ],
+        "title": "CodeSessionOut",
+        "type": "object"
+      },
+      "CodeStorageOut": {
+        "description": "What the coding sessions have on disk.",
+        "properties": {
+          "image_bytes": {
+            "title": "Image Bytes",
+            "type": "integer"
+          },
+          "old_image_bytes": {
+            "description": "What updates of the helper left behind.",
+            "title": "Old Image Bytes",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "The address the source is copied from.",
+            "title": "Repository",
+            "type": "string"
+          },
+          "session_limit_bytes": {
+            "description": "What a session may use before it is stopped.",
+            "title": "Session Limit Bytes",
+            "type": "integer"
+          },
+          "sessions": {
+            "description": "The newest first.",
+            "items": {
+              "$ref": "#/components/schemas/KeptCodeSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "sign_in_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Claude Code's own folder, when there is one. Heimdall and the helper don't look inside.",
+            "title": "Sign In Bytes"
+          }
+        },
+        "required": [
+          "sessions",
+          "sign_in_bytes",
+          "image_bytes",
+          "old_image_bytes",
+          "session_limit_bytes",
+          "repository"
+        ],
+        "title": "CodeStorageOut",
+        "type": "object"
+      },
+      "CodeTerminalOut": {
+        "description": "A one-time link to the terminal.",
+        "properties": {
+          "expires_in_s": {
+            "title": "Expires In S",
+            "type": "integer"
+          },
+          "ws_path": {
+            "description": "Relative WebSocket URL, valid once.",
+            "title": "Ws Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ws_path",
+          "expires_in_s"
+        ],
+        "title": "CodeTerminalOut",
         "type": "object"
       },
       "CollectorOut": {
@@ -9544,6 +9916,36 @@
           "next_cursor"
         ],
         "title": "JobPage",
+        "type": "object"
+      },
+      "KeptCodeSession": {
+        "description": "A coding session on disk.",
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "bytes",
+          "running"
+        ],
+        "title": "KeptCodeSession",
         "type": "object"
       },
       "LatBand": {
@@ -20274,6 +20676,197 @@
         "summary": "Get Timeline",
         "tags": [
           "timeline"
+        ]
+      }
+    },
+    "/api/code": {
+      "get": {
+        "description": "The coding session on the operator's computer, and how the last one ended (AI-016). Answered from memory, without asking the helper.",
+        "operationId": "get_code",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Code",
+        "tags": [
+          "code"
+        ]
+      }
+    },
+    "/api/code/clean-up": {
+      "post": {
+        "description": "Deletes one of the things the storage report lists.",
+        "operationId": "clean_up_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeCleanUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clean Up Code",
+        "tags": [
+          "code"
+        ]
+      }
+    },
+    "/api/code/prompt": {
+      "post": {
+        "description": "Puts a prompt into the terminal without sending it. One that holds a secret of Heimdall is refused.",
+        "operationId": "insert_code_prompt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodePromptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Insert Code Prompt",
+        "tags": [
+          "code"
+        ]
+      }
+    },
+    "/api/code/session": {
+      "delete": {
+        "description": "Stops the session under way. Asked a second time, it doesn't wait for Claude Code to finish. What was changed stays.",
+        "operationId": "stop_code_session",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stop Code Session",
+        "tags": [
+          "code"
+        ]
+      },
+      "post": {
+        "description": "Starts Claude Code in the coding container, on a fresh copy of Heimdall's source or in a kept session. The first time builds the image, which takes minutes. One session runs at a time.",
+        "operationId": "start_code_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeSessionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Code Session",
+        "tags": [
+          "code"
+        ]
+      }
+    },
+    "/api/code/storage": {
+      "post": {
+        "description": "Asks the helper what the coding sessions have on disk.",
+        "operationId": "check_code_storage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeStorageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Check Code Storage",
+        "tags": [
+          "code"
+        ]
+      }
+    },
+    "/api/code/terminal": {
+      "post": {
+        "description": "A one-time link to the terminal's WebSocket (ADR-0013).",
+        "operationId": "open_code_terminal",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTerminalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Open Code Terminal",
+        "tags": [
+          "code"
         ]
       }
     },

@@ -9,6 +9,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 export COMPOSE_PROJECT="heimdall-restore-test"
 work="$(mktemp -d "$root/.backup-stage.smoke.XXXXXX")"
 export HEIMDALL_BACKUP_REPO="$work/repo" HEIMDALL_BACKUP_PASSWORD_FILE="$work/password"
+# Builds images of its own, never over the downloaded ones deploy/.env may name (10-runbook §4).
+export HEIMDALL_IMAGE_PREFIX="" HEIMDALL_IMAGE_TAG="dev" HEIMDALL_IMAGE_POLICY="build"
 compose=(docker compose -p "$COMPOSE_PROJECT" -f "$root/deploy/docker-compose.yml")
 cleanup() {
   "${compose[@]}" down -v --remove-orphans >/dev/null 2>&1 || true

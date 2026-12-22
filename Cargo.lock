@@ -3095,14 +3095,18 @@ dependencies = [
 name = "heimdall-helper-link"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "axum",
+ "base64 0.23.1",
  "futures",
+ "heimdall-ai",
  "heimdall-auth",
  "heimdall-core",
  "heimdall-helper-protocol",
  "heimdall-http",
  "heimdall-store",
  "pretty_assertions",
+ "rand 0.10.5",
  "redis",
  "serde",
  "serde_json",

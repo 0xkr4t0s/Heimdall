@@ -70,6 +70,15 @@ processes = 256
 scratch_mb = 512                # all it can write; in memory, and part of memory_mb
 timeout_s = 900
 at_once = 2                     # containers at a time
+
+[code]                          # the coding container, instead of the limits above; one runs at a time
+repository = "https://github.com/0xkr4t0s/Heimdall"   # a public repository to copy the source from
+branch = "main"
+memory_mb = 8192                # building Heimdall needs all of it
+cpus = 4.0
+processes = 2048
+disk_gb = 60                    # a session that passes this is stopped; a full build takes about 40
+hours = 12                      # for one run of a session
 ```
 
 The folder also holds the pairing and, on Linux or with `HEIMDALL_HELPER_DIR`, the private key. Only you can read it; the helper refuses to start when others can.
@@ -83,10 +92,18 @@ The folder also holds the pairing and, on Linux or with `HEIMDALL_HELPER_DIR`, t
 | `src/actions.rs` | The list of actions, checked against the settings |
 | `src/sandbox.rs` | How every container is started and removed |
 | `src/docker.rs` | The one place that starts a process: `docker` |
+| `src/coding.rs` | The coding container (card K2): copying the source, Claude Code's run, what sessions keep on disk |
+| `src/volumes.rs` | The only things a container leaves behind: volumes the helper names itself |
 | `src/images.rs`, `images/` | The images, built from files inside the program. `images/proxy.rs` is the only way out of a container |
 | `src/settings.rs`, `src/state.rs` | `config.toml`; the pairing and the key |
 
 It is a workspace of its own with its own `Cargo.lock` and `deny.toml`, because it is installed on its own and holds nothing of the backend but `crates/heimdall-helper-protocol`.
+
+## The coding container
+
+`images/code/` is its image: Claude Code as published, at the version in `package-lock.json`, with the toolchains Heimdall's tests need. `clone.sh` copies the source, `session.sh` starts Postgres and Redis and then Claude Code on the terminal that `terminal.py` makes, and `CLAUDE.md` tells it where it is. `managed-settings.json` turns off what would go round the proxy or change the program.
+
+To update Claude Code, change its version in `package.json`, run `npm install --package-lock-only` there, and run the test with real Docker (below). The image's tag follows from its files, so the next session builds the new one. **Delete old images** in the Code panel removes earlier ones; what Docker keeps from building them goes with `docker builder prune`.
 
 **To add an action:**
 
@@ -94,6 +111,14 @@ It is a workspace of its own with its own `Cargo.lock` and `deny.toml`, because 
 2. Add an arm to `Actions::run`. An action that starts a container adds an `Image` to `src/images.rs`, on a base named by digest, and calls `Sandbox::run` with a `Job`: the image, its environment, and the `host:port` pairs it may reach.
 3. Stop on `cancel`, and never by being dropped: `Sandbox::run` removes the container on its way out.
 
+What else a container can have, when an action needs it:
+
+- **Its input.** Give `Sandbox::run` a channel, and what is sent on it goes to the container's stdin; its output then comes as it is (`Said::Raw`) instead of by line.
+- **Messages after the action started.** The action also implements `Interactive`, and `Actions::run` hands its messages over. The API sends them with `Call::say`, once the first event has arrived.
+- **A volume.** `Volumes` makes and names it, and `Job::volumes` says where it goes. No action can name one freely, and there is no way to give a container a folder of the computer. A sign-in gets a volume of its own, and only one kind of container may have it.
+
 ## Tests
 
-`cargo test` needs neither Docker nor Heimdall: `tests/link.rs` plays Heimdall, or a program that poses as it, and `tests/containers.rs` uses a stand-in for `docker`. CI also runs `heimdall-helper test` against real Docker (`.github/workflows/helper.yml`).
+`cargo test` needs neither Docker nor Heimdall: `tests/link.rs` plays Heimdall, or a program that poses as it, and `tests/containers.rs` and `tests/coding.rs` use a stand-in for `docker`. `tests/terminal.rs` needs Python 3.
+
+With real Docker, `heimdall-helper test` checks the seal and `cargo test --test docker -- --ignored` runs a coding session as far as it goes without a sign-in. CI does both on Linux (`.github/workflows/helper.yml`).

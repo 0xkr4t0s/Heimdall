@@ -7,7 +7,9 @@ The API's end of the local helper (card K1, NFR-013, [docs/06 §11](../../docs/0
 | `hub` | `Hub`: the pairing code that waits, the one connection, and calling an action on it |
 | `store` | The `core.helper` row and the audit entries of pairing and disconnecting |
 | `socket` | `link_router()`: the WebSocket the helper opens, mounted outside the sign-in |
-| `routes` | `router()`: `/helper…` for Settings, behind the sign-in; `openapi()`, their part of the document (`data/openapi.json`) |
+| `routes` | `router()`: `/helper…` for Settings, behind the sign-in; `openapi()`, this crate's part of the document (`data/openapi.json`) |
+| `desk` | `CodeDesk`: the coding session under way (card K2, AI-016), the last 1 MiB its terminal showed, and the terminals' tokens |
+| `code` | `code_router()`: `/code…` for the Code panel, behind the sign-in; `terminal_router()`: its WebSocket, mounted outside it with checks of its own |
 
 ## Calling an action
 
@@ -23,12 +25,19 @@ let report = loop {
 
 `call.output().await` skips the parts. `Hub::call_raw` takes a name and JSON, for passing on a call that came from another process.
 
+- An `Interactive` action takes messages: `call.say(&message)`, once its first event has arrived.
 - **Dropping the call cancels it.** There is no other way to cancel. The helper stops what it started, and the audit log says `cancelled`.
 - A call fails at once with `not_paired` or `not_connected`, and with `connection_lost` when the connection ends first. Nothing is sent again on a new connection.
 - `helper.action` is written to the audit log before anything is sent, so an action that isn't on record doesn't happen. `helper.action_ended` follows with the outcome and the duration. Neither holds the input.
 
 Heimdall's private key is sealed under `HEIMDALL_SECRETS_KEY`; without it no helper can be paired. The pairing code and the connection live in the API's memory, so both are gone after a restart and the helper connects again by itself.
 
+## The coding session
+
+The process holds the call, not the browser tab, so a closed tab leaves Claude Code at work and one that opens later is shown the past first. A restart of the API ends the session; its changes are in the helper's volume. What is typed and shown is only in memory: it is never logged, stored or put in the audit log, because a sign-in passes through it.
+
+A prompt from the panel goes in as one paste, and only while the program in the terminal takes pastes as text, so that a line break in it can't send anything.
+
 ## Tests
 
-`tests/link.rs` runs the routes and the WebSocket on the test Postgres and Redis, with a stand-in helper made of `heimdall-helper-protocol`.
+`tests/code.rs` does the same for the Code panel. `tests/link.rs` runs the routes and the WebSocket on the test Postgres and Redis, with a stand-in helper made of `heimdall-helper-protocol`.

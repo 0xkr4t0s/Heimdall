@@ -13,7 +13,7 @@ use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::blobstore::BlobError;
 use heimdall_geoint::GeointRoutes;
 use heimdall_graph::routes::EvidenceFiles;
-use heimdall_helper_link::Hub;
+use heimdall_helper_link::{CodeDesk, Hub};
 use heimdall_http::Sessions;
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Enqueuer, PgEnqueuer};
@@ -57,6 +57,8 @@ pub struct AppState {
     pub agent: Arc<AgentRuntime>,
     /// The operator's local helper: its connection ends in this process (NFR-013, ADR-0062).
     pub helper: Hub,
+    /// The coding session on that computer, one per process (AI-016).
+    pub code: CodeDesk,
 }
 
 impl AppState {
@@ -103,7 +105,8 @@ impl AppState {
             settings.clone(),
         ));
         let helper = Hub::new(db.clone(), settings.secrets_key.clone());
-        Self { settings, db, redis, pubsub, store, registry, enqueuer, tiles, sessions, agent, helper }
+        let code = CodeDesk::new(helper.clone());
+        Self { settings, db, redis, pubsub, store, registry, enqueuer, tiles, sessions, agent, helper, code }
     }
 }
 

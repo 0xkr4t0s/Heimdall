@@ -11,6 +11,11 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+/// For an action that takes no messages.
+fn nothing() -> mpsc::Receiver<Value> {
+    mpsc::channel(1).1
+}
+
 async fn test(
     docker: &FakeDocker,
     settings: &Settings,
@@ -18,7 +23,7 @@ async fn test(
 ) -> Result<Value, Failure> {
     let (events, mut heard) = mpsc::channel(16);
     let listen = tokio::spawn(async move { while heard.recv().await.is_some() {} });
-    let ended = docker.actions(settings).run("test_container", json!({}), cancel, &events).await;
+    let ended = docker.actions(settings).run("test_container", json!({}), nothing(), cancel, &events).await;
     drop(events);
     listen.await.unwrap();
     ended
@@ -133,11 +138,13 @@ async fn no_more_containers_run_than_the_settings_allow() {
     tokio::spawn(async move { while heard.recv().await.is_some() {} });
     let first = {
         let (actions, cancel, events) = (actions.clone(), cancel.clone(), events.clone());
-        tokio::spawn(async move { actions.run("test_container", json!({}), &cancel, &events).await })
+        tokio::spawn(
+            async move { actions.run("test_container", json!({}), nothing(), &cancel, &events).await },
+        )
     };
     docker.asked("start --attach").await;
     assert_eq!(actions.status().await.containers, 1);
-    let second = actions.run("test_container", json!({}), &cancel, &events).await;
+    let second = actions.run("test_container", json!({}), nothing(), &cancel, &events).await;
     assert_eq!(second.unwrap_err().code, FailureCode::Busy);
     cancel.cancel();
     assert_eq!(first.await.unwrap().unwrap_err().code, FailureCode::Cancelled);
