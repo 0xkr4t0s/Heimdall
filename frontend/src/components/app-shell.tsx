@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router"
 import {
   ActivityIcon,
+  CommandIcon,
   FolderIcon,
   LogOutIcon,
   MapIcon,
@@ -24,6 +25,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { CommandPaletteProvider } from "@/features/command-palette/command-palette"
 
 // The rail from docs/12-ui-design.md §2. Monitors join it when they are built.
 const NAV = [
@@ -44,7 +46,23 @@ export function Logo({ className = "size-8" }: { className?: string }) {
   )
 }
 
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl+K"
+
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <CommandPaletteProvider>
+      {(openPalette) => <Shell openPalette={openPalette}>{children}</Shell>}
+    </CommandPaletteProvider>
+  )
+}
+
+function Shell({
+  openPalette,
+  children,
+}: {
+  openPalette: () => void
+  children: React.ReactNode
+}) {
   const matchRoute = useMatchRoute()
 
   return (
@@ -72,6 +90,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={`Command palette (${SHORTCUT})`}
+                aria-keyshortcuts="Meta+K Control+K"
+                onClick={openPalette}
+              >
+                <CommandIcon />
+                <span>Command palette</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="items-center px-2 pb-5">

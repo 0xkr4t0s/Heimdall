@@ -26,6 +26,10 @@ The crate must export `pub fn adapter()` returning its `Adapter` type. The tests
 name on the left is the adapter's `adapter.toml` name and that the adapter is one the Python
 reference discovers, with the same version, kind, `requires`, config and config hash.
 
+An adapter written after the switch to Rust has no Python counterpart: its card also adds its name to
+`WITHOUT_REFERENCE`, and the tests that compare with recordings of the reference (here, in
+`heimdall-cli` and in `heimdall-api`'s contract replay) use `reference_registry()`, which leaves it out.
+
 ## Parity
 
 `scripts/rust_parity/adapters_fixtures.py` writes `tests/fixtures/catalogue.json` from the reference

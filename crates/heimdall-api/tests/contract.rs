@@ -3,7 +3,7 @@
 //!
 //! The server is set up as the recording's target must be: a freshly migrated database, an empty
 //! Redis database, default settings with a secrets key, empty evidence and map directories, no
-//! Anthropic key, the recording's operator, every compiled-in adapter, and a worker: a loop here
+//! Anthropic key, the recording's operator, every adapter the reference had, and a worker: a loop here
 //! claims queued runs from Postgres and runs them with `heimdall-jobs`' runner, as card R19's worker
 //! will.
 //!
@@ -130,7 +130,7 @@ async fn replays_the_python_api_recording() {
 
     let client = redis::Client::open(redis_url()).unwrap();
     let store = FilesystemBlobStore::new(&settings.evidence_dir).unwrap();
-    // The recording lists the adapters Python had.
+    // What Python recorded: its `GET /api/adapters` has none of the adapters built in Rust alone.
     let registry = heimdall_adapters::reference_registry(&[]).unwrap();
     let enqueuer: Arc<dyn Enqueuer> = Arc::new(PgEnqueuer::new(db.clone()));
     let tile_service = Arc::new(TileService::new(settings.clone(), redis.clone()));

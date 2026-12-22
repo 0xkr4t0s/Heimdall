@@ -40,7 +40,10 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
         "ai.anthropic_api_key": secret(settings.ai.anthropic_api_key.as_ref()),
     });
     let map_dir = settings.map_dir().to_string_lossy().into_owned();
-    (serde_json::to_value(settings).unwrap(), secrets, map_dir)
+    let mut values = serde_json::to_value(settings).unwrap();
+    // Newer than the reference (EVD-006), so Python's dump has no such section.
+    values.as_object_mut().unwrap().remove("timestamp");
+    (values, secrets, map_dir)
 }
 
 fn expected(case: &Value) -> (Value, Value, String) {
