@@ -19,7 +19,7 @@ use serde_json::Value;
 
 use crate::error::ExploreError;
 use crate::query::{Count, Mark, Set, Sort, Test, View};
-use crate::run::{self, Asked, Bucket, Cell, Counted, Item, Named, Shown};
+use crate::run::{self, Asked, Bucket, Cell, Counted, Counts, Item, Named, Page, Shown};
 use crate::sets::{self, EntitySet, NewSet, SetPatch};
 use crate::vocabulary::vocabulary;
 
@@ -195,6 +195,21 @@ impl From<Item> for ItemOut {
     }
 }
 
+impl From<Page> for PageOut {
+    fn from(page: Page) -> Self {
+        Self {
+            items: page.items.into_iter().map(ItemOut::from).collect(),
+            next_cursor: page.next_cursor,
+            total: page.total,
+        }
+    }
+}
+
+/// A page as `POST /explore` answers it, for the MCP server (CORE-014).
+pub fn page_out(page: Page) -> Value {
+    serde_json::to_value(PageOut::from(page)).unwrap_or(Value::Null)
+}
+
 /// One page of a set of entities, of one case or of all (GRAPH-011).
 async fn explore(State(db): State<Database>, Json(body): Json<ExploreIn>) -> Answer {
     let limit = within("limit", body.limit, DEFAULT_LIMIT, MAX_LIMIT)?;
@@ -203,12 +218,7 @@ async fn explore(State(db): State<Database>, Json(body): Json<ExploreIn>) -> Ans
     let asked = Asked::new(&mut tx, &body.set, &["body".into(), "set".into()], None).await?;
     let page = run::page(&mut tx, &asked, &view, limit, body.cursor.as_deref()).await?;
     tx.commit().await?;
-    let out = PageOut {
-        items: page.items.into_iter().map(ItemOut::from).collect(),
-        next_cursor: page.next_cursor,
-        total: page.total,
-    };
-    Ok(output::json(StatusCode::OK, &out))
+    Ok(output::json(StatusCode::OK, &PageOut::from(page)))
 }
 
 #[derive(Deserialize)]
@@ -242,6 +252,24 @@ struct BucketOut {
     test: Test,
 }
 
+impl CountsOut {
+    fn new(by: Vec<Count>, counts: Counts) -> Self {
+        let bucket = |Bucket { value, label, n, test }| BucketOut { value, label, n, test };
+        let count = |(by, Counted { with, values, buckets }): (Count, Counted)| CountOut {
+            by,
+            with,
+            values,
+            buckets: buckets.into_iter().map(bucket).collect(),
+        };
+        Self { total: counts.total, counts: by.into_iter().zip(counts.counts).map(count).collect() }
+    }
+}
+
+/// Counts by `by` as `POST /explore/counts` answers them, for the MCP server (CORE-014).
+pub fn counts_out(by: Vec<Count>, counts: Counts) -> Value {
+    serde_json::to_value(CountsOut::new(by, counts)).unwrap_or(Value::Null)
+}
+
 /// How many entities of a set have each value of a property, a type, a source… (GRAPH-011).
 async fn explore_counts(State(db): State<Database>, Json(body): Json<CountsIn>) -> Answer {
     let limit = within("limit", body.limit, DEFAULT_BUCKETS, MAX_BUCKETS)?;
@@ -249,22 +277,7 @@ async fn explore_counts(State(db): State<Database>, Json(body): Json<CountsIn>) 
     let asked = Asked::new(&mut tx, &body.set, &["body".into(), "set".into()], None).await?;
     let counts = run::counts(&mut tx, &asked, &body.by, limit).await?;
     tx.commit().await?;
-    let bucket = |Bucket { value, label, n, test }| BucketOut { value, label, n, test };
-    let out = CountsOut {
-        total: counts.total,
-        counts: body
-            .by
-            .into_iter()
-            .zip(counts.counts)
-            .map(|(by, Counted { with, values, buckets })| CountOut {
-                by,
-                with,
-                values,
-                buckets: buckets.into_iter().map(bucket).collect(),
-            })
-            .collect(),
-    };
-    Ok(output::json(StatusCode::OK, &out))
+    Ok(output::json(StatusCode::OK, &CountsOut::new(body.by, counts)))
 }
 
 /// The types and properties a query can name.
