@@ -4110,7 +4110,7 @@ export type SanctionsAdjustment = {
     /**
      * Aspect
      */
-    aspect: 'birth_date' | 'country' | 'gender' | 'number';
+    aspect: 'birth_date' | 'country' | 'gender' | 'number' | 'lei';
     /**
      * Points
      */

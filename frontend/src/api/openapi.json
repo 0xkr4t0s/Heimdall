@@ -7113,7 +7113,8 @@
               "birth_date",
               "country",
               "gender",
-              "number"
+              "number",
+              "lei"
             ],
             "title": "Aspect",
             "type": "string"
